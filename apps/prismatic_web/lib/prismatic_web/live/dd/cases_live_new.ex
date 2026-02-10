@@ -1442,54 +1442,354 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp overview_tab(assigns) do
+    persons = Enum.count(assigns.entities, &(&1.type == :person))
+    companies = Enum.count(assigns.entities, &(&1.type == :company))
+    domains = Enum.count(assigns.entities, &(&1.type == :domain))
+    assets = Enum.count(assigns.entities, &(&1.type == :asset))
+    documents_count = assigns.entities |> Enum.flat_map(& &1.documents) |> length()
+
+    total_identifiers =
+      assigns.entities
+      |> Enum.map(fn e -> map_size(e.identifiers) end)
+      |> Enum.sum()
+
+    rel_types =
+      assigns.graph
+      |> Enum.group_by(& &1.type)
+      |> Enum.map(fn {type, list} ->
+        {PrismaticDd.Graph.Relationship.label(type), length(list)}
+      end)
+      |> Enum.sort_by(fn {_, count} -> count end, :desc)
+
+    assigns =
+      assigns
+      |> assign(:persons, persons)
+      |> assign(:companies, companies)
+      |> assign(:domains, domains)
+      |> assign(:assets, assets)
+      |> assign(:documents_count, documents_count)
+      |> assign(:total_identifiers, total_identifiers)
+      |> assign(:rel_types, rel_types)
+
     ~H"""
     <.status_workflow_bar status={@case_data.status} />
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Entities</h3>
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">{length(@entities)}</div>
-        <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          {Enum.count(@entities, &(&1.type == :person))} persons, {Enum.count(@entities, &(&1.type == :company))} companies
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50">
+            <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@entities)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Entities</div>
+          </div>
         </div>
       </div>
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Relationships</h3>
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">{length(@graph)}</div>
-        <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          Internal connections
+      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50">
+            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@graph)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Relationships</div>
+          </div>
         </div>
       </div>
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Created</h3>
-        <div class="text-lg font-medium text-gray-900 dark:text-white">{format_date(@case_data.created_at)}</div>
-        <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-          Updated: {format_date(@case_data.updated_at)}
+      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/50">
+            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{@documents_count}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Documents</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900/50">
+            <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{@total_identifiers}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Identifiers</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="mt-6">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Notes</h3>
-        <%= if not @editing_notes do %>
-          <button phx-click="edit_notes" class="text-sm text-blue-600 hover:underline dark:text-blue-400">Edit</button>
-        <% end %>
-      </div>
-      <%= if @editing_notes do %>
-        <form phx-submit="save_notes">
-          <textarea name="notes" rows="6" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.notes}</textarea>
-          <div class="mt-2 flex justify-end gap-2">
-            <button type="button" phx-click="cancel_notes" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">Cancel</button>
-            <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Notes</button>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column: Main Content -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Entity Breakdown -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Entity Breakdown</h3>
+          <%= if length(@entities) > 0 do %>
+            <div class="space-y-3">
+              <%= if @persons > 0 do %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded bg-purple-100 dark:bg-purple-900 text-sm">&#128100;</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Persons</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="bg-purple-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@persons / length(@entities) * 100), else: 0}%"}></div>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@persons}</span>
+                  </div>
+                </div>
+              <% end %>
+              <%= if @companies > 0 do %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded bg-blue-100 dark:bg-blue-900 text-sm">&#127970;</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Companies</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="bg-blue-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@companies / length(@entities) * 100), else: 0}%"}></div>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@companies}</span>
+                  </div>
+                </div>
+              <% end %>
+              <%= if @domains > 0 do %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded bg-green-100 dark:bg-green-900 text-sm">&#127760;</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Domains</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="bg-green-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@domains / length(@entities) * 100), else: 0}%"}></div>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@domains}</span>
+                  </div>
+                </div>
+              <% end %>
+              <%= if @assets > 0 do %>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded bg-yellow-100 dark:bg-yellow-900 text-sm">&#128176;</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Assets</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="bg-yellow-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@assets / length(@entities) * 100), else: 0}%"}></div>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@assets}</span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-6">
+              <p class="text-sm text-gray-400 dark:text-gray-500">No entities in this case yet.</p>
+              <.link navigate={~p"/dd/entities"} class="mt-2 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+                Add entities to get started
+              </.link>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Top Entities Preview -->
+        <%= if length(@entities) > 0 do %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Entities</h3>
+              <button phx-click="switch_tab" phx-value-tab="entities" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+                View all ({length(@entities)})
+              </button>
+            </div>
+            <div class="space-y-2">
+              <%= for entity <- Enum.take(@entities, 6) do %>
+                <.link
+                  navigate={~p"/dd/entities/#{entity.id}"}
+                  class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm flex-shrink-0"}>{entity_icon(entity.type)}</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">{String.capitalize(to_string(entity.type))}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 flex-shrink-0">
+                    <%= if map_size(entity.identifiers) > 0 do %>
+                      <span class="px-2 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-400">
+                        {map_size(entity.identifiers)} IDs
+                      </span>
+                    <% end %>
+                    <%= if length(entity.documents) > 0 do %>
+                      <span class="px-2 py-0.5 text-xs bg-gray-200 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-400">
+                        {length(entity.documents)} docs
+                      </span>
+                    <% end %>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </.link>
+              <% end %>
+            </div>
           </div>
-        </form>
-      <% else %>
-        <%= if @case_data.notes != "" do %>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-900 dark:text-white whitespace-pre-wrap text-sm">{@case_data.notes}</div>
-        <% else %>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-400 dark:text-gray-500 text-sm italic">No notes yet. Click Edit to add investigation notes.</div>
         <% end %>
-      <% end %>
+
+        <!-- Relationship Types -->
+        <%= if length(@rel_types) > 0 do %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Relationship Types</h3>
+              <button phx-click="switch_tab" phx-value-tab="graph" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+                View graph
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <%= for {label, count} <- @rel_types do %>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg border border-blue-200 dark:border-blue-800">
+                  {label}
+                  <span class="px-1.5 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900 rounded">{count}</span>
+                </span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Notes -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Investigation Notes</h3>
+            <%= if not @editing_notes do %>
+              <button phx-click="edit_notes" class="text-xs text-blue-600 hover:underline dark:text-blue-400">Edit</button>
+            <% end %>
+          </div>
+          <%= if @editing_notes do %>
+            <form phx-submit="save_notes">
+              <textarea name="notes" rows="6" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.notes}</textarea>
+              <div class="mt-2 flex justify-end gap-2">
+                <button type="button" phx-click="cancel_notes" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">Cancel</button>
+                <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Notes</button>
+              </div>
+            </form>
+          <% else %>
+            <%= if @case_data.notes != "" do %>
+              <div class="text-gray-900 dark:text-white whitespace-pre-wrap text-sm leading-relaxed">{@case_data.notes}</div>
+            <% else %>
+              <div class="text-center py-6">
+                <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No notes yet. Click Edit to add investigation notes.</p>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Right Column: Sidebar -->
+      <div class="space-y-6">
+        <!-- Case Info Card -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Case Information</h3>
+          <dl class="space-y-3">
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Status</dt>
+              <dd><span class={case_status_badge(@case_data.status)}>{PrismaticDd.Case.status_label(@case_data.status)}</span></dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Risk Level</dt>
+              <dd><span class={case_risk_badge(@case_data.risk_level)}>{PrismaticDd.Case.risk_label(@case_data.risk_level)} risk</span></dd>
+            </div>
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
+              <dt class="text-xs text-gray-500 dark:text-gray-400 mb-1">Case ID</dt>
+              <dd class="text-xs font-mono text-gray-700 dark:text-gray-300 break-all">{@case_data.id}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400 mb-1">Created</dt>
+              <dd class="text-sm text-gray-900 dark:text-white">{format_date(@case_data.created_at)}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400 mb-1">Last Updated</dt>
+              <dd class="text-sm text-gray-900 dark:text-white">{format_date(@case_data.updated_at)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Tags -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Tags</h3>
+          <%= if length(@case_data.tags) > 0 do %>
+            <div class="flex flex-wrap gap-2">
+              <%= for tag <- @case_data.tags do %>
+                <span class="px-2.5 py-1 text-xs font-medium bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                  {tag}
+                </span>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-xs text-gray-400 dark:text-gray-500">No tags assigned.</p>
+          <% end %>
+        </div>
+
+        <!-- Metadata -->
+        <%= if map_size(@case_data.metadata) > 0 do %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Metadata</h3>
+            <dl class="space-y-2">
+              <%= for {key, value} <- @case_data.metadata do %>
+                <div>
+                  <dt class="text-xs text-gray-500 dark:text-gray-400 uppercase">{key}</dt>
+                  <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{inspect(value)}</dd>
+                </div>
+              <% end %>
+            </dl>
+          </div>
+        <% end %>
+
+        <!-- Quick Actions -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Quick Actions</h3>
+          <div class="space-y-2">
+            <button phx-click="switch_tab" phx-value-tab="entities" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              Manage Entities
+            </button>
+            <button phx-click="switch_tab" phx-value-tab="graph" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+              View Relationship Graph
+            </button>
+            <button phx-click="switch_tab" phx-value-tab="timeline" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              View Timeline
+            </button>
+            <button phx-click="export_case_json" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Export as JSON
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     """
   end

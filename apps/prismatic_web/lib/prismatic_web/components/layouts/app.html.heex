@@ -1,4 +1,329 @@
-<!-- LiveView Content Area -->
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-  {@inner_content}
+<%!-- Sidebar Toggle Button (mobile only) --%>
+<button
+  data-drawer-target="sidebar-navigation"
+  data-drawer-toggle="sidebar-navigation"
+  aria-controls="sidebar-navigation"
+  type="button"
+  class="inline-flex items-center p-2 mt-2 ms-3 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
+>
+  <span class="sr-only">Open sidebar</span>
+  <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+    <path
+      clip-rule="evenodd"
+      fill-rule="evenodd"
+      d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"
+    />
+  </svg>
+</button>
+
+<%!-- Sidebar Navigation --%>
+<aside
+  id="sidebar-navigation"
+  class="fixed top-16 left-0 z-40 w-64 h-[calc(100vh-4rem)] transition-transform -translate-x-full sm:translate-x-0"
+  aria-label="Sidebar"
+>
+  <div class="h-full px-3 py-4 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+    <%!-- MAIN --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Main
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/dashboard"
+            class={sidebar_link_classes(assigns, "/dashboard", [:dashboard])}
+          >
+            <.icon name="hero-chart-bar-square" class="w-5 h-5" />
+            <span class="ms-3">Dashboard</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/home"
+            class={sidebar_link_classes(assigns, "/home", [:home])}
+          >
+            <.icon name="hero-home" class="w-5 h-5" />
+            <span class="ms-3">Home</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- INTELLIGENCE --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Intelligence
+      </span>
+      <ul class="mt-2 space-y-1">
+        <%!-- DD Platform with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence])}
+            aria-controls="sidebar-dd-submenu"
+            data-collapse-toggle="sidebar-dd-submenu"
+          >
+            <.icon name="hero-magnifying-glass-circle" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">DD Platform</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
+            </svg>
+          </button>
+          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence])}>
+            <li>
+              <.link
+                navigate="/dd"
+                class={sidebar_sublink_classes(assigns, "/dd", [:dd, :due_diligence])}
+              >
+                Overview
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dd/cases"
+                class={sidebar_sublink_classes(assigns, "/dd/cases", [:dd_cases])}
+              >
+                Cases
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dd/entities"
+                class={sidebar_sublink_classes(assigns, "/dd/entities", [:dd_entities])}
+              >
+                Entities
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dd/graph"
+                class={sidebar_sublink_classes(assigns, "/dd/graph", [:dd_graph])}
+              >
+                Graph
+              </.link>
+            </li>
+          </ul>
+        </li>
+
+        <li>
+          <.link
+            navigate="/investigations"
+            class={sidebar_link_classes(assigns, "/investigations", [:investigations])}
+          >
+            <.icon name="hero-document-magnifying-glass" class="w-5 h-5" />
+            <span class="ms-3">Investigations</span>
+          </.link>
+        </li>
+
+        <li>
+          <.link
+            navigate="/osint/demo"
+            class={sidebar_link_classes(assigns, "/osint", [:osint, :osint_providers, :osint_investigations])}
+          >
+            <.icon name="hero-globe-alt" class="w-5 h-5" />
+            <span class="ms-3">OSINT</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- LEARNING --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Learning
+      </span>
+      <ul class="mt-2 space-y-1">
+        <%!-- Academy with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={sidebar_collapse_button_classes(assigns, ["/academy"], [:academy])}
+            aria-controls="sidebar-academy-submenu"
+            data-collapse-toggle="sidebar-academy-submenu"
+          >
+            <.icon name="hero-academic-cap" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">Academy</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
+            </svg>
+          </button>
+          <ul id="sidebar-academy-submenu" class={sidebar_submenu_classes(assigns, ["/academy"], [:academy])}>
+            <li>
+              <.link
+                navigate="/academy"
+                class={sidebar_sublink_classes(assigns, "/academy", [:academy])}
+              >
+                Overview
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/academy/cases"
+                class={sidebar_sublink_classes(assigns, "/academy/cases", [:academy_cases])}
+              >
+                Cases
+              </.link>
+            </li>
+          </ul>
+        </li>
+
+        <li>
+          <.link
+            navigate="/labs"
+            class={sidebar_link_classes(assigns, "/labs", [:labs])}
+          >
+            <.icon name="hero-beaker" class="w-5 h-5" />
+            <span class="ms-3">Labs</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- SECURITY --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Security
+      </span>
+      <ul class="mt-2 space-y-1">
+        <%!-- Perimeter EASM with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={sidebar_collapse_button_classes(assigns, ["/perimeter"], [:perimeter])}
+            aria-controls="sidebar-perimeter-submenu"
+            data-collapse-toggle="sidebar-perimeter-submenu"
+          >
+            <.icon name="hero-shield-check" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">Perimeter EASM</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
+            </svg>
+          </button>
+          <ul id="sidebar-perimeter-submenu" class={sidebar_submenu_classes(assigns, ["/perimeter"], [:perimeter])}>
+            <li>
+              <.link
+                navigate="/perimeter"
+                class={sidebar_sublink_classes(assigns, "/perimeter", [:perimeter])}
+              >
+                Dashboard
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/perimeter/assets"
+                class={sidebar_sublink_classes(assigns, "/perimeter/assets", [:perimeter_assets])}
+              >
+                Assets
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/perimeter/compliance"
+                class={sidebar_sublink_classes(assigns, "/perimeter/compliance", [:perimeter_compliance])}
+              >
+                Compliance
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/perimeter/easm"
+                class={sidebar_sublink_classes(assigns, "/perimeter/easm", [:perimeter_easm])}
+              >
+                EASM Dashboard
+              </.link>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- PLATFORM --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Platform
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/kernel"
+            class={sidebar_link_classes(assigns, "/kernel", [:kernel])}
+          >
+            <.icon name="hero-cpu-chip" class="w-5 h-5" />
+            <span class="ms-3">Kernel</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/commits"
+            class={sidebar_link_classes(assigns, "/commits", [:commits])}
+          >
+            <.icon name="hero-code-bracket" class="w-5 h-5" />
+            <span class="ms-3">Commits</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/blackboard"
+            class={sidebar_link_classes(assigns, "/blackboard", [:blackboard])}
+          >
+            <.icon name="hero-clipboard-document-list" class="w-5 h-5" />
+            <span class="ms-3">Blackboard</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/analytics/dashboard"
+            class={sidebar_link_classes(assigns, "/analytics", [:analytics])}
+          >
+            <.icon name="hero-chart-pie" class="w-5 h-5" />
+            <span class="ms-3">Analytics</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+
+    <%!-- TOOLS --%>
+    <div class="mb-4">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+        Tools
+      </span>
+      <ul class="mt-2 space-y-1">
+        <li>
+          <.link
+            navigate="/llm"
+            class={sidebar_link_classes(assigns, "/llm", [:llm])}
+          >
+            <.icon name="hero-chat-bubble-left-right" class="w-5 h-5" />
+            <span class="ms-3">LLM Hub</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/prompts"
+            class={sidebar_link_classes(assigns, "/prompts", [:prompts])}
+          >
+            <.icon name="hero-command-line" class="w-5 h-5" />
+            <span class="ms-3">Prompts</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/ide-revamped"
+            class={sidebar_link_classes(assigns, "/ide", [:ide, :prompt_ide])}
+          >
+            <.icon name="hero-code-bracket-square" class="w-5 h-5" />
+            <span class="ms-3">IDE</span>
+          </.link>
+        </li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<%!-- Main Content Area (offset by sidebar width) --%>
+<div class="sm:ml-64">
+  <div class="p-4">
+    {@inner_content}
+  </div>
 </div>

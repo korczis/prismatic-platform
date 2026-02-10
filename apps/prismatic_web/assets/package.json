@@ -29,6 +29,7 @@
     "date-fns": "^2.30.0",
     "flowbite": "^2.5.1",
     "focus-trap": "^7.5.4",
+    "marked": "^17.0.1",
     "phoenix": "^1.7.0",
     "phoenix_html": "^4.0.0",
     "phoenix_live_view": "^1.0.0",

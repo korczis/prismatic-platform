@@ -113,6 +113,11 @@ import {
   SafetyGauge,
   TheoremTimelineChart
 } from './hooks/safety-proofs-charts.js';
+// Git Commit Browser hooks (marked.js markdown + clipboard)
+import {
+  CommitMarkdownRenderer,
+  CopyToClipboardHook
+} from './hooks/commit-browser.js';
 
 const {
   ChatInterface,
@@ -4518,6 +4523,10 @@ Hooks.D3Heatmap = D3Heatmap;
 
 // DD Entity Graph - Interactive Cytoscape.js visualization
 Hooks.DDEntityGraph = DDEntityGraph;
+
+// Git Commit Browser hooks
+Hooks.CommitMarkdownRenderer = CommitMarkdownRenderer;
+Hooks.CopyToClipboardHook = CopyToClipboardHook;
 
 export { ChartUtils };
 export default Hooks;

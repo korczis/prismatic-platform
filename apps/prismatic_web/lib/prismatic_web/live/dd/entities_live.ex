@@ -718,70 +718,107 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <li class="text-gray-700 dark:text-gray-300">{@entity.name}</li>
         </ol>
       </nav>
-      
-    <!-- Header -->
-      <div class="mb-6 flex items-start justify-between">
-        <div class="flex items-center gap-4">
-          <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
-          <div>
-            <%= if @editing do %>
-              <form phx-submit="save_entity" class="flex items-center gap-2">
-                <input
-                  type="text"
-                  name="name"
-                  value={@edit_name}
-                  autofocus
-                  class="text-2xl font-bold rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <button
-                  type="submit"
-                  class="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
-                >
-                  Save
-                </button>
-                <button
-                  type="button"
-                  phx-click="cancel_edit"
-                  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900"
-                >
-                  Cancel
-                </button>
-              </form>
-            <% else %>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
-            <% end %>
-            <p class="mt-1 text-gray-600 dark:text-gray-400">
-              {String.capitalize(to_string(@entity.type))} · {length(@relationships)} relationships
-            </p>
+
+      <!-- Header Card -->
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-4">
+            <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
+            <div>
+              <%= if @editing do %>
+                <form phx-submit="save_entity" class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    name="name"
+                    value={@edit_name}
+                    autofocus
+                    class="text-2xl font-bold rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  />
+                  <button
+                    type="submit"
+                    class="px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    phx-click="cancel_edit"
+                    class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              <% else %>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
+              <% end %>
+              <div class="mt-2 flex items-center gap-3 flex-wrap">
+                <span class={type_badge_class(@entity.type)}>
+                  {String.capitalize(to_string(@entity.type))}
+                </span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">
+                  {length(@relationships)} relationships
+                </span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">
+                  {map_size(@entity.identifiers)} identifiers
+                </span>
+                <span class="text-sm text-gray-500 dark:text-gray-400">
+                  {length(@entity.documents)} documents
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              phx-click="start_edit"
+              class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              Edit
+            </button>
+            <.link
+              navigate={~p"/dd/graph?entity=#{@entity.id}"}
+              class="px-4 py-2 text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
+            >
+              Explore Graph
+            </.link>
+            <button
+              phx-click="delete_entity_detail"
+              data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Delete
+            </button>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button
-            phx-click="start_edit"
-            class="px-4 py-2 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-          >
-            Edit
-          </button>
-          <.link
-            navigate={~p"/dd/graph?entity=#{@entity.id}"}
-            class="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
-          >
-            Explore Graph
-          </.link>
-          <button
-            phx-click="delete_entity_detail"
-            data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-            Delete
-          </button>
+
+        <!-- Stats Row -->
+        <div class="mt-5 grid grid-cols-2 md:grid-cols-5 gap-4 pt-5 border-t border-gray-200 dark:border-gray-700">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.identifiers)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Identifiers</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.attributes)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Attributes</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@relationships)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Relationships</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@entity.documents)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Documents</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.analysis)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Analyses</div>
+          </div>
         </div>
       </div>
-      
-    <!-- Tabs -->
+
+      <!-- Tabs -->
       <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav class="flex space-x-8">
           <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
@@ -798,12 +835,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </button>
         </nav>
       </div>
-      
-    <!-- Tab Content -->
+
+      <!-- Tab Content -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.entity_overview entity={@entity} show_analysis_form={@show_analysis_form} show_identifier_form={@show_identifier_form} show_attr_form={@show_attr_form} />
+            <.entity_overview entity={@entity} relationships={@relationships} related_entity_map={@related_entity_map} show_analysis_form={@show_analysis_form} show_identifier_form={@show_identifier_form} show_attr_form={@show_attr_form} />
           <% :relationships -> %>
             <.entity_relationships relationships={@relationships} entity={@entity} related_entity_map={@related_entity_map} show_rel_form={@show_rel_form} all_entities={@all_entities} />
           <% :network -> %>
@@ -1044,175 +1081,322 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   # Sub-components
 
   defp entity_overview(assigns) do
+    # Compute relationship breakdown for sidebar
+    outgoing_rels = Enum.filter(assigns.relationships, &(&1.from_id == assigns.entity.id))
+    incoming_rels = Enum.filter(assigns.relationships, &(&1.from_id != assigns.entity.id))
+
+    assigns =
+      assigns
+      |> assign(:outgoing_rels, outgoing_rels)
+      |> assign(:incoming_rels, incoming_rels)
+
     ~H"""
-    <div class="space-y-6">
-      <!-- Identifiers -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Identifiers</h3>
-          <button
-            phx-click="toggle_identifier_form"
-            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
-          >
-            <%= if @show_identifier_form, do: "Cancel", else: "+ Add Identifier" %>
-          </button>
-        </div>
-
-        <%= if @show_identifier_form do %>
-          <form phx-submit="add_identifier" class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Identifier</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
-                <input type="text" name="key" required placeholder="e.g., ico, email, linkedin" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-              </div>
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
-                <input type="text" name="value" required placeholder="e.g., 12345678" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-              </div>
-            </div>
-            <div class="mt-3 flex justify-end gap-2">
-              <button type="button" phx-click="toggle_identifier_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
-              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
-            </div>
-          </form>
-        <% end %>
-
-        <%= if map_size(@entity.identifiers) == 0 do %>
-          <%= unless @show_identifier_form do %>
-            <p class="text-gray-500 dark:text-gray-400">No identifiers</p>
-          <% end %>
-        <% else %>
-          <div class="grid grid-cols-2 gap-4">
-            <%= for {k, v} <- @entity.identifiers do %>
-              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
-                <div class="flex items-center justify-between">
-                  <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
-                  <button
-                    phx-click="remove_identifier"
-                    phx-value-key={k}
-                    data-confirm={"Remove identifier '#{k}'?"}
-                    class="text-gray-400 hover:text-red-600 text-xs"
-                  >
-                    Remove
-                  </button>
-                </div>
-                <div class="font-medium text-gray-900 dark:text-white">{v}</div>
-              </div>
-            <% end %>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column: Main Content -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Identifiers Table -->
+        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+              </svg>
+              Identifiers ({map_size(@entity.identifiers)})
+            </h3>
+            <button
+              phx-click="toggle_identifier_form"
+              class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+            >
+              <%= if @show_identifier_form, do: "Cancel", else: "+ Add" %>
+            </button>
           </div>
-        <% end %>
-      </div>
-      
-    <!-- Attributes -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Attributes</h3>
-          <button
-            phx-click="toggle_attr_form"
-            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
-          >
-            <%= if @show_attr_form, do: "Cancel", else: "+ Add Attribute" %>
-          </button>
-        </div>
 
-        <%= if @show_attr_form do %>
-          <form phx-submit="add_attribute" class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Attribute</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
-                <input type="text" name="key" required placeholder="e.g., risk_level, industry" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-              </div>
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
-                <input type="text" name="value" required placeholder="e.g., high, technology" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-              </div>
-            </div>
-            <div class="mt-3 flex justify-end gap-2">
-              <button type="button" phx-click="toggle_attr_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
-              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
-            </div>
-          </form>
-        <% end %>
-
-        <%= if map_size(@entity.attributes) == 0 do %>
-          <%= unless @show_attr_form do %>
-            <p class="text-gray-500 dark:text-gray-400">No attributes</p>
-          <% end %>
-        <% else %>
-          <div class="grid grid-cols-2 gap-4">
-            <%= for {k, v} <- @entity.attributes do %>
-              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
-                <div class="flex items-center justify-between">
-                  <div class="text-xs text-gray-500 dark:text-gray-400 uppercase">{k}</div>
-                  <button
-                    phx-click="remove_attribute"
-                    phx-value-key={k}
-                    data-confirm={"Remove attribute '#{k}'?"}
-                    class="text-gray-400 hover:text-red-600 text-xs"
-                  >
-                    Remove
-                  </button>
+          <%= if @show_identifier_form do %>
+            <form phx-submit="add_identifier" class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                  <input type="text" name="key" required placeholder="e.g., ico, email, linkedin" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
-                <div class="font-medium text-gray-900 dark:text-white">{inspect(v)}</div>
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                  <input type="text" name="value" required placeholder="e.g., 12345678" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                </div>
               </div>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-      
-    <!-- Analysis -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Analysis Results</h3>
-          <button
-            phx-click="toggle_analysis_form"
-            class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
-          >
-            <%= if @show_analysis_form, do: "Cancel", else: "+ Add Analysis" %>
-          </button>
+              <div class="mt-3 flex justify-end gap-2">
+                <button type="button" phx-click="toggle_identifier_form" class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400">Cancel</button>
+                <button type="submit" class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+              </div>
+            </form>
+          <% end %>
+
+          <%= if map_size(@entity.identifiers) == 0 do %>
+            <div class="p-8 text-center">
+              <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0" />
+              </svg>
+              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No identifiers added yet.</p>
+            </div>
+          <% else %>
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-900">
+                <tr>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Type</th>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Value</th>
+                  <th class="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                <%= for {k, v} <- @entity.identifiers do %>
+                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                    <td class="px-4 py-3">
+                      <span class={identifier_badge_class(k)}>
+                        {k}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{v}</td>
+                    <td class="px-4 py-3 text-right">
+                      <button
+                        phx-click="remove_identifier"
+                        phx-value-key={k}
+                        data-confirm={"Remove identifier '#{k}'?"}
+                        class="text-gray-400 hover:text-red-600 dark:hover:text-red-400 text-xs"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          <% end %>
         </div>
 
-        <%= if @show_analysis_form do %>
-          <form phx-submit="add_analysis" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Analysis</h4>
+        <!-- Attributes -->
+        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              Attributes ({map_size(@entity.attributes)})
+            </h3>
+            <button
+              phx-click="toggle_attr_form"
+              class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+            >
+              <%= if @show_attr_form, do: "Cancel", else: "+ Add" %>
+            </button>
+          </div>
+
+          <%= if @show_attr_form do %>
+            <form phx-submit="add_attribute" class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                  <input type="text" name="key" required placeholder="e.g., risk_level, industry" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                  <input type="text" name="value" required placeholder="e.g., high, technology" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                </div>
+              </div>
+              <div class="mt-3 flex justify-end gap-2">
+                <button type="button" phx-click="toggle_attr_form" class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400">Cancel</button>
+                <button type="submit" class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+              </div>
+            </form>
+          <% end %>
+
+          <%= if map_size(@entity.attributes) == 0 do %>
+            <div class="p-8 text-center">
+              <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No attributes defined yet.</p>
+            </div>
+          <% else %>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              <%= for {k, v} <- @entity.attributes do %>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{k}</span>
+                    <button
+                      phx-click="remove_attribute"
+                      phx-value-key={k}
+                      data-confirm={"Remove attribute '#{k}'?"}
+                      class="text-gray-400 hover:text-red-600 text-xs"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-white break-words">{inspect(v)}</div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Analysis Results ({map_size(@entity.analysis)})
+            </h3>
+            <button
+              phx-click="toggle_analysis_form"
+              class="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
+            >
+              <%= if @show_analysis_form, do: "Cancel", else: "+ Add" %>
+            </button>
+          </div>
+
+          <%= if @show_analysis_form do %>
+            <form phx-submit="add_analysis" class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800">
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Category *</label>
+                  <input type="text" name="category" required placeholder="e.g., risk_assessment, financial_review" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Results (JSON) *</label>
+                  <textarea name="results" rows="6" required placeholder={"{\n  \"score\": 85,\n  \"findings\": [\"clean record\"]\n}"} class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"></textarea>
+                </div>
+              </div>
+              <div class="mt-3 flex justify-end gap-2">
+                <button type="button" phx-click="toggle_analysis_form" class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400">Cancel</button>
+                <button type="submit" class="px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+              </div>
+            </form>
+          <% end %>
+
+          <%= if map_size(@entity.analysis) > 0 do %>
+            <div class="p-4 space-y-4">
+              <%= for {category, data} <- @entity.analysis do %>
+                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="px-2 py-1 text-xs font-medium bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-300 rounded">{category}</span>
+                    <%= if is_map(data) and Map.has_key?(data, :analyzed_at) do %>
+                      <span class="text-xs text-gray-400 dark:text-gray-500">{format_date(data.analyzed_at)}</span>
+                    <% end %>
+                  </div>
+                  <pre class="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded p-3 overflow-x-auto">{Jason.encode!(data, pretty: true)}</pre>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="p-8 text-center">
+              <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No analysis results yet.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Right Column: Sidebar -->
+      <div class="space-y-6">
+        <!-- Entity Metadata -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Entity Details</h3>
+          <dl class="space-y-3">
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Type</dt>
+              <dd class="mt-0.5"><span class={type_badge_class(@entity.type)}>{String.capitalize(to_string(@entity.type))}</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Entity ID</dt>
+              <dd class="text-xs font-mono text-gray-700 dark:text-gray-300 mt-0.5 break-all">{@entity.id}</dd>
+            </div>
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Created</dt>
+              <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{format_date(@entity.created_at)}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Last Updated</dt>
+              <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{format_date(@entity.updated_at)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Connections Summary -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Connections</h3>
+          <%= if length(@relationships) > 0 do %>
             <div class="space-y-3">
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Category *</label>
-                <input type="text" name="category" required placeholder="e.g., risk_assessment, financial_review" class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500 dark:text-gray-400">Outgoing</span>
+                <span class="font-medium text-green-600 dark:text-green-400">{length(@outgoing_rels)}</span>
               </div>
-              <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Results (JSON) *</label>
-                <textarea name="results" rows="6" required placeholder={"{\n  \"score\": 85,\n  \"findings\": [\"clean record\"]\n}"} class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"></textarea>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-gray-500 dark:text-gray-400">Incoming</span>
+                <span class="font-medium text-orange-600 dark:text-orange-400">{length(@incoming_rels)}</span>
+              </div>
+              <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
+                <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">Connected Entities</div>
+                <div class="space-y-1.5">
+                  <%= for {_id, related} <- Enum.take(@related_entity_map, 5) do %>
+                    <.link navigate={~p"/dd/entities/#{related.id}"} class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                      <span class={entity_icon_class(related.type) <> " !p-1 !text-xs"}>{entity_icon(related.type)}</span>
+                      <span class="text-xs text-gray-700 dark:text-gray-300 truncate">{related.name}</span>
+                    </.link>
+                  <% end %>
+                  <%= if map_size(@related_entity_map) > 5 do %>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 pl-2">
+                      +{map_size(@related_entity_map) - 5} more
+                    </p>
+                  <% end %>
+                </div>
               </div>
             </div>
-            <div class="mt-3 flex justify-end gap-2">
-              <button type="button" phx-click="toggle_analysis_form" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Cancel</button>
-              <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save</button>
+          <% else %>
+            <div class="text-center py-4">
+              <p class="text-xs text-gray-400 dark:text-gray-500">No connections yet.</p>
             </div>
-          </form>
-        <% end %>
+          <% end %>
+        </div>
 
-        <%= if map_size(@entity.analysis) > 0 do %>
-          <%= for {category, data} <- @entity.analysis do %>
-            <div class="mb-4 bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-              <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{category}</div>
-              <pre class="text-xs text-gray-600 dark:text-gray-400">{Jason.encode!(data, pretty: true)}</pre>
+        <!-- Documents Summary -->
+        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Documents ({length(@entity.documents)})</h3>
+          <%= if length(@entity.documents) > 0 do %>
+            <div class="space-y-2">
+              <%= for doc <- Enum.take(@entity.documents, 4) do %>
+                <div class="flex items-center gap-2 text-sm">
+                  <span class="text-gray-400">&#128196;</span>
+                  <span class="text-gray-700 dark:text-gray-300 truncate">{doc.name}</span>
+                  <span class={doc_type_badge_class(doc.type) <> " ml-auto flex-shrink-0"}>{doc.type}</span>
+                </div>
+              <% end %>
+              <%= if length(@entity.documents) > 4 do %>
+                <p class="text-xs text-gray-400 dark:text-gray-500">
+                  +{length(@entity.documents) - 4} more
+                </p>
+              <% end %>
             </div>
+          <% else %>
+            <p class="text-xs text-gray-400 dark:text-gray-500">No documents attached.</p>
           <% end %>
-        <% else %>
-          <%= unless @show_analysis_form do %>
-            <p class="text-gray-500 dark:text-gray-400">No analysis results yet.</p>
-          <% end %>
+        </div>
+
+        <!-- Entity Metadata Map -->
+        <%= if map_size(@entity.metadata) > 0 do %>
+          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Metadata</h3>
+            <dl class="space-y-2">
+              <%= for {key, value} <- @entity.metadata do %>
+                <div>
+                  <dt class="text-xs text-gray-500 dark:text-gray-400 uppercase">{key}</dt>
+                  <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{inspect(value)}</dd>
+                </div>
+              <% end %>
+            </dl>
+          </div>
         <% end %>
-      </div>
-      
-    <!-- Metadata -->
-      <div class="text-sm text-gray-500 dark:text-gray-400">
-        <div>ID: <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">{@entity.id}</code></div>
-        <div>Created: {format_date(@entity.created_at)}</div>
-        <div>Updated: {format_date(@entity.updated_at)}</div>
       </div>
     </div>
     """
@@ -1543,6 +1727,34 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </div>
     <% end %>
     """
+  end
+
+  defp identifier_badge_class(key) do
+    base = "px-2 py-0.5 text-xs font-medium rounded"
+    key_lower = String.downcase(to_string(key))
+
+    cond do
+      key_lower in ~w(email e-mail mail) ->
+        "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+
+      key_lower in ~w(ico ic company_id business_id din) ->
+        "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+
+      key_lower in ~w(phone tel mobile) ->
+        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+
+      key_lower in ~w(linkedin twitter facebook github social) ->
+        "#{base} bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
+
+      key_lower in ~w(domain url website web) ->
+        "#{base} bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+
+      key_lower in ~w(address city country location) ->
+        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+
+      true ->
+        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+    end
   end
 
   defp doc_type_badge_class(type) do

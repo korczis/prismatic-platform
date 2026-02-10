@@ -968,6 +968,10 @@ defmodule PrismaticWeb.Router do
     live "/dd/legacy", DueDiligenceLive, :index
     live "/dd/legacy/:id", DueDiligenceLive, :show
 
+    # Git Commit Browser - Repository history exploration
+    live "/commits", Commits.CommitsLive, :index
+    live "/commits/:sha", Commits.CommitDetailLive, :show
+
     # Academy - Interactive Learning Platform
     live "/academy", Academy.DashboardLive, :index
     live "/academy/cases", Academy.CasesLive, :index

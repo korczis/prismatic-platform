@@ -2,6 +2,9 @@ defmodule PrismaticWeb.Layouts do
   @moduledoc """
   This module holds layouts and related functionality
   used by your application.
+
+  Includes sidebar navigation helper functions for the Flowbite app shell
+  layout used in `app.html.heex`.
   """
   use PrismaticWeb, :html
 
@@ -91,6 +94,106 @@ defmodule PrismaticWeb.Layouts do
     """
   end
 
-  # Returns CSS classes for HAWKEYE sidebar navigation links.
-  # Note: Reserved for future HAWKEYE sidebar implementation
+  # ---------------------------------------------------------------------------
+  # Sidebar Navigation Helpers
+  # Used by app.html.heex to compute active states for the Flowbite sidebar.
+  # ---------------------------------------------------------------------------
+
+  @sidebar_link_base "flex items-center p-2 rounded-lg transition-colors duration-150 group"
+  @sidebar_link_active "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 font-medium"
+  @sidebar_link_inactive "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+
+  @sidebar_collapse_base "flex items-center w-full p-2 text-base rounded-lg transition-colors duration-150 group"
+
+  @sidebar_sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150"
+  @sidebar_sublink_active "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 font-medium"
+  @sidebar_sublink_inactive "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+
+  @doc """
+  Returns CSS classes for a top-level sidebar navigation link.
+
+  Checks `assigns[:current_page]` against the given `page_atoms` list,
+  falling back to URI prefix matching via `assigns[:current_uri]`.
+  """
+  @spec sidebar_link_classes(map(), String.t(), list(atom())) :: String.t()
+  def sidebar_link_classes(assigns, href_prefix, page_atoms) do
+    if sidebar_active?(assigns, href_prefix, page_atoms) do
+      "#{@sidebar_link_base} #{@sidebar_link_active}"
+    else
+      "#{@sidebar_link_base} #{@sidebar_link_inactive}"
+    end
+  end
+
+  @doc """
+  Returns CSS classes for a collapsible sidebar group button.
+
+  Highlights the button when any child route in the section is active.
+  """
+  @spec sidebar_collapse_button_classes(map(), list(String.t()), list(atom())) :: String.t()
+  def sidebar_collapse_button_classes(assigns, href_prefixes, page_atoms) do
+    if sidebar_section_active?(assigns, href_prefixes, page_atoms) do
+      "#{@sidebar_collapse_base} #{@sidebar_link_active}"
+    else
+      "#{@sidebar_collapse_base} #{@sidebar_link_inactive}"
+    end
+  end
+
+  @doc """
+  Returns CSS classes for a collapsible sidebar submenu container.
+
+  Shows the submenu (removes `hidden`) when the section is active.
+  """
+  @spec sidebar_submenu_classes(map(), list(String.t()), list(atom())) :: String.t()
+  def sidebar_submenu_classes(assigns, href_prefixes, page_atoms) do
+    if sidebar_section_active?(assigns, href_prefixes, page_atoms) do
+      "py-1 space-y-1"
+    else
+      "hidden py-1 space-y-1"
+    end
+  end
+
+  @doc """
+  Returns CSS classes for a sidebar sub-link inside a collapsible group.
+  """
+  @spec sidebar_sublink_classes(map(), String.t(), list(atom())) :: String.t()
+  def sidebar_sublink_classes(assigns, href, page_atoms) do
+    if sidebar_active?(assigns, href, page_atoms) do
+      "#{@sidebar_sublink_base} #{@sidebar_sublink_active}"
+    else
+      "#{@sidebar_sublink_base} #{@sidebar_sublink_inactive}"
+    end
+  end
+
+  # Determines if a sidebar link is active by checking the current_page assign
+  # against a list of matching page atoms, or by checking the current URI against
+  # a path prefix.
+  @spec sidebar_active?(map(), String.t(), list(atom())) :: boolean()
+  defp sidebar_active?(assigns, href_prefix, page_atoms) do
+    current_page = assigns[:current_page]
+
+    if current_page && current_page in page_atoms do
+      true
+    else
+      current_uri = assigns[:current_uri] || ""
+
+      is_binary(current_uri) && current_uri != "" &&
+        String.starts_with?(current_uri, href_prefix)
+    end
+  end
+
+  # Determines if a sidebar section (collapsible group) should be expanded.
+  # Checks if any child route under the section is currently active.
+  @spec sidebar_section_active?(map(), list(String.t()), list(atom())) :: boolean()
+  defp sidebar_section_active?(assigns, href_prefixes, page_atoms) do
+    current_page = assigns[:current_page]
+
+    if current_page && current_page in page_atoms do
+      true
+    else
+      current_uri = assigns[:current_uri] || ""
+
+      is_binary(current_uri) && current_uri != "" &&
+        Enum.any?(href_prefixes, &String.starts_with?(current_uri, &1))
+    end
+  end
 end

@@ -223,6 +223,14 @@ defmodule PrismaticWeb.Academy.CaseLive do
   # -- Private Components --
 
   defp case_header(assigns) do
+    objectives_count = length(Map.get(assigns.case_data, :learning_objectives, []))
+    evidence_count = length(Map.get(assigns.case_data, :evidence_types, []))
+
+    assigns =
+      assigns
+      |> assign(:objectives_count, objectives_count)
+      |> assign(:evidence_count, evidence_count)
+
     ~H"""
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
       <div class="flex items-start justify-between">
@@ -236,38 +244,47 @@ defmodule PrismaticWeb.Academy.CaseLive do
           <p class="text-gray-600 dark:text-gray-400 mb-4">
             {@case_data.description}
           </p>
-          <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span class="flex items-center gap-1">
+          <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 flex-wrap">
+            <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {@case_data.estimated_duration} min
             </span>
-            <span class="flex items-center gap-1">
+            <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
               Lab: {@case_data.lab_type}
             </span>
-            <div class="flex items-center gap-1 flex-wrap">
+            <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
-              <%= for tag <- @case_data.tags do %>
-                <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-xs">
-                  {tag}
-                </span>
-              <% end %>
-            </div>
+              {@objectives_count} objectives
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              {@evidence_count} evidence types
+            </span>
+          </div>
+          <div class="mt-3 flex items-center gap-2 flex-wrap">
+            <%= for tag <- @case_data.tags do %>
+              <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-medium border border-blue-200 dark:border-blue-800">
+                {tag}
+              </span>
+            <% end %>
           </div>
         </div>
         <div class="ml-4 flex-shrink-0">
           <%= if @session do %>
-            <div class="text-center">
+            <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                 Session Active
               </span>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
                 {format_session_id(@session.session_id)}
               </p>
             </div>
@@ -275,8 +292,12 @@ defmodule PrismaticWeb.Academy.CaseLive do
             <button
               phx-click="start_session"
               disabled={@session_starting}
-              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
+              class="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm inline-flex items-center gap-2"
             >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
               <%= if @session_starting do %>
                 Starting...
               <% else %>
@@ -291,53 +312,193 @@ defmodule PrismaticWeb.Academy.CaseLive do
   end
 
   defp overview_tab(assigns) do
+    objectives = Map.get(assigns.case_data, :learning_objectives, [])
+    prerequisites = Map.get(assigns.case_data, :prerequisites, [])
+    evidence_types = Map.get(assigns.case_data, :evidence_types, [])
+    success_criteria = Map.get(assigns.case_data, :success_criteria, %{})
+
+    assigns =
+      assigns
+      |> assign(:objectives, objectives)
+      |> assign(:prerequisites, prerequisites)
+      |> assign(:evidence_types, evidence_types)
+      |> assign(:success_criteria, success_criteria)
+
     ~H"""
+    <!-- Quick Stats Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50">
+            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-gray-900 dark:text-white">{@case_data.estimated_duration}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Minutes</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/50">
+            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-gray-900 dark:text-white">{length(@objectives)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Objectives</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50">
+            <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-gray-900 dark:text-white">{length(@evidence_types)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Evidence Types</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900/50">
+            <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xl font-bold text-gray-900 dark:text-white">{map_size(@success_criteria)}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Success Criteria</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Main Content -->
       <div class="lg:col-span-2 space-y-6">
-        <!-- Description / Narrative -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            Case Description
+        <!-- Narrative -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Case Narrative
           </h2>
           <div class="prose prose-sm dark:prose-invert max-w-none">
             <pre class="whitespace-pre-wrap text-gray-700 dark:text-gray-300 font-sans text-sm leading-relaxed"><%= Map.get(@case_data, :narrative, @case_data.description) %></pre>
           </div>
         </div>
+
+        <!-- Learning Objectives (Full) -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Learning Objectives
+          </h2>
+          <div class="space-y-3">
+            <%= for {objective, idx} <- Enum.with_index(@objectives) do %>
+              <div class="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/30">
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 text-xs font-bold">
+                  {idx + 1}
+                </div>
+                <span class="text-sm text-gray-700 dark:text-gray-300">{objective}</span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Evidence Types Required -->
+        <%= if length(@evidence_types) > 0 do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Required Evidence
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <%= for evidence_type <- @evidence_types do %>
+                <div class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/10 rounded-lg border border-purple-100 dark:border-purple-900/30">
+                  <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-purple-100 dark:bg-purple-900/50">
+                    <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      {format_evidence_type(evidence_type)}
+                    </span>
+                    <span class="block text-xs text-gray-500 dark:text-gray-400">
+                      Not collected yet
+                    </span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
       </div>
 
       <!-- Sidebar -->
       <div class="space-y-6">
-        <!-- Learning Objectives -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-            Learning Objectives
-          </h3>
-          <ul class="space-y-2">
-            <%= for objective <- Map.get(@case_data, :learning_objectives, []) do %>
-              <li class="flex items-start gap-2">
-                <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                </svg>
-                <span class="text-sm text-gray-700 dark:text-gray-300">{objective}</span>
-              </li>
-            <% end %>
-          </ul>
+        <!-- Case Details Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Case Details</h3>
+          <dl class="space-y-3">
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Difficulty</dt>
+              <dd><.difficulty_badge difficulty={@case_data.difficulty} /></dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Duration</dt>
+              <dd class="text-sm font-medium text-gray-900 dark:text-white">{@case_data.estimated_duration} min</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Lab Type</dt>
+              <dd>
+                <span class="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
+                  {@case_data.lab_type}
+                </span>
+              </dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Slug</dt>
+              <dd class="text-xs font-mono text-gray-700 dark:text-gray-300">{@case_data.slug}</dd>
+            </div>
+          </dl>
         </div>
 
         <!-- Prerequisites -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Prerequisites
           </h3>
-          <%= if Map.get(@case_data, :prerequisites, []) == [] do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400 italic">
-              No prerequisites - open to all skill levels
-            </p>
+          <%= if @prerequisites == [] do %>
+            <div class="p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/30">
+              <p class="text-sm text-green-700 dark:text-green-400 flex items-center gap-2">
+                <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                No prerequisites - open to all
+              </p>
+            </div>
           <% else %>
             <ul class="space-y-2">
-              <%= for prereq <- Map.get(@case_data, :prerequisites, []) do %>
-                <li class="flex items-center gap-2">
+              <%= for prereq <- @prerequisites do %>
+                <li class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg">
                   <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -349,21 +510,38 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
 
         <!-- Success Criteria -->
-        <%= if Map.get(@case_data, :success_criteria) do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+        <%= if map_size(@success_criteria) > 0 do %>
+          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+              </svg>
               Success Criteria
             </h3>
-            <ul class="space-y-2">
-              <%= for {key, value} <- Map.get(@case_data, :success_criteria, %{}) do %>
-                <li class="flex items-center justify-between text-sm">
+            <div class="space-y-2">
+              <%= for {key, value} <- @success_criteria do %>
+                <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-900 rounded-lg text-sm">
                   <span class="text-gray-600 dark:text-gray-400">{format_criteria_key(key)}</span>
-                  <span class="font-medium text-gray-900 dark:text-white">{format_criteria_value(value)}</span>
-                </li>
+                  <span class={"font-medium " <> if(format_criteria_value(value) == "Required", do: "text-green-600 dark:text-green-400", else: "text-gray-900 dark:text-white")}>
+                    {format_criteria_value(value)}
+                  </span>
+                </div>
               <% end %>
-            </ul>
+            </div>
           </div>
         <% end %>
+
+        <!-- Tags -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Tags</h3>
+          <div class="flex flex-wrap gap-2">
+            <%= for tag <- @case_data.tags do %>
+              <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-medium border border-blue-200 dark:border-blue-800">
+                {tag}
+              </span>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
     """
