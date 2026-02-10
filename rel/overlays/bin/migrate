@@ -24,8 +24,10 @@ while [ $attempt -le $max_attempts ]; do
     fi
 
     if [ $attempt -eq $max_attempts ]; then
-        echo "[ERROR] Database connection failed after $max_attempts attempts"
-        exit 1
+        echo "[WARN] Database connection failed after $max_attempts attempts"
+        echo "[WARN] Skipping migrations - app will start without DB migrations"
+        echo "[WARN] Run migrations manually: fly ssh console -C '/app/bin/prismatic eval \"Prismatic.Release.migrate()\"'"
+        exit 0
     fi
 
     echo "[INFO] Attempt $attempt/$max_attempts - waiting 2 seconds..."
