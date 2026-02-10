@@ -92,6 +92,7 @@ defmodule PrismaticLabs.Schemas.LabExecution do
     now = DateTime.truncate(DateTime.utc_now(), :second)
 
     execution
+    |> change(%{})
     |> put_change(:status, "timeout")
     |> put_change(:completed_at, now)
     |> put_change(:error_message, "Execution timed out")

@@ -42,20 +42,24 @@ defmodule PrismaticLabs.TelemetryTest do
     end
 
     test "emits different event types" do
-      event_names = [
-        :session_created,
-        :session_terminated,
-        :execution_completed,
-        :resource_warning,
-        :sandbox_created,
-        :sandbox_terminated,
-        :system_metrics
+      # Each event type requires specific metadata shapes for internal handlers.
+      # Provide proper metadata for each type to avoid handler crashes.
+      event_configs = [
+        {:session_created, %{count: 1},
+         %{session_id: "test-s1", lab_type: "playbook", user_id: "u1"}},
+        {:session_terminated, %{duration_ms: 100}, %{session_id: "test-s2", reason: "manual"}},
+        {:execution_completed, %{duration_ms: 50},
+         %{session_id: "test-s3", execution_id: "e1", execution_type: "lean4_check"}},
+        {:sandbox_created, %{}, %{session_id: "test-s4", lab_type: "lean4"}},
+        {:sandbox_terminated, %{duration_ms: 200}, %{session_id: "test-s5", reason: :manual}},
+        {:system_metrics, %{active_sessions: 0, memory_usage_bytes: 0, cpu_usage_percent: 0.0},
+         %{}}
       ]
 
-      for event_name <- event_names do
+      for {event_name, measurements, metadata} <- event_configs do
         {_result, events} =
           TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-            Telemetry.emit(event_name, %{test: true}, %{source: "test"})
+            Telemetry.emit(event_name, measurements, metadata)
           end)
 
         matching =

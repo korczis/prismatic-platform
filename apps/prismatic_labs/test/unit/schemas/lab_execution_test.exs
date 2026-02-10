@@ -133,10 +133,16 @@ defmodule PrismaticLabs.Schemas.LabExecutionTest do
         status: "pending"
       }
 
-      for status <- ~w(pending running completed failed timeout) do
+      # "pending" is already the default, so change/2 won't record it as a change.
+      # Test non-default statuses with get_change, and "pending" with get_field.
+      for status <- ~w(running completed failed timeout) do
         changeset = LabExecution.status_changeset(execution, status)
         assert Ecto.Changeset.get_change(changeset, :status) == status
       end
+
+      # For "pending" (same as current value), get_field should return it
+      changeset = LabExecution.status_changeset(execution, "pending")
+      assert Ecto.Changeset.get_field(changeset, :status) == "pending"
     end
 
     test "sets completed_at for terminal statuses" do

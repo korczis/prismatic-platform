@@ -135,7 +135,7 @@ defmodule PrismaticLabs.Executors.BlackboardExecutor do
     pattern = Map.get(input_data, "pattern")
     agent_id = Map.get(input_data, "agent_id")
 
-    if pattern and agent_id do
+    if pattern && agent_id do
       {:ok,
        %{
          "operation" => "subscribe",
