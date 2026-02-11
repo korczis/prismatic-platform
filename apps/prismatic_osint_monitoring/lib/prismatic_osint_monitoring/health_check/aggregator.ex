@@ -50,7 +50,7 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Aggregator do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting HealthCheck Aggregator")
+    Logger.debug("Starting HealthCheck Aggregator")
 
     state = %State{
       adapter_statuses: %{},

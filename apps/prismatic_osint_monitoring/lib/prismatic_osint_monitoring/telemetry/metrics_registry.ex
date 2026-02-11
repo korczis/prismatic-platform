@@ -17,7 +17,10 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
   alias Telemetry.Metrics
 
   @type metric ::
-          Metrics.Counter.t() | Metrics.Sum.t() | Metrics.Summary.t() | Metrics.LastValue.t()
+          Metrics.Counter.t()
+          | Metrics.Sum.t()
+          | Metrics.Distribution.t()
+          | Metrics.LastValue.t()
 
   ## Client API
 
@@ -35,10 +38,10 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
 
   @impl true
   def init(_opts) do
-    Logger.info("Initializing Telemetry Metrics Registry")
+    Logger.debug("Initializing Telemetry Metrics Registry")
 
     metrics = define_metrics()
-    Logger.info("Registered #{length(metrics)} telemetry metrics")
+    Logger.debug("Registered #{length(metrics)} telemetry metrics")
 
     {:ok, %{metrics: metrics}}
   end
@@ -49,6 +52,8 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
   end
 
   ## Private Functions
+
+  @duration_buckets [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10_000, 30_000]
 
   defp define_metrics do
     [
@@ -65,10 +70,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
         description: "Total number of investigation errors",
         tags: [:source, :type, :error_type]
       ),
-      Metrics.summary("prismatic.osint.investigation.duration",
+      Metrics.distribution("prismatic.osint.investigation.duration",
         description: "Investigation duration in milliseconds",
         tags: [:source, :type],
-        unit: {:native, :millisecond}
+        unit: {:native, :millisecond},
+        reporter_options: [buckets: @duration_buckets]
       ),
       Metrics.last_value("prismatic.osint.investigation.active",
         description: "Number of currently active investigations",
@@ -80,10 +86,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
         description: "Total provider requests",
         tags: [:provider, :status]
       ),
-      Metrics.summary("prismatic.osint.provider.duration",
+      Metrics.distribution("prismatic.osint.provider.duration",
         description: "Provider request duration in milliseconds",
         tags: [:provider],
-        unit: {:native, :millisecond}
+        unit: {:native, :millisecond},
+        reporter_options: [buckets: @duration_buckets]
       ),
       Metrics.counter("prismatic.osint.provider.findings.count",
         description: "Total findings generated",
@@ -107,10 +114,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
         description: "Total health check executions",
         tags: [:adapter, :status]
       ),
-      Metrics.summary("prismatic.osint.adapter.health_check.duration",
+      Metrics.distribution("prismatic.osint.adapter.health_check.duration",
         description: "Health check duration in milliseconds",
         tags: [:adapter],
-        unit: {:native, :millisecond}
+        unit: {:native, :millisecond},
+        reporter_options: [buckets: @duration_buckets]
       ),
 
       # Rate Limiting Metrics
@@ -122,10 +130,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
         description: "Total rate limit waits",
         tags: [:source]
       ),
-      Metrics.summary("prismatic.osint.rate_limit.wait.duration",
+      Metrics.distribution("prismatic.osint.rate_limit.wait.duration",
         description: "Rate limit wait duration in milliseconds",
         tags: [:source],
-        unit: {:native, :millisecond}
+        unit: {:native, :millisecond},
+        reporter_options: [buckets: @duration_buckets]
       ),
       Metrics.last_value("prismatic.osint.rate_limit.utilization",
         description: "Rate limiter utilization percentage",
@@ -137,10 +146,11 @@ defmodule PrismaticOsintMonitoring.Telemetry.MetricsRegistry do
         description: "Total source searches",
         tags: [:source, :status]
       ),
-      Metrics.summary("prismatic.osint.source.search.duration",
+      Metrics.distribution("prismatic.osint.source.search.duration",
         description: "Source search duration in milliseconds",
         tags: [:source],
-        unit: {:native, :millisecond}
+        unit: {:native, :millisecond},
+        reporter_options: [buckets: @duration_buckets]
       ),
       Metrics.counter("prismatic.osint.source.results.count",
         description: "Total results returned from sources",

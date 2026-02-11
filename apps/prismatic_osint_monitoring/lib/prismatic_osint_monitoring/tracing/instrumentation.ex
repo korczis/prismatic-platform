@@ -31,7 +31,7 @@ defmodule PrismaticOsintMonitoring.Tracing.Instrumentation do
 
   @impl true
   def init(_opts) do
-    Logger.info("Attaching tracing instrumentation handlers")
+    Logger.debug("Attaching tracing instrumentation handlers")
 
     # Attach OpenTelemetry handlers to telemetry events if available
     otel_mod = :opentelemetry_telemetry
@@ -48,9 +48,9 @@ defmodule PrismaticOsintMonitoring.Tracing.Instrumentation do
         }
       ])
 
-      Logger.info("Tracing instrumentation active for #{length(@events)} events")
+      Logger.debug("Tracing instrumentation active for #{length(@events)} events")
     else
-      Logger.info("OpenTelemetry telemetry not available - tracing instrumentation disabled")
+      Logger.debug("OpenTelemetry telemetry not available - tracing instrumentation disabled")
     end
 
     {:ok, %{}}

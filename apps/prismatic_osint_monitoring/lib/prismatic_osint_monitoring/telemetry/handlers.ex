@@ -36,7 +36,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
 
   @impl true
   def init(_opts) do
-    Logger.info("Attaching telemetry handlers for OSINT events")
+    Logger.debug("Attaching telemetry handlers for OSINT events")
 
     Enum.each(@events, fn event ->
       handler_id = telemetry_handler_id(event)
@@ -53,7 +53,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Handlers do
       )
     end)
 
-    Logger.info("Attached #{length(@events)} telemetry event handlers")
+    Logger.debug("Attached #{length(@events)} telemetry event handlers")
 
     {:ok, %{}}
   end

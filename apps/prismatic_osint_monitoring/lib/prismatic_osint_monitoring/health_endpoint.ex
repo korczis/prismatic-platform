@@ -263,7 +263,7 @@ defmodule PrismaticOsintMonitoring.HealthEndpoint do
     port =
       Application.get_env(:prismatic_osint_monitoring, :health_endpoint_port, @default_port)
 
-    Logger.info("[HealthEndpoint] Initialized (port config: #{port})")
+    Logger.debug("[HealthEndpoint] Initialized (port config: #{port})")
 
     {:ok, %{port: port}}
   end

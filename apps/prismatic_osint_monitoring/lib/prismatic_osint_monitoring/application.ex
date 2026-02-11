@@ -39,7 +39,7 @@ defmodule PrismaticOsintMonitoring.Application do
   @impl true
   def start(_type, _args) do
     if Application.get_env(:prismatic_osint_monitoring, :enabled, true) do
-      Logger.info("Starting PrismaticOsintMonitoring - Production Observability Infrastructure")
+      Logger.debug("Starting PrismaticOsintMonitoring - Production Observability Infrastructure")
 
       children = [
         # Telemetry metrics collection and reporting
@@ -62,9 +62,9 @@ defmodule PrismaticOsintMonitoring.Application do
 
       case Supervisor.start_link(children, opts) do
         {:ok, pid} ->
-          Logger.info("PrismaticOsintMonitoring started successfully")
+          Logger.debug("PrismaticOsintMonitoring started successfully")
 
-          Logger.info(
+          Logger.debug(
             "Prometheus metrics available at http://localhost:#{prometheus_port()}/metrics"
           )
 

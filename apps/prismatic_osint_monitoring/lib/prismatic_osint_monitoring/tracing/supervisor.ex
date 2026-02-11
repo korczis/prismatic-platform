@@ -23,7 +23,7 @@ defmodule PrismaticOsintMonitoring.Tracing.Supervisor do
 
   @impl Supervisor
   def init(_opts) do
-    Logger.info("Starting Tracing Supervisor")
+    Logger.debug("Starting Tracing Supervisor")
 
     children = [
       # OpenTelemetry configuration

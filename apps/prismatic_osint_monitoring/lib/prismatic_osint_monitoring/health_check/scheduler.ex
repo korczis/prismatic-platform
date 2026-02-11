@@ -27,7 +27,7 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Scheduler do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting HealthCheck Scheduler")
+    Logger.debug("Starting HealthCheck Scheduler")
 
     interval =
       Application.get_env(:prismatic_osint_monitoring, :health_check_interval, @default_interval)

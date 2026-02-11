@@ -16,7 +16,7 @@ defmodule PrismaticOsintMonitoring.Tracing.Setup do
 
   @impl true
   def init(_opts) do
-    Logger.info("Configuring OpenTelemetry tracing")
+    Logger.debug("Configuring OpenTelemetry tracing")
 
     # Configure OpenTelemetry
     configure_opentelemetry()
@@ -38,7 +38,7 @@ defmodule PrismaticOsintMonitoring.Tracing.Setup do
 
     sample_rate = Application.get_env(:prismatic_osint_monitoring, :trace_sample_rate, 1.0)
 
-    Logger.info("OpenTelemetry configuration",
+    Logger.debug("OpenTelemetry configuration",
       endpoint: otlp_endpoint,
       service_name: service_name,
       sample_rate: sample_rate

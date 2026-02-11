@@ -16,7 +16,7 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting Telemetry Supervisor")
+    Logger.debug("Starting Telemetry Supervisor")
 
     children = [
       # Telemetry poller for periodic metrics
@@ -149,56 +149,70 @@ defmodule PrismaticOsintMonitoring.Telemetry.Supervisor do
   end
 
   defp adapter_health_status do
-    # Query health check system for adapter status
-    case PrismaticOsintMonitoring.HealthCheck.Aggregator.current_status() do
-      {:ok, status} ->
-        %{
-          healthy_adapters: Map.get(status, :healthy, 0),
-          degraded_adapters: Map.get(status, :degraded, 0),
-          unhealthy_adapters: Map.get(status, :unhealthy, 0),
-          unknown_adapters: Map.get(status, :unknown, 0)
-        }
+    if Process.whereis(PrismaticOsintMonitoring.HealthCheck.Aggregator) do
+      case PrismaticOsintMonitoring.HealthCheck.Aggregator.current_status() do
+        {:ok, status} ->
+          %{
+            healthy_adapters: Map.get(status, :healthy, 0),
+            degraded_adapters: Map.get(status, :degraded, 0),
+            unhealthy_adapters: Map.get(status, :unhealthy, 0),
+            unknown_adapters: Map.get(status, :unknown, 0)
+          }
 
-      {:error, _} ->
-        %{
-          healthy_adapters: 0,
-          degraded_adapters: 0,
-          unhealthy_adapters: 0,
-          unknown_adapters: 0
-        }
+        {:error, _} ->
+          adapter_health_defaults()
+      end
+    else
+      adapter_health_defaults()
     end
   end
 
+  defp adapter_health_defaults do
+    %{
+      healthy_adapters: 0,
+      degraded_adapters: 0,
+      unhealthy_adapters: 0,
+      unknown_adapters: 0
+    }
+  end
+
   defp rate_limiter_status do
-    # Aggregate rate limiter metrics
-    case PrismaticOsintCore.Infrastructure.RateLimiter.list_all() do
-      sources when is_list(sources) ->
-        statuses =
-          Enum.map(sources, fn source ->
-            PrismaticOsintCore.Infrastructure.RateLimiter.get_status(source)
-          end)
+    if Process.whereis(PrismaticOsintCore.Infrastructure.RateLimiter) do
+      case PrismaticOsintCore.Infrastructure.RateLimiter.list_all() do
+        sources when is_list(sources) ->
+          statuses =
+            Enum.map(sources, fn source ->
+              PrismaticOsintCore.Infrastructure.RateLimiter.get_status(source)
+            end)
 
-        total_capacity =
-          Enum.reduce(statuses, 0, fn status, acc ->
-            acc + Map.get(status, :max_tokens, 0)
-          end)
+          total_capacity =
+            Enum.reduce(statuses, 0, fn status, acc ->
+              acc + Map.get(status, :max_tokens, 0)
+            end)
 
-        current_tokens =
-          Enum.reduce(statuses, 0, fn status, acc ->
-            acc + Map.get(status, :current_tokens, 0)
-          end)
+          current_tokens =
+            Enum.reduce(statuses, 0, fn status, acc ->
+              acc + Map.get(status, :current_tokens, 0)
+            end)
 
-        utilization =
-          if total_capacity > 0, do: (1 - current_tokens / total_capacity) * 100, else: 0.0
+          utilization =
+            if total_capacity > 0, do: (1 - current_tokens / total_capacity) * 100, else: 0.0
 
-        %{
-          rate_limiter_utilization: Float.round(utilization, 2),
-          rate_limited_sources: Enum.count(statuses, &(&1.current_tokens < 1))
-        }
+          %{
+            rate_limiter_utilization: Float.round(utilization, 2),
+            rate_limited_sources: Enum.count(statuses, &(&1.current_tokens < 1))
+          }
 
-      _ ->
-        %{rate_limiter_utilization: 0.0, rate_limited_sources: 0}
+        _ ->
+          rate_limiter_defaults()
+      end
+    else
+      rate_limiter_defaults()
     end
+  end
+
+  defp rate_limiter_defaults do
+    %{rate_limiter_utilization: 0.0, rate_limited_sources: 0}
   end
 
   defp investigation_queue_depth do

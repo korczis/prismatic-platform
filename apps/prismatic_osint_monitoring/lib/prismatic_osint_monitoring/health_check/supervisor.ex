@@ -20,7 +20,7 @@ defmodule PrismaticOsintMonitoring.HealthCheck.Supervisor do
 
   @impl true
   def init(_opts) do
-    Logger.info("Starting HealthCheck Supervisor")
+    Logger.debug("Starting HealthCheck Supervisor")
 
     children = [
       # Registry for tracking adapter health status

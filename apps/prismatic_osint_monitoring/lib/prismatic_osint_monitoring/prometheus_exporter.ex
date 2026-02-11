@@ -61,7 +61,7 @@ defmodule PrismaticOsintMonitoring.PrometheusExporter do
   def init(opts) do
     port = Keyword.get(opts, :port, port())
 
-    Logger.info("Starting Prometheus exporter on port #{port}")
+    Logger.debug("Starting Prometheus exporter on port #{port}")
 
     # Start Prometheus reporter
     {:ok, _} =
@@ -71,7 +71,7 @@ defmodule PrismaticOsintMonitoring.PrometheusExporter do
         name: __MODULE__.Reporter
       )
 
-    Logger.info("Prometheus metrics available at http://localhost:#{port}/metrics")
+    Logger.debug("Prometheus metrics available at http://localhost:#{port}/metrics")
 
     {:ok, %{port: port}}
   end
