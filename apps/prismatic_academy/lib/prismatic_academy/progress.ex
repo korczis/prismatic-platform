@@ -73,10 +73,26 @@ defmodule PrismaticAcademy.Progress do
           time_spent_seconds: 1680,
           current_checkpoint: "signal-correlation-phase",
           evidence_collected: [
-            %{type: "whois_analysis", confidence: 0.8, timestamp: DateTime.utc_now() |> DateTime.add(-1200, :second)},
-            %{type: "social_signal_assessment", confidence: 0.6, timestamp: DateTime.utc_now() |> DateTime.add(-900, :second)},
-            %{type: "technical_indicator_review", confidence: 0.7, timestamp: DateTime.utc_now() |> DateTime.add(-600, :second)},
-            %{type: "source_reliability_matrix", confidence: 0.9, timestamp: DateTime.utc_now() |> DateTime.add(-300, :second)}
+            %{
+              type: "whois_analysis",
+              confidence: 0.8,
+              timestamp: DateTime.utc_now() |> DateTime.add(-1200, :second)
+            },
+            %{
+              type: "social_signal_assessment",
+              confidence: 0.6,
+              timestamp: DateTime.utc_now() |> DateTime.add(-900, :second)
+            },
+            %{
+              type: "technical_indicator_review",
+              confidence: 0.7,
+              timestamp: DateTime.utc_now() |> DateTime.add(-600, :second)
+            },
+            %{
+              type: "source_reliability_matrix",
+              confidence: 0.9,
+              timestamp: DateTime.utc_now() |> DateTime.add(-300, :second)
+            }
           ],
           next_steps: [
             "Complete signal correlation analysis",
@@ -100,9 +116,21 @@ defmodule PrismaticAcademy.Progress do
           final_score: 88,
           certification: "Advanced Engineering Decision Making",
           evidence_collected: [
-            %{type: "formal_proof", confidence: 0.95, description: "Quality-velocity relationship proven"},
-            %{type: "business_impact", confidence: 0.90, description: "Quantified cost of technical debt"},
-            %{type: "resource_allocation", confidence: 0.85, description: "Optimal allocation strategy"}
+            %{
+              type: "formal_proof",
+              confidence: 0.95,
+              description: "Quality-velocity relationship proven"
+            },
+            %{
+              type: "business_impact",
+              confidence: 0.90,
+              description: "Quantified cost of technical debt"
+            },
+            %{
+              type: "resource_allocation",
+              confidence: 0.85,
+              description: "Optimal allocation strategy"
+            }
           ]
         }
 

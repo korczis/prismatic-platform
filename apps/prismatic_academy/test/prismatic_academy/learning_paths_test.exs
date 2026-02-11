@@ -41,7 +41,18 @@ defmodule PrismaticAcademy.LearningPathsTest do
         assert step.order > 0
         assert is_binary(step.title)
         assert is_binary(step.description)
-        assert step.target_type in [:glossary, :case, :lab, :prompt, :api_endpoint, :concept, :pattern, :algorithm]
+
+        assert step.target_type in [
+                 :glossary,
+                 :case,
+                 :lab,
+                 :prompt,
+                 :api_endpoint,
+                 :concept,
+                 :pattern,
+                 :algorithm
+               ]
+
         assert is_binary(step.slug)
         assert is_integer(step.estimated_minutes)
         assert step.estimated_minutes > 0

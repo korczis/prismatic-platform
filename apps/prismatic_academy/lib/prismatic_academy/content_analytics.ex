@@ -96,6 +96,7 @@ defmodule PrismaticAcademy.ContentAnalytics do
         interaction_count: metrics.interaction_count + Map.get(engagement_data, :interactions, 0),
         updated_at: DateTime.utc_now()
     }
+
     :ets.insert(metrics_table(), {content_id, updated})
     :ok
   end
@@ -115,7 +116,12 @@ defmodule PrismaticAcademy.ContentAnalytics do
       user_id: user_id
     }
 
-    updated = %{metrics | confusion_points: [point | metrics.confusion_points], updated_at: DateTime.utc_now()}
+    updated = %{
+      metrics
+      | confusion_points: [point | metrics.confusion_points],
+        updated_at: DateTime.utc_now()
+    }
+
     :ets.insert(metrics_table(), {content_id, updated})
     :ok
   end
@@ -136,6 +142,7 @@ defmodule PrismaticAcademy.ContentAnalytics do
     }
 
     completed = metrics.view_count > 0
+
     new_completion_rate =
       if completed do
         successes = length(metrics.success_indicators) + 1

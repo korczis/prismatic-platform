@@ -446,12 +446,14 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
       assert length(enhancements) > 1
 
       priorities = Enum.map(enhancements, & &1.priority)
-      priority_values = Enum.map(priorities, fn
-        :critical -> 4
-        :high -> 3
-        :medium -> 2
-        :low -> 1
-      end)
+
+      priority_values =
+        Enum.map(priorities, fn
+          :critical -> 4
+          :high -> 3
+          :medium -> 2
+          :low -> 1
+        end)
 
       # Verify sorted descending by priority
       assert priority_values == Enum.sort(priority_values, :desc)
@@ -469,11 +471,15 @@ defmodule PrismaticAcademy.ContentEnhancerTest do
       name = :"custom_enhancer_#{System.unique_integer([:positive])}"
 
       {:ok, pid} =
-        GenServer.start_link(ContentEnhancer, [
-          scan_interval: 60_000,
-          auto_apply_threshold: 0.7,
-          auto_scan: false
-        ], name: name)
+        GenServer.start_link(
+          ContentEnhancer,
+          [
+            scan_interval: 60_000,
+            auto_apply_threshold: 0.7,
+            auto_scan: false
+          ],
+          name: name
+        )
 
       assert Process.alive?(pid)
       GenServer.stop(pid)

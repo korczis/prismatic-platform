@@ -123,17 +123,21 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      overview: "#{humanized} is a key concept in the Prismatic platform. " <>
-        level_detail(user_level, humanized, :overview),
+      overview:
+        "#{humanized} is a key concept in the Prismatic platform. " <>
+          level_detail(user_level, humanized, :overview),
       definition: "**#{humanized}**: " <> definition_for(humanized, user_level),
-      context: "In the context of due diligence and intelligence analysis, " <>
-        "#{String.downcase(humanized)} plays a critical role in ensuring " <>
-        "evidence-based decision-making.",
-      related_concepts: "Related topics include evidence synthesis, signal analysis, " <>
-        "and confidence tracking.",
-      practical_application: "When working with #{String.downcase(humanized)}, " <>
-        "start by identifying the relevant signals, then assess confidence levels " <>
-        "before drawing conclusions."
+      context:
+        "In the context of due diligence and intelligence analysis, " <>
+          "#{String.downcase(humanized)} plays a critical role in ensuring " <>
+          "evidence-based decision-making.",
+      related_concepts:
+        "Related topics include evidence synthesis, signal analysis, " <>
+          "and confidence tracking.",
+      practical_application:
+        "When working with #{String.downcase(humanized)}, " <>
+          "start by identifying the relevant signals, then assess confidence levels " <>
+          "before drawing conclusions."
     }
   end
 
@@ -141,15 +145,19 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      scenario: "You are presented with the #{humanized} scenario. " <>
-        "Multiple sources provide conflicting information that must be reconciled.",
-      objectives: "Analyze the evidence, track confidence evolution, and produce " <>
-        "a defensible assessment.",
+      scenario:
+        "You are presented with the #{humanized} scenario. " <>
+          "Multiple sources provide conflicting information that must be reconciled.",
+      objectives:
+        "Analyze the evidence, track confidence evolution, and produce " <>
+          "a defensible assessment.",
       evidence_sources: level_detail(user_level, humanized, :evidence),
-      analysis_framework: "Apply the NABLA epistemic framework: preserve contradictions, " <>
-        "require signal plurality, and maintain provenance for every claim.",
-      decision_criteria: "Your final assessment must pass the Trinity Gate: structural " <>
-        "consistency, logical consistency, and formal necessity.",
+      analysis_framework:
+        "Apply the NABLA epistemic framework: preserve contradictions, " <>
+          "require signal plurality, and maintain provenance for every claim.",
+      decision_criteria:
+        "Your final assessment must pass the Trinity Gate: structural " <>
+          "consistency, logical consistency, and formal necessity.",
       outcome: "Document your reasoning chain with confidence scores at each step."
     }
   end
@@ -158,12 +166,14 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      setup: "Ensure the Prismatic platform is running locally. " <>
-        "This lab requires access to the API at port 4004.",
+      setup:
+        "Ensure the Prismatic platform is running locally. " <>
+          "This lab requires access to the API at port 4004.",
       objective: "Complete the #{humanized} exercise by following the steps below.",
       steps: level_detail(user_level, humanized, :steps),
-      validation: "Verify your results match the expected output. " <>
-        "Use the evidence tracking system to record your findings.",
+      validation:
+        "Verify your results match the expected output. " <>
+          "Use the evidence tracking system to record your findings.",
       cleanup: "No cleanup required — lab state is managed by the session system."
     }
   end
@@ -172,15 +182,19 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      introduction: "Prompt engineering for #{humanized} requires careful " <>
-        "attention to context, constraints, and output format.",
-      template: "Start with a structured prompt template that specifies the role, " <>
-        "task, context, and expected output format.",
+      introduction:
+        "Prompt engineering for #{humanized} requires careful " <>
+          "attention to context, constraints, and output format.",
+      template:
+        "Start with a structured prompt template that specifies the role, " <>
+          "task, context, and expected output format.",
       iterations: level_detail(user_level, humanized, :iterations),
-      evaluation: "Evaluate prompt effectiveness by comparing output against " <>
-        "ground truth or expert assessments.",
-      best_practices: "Always version your prompts, test with diverse inputs, " <>
-        "and document what works and what doesn't."
+      evaluation:
+        "Evaluate prompt effectiveness by comparing output against " <>
+          "ground truth or expert assessments.",
+      best_practices:
+        "Always version your prompts, test with diverse inputs, " <>
+          "and document what works and what doesn't."
     }
   end
 
@@ -188,14 +202,17 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      endpoint: "The #{humanized} endpoint is auto-discovered by the Prismatic API " <>
-        "scanner and exposed at `/api/v1/#{slug}`.",
+      endpoint:
+        "The #{humanized} endpoint is auto-discovered by the Prismatic API " <>
+          "scanner and exposed at `/api/v1/#{slug}`.",
       parameters: level_detail(user_level, humanized, :parameters),
-      response: "Returns a JSON response with the operation result. " <>
-        "All responses follow the `{:ok, data} | {:error, reason}` pattern.",
+      response:
+        "Returns a JSON response with the operation result. " <>
+          "All responses follow the `{:ok, data} | {:error, reason}` pattern.",
       examples: "See the interactive examples below for common usage patterns.",
-      error_handling: "Handle `4xx` client errors and `5xx` server errors gracefully. " <>
-        "Implement retry logic with exponential backoff for transient failures."
+      error_handling:
+        "Handle `4xx` client errors and `5xx` server errors gracefully. " <>
+          "Implement retry logic with exponential backoff for transient failures."
     }
   end
 
@@ -204,13 +221,16 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
 
     %{
       what: "#{humanized} refers to " <> definition_for(humanized, user_level),
-      why: "Understanding #{String.downcase(humanized)} is essential because " <>
-        "it forms the foundation for evidence-based reasoning in the platform.",
+      why:
+        "Understanding #{String.downcase(humanized)} is essential because " <>
+          "it forms the foundation for evidence-based reasoning in the platform.",
       how: level_detail(user_level, humanized, :how),
-      mental_model: "Think of #{String.downcase(humanized)} as a lens through which " <>
-        "you evaluate and synthesize information from multiple sources.",
-      connections: "This concept connects to signal analysis, confidence tracking, " <>
-        "and the broader epistemic framework."
+      mental_model:
+        "Think of #{String.downcase(humanized)} as a lens through which " <>
+          "you evaluate and synthesize information from multiple sources.",
+      connections:
+        "This concept connects to signal analysis, confidence tracking, " <>
+          "and the broader epistemic framework."
     }
   end
 
@@ -218,15 +238,19 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      intent: "The #{humanized} pattern solves the problem of " <>
-        "organizing and processing information in a structured, repeatable way.",
+      intent:
+        "The #{humanized} pattern solves the problem of " <>
+          "organizing and processing information in a structured, repeatable way.",
       structure: level_detail(user_level, humanized, :structure),
-      implementation: "In Elixir/OTP, this pattern leverages processes, " <>
-        "supervision trees, and message passing for robust execution.",
-      anti_patterns: "Avoid common mistakes: over-engineering, premature abstraction, " <>
-        "and ignoring OTP conventions.",
-      when_to_use: "Apply this pattern when you need structured, repeatable " <>
-        "processing with fault tolerance."
+      implementation:
+        "In Elixir/OTP, this pattern leverages processes, " <>
+          "supervision trees, and message passing for robust execution.",
+      anti_patterns:
+        "Avoid common mistakes: over-engineering, premature abstraction, " <>
+          "and ignoring OTP conventions.",
+      when_to_use:
+        "Apply this pattern when you need structured, repeatable " <>
+          "processing with fault tolerance."
     }
   end
 
@@ -234,15 +258,19 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
     humanized = humanize_slug(slug)
 
     %{
-      overview: "The #{humanized} algorithm provides a systematic approach to " <>
-        "solving a specific class of problems.",
-      complexity: "Time complexity and space complexity analysis for " <>
-        "best, average, and worst cases.",
+      overview:
+        "The #{humanized} algorithm provides a systematic approach to " <>
+          "solving a specific class of problems.",
+      complexity:
+        "Time complexity and space complexity analysis for " <>
+          "best, average, and worst cases.",
       walkthrough: level_detail(user_level, humanized, :walkthrough),
-      implementation: "Elixir implementation using functional programming patterns " <>
-        "with immutable data structures.",
-      trade_offs: "Consider the trade-offs between time complexity, space usage, " <>
-        "and implementation complexity for your use case."
+      implementation:
+        "Elixir implementation using functional programming patterns " <>
+          "with immutable data structures.",
+      trade_offs:
+        "Consider the trade-offs between time complexity, space usage, " <>
+          "and implementation complexity for your use case."
     }
   end
 
@@ -334,17 +362,27 @@ defmodule PrismaticAcademy.AIContentGenerator.TypeStrategy do
 
   defp example_code(:api_endpoint, slug, n, _level) do
     case n do
-      1 -> ~s|curl http://localhost:4004/api/v1/#{slug}|
-      2 -> ~s|curl -X POST http://localhost:4004/api/v1/#{slug} \\\n  -H "Content-Type: application/json" \\\n  -d '{"key": "value"}'|
-      _ -> ~s|{:ok, result} = PrismaticApi.call("#{slug}", %{param: "value"})|
+      1 ->
+        ~s|curl http://localhost:4004/api/v1/#{slug}|
+
+      2 ->
+        ~s|curl -X POST http://localhost:4004/api/v1/#{slug} \\\n  -H "Content-Type: application/json" \\\n  -d '{"key": "value"}'|
+
+      _ ->
+        ~s|{:ok, result} = PrismaticApi.call("#{slug}", %{param: "value"})|
     end
   end
 
   defp example_code(_type, slug, n, _level) do
     case n do
-      1 -> ~s|# Basic usage of #{slug}\nPrismaticAcademy.LearnTarget.new(:concept, "#{slug}")|
-      2 -> ~s|# Working with #{slug} in a pipeline\ntarget = LearnTarget.new(:concept, "#{slug}")\n{:ok, content} = AIContentGenerator.generate_content(target, :intermediate, :tutorial)|
-      _ -> ~s|# Advanced #{slug} integration\n# Combine with evidence tracking and confidence assessment|
+      1 ->
+        ~s|# Basic usage of #{slug}\nPrismaticAcademy.LearnTarget.new(:concept, "#{slug}")|
+
+      2 ->
+        ~s|# Working with #{slug} in a pipeline\ntarget = LearnTarget.new(:concept, "#{slug}")\n{:ok, content} = AIContentGenerator.generate_content(target, :intermediate, :tutorial)|
+
+      _ ->
+        ~s|# Advanced #{slug} integration\n# Combine with evidence tracking and confidence assessment|
     end
   end
 

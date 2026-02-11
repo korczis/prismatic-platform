@@ -107,9 +107,18 @@ defmodule PrismaticAcademy.AIContentGenerator.TemplateEngine do
     |> String.replace("{{prerequisites}}", prerequisites(user_level))
     |> String.replace("{{sections}}", sections_md)
     |> String.replace("{{summary}}", summary(sections))
-    |> String.replace("{{objective}}", Map.get(sections, :objective, Map.get(sections, :overview, "Complete the exercise below.")))
-    |> String.replace("{{validation}}", Map.get(sections, :validation, "Verify your results match the expected output."))
-    |> String.replace("{{one_liner}}", Map.get(sections, :overview, Map.get(sections, :what, "Get started quickly.")))
+    |> String.replace(
+      "{{objective}}",
+      Map.get(sections, :objective, Map.get(sections, :overview, "Complete the exercise below."))
+    )
+    |> String.replace(
+      "{{validation}}",
+      Map.get(sections, :validation, "Verify your results match the expected output.")
+    )
+    |> String.replace(
+      "{{one_liner}}",
+      Map.get(sections, :overview, Map.get(sections, :what, "Get started quickly."))
+    )
     |> String.replace("{{next_steps}}", "Explore related topics to deepen your understanding.")
     |> String.trim()
   end
@@ -143,6 +152,7 @@ defmodule PrismaticAcademy.AIContentGenerator.TemplateEngine do
   defp summary(sections) do
     keys = Map.keys(sections)
     count = length(keys)
+
     "This content covered #{count} areas: #{keys |> Enum.map(&humanize_key(Atom.to_string(&1))) |> Enum.join(", ")}."
   end
 

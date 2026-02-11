@@ -95,7 +95,8 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
       target = LearnTarget.new(:glossary, "test-term")
       context = %{focus_area: "security analysis"}
 
-      {:ok, result} = AIContentGenerator.generate_content(target, :intermediate, :tutorial, context)
+      {:ok, result} =
+        AIContentGenerator.generate_content(target, :intermediate, :tutorial, context)
 
       assert String.contains?(result.content, "security analysis")
     end
@@ -105,7 +106,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
     for type <- [:glossary, :case, :lab, :prompt, :api_endpoint, :concept, :pattern, :algorithm] do
       test "generates content for #{type} type" do
         target = LearnTarget.new(unquote(type), "test-slug")
-        assert {:ok, result} = AIContentGenerator.generate_content(target, :intermediate, :tutorial)
+
+        assert {:ok, result} =
+                 AIContentGenerator.generate_content(target, :intermediate, :tutorial)
 
         assert result.metadata.target_type == unquote(type)
         assert is_binary(result.title)
@@ -118,7 +121,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
     for level <- [:beginner, :intermediate, :advanced] do
       test "generates content for #{level} level" do
         target = LearnTarget.new(:glossary, "test-slug")
-        assert {:ok, result} = AIContentGenerator.generate_content(target, unquote(level), :tutorial)
+
+        assert {:ok, result} =
+                 AIContentGenerator.generate_content(target, unquote(level), :tutorial)
 
         assert result.metadata.user_level == unquote(level)
       end
@@ -129,7 +134,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
     for format <- [:tutorial, :reference, :interactive, :quick_start] do
       test "generates content in #{format} format" do
         target = LearnTarget.new(:glossary, "test-slug")
-        assert {:ok, result} = AIContentGenerator.generate_content(target, :beginner, unquote(format))
+
+        assert {:ok, result} =
+                 AIContentGenerator.generate_content(target, :beginner, unquote(format))
 
         assert result.metadata.format == unquote(format)
       end
@@ -351,8 +358,11 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
     test "user_profile level affects estimated durations" do
       targets = [LearnTarget.new(:algorithm, "sorting")]
 
-      {:ok, beginner_path} = AIContentGenerator.generate_learning_path(targets, %{level: :beginner})
-      {:ok, advanced_path} = AIContentGenerator.generate_learning_path(targets, %{level: :advanced})
+      {:ok, beginner_path} =
+        AIContentGenerator.generate_learning_path(targets, %{level: :beginner})
+
+      {:ok, advanced_path} =
+        AIContentGenerator.generate_learning_path(targets, %{level: :advanced})
 
       beginner_time = List.first(beginner_path.steps).estimated_minutes
       advanced_time = List.first(advanced_path.steps).estimated_minutes
@@ -462,7 +472,9 @@ defmodule PrismaticAcademy.AIContentGeneratorTest do
 
       :ok = AIContentGenerator.invalidate_cache(target)
 
-      {:ok, after_invalidation} = AIContentGenerator.generate_content(target, :beginner, :tutorial)
+      {:ok, after_invalidation} =
+        AIContentGenerator.generate_content(target, :beginner, :tutorial)
+
       assert after_invalidation.metadata.cache_hit == false
     end
 
@@ -624,7 +636,8 @@ defmodule PrismaticAcademy.AIContentGenerator.ContentCacheTest do
       # Verify stats reflect the deletion
       stats = ContentCache.stats()
       # Entry should be removed from stats count
-      refute stats.total_entries > 0 and :ets.lookup(:prismatic_academy_content_cache, "lazy-delete") != []
+      refute stats.total_entries > 0 and
+               :ets.lookup(:prismatic_academy_content_cache, "lazy-delete") != []
     end
   end
 

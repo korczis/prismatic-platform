@@ -60,7 +60,13 @@ defmodule PrismaticAcademy.AIContentGenerator do
           path_id: String.t(),
           title: String.t(),
           description: String.t(),
-          steps: [%{target: LearnTarget.t(), order: non_neg_integer(), estimated_minutes: non_neg_integer()}],
+          steps: [
+            %{
+              target: LearnTarget.t(),
+              order: non_neg_integer(),
+              estimated_minutes: non_neg_integer()
+            }
+          ],
           total_estimated_minutes: non_neg_integer(),
           difficulty_progression: [user_level()]
         }
@@ -195,7 +201,8 @@ defmodule PrismaticAcademy.AIContentGenerator do
   """
   @spec generate_learning_path([LearnTarget.t()], map()) ::
           {:ok, learning_path()} | {:error, atom()}
-  def generate_learning_path(targets, user_profile) when is_list(targets) and is_map(user_profile) do
+  def generate_learning_path(targets, user_profile)
+      when is_list(targets) and is_map(user_profile) do
     if targets == [] do
       {:error, :empty_targets}
     else

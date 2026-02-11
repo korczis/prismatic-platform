@@ -177,8 +177,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:register_session, "telemetry_sess", session_info})
       Process.sleep(50)
 
-      assert_received {[:prismatic_academy, :session, :created], ^ref,
-                       %{session_count: 1},
+      assert_received {[:prismatic_academy, :session, :created], ^ref, %{session_count: 1},
                        %{session_id: "telemetry_sess", case_slug: "telemetry-test-case"}}
     end
   end
@@ -439,8 +438,7 @@ defmodule PrismaticAcademy.CoverageBoostTest do
       GenServer.cast(pid, {:track_progress, "user1", "test-case", %{score: 75}})
       Process.sleep(50)
 
-      assert_received {[:prismatic_academy, :progress, :updated], ^ref,
-                       %{progress_count: 1},
+      assert_received {[:prismatic_academy, :progress, :updated], ^ref, %{progress_count: 1},
                        %{user_id: "user1", case_slug: "test-case", data: %{score: 75}}}
     end
   end

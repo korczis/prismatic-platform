@@ -173,32 +173,39 @@ defmodule PrismaticAcademy.Session do
 
   defp calculate_time_bonus(completion_data) do
     time_spent = Map.get(completion_data, :time_spent, 3600)
-    expected_time = 2700  # 45 minutes
+    # 45 minutes
+    expected_time = 2700
 
     cond do
-      time_spent <= expected_time * 0.8 -> 5  # Very efficient
-      time_spent <= expected_time -> 3        # Efficient
-      time_spent <= expected_time * 1.5 -> 1  # Acceptable
-      true -> 0                               # Slow
+      # Very efficient
+      time_spent <= expected_time * 0.8 -> 5
+      # Efficient
+      time_spent <= expected_time -> 3
+      # Acceptable
+      time_spent <= expected_time * 1.5 -> 1
+      # Slow
+      true -> 0
     end
   end
 
   defp generate_certification(session, completion_data) do
     score = calculate_completion_score(completion_data)
 
-    case_title = case session.case_slug do
-      "osint-signal-synthesis" -> "OSINT Signal Analysis"
-      "security-assessment-partial-data" -> "Security Assessment"
-      "quality-velocity-tradeoffs" -> "Engineering Decision Making"
-      _ -> "Academy Case"
-    end
+    case_title =
+      case session.case_slug do
+        "osint-signal-synthesis" -> "OSINT Signal Analysis"
+        "security-assessment-partial-data" -> "Security Assessment"
+        "quality-velocity-tradeoffs" -> "Engineering Decision Making"
+        _ -> "Academy Case"
+      end
 
-    level = cond do
-      score >= 90 -> "Expert"
-      score >= 80 -> "Proficient"
-      score >= 70 -> "Competent"
-      true -> "Developing"
-    end
+    level =
+      cond do
+        score >= 90 -> "Expert"
+        score >= 80 -> "Proficient"
+        score >= 70 -> "Competent"
+        true -> "Developing"
+      end
 
     "#{level} #{case_title} (Score: #{score}/100)"
   end

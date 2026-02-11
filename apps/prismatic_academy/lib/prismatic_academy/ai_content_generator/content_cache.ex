@@ -121,13 +121,14 @@ defmodule PrismaticAcademy.AIContentGenerator.ContentCache do
   def init(opts) do
     ttl_ms = Keyword.get(opts, :ttl_ms, @default_ttl_ms)
 
-    table = :ets.new(@table_name, [
-      :set,
-      :public,
-      :named_table,
-      read_concurrency: true,
-      write_concurrency: true
-    ])
+    table =
+      :ets.new(@table_name, [
+        :set,
+        :public,
+        :named_table,
+        read_concurrency: true,
+        write_concurrency: true
+      ])
 
     schedule_cleanup()
 

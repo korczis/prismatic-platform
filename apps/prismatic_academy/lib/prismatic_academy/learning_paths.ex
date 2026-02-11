@@ -61,7 +61,16 @@ defmodule PrismaticAcademy.LearningPaths do
 
   @ets_table :prismatic_learning_paths_progress
 
-  @all_target_types [:glossary, :case, :lab, :prompt, :api_endpoint, :concept, :pattern, :algorithm]
+  @all_target_types [
+    :glossary,
+    :case,
+    :lab,
+    :prompt,
+    :api_endpoint,
+    :concept,
+    :pattern,
+    :algorithm
+  ]
 
   @topic_catalog %{
     "security" => %{
@@ -581,7 +590,9 @@ defmodule PrismaticAcademy.LearningPaths do
     |> Enum.map(fn {target_type, idx} ->
       step_slug = "#{slug}-#{target_type}"
       objectives = TypeStrategy.learning_objectives(target_type, step_slug)
-      title = TypeStrategy.generate_title(target_type, step_slug, normalize_difficulty(difficulty))
+
+      title =
+        TypeStrategy.generate_title(target_type, step_slug, normalize_difficulty(difficulty))
 
       %Step{
         id: "step_#{idx}_#{target_type}",

@@ -451,7 +451,8 @@ defmodule PrismaticAcademy.ContentEnhancer do
   end
 
   defp detect_structure_issues(enhancements, %ContentMetrics{} = metrics) do
-    if metrics.scroll_depth_avg < 0.5 and metrics.completion_rate < 0.7 and metrics.view_count >= 5 do
+    if metrics.scroll_depth_avg < 0.5 and metrics.completion_rate < 0.7 and
+         metrics.view_count >= 5 do
       enhancement =
         Enhancement.new(
           metrics.content_id,
@@ -513,19 +514,17 @@ defmodule PrismaticAcademy.ContentEnhancer do
 
   defp prioritize_enhancements(enhancements) do
     enhancements
-    |> Enum.sort_by(
-      fn enh ->
-        priority_weight =
-          case enh.priority do
-            :critical -> 4
-            :high -> 3
-            :medium -> 2
-            :low -> 1
-          end
+    |> Enum.sort_by(fn enh ->
+      priority_weight =
+        case enh.priority do
+          :critical -> 4
+          :high -> 3
+          :medium -> 2
+          :low -> 1
+        end
 
-        {-priority_weight, -enh.confidence_score}
-      end
-    )
+      {-priority_weight, -enh.confidence_score}
+    end)
   end
 
   # -- Confusion Point Clustering --
@@ -572,7 +571,9 @@ defmodule PrismaticAcademy.ContentEnhancer do
 
         # Update state
         history = Map.get(state.enhancement_history, content_id, [])
-        updated_history = Map.put(state.enhancement_history, content_id, history ++ all_enhancements)
+
+        updated_history =
+          Map.put(state.enhancement_history, content_id, history ++ all_enhancements)
 
         health_score = ContentMetrics.calculate_health_score(metrics)
         updated_health = Map.put(state.content_health, content_id, health_score)

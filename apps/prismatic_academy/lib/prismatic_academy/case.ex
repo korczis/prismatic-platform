@@ -34,7 +34,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "osint-signal-synthesis",
         title: "OSINT Signal Synthesis under Uncertainty",
-        description: "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
+        description:
+          "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
         difficulty: :intermediate,
         estimated_duration: 45,
         lab_type: "playbook",
@@ -52,7 +53,8 @@ defmodule PrismaticAcademy.Case do
       %{
         slug: "quality-velocity-tradeoffs",
         title: "Quality Debt vs. Feature Velocity Trade-offs",
-        description: "Navigate technical debt decisions under business pressure and user demands.",
+        description:
+          "Navigate technical debt decisions under business pressure and user demands.",
         difficulty: :advanced,
         estimated_duration: 90,
         lab_type: "lean4",
@@ -71,7 +73,8 @@ defmodule PrismaticAcademy.Case do
     case_config = %{
       slug: "osint-signal-synthesis",
       title: "OSINT Signal Synthesis under Uncertainty",
-      description: "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
+      description:
+        "Learn to correlate intelligence signals when sources conflict and evidence is incomplete.",
       narrative: """
       # OSINT Signal Synthesis under Uncertainty
 
@@ -116,7 +119,7 @@ defmodule PrismaticAcademy.Case do
       estimated_duration: 45,
       lab_type: "playbook",
       lab_config: %{
-        timeout_ms: 3600000,
+        timeout_ms: 3_600_000,
         classification_level: "public",
         initial_dataset: %{
           whois_data: %{
@@ -205,7 +208,7 @@ defmodule PrismaticAcademy.Case do
       estimated_duration: 60,
       lab_type: "blackboard",
       lab_config: %{
-        timeout_ms: 4200000,
+        timeout_ms: 4_200_000,
         classification_level: "public",
         shared_memory: %{
           scanner_results: %{
@@ -218,7 +221,11 @@ defmodule PrismaticAcademy.Case do
             ]
           },
           manual_findings: [
-            %{type: "business_logic", severity: "critical", description: "Authorization bypass in admin panel"}
+            %{
+              type: "business_logic",
+              severity: "critical",
+              description: "Authorization bypass in admin panel"
+            }
           ],
           compliance_scores: %{
             nis2: 0.85,
@@ -295,7 +302,7 @@ defmodule PrismaticAcademy.Case do
       estimated_duration: 90,
       lab_type: "lean4",
       lab_config: %{
-        timeout_ms: 5400000,
+        timeout_ms: 5_400_000,
         classification_level: "internal",
         formal_constraints: %{
           quality_threshold: 75,
