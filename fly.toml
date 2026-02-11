@@ -42,6 +42,7 @@ primary_region = 'fra'
   PORT = '8080'
   API_SERVICE_ENABLED = 'true'
   API_PORT = '4004'
+  RELEASE_DISTRIBUTION = 'none'
 
   # ==========================================================================
   # Database Connection Pool (Optimized for Production)
@@ -146,7 +147,7 @@ primary_region = 'fra'
 # Process Groups Configuration
 # =============================================================================
 [processes]
-  app = 'sh -c "export RELEASE_DISTRIBUTION=none && export ECTO_IPV6=true && export PHX_SERVER=true && /app/bin/prismatic start"'
+  app = '/app/bin/prismatic start'
 
 # =============================================================================
 # VM Configuration (Production Optimized)
