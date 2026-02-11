@@ -333,7 +333,8 @@ defmodule PrismaticWeb.LearnRouterLiveTest do
 
       duration = end_time - start_time
       # Should load within reasonable time (adjust threshold as needed)
-      assert duration < 1_000_000 # 1 second in microseconds
+      # 1 second in microseconds
+      assert duration < 1_000_000
       assert is_binary(html)
     end
 

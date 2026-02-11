@@ -20,10 +20,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/phx-click="open_learn"/
       assert html =~ ~r/data-learn-target="glossary:bifurcation"/
@@ -37,10 +36,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "concept:risk_scoring", label: "Custom Learn Text"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} label={@label} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "Custom Learn Text"
       refute html =~ "Learn: Risk Scoring"
@@ -50,12 +48,11 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "case:false_positive"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target}>
           <span>Custom Inner Content</span>
         </.learn_button>
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "Custom Inner Content"
       refute html =~ "Study: False Positive"
@@ -66,10 +63,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
 
       for size <- ~w(xs sm md lg xl) do
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} size={size} />
-          """
-          |> rendered_to_string()
+          """)
 
         case size do
           "xs" -> assert html =~ "h-7 rounded px-2 text-xs"
@@ -86,29 +82,26 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
 
       # Test outline variant (default)
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} variant="outline" />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "border border-input bg-background"
 
       # Test ghost variant
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} variant="ghost" />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "hover:bg-accent hover:text-accent-foreground"
       refute html =~ "border border-input"
 
       # Test solid variant
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} variant="solid" />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "bg-primary text-primary-foreground"
     end
@@ -117,10 +110,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:test", disabled: true}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} disabled={@disabled} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/disabled/
       assert html =~ "disabled:pointer-events-none disabled:opacity-50"
@@ -130,10 +122,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:test", loading: true}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} loading={@loading} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "Loading..."
       assert html =~ "animate-spin"
@@ -155,10 +146,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
         assigns = %{target: target}
 
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} />
-          """
-          |> rendered_to_string()
+          """)
 
         assert html =~ expected_label
         [type, slug] = String.split(target, ":")
@@ -180,10 +170,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
         assigns = %{target: target || ""}
 
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} />
-          """
-          |> rendered_to_string()
+          """)
 
         # Should still render but with fallback values
         assert html =~ ~r/phx-click="open_learn"/
@@ -202,10 +191,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
         assigns = %{target: "glossary:#{slug}"}
 
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} />
-          """
-          |> rendered_to_string()
+          """)
 
         assert html =~ expected_human
       end
@@ -223,10 +211,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", context: context}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} context={@context} />
-        """
-        |> rendered_to_string()
+        """)
 
       # Extract encoded context from HTML
       [_, encoded] = Regex.run(~r/phx-value-context="([^"]*)"/, html)
@@ -246,10 +233,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", context: %{}}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} context={@context} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/phx-value-context=""/
     end
@@ -262,10 +248,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
         assigns = %{target: "glossary:bifurcation", context: invalid_context}
 
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} context={@context} />
-          """
-          |> rendered_to_string()
+          """)
 
         # Should still render without crashing
         assert html =~ ~r/phx-click="open_learn"/
@@ -282,10 +267,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
         assigns = %{target: "glossary:bifurcation", mode: mode}
 
         html =
-          ~H"""
+          rendered_to_string(~H"""
           <.learn_button target={@target} mode={@mode} />
-          """
-          |> rendered_to_string()
+          """)
 
         assert html =~ ~r/phx-value-mode="#{mode}"/
       end
@@ -295,10 +279,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/phx-value-mode="auto"/
     end
@@ -309,10 +292,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", class: "custom-class another-class"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} class={@class} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ "custom-class"
       assert html =~ "another-class"
@@ -322,10 +304,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", class: "custom"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} class={@class} />
-        """
-        |> rendered_to_string()
+        """)
 
       # Should contain both base classes and custom class
       assert html =~ "inline-flex"
@@ -337,14 +318,14 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", class: ""}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} class={@class} />
-        """
-        |> rendered_to_string()
+        """)
 
       # Should still render with base classes
       assert html =~ "inline-flex"
-      refute html =~ ~r/class="[^"]*  /  # No double spaces
+      # No double spaces
+      refute html =~ ~r/class="[^"]*  /
     end
   end
 
@@ -353,10 +334,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "concept:risk_scoring"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/data-learn-target="concept:risk_scoring"/
       assert html =~ ~r/data-learn-type="concept"/
@@ -368,10 +348,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:test-with-special_chars"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/data-learn-slug="test-with-special_chars"/
     end
@@ -382,10 +361,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation"}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/<button[^>]*type="button"/
       assert html =~ "focus-visible:outline-none"
@@ -396,10 +374,9 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
       assigns = %{target: "glossary:bifurcation", disabled: true}
 
       html =
-        ~H"""
+        rendered_to_string(~H"""
         <.learn_button target={@target} disabled={@disabled} />
-        """
-        |> rendered_to_string()
+        """)
 
       assert html =~ ~r/disabled/
     end

@@ -95,7 +95,7 @@ defmodule LearnSystemTestRunner do
       {"Accessibility", "100%", "✅ Keyboard navigation, screen reader support"},
       {"Mobile Responsive", "100%", "✅ Drawer layout, touch interactions"},
       {"Browser Compatibility", "100%", "✅ Cross-browser event handling"},
-      {"Data Consistency", "100%", "✅ API-UI data synchronization"},
+      {"Data Consistency", "100%", "✅ API-UI data synchronization"}
     ]
 
     Enum.each(coverage_items, fn {component, coverage, details} ->

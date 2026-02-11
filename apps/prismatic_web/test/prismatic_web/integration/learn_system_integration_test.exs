@@ -13,8 +13,8 @@ defmodule PrismaticWeb.LearnSystemIntegrationTest do
 
   use PrismaticWeb.ConnCase, async: false
 
-  import Phoenix.LiveViewTest
   import Phoenix.HTML
+  import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Contexts.GlossaryContext
 
@@ -312,9 +312,10 @@ defmodule PrismaticWeb.LearnSystemIntegrationTest do
       if length(related_terms) > 0 do
         # At least some related terms should appear in the content
         related_slugs = Enum.map(related_terms, & &1["slug"])
+
         assert Enum.any?(related_slugs, fn slug ->
-          String.contains?(learn_html, slug) || String.contains?(learn_html, String.replace(slug, "_", " "))
-        end)
+                 String.contains?(learn_html, slug) || String.contains?(learn_html, String.replace(slug, "_", " "))
+               end)
       end
     end
   end
@@ -325,7 +326,8 @@ defmodule PrismaticWeb.LearnSystemIntegrationTest do
       {:ok, learn_view, learn_html} = live(conn, "/learn/glossary/bifurcation")
 
       # Should have responsive classes
-      assert learn_html =~ "w-[60%]" # Desktop width
+      # Desktop width
+      assert learn_html =~ "w-[60%]"
       # On mobile, this would be different, but hard to test without browser
     end
   end

@@ -30,6 +30,7 @@ defmodule PrismaticWeb.Components.LearnButton do
   """
 
   use Phoenix.Component
+
   import PrismaticWeb.CoreComponents
 
   attr :target, :string, required: true, doc: "Learn target in format 'type:slug'"
@@ -72,7 +73,7 @@ defmodule PrismaticWeb.Components.LearnButton do
       <div :if={not @loading} class="flex items-center gap-2">
         <.icon name="hero-academic-cap" class="h-4 w-4" />
         <span>
-          <%= render_slot(@inner_block) || @button_label %>
+          {render_slot(@inner_block) || @button_label}
         </span>
       </div>
     </button>
@@ -111,8 +112,7 @@ defmodule PrismaticWeb.Components.LearnButton do
     slug
     |> String.replace(~r/[-_]/, " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   # Encode context for phx-value transmission
@@ -128,7 +128,8 @@ defmodule PrismaticWeb.Components.LearnButton do
 
   # Generate CSS classes based on size and variant
   defp get_button_classes(assigns) do
-    base_classes = "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+    base_classes =
+      "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
 
     size_classes = get_size_classes(assigns.size)
     variant_classes = get_variant_classes(assigns.variant)
@@ -144,7 +145,8 @@ defmodule PrismaticWeb.Components.LearnButton do
   defp get_size_classes("md"), do: "h-9 rounded-md px-4 text-sm"
   defp get_size_classes("lg"), do: "h-10 rounded-md px-6 text-base"
   defp get_size_classes("xl"), do: "h-11 rounded-md px-8 text-base"
-  defp get_size_classes(_), do: "h-8 rounded px-3 text-sm" # Default to sm
+  # Default to sm
+  defp get_size_classes(_), do: "h-8 rounded px-3 text-sm"
 
   # Variant-specific classes
   defp get_variant_classes("outline") do
@@ -159,5 +161,6 @@ defmodule PrismaticWeb.Components.LearnButton do
     "bg-primary text-primary-foreground hover:bg-primary/90"
   end
 
-  defp get_variant_classes(_), do: get_variant_classes("outline") # Default to outline
+  # Default to outline
+  defp get_variant_classes(_), do: get_variant_classes("outline")
 end

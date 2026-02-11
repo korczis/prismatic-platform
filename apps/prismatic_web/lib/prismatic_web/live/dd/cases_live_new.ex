@@ -14,6 +14,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   use PrismaticWeb, :live_view
 
   alias PrismaticDd.Case
+  alias PrismaticDd.Graph.Relationship
 
   @impl true
   def mount(_params, _session, socket) do
@@ -276,11 +277,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             to_id: rel.to_id,
             to_name: (to && to.name) || rel.to_id,
             type: rel.type,
-            label: PrismaticDd.Graph.Relationship.label(rel.type),
+            label: Relationship.label(rel.type),
             attributes: rel.attributes
           }
         end),
-      exported_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      exported_at: DateTime.to_iso8601(DateTime.utc_now()),
       entity_count: length(entities),
       relationship_count: length(graph)
     }
@@ -691,24 +692,69 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@case_data.name}</h1>
           <%= if @editing_description do %>
             <form phx-submit="save_description" class="mt-2">
-              <textarea name="description" rows="2" autofocus class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.description}</textarea>
+              <textarea
+                name="description"
+                rows="2"
+                autofocus
+                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+              >{@case_data.description}</textarea>
               <div class="mt-1 flex gap-2">
-                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">Save</button>
-                <button type="button" phx-click="cancel_edit_field" phx-value-field="description" class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  phx-click="cancel_edit_field"
+                  phx-value-field="description"
+                  class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  Cancel
+                </button>
               </div>
             </form>
           <% else %>
-            <p class="mt-2 text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 group" phx-click="edit_description">
+            <p
+              class="mt-2 text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 group"
+              phx-click="edit_description"
+            >
               {@case_data.description}
-              <svg class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+              <svg
+                class="w-3.5 h-3.5 inline ml-1 text-gray-400 group-hover:text-blue-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                />
+              </svg>
             </p>
           <% end %>
           <%= if @editing_tags do %>
             <form phx-submit="save_tags" class="mt-3">
-              <input type="text" name="tags" value={Enum.join(@case_data.tags, ", ")} autofocus class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm" placeholder="tag1, tag2, tag3" />
+              <input
+                type="text"
+                name="tags"
+                value={Enum.join(@case_data.tags, ", ")}
+                autofocus
+                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+                placeholder="tag1, tag2, tag3"
+              />
               <div class="mt-1 flex gap-2">
-                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">Save</button>
-                <button type="button" phx-click="cancel_edit_field" phx-value-field="tags" class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                  Save
+                </button>
+                <button
+                  type="button"
+                  phx-click="cancel_edit_field"
+                  phx-value-field="tags"
+                  class="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                >
+                  Cancel
+                </button>
               </div>
             </form>
           <% else %>
@@ -720,7 +766,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   {tag}
                 </span>
               <% end %>
-              <button phx-click="edit_tags" class="px-2 py-1 text-xs text-gray-400 hover:text-blue-500 border border-dashed border-gray-300 dark:border-gray-600 rounded">
+              <button
+                phx-click="edit_tags"
+                class="px-2 py-1 text-xs text-gray-400 hover:text-blue-500 border border-dashed border-gray-300 dark:border-gray-600 rounded"
+              >
                 Edit tags
               </button>
             </div>
@@ -732,7 +781,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
             </svg>
             Export JSON
           </button>
@@ -763,7 +817,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
             </svg>
             Delete
           </button>
@@ -809,7 +868,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Section Content -->
         <%= case @active_tab do %>
           <% :overview -> %>
-            <.overview_tab case_data={@case_data} entities={@case_entities} graph={@case_graph} editing_notes={@editing_notes} />
+            <.overview_tab
+              case_data={@case_data}
+              entities={@case_entities}
+              graph={@case_graph}
+              editing_notes={@editing_notes}
+            />
           <% :entities -> %>
             <.entities_tab
               entities={@case_entities}
@@ -894,9 +958,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </svg>
           <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No cases</h3>
-          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">Create your first investigation case to organize entities, relationships, and evidence.</p>
-          <.link navigate={~p"/dd/cases/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+            Create your first investigation case to organize entities, relationships, and evidence.
+          </p>
+          <.link
+            navigate={~p"/dd/cases/new"}
+            class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
             Create First Case
           </.link>
         </div>
@@ -905,7 +976,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="name">
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  phx-click="sort_cases"
+                  phx-value-field="name"
+                >
                   <span class="flex items-center gap-1">
                     Case
                     <%= if @sort_by == :name do %>
@@ -920,7 +995,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Entities</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="status">
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  phx-click="sort_cases"
+                  phx-value-field="status"
+                >
                   <span class="flex items-center gap-1">
                     Status
                     <%= if @sort_by == :status do %>
@@ -934,7 +1013,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="risk_level">
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  phx-click="sort_cases"
+                  phx-value-field="risk_level"
+                >
                   <span class="flex items-center gap-1">
                     Risk
                     <%= if @sort_by == :risk_level do %>
@@ -948,7 +1031,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200" phx-click="sort_cases" phx-value-field="updated_at">
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  phx-click="sort_cases"
+                  phx-value-field="updated_at"
+                >
                   <span class="flex items-center gap-1">
                     Updated
                     <%= if @sort_by == :updated_at do %>
@@ -1030,7 +1117,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            />
           </svg>
           Export
         </button>
@@ -1087,8 +1179,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       types =
         entities
         |> Enum.group_by(& &1.type)
-        |> Enum.map(fn {type, list} -> "#{length(list)} #{type}s" end)
-        |> Enum.join(", ")
+        |> Enum.map_join(", ", fn {type, list} -> "#{length(list)} #{type}s" end)
 
       "#{count} entities: #{types}."
     end
@@ -1104,10 +1195,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       types =
         rels
         |> Enum.group_by(& &1.type)
-        |> Enum.map(fn {type, list} ->
-          "#{length(list)} #{PrismaticDd.Graph.Relationship.label(type)}"
+        |> Enum.map_join(", ", fn {type, list} ->
+          "#{length(list)} #{Relationship.label(type)}"
         end)
-        |> Enum.join(", ")
 
       "#{count} relationships: #{types}."
     end
@@ -1164,7 +1254,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           to_id: rel.to_id,
           to_name: (to && to.name) || rel.to_id,
           type: rel.type,
-          label: PrismaticDd.Graph.Relationship.label(rel.type),
+          label: Relationship.label(rel.type),
           attributes: rel.attributes
         }
       end)
@@ -1266,7 +1356,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       id: entity.id,
       name: entity.name,
       type: entity.type,
-      identifiers: entity.identifiers |> Enum.map(fn {k, v} -> "#{k}=#{v}" end) |> Enum.join("; "),
+      identifiers: Enum.map_join(entity.identifiers, "; ", fn {k, v} -> "#{k}=#{v}" end),
       created_at: format_date(entity.created_at),
       updated_at: format_date(entity.updated_at)
     }
@@ -1321,9 +1411,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     nodes =
       Enum.map(entities, fn entity ->
         identifiers_str =
-          entity.identifiers
-          |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
-          |> Enum.join(", ")
+          Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end)
 
         %{
           id: entity.id,
@@ -1341,7 +1429,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           source: rel.from_id,
           target: rel.to_id,
           type: to_string(rel.type),
-          label: PrismaticDd.Graph.Relationship.label(rel.type)
+          label: Relationship.label(rel.type)
         }
       end)
 
@@ -1397,8 +1485,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 cond do
                   idx < @current_index ->
                     "bg-green-500 border-green-500 text-white"
+
                   idx == @current_index ->
                     "bg-blue-500 border-blue-500 text-white"
+
                   true ->
                     "bg-transparent border-gray-400 dark:border-gray-600 text-gray-400 dark:text-gray-500"
                 end
@@ -1415,10 +1505,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 "mt-2 text-xs whitespace-nowrap",
                 if(idx == @current_index,
                   do: "font-bold text-blue-600 dark:text-blue-400",
-                  else: if(idx < @current_index,
-                    do: "font-medium text-green-600 dark:text-green-400",
-                    else: "text-gray-400 dark:text-gray-500"
-                  )
+                  else:
+                    if(idx < @current_index,
+                      do: "font-medium text-green-600 dark:text-green-400",
+                      else: "text-gray-400 dark:text-gray-500"
+                    )
                 )
               ]}>
                 {status_label(step)}
@@ -1457,7 +1548,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       assigns.graph
       |> Enum.group_by(& &1.type)
       |> Enum.map(fn {type, list} ->
-        {PrismaticDd.Graph.Relationship.label(type), length(list)}
+        {Relationship.label(type), length(list)}
       end)
       |> Enum.sort_by(fn {_, count} -> count end, :desc)
 
@@ -1480,7 +1571,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50">
             <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+              />
             </svg>
           </div>
           <div>
@@ -1493,7 +1589,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50">
             <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+              />
             </svg>
           </div>
           <div>
@@ -1506,7 +1607,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/50">
             <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+              />
             </svg>
           </div>
           <div>
@@ -1519,7 +1625,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900/50">
             <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"
+              />
             </svg>
           </div>
           <div>
@@ -1546,7 +1657,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                   <div class="flex items-center gap-3">
                     <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div class="bg-purple-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@persons / length(@entities) * 100), else: 0}%"}></div>
+                      <div
+                        class="bg-purple-500 h-2 rounded-full"
+                        style={"width: #{if length(@entities) > 0, do: round(@persons / length(@entities) * 100), else: 0}%"}
+                      >
+                      </div>
                     </div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@persons}</span>
                   </div>
@@ -1560,7 +1675,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                   <div class="flex items-center gap-3">
                     <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div class="bg-blue-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@companies / length(@entities) * 100), else: 0}%"}></div>
+                      <div
+                        class="bg-blue-500 h-2 rounded-full"
+                        style={"width: #{if length(@entities) > 0, do: round(@companies / length(@entities) * 100), else: 0}%"}
+                      >
+                      </div>
                     </div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@companies}</span>
                   </div>
@@ -1574,7 +1693,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                   <div class="flex items-center gap-3">
                     <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div class="bg-green-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@domains / length(@entities) * 100), else: 0}%"}></div>
+                      <div
+                        class="bg-green-500 h-2 rounded-full"
+                        style={"width: #{if length(@entities) > 0, do: round(@domains / length(@entities) * 100), else: 0}%"}
+                      >
+                      </div>
                     </div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@domains}</span>
                   </div>
@@ -1588,7 +1711,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                   <div class="flex items-center gap-3">
                     <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                      <div class="bg-yellow-500 h-2 rounded-full" style={"width: #{if length(@entities) > 0, do: round(@assets / length(@entities) * 100), else: 0}%"}></div>
+                      <div
+                        class="bg-yellow-500 h-2 rounded-full"
+                        style={"width: #{if length(@entities) > 0, do: round(@assets / length(@entities) * 100), else: 0}%"}
+                      >
+                      </div>
                     </div>
                     <span class="text-sm font-medium text-gray-900 dark:text-white w-8 text-right">{@assets}</span>
                   </div>
@@ -1598,19 +1725,26 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% else %>
             <div class="text-center py-6">
               <p class="text-sm text-gray-400 dark:text-gray-500">No entities in this case yet.</p>
-              <.link navigate={~p"/dd/entities"} class="mt-2 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline">
+              <.link
+                navigate={~p"/dd/entities"}
+                class="mt-2 inline-block text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              >
                 Add entities to get started
               </.link>
             </div>
           <% end %>
         </div>
-
-        <!-- Top Entities Preview -->
+        
+    <!-- Top Entities Preview -->
         <%= if length(@entities) > 0 do %>
           <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Entities</h3>
-              <button phx-click="switch_tab" phx-value-tab="entities" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+              <button
+                phx-click="switch_tab"
+                phx-value-tab="entities"
+                class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              >
                 View all ({length(@entities)})
               </button>
             </div>
@@ -1621,10 +1755,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 >
                   <div class="flex items-center gap-3 min-w-0">
-                    <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm flex-shrink-0"}>{entity_icon(entity.type)}</span>
+                    <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm flex-shrink-0"}>
+                      {entity_icon(entity.type)}
+                    </span>
                     <div class="min-w-0">
                       <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">{String.capitalize(to_string(entity.type))}</div>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                        {String.capitalize(to_string(entity.type))}
+                      </div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 flex-shrink-0">
@@ -1647,13 +1785,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
-        <!-- Relationship Types -->
+        
+    <!-- Relationship Types -->
         <%= if length(@rel_types) > 0 do %>
           <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Relationship Types</h3>
-              <button phx-click="switch_tab" phx-value-tab="graph" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">
+              <button
+                phx-click="switch_tab"
+                phx-value-tab="graph"
+                class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              >
                 View graph
               </button>
             </div>
@@ -1667,8 +1809,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
-        <!-- Notes -->
+        
+    <!-- Notes -->
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Investigation Notes</h3>
@@ -1678,28 +1820,50 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
           <%= if @editing_notes do %>
             <form phx-submit="save_notes">
-              <textarea name="notes" rows="6" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">{@case_data.notes}</textarea>
+              <textarea
+                name="notes"
+                rows="6"
+                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+              >{@case_data.notes}</textarea>
               <div class="mt-2 flex justify-end gap-2">
-                <button type="button" phx-click="cancel_notes" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">Cancel</button>
-                <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Notes</button>
+                <button type="button" phx-click="cancel_notes" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400">
+                  Cancel
+                </button>
+                <button type="submit" class="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                  Save Notes
+                </button>
               </div>
             </form>
           <% else %>
             <%= if @case_data.notes != "" do %>
-              <div class="text-gray-900 dark:text-white whitespace-pre-wrap text-sm leading-relaxed">{@case_data.notes}</div>
+              <div class="text-gray-900 dark:text-white whitespace-pre-wrap text-sm leading-relaxed">
+                {@case_data.notes}
+              </div>
             <% else %>
               <div class="text-center py-6">
-                <svg class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <svg
+                  class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
                 </svg>
-                <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No notes yet. Click Edit to add investigation notes.</p>
+                <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">
+                  No notes yet. Click Edit to add investigation notes.
+                </p>
               </div>
             <% end %>
           <% end %>
         </div>
       </div>
-
-      <!-- Right Column: Sidebar -->
+      
+    <!-- Right Column: Sidebar -->
       <div class="space-y-6">
         <!-- Case Info Card -->
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
@@ -1707,11 +1871,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <dl class="space-y-3">
             <div class="flex items-center justify-between">
               <dt class="text-xs text-gray-500 dark:text-gray-400">Status</dt>
-              <dd><span class={case_status_badge(@case_data.status)}>{PrismaticDd.Case.status_label(@case_data.status)}</span></dd>
+              <dd>
+                <span class={case_status_badge(@case_data.status)}>{PrismaticDd.Case.status_label(@case_data.status)}</span>
+              </dd>
             </div>
             <div class="flex items-center justify-between">
               <dt class="text-xs text-gray-500 dark:text-gray-400">Risk Level</dt>
-              <dd><span class={case_risk_badge(@case_data.risk_level)}>{PrismaticDd.Case.risk_label(@case_data.risk_level)} risk</span></dd>
+              <dd>
+                <span class={case_risk_badge(@case_data.risk_level)}>
+                  {PrismaticDd.Case.risk_label(@case_data.risk_level)} risk
+                </span>
+              </dd>
             </div>
             <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
               <dt class="text-xs text-gray-500 dark:text-gray-400 mb-1">Case ID</dt>
@@ -1727,8 +1897,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </dl>
         </div>
-
-        <!-- Tags -->
+        
+    <!-- Tags -->
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Tags</h3>
           <%= if length(@case_data.tags) > 0 do %>
@@ -1743,8 +1913,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <p class="text-xs text-gray-400 dark:text-gray-500">No tags assigned.</p>
           <% end %>
         </div>
-
-        <!-- Metadata -->
+        
+    <!-- Metadata -->
         <%= if map_size(@case_data.metadata) > 0 do %>
           <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Metadata</h3>
@@ -1758,32 +1928,62 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </dl>
           </div>
         <% end %>
-
-        <!-- Quick Actions -->
+        
+    <!-- Quick Actions -->
         <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
           <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Quick Actions</h3>
           <div class="space-y-2">
-            <button phx-click="switch_tab" phx-value-tab="entities" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="entities"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+            >
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
               Manage Entities
             </button>
-            <button phx-click="switch_tab" phx-value-tab="graph" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="graph"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+            >
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
               </svg>
               View Relationship Graph
             </button>
-            <button phx-click="switch_tab" phx-value-tab="timeline" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="timeline"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+            >
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               View Timeline
             </button>
-            <button phx-click="export_case_json" class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors">
+            <button
+              phx-click="export_case_json"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+            >
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
               Export as JSON
             </button>
@@ -1830,14 +2030,24 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <%= if Enum.empty?(@entities) do %>
       <div class="p-12 text-center">
         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+          />
         </svg>
         <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities in this case</h3>
         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
           Add persons, companies, or other entities to this investigation to start building a relationship graph.
         </p>
-        <.link navigate={~p"/dd/entities"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+        <.link
+          navigate={~p"/dd/entities"}
+          class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
           Add Entities
         </.link>
       </div>
@@ -1883,7 +2093,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   defp graph_tab(assigns) do
     graph_json =
-      graph_payload(assigns)
+      assigns
+      |> graph_payload()
       |> Jason.encode!()
 
     assigns = assign(assigns, :graph_json, graph_json)
@@ -1892,7 +2103,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <%= if Enum.empty?(@graph) do %>
       <div class="p-12 text-center">
         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+          />
         </svg>
         <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No relationships mapped</h3>
         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
@@ -1904,14 +2120,34 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Layout controls -->
         <div class="flex items-center gap-2 mb-3">
           <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
-          <button phx-click="change_layout" phx-value-layout="fcose"
-            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700">Force</button>
-          <button phx-click="change_layout" phx-value-layout="dagre"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Hierarchy</button>
-          <button phx-click="change_layout" phx-value-layout="cola"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Cola</button>
-          <button phx-click="change_layout" phx-value-layout="circle"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700">Circle</button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="fcose"
+            class="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700"
+          >
+            Force
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="dagre"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Hierarchy
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="cola"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Cola
+          </button>
+          <button
+            phx-click="change_layout"
+            phx-value-layout="circle"
+            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+          >
+            Circle
+          </button>
           <div class="flex-1"></div>
           <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
             <span class="flex items-center gap-1">
@@ -1965,7 +2201,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <%= if Enum.empty?(@entries) do %>
       <div class="p-12 text-center">
         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
         <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No timeline events</h3>
         <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
@@ -2155,7 +2396,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp next_status(:review), do: :closed
   defp next_status(_), do: nil
 
-  defp status_label(status), do: PrismaticDd.Case.status_label(status)
+  defp status_label(status), do: Case.status_label(status)
 
   defp format_date(nil), do: "N/A"
 

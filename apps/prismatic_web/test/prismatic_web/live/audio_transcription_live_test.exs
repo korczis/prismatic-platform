@@ -250,7 +250,7 @@ defmodule PrismaticWeb.AudioTranscriptionLiveTest do
       render_hook(view, "session_stats", %{
         "uptime_ms" => 5000,
         "total_chunks" => 10,
-        "buffer_size" => 16384
+        "buffer_size" => 16_384
       })
 
       html = render(view)

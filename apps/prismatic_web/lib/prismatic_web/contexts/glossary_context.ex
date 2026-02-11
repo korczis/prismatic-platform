@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
 
   import Ecto.Query, warn: false
+
   alias Prismatic.Repo
   alias PrismaticWeb.Schemas.GlossaryTerm
 
@@ -154,18 +155,14 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   def search_glossary_terms(search_text) when is_binary(search_text) and search_text != "" do
     search_pattern = "%#{String.downcase(search_text)}%"
 
-    from(g in GlossaryTerm,
-      where:
-        ilike(g.title, ^search_pattern) or
-          ilike(g.definition, ^search_pattern) or
-          ilike(g.slug, ^search_pattern) or
-          fragment("? && ?", g.tags, [^String.downcase(search_text)]),
-      order_by: [
-        desc: fragment("similarity(?, ?)", g.title, ^search_text),
-        asc: g.title
-      ]
+    Repo.all(
+      from(g in GlossaryTerm,
+        where:
+          ilike(g.title, ^search_pattern) or ilike(g.definition, ^search_pattern) or ilike(g.slug, ^search_pattern) or
+            fragment("? && ?", g.tags, [^String.downcase(search_text)]),
+        order_by: [desc: fragment("similarity(?, ?)", g.title, ^search_text), asc: g.title]
+      )
     )
-    |> Repo.all()
   end
 
   def search_glossary_terms(_), do: []
@@ -182,11 +179,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   def get_related_terms(slug) do
     case get_glossary_term_by_slug(slug) do
       {:ok, %GlossaryTerm{related_terms: related_slugs}} when is_list(related_slugs) ->
-        from(g in GlossaryTerm,
-          where: g.slug in ^related_slugs,
-          order_by: [asc: g.title]
-        )
-        |> Repo.all()
+        Repo.all(from(g in GlossaryTerm, where: g.slug in ^related_slugs, order_by: [asc: g.title]))
 
       _ ->
         []
@@ -203,11 +196,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec get_terms_by_domain(String.t()) :: [GlossaryTerm.t()]
   def get_terms_by_domain(domain) when is_binary(domain) do
-    from(g in GlossaryTerm,
-      where: g.domain == ^domain,
-      order_by: [asc: g.complexity_level, asc: g.title]
-    )
-    |> Repo.all()
+    Repo.all(from(g in GlossaryTerm, where: g.domain == ^domain, order_by: [asc: g.complexity_level, asc: g.title]))
   end
 
   @doc """
@@ -220,11 +209,9 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec get_terms_with_academy() :: [GlossaryTerm.t()]
   def get_terms_with_academy do
-    from(g in GlossaryTerm,
-      where: fragment("?->>'has_academy' = 'true'", g.ui_config),
-      order_by: [asc: g.title]
+    Repo.all(
+      from(g in GlossaryTerm, where: fragment("?->>'has_academy' = 'true'", g.ui_config), order_by: [asc: g.title])
     )
-    |> Repo.all()
   end
 
   @doc """
@@ -237,11 +224,7 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
   """
   @spec get_terms_with_labs() :: [GlossaryTerm.t()]
   def get_terms_with_labs do
-    from(g in GlossaryTerm,
-      where: fragment("?->>'has_labs' = 'true'", g.ui_config),
-      order_by: [asc: g.title]
-    )
-    |> Repo.all()
+    Repo.all(from(g in GlossaryTerm, where: fragment("?->>'has_labs' = 'true'", g.ui_config), order_by: [asc: g.title]))
   end
 
   @doc """
@@ -276,22 +259,18 @@ defmodule PrismaticWeb.Contexts.GlossaryContext do
 
   defp maybe_filter_by_complexity(query, nil), do: query
 
-  defp maybe_filter_by_complexity(query, level),
-    do: where(query, [g], g.complexity_level == ^level)
+  defp maybe_filter_by_complexity(query, level), do: where(query, [g], g.complexity_level == ^level)
 
   defp maybe_filter_by_academy(query, nil), do: query
 
-  defp maybe_filter_by_academy(query, true),
-    do: where(query, [g], fragment("?->>'has_academy' = 'true'", g.ui_config))
+  defp maybe_filter_by_academy(query, true), do: where(query, [g], fragment("?->>'has_academy' = 'true'", g.ui_config))
 
   defp maybe_filter_by_academy(query, false),
     do: where(query, [g], fragment("?->>'has_academy' != 'true'", g.ui_config))
 
   defp maybe_filter_by_labs(query, nil), do: query
 
-  defp maybe_filter_by_labs(query, true),
-    do: where(query, [g], fragment("?->>'has_labs' = 'true'", g.ui_config))
+  defp maybe_filter_by_labs(query, true), do: where(query, [g], fragment("?->>'has_labs' = 'true'", g.ui_config))
 
-  defp maybe_filter_by_labs(query, false),
-    do: where(query, [g], fragment("?->>'has_labs' != 'true'", g.ui_config))
+  defp maybe_filter_by_labs(query, false), do: where(query, [g], fragment("?->>'has_labs' != 'true'", g.ui_config))
 end

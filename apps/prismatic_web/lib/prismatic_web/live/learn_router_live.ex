@@ -24,9 +24,6 @@ defmodule PrismaticWeb.LearnRouterLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticAcademy
-  alias PrismaticLabs
-
   @supported_types ~w(glossary case concept pattern algorithm)
   @supported_modes ~w(auto academy labs both)
 
@@ -128,7 +125,7 @@ defmodule PrismaticWeb.LearnRouterLive do
           <div class="flex items-center gap-2">
             <.icon name="hero-academic-cap" class="h-6 w-6 text-primary" />
             <h2 class="text-lg font-semibold">
-              <%= format_learn_title(@learn_target) %>
+              {format_learn_title(@learn_target)}
             </h2>
           </div>
 
@@ -144,7 +141,7 @@ defmodule PrismaticWeb.LearnRouterLive do
                   if(@resolved_mode == mode, do: "bg-primary text-primary-foreground", else: "hover:bg-accent")
                 ]}
               >
-                <%= String.capitalize(mode) %>
+                {String.capitalize(mode)}
               </button>
             </div>
 
@@ -156,8 +153,8 @@ defmodule PrismaticWeb.LearnRouterLive do
             </button>
           </div>
         </div>
-
-        <!-- Content -->
+        
+    <!-- Content -->
         <div class="flex-1 overflow-hidden">
           <!-- Tab Navigation -->
           <div class="flex border-b border-border">
@@ -169,14 +166,15 @@ defmodule PrismaticWeb.LearnRouterLive do
                 "px-4 py-2 text-sm font-medium transition-colors",
                 if(@current_tab == tab,
                   do: "border-b-2 border-primary text-primary",
-                  else: "text-muted-foreground hover:text-foreground")
+                  else: "text-muted-foreground hover:text-foreground"
+                )
               ]}
             >
-              <%= format_tab_name(tab) %>
+              {format_tab_name(tab)}
             </button>
           </div>
-
-          <!-- Tab Content -->
+          
+    <!-- Tab Content -->
           <div class="p-4 h-full overflow-auto">
             <div :if={@loading} class="flex items-center justify-center py-8">
               <div class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
@@ -184,20 +182,20 @@ defmodule PrismaticWeb.LearnRouterLive do
 
             <div :if={@error} class="bg-destructive/15 text-destructive p-4 rounded-md">
               <h3 class="font-semibold mb-2">Error Loading Learn Content</h3>
-              <p><%= @error %></p>
+              <p>{@error}</p>
               <p :if={@supported_types} class="mt-2 text-sm">
-                Supported types: <%= Enum.join(@supported_types, ", ") %>
+                Supported types: {Enum.join(@supported_types, ", ")}
               </p>
             </div>
-
-            <!-- Academy Tab -->
+            
+    <!-- Academy Tab -->
             <div :if={@current_tab == "understanding" and not @loading and not @error}>
-              <%= render_academy_content(assigns) %>
+              {render_academy_content(assigns)}
             </div>
-
-            <!-- Labs Tab -->
+            
+    <!-- Labs Tab -->
             <div :if={@current_tab == "try" and not @loading and not @error}>
-              <%= render_labs_content(assigns) %>
+              {render_labs_content(assigns)}
             </div>
           </div>
         </div>
@@ -304,8 +302,7 @@ defmodule PrismaticWeb.LearnRouterLive do
       slug
       |> String.replace(~r/[-_]/, " ")
       |> String.split()
-      |> Enum.map(&String.capitalize/1)
-      |> Enum.join(" ")
+      |> Enum.map_join(" ", &String.capitalize/1)
 
     case type do
       "glossary" -> "Learn: #{humanized_slug}"
@@ -336,14 +333,16 @@ defmodule PrismaticWeb.LearnRouterLive do
 
   # Load learn data based on resolved mode
   defp load_learn_data(socket) do
-    case socket.assigns.resolved_mode do
-      "academy" -> load_academy_data(socket)
-      "labs" -> load_labs_data(socket)
-      "both" -> socket |> load_academy_data() |> load_labs_data()
-      "error" -> assign(socket, :error, "No content available for this target")
-      _ -> assign(socket, :error, "Unknown mode")
-    end
-    |> assign(:loading, false)
+    case_result =
+      case socket.assigns.resolved_mode do
+        "academy" -> load_academy_data(socket)
+        "labs" -> load_labs_data(socket)
+        "both" -> socket |> load_academy_data() |> load_labs_data()
+        "error" -> assign(socket, :error, "No content available for this target")
+        _ -> assign(socket, :error, "Unknown mode")
+      end
+
+    assign(case_result, :loading, false)
   end
 
   # Load Academy data (composition of existing APIs)
@@ -366,6 +365,7 @@ defmodule PrismaticWeb.LearnRouterLive do
         case PrismaticAcademy.get_case(slug) do
           {:ok, case_info} ->
             assign(socket, :academy_case, case_info)
+
           {:error, reason} ->
             assign(socket, :error, "Failed to load case: #{reason}")
         end
@@ -449,20 +449,20 @@ defmodule PrismaticWeb.LearnRouterLive do
     <div class="space-y-6">
       <div :if={@academy_content}>
         <div class="prose prose-sm max-w-none dark:prose-invert">
-          <h3>What is <%= String.capitalize(@learn_target.slug) %>?</h3>
-          <p><%= @academy_content.definition %></p>
+          <h3>What is {String.capitalize(@learn_target.slug)}?</h3>
+          <p>{@academy_content.definition}</p>
 
           <h3>Why It Matters in Prismatic</h3>
-          <p><%= @academy_content.why_matters %></p>
+          <p>{@academy_content.why_matters}</p>
 
           <h3>Examples</h3>
           <ul>
-            <li :for={example <- @academy_content.examples}><%= example %></li>
+            <li :for={example <- @academy_content.examples}>{example}</li>
           </ul>
 
           <h3>Related Cases</h3>
           <ul>
-            <li :for={case <- @academy_content.related_cases}><%= case %></li>
+            <li :for={case <- @academy_content.related_cases}>{case}</li>
           </ul>
         </div>
 
@@ -479,8 +479,8 @@ defmodule PrismaticWeb.LearnRouterLive do
 
       <div :if={@academy_case}>
         <div class="prose prose-sm max-w-none dark:prose-invert">
-          <h3><%= @academy_case.title %></h3>
-          <p><%= @academy_case.description %></p>
+          <h3>{@academy_case.title}</h3>
+          <p>{@academy_case.description}</p>
         </div>
       </div>
     </div>
@@ -494,13 +494,13 @@ defmodule PrismaticWeb.LearnRouterLive do
       <div :if={@labs_config}>
         <div class="space-y-4">
           <h3 class="text-lg font-semibold">Interactive Execution</h3>
-
-          <!-- Parameters -->
+          
+    <!-- Parameters -->
           <div class="space-y-4 border border-border rounded p-4">
             <h4 class="font-medium">Parameters</h4>
 
             <div :for={param <- @labs_config.parameters} class="space-y-2">
-              <%= render_parameter(param) %>
+              {render_parameter(param)}
             </div>
 
             <button
@@ -511,8 +511,8 @@ defmodule PrismaticWeb.LearnRouterLive do
               Run Analysis
             </button>
           </div>
-
-          <!-- Results -->
+          
+    <!-- Results -->
           <div :if={@last_execution} class="space-y-4">
             <h4 class="font-medium">Results</h4>
             <div class="bg-accent/20 p-4 rounded font-mono text-sm">
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.LearnRouterLive do
 
     ~H"""
     <div>
-      <label class="block text-sm font-medium mb-1"><%= @param.name %></label>
+      <label class="block text-sm font-medium mb-1">{@param.name}</label>
       <input
         type="range"
         id={"param-slider-#{@param.name}"}
@@ -544,7 +544,7 @@ defmodule PrismaticWeb.LearnRouterLive do
         data-param-name={@param.name}
       />
       <div class="text-xs text-muted-foreground mt-1">
-        <%= @param.min %> - <%= @param.max %>
+        {@param.min} - {@param.max}
       </div>
     </div>
     """
@@ -555,10 +555,10 @@ defmodule PrismaticWeb.LearnRouterLive do
 
     ~H"""
     <div>
-      <label class="block text-sm font-medium mb-1"><%= @param.name %></label>
+      <label class="block text-sm font-medium mb-1">{@param.name}</label>
       <select class="w-full p-2 border border-border rounded" data-param-name={@param.name}>
         <option :for={option <- @param.options} value={option} selected={option == @param.default}>
-          <%= option %>
+          {option}
         </option>
       </select>
     </div>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.LearnRouterLive do
 
     ~H"""
     <div>
-      <label class="block text-sm font-medium mb-1"><%= @param.name %></label>
+      <label class="block text-sm font-medium mb-1">{@param.name}</label>
       <input
         type="text"
         value={@param.default}
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.LearnRouterLive do
 
     ~H"""
     <div>
-      <label class="block text-sm font-medium mb-1"><%= @param.name %></label>
+      <label class="block text-sm font-medium mb-1">{@param.name}</label>
       <input type="text" class="w-full p-2 border border-border rounded" />
     </div>
     """
@@ -595,7 +595,8 @@ defmodule PrismaticWeb.LearnRouterLive do
   # Encode execution data for Labs API call
   defp encode_execution_data(labs_config) do
     %{
-      execution_type: "template_render", # This would be dynamic based on labs_config
+      # This would be dynamic based on labs_config
+      execution_type: "template_render",
       input_data: %{
         type: "evaluate",
         lab_type: labs_config.lab_type,

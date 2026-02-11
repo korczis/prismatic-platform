@@ -128,7 +128,24 @@ const {
   LLMHubInterface,
 } = LLMHooks;
 
+import { MonacoEditor } from './hooks/monaco_editor.js';
+
 const Hooks = {
+  MonacoEditor,
+  ContextMenuTrigger: {
+    mounted() {
+      this.el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.pushEvent("open_context_menu", {
+          x: e.clientX,
+          y: e.clientY,
+          type: this.el.dataset.type,
+          id: this.el.dataset.id
+        });
+      });
+    }
+  },
   Chart: {
     mounted() {
       const chartData = JSON.parse(this.el.dataset.chartData);
@@ -903,11 +920,11 @@ const Hooks = {
       canvas.height = this.el.clientHeight;
       canvas.style.width = '100%';
       canvas.style.height = '100%';
-      
+
       // Clear container and add canvas
       this.el.innerHTML = '';
       this.el.appendChild(canvas);
-      
+
       const ctx = canvas.getContext('2d');
       const chartType = this.el.dataset.chartType || 'line';
       const chartData = JSON.parse(this.el.dataset.chartData || '{}');
@@ -959,7 +976,7 @@ const Hooks = {
                 grid: { color: 'rgba(75, 85, 99, 0.2)' },
                 ticks: {
                   color: 'rgb(156, 163, 175)',
-                  callback: function(value) {
+                  callback: function (value) {
                     return new Intl.NumberFormat('en-US', {
                       style: 'currency',
                       currency: 'USD',
@@ -1002,7 +1019,7 @@ const Hooks = {
                 titleColor: 'rgb(243, 244, 246)',
                 bodyColor: 'rgb(209, 213, 219)',
                 callbacks: {
-                  label: function(context) {
+                  label: function (context) {
                     const value = context.parsed;
                     const total = context.dataset.data.reduce((a, b) => a + b, 0);
                     const percentage = ((value / total) * 100).toFixed(1);
@@ -1051,7 +1068,7 @@ const Hooks = {
                 grid: { color: 'rgba(75, 85, 99, 0.2)' },
                 ticks: {
                   color: 'rgb(156, 163, 175)',
-                  callback: function(value) {
+                  callback: function (value) {
                     return new Intl.NumberFormat('en-US', {
                       style: 'currency',
                       currency: 'USD',
@@ -1133,7 +1150,7 @@ const Hooks = {
           minute: '2-digit',
           second: '2-digit'
         });
-        
+
         this.chart.data.labels.push(now);
         this.chart.data.datasets[0].data.push(data.current_value);
 
@@ -1222,7 +1239,7 @@ const Hooks = {
         if (diff <= 0) {
           this.el.textContent = "Unlocked! Refreshing...";
           clearInterval(this.timer);
-          
+
           // Refresh page after brief delay
           setTimeout(() => {
             window.location.reload();
@@ -1386,7 +1403,7 @@ Hooks.AnalyticsChart = {
               titleColor: '#fff',
               bodyColor: '#fff',
               callbacks: {
-                label: function(context) {
+                label: function (context) {
                   return `Accuracy: ${context.parsed.y.toFixed(2)}%`;
                 }
               }
@@ -1719,7 +1736,7 @@ Hooks.SystemChart = {
             borderColor: 'rgba(75, 85, 99, 0.5)',
             borderWidth: 1,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 return config.label + ': ' + context.parsed.y.toFixed(1) + '%';
               }
             }
@@ -1748,7 +1765,7 @@ Hooks.SystemChart = {
             },
             ticks: {
               color: 'rgb(156, 163, 175)',
-              callback: function(value) {
+              callback: function (value) {
                 return value + '%';
               }
             }
@@ -2010,13 +2027,13 @@ Hooks.PromptEditor = {
     this.el.style.fontFamily = 'Monaco, Menlo, "Ubuntu Mono", monospace';
     this.el.style.fontSize = '14px';
     this.el.style.lineHeight = '1.5';
-    
+
     // Auto-resize functionality (only for textareas)
     this.setupAutoResize();
-    
+
     // Syntax highlighting for prompt templates
     this.setupSyntaxHighlighting();
-    
+
     // Auto-completion for variables
     this.setupAutoCompletion();
   },
@@ -2029,8 +2046,8 @@ Hooks.PromptEditor = {
   // Helper method to check if element is a text input
   isTextInput() {
     return this.el &&
-           this.el.tagName === 'INPUT' &&
-           ['text', 'search', 'url', 'email'].includes(this.el.type);
+      this.el.tagName === 'INPUT' &&
+      ['text', 'search', 'url', 'email'].includes(this.el.type);
   },
 
   // Helper method to check if element is a textarea
@@ -2049,10 +2066,10 @@ Hooks.PromptEditor = {
       console.warn('⚠️ Element is null or undefined');
       return '';
     }
-    
+
     try {
       let content = '';
-      
+
       if (this.isTextInput() || this.isTextArea()) {
         content = this.el.value;
       } else if (this.isContentEditable()) {
@@ -2061,7 +2078,7 @@ Hooks.PromptEditor = {
         // Fallback for other element types
         content = this.el.textContent || this.el.innerText || this.el.innerHTML;
       }
-      
+
       // Ensure we always return a string
       return typeof content === 'string' ? content : '';
     } catch (error) {
@@ -2073,7 +2090,7 @@ Hooks.PromptEditor = {
   // Helper method to safely set element content
   setElementContent(content) {
     if (!this.el || !this.isValidElement()) return;
-    
+
     try {
       if (this.isTextInput() || this.isTextArea()) {
         this.el.value = content;
@@ -2164,7 +2181,7 @@ Hooks.PromptEditor = {
     try {
       const resize = () => {
         if (!this.el || !this.isTextArea()) return;
-        
+
         try {
           this.el.style.height = 'auto';
           this.el.style.height = `${Math.max(this.el.scrollHeight, 100)}px`;
@@ -2176,7 +2193,7 @@ Hooks.PromptEditor = {
       // Store resize handler for cleanup
       this.resizeHandler = resize;
       this.el.addEventListener('input', this.resizeHandler);
-      
+
       // Initial resize
       resize();
     } catch (error) {
@@ -2197,10 +2214,10 @@ Hooks.PromptEditor = {
           console.warn('⚠️ Element or validation failed in highlightSyntax');
           return;
         }
-        
+
         try {
           const content = this.getElementContent();
-          
+
           // Ensure content is a string and not null/undefined
           if (!content || typeof content !== 'string') {
             console.warn('⚠️ Content is not a valid string:', {
@@ -2211,14 +2228,14 @@ Hooks.PromptEditor = {
             });
             return;
           }
-          
+
           // Highlight variables like {{variable_name}} - ensure content is a string
           const safeContent = content || '';
           const highlighted = safeContent.replace(
             /\{\{([^}]+)\}\}/g,
             '<span class="prompt-variable">{{$1}}</span>'
           );
-          
+
           // Store cursor position (only for input/textarea elements)
           let cursorPos = 0;
           if (this.isTextInput() || this.isTextArea()) {
@@ -2228,12 +2245,12 @@ Hooks.PromptEditor = {
               console.warn('⚠️ Failed to get cursor position:', e);
             }
           }
-          
+
           // Update content (for display purposes)
           if (this.el.dataset.highlighted !== highlighted) {
             this.el.dataset.highlighted = highlighted;
           }
-          
+
           // Restore cursor position (only for input/textarea elements)
           if ((this.isTextInput() || this.isTextArea()) && this.el.setSelectionRange) {
             try {
@@ -2254,7 +2271,7 @@ Hooks.PromptEditor = {
       // Store syntax handler for cleanup
       this.syntaxHandler = highlightSyntax;
       this.el.addEventListener('input', this.syntaxHandler);
-      
+
       // Initial highlighting with delay to ensure element is ready
       setTimeout(() => {
         try {
@@ -2284,12 +2301,12 @@ Hooks.PromptEditor = {
 
       const keyupHandler = (e) => {
         if (!this.el || !this.isValidElement()) return;
-        
+
         try {
           const cursorPos = this.el.selectionStart;
           const content = this.getElementContent();
           const textBeforeCursor = content.substring(0, cursorPos);
-          
+
           // Check if user is typing a variable
           const match = textBeforeCursor.match(/\{\{([^}]*)$/);
           if (match) {
@@ -2297,7 +2314,7 @@ Hooks.PromptEditor = {
             const suggestions = commonVariables.filter(v =>
               v.toLowerCase().includes(partial.toLowerCase())
             );
-            
+
             if (suggestions.length > 0) {
               this.showAutoCompleteSuggestions(suggestions, cursorPos);
             }
@@ -2372,22 +2389,22 @@ Hooks.PromptEditor = {
       const content = this.getElementContent();
       const textBeforeCursor = content.substring(0, cursorPos);
       const textAfterCursor = content.substring(cursorPos);
-      
+
       // Find the start of the current variable being typed
       const match = textBeforeCursor.match(/\{\{([^}]*)$/);
       if (match) {
         const startPos = cursorPos - match[0].length;
         const newText = textBeforeCursor.substring(0, startPos) +
-                       `{{${suggestion}}}` + textAfterCursor;
-        
+          `{{${suggestion}}}` + textAfterCursor;
+
         this.setElementContent(newText);
-        
+
         // Set cursor position (only for input/textarea)
         if ((this.isTextInput() || this.isTextArea()) && this.el.setSelectionRange) {
           const newCursorPos = startPos + suggestion.length + 4;
           this.el.setSelectionRange(newCursorPos, newCursorPos);
         }
-        
+
         // Trigger input event to notify LiveView
         this.el.dispatchEvent(new Event('input', { bubbles: true }));
       }
@@ -2402,7 +2419,7 @@ Hooks.PromptEditor = {
     try {
       const content = this.getElementContent();
       const cursorPosition = (this.isTextInput() || this.isTextArea()) ? this.el.selectionStart : 0;
-      
+
       // Notify LiveView of content changes
       this.pushEvent('prompt_content_changed', {
         content: content,
@@ -2418,26 +2435,26 @@ Hooks.PromptEditor = {
 
     try {
       const content = this.getElementContent();
-      
+
       // Ctrl/Cmd + S: Save prompt
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
         this.pushEvent('save_prompt', { content: content });
       }
-      
+
       // Ctrl/Cmd + Enter: Execute prompt
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         this.pushEvent('execute_prompt', { content: content });
       }
-      
+
       // Tab: Insert spaces instead of changing focus (only for input/textarea)
       if (e.key === 'Tab' && (this.isTextInput() || this.isTextArea())) {
         e.preventDefault();
         const start = this.el.selectionStart;
         const end = this.el.selectionEnd;
         const spaces = '  '; // 2 spaces
-        
+
         const newContent = content.substring(0, start) + spaces + content.substring(end);
         this.setElementContent(newContent);
         this.el.setSelectionRange(start + spaces.length, start + spaces.length);
@@ -2464,7 +2481,7 @@ Hooks.PromptEditor = {
 
   destroyed() {
     console.log('🧹 Destroying PromptEditor hook');
-    
+
     try {
       // Clean up event handlers
       if (this.eventHandlers && this.el) {
@@ -2556,7 +2573,7 @@ Hooks.EventsAutoScroll = {
 
     // Add CSS classes for styling
     this.el.classList.add('events-auto-scroll');
-    
+
     // Set initial scroll position
     this.scrollToBottom(false);
   },
@@ -2611,14 +2628,14 @@ Hooks.EventsAutoScroll = {
 
   handleScroll(e) {
     const { scrollTop, scrollHeight, clientHeight } = this.el;
-    
+
     // Update scroll state
     this.state.lastScrollTop = scrollTop;
     this.state.isAtBottom = (scrollHeight - scrollTop - clientHeight) < this.config.scrollThreshold;
-    
+
     // Update UI
     this.updateScrollButton();
-    
+
     // Emit scroll events to LiveView
     this.pushEvent('scroll_position_changed', {
       scroll_top: scrollTop,
@@ -2652,7 +2669,7 @@ Hooks.EventsAutoScroll = {
     // Count current items
     const items = this.el.children;
     const newItemCount = items.length;
-    
+
     // Check if new items were added
     const itemsAdded = newItemCount > this.state.itemCount;
     this.state.itemCount = newItemCount;
@@ -2675,13 +2692,13 @@ Hooks.EventsAutoScroll = {
     // Remove oldest items to stay within limit
     const items = Array.from(this.el.children);
     const itemsToRemove = items.length - this.config.maxItems;
-    
+
     for (let i = 0; i < itemsToRemove; i++) {
       if (items[i]) {
         items[i].remove();
       }
     }
-    
+
     this.state.itemCount = this.config.maxItems;
   },
 
@@ -2694,7 +2711,7 @@ Hooks.EventsAutoScroll = {
     } else {
       this.el.scrollTop = this.el.scrollHeight;
     }
-    
+
     // Update state
     this.state.isAtBottom = true;
     this.state.userScrolled = false;
@@ -2730,141 +2747,141 @@ Hooks.EventsAutoScroll = {
 
 // Resilience Score Chart Hook for Chaos Engineering Dashboard
 Hooks.ResilienceChart = {
-    mounted() {
-      this.initChart();
-      this.handleEvent('update-charts', (data) => {
-        this.updateChart(data.scores);
-      });
-    },
+  mounted() {
+    this.initChart();
+    this.handleEvent('update-charts', (data) => {
+      this.updateChart(data.scores);
+    });
+  },
 
-    updated() {
-      if (this.chart && this.el.dataset.scores) {
-        const scores = JSON.parse(this.el.dataset.scores);
-        this.updateChart(scores);
-      }
-    },
-
-    initChart() {
-      const ctx = this.el.getContext('2d');
-      const scores = JSON.parse(this.el.dataset.scores || '[]');
-
-      // Create labels (index numbers or time-based)
-      const labels = scores.map((_, i) => i + 1);
-
-      this.chart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'ResilienceScore',
-            data: scores,
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            borderWidth: 2,
-            tension: 0.4,
-            fill: true,
-            pointRadius: 3,
-            pointHoverRadius: 5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              display: true,
-              position: 'top'
-            },
-            tooltip: {
-              mode: 'index',
-              intersect: false,
-              callbacks: {
-                label: (context) => {
-                  const score = context.parsed.y;
-                  const grade = this.scoreToGrade(score);
-                  return `Score: ${score.toFixed(2)} (${grade})`;
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              max: 100,
-              title: {
-                display: true,
-                text: 'Score (0-100)'
-              },
-              grid: {
-                color: 'rgba(0, 0, 0, 0.1)'
-              },
-              ticks: {
-                callback: (value) => {
-                  // Add grade indicators
-                  if (value === 90) return '90 (Excellent)';
-                  if (value === 75) return '75 (Good)';
-                  if (value === 60) return '60 (Acceptable)';
-                  if (value === 40) return '40 (Poor)';
-                  return value;
-                }
-              }
-            },
-            x: {
-              title: {
-                display: true,
-                text: 'Injection #'
-              },
-              grid: {
-                color: 'rgba(0, 0, 0, 0.05)'
-              }
-            }
-          },
-          interaction: {
-            mode: 'nearest',
-            axis: 'x',
-            intersect: false
-          }
-        }
-      });
-    },
-
-    updateChart(newScores) {
-      if (!this.chart || !newScores || newScores.length === 0) return;
-
-      const labels = newScores.map((_, i) => i + 1);
-      this.chart.data.labels = labels;
-      this.chart.data.datasets[0].data = newScores;
-
-      // Color code based on latest score
-      const latestScore = newScores[newScores.length - 1];
-      const color = this.getScoreColor(latestScore);
-      this.chart.data.datasets[0].borderColor = color;
-      this.chart.data.datasets[0].backgroundColor = color.replace('rgb', 'rgba').replace(')', ', 0.1)');
-
-      this.chart.update('none'); // Update without animation for real-time feel
-    },
-
-    getScoreColor(score) {
-      if (score >= 90) return 'rgb(34, 197, 94)';  // green-500
-      if (score >= 75) return 'rgb(59, 130, 246)';  // blue-500
-      if (score >= 60) return 'rgb(234, 179, 8)';   // yellow-500
-      if (score >= 40) return 'rgb(249, 115, 22)';  // orange-500
-      return 'rgb(239, 68, 68)';                    // red-500
-    },
-
-    scoreToGrade(score) {
-      if (score >= 90) return 'Excellent';
-      if (score >= 75) return 'Good';
-      if (score >= 60) return 'Acceptable';
-      if (score >= 40) return 'Poor';
-      return 'Critical';
-    },
-
-    destroyed() {
-      if (this.chart) {
-        this.chart.destroy();
-      }
+  updated() {
+    if (this.chart && this.el.dataset.scores) {
+      const scores = JSON.parse(this.el.dataset.scores);
+      this.updateChart(scores);
     }
+  },
+
+  initChart() {
+    const ctx = this.el.getContext('2d');
+    const scores = JSON.parse(this.el.dataset.scores || '[]');
+
+    // Create labels (index numbers or time-based)
+    const labels = scores.map((_, i) => i + 1);
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'ResilienceScore',
+          data: scores,
+          borderColor: 'rgb(59, 130, 246)',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top'
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            callbacks: {
+              label: (context) => {
+                const score = context.parsed.y;
+                const grade = this.scoreToGrade(score);
+                return `Score: ${score.toFixed(2)} (${grade})`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            title: {
+              display: true,
+              text: 'Score (0-100)'
+            },
+            grid: {
+              color: 'rgba(0, 0, 0, 0.1)'
+            },
+            ticks: {
+              callback: (value) => {
+                // Add grade indicators
+                if (value === 90) return '90 (Excellent)';
+                if (value === 75) return '75 (Good)';
+                if (value === 60) return '60 (Acceptable)';
+                if (value === 40) return '40 (Poor)';
+                return value;
+              }
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Injection #'
+            },
+            grid: {
+              color: 'rgba(0, 0, 0, 0.05)'
+            }
+          }
+        },
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        }
+      }
+    });
+  },
+
+  updateChart(newScores) {
+    if (!this.chart || !newScores || newScores.length === 0) return;
+
+    const labels = newScores.map((_, i) => i + 1);
+    this.chart.data.labels = labels;
+    this.chart.data.datasets[0].data = newScores;
+
+    // Color code based on latest score
+    const latestScore = newScores[newScores.length - 1];
+    const color = this.getScoreColor(latestScore);
+    this.chart.data.datasets[0].borderColor = color;
+    this.chart.data.datasets[0].backgroundColor = color.replace('rgb', 'rgba').replace(')', ', 0.1)');
+
+    this.chart.update('none'); // Update without animation for real-time feel
+  },
+
+  getScoreColor(score) {
+    if (score >= 90) return 'rgb(34, 197, 94)';  // green-500
+    if (score >= 75) return 'rgb(59, 130, 246)';  // blue-500
+    if (score >= 60) return 'rgb(234, 179, 8)';   // yellow-500
+    if (score >= 40) return 'rgb(249, 115, 22)';  // orange-500
+    return 'rgb(239, 68, 68)';                    // red-500
+  },
+
+  scoreToGrade(score) {
+    if (score >= 90) return 'Excellent';
+    if (score >= 75) return 'Good';
+    if (score >= 60) return 'Acceptable';
+    if (score >= 40) return 'Poor';
+    return 'Critical';
+  },
+
+  destroyed() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  }
 };
 
 // Copy to clipboard functionality
@@ -2950,7 +2967,7 @@ Hooks.OperationsChart = {
             cornerRadius: 8,
             displayColors: false,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 return `${context.parsed.y.toLocaleString()} ops/sec`;
               }
             }
@@ -3077,7 +3094,7 @@ Hooks.LatencyChart = {
             cornerRadius: 8,
             displayColors: false,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 return `${context.parsed.y}ms latency`;
               }
             }
@@ -3232,7 +3249,7 @@ Hooks.Chart = {
     this.initChart();
 
     // Listen for chart updates from LiveView
-    this.handleEvent("update_chart", ({data, labels}) => {
+    this.handleEvent("update_chart", ({ data, labels }) => {
       this.updateChart(data, labels);
     });
   },
@@ -3290,7 +3307,7 @@ Hooks.ViolationChart = {
     this.initChart();
 
     // Listen for real-time chart updates from LiveView
-    this.handleEvent('update-violation-chart', ({data}) => {
+    this.handleEvent('update-violation-chart', ({ data }) => {
       this.updateChart(data);
     });
   },
@@ -3677,7 +3694,7 @@ Hooks.UsageChart = {
             mode: 'index',
             intersect: false,
             callbacks: {
-              label: function(context) {
+              label: function (context) {
                 const label = context.dataset.label;
                 const value = context.parsed.y;
 
@@ -3714,7 +3731,7 @@ Hooks.UsageChart = {
             ticks: {
               color: 'rgb(107, 114, 128)',
               font: { size: 11 },
-              callback: function(value, index, values) {
+              callback: function (value, index, values) {
                 // Format Y-axis labels based on scale
                 if (value >= 1000000) {
                   return (value / 1000000).toFixed(1) + 'M';
@@ -4138,22 +4155,22 @@ Hooks.VisitorTrackerHook = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(event)
     })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      return response.json();
-    })
-    .then(data => {
-      if (this._initialized) {
-        this.pushEvent('event_sent', {});
-      }
-      return true;
-    })
-    .catch(error => {
-      console.error('[VisitorTrackerHook] Test event failed:', error);
-      return false;
-    });
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (this._initialized) {
+          this.pushEvent('event_sent', {});
+        }
+        return true;
+      })
+      .catch(error => {
+        console.error('[VisitorTrackerHook] Test event failed:', error);
+        return false;
+      });
   },
 
   // Attempt recovery from errors
@@ -4499,9 +4516,9 @@ const D3Heatmap = {
     // Simple CSS grid fallback when D3.js is not available
     this.el.innerHTML = `
       <div class="grid grid-cols-4 gap-1 p-4">
-        ${Array.from({length: 28}, (_, i) =>
-          `<div class="w-8 h-8 bg-blue-${200 + (i % 4) * 100} rounded opacity-${70 + (i % 3) * 10}"></div>`
-        ).join('')}
+        ${Array.from({ length: 28 }, (_, i) =>
+      `<div class="w-8 h-8 bg-blue-${200 + (i % 4) * 100} rounded opacity-${70 + (i % 3) * 10}"></div>`
+    ).join('')}
       </div>
       <div class="text-center text-sm text-gray-500 mt-2">
         Heatmap visualization (D3.js fallback)

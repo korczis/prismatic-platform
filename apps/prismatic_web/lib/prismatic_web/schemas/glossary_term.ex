@@ -14,6 +14,7 @@ defmodule PrismaticWeb.Schemas.GlossaryTerm do
   """
 
   use Ecto.Schema
+
   import Ecto.Changeset
 
   @type t :: %__MODULE__{
@@ -196,6 +197,7 @@ defmodule PrismaticWeb.Schemas.GlossaryTerm do
   # Validate UI config structure
   defp valid_ui_config?(ui_config) when is_map(ui_config) do
     required_keys = ["has_academy"]
+
     optional_keys = [
       "has_labs",
       "labs_api",

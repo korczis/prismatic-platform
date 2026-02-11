@@ -102,6 +102,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       # All terms should contain "risk" in title, definition, or tags
       if count > 0 do
         term = hd(terms)
+
         assert String.contains?(String.downcase(term["title"] || ""), "risk") ||
                  String.contains?(String.downcase(term["slug"] || ""), "risk") ||
                  Enum.any?(term["tags"] || [], fn tag ->
@@ -348,6 +349,7 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       # Term summary format
       if length(response["terms"]) > 0 do
         term = hd(response["terms"])
+
         summary_fields = [
           "id",
           "slug",
@@ -443,7 +445,8 @@ defmodule PrismaticWeb.GlossaryControllerTest do
       end_time = System.monotonic_time(:microsecond)
 
       duration = end_time - start_time
-      assert duration < 1_000_000 # Should complete within 1 second
+      # Should complete within 1 second
+      assert duration < 1_000_000
 
       assert %{"terms" => terms, "count" => count} = json_response(conn, 200)
       assert count == 100

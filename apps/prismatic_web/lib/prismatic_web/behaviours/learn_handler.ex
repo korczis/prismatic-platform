@@ -82,6 +82,7 @@ defmodule PrismaticWeb.Behaviours.LearnHandler do
 
     # Add current page as return URL
     current_path = get_current_path(socket)
+
     query_params =
       if current_path do
         enhanced_context = enhance_context_with_return_url(encoded_context, current_path)
@@ -91,19 +92,23 @@ defmodule PrismaticWeb.Behaviours.LearnHandler do
       end
 
     # Build final URL
-    if query_params != [] do
+    if query_params == [] do
+      base_url
+    else
       query_string = URI.encode_query(query_params)
       "#{base_url}?#{query_string}"
-    else
-      base_url
     end
   end
 
   # Get current path from socket
   defp get_current_path(socket) do
     case socket.assigns do
-      %{live_action: %{path: path}} -> path
-      %{current_path: path} -> path
+      %{live_action: %{path: path}} ->
+        path
+
+      %{current_path: path} ->
+        path
+
       _ ->
         # Fallback: try to extract from current URL
         case socket.private[:connect_info] do

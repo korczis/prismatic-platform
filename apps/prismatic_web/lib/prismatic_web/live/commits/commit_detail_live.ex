@@ -92,17 +92,44 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
-            <.link navigate={~p"/commits"} class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400">
-              <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+            <.link
+              navigate={~p"/commits"}
+              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400"
+            >
+              <svg
+                class="w-3 h-3 mr-2.5"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+                />
               </svg>
               Commits
             </.link>
           </li>
           <li :if={@commit}>
             <div class="flex items-center">
-              <svg class="w-3 h-3 text-gray-400 mx-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+              <svg
+                class="w-3 h-3 text-gray-400 mx-1"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 6 10"
+              >
+                <path
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="m1 9 4-4-4-4"
+                />
               </svg>
               <span class="ml-1 text-sm font-medium text-gray-500 dark:text-gray-400 font-mono">
                 {String.slice(@commit.short_sha, 0, 8)}
@@ -111,11 +138,21 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </li>
         </ol>
       </nav>
-
-      <!-- Not Found State -->
+      
+    <!-- Not Found State -->
       <div :if={is_nil(@commit)} class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+          />
         </svg>
         <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Commit not found</h3>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -127,8 +164,8 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </.link>
         </div>
       </div>
-
-      <!-- Commit Detail -->
+      
+    <!-- Commit Detail -->
       <div :if={@commit} class="space-y-6">
         <!-- Header Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
@@ -152,26 +189,30 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                   phx-hook="CopyToClipboardHook"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9.75a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9.75a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184"
+                    />
                   </svg>
                 </button>
               </div>
-
-              <!-- Author -->
+              
+    <!-- Author -->
               <div class="flex items-center gap-2">
                 <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Author</span>
                 <span class="text-gray-900 dark:text-white">{@commit.author}</span>
                 <span class="text-gray-500 dark:text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
               </div>
-
-              <!-- Date -->
+              
+    <!-- Date -->
               <div class="flex items-center gap-2">
                 <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Date</span>
                 <span class="text-gray-900 dark:text-white">{format_date(@commit.date)}</span>
                 <span class="text-gray-500 dark:text-gray-400 text-xs">({@commit.date_relative})</span>
               </div>
-
-              <!-- Parents -->
+              
+    <!-- Parents -->
               <div :if={@commit.parents != []} class="flex items-center gap-2">
                 <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Parents</span>
                 <div class="flex items-center gap-1 flex-wrap">
@@ -187,13 +228,17 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
             </div>
           </div>
         </div>
-
-        <!-- Commit Message (Markdown rendered) -->
+        
+    <!-- Commit Message (Markdown rendered) -->
         <div :if={@commit.body != ""} class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="px-6 py-4 border-b dark:border-gray-700">
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                />
               </svg>
               Commit Message
             </h2>
@@ -209,13 +254,17 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
             </div>
           </div>
         </div>
-
-        <!-- Stats Card -->
+        
+    <!-- Stats Card -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div class="px-6 py-4 border-b dark:border-gray-700 flex items-center justify-between">
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"
+                />
               </svg>
               Changes
             </h2>
@@ -231,8 +280,8 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               </span>
             </div>
           </div>
-
-          <!-- File controls -->
+          
+    <!-- File controls -->
           <div :if={@commit.files != []} class="px-6 py-2 border-b dark:border-gray-700 flex items-center gap-2">
             <button
               phx-click="expand_all"
@@ -255,13 +304,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               {if @show_full_diff, do: "Hide", else: "Show"} full diff
             </button>
           </div>
-
-          <!-- Full diff -->
+          
+    <!-- Full diff -->
           <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b dark:border-gray-700">
             <pre class="text-xs font-mono overflow-x-auto bg-gray-50 dark:bg-gray-900 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
           </div>
-
-          <!-- File List -->
+          
+    <!-- File List -->
           <div class="divide-y dark:divide-gray-700">
             <div :for={file <- @commit.files} class="group">
               <!-- File header -->
@@ -282,27 +331,27 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                     clip-rule="evenodd"
                   />
                 </svg>
-
-                <!-- Status badge -->
+                
+    <!-- Status badge -->
                 <span class={[
                   "inline-flex items-center justify-center w-5 h-5 text-xs font-bold rounded",
                   status_badge_class(file.status)
                 ]}>
                   {file.status}
                 </span>
-
-                <!-- File path -->
+                
+    <!-- File path -->
                 <span class="font-mono text-sm text-gray-900 dark:text-gray-200 truncate flex-1">
                   {file.path}
                 </span>
-
-                <!-- Stats -->
+                
+    <!-- Stats -->
                 <div class="flex items-center gap-2 text-xs font-mono shrink-0">
                   <span :if={file.insertions > 0} class="text-green-600 dark:text-green-400">+{file.insertions}</span>
                   <span :if={file.deletions > 0} class="text-red-600 dark:text-red-400">-{file.deletions}</span>
                 </div>
-
-                <!-- Change bar -->
+                
+    <!-- Change bar -->
                 <div class="w-20 h-2 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden shrink-0">
                   <div class="h-full flex">
                     <div
@@ -316,28 +365,37 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                   </div>
                 </div>
               </button>
-
-              <!-- Expanded diff -->
+              
+    <!-- Expanded diff -->
               <div :if={MapSet.member?(@expanded_files, file.path)} class="px-6 pb-4">
-                <div :if={Map.has_key?(@file_diffs, file.path)} class="rounded-lg overflow-hidden border dark:border-gray-700">
+                <div
+                  :if={Map.has_key?(@file_diffs, file.path)}
+                  class="rounded-lg overflow-hidden border dark:border-gray-700"
+                >
                   <pre class="text-xs font-mono overflow-x-auto bg-gray-50 dark:bg-gray-900 p-4 max-h-[500px] overflow-y-auto"><%= render_diff_lines(@file_diffs[file.path]) %></pre>
                 </div>
-                <div :if={!Map.has_key?(@file_diffs, file.path)} class="text-sm text-gray-500 dark:text-gray-400 italic py-2">
+                <div
+                  :if={!Map.has_key?(@file_diffs, file.path)}
+                  class="text-sm text-gray-500 dark:text-gray-400 italic py-2"
+                >
                   Loading diff...
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Empty file list -->
+          
+    <!-- Empty file list -->
           <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
             No file changes in this commit.
           </div>
         </div>
-
-        <!-- Back link -->
+        
+    <!-- Back link -->
         <div class="flex justify-start">
-          <.link navigate={~p"/commits"} class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">
+          <.link
+            navigate={~p"/commits"}
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+          >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
             </svg>
@@ -396,17 +454,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
     end
   end
 
-  defp status_badge_class("A"),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_badge_class("A"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
 
-  defp status_badge_class("D"),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_badge_class("D"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
 
-  defp status_badge_class("M"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_badge_class("M"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
 
-  defp status_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
 
   defp change_bar_pct(insertions, deletions, _type) when insertions + deletions == 0, do: 0
 
@@ -425,8 +479,8 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
   defp render_diff_lines(diff) do
     diff
     |> String.split("\n")
-    |> Enum.map(fn line ->
-      escaped = Phoenix.HTML.html_escape(line) |> Phoenix.HTML.safe_to_string()
+    |> Enum.map_join(fn line ->
+      escaped = line |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
 
       cond do
         String.starts_with?(line, "+++") or String.starts_with?(line, "---") ->
@@ -448,7 +502,6 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           ~s(<span class="text-gray-700 dark:text-gray-300">#{escaped}</span>\n)
       end
     end)
-    |> Enum.join()
     |> Phoenix.HTML.raw()
   end
 end

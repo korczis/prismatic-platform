@@ -178,9 +178,7 @@ defmodule PrismaticWeb.Live.Commits.GitLog do
   defp parse_commit_detail(meta_line, body, files, stats) do
     case String.split(meta_line, "|", parts: 8) do
       [sha, short_sha, subject, author, email, date, date_relative, parents_str] ->
-        parents =
-          parents_str
-          |> String.split(" ", trim: true)
+        parents = String.split(parents_str, " ", trim: true)
 
         %{
           sha: sha,

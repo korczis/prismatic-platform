@@ -111,8 +111,14 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <span class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
-              <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+              <svg
+                class="w-3 h-3 mr-2.5"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
               </svg>
               DD
             </span>
@@ -131,55 +137,103 @@ defmodule PrismaticWeb.DD.DashboardLive do
       
     <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        <.link navigate={~p"/dd/cases"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/cases"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Cases</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
           <div class="text-2xl font-bold text-gray-900 dark:text-white">{@stats.total_cases}</div>
         </.link>
-        <.link navigate={~p"/dd/cases?status=active"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/cases?status=active"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
           <div class="text-2xl font-bold text-green-600">{@stats.active_cases}</div>
         </.link>
-        <.link navigate={~p"/dd/entities"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/entities"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Entities</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
           <div class="text-2xl font-bold text-blue-600">{@stats.total_entities}</div>
         </.link>
-        <.link navigate={~p"/dd/entities?type=person"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/entities?type=person"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Persons</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
           <div class="text-2xl font-bold text-purple-600">{@stats.persons}</div>
         </.link>
-        <.link navigate={~p"/dd/entities?type=company"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/entities?type=company"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Companies</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-orange-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
           <div class="text-2xl font-bold text-orange-600">{@stats.companies}</div>
         </.link>
-        <.link navigate={~p"/dd/graph"} class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block">
+        <.link
+          navigate={~p"/dd/graph"}
+          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+        >
           <div class="flex items-center justify-between">
             <div class="text-sm text-gray-500 dark:text-gray-400">Relationships</div>
-            <svg class="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
@@ -208,7 +262,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
           New Entity
         </.link>
       </div>
-
+      
     <!-- Charts Row -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <!-- Entity Type Distribution -->
@@ -219,46 +273,52 @@ defmodule PrismaticWeb.DD.DashboardLive do
               id="entity-type-chart"
               phx-hook="ChartJS"
               data-chart-type="doughnut"
-              data-chart-data={Jason.encode!(%{
-                labels: ["Person", "Company", "Domain", "Asset", "Document"],
-                datasets: [%{
-                  data: [
-                    @entity_type_counts.person,
-                    @entity_type_counts.company,
-                    @entity_type_counts.domain,
-                    @entity_type_counts.asset,
-                    @entity_type_counts.document
-                  ],
-                  backgroundColor: [
-                    "rgba(139, 92, 246, 0.8)",
-                    "rgba(59, 130, 246, 0.8)",
-                    "rgba(16, 185, 129, 0.8)",
-                    "rgba(245, 158, 11, 0.8)",
-                    "rgba(239, 68, 68, 0.8)"
-                  ],
-                  borderColor: [
-                    "rgb(139, 92, 246)",
-                    "rgb(59, 130, 246)",
-                    "rgb(16, 185, 129)",
-                    "rgb(245, 158, 11)",
-                    "rgb(239, 68, 68)"
-                  ],
-                  borderWidth: 1
-                }]
-              })}
-              data-chart-options={Jason.encode!(%{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: %{
-                  legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
-                }
-              })}
+              data-chart-data={
+                Jason.encode!(%{
+                  labels: ["Person", "Company", "Domain", "Asset", "Document"],
+                  datasets: [
+                    %{
+                      data: [
+                        @entity_type_counts.person,
+                        @entity_type_counts.company,
+                        @entity_type_counts.domain,
+                        @entity_type_counts.asset,
+                        @entity_type_counts.document
+                      ],
+                      backgroundColor: [
+                        "rgba(139, 92, 246, 0.8)",
+                        "rgba(59, 130, 246, 0.8)",
+                        "rgba(16, 185, 129, 0.8)",
+                        "rgba(245, 158, 11, 0.8)",
+                        "rgba(239, 68, 68, 0.8)"
+                      ],
+                      borderColor: [
+                        "rgb(139, 92, 246)",
+                        "rgb(59, 130, 246)",
+                        "rgb(16, 185, 129)",
+                        "rgb(245, 158, 11)",
+                        "rgb(239, 68, 68)"
+                      ],
+                      borderWidth: 1
+                    }
+                  ]
+                })
+              }
+              data-chart-options={
+                Jason.encode!(%{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: %{
+                    legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
+                  }
+                })
+              }
             >
             </canvas>
           </div>
         </div>
-
-        <!-- Case Risk Distribution -->
+        
+    <!-- Case Risk Distribution -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Risk Levels</h3>
           <div style="height: 200px;">
@@ -266,42 +326,48 @@ defmodule PrismaticWeb.DD.DashboardLive do
               id="risk-level-chart"
               phx-hook="ChartJS"
               data-chart-type="bar"
-              data-chart-data={Jason.encode!(%{
-                labels: ["Unknown", "Low", "Medium", "High", "Critical"],
-                datasets: [%{
-                  label: "Cases",
-                  data: [
-                    @risk_counts.unknown,
-                    @risk_counts.low,
-                    @risk_counts.medium,
-                    @risk_counts.high,
-                    @risk_counts.critical
-                  ],
-                  backgroundColor: [
-                    "rgba(107, 114, 128, 0.8)",
-                    "rgba(16, 185, 129, 0.8)",
-                    "rgba(245, 158, 11, 0.8)",
-                    "rgba(249, 115, 22, 0.8)",
-                    "rgba(239, 68, 68, 0.8)"
-                  ],
-                  borderRadius: 4
-                }]
-              })}
-              data-chart-options={Jason.encode!(%{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: %{legend: %{display: false}},
-                scales: %{
-                  x: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}},
-                  y: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}, beginAtZero: true}
-                }
-              })}
+              data-chart-data={
+                Jason.encode!(%{
+                  labels: ["Unknown", "Low", "Medium", "High", "Critical"],
+                  datasets: [
+                    %{
+                      label: "Cases",
+                      data: [
+                        @risk_counts.unknown,
+                        @risk_counts.low,
+                        @risk_counts.medium,
+                        @risk_counts.high,
+                        @risk_counts.critical
+                      ],
+                      backgroundColor: [
+                        "rgba(107, 114, 128, 0.8)",
+                        "rgba(16, 185, 129, 0.8)",
+                        "rgba(245, 158, 11, 0.8)",
+                        "rgba(249, 115, 22, 0.8)",
+                        "rgba(239, 68, 68, 0.8)"
+                      ],
+                      borderRadius: 4
+                    }
+                  ]
+                })
+              }
+              data-chart-options={
+                Jason.encode!(%{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: %{legend: %{display: false}},
+                  scales: %{
+                    x: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}},
+                    y: %{grid: %{color: "#374151"}, ticks: %{color: "#9ca3af"}, beginAtZero: true}
+                  }
+                })
+              }
             >
             </canvas>
           </div>
         </div>
-
-        <!-- Case Status Distribution -->
+        
+    <!-- Case Status Distribution -->
         <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
           <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">Case Status</h3>
           <div style="height: 200px;">
@@ -309,43 +375,49 @@ defmodule PrismaticWeb.DD.DashboardLive do
               id="case-status-chart"
               phx-hook="ChartJS"
               data-chart-type="doughnut"
-              data-chart-data={Jason.encode!(%{
-                labels: ["Draft", "Active", "Review", "Closed"],
-                datasets: [%{
-                  data: [
-                    @status_counts.draft,
-                    @status_counts.active,
-                    @status_counts.review,
-                    @status_counts.closed
-                  ],
-                  backgroundColor: [
-                    "rgba(107, 114, 128, 0.8)",
-                    "rgba(16, 185, 129, 0.8)",
-                    "rgba(245, 158, 11, 0.8)",
-                    "rgba(59, 130, 246, 0.8)"
-                  ],
-                  borderColor: [
-                    "rgb(107, 114, 128)",
-                    "rgb(16, 185, 129)",
-                    "rgb(245, 158, 11)",
-                    "rgb(59, 130, 246)"
-                  ],
-                  borderWidth: 1
-                }]
-              })}
-              data-chart-options={Jason.encode!(%{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: %{
-                  legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
-                }
-              })}
+              data-chart-data={
+                Jason.encode!(%{
+                  labels: ["Draft", "Active", "Review", "Closed"],
+                  datasets: [
+                    %{
+                      data: [
+                        @status_counts.draft,
+                        @status_counts.active,
+                        @status_counts.review,
+                        @status_counts.closed
+                      ],
+                      backgroundColor: [
+                        "rgba(107, 114, 128, 0.8)",
+                        "rgba(16, 185, 129, 0.8)",
+                        "rgba(245, 158, 11, 0.8)",
+                        "rgba(59, 130, 246, 0.8)"
+                      ],
+                      borderColor: [
+                        "rgb(107, 114, 128)",
+                        "rgb(16, 185, 129)",
+                        "rgb(245, 158, 11)",
+                        "rgb(59, 130, 246)"
+                      ],
+                      borderWidth: 1
+                    }
+                  ]
+                })
+              }
+              data-chart-options={
+                Jason.encode!(%{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: %{
+                    legend: %{position: "right", labels: %{color: "#9ca3af", font: %{size: 11}}}
+                  }
+                })
+              }
             >
             </canvas>
           </div>
         </div>
       </div>
-
+      
     <!-- Quick Actions -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <.link
@@ -431,14 +503,24 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <%= if Enum.empty?(@cases) do %>
           <div class="p-12 text-center">
             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
             </svg>
             <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No investigation cases yet</h3>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
               Start your first due diligence investigation by creating a case. Cases help you organize entities, relationships, and evidence.
             </p>
-            <.link navigate={~p"/dd/cases/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+            <.link
+              navigate={~p"/dd/cases/new"}
+              class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
               Create First Case
             </.link>
           </div>
@@ -455,7 +537,12 @@ defmodule PrismaticWeb.DD.DashboardLive do
                       <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
                         <span class="inline-flex items-center gap-1">
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                            />
                           </svg>
                           {length(case_data.entity_ids)} entities
                         </span>
@@ -491,14 +578,24 @@ defmodule PrismaticWeb.DD.DashboardLive do
         <%= if Enum.empty?(@entities) do %>
           <div class="p-12 text-center">
             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              />
             </svg>
             <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities created</h3>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
               Entities represent persons, companies, domains, and assets in your investigations. Create your first entity to begin mapping relationships.
             </p>
-            <.link navigate={~p"/dd/entities/new"} class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+            <.link
+              navigate={~p"/dd/entities/new"}
+              class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
               Create First Entity
             </.link>
           </div>
@@ -524,13 +621,23 @@ defmodule PrismaticWeb.DD.DashboardLive do
                         <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
                           <span class="inline-flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"
+                              />
                             </svg>
                             {map_size(entity.identifiers)} identifiers
                           </span>
                           <span class="inline-flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                              />
                             </svg>
                             {Map.get(@rel_counts, entity.id, 0)} relationships
                           </span>

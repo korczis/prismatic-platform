@@ -69,16 +69,28 @@ defmodule PrismaticWeb.Commits.CommitsLive do
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <span class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
-              <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+              <svg
+                class="w-3 h-3 mr-2.5"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+                />
               </svg>
               Commits
             </span>
           </li>
         </ol>
       </nav>
-
-      <!-- Header -->
+      
+    <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
@@ -88,13 +100,25 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             {@total} commits in repository history
           </p>
         </div>
-
-        <!-- Search -->
+        
+    <!-- Search -->
         <form phx-submit="search" class="flex items-center gap-2">
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+              <svg
+                class="w-4 h-4 text-gray-500 dark:text-gray-400"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+                />
               </svg>
             </div>
             <input
@@ -121,17 +145,21 @@ defmodule PrismaticWeb.Commits.CommitsLive do
           </button>
         </form>
       </div>
-
-      <!-- Search active indicator -->
+      
+    <!-- Search active indicator -->
       <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
+          />
         </svg>
         Filtering by: "<span class="font-medium text-gray-900 dark:text-white">{@search}</span>"
         ({@total} results)
       </div>
-
-      <!-- Commits Table -->
+      
+    <!-- Commits Table -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
@@ -169,20 +197,33 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             </tbody>
           </table>
         </div>
-
-        <!-- Empty state -->
+        
+    <!-- Empty state -->
         <div :if={@commits == []} class="p-12 text-center">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+          <svg
+            class="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
+            />
           </svg>
           <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No commits found</h3>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
             No commits match the current search criteria.
           </p>
         </div>
-
-        <!-- Pagination -->
-        <div :if={@total_pages > 1} class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t dark:border-gray-700">
+        
+    <!-- Pagination -->
+        <div
+          :if={@total_pages > 1}
+          class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t dark:border-gray-700"
+        >
           <div class="text-sm text-gray-700 dark:text-gray-300">
             Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
           </div>
@@ -194,7 +235,10 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             >
               Previous
             </.link>
-            <span :if={@page <= 1} class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed">
+            <span
+              :if={@page <= 1}
+              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed"
+            >
               Previous
             </span>
 
@@ -205,7 +249,10 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             >
               Next
             </.link>
-            <span :if={@page >= @total_pages} class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed">
+            <span
+              :if={@page >= @total_pages}
+              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed"
+            >
               Next
             </span>
           </div>
@@ -232,6 +279,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
   end
 
   defp parse_page(nil), do: 1
+
   defp parse_page(str) when is_binary(str) do
     case Integer.parse(str) do
       {n, _} when n > 0 -> n

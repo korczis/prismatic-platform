@@ -49,11 +49,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       {:ok, term1} = GlossaryContext.create_glossary_term(@valid_attrs)
 
       {:ok, term2} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "other_domain_term")
-          |> Map.put(:domain, "other_domain")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "other_domain_term")
+        |> Map.put(:domain, "other_domain")
+        |> GlossaryContext.create_glossary_term()
 
       terms = GlossaryContext.list_glossary_terms(domain: "testing")
 
@@ -66,11 +65,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       {:ok, term1} = GlossaryContext.create_glossary_term(@valid_attrs)
 
       {:ok, term2} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "advanced_term")
-          |> Map.put(:complexity_level, "advanced")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "advanced_term")
+        |> Map.put(:complexity_level, "advanced")
+        |> GlossaryContext.create_glossary_term()
 
       terms = GlossaryContext.list_glossary_terms(complexity_level: "beginner")
 
@@ -83,11 +81,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       {:ok, academy_term} = GlossaryContext.create_glossary_term(@valid_attrs)
 
       {:ok, no_academy_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "no_academy")
-          |> Map.put(:ui_config, %{"has_academy" => false})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "no_academy")
+        |> Map.put(:ui_config, %{"has_academy" => false})
+        |> GlossaryContext.create_glossary_term()
 
       terms = GlossaryContext.list_glossary_terms(has_academy: true)
 
@@ -99,11 +96,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       {:ok, no_labs_term} = GlossaryContext.create_glossary_term(@valid_attrs)
 
       {:ok, labs_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "with_labs")
-          |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "with_labs")
+        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
+        |> GlossaryContext.create_glossary_term()
 
       terms = GlossaryContext.list_glossary_terms(has_labs: true)
 
@@ -113,20 +109,18 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
     test "combines multiple filters" do
       {:ok, matching_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "matching_term")
-          |> Map.put(:domain, "risk_analysis")
-          |> Map.put(:complexity_level, "intermediate")
-          |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "matching_term")
+        |> Map.put(:domain, "risk_analysis")
+        |> Map.put(:complexity_level, "intermediate")
+        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, non_matching_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "non_matching")
-          |> Map.put(:domain, "other")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "non_matching")
+        |> Map.put(:domain, "other")
+        |> GlossaryContext.create_glossary_term()
 
       terms =
         GlossaryContext.list_glossary_terms(
@@ -142,18 +136,16 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
     test "returns terms ordered by title" do
       {:ok, term_z} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "z_term")
-          |> Map.put(:title, "Z Term")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "z_term")
+        |> Map.put(:title, "Z Term")
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, term_a} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "a_term")
-          |> Map.put(:title, "A Term")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "a_term")
+        |> Map.put(:title, "A Term")
+        |> GlossaryContext.create_glossary_term()
 
       terms = GlossaryContext.list_glossary_terms()
 
@@ -314,7 +306,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       assert updated_term.title == "Updated Title"
       assert updated_term.definition == "Updated definition for testing"
       assert updated_term.complexity_level == "advanced"
-      assert updated_term.slug == term.slug # Unchanged
+      # Unchanged
+      assert updated_term.slug == term.slug
     end
 
     test "returns error changeset with invalid attributes" do
@@ -459,26 +452,23 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
     test "returns related terms for existing term" do
       # Create main term
       {:ok, main_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "main_term")
-          |> Map.put(:related_terms, ["related1", "related2"])
-        )
+        @valid_attrs
+        |> Map.put(:slug, "main_term")
+        |> Map.put(:related_terms, ["related1", "related2"])
+        |> GlossaryContext.create_glossary_term()
 
       # Create related terms
       {:ok, related1} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "related1")
-          |> Map.put(:title, "Related Term 1")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "related1")
+        |> Map.put(:title, "Related Term 1")
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, related2} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "related2")
-          |> Map.put(:title, "Related Term 2")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "related2")
+        |> Map.put(:title, "Related Term 2")
+        |> GlossaryContext.create_glossary_term()
 
       results = GlossaryContext.get_related_terms("main_term")
 
@@ -489,11 +479,10 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
     test "returns empty list for term without relations" do
       {:ok, _term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "isolated")
-          |> Map.put(:related_terms, [])
-        )
+        @valid_attrs
+        |> Map.put(:slug, "isolated")
+        |> Map.put(:related_terms, [])
+        |> GlossaryContext.create_glossary_term()
 
       results = GlossaryContext.get_related_terms("isolated")
       assert results == []
@@ -506,18 +495,16 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
     test "handles missing related terms gracefully" do
       {:ok, _term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "with_missing_relations")
-          |> Map.put(:related_terms, ["exists", "missing"])
-        )
+        @valid_attrs
+        |> Map.put(:slug, "with_missing_relations")
+        |> Map.put(:related_terms, ["exists", "missing"])
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, _related} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "exists")
-          |> Map.put(:title, "Exists")
-        )
+        @valid_attrs
+        |> Map.put(:slug, "exists")
+        |> Map.put(:title, "Exists")
+        |> GlossaryContext.create_glossary_term()
 
       results = GlossaryContext.get_related_terms("with_missing_relations")
       assert length(results) == 1
@@ -574,18 +561,16 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
   describe "get_terms_with_academy/0" do
     test "returns only terms with academy content" do
       {:ok, academy_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "with_academy")
-          |> Map.put(:ui_config, %{"has_academy" => true})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "with_academy")
+        |> Map.put(:ui_config, %{"has_academy" => true})
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, _no_academy_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "no_academy")
-          |> Map.put(:ui_config, %{"has_academy" => false})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "no_academy")
+        |> Map.put(:ui_config, %{"has_academy" => false})
+        |> GlossaryContext.create_glossary_term()
 
       results = GlossaryContext.get_terms_with_academy()
 
@@ -598,18 +583,16 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
   describe "get_terms_with_labs/0" do
     test "returns only terms with labs integration" do
       {:ok, labs_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "with_labs")
-          |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "with_labs")
+        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => true})
+        |> GlossaryContext.create_glossary_term()
 
       {:ok, _no_labs_term} =
-        GlossaryContext.create_glossary_term(
-          @valid_attrs
-          |> Map.put(:slug, "no_labs")
-          |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => false})
-        )
+        @valid_attrs
+        |> Map.put(:slug, "no_labs")
+        |> Map.put(:ui_config, %{"has_academy" => true, "has_labs" => false})
+        |> GlossaryContext.create_glossary_term()
 
       results = GlossaryContext.get_terms_with_labs()
 
@@ -704,7 +687,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
 
       # Should create all terms within reasonable time
       assert length(created_terms) == 500
-      assert creation_time < 30_000_000 # 30 seconds
+      # 30 seconds
+      assert creation_time < 30_000_000
 
       # Test query performance
       start_time = System.monotonic_time(:microsecond)
@@ -713,7 +697,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       query_time = end_time - start_time
 
       assert length(all_terms) >= 500
-      assert query_time < 1_000_000 # 1 second
+      # 1 second
+      assert query_time < 1_000_000
 
       # Test search performance
       start_time = System.monotonic_time(:microsecond)
@@ -722,7 +707,8 @@ defmodule PrismaticWeb.Contexts.GlossaryContextTest do
       search_time = end_time - start_time
 
       assert length(search_results) >= 100
-      assert search_time < 2_000_000 # 2 seconds
+      # 2 seconds
+      assert search_time < 2_000_000
 
       # Cleanup
       Enum.each(created_terms, &GlossaryContext.delete_glossary_term/1)

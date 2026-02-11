@@ -308,7 +308,7 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   defp graph_view(assigns) do
-    graph_json = exploration_graph_payload(assigns.exploration) |> Jason.encode!()
+    graph_json = assigns.exploration |> exploration_graph_payload() |> Jason.encode!()
     assigns = Phoenix.Component.assign(assigns, :graph_json, graph_json)
 
     ~H"""
@@ -359,8 +359,7 @@ defmodule PrismaticWeb.DD.GraphLive do
               <span class="w-3 h-3 rounded bg-blue-500 inline-block"></span> Company
             </span>
             <span class="flex items-center gap-1">
-              <span class="w-3 h-3 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span>
-              Domain
+              <span class="w-3 h-3 bg-emerald-500 inline-block" style="transform:rotate(45deg)"></span> Domain
             </span>
           </div>
         </div>
@@ -371,15 +370,15 @@ defmodule PrismaticWeb.DD.GraphLive do
         >
         </div>
       </div>
-
-      <!-- Stats -->
+      
+    <!-- Stats -->
       <div class="mt-4 mb-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
         <span>{length(@exploration.related)} related entities</span>
         <span>{length(@exploration.relationships)} relationships</span>
         <span>Depth: {@depth}</span>
       </div>
-
-      <!-- Collapsible text detail -->
+      
+    <!-- Collapsible text detail -->
       <details class="mt-4">
         <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
           Entity &amp; Relationship Details
@@ -404,8 +403,8 @@ defmodule PrismaticWeb.DD.GraphLive do
               </div>
             </div>
           </div>
-
-          <!-- Related by level -->
+          
+    <!-- Related by level -->
           <%= for level <- 1..@depth do %>
             <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
             <%= if length(level_entities) > 0 do %>
@@ -447,8 +446,8 @@ defmodule PrismaticWeb.DD.GraphLive do
               </div>
             <% end %>
           <% end %>
-
-          <!-- Relationships -->
+          
+    <!-- Relationships -->
           <%= if length(@exploration.relationships) > 0 do %>
             <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -487,10 +486,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       id: center.id,
       name: center.name,
       type: to_string(center.type),
-      identifiers:
-        center.identifiers
-        |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
-        |> Enum.join(", "),
+      identifiers: Enum.map_join(center.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
       url: "/dd/entities/#{center.id}"
     }
 
@@ -500,10 +496,7 @@ defmodule PrismaticWeb.DD.GraphLive do
           id: entity.id,
           name: entity.name,
           type: to_string(entity.type),
-          identifiers:
-            entity.identifiers
-            |> Enum.map(fn {k, v} -> "#{k}: #{v}" end)
-            |> Enum.join(", "),
+          identifiers: Enum.map_join(entity.identifiers, ", ", fn {k, v} -> "#{k}: #{v}" end),
           url: "/dd/entities/#{entity.id}"
         }
       end)
