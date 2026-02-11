@@ -2,10 +2,10 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 py-16 lg:py-20 border-b border-blue-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-blue-400 bg-blue-900/50 rounded-full uppercase border border-blue-700/50">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
@@ -27,20 +27,20 @@
 
         <!-- Stats Summary -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
-                <div class="text-3xl font-black text-blue-600 dark:text-blue-400" x-text="allItems.length">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="allItems.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Commands</div>
             </div>
-            <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
-                <div class="text-3xl font-black text-purple-600 dark:text-purple-400" x-text="uniqueDomains">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="uniqueDomains">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Domains</div>
             </div>
-            <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center">
-                <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400" x-text="activeFilters">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="activeFilters">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Active Filters</div>
             </div>
-            <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
-                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="filteredItems.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
             </div>
         </div>
@@ -48,13 +48,13 @@
         <!-- Interactive Visualizations Panel -->
         <div x-data="{ chartsOpen: false }" class="mb-8">
             <button @click="chartsOpen = !chartsOpen; if(chartsOpen) $nextTick(() => window.dispatchEvent(new Event('init-cmd-charts')))"
-                    class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl border border-blue-200 dark:border-blue-700 hover:shadow-md transition-all">
+                    class="w-full flex items-center justify-between p-4 bg-white text-gray-950 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl border border-white/10 border-white/10 hover:shadow-md transition-all">
                 <div class="flex items-center gap-3">
                     <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <span class="text-sm font-bold text-gray-900 dark:text-white">Command Analytics Dashboard</span>
-                    <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full">Chart.js</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold bg-white/10 dark:bg-white/5 text-gray-300 dark:text-gray-300 rounded-full">Chart.js</span>
                 </div>
                 <svg class="w-5 h-5 text-gray-400 transition-transform" :class="chartsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -95,7 +95,7 @@
                         <input type="text"
                                x-model="searchTerm"
                                @input="currentPage = 1"
-                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-white/20 dark:focus:border-white/20"
                                placeholder="Search commands by name, domain, description...">
                     </div>
                 </div>
@@ -104,7 +104,7 @@
                 <div class="w-full lg:w-52">
                     <select x-model="domainFilter"
                             @change="currentPage = 1"
-                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Domains</option>
                         <option value="analysis">Analysis</option>
                         <option value="api-infrastructure">Api Infrastructure</option>
@@ -163,7 +163,7 @@
                 <!-- Sort -->
                 <div class="w-full lg:w-44">
                     <select x-model="sortField"
-                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="name">Sort: Name</option>
                         <option value="domain">Sort: Domain</option>
                     </select>
@@ -172,14 +172,14 @@
                 <!-- View Toggle -->
                 <div class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
                     <button @click="viewMode = 'cards'"
-                            :class="viewMode === 'cards' ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                            :class="viewMode === 'cards' ? 'bg-white text-gray-950' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
                             class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                         </svg>
                     </button>
                     <button @click="viewMode = 'table'"
-                            :class="viewMode === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
+                            :class="viewMode === 'table' ? 'bg-white text-gray-950' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
                             class="px-3 py-2.5 text-sm font-medium transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
@@ -195,7 +195,7 @@
             </div>
 
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-blue-600 dark:text-blue-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> commands
+                Showing <span class="font-semibold text-gray-300 dark:text-gray-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> commands
                 <span x-show="searchTerm || domainFilter" class="ml-2 text-blue-500">(filtered)</span>
             </div>
         </div>
@@ -204,7 +204,7 @@
         <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="item in paginatedItems" :key="item.name">
                 <div @click="window.location.href = '{{ config.base_url | safe }}/commands/' + slugify(item.name) + '/'"
-                     class="group p-5 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl border border-blue-200 dark:border-blue-800 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
+                     class="group p-5 bg-gray-700 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-2xl border border-white/10 dark:border-white/5 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
                     <div class="flex items-start justify-between mb-3">
                         <h3 class="font-bold text-gray-900 dark:text-white text-sm font-mono leading-tight" x-text="item.name"></h3>
                     </div>
@@ -212,7 +212,7 @@
                         <a :href="'{{ config.base_url | safe }}/commands/?domain=' + encodeURIComponent(item.domain)"
                            @click.stop="domainFilter = item.domain; currentPage = 1"
                            :title="'Filter by domain: ' + item.domain"
-                           class="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-blue-400 transition-all" x-text="item.domain"></a>
+                           class="px-2 py-0.5 text-xs font-medium bg-white/10 dark:bg-white/5 text-gray-300 dark:text-gray-300 rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-blue-400 transition-all" x-text="item.domain"></a>
                         <span x-show="item.agent" class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full truncate max-w-[120px]" x-text="item.agent"></span>
                     </div>
                     <p class="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed" x-text="item.description"></p>
@@ -251,7 +251,7 @@
                             class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                         </svg>
@@ -263,7 +263,7 @@
                                 <a :href="'{{ config.base_url | safe }}/commands/?domain=' + encodeURIComponent(item.domain)"
                                    @click.stop="domainFilter = item.domain; currentPage = 1"
                                    :title="'Filter by domain: ' + item.domain"
-                                   class="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-blue-400 transition-all" x-text="item.domain"></a>
+                                   class="px-2 py-0.5 text-xs font-medium bg-white/10 dark:bg-white/5 text-gray-300 dark:text-gray-300 rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-blue-400 transition-all" x-text="item.domain"></a>
                             </td>
                             <td class="px-6 py-4 max-w-md">
                                 <p class="truncate text-xs" x-text="item.description"></p>
@@ -285,7 +285,7 @@
             </svg>
             <p class="text-gray-500 dark:text-gray-400 text-lg">No commands match your search criteria.</p>
             <button @click="searchTerm = ''; domainFilter = ''; currentPage = 1"
-                    class="mt-4 px-6 py-2 text-sm font-medium text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50">
+                    class="mt-4 px-6 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] bg-white/10 dark:text-gray-400 rounded-lg hover:bg-white/10 dark:hover:bg-white/5">
                 Clear Filters
             </button>
         </div>
@@ -305,7 +305,7 @@
                 </button>
                 <template x-for="page in visiblePages" :key="page">
                     <button @click="currentPage = page"
-                            :class="currentPage === page ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
+                            :class="currentPage === page ? 'bg-blue-600 text-white border-white' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
                             class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                             x-text="page">
                     </button>

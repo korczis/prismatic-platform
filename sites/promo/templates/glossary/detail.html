@@ -23,13 +23,13 @@
 
 {% block content %}
 <!-- Hero Header -->
-<section class="bg-gradient-to-br from-gray-900 via-amber-900 to-gray-900 py-12 lg:py-16 border-b border-amber-800/50">
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-3">
                 <li class="inline-flex items-center">
-                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-amber-400 transition-colors">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-gray-400 transition-colors">
                         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
                         Home
                     </a>
@@ -37,7 +37,7 @@
                 <li>
                     <div class="flex items-center">
                         <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-                        <a href="{{ config.base_url }}/glossary/" class="ml-1 text-sm font-medium text-gray-400 hover:text-amber-400 md:ml-2 transition-colors">Glossary</a>
+                        <a href="{{ config.base_url }}/glossary/" class="ml-1 text-sm font-medium text-gray-400 hover:text-gray-400 md:ml-2 transition-colors">Glossary</a>
                     </div>
                 </li>
                 <li aria-current="page">
@@ -60,18 +60,18 @@
                      x-transition:enter-end="opacity-100 transform translate-y-0">
                     <!-- Term Icon -->
                     <div class="flex-shrink-0">
-                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg ring-2 ring-amber-500/30
-                            {% if page.extra.category == 'doctrine' %}bg-gradient-to-br from-orange-600 to-red-600
-                            {% elif page.extra.category == 'ai-ml' %}bg-gradient-to-br from-purple-600 to-indigo-600
-                            {% elif page.extra.category == 'architecture' %}bg-gradient-to-br from-blue-600 to-cyan-600
-                            {% elif page.extra.category == 'security' %}bg-gradient-to-br from-red-600 to-rose-600
-                            {% elif page.extra.category == 'quality' %}bg-gradient-to-br from-amber-600 to-yellow-600
-                            {% elif page.extra.category == 'osint' %}bg-gradient-to-br from-emerald-600 to-teal-600
-                            {% elif page.extra.category == 'otp' %}bg-gradient-to-br from-indigo-600 to-blue-600
-                            {% elif page.extra.category == 'infrastructure' %}bg-gradient-to-br from-gray-500 to-gray-600
-                            {% elif page.extra.category == 'data' %}bg-gradient-to-br from-cyan-600 to-blue-600
-                            {% elif page.extra.category == 'framework' %}bg-gradient-to-br from-blue-500 to-purple-600
-                            {% else %}bg-gradient-to-br from-amber-600 to-orange-600
+                        <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg 
+                            {% if page.extra.category == 'doctrine' %}bg-gray-700
+                            {% elif page.extra.category == 'ai-ml' %}bg-gray-700
+                            {% elif page.extra.category == 'architecture' %}bg-gray-700
+                            {% elif page.extra.category == 'security' %}bg-gray-700
+                            {% elif page.extra.category == 'quality' %}bg-gray-700
+                            {% elif page.extra.category == 'osint' %}bg-gray-700
+                            {% elif page.extra.category == 'otp' %}bg-gray-700
+                            {% elif page.extra.category == 'infrastructure' %}bg-gray-700
+                            {% elif page.extra.category == 'data' %}bg-gray-700
+                            {% elif page.extra.category == 'framework' %}bg-gray-700
+                            {% else %}bg-gray-700
                             {% endif %}">
                             {% if page.extra.acronym %}
                             <span class="text-xl font-black text-white tracking-tight">{{ page.extra.acronym | truncate(length=4, end="") }}</span>
@@ -88,22 +88,22 @@
                         <div class="flex flex-wrap items-center gap-3 mb-3">
                             <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
                             {% if page.extra.acronym %}
-                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-amber-900/50 text-amber-400 border border-amber-700/50">
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full bg-white/5 text-gray-400 border border-white/10">
                                 {{ page.extra.acronym }}
                             </span>
                             {% endif %}
                             {% if page.extra.category %}
                             <a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}" title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full hover:opacity-80 transition-opacity
                                 {% if page.extra.category == 'doctrine' %}bg-orange-900/50 text-orange-400 border border-orange-700/50
-                                {% elif page.extra.category == 'ai-ml' %}bg-purple-900/50 text-purple-400 border border-purple-700/50
-                                {% elif page.extra.category == 'architecture' %}bg-blue-900/50 text-blue-400 border border-blue-700/50
-                                {% elif page.extra.category == 'security' %}bg-red-900/50 text-red-400 border border-red-700/50
-                                {% elif page.extra.category == 'quality' %}bg-amber-900/50 text-amber-400 border border-amber-700/50
-                                {% elif page.extra.category == 'osint' %}bg-emerald-900/50 text-emerald-400 border border-emerald-700/50
-                                {% elif page.extra.category == 'otp' %}bg-indigo-900/50 text-indigo-400 border border-indigo-700/50
+                                {% elif page.extra.category == 'ai-ml' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'architecture' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'security' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'quality' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'osint' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'otp' %}bg-indigo-900/50 text-gray-400 border border-indigo-700/50
                                 {% elif page.extra.category == 'infrastructure' %}bg-gray-700/50 text-gray-300 border border-gray-600/50
-                                {% elif page.extra.category == 'data' %}bg-cyan-900/50 text-cyan-400 border border-cyan-700/50
-                                {% elif page.extra.category == 'framework' %}bg-blue-900/50 text-blue-400 border border-blue-700/50
+                                {% elif page.extra.category == 'data' %}bg-white/5 text-gray-400 border border-white/10
+                                {% elif page.extra.category == 'framework' %}bg-white/5 text-gray-400 border border-white/10
                                 {% else %}bg-gray-700/50 text-gray-300 border border-gray-600/50
                                 {% endif %}">
                                 {{ page.extra.category | replace(from="-", to=" ") }}
@@ -129,9 +129,9 @@
                 <article class="prose prose-lg dark:prose-invert max-w-none
                     prose-headings:text-gray-900 dark:prose-headings:text-white
                     prose-p:text-gray-600 dark:prose-p:text-gray-300
-                    prose-a:text-amber-600 dark:prose-a:text-amber-400
+                    prose-a:text-gray-300 dark:prose-a:text-gray-400
                     prose-strong:text-gray-900 dark:prose-strong:text-white
-                    prose-code:text-amber-600 dark:prose-code:text-amber-400
+                    prose-code:text-gray-300 dark:prose-code:text-gray-400
                     prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
                     prose-li:text-gray-600 dark:prose-li:text-gray-300
                     prose-table:text-gray-600 dark:prose-table:text-gray-300
@@ -160,22 +160,22 @@
                         {% if page.extra.acronym %}
                         <div class="flex justify-between items-center">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Acronym</dt>
-                            <dd class="text-sm font-semibold text-amber-600 dark:text-amber-400">{{ page.extra.acronym }}</dd>
+                            <dd class="text-sm font-semibold text-gray-300 dark:text-gray-400">{{ page.extra.acronym }}</dd>
                         </div>
                         {% endif %}
                         {% if page.extra.category %}
                         <div class="flex justify-between items-center">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Category</dt>
-                            <dd class="text-sm font-semibold text-gray-700 dark:text-gray-300 capitalize"><a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}" title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="hover:underline hover:text-amber-600 dark:hover:text-amber-400 transition-colors">{{ page.extra.category | replace(from="-", to=" ") }}</a></dd>
+                            <dd class="text-sm font-semibold text-gray-700 dark:text-gray-300 capitalize"><a href="{{ config.base_url }}/glossary/?category={{ page.extra.category }}" title="View all {{ page.extra.category | replace(from='-', to=' ') }} terms" class="hover:underline hover:text-gray-300 dark:hover:text-gray-400 transition-colors">{{ page.extra.category | replace(from="-", to=" ") }}</a></dd>
                         </div>
                         {% endif %}
                         <div class="flex justify-between items-center">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Platform</dt>
-                            <dd class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Prismatic v7.5</dd>
+                            <dd class="text-sm font-semibold text-gray-300 dark:text-gray-400">Prismatic v7.5</dd>
                         </div>
                         <div class="flex justify-between items-center">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">Doctrine</dt>
-                            <dd class="text-sm font-semibold text-red-600 dark:text-red-400">NM/ND</dd>
+                            <dd class="text-sm font-semibold text-gray-300 dark:text-gray-400">NM/ND</dd>
                         </div>
                     </dl>
                 </div>
@@ -200,8 +200,8 @@
                                 <li>
                                     <a :href="item.url"
                                        :class="item.isCurrent
-                                           ? 'text-amber-600 dark:text-amber-400 font-semibold bg-amber-50 dark:bg-amber-900/30'
-                                           : 'text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'"
+                                           ? 'text-gray-300 dark:text-gray-400 font-semibold bg-white/[0.03] dark:bg-amber-900/30'
+                                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50'"
                                        class="block text-sm px-3 py-1.5 rounded-lg transition-all"
                                        x-text="item.title">
                                     </a>
@@ -210,13 +210,13 @@
                         </ul>
                         <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-200 dark:border-gray-700" x-show="totalPages > 1">
                             <button @click="prevPage()" :disabled="currentPage === 1"
-                                    :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-amber-600 dark:hover:text-amber-400'"
+                                    :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-gray-300 dark:hover:text-gray-400'"
                                     class="text-xs font-medium text-gray-500 dark:text-gray-400 transition-colors">
                                 Previous
                             </button>
                             <span class="text-xs text-gray-400" x-text="currentPage + ' / ' + totalPages"></span>
                             <button @click="nextPage()" :disabled="currentPage === totalPages"
-                                    :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-amber-600 dark:hover:text-amber-400'"
+                                    :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-gray-300 dark:hover:text-gray-400'"
                                     class="text-xs font-medium text-gray-500 dark:text-gray-400 transition-colors">
                                 Next
                             </button>
@@ -226,7 +226,7 @@
 
                 <!-- Related Agents Card -->
                 {% if page.extra.category %}
-                <div class="p-6 bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl border border-purple-200 dark:border-purple-700"
+                <div class="p-6 bg-gray-700 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl border border-white/10 border-white/10"
                      x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 500)"
                      x-show="shown"
                      x-transition:enter="transition ease-out duration-300"
@@ -238,98 +238,98 @@
                         </svg>
                         Related Agents
                     </h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Agents relevant to <span class="font-semibold text-purple-600 dark:text-purple-400">{{ page.title }}</span></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Agents relevant to <span class="font-semibold text-gray-300 dark:text-gray-400">{{ page.title }}</span></p>
                     <div class="space-y-2">
                         {% if page.extra.category == "architecture" or page.extra.category == "otp" %}
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-blue-600 dark:text-blue-400">EA</span>
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">EA</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Elixir Architect</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Elixir Architect</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">OTP design, supervision trees</div>
                             </div>
                         </a>
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-cyan-100 dark:bg-cyan-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-cyan-600 dark:text-cyan-400">DA</span>
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">DA</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Dev Automator</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Dev Automator</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Code generation, testing</div>
                             </div>
                         </a>
                         {% elif page.extra.category == "security" %}
-                        <a href="{{ config.base_url }}/teams/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-red-100 dark:bg-red-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-red-600 dark:text-red-400">RC</span>
+                        <a href="{{ config.base_url }}/teams/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">RC</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Red Commander</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Red Commander</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Adversarial simulation</div>
                             </div>
                         </a>
-                        <a href="{{ config.base_url }}/teams/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-blue-600 dark:text-blue-400">BC</span>
+                        <a href="{{ config.base_url }}/teams/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">BC</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Blue Commander</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Blue Commander</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Defensive posture</div>
                             </div>
                         </a>
                         {% elif page.extra.category == "ai-ml" %}
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-purple-600 dark:text-purple-400">SO</span>
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">SO</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Supreme Orchestrator</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Supreme Orchestrator</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Multi-agent coordination</div>
                             </div>
                         </a>
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
                             <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-indigo-600 dark:text-indigo-400">EV</span>
+                                <span class="text-xs font-black text-indigo-600 dark:text-gray-400">EV</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Epistemic Verifier</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Epistemic Verifier</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Trinity Gate, NABLA axioms</div>
                             </div>
                         </a>
                         {% elif page.extra.category == "quality" %}
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-amber-100 dark:bg-amber-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-amber-600 dark:text-amber-400">QG</span>
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">QG</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Quality Guardian</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Quality Guardian</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Floor monitoring, auto-heal</div>
                             </div>
                         </a>
                         {% elif page.extra.category == "osint" %}
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
-                            <div class="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/50 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <span class="text-xs font-black text-emerald-600 dark:text-emerald-400">GR</span>
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
+                            <div class="w-8 h-8 bg-white/10 dark:bg-white/5 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs font-black text-gray-300 dark:text-gray-400">GR</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Ghost Recon</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Ghost Recon</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">OSINT intelligence gathering</div>
                             </div>
                         </a>
                         {% else %}
-                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-purple-800 hover:border-purple-400 dark:hover:border-purple-500 transition-all group">
+                        <a href="{{ config.base_url }}/agents/" class="flex items-center gap-3 p-2.5 bg-white/80 dark:bg-gray-800/80 rounded-lg border border-purple-100 dark:border-white/5 hover:border-white/20 dark:hover:border-white/20 transition-all group">
                             <div class="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
                                 <span class="text-xs font-black text-gray-600 dark:text-gray-400">AG</span>
                             </div>
                             <div>
-                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-purple-600">Browse All Agents</div>
+                                <div class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-gray-300">Browse All Agents</div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">{{ config.extra.agent_count }} agents across 14 domains</div>
                             </div>
                         </a>
                         {% endif %}
                     </div>
-                    <a href="{{ config.base_url }}/agents/" class="mt-3 inline-flex items-center text-xs font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors">
+                    <a href="{{ config.base_url }}/agents/" class="mt-3 inline-flex items-center text-xs font-semibold text-gray-300 dark:text-gray-400 hover:text-gray-300 dark:hover:text-white transition-colors">
                         View all agents
                         <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
@@ -339,7 +339,7 @@
                 <!-- See Also -- Related Glossary Terms -->
                 {% set glossary_section = get_section(path="glossary/_index.md") %}
                 {% if page.extra.related_terms is defined %}
-                <div class="p-6 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl border border-amber-200 dark:border-amber-700"
+                <div class="p-6 bg-gray-700 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl border border-white/10 border-white/10"
                      x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 550)"
                      x-show="shown"
                      x-transition:enter="transition ease-out duration-300"
@@ -356,7 +356,7 @@
                         {% set_global found = false %}
                         {% for gp in glossary_section.pages %}
                         {% if gp.slug == related %}
-                        <a href="{{ gp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white/80 dark:bg-gray-800/80 text-amber-700 dark:text-amber-400 rounded-lg border border-amber-200 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/40 hover:border-amber-400 dark:hover:border-amber-500 transition-all">
+                        <a href="{{ gp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-white/80 dark:bg-gray-800/80 text-amber-700 dark:text-gray-400 rounded-lg border border-white/10 border-white/10 hover:bg-white/10 dark:hover:bg-amber-900/40 hover:border-amber-400 dark:hover:border-amber-500 transition-all">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                             {{ gp.title }}
                         </a>
@@ -388,45 +388,45 @@
                     </h3>
                     <ul class="space-y-1.5">
                         <li>
-                            <a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
                                 Agent Ecosystem
                                 <span class="ml-auto text-xs text-gray-400">{{ config.extra.agent_count }} agents</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
                                 Architecture
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
                                 Doctrine
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>
                                 Color Teams
                                 <span class="ml-auto text-xs text-gray-400">20 agents</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
                                 Technologies
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                 OSINT Sources
                             </a>
                         </li>
                         <li>
-                            <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
+                            <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 px-3 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-all">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                                 Full Glossary
                                 <span class="ml-auto text-xs text-gray-400">115+ terms</span>
@@ -439,7 +439,7 @@
 
         <!-- Back to Glossary Button -->
         <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/glossary/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-amber-600 to-orange-600 rounded-xl hover:from-amber-700 hover:to-orange-700 focus:ring-4 focus:ring-amber-300 dark:focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl hover:shadow-amber-500/25">
+            <a href="{{ config.base_url }}/glossary/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-amber-300 dark:focus:ring-amber-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

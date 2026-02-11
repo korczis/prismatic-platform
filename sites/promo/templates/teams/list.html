@@ -2,10 +2,10 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-red-900 to-gray-900 py-16 lg:py-20 border-b border-red-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-red-400 bg-red-900/50 rounded-full uppercase border border-red-700/50">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
@@ -27,20 +27,20 @@
 
         <!-- Stats Summary -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800 text-center">
-                <div class="text-3xl font-black text-red-600 dark:text-red-400" x-text="items.length">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="items.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Color Teams</div>
             </div>
-            <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
-                <div class="text-3xl font-black text-blue-600 dark:text-blue-400" x-text="totalAgents">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="totalAgents">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Agents</div>
             </div>
-            <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
-                <div class="text-3xl font-black text-purple-600 dark:text-purple-400" x-text="uniqueCommanders">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="uniqueCommanders">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Commanders</div>
             </div>
-            <div class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
-                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0</div>
+            <div class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="filteredItems.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
             </div>
         </div>
@@ -100,7 +100,7 @@
             </div>
 
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-red-600 dark:text-red-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> teams
+                Showing <span class="font-semibold text-gray-300 dark:text-gray-400" x-text="paginatedItems.length"></span> of <span class="font-semibold" x-text="filteredItems.length"></span> teams
             </div>
         </div>
 
@@ -178,7 +178,7 @@
                                 <span class="font-mono text-xs" x-text="item.commander"></span>
                             </td>
                             <td class="px-6 py-4 text-center">
-                                <a :href="item.url" class="font-medium text-red-600 dark:text-red-400 hover:underline">View</a>
+                                <a :href="item.url" class="font-medium text-gray-300 dark:text-gray-400 hover:underline">View</a>
                             </td>
                         </tr>
                     </template>
@@ -297,15 +297,15 @@ function teamsRegistry() {
         },
         getCardClasses(color) {
             const map = {
-                red: 'bg-red-50 dark:bg-red-900/20 border-red-500',
-                blue: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500',
-                purple: 'bg-purple-50 dark:bg-purple-900/20 border-purple-500',
+                red: 'bg-white/[0.03] border-red-500',
+                blue: 'bg-white/[0.03] border-blue-500',
+                purple: 'bg-white/[0.03] border-purple-500',
                 gray: 'bg-gray-50 dark:bg-gray-800/50 border-gray-500',
                 white: 'bg-gray-50 dark:bg-gray-800/50 border-gray-400',
                 black: 'bg-gray-100 dark:bg-gray-800 border-gray-800 dark:border-gray-500',
                 yellow: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500',
-                emerald: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-500',
-                cyan: 'bg-cyan-50 dark:bg-cyan-900/20 border-cyan-500'
+                emerald: 'bg-white/[0.03] border-emerald-500',
+                cyan: 'bg-white/[0.03] border-cyan-500'
             };
             return map[color] || 'bg-gray-50 dark:bg-gray-800/50 border-gray-500';
         },

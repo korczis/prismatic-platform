@@ -23,10 +23,10 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-teal-900 to-gray-900 py-16 lg:py-20 border-b border-teal-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-teal-400 bg-teal-900/50 rounded-full uppercase border border-teal-700/50">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -34,7 +34,7 @@
                 Technology Stack
             </div>
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">44</span> Technologies
+                <span class="text-transparent bg-clip-text bg-white text-gray-950">44</span> Technologies
             </h1>
             {% if section.content %}
             <div class="prose prose-invert prose-lg max-w-3xl mx-auto leading-relaxed text-gray-400">
@@ -50,19 +50,19 @@
         <!-- Category Stats -->
         <div class="flex flex-wrap justify-center gap-4 mt-10">
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-purple-400">3</span>
+                <span class="text-2xl font-bold text-gray-400">3</span>
                 <span class="text-sm text-gray-400 ml-2">Language</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-blue-400">5</span>
+                <span class="text-2xl font-bold text-gray-400">5</span>
                 <span class="text-sm text-gray-400 ml-2">Web Framework</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-cyan-400">6</span>
+                <span class="text-2xl font-bold text-gray-400">6</span>
                 <span class="text-sm text-gray-400 ml-2">Frontend</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-emerald-400">6</span>
+                <span class="text-2xl font-bold text-gray-400">6</span>
                 <span class="text-sm text-gray-400 ml-2">Database</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
@@ -74,11 +74,11 @@
                 <span class="text-sm text-gray-400 ml-2">Infrastructure</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-red-400">4</span>
+                <span class="text-2xl font-bold text-gray-400">4</span>
                 <span class="text-sm text-gray-400 ml-2">Testing</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-indigo-400">6</span>
+                <span class="text-2xl font-bold text-gray-400">6</span>
                 <span class="text-sm text-gray-400 ml-2">Protocol</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
@@ -86,7 +86,7 @@
                 <span class="text-sm text-gray-400 ml-2">Security</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-teal-400">3</span>
+                <span class="text-2xl font-bold text-gray-400">3</span>
                 <span class="text-sm text-gray-400 ml-2">Tools</span>
             </div>
         </div>
@@ -100,13 +100,13 @@
         <!-- Interactive Analytics Panel -->
         <div x-data="{ chartsOpen: false }" class="mb-8">
             <button @click="chartsOpen = !chartsOpen; if(chartsOpen) $nextTick(() => window.dispatchEvent(new Event('init-tech-charts')))"
-                    class="w-full flex items-center justify-between p-4 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-900/20 dark:to-emerald-900/20 rounded-xl border border-teal-200 dark:border-teal-700 hover:shadow-md transition-all">
+                    class="w-full flex items-center justify-between p-4 bg-white text-gray-950 dark:from-teal-900/20 dark:to-emerald-900/20 rounded-xl border border-white/10 border-white/10 hover:shadow-md transition-all">
                 <div class="flex items-center gap-3">
                     <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                     <span class="text-sm font-bold text-gray-900 dark:text-white">Technology Stack Analytics</span>
-                    <span class="px-2 py-0.5 text-xs font-semibold bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 rounded-full">Chart.js</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold bg-white/10 dark:bg-white/5 text-teal-700 dark:text-teal-300 rounded-full">Chart.js</span>
                 </div>
                 <svg class="w-5 h-5 text-gray-400 transition-transform" :class="chartsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -198,7 +198,7 @@
 
             <!-- Results count -->
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-teal-600 dark:text-teal-400" x-text="filteredTech.length"></span> of <span x-text="allTech.length"></span> technologies
+                Showing <span class="font-semibold text-gray-300 dark:text-gray-400" x-text="filteredTech.length"></span> of <span x-text="allTech.length"></span> technologies
             </div>
         </div>
 
@@ -206,14 +206,14 @@
         <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="tech in paginatedTech" :key="tech.id">
                 <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
-                   class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-teal-300 dark:hover:border-teal-700 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                   class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
                              :class="getCategoryColor(tech.category)">
                             <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
                         </div>
                         <div class="min-w-0">
-                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate" x-text="tech.name"></h3>
+                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-gray-300 dark:group-hover:text-gray-400 transition-colors truncate" x-text="tech.name"></h3>
                             <span class="text-xs text-gray-500" x-text="tech.version"></span>
                         </div>
                     </div>
@@ -225,7 +225,7 @@
                            class="px-2 py-0.5 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-current transition-all"
                               :class="getCategoryBadge(tech.category)"
                               x-text="getCategoryLabel(tech.category)"></a>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-teal-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                         </svg>
                     </div>
@@ -291,7 +291,7 @@
                             </td>
                             <td class="px-6 py-4 text-center">
                                 <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
-                                   class="font-medium text-teal-600 dark:text-teal-400 hover:underline">
+                                   class="font-medium text-gray-300 dark:text-gray-400 hover:underline">
                                     Details
                                 </a>
                             </td>
@@ -346,38 +346,38 @@
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
             <!-- Language -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Core Language</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Elixir, Erlang/OTP, and the BEAM virtual machine.</p>
-                <span class="text-2xl font-bold text-purple-600 dark:text-purple-400">3</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">3</span>
             </div>
 
             <!-- Web Framework -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Web Framework</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Phoenix, LiveView, Ecto, Plug, and Absinthe.</p>
-                <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">5</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">5</span>
             </div>
 
             <!-- Database -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Databases</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">PostgreSQL, ETS, Redis, Meilisearch, KuzuDB, TimescaleDB.</p>
-                <span class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">6</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">6</span>
             </div>
 
             <!-- AI/ML -->
@@ -590,16 +590,16 @@ function techTable() {
 
         getCategoryBadge(category) {
             const badges = {
-                'language': 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-                'web-framework': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-                'frontend': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
-                'database': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+                'language': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'web-framework': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'frontend': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'database': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
                 'ai-ml': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
                 'infrastructure': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-                'testing': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-                'protocol': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+                'testing': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'protocol': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-gray-400',
                 'security': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
-                'tools': 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400'
+                'tools': 'bg-white/10 text-teal-700 bg-white/10 dark:text-gray-400'
             };
             return badges[category] || 'bg-gray-100 text-gray-700';
         },

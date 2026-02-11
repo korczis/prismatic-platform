@@ -23,13 +23,13 @@
 
 {% block content %}
 <!-- Hero Header -->
-<section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-3">
                 <li class="inline-flex items-center">
-                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-300 dark:text-gray-400 dark:hover:text-white">
                         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
                         Home
                     </a>
@@ -37,7 +37,7 @@
                 <li>
                     <div class="flex items-center">
                         <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-                        <a href="{{ config.base_url }}/capabilities/" class="ml-1 text-sm font-medium text-gray-500 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">Doctrine</a>
+                        <a href="{{ config.base_url }}/capabilities/" class="ml-1 text-sm font-medium text-gray-500 hover:text-gray-300 md:ml-2 dark:text-gray-400 dark:hover:text-white">Doctrine</a>
                     </div>
                 </li>
                 <li aria-current="page">
@@ -61,19 +61,19 @@
                     <!-- Icon Badge -->
                     <div class="flex-shrink-0">
                         {% if page.extra.icon == "x-circle" %}
-                        <div class="w-24 h-24 bg-gradient-to-br from-red-400 via-red-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div class="w-24 h-24 bg-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
                         {% elif page.extra.icon == "check-circle" %}
-                        <div class="w-24 h-24 bg-gradient-to-br from-blue-400 via-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div class="w-24 h-24 bg-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
                         {% else %}
-                        <div class="w-24 h-24 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div class="w-24 h-24 bg-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                             </svg>
@@ -106,9 +106,9 @@
                 <article class="prose prose-lg dark:prose-invert max-w-none
                     prose-headings:text-gray-900 dark:prose-headings:text-white
                     prose-p:text-gray-600 dark:prose-p:text-gray-300
-                    prose-a:text-cyan-600 dark:prose-a:text-cyan-400
+                    prose-a:text-gray-300 dark:prose-a:text-gray-400
                     prose-strong:text-gray-900 dark:prose-strong:text-white
-                    prose-code:text-cyan-600 dark:prose-code:text-cyan-400
+                    prose-code:text-gray-300 dark:prose-code:text-gray-400
                     prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
                     prose-table:text-gray-600 dark:prose-table:text-gray-300
                     prose-th:text-gray-900 dark:prose-th:text-white
@@ -129,7 +129,7 @@
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500 dark:text-gray-400">Enforcement</dt>
-                            <dd class="font-medium text-red-600 dark:text-red-400">Mandatory</dd>
+                            <dd class="font-medium text-gray-300 dark:text-gray-400">Mandatory</dd>
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500 dark:text-gray-400">Authority</dt>
@@ -137,7 +137,7 @@
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500 dark:text-gray-400">Bypass</dt>
-                            <dd class="font-medium text-red-600 dark:text-red-400">None</dd>
+                            <dd class="font-medium text-gray-300 dark:text-gray-400">None</dd>
                         </div>
                     </dl>
                 </div>
@@ -182,7 +182,7 @@
                         {% set section = get_section(path="capabilities/_index.md") %}
                         {% for sibling in section.pages %}
                         <li>
-                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-blue-600 dark:text-blue-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400{% endif %} transition-colors">
+                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-gray-300 dark:text-gray-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400{% endif %} transition-colors">
                                 {{ sibling.title }}
                             </a>
                         </li>
@@ -194,9 +194,9 @@
                 <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sections</h3>
                     <ul class="space-y-2">
-                        <li><a href="{{ config.base_url }}/teams/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Color Teams</a></li>
-                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Agent Ecosystem</a></li>
-                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/teams/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Color Teams</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Architecture</a></li>
                     </ul>
                 </div>
             </div>
@@ -223,7 +223,7 @@
 
         <!-- Back Button -->
         <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/capabilities/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-all shadow-lg hover:shadow-xl">
+            <a href="{{ config.base_url }}/capabilities/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-white/20 dark:focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

@@ -23,7 +23,7 @@
 
 {% block content %}
 <!-- Hero Header -->
-<section class="bg-gradient-to-br from-gray-900 via-emerald-900 to-gray-900 py-12 lg:py-16 border-b border-emerald-800">
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
@@ -62,15 +62,15 @@
                     <div class="flex-shrink-0">
                         <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-lg text-white font-bold text-2xl
                             {% if page.extra.category == 'czech' %}
-                            bg-gradient-to-br from-blue-500 to-blue-600
+                            bg-gray-700
                             {% elif page.extra.category == 'global' %}
-                            bg-gradient-to-br from-purple-500 to-purple-600
+                            bg-gray-700
                             {% elif page.extra.category == 'sanctions' %}
-                            bg-gradient-to-br from-red-500 to-red-600
+                            bg-gray-700
                             {% elif page.extra.category == 'eu' %}
-                            bg-gradient-to-br from-yellow-500 to-yellow-600
+                            bg-gray-700
                             {% else %}
-                            bg-gradient-to-br from-emerald-500 to-emerald-600
+                            bg-gray-700
                             {% endif %}
                         ">
                             {{ page.title | truncate(length=2, end="") | upper }}
@@ -83,19 +83,19 @@
                             <h1 class="text-3xl md:text-4xl font-black text-white">{{ page.title }}</h1>
                             <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full
                                 {% if page.extra.category == 'czech' %}
-                                bg-blue-900/50 text-blue-400 border border-blue-700
+                                bg-white/5 text-gray-400 border border-white/10
                                 {% elif page.extra.category == 'global' %}
-                                bg-purple-900/50 text-purple-400 border border-purple-700
+                                bg-white/5 text-gray-400 border border-white/10
                                 {% elif page.extra.category == 'sanctions' %}
-                                bg-red-900/50 text-red-400 border border-red-700
+                                bg-white/5 text-gray-400 border border-white/10
                                 {% else %}
-                                bg-emerald-900/50 text-emerald-400 border border-emerald-700
+                                bg-white/5 text-gray-400 border border-white/10
                                 {% endif %}
                             ">
                                 {{ page.extra.category }}
                             </span>
                             {% if page.extra.has_api %}
-                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-emerald-900/50 text-emerald-400 rounded-full border border-emerald-700">
+                            <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-white/5 text-gray-400 rounded-full border border-white/10">
                                 API
                             </span>
                             {% endif %}
@@ -113,12 +113,12 @@
                             {% if page.extra.module %}
                             <div class="text-sm text-gray-500">
                                 <span class="font-semibold text-gray-300">Module:</span>
-                                <code class="ml-1 px-2 py-0.5 bg-gray-700 rounded font-mono text-emerald-400">{{ page.extra.module }}</code>
+                                <code class="ml-1 px-2 py-0.5 bg-gray-700 rounded font-mono text-gray-400">{{ page.extra.module }}</code>
                             </div>
                             {% endif %}
                             {% if page.extra.url %}
                             <div class="text-sm">
-                                <a href="{{ page.extra.url }}" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 hover:underline">
+                                <a href="{{ page.extra.url }}" target="_blank" rel="noopener" class="text-gray-400 hover:text-white hover:underline">
                                     <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                                     </svg>
@@ -157,9 +157,9 @@
                 <article class="prose prose-lg dark:prose-invert max-w-none
                     prose-headings:text-gray-900 dark:prose-headings:text-white
                     prose-p:text-gray-600 dark:prose-p:text-gray-300
-                    prose-a:text-green-600 dark:prose-a:text-green-400
+                    prose-a:text-gray-300 dark:prose-a:text-gray-400
                     prose-strong:text-gray-900 dark:prose-strong:text-white
-                    prose-code:text-green-600 dark:prose-code:text-green-400
+                    prose-code:text-gray-300 dark:prose-code:text-gray-400
                     prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
                     prose-table:text-gray-600 dark:prose-table:text-gray-300
                     prose-th:text-gray-900 dark:prose-th:text-white
@@ -186,7 +186,7 @@
                             <dt class="text-gray-500 dark:text-gray-400">API Access</dt>
                             <dd class="font-medium">
                                 {% if page.extra.has_api %}
-                                <span class="text-emerald-600 dark:text-emerald-400">Available</span>
+                                <span class="text-gray-300 dark:text-gray-400">Available</span>
                                 {% else %}
                                 <span class="text-gray-500">Scraping Only</span>
                                 {% endif %}
@@ -205,7 +205,7 @@
                 {% if page.extra.module %}
                 <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quick Usage</h3>
-                    <pre class="text-sm bg-gray-900 text-emerald-400 p-4 rounded-lg overflow-x-auto"><code>alias PrismaticOsintSources.Adapters
+                    <pre class="text-sm bg-gray-900 text-gray-400 p-4 rounded-lg overflow-x-auto"><code>alias PrismaticOsintSources.Adapters
 alias Adapters.{{ page.extra.category | capitalize }}.{{ page.extra.module }}
 
 # Search
@@ -255,7 +255,7 @@ alias Adapters.{{ page.extra.category | capitalize }}.{{ page.extra.module }}
                         {% set section = get_section(path="osint/_index.md") %}
                         {% for sibling in section.pages %}
                         <li>
-                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-emerald-600 dark:text-emerald-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400{% endif %} transition-colors">
+                            <a href="{{ sibling.permalink }}" class="text-sm {% if sibling.permalink == page.permalink %}text-gray-300 dark:text-gray-400 font-semibold{% else %}text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400{% endif %} transition-colors">
                                 {{ sibling.title }}
                             </a>
                         </li>
@@ -267,9 +267,9 @@ alias Adapters.{{ page.extra.category | capitalize }}.{{ page.extra.module }}
                 <div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Related Sections</h3>
                     <ul class="space-y-2">
-                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Agent Ecosystem</a></li>
-                        <li><a href="{{ config.base_url }}/apps/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Applications</a></li>
-                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/agents/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Agent Ecosystem</a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Applications</a></li>
+                        <li><a href="{{ config.base_url }}/architecture/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-300 dark:hover:text-gray-400 transition-colors">Architecture</a></li>
                     </ul>
                 </div>
             </div>
@@ -296,7 +296,7 @@ alias Adapters.{{ page.extra.category | capitalize }}.{{ page.extra.module }}
 
         <!-- Back Button -->
         <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/osint/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-emerald-600 to-cyan-600 rounded-xl hover:from-emerald-700 hover:to-cyan-700 focus:ring-4 focus:ring-emerald-300 dark:focus:ring-emerald-800 transition-all shadow-lg hover:shadow-xl">
+            <a href="{{ config.base_url }}/osint/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-white/20 dark:focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

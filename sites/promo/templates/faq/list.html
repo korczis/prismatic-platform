@@ -5,15 +5,14 @@
 {% block content %}
 <div x-data="faqApp()" x-cloak>
     <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-gray-900 via-rose-900 to-gray-900 py-20 overflow-hidden">
-        <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-20 left-10 w-72 h-72 bg-rose-500 rounded-full filter blur-3xl animate-pulse"></div>
-            <div class="absolute bottom-10 right-20 w-96 h-96 bg-pink-600 rounded-full filter blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
-            <div class="absolute top-40 right-40 w-64 h-64 bg-red-500 rounded-full filter blur-3xl animate-pulse" style="animation-delay: 4s;"></div>
+    <section class="relative bg-gray-900 py-20 overflow-hidden">
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full filter blur-3xl"></div>
+            <div class="absolute bottom-10 right-20 w-96 h-96 bg-white rounded-full filter blur-3xl"></div>
         </div>
 
         <div class="relative max-w-screen-xl mx-auto px-4 text-center">
-            <div class="inline-flex items-center gap-2 px-4 py-2 bg-rose-500/20 border border-rose-500/30 rounded-full text-rose-300 text-sm font-medium mb-6">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 rounded-full text-gray-300 text-sm font-medium mb-6">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -22,7 +21,7 @@
 
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
                 Frequently Asked
-                <span class="bg-gradient-to-r from-rose-400 via-pink-400 to-red-400 bg-clip-text text-transparent">Questions</span>
+                <span class="text-white">Questions</span>
             </h1>
 
             <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-10">
@@ -178,7 +177,7 @@
                                     <span class="text-sm text-gray-500 dark:text-gray-400">Was this helpful?</span>
                                     <button
                                         @click="markHelpful(item.id, true)"
-                                        :class="helpfulness[item.id] === true ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-300 dark:border-green-700' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-green-400 hover:text-green-600'"
+                                        :class="helpfulness[item.id] === true ? 'bg-white/10 dark:bg-green-900/30 text-green-700 dark:text-gray-400 border-green-300 border-white/10' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-green-400 hover:text-gray-300'"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border rounded-lg transition-all duration-200"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -188,7 +187,7 @@
                                     </button>
                                     <button
                                         @click="markHelpful(item.id, false)"
-                                        :class="helpfulness[item.id] === false ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-300 dark:border-red-700' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-red-400 hover:text-red-600'"
+                                        :class="helpfulness[item.id] === false ? 'bg-white/10 bg-white/10 text-gray-300 dark:text-gray-400 border-red-300 border-white/10' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-red-400 hover:text-gray-300'"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border rounded-lg transition-all duration-200"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -211,15 +210,15 @@
                         <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Questions</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-purple-600 dark:text-purple-400" x-text="categories.length"></div>
+                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400" x-text="categories.length"></div>
                         <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Categories</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" x-text="getAllTags().length"></div>
+                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400" x-text="getAllTags().length"></div>
                         <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Unique Tags</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">24/7</div>
+                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400">24/7</div>
                         <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Always Available</div>
                     </div>
                 </div>
@@ -238,12 +237,12 @@ function faqApp() {
 
         categories: [
             { id: 'general', label: 'General', activeClass: 'bg-rose-600 text-white border-rose-600', badgeActiveClass: 'bg-rose-700 text-rose-100' },
-            { id: 'architecture', label: 'Architecture', activeClass: 'bg-purple-600 text-white border-purple-600', badgeActiveClass: 'bg-purple-700 text-purple-100' },
-            { id: 'ai-agents', label: 'AI & Agents', activeClass: 'bg-blue-600 text-white border-blue-600', badgeActiveClass: 'bg-blue-700 text-blue-100' },
+            { id: 'architecture', label: 'Architecture', activeClass: 'bg-purple-600 text-white border-white', badgeActiveClass: 'bg-purple-700 text-purple-100' },
+            { id: 'ai-agents', label: 'AI & Agents', activeClass: 'bg-blue-600 text-white border-white', badgeActiveClass: 'bg-blue-700 text-blue-100' },
             { id: 'security', label: 'Security', activeClass: 'bg-red-600 text-white border-red-600', badgeActiveClass: 'bg-red-700 text-red-100' },
             { id: 'data', label: 'Data & OSINT', activeClass: 'bg-emerald-600 text-white border-emerald-600', badgeActiveClass: 'bg-emerald-700 text-emerald-100' },
             { id: 'development', label: 'Development', activeClass: 'bg-amber-600 text-white border-amber-600', badgeActiveClass: 'bg-amber-700 text-amber-100' },
-            { id: 'deployment', label: 'Deployment', activeClass: 'bg-cyan-600 text-white border-cyan-600', badgeActiveClass: 'bg-cyan-700 text-cyan-100' },
+            { id: 'deployment', label: 'Deployment', activeClass: 'bg-cyan-600 text-white border-white', badgeActiveClass: 'bg-cyan-700 text-cyan-100' },
             { id: 'advanced', label: 'Advanced', activeClass: 'bg-indigo-600 text-white border-indigo-600', badgeActiveClass: 'bg-indigo-700 text-indigo-100' },
         ],
 
@@ -440,7 +439,7 @@ function faqApp() {
             {
                 id: 27,
                 question: 'What are Color Teams?',
-                answer: 'Six specialized security teams with <strong>20 agents</strong> total:<ul class="list-disc ml-5 mt-2 space-y-1"><li><strong class="text-gray-600 dark:text-gray-300">Gray</strong> &mdash; Boundary exploration and edge case discovery</li><li><strong class="text-red-600 dark:text-red-400">Red</strong> &mdash; Adversarial simulation (synthetic data only)</li><li><strong class="text-blue-600 dark:text-blue-400">Blue</strong> &mdash; Defensive posture and drift detection</li><li><strong class="text-purple-600 dark:text-purple-400">Purple</strong> &mdash; Synthesis, Red-Blue loop closure</li><li><strong>White</strong> &mdash; Constructive verification and formal proofs</li><li><strong>Black</strong> &mdash; Theoretical threat modeling (maximum isolation)</li></ul>',
+                answer: 'Six specialized security teams with <strong>20 agents</strong> total:<ul class="list-disc ml-5 mt-2 space-y-1"><li><strong class="text-gray-600 dark:text-gray-300">Gray</strong> &mdash; Boundary exploration and edge case discovery</li><li><strong class="text-gray-300 dark:text-gray-400">Red</strong> &mdash; Adversarial simulation (synthetic data only)</li><li><strong class="text-gray-300 dark:text-gray-400">Blue</strong> &mdash; Defensive posture and drift detection</li><li><strong class="text-gray-300 dark:text-gray-400">Purple</strong> &mdash; Synthesis, Red-Blue loop closure</li><li><strong>White</strong> &mdash; Constructive verification and formal proofs</li><li><strong>Black</strong> &mdash; Theoretical threat modeling (maximum isolation)</li></ul>',
                 category: 'security',
                 tags: ['color-teams', 'security', 'red-team', 'blue-team', 'adversarial']
             },
@@ -721,13 +720,13 @@ function faqApp() {
         getCategoryStyle(categoryId) {
             const styles = {
                 'general': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
-                'architecture': 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-                'ai-agents': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-                'security': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-                'data': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-                'development': 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-                'deployment': 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
-                'advanced': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
+                'architecture': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'ai-agents': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'security': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'data': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'development': 'bg-white/10 text-amber-700 dark:bg-amber-900/30 dark:text-gray-400',
+                'deployment': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                'advanced': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-gray-400',
             };
             return styles[categoryId] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
         },

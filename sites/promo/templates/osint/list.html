@@ -2,11 +2,11 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-emerald-900 to-gray-900 py-16 lg:py-20 border-b border-emerald-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
             <div
-                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/50 rounded-full uppercase border border-emerald-700/50">
+                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -14,7 +14,7 @@
                 Intelligence Platform
             </div>
             <h1 class="text-4xl md:text-6xl font-black text-white mb-6">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">121+</span>
+                <span class="text-transparent bg-clip-text bg-white text-gray-950">121+</span>
                 OSINT Sources
             </h1>
             <div class="prose prose-invert prose-lg max-w-3xl mx-auto leading-relaxed text-gray-400">
@@ -25,15 +25,15 @@
         <!-- Category Stats -->
         <div class="flex flex-wrap justify-center gap-4 mt-10">
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-blue-400">29</span>
+                <span class="text-2xl font-bold text-gray-400">29</span>
                 <span class="text-sm text-gray-400 ml-2">Czech</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-purple-400">84</span>
+                <span class="text-2xl font-bold text-gray-400">84</span>
                 <span class="text-sm text-gray-400 ml-2">Global</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-red-400">3</span>
+                <span class="text-2xl font-bold text-gray-400">3</span>
                 <span class="text-sm text-gray-400 ml-2">Sanctions</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
@@ -41,7 +41,7 @@
                 <span class="text-sm text-gray-400 ml-2">EU</span>
             </div>
             <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700">
-                <span class="text-2xl font-bold text-cyan-400">2</span>
+                <span class="text-2xl font-bold text-gray-400">2</span>
                 <span class="text-sm text-gray-400 ml-2">UK/US</span>
             </div>
         </div>
@@ -66,7 +66,7 @@
                             </svg>
                         </div>
                         <input type="text" id="search" x-model="searchQuery" @input="filterSources()"
-                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-emerald-500 dark:focus:border-emerald-500"
+                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-white/20 dark:focus:border-white/20"
                             placeholder="Search sources... (fuzzy search enabled)">
                     </div>
                 </div>
@@ -74,7 +74,7 @@
                 <!-- Category Filter -->
                 <div class="w-full lg:w-48">
                     <select x-model="categoryFilter" @change="filterSources()"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Categories</option>
                         <option value="czech">Czech</option>
                         <option value="global">Global</option>
@@ -89,7 +89,7 @@
                 <!-- Type Filter -->
                 <div class="w-full lg:w-48">
                     <select x-model="typeFilter" @change="filterSources()"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Types</option>
                         <option value="company">Company Registry</option>
                         <option value="threat">Threat Intelligence</option>
@@ -134,7 +134,7 @@
 
             <!-- Results count -->
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-emerald-600 dark:text-emerald-400"
+                Showing <span class="font-semibold text-gray-300 dark:text-gray-400"
                     x-text="filteredSources.length"></span> of <span x-text="allSources.length"></span> sources
             </div>
         </div>
@@ -143,14 +143,14 @@
         <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="source in paginatedSources" :key="source.id">
                 <a :href="'{{ config.base_url | safe }}/osint/' + source.slug + '/'"
-                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
                             :class="getCategoryColor(source.category)">
                             <span x-text="source.name.substring(0,2).toUpperCase()"></span>
                         </div>
                         <div class="min-w-0">
-                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate"
+                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-gray-300 dark:group-hover:text-gray-400 transition-colors truncate"
                                 x-text="source.name"></h3>
                             <span class="text-xs text-gray-500 font-mono" x-text="source.module"></span>
                         </div>
@@ -161,7 +161,7 @@
                         <span class="px-2 py-0.5 text-xs font-medium rounded-full"
                             :class="getCategoryBadge(source.category)" x-text="source.category"></span>
                         <span x-show="source.hasApi"
-                            class="text-emerald-500 text-xs font-bold bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 rounded">API</span>
+                            class="text-emerald-500 text-xs font-bold bg-white/10 bg-white/10 px-2 py-0.5 rounded">API</span>
                     </div>
                 </a>
             </template>
@@ -261,7 +261,7 @@
                             </td>
                             <td class="px-6 py-4 text-center">
                                 <a :href="'{{ config.base_url | safe }}/osint/' + source.slug + '/'"
-                                    class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    class="font-medium text-gray-300 dark:text-gray-400 hover:underline">
                                     Details
                                 </a>
                             </td>
@@ -317,8 +317,8 @@
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <!-- Czech -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
@@ -327,14 +327,14 @@
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Czech Registries</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">29 sources including ARES, Justice.cz, ISIR,
                     RZP, and more Czech public registries.</p>
-                <span class="text-2xl font-bold text-blue-600 dark:text-blue-400">29</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">29</span>
             </div>
 
             <!-- Global -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                 <div
-                    class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor"
+                    class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -343,13 +343,13 @@
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Global Intelligence</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">84 sources: Shodan, VirusTotal, HIBP, Censys,
                     SecurityTrails, and more.</p>
-                <span class="text-2xl font-bold text-purple-600 dark:text-purple-400">84</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">84</span>
             </div>
 
             <!-- Sanctions -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -358,14 +358,14 @@
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Sanctions Lists</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">OFAC SDN, EU Sanctions, UN Sanctions -
                     comprehensive compliance checking.</p>
-                <span class="text-2xl font-bold text-red-600 dark:text-red-400">3</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">3</span>
             </div>
 
             <!-- Other -->
             <div class="p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700">
                 <div
-                    class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center mb-4">
-                    <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor"
+                    class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-gray-300 dark:text-gray-400" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -374,7 +374,7 @@
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Regional</h3>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">UK Companies House, SEC EDGAR, EU Business
                     Registry, and universal adapters.</p>
-                <span class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">5</span>
+                <span class="text-2xl font-bold text-gray-300 dark:text-gray-400">5</span>
             </div>
         </div>
     </div>
@@ -620,13 +620,13 @@
 
             getCategoryBadge(category) {
                 const badges = {
-                    czech: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-                    global: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-                    sanctions: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+                    czech: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                    global: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                    sanctions: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
                     eu: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-                    uk: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
-                    us: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
-                    universal: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                    uk: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                    us: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-gray-400',
+                    universal: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400'
                 };
                 return badges[category] || 'bg-gray-100 text-gray-700';
             }

@@ -4,7 +4,7 @@
 
 {% block content %}
 <!-- Hero Header -->
-<section class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
@@ -44,7 +44,7 @@
             <div class="p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6">
                     <div class="flex-shrink-0">
-                        <div class="w-20 h-20 bg-gradient-to-br from-rose-500 to-amber-500 rounded-2xl flex items-center justify-center shadow-lg">
+                        <div class="w-20 h-20 bg-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
                             <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                             </svg>
@@ -103,7 +103,7 @@
                         {% if page.extra.status %}
                         <div class="flex justify-between">
                             <dt class="text-gray-500 dark:text-gray-400">Status</dt>
-                            <dd class="font-medium text-emerald-600 dark:text-emerald-400">{{ page.extra.status }}</dd>
+                            <dd class="font-medium text-gray-300 dark:text-gray-400">{{ page.extra.status }}</dd>
                         </div>
                         {% endif %}
                         {% if page.word_count %}
@@ -147,7 +147,7 @@
 
         <!-- Back Button -->
         <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-rose-600 to-amber-600 rounded-xl hover:from-rose-700 hover:to-amber-700 focus:ring-4 focus:ring-rose-300 dark:focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
+            <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-rose-300 dark:focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

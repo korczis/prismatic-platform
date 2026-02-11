@@ -12,10 +12,10 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-indigo-900 to-gray-900 py-16 lg:py-20 border-b border-indigo-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-indigo-400 bg-indigo-900/50 rounded-full uppercase border border-indigo-700/50">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-indigo-900/50 rounded-full uppercase border border-indigo-700/50">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
                 </svg>
@@ -37,20 +37,20 @@
 
         <!-- Aggregate Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-            <div class="p-6 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-900/10 rounded-2xl border border-purple-200 dark:border-purple-800 text-center">
-                <div class="text-4xl font-black text-purple-600 dark:text-purple-400">494</div>
+            <div class="p-6 bg-gray-700 dark:from-purple-900/30 dark:to-purple-900/10 rounded-2xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-4xl font-black text-gray-300 dark:text-gray-400">494</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Autonomous Agents</div>
             </div>
-            <div class="p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-900/10 rounded-2xl border border-blue-200 dark:border-blue-800 text-center">
-                <div class="text-4xl font-black text-blue-600 dark:text-blue-400">212</div>
+            <div class="p-6 bg-gray-700 dark:from-blue-900/30 dark:to-blue-900/10 rounded-2xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-4xl font-black text-gray-300 dark:text-gray-400">212</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Slash Commands</div>
             </div>
-            <div class="p-6 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-900/10 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-center">
-                <div class="text-4xl font-black text-emerald-600 dark:text-emerald-400">14</div>
+            <div class="p-6 bg-gray-700 dark:from-emerald-900/30 dark:to-emerald-900/10 rounded-2xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-4xl font-black text-gray-300 dark:text-gray-400">14</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Agent Domains</div>
             </div>
-            <div class="p-6 bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-900/10 rounded-2xl border border-amber-200 dark:border-amber-800 text-center">
-                <div class="text-4xl font-black text-amber-600 dark:text-amber-400">Gen 18</div>
+            <div class="p-6 bg-gray-700 dark:from-amber-900/30 dark:to-amber-900/10 rounded-2xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-4xl font-black text-gray-300 dark:text-gray-400">Gen 18</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-2 font-medium">Evolution Generation</div>
             </div>
         </div>
@@ -58,9 +58,9 @@
         <!-- Registry Cards -->
         <div class="grid gap-8 md:grid-cols-2">
             {% for page in section.pages %}
-            <a href="{{ page.permalink }}" class="group block p-8 bg-gradient-to-br {% if loop.index == 1 %}from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border-purple-200 dark:border-purple-800 hover:shadow-purple-500/10{% else %}from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-blue-200 dark:border-blue-800 hover:shadow-blue-500/10{% endif %} rounded-3xl border hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+            <a href="{{ page.permalink }}" class="group block p-8 bg-gray-800 rounded-3xl border border-white/10 hover:shadow-2xl hover:border-white/20 transition-all duration-300 hover:-translate-y-1">
                 <div class="flex items-center gap-4 mb-6">
-                    <div class="w-16 h-16 bg-gradient-to-br {% if loop.index == 1 %}from-purple-600 to-indigo-600{% else %}from-blue-600 to-cyan-600{% endif %} rounded-2xl flex items-center justify-center shadow-lg">
+                    <div class="w-16 h-16 bg-gray-700 rounded-2xl flex items-center justify-center shadow-lg">
                         {% if loop.index == 1 %}
                         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -72,11 +72,11 @@
                         {% endif %}
                     </div>
                     <div>
-                        <h2 class="text-2xl font-black text-gray-900 dark:text-white group-hover:{% if loop.index == 1 %}text-purple-600{% else %}text-blue-600{% endif %} transition-colors">{{ page.title }}</h2>
+                        <h2 class="text-2xl font-black text-gray-900 dark:text-white group-hover:{% if loop.index == 1 %}text-gray-300{% else %}text-gray-300{% endif %} transition-colors">{{ page.title }}</h2>
                         <span class="text-sm text-gray-500 dark:text-gray-400">{{ page.description }}</span>
                     </div>
                 </div>
-                <div class="flex items-center {% if loop.index == 1 %}text-purple-600 dark:text-purple-400{% else %}text-blue-600 dark:text-blue-400{% endif %} font-semibold group-hover:gap-3 gap-2 transition-all">
+                <div class="flex items-center {% if loop.index == 1 %}text-gray-300 dark:text-gray-400{% else %}text-gray-300 dark:text-gray-400{% endif %} font-semibold group-hover:gap-3 gap-2 transition-all">
                     Browse {{ page.title }}
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>

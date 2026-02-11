@@ -2,11 +2,11 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="bg-gradient-to-br from-gray-900 via-emerald-900 to-gray-900 py-16 lg:py-20 border-b border-emerald-800">
+<section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="text-center mb-8">
             <div
-                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/50 rounded-full uppercase border border-emerald-700/50">
+                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -30,23 +30,23 @@
         <!-- Stats Summary -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div
-                class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center">
-                <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400" x-text="items.length">0</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="items.length">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Components</div>
             </div>
             <div
-                class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 text-center">
-                <div class="text-3xl font-black text-blue-600 dark:text-blue-400" x-text="uniqueIcons">0</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="uniqueIcons">0</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Categories</div>
             </div>
             <div
-                class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800 text-center">
-                <div class="text-3xl font-black text-purple-600 dark:text-purple-400">OTP</div>
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400">OTP</div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Foundation</div>
             </div>
             <div
-                class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
-                <div class="text-3xl font-black text-amber-600 dark:text-amber-400" x-text="filteredItems.length">0
+                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
+                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="filteredItems.length">0
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
             </div>
@@ -65,7 +65,7 @@
                             </svg>
                         </div>
                         <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-emerald-500 dark:focus:border-emerald-500"
+                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-white/20 dark:focus:border-white/20"
                             placeholder="Search architecture components...">
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                 <!-- Icon/Category Filter -->
                 <div class="w-full lg:w-48">
                     <select x-model="selectedIcon" @change="currentPage = 1"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="">All Types</option>
                         <option value="lightning">Performance</option>
                         <option value="database">Storage</option>
@@ -84,7 +84,7 @@
                 <!-- Sort -->
                 <div class="w-full lg:w-48">
                     <select x-model="sortField"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                         <option value="title">Sort: Alphabetical</option>
                         <option value="icon">Sort: Type</option>
                     </select>
@@ -119,7 +119,7 @@
             </div>
 
             <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-emerald-600 dark:text-emerald-400"
+                Showing <span class="font-semibold text-gray-300 dark:text-gray-400"
                     x-text="paginatedItems.length"></span> of <span class="font-semibold"
                     x-text="filteredItems.length"></span> components
             </div>
@@ -129,7 +129,7 @@
         <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <template x-for="item in paginatedItems" :key="item.title">
                 <a :href="item.url"
-                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
                             :class="getIconBg(item.color)">
@@ -146,7 +146,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate"
+                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-gray-300 dark:group-hover:text-gray-400 transition-colors truncate"
                                 x-text="item.title"></h3>
                             <span class="text-xs text-gray-500" x-text="getTypeLabel(item.icon)"></span>
                         </div>
@@ -227,7 +227,7 @@
                             </td>
                             <td class="px-6 py-4 text-center">
                                 <a :href="item.url"
-                                    class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">View</a>
+                                    class="font-medium text-gray-300 dark:text-gray-400 hover:underline">View</a>
                             </td>
                         </tr>
                     </template>
@@ -347,12 +347,12 @@
         },
         getIconBg(color) {
             const map = {
-                emerald: 'bg-emerald-100 dark:bg-emerald-900/30',
-                blue: 'bg-blue-100 dark:bg-blue-900/30',
-                purple: 'bg-purple-100 dark:bg-purple-900/30',
-                cyan: 'bg-cyan-100 dark:bg-cyan-900/30',
-                amber: 'bg-amber-100 dark:bg-amber-900/30',
-                red: 'bg-red-100 dark:bg-red-900/30'
+                emerald: 'bg-white/10 bg-white/10',
+                blue: 'bg-white/10 bg-white/10',
+                purple: 'bg-white/10 bg-white/10',
+                cyan: 'bg-white/10 bg-white/10',
+                amber: 'bg-white/10 dark:bg-amber-900/30',
+                red: 'bg-white/10 bg-white/10'
             };
             return map[color] || 'bg-gray-100 dark:bg-gray-700';
         },
@@ -363,8 +363,8 @@
         getTypeBadge(icon) {
             const map = {
                 lightning: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-                database: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-                cpu: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
+                database: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
+                cpu: 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400'
             };
             return map[icon] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
         }
