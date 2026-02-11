@@ -61,13 +61,16 @@ defmodule PrismaticWeb.Endpoint do
   plug PrismaticWeb.Plugs.Log406
 
   # High-performance static file serving with enterprise optimizations
+  # gzip: true enables serving pre-compressed .gz files when available
+  # Versioned requests (with ?vsn= param from phx-track-static) get long-lived cache
+  # ETag-based requests get standard caching with revalidation
   plug Plug.Static,
     at: "/",
     from: :prismatic_web,
-    gzip: false,
+    gzip: true,
     only: ~w(assets fonts images favicon.ico robots.txt),
-    cache_control_for_etags: "no-cache, no-store, must-revalidate",
-    cache_control_for_vsn_requests: "no-cache, no-store, must-revalidate"
+    cache_control_for_etags: "public, max-age=3600",
+    cache_control_for_vsn_requests: "public, max-age=31536000, immutable"
 
   if Code.ensure_loaded?(Tidewave) do
     plug Tidewave

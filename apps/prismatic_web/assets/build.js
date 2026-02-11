@@ -30,6 +30,9 @@ if (!fs.existsSync(outdir)) {
 }
 
 // esbuild configuration
+// CRITICAL: Must use 'iife' format (not 'esm') because Phoenix LiveView loads
+// scripts with standard <script> tags (not type="module"). ESM format causes
+// "Cannot use import statement outside a module" errors in production.
 const config = {
   entryPoints: {
     app: path.join(__dirname, 'js/app.js'),
@@ -38,14 +41,13 @@ const config = {
   target: 'es2020',
   outdir,
   publicPath,
-  format: 'esm',
-  splitting: true,
+  format: 'iife',
   minify: isMinify,
   sourcemap: isDev ? 'inline' : false,
   logLevel: 'info',
 
   // External dependencies (Phoenix LiveView expects these globally)
-  external: [],
+  external: ['/fonts/*', '/images/*'],
 
   // Loader configuration
   loader: {

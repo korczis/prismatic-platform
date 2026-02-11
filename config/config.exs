@@ -40,11 +40,12 @@ config :error_tracker,
   store: ErrorTracker.Integrations.Ecto
 
 # Configure esbuild (the version is required)
+# Output to assets/ (not assets/js/) to match template references: ~p"/assets/app.js"
 config :esbuild,
   version: "0.25.4",
   prismatic_web: [
     args:
-      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
+      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../apps/prismatic_web/assets", __DIR__),
     env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
   ],
@@ -927,7 +928,7 @@ config :tailwind,
   prismatic_web: [
     args: ~w(
       --input=assets/css/app.css
-      --output=priv/static/assets/css/app.css
+      --output=priv/static/assets/app.css
     ),
     cd: Path.expand("../apps/prismatic_web", __DIR__)
   ],
