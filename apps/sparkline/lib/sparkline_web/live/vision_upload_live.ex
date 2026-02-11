@@ -85,8 +85,7 @@ defmodule SparklineWeb.VisionUploadLive do
 
               <%= if @analysis_state == :uploading do %>
                 <div class="flex items-center justify-center">
-                  <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600">
-                  </div>
+                  <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                   <span class="ml-3 text-blue-600">Uploading image...</span>
                 </div>
               <% end %>
@@ -166,8 +165,8 @@ defmodule SparklineWeb.VisionUploadLive do
                 </button>
               <% end %>
             </div>
-
-            <!-- Image Preview -->
+            
+    <!-- Image Preview -->
             <%= for entry <- @uploads.image.entries do %>
               <div class="mt-4 relative">
                 <.live_img_preview entry={entry} class="max-w-full h-auto rounded-lg shadow-md" />
@@ -198,8 +197,8 @@ defmodule SparklineWeb.VisionUploadLive do
               </button>
             <% end %>
           </form>
-
-          <!-- Results Display -->
+          
+    <!-- Results Display -->
           <%= if @analysis_result do %>
             <div class="mt-6 border-t pt-6">
               <div class="flex items-center justify-between mb-4">
@@ -211,8 +210,8 @@ defmodule SparklineWeb.VisionUploadLive do
                   {if @show_details, do: "Hide Details", else: "Show Details"}
                 </button>
               </div>
-
-              <!-- Summary Results -->
+              
+    <!-- Summary Results -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-gray-50 p-3 rounded-lg">
                   <p class="text-xs text-gray-600">Confidence</p>
@@ -243,15 +242,13 @@ defmodule SparklineWeb.VisionUploadLive do
                   <div class="bg-gray-50 p-3 rounded-lg">
                     <p class="text-xs text-gray-600">Warnings</p>
                     <p class="text-lg font-semibold">
-                      {Enum.count(
-                        get_in(@analysis_result, ["vision_analysis", "warnings"]) || []
-                      )}
+                      {Enum.count(get_in(@analysis_result, ["vision_analysis", "warnings"]) || [])}
                     </p>
                   </div>
                 <% end %>
               </div>
-
-              <!-- Detailed Results (Progressive Disclosure) -->
+              
+    <!-- Detailed Results (Progressive Disclosure) -->
               <%= if @show_details do %>
                 <div class="mt-6 space-y-4">
                   <!-- Vision Analysis Details -->
@@ -284,8 +281,8 @@ defmodule SparklineWeb.VisionUploadLive do
                       <% end %>
                     </div>
                   <% end %>
-
-                  <!-- Recommendations -->
+                  
+    <!-- Recommendations -->
                   <%= if @analysis_result["recommendations"] do %>
                     <div class="bg-green-50 p-4 rounded-lg">
                       <h4 class="font-medium text-green-900 mb-2">Recommendations</h4>
@@ -296,8 +293,8 @@ defmodule SparklineWeb.VisionUploadLive do
                   <% end %>
                 </div>
               <% end %>
-
-              <!-- Action Buttons -->
+              
+    <!-- Action Buttons -->
               <div class="mt-6 flex space-x-3">
                 <button
                   phx-click="analyze-another"

@@ -6,7 +6,14 @@ defmodule PrismaticLabs.CoverageBoostTest do
   use ExUnit.Case, async: false
 
   alias PrismaticLabs.TestHelpers
-  alias PrismaticLabs.Executors.{BlackboardExecutor, Lean4Executor, PlaybookExecutor, SmalltalkExecutor}
+
+  alias PrismaticLabs.Executors.{
+    BlackboardExecutor,
+    Lean4Executor,
+    PlaybookExecutor,
+    SmalltalkExecutor
+  }
+
   alias PrismaticLabs.Schemas.{LabAudit, LabExecution, LabQuota, LabSession}
   alias PrismaticLabs.{ResourceMonitor, SandboxManager, SessionManager, Telemetry}
 
@@ -63,7 +70,9 @@ defmodule PrismaticLabs.CoverageBoostTest do
     end
 
     def update_session_state(session_id, state_updates) do
-      session = PrismaticLabs.TestHelpers.create_test_session(Map.merge(%{id: session_id}, state_updates))
+      session =
+        PrismaticLabs.TestHelpers.create_test_session(Map.merge(%{id: session_id}, state_updates))
+
       {:ok, session}
     end
 
@@ -158,12 +167,13 @@ defmodule PrismaticLabs.CoverageBoostTest do
     test "returns error when context create_session fails" do
       Application.put_env(:prismatic_labs, :labs_context, ErrorMockContext)
 
-      result = PrismaticLabs.create_session(%{
-        user_id: Ecto.UUID.generate(),
-        lab_type: "playbook",
-        classification_level: "public",
-        config: %{}
-      })
+      result =
+        PrismaticLabs.create_session(%{
+          user_id: Ecto.UUID.generate(),
+          lab_type: "playbook",
+          classification_level: "public",
+          config: %{}
+        })
 
       assert {:error, :db_error} = result
 
@@ -198,9 +208,10 @@ defmodule PrismaticLabs.CoverageBoostTest do
       {:ok, session} = PrismaticLabs.create_session(attrs)
 
       # Update state
-      {:ok, _updated} = PrismaticLabs.update_session_state(session.id, %{
-        "step" => 2
-      })
+      {:ok, _updated} =
+        PrismaticLabs.update_session_state(session.id, %{
+          "step" => 2
+        })
 
       PrismaticLabs.terminate_session(session.id)
     end
@@ -391,10 +402,12 @@ defmodule PrismaticLabs.CoverageBoostTest do
   # ============================================================================
   describe "SandboxManager - cleanup_expired handler" do
     test "triggers cleanup for expired sandbox" do
-      session = TestHelpers.create_test_session(%{
-        lab_type: "playbook",
-        expires_at: DateTime.add(DateTime.utc_now(), -1, :second)
-      })
+      session =
+        TestHelpers.create_test_session(%{
+          lab_type: "playbook",
+          expires_at: DateTime.add(DateTime.utc_now(), -1, :second)
+        })
+
       config = TestHelpers.mock_config()
 
       {:ok, pid} = SandboxManager.create_sandbox(session, config)
@@ -447,15 +460,16 @@ defmodule PrismaticLabs.CoverageBoostTest do
 
       {:ok, pid} = SandboxManager.create_sandbox(session, config)
 
-      execution = TestHelpers.create_test_execution(session.id, %{
-        execution_type: "template_render",
-        input_data: %{
-          "type" => "template_render",
-          "template" => "Hello {{name}}!",
-          "variables" => %{"name" => "Test"}
-        },
-        execution_time_ms: 5000
-      })
+      execution =
+        TestHelpers.create_test_execution(session.id, %{
+          execution_type: "template_render",
+          input_data: %{
+            "type" => "template_render",
+            "template" => "Hello {{name}}!",
+            "variables" => %{"name" => "Test"}
+          },
+          execution_time_ms: 5000
+        })
 
       result = SandboxManager.execute(pid, execution)
       assert {:ok, result_map} = result
@@ -470,15 +484,16 @@ defmodule PrismaticLabs.CoverageBoostTest do
 
       {:ok, pid} = SandboxManager.create_sandbox(session, config)
 
-      execution = TestHelpers.create_test_execution(session.id, %{
-        execution_type: "code_check",
-        input_data: %{
-          "type" => "code_check",
-          "code" => "test",
-          "language" => "python"
-        },
-        execution_time_ms: 5000
-      })
+      execution =
+        TestHelpers.create_test_execution(session.id, %{
+          execution_type: "code_check",
+          input_data: %{
+            "type" => "code_check",
+            "code" => "test",
+            "language" => "python"
+          },
+          execution_time_ms: 5000
+        })
 
       result = SandboxManager.execute(pid, execution)
       assert {:error, _reason} = result
@@ -497,11 +512,12 @@ defmodule PrismaticLabs.CoverageBoostTest do
           end
         end)
 
-      execution = TestHelpers.create_test_execution("test", %{
-        execution_type: "template_render",
-        input_data: %{"type" => "template_render"},
-        execution_time_ms: 100
-      })
+      execution =
+        TestHelpers.create_test_execution("test", %{
+          execution_type: "template_render",
+          input_data: %{"type" => "template_render"},
+          execution_time_ms: 100
+        })
 
       result = SandboxManager.execute(zombie, execution)
       assert {:error, :execution_timeout} = result
@@ -512,10 +528,12 @@ defmodule PrismaticLabs.CoverageBoostTest do
 
   describe "SandboxManager - sandbox creation with expires_at nil" do
     test "creates sandbox with no expires_at (uses default 4h cleanup)" do
-      session = TestHelpers.create_test_session(%{
-        lab_type: "playbook",
-        expires_at: nil
-      })
+      session =
+        TestHelpers.create_test_session(%{
+          lab_type: "playbook",
+          expires_at: nil
+        })
+
       config = TestHelpers.mock_config()
 
       {:ok, pid} = SandboxManager.create_sandbox(session, config)
@@ -555,7 +573,11 @@ defmodule PrismaticLabs.CoverageBoostTest do
       Process.sleep(200)
 
       metrics_after = Telemetry.get_metrics()
-      assert DateTime.compare(metrics_after.last_updated, metrics_before.last_updated) in [:gt, :eq]
+
+      assert DateTime.compare(metrics_after.last_updated, metrics_before.last_updated) in [
+               :gt,
+               :eq
+             ]
     end
   end
 
@@ -563,7 +585,8 @@ defmodule PrismaticLabs.CoverageBoostTest do
     test "handles session_terminated telemetry event" do
       send(
         Telemetry,
-        {:telemetry_event, :session_terminated, %{duration_ms: 500}, %{session_id: "test", reason: "manual"}}
+        {:telemetry_event, :session_terminated, %{duration_ms: 500},
+         %{session_id: "test", reason: "manual"}}
       )
 
       Process.sleep(50)
@@ -1307,13 +1330,17 @@ defmodule PrismaticLabs.CoverageBoostTest do
     test "emits resource_limit_exceeded event properly" do
       {_result, events} =
         TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-          Telemetry.emit(:resource_limit_exceeded, %{
-            usage: 1024,
-            limit: 512
-          }, %{
-            pid: self(),
-            limit_type: :memory
-          })
+          Telemetry.emit(
+            :resource_limit_exceeded,
+            %{
+              usage: 1024,
+              limit: 512
+            },
+            %{
+              pid: self(),
+              limit_type: :memory
+            }
+          )
         end)
 
       exceeded_events =
@@ -1370,15 +1397,16 @@ defmodule PrismaticLabs.CoverageBoostTest do
       send(pid, :terminate)
       TestHelpers.wait_until(fn -> not Process.alive?(pid) end, 2000)
 
-      execution = TestHelpers.create_test_execution(session.id, %{
-        execution_type: "template_render",
-        input_data: %{
-          "type" => "template_render",
-          "template" => "test",
-          "variables" => %{}
-        },
-        execution_time_ms: 1000
-      })
+      execution =
+        TestHelpers.create_test_execution(session.id, %{
+          execution_type: "template_render",
+          input_data: %{
+            "type" => "template_render",
+            "template" => "test",
+            "variables" => %{}
+          },
+          execution_time_ms: 1000
+        })
 
       # Execute on dead sandbox - proxy will timeout
       result = SandboxManager.execute(pid, execution)
@@ -1658,12 +1686,16 @@ defmodule PrismaticLabs.CoverageBoostTest do
     test "resource_warning event with proper metadata" do
       {_result, events} =
         TestHelpers.capture_telemetry_events([:prismatic_labs], fn ->
-          Telemetry.emit(:resource_warning, %{
-            usage_percentage: 0.9
-          }, %{
-            pid: self(),
-            limit_type: :cpu
-          })
+          Telemetry.emit(
+            :resource_warning,
+            %{
+              usage_percentage: 0.9
+            },
+            %{
+              pid: self(),
+              limit_type: :cpu
+            }
+          )
         end)
 
       warning_events =
