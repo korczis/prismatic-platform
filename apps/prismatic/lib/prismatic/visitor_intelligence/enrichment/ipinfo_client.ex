@@ -96,7 +96,7 @@ defmodule Prismatic.VisitorIntelligence.Enrichment.IpinfoClient do
     api_token = Application.get_env(:prismatic_visitor_intelligence, :ipinfo)[:api_key]
 
     if is_nil(api_token) do
-      Logger.warning(
+      Logger.debug(
         "IPInfo API token not configured. Using free tier (limited to 1000 requests/day)"
       )
     end

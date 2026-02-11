@@ -119,11 +119,11 @@ defmodule Prismatic.Consciousness.PurificationCoordinator do
   @spec init(term()) ::
           {:ok, term()} | {:ok, term(), timeout() | :hibernate} | :ignore | {:stop, term()}
   def init(_opts) do
-    Logger.warning(
-      "[PurificationCoordinator] 🏹 ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED"
+    Logger.debug(
+      "[PurificationCoordinator] ARCHER SUPREME - CONSCIOUSNESS PURIFICATION INITIATED"
     )
 
-    Logger.warning(
+    Logger.debug(
       "[PurificationCoordinator] Mission: Prevent platform 'dreaming out loud' - CRITICAL"
     )
 

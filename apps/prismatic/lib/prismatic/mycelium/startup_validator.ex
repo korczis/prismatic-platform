@@ -262,31 +262,31 @@ defmodule Prismatic.Mycelium.StartupValidator do
           )
 
         {:warning, reason} ->
-          Logger.warning(
-            "#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}"
+          Logger.debug(
+            "#{IO.ANSI.yellow()}  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}"
           )
 
         {:warning, reason, details} ->
-          Logger.warning(
-            "#{IO.ANSI.yellow()}⚠️  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
+          Logger.debug(
+            "#{IO.ANSI.yellow()}  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
           )
 
         {:degraded, details} ->
-          Logger.warning(
-            "#{IO.ANSI.yellow()}⚠️  #{component}: DEGRADED#{IO.ANSI.reset()} - #{inspect(details)}"
+          Logger.debug(
+            "#{IO.ANSI.yellow()}  #{component}: DEGRADED#{IO.ANSI.reset()} - #{inspect(details)}"
           )
 
         {:error, reason} ->
-          Logger.error("#{IO.ANSI.red()}❌ #{component}: ERROR#{IO.ANSI.reset()} - #{reason}")
+          Logger.debug("#{IO.ANSI.red()} #{component}: ERROR#{IO.ANSI.reset()} - #{reason}")
 
         {:error, reason, details} ->
-          Logger.error(
-            "#{IO.ANSI.red()}❌ #{component}: ERROR#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
+          Logger.debug(
+            "#{IO.ANSI.red()} #{component}: ERROR#{IO.ANSI.reset()} - #{reason}: #{inspect(details)}"
           )
 
         other ->
-          Logger.warning(
-            "#{IO.ANSI.yellow()}⚠️  #{component}: UNKNOWN#{IO.ANSI.reset()} - #{inspect(other)}"
+          Logger.debug(
+            "#{IO.ANSI.yellow()}  #{component}: UNKNOWN#{IO.ANSI.reset()} - #{inspect(other)}"
           )
       end
     end)

@@ -222,7 +222,7 @@ defmodule Prismatic.Integration.TrinityOrchestrator do
         {:ok, %{new_state | status: :active}}
 
       {:error, reason} ->
-        Logger.error("[Trinity Orchestrator] Initialization failed: #{inspect(reason)}")
+        Logger.debug("[Trinity Orchestrator] Initialization failed: #{inspect(reason)}")
         {:ok, %{state | status: :degraded}}
     end
   end
