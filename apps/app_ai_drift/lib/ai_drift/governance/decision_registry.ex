@@ -465,7 +465,8 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
           events: relevant_events,
           event_count: length(relevant_events),
           governance_summary: %{
-            compliance_frameworks: Map.get(system_record.governance_flags, :compliance_frameworks),
+            compliance_frameworks:
+              Map.get(system_record.governance_flags, :compliance_frameworks),
             risk_level: Map.get(system_record.governance_flags, :risk_level),
             requires_audit: Map.get(system_record.governance_flags, :requires_audit)
           },
@@ -483,7 +484,8 @@ defmodule AppAiDrift.Governance.DecisionRegistry do
       decision_id = "dec_#{generate_ulid()}"
 
       # Calculate risk level based on confidence and decision type
-      risk_level = calculate_risk_level(Map.get(params, :confidence_score), Map.get(params, :decision_type))
+      risk_level =
+        calculate_risk_level(Map.get(params, :confidence_score), Map.get(params, :decision_type))
 
       # Generate compliance narrative
       narrative = generate_decision_narrative(params)

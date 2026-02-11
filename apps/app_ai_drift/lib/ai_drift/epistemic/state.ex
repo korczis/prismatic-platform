@@ -39,15 +39,15 @@ defmodule AppAiDrift.Epistemic.State do
     field(:signal_strength, :float)
 
     # Canonical time buckets
-    field :bucket_start, :utc_datetime_usec
-    field :bucket_size_sec, :integer
-    field :engine_version, :string
-    field :ruleset_hash, :string
+    field(:bucket_start, :utc_datetime_usec)
+    field(:bucket_size_sec, :integer)
+    field(:engine_version, :string)
+    field(:ruleset_hash, :string)
 
     # Legacy timing fields
-    field :observed_at, :utc_datetime_usec
-    field :last_event_at, :utc_datetime_usec
-    field :transition_duration_ms, :integer
+    field(:observed_at, :utc_datetime_usec)
+    field(:last_event_at, :utc_datetime_usec)
+    field(:transition_duration_ms, :integer)
 
     # Metadata
     field(:metadata, :map, default: %{})

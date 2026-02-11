@@ -622,7 +622,7 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   end
 
   defp describe_event(event) do
-    "#{String.capitalize(to_string(Map.get(event, :severity)))} drift detected in #{Map.get(event, :system_id)} with magnitude #{Float.round((Map.get(event, :magnitude, 0)) * 100, 1)}%"
+    "#{String.capitalize(to_string(Map.get(event, :severity)))} drift detected in #{Map.get(event, :system_id)} with magnitude #{Float.round(Map.get(event, :magnitude, 0) * 100, 1)}%"
   end
 
   defp calculate_section_confidence(confidence_levels) do

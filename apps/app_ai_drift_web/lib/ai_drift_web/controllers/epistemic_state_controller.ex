@@ -47,11 +47,12 @@ defmodule AppAiDriftWeb.EpistemicStateController do
         offset = get_offset(params)
 
         # Execute query with pagination
-        states = query
-                 |> order_by([s], asc: s.inserted_at)
-                 |> limit(^limit)
-                 |> offset(^offset)
-                 |> Repo.all()
+        states =
+          query
+          |> order_by([s], asc: s.inserted_at)
+          |> limit(^limit)
+          |> offset(^offset)
+          |> Repo.all()
 
         # Get total count for pagination metadata
         total = query |> Repo.aggregate(:count)
@@ -90,7 +91,9 @@ defmodule AppAiDriftWeb.EpistemicStateController do
         nil ->
           conn
           |> put_status(:not_found)
-          |> json(%{error: %{code: "not_found", message: "Epistemic state not found", details: %{id: id}}})
+          |> json(%{
+            error: %{code: "not_found", message: "Epistemic state not found", details: %{id: id}}
+          })
 
         state ->
           conn
@@ -102,12 +105,15 @@ defmodule AppAiDriftWeb.EpistemicStateController do
     Ecto.Query.CastError ->
       conn
       |> put_status(:bad_request)
-      |> json(%{error: %{code: "invalid_parameters", message: "Invalid ID format", details: %{id: id}}})
+      |> json(%{
+        error: %{code: "invalid_parameters", message: "Invalid ID format", details: %{id: id}}
+      })
   end
 
   # Private helper functions
 
-  defp validate_tenant_id(_conn, %{"tenant_id" => tenant_id}) when is_binary(tenant_id) and tenant_id != "" do
+  defp validate_tenant_id(_conn, %{"tenant_id" => tenant_id})
+       when is_binary(tenant_id) and tenant_id != "" do
     {:ok, tenant_id}
   end
 
@@ -116,8 +122,10 @@ defmodule AppAiDriftWeb.EpistemicStateController do
   end
 
   defp build_query(tenant_id, params) do
-    query = from s in State,
-            where: s.tenant_id == ^tenant_id
+    query =
+      from(s in State,
+        where: s.tenant_id == ^tenant_id
+      )
 
     query = maybe_filter_by_system(query, params)
     query = maybe_filter_by_bucket_start(query, params)
@@ -126,15 +134,16 @@ defmodule AppAiDriftWeb.EpistemicStateController do
   end
 
   defp maybe_filter_by_system(query, %{"system_id" => system_id}) when is_binary(system_id) do
-    from s in query, where: s.system_id == ^system_id
+    from(s in query, where: s.system_id == ^system_id)
   end
 
   defp maybe_filter_by_system(query, _params), do: query
 
-  defp maybe_filter_by_bucket_start(query, %{"bucket_start" => bucket_start_str}) when is_binary(bucket_start_str) do
+  defp maybe_filter_by_bucket_start(query, %{"bucket_start" => bucket_start_str})
+       when is_binary(bucket_start_str) do
     case DateTime.from_iso8601(bucket_start_str) do
       {:ok, bucket_start, _offset} ->
-        from s in query, where: s.bucket_start == ^bucket_start
+        from(s in query, where: s.bucket_start == ^bucket_start)
 
       {:error, _} ->
         # Invalid datetime format - return query unchanged, will result in empty set

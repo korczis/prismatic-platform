@@ -14,7 +14,10 @@ defmodule AppAiDrift.Application do
       mode = PrismaticKernel.ProductGate.mode_description()
       Logger.warning("[AppAiDrift] Skipping AI Drift startup - Running in #{mode}")
       Logger.info("[AppAiDrift] Starting noop supervisor to satisfy OTP Application contract")
-      {:ok, pid} = Supervisor.start_link([], strategy: :one_for_one, name: AppAiDrift.NoopSupervisor)
+
+      {:ok, pid} =
+        Supervisor.start_link([], strategy: :one_for_one, name: AppAiDrift.NoopSupervisor)
+
       {:ok, pid}
     else
       children = [

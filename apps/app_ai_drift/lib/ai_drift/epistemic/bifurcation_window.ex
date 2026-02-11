@@ -188,7 +188,11 @@ defmodule AppAiDrift.Epistemic.BifurcationWindow do
   DETERMINISM: Requires explicit `current_time` for deterministic replay.
   """
   @spec should_timeout?(t(), integer(), DateTime.t() | nil) :: boolean()
-  def should_timeout?(%__MODULE__{status: "open"} = window, timeout_ms \\ 3_600_000, current_time \\ nil) do
+  def should_timeout?(
+        %__MODULE__{status: "open"} = window,
+        timeout_ms \\ 3_600_000,
+        current_time \\ nil
+      ) do
     if window.started_at && not critical?(window) && current_time do
       elapsed = DateTime.diff(current_time, window.started_at, :millisecond)
       elapsed > timeout_ms

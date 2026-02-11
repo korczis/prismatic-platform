@@ -143,11 +143,13 @@ defmodule AppAiDrift.Epistemic.PersistenceWindow do
     # Check for state change
     case check_state_transition(updated_window) do
       {:change, new_state} ->
-        {:state_change, %{updated_window |
-          current_state: to_string(new_state),
-          last_state_change_at: state_change_time,
-          state_changes_count: window.state_changes_count + 1
-        }, new_state}
+        {:state_change,
+         %{
+           updated_window
+           | current_state: to_string(new_state),
+             last_state_change_at: state_change_time,
+             state_changes_count: window.state_changes_count + 1
+         }, new_state}
 
       :no_change ->
         {:ok, updated_window}
@@ -256,15 +258,16 @@ defmodule AppAiDrift.Epistemic.PersistenceWindow do
   """
   @spec reset(t(), DateTime.t() | nil) :: t()
   def reset(%__MODULE__{} = window, reset_time \\ nil) do
-    %{window |
-      values_buffer: [],
-      samples_collected: 0,
-      current_value: nil,
-      mean_value: nil,
-      std_deviation: nil,
-      min_value: nil,
-      max_value: nil,
-      window_started_at: reset_time
+    %{
+      window
+      | values_buffer: [],
+        samples_collected: 0,
+        current_value: nil,
+        mean_value: nil,
+        std_deviation: nil,
+        min_value: nil,
+        max_value: nil,
+        window_started_at: reset_time
     }
   end
 end

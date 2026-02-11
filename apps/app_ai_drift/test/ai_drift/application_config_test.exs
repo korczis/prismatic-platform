@@ -20,11 +20,11 @@ defmodule AppAiDrift.ApplicationConfigTest do
 
       # In test environment, Oban is configured with :manual testing mode
       assert oban_config != nil,
-        "Oban config should be accessible via :app_ai_drift atom (not :ai_drift)"
+             "Oban config should be accessible via :app_ai_drift atom (not :ai_drift)"
 
       # Verify it's the test configuration
       assert Keyword.get(oban_config, :testing) == :manual,
-        "Test environment should use :manual testing mode"
+             "Test environment should use :manual testing mode"
     end
 
     test "Application.get_env(:ai_drift, Oban) returns nil (old atom)" do
@@ -33,7 +33,7 @@ defmodule AppAiDrift.ApplicationConfigTest do
       old_config = Application.get_env(:ai_drift, Oban)
 
       assert old_config == nil,
-        "Old :ai_drift atom should not have Oban config (migration artifact)"
+             "Old :ai_drift atom should not have Oban config (migration artifact)"
     end
 
     test "ProductGate.should_start? uses :app_ai_drift atom" do
@@ -47,13 +47,13 @@ defmodule AppAiDrift.ApplicationConfigTest do
 
       # Result should be boolean (doesn't matter if true/false, just that it's checked)
       assert is_boolean(result),
-        "ProductGate.should_start?(:app_ai_drift) should return boolean"
+             "ProductGate.should_start?(:app_ai_drift) should return boolean"
     end
 
     test "Repo module is AppAiDrift.Repo" do
       # Verify the Repo module name matches the application naming convention
       assert Code.ensure_loaded?(AppAiDrift.Repo),
-        "AppAiDrift.Repo should be defined"
+             "AppAiDrift.Repo should be defined"
     end
 
     test "ecto_repos configuration uses :app_ai_drift" do
@@ -61,7 +61,7 @@ defmodule AppAiDrift.ApplicationConfigTest do
       ecto_repos = Application.get_env(:app_ai_drift, :ecto_repos)
 
       assert ecto_repos == [AppAiDrift.Repo],
-        "ecto_repos should be [AppAiDrift.Repo] under :app_ai_drift"
+             "ecto_repos should be [AppAiDrift.Repo] under :app_ai_drift"
     end
   end
 
@@ -76,7 +76,7 @@ defmodule AppAiDrift.ApplicationConfigTest do
     test "layer 1: directory structure (implicit via module loading)" do
       # If this module loads, the directory structure is correct
       assert Code.ensure_loaded?(AppAiDrift.Application),
-        "AppAiDrift.Application should be loadable from apps/app_ai_drift/"
+             "AppAiDrift.Application should be loadable from apps/app_ai_drift/"
     end
 
     test "layer 2: module namespace consistency" do
@@ -88,11 +88,12 @@ defmodule AppAiDrift.ApplicationConfigTest do
 
       for module <- core_modules do
         assert Code.ensure_loaded?(module),
-          "#{inspect(module)} should be loadable"
+               "#{inspect(module)} should be loadable"
 
         module_string = to_string(module)
+
         assert String.starts_with?(module_string, "Elixir.AppAiDrift"),
-          "#{inspect(module)} should use AppAiDrift namespace"
+               "#{inspect(module)} should use AppAiDrift namespace"
       end
     end
 
@@ -103,12 +104,13 @@ defmodule AppAiDrift.ApplicationConfigTest do
 
       # :app_ai_drift should have configuration
       assert length(app_ai_drift_config) > 0,
-        ":app_ai_drift should have configuration entries"
+             ":app_ai_drift should have configuration entries"
 
       # :ai_drift should NOT have critical config (may have leftovers)
       ai_drift_oban = Keyword.get(ai_drift_config, Oban)
+
       assert ai_drift_oban == nil,
-        ":ai_drift should not have Oban configuration (migration artifact)"
+             ":ai_drift should not have Oban configuration (migration artifact)"
     end
   end
 end

@@ -101,6 +101,7 @@ defmodule AppAiDrift.Epistemic.Evidence do
   @spec valid?(t(), DateTime.t() | nil) :: boolean()
   def valid?(%__MODULE__{valid_until: nil}, _current_time), do: true
   def valid?(%__MODULE__{valid_until: _valid_until}, nil), do: true
+
   def valid?(%__MODULE__{valid_until: valid_until}, current_time) do
     DateTime.compare(valid_until, current_time) == :gt
   end
@@ -159,18 +160,20 @@ defmodule AppAiDrift.Epistemic.Evidence do
   def aggregate(evidence_list, current_time \\ nil) when is_list(evidence_list) do
     valid_evidence = Enum.filter(evidence_list, &valid?(&1, current_time))
 
-    total_weight = valid_evidence
+    total_weight =
+      valid_evidence
       |> Enum.map(&effective_weight(&1, current_time))
       |> Enum.sum()
 
-    weighted_confidence = if total_weight > 0 do
-      valid_evidence
-      |> Enum.map(fn e -> e.confidence * effective_weight(e, current_time) end)
-      |> Enum.sum()
-      |> Kernel./(total_weight)
-    else
-      0.0
-    end
+    weighted_confidence =
+      if total_weight > 0 do
+        valid_evidence
+        |> Enum.map(fn e -> e.confidence * effective_weight(e, current_time) end)
+        |> Enum.sum()
+        |> Kernel./(total_weight)
+      else
+        0.0
+      end
 
     %{
       count: length(valid_evidence),

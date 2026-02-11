@@ -28,14 +28,28 @@ defmodule AppAiDrift.Epistemic.Engine do
     engine_version = Map.get(event, :engine_version, "1.0.0")
     ruleset_hash = Map.get(event, :ruleset_hash, "default")
 
-    compute_new_epistemic_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash, event)
+    compute_new_epistemic_state(
+      tenant_id,
+      system_id,
+      bucket_start,
+      bucket_size_sec,
+      engine_version,
+      ruleset_hash,
+      event
+    )
   end
 
   @doc """
   Detects if system is entering a bifurcation state.
   """
-  @spec detect_bifurcation(State.t(), State.t(), DateTime.t(), integer()) :: {:ok, BifurcationWindow.t() | nil} | {:error, term()}
-  def detect_bifurcation(%State{} = previous_state, %State{} = current_state, bucket_start, _bucket_size_sec) do
+  @spec detect_bifurcation(State.t(), State.t(), DateTime.t(), integer()) ::
+          {:ok, BifurcationWindow.t() | nil} | {:error, term()}
+  def detect_bifurcation(
+        %State{} = previous_state,
+        %State{} = current_state,
+        bucket_start,
+        _bucket_size_sec
+      ) do
     divergence = State.distance(previous_state, current_state)
 
     cond do
@@ -94,11 +108,28 @@ defmodule AppAiDrift.Epistemic.Engine do
     DateTime.from_unix!(bucket_timestamp)
   end
 
-  defp compute_new_epistemic_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash, event) do
+  defp compute_new_epistemic_state(
+         tenant_id,
+         system_id,
+         bucket_start,
+         bucket_size_sec,
+         engine_version,
+         ruleset_hash,
+         event
+       ) do
     Repo.transaction(fn ->
-      with {:ok, current_state} <- get_or_create_current_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash),
+      with {:ok, current_state} <-
+             get_or_create_current_state(
+               tenant_id,
+               system_id,
+               bucket_start,
+               bucket_size_sec,
+               engine_version,
+               ruleset_hash
+             ),
            {:ok, evidence} <- extract_evidence(event, current_state.id),
-           {:ok, new_state} <- calculate_new_state(current_state, evidence, event, bucket_start, bucket_size_sec),
+           {:ok, new_state} <-
+             calculate_new_state(current_state, evidence, event, bucket_start, bucket_size_sec),
            {:ok, saved_state} <- save_state(new_state),
            :ok <- check_bifurcation(current_state, saved_state, bucket_start, bucket_size_sec),
            :ok <- update_persistence_windows(saved_state, event) do
@@ -110,17 +141,34 @@ defmodule AppAiDrift.Epistemic.Engine do
     end)
   end
 
-  defp get_or_create_current_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash) do
+  defp get_or_create_current_state(
+         tenant_id,
+         system_id,
+         bucket_start,
+         bucket_size_sec,
+         engine_version,
+         ruleset_hash
+       ) do
     case Repo.get_by(State,
-      tenant_id: tenant_id,
-      system_id: system_id,
-      bucket_start: bucket_start,
-      bucket_size_sec: bucket_size_sec,
-      engine_version: engine_version,
-      ruleset_hash: ruleset_hash
-    ) do
-      nil -> create_initial_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash)
-      state -> {:ok, state}
+           tenant_id: tenant_id,
+           system_id: system_id,
+           bucket_start: bucket_start,
+           bucket_size_sec: bucket_size_sec,
+           engine_version: engine_version,
+           ruleset_hash: ruleset_hash
+         ) do
+      nil ->
+        create_initial_state(
+          tenant_id,
+          system_id,
+          bucket_start,
+          bucket_size_sec,
+          engine_version,
+          ruleset_hash
+        )
+
+      state ->
+        {:ok, state}
     end
   end
 
@@ -132,7 +180,14 @@ defmodule AppAiDrift.Epistemic.Engine do
     |> Repo.one()
   end
 
-  defp create_initial_state(tenant_id, system_id, bucket_start, bucket_size_sec, engine_version, ruleset_hash) do
+  defp create_initial_state(
+         tenant_id,
+         system_id,
+         bucket_start,
+         bucket_size_sec,
+         engine_version,
+         ruleset_hash
+       ) do
     attrs = %{
       tenant_id: tenant_id,
       system_id: system_id,
@@ -242,7 +297,8 @@ defmodule AppAiDrift.Epistemic.Engine do
       engine_version: previous_state.engine_version,
       ruleset_hash: previous_state.ruleset_hash,
       observed_at: bucket_start,
-      transition_duration_ms: calculate_transition_duration(previous_state, bucket_start, bucket_size_sec),
+      transition_duration_ms:
+        calculate_transition_duration(previous_state, bucket_start, bucket_size_sec),
       metadata: event.metadata,
       feature_snapshot: event.features
     }
@@ -355,7 +411,9 @@ defmodule AppAiDrift.Epistemic.Engine do
 
   defp check_bifurcation(previous_state, current_state, bucket_start, bucket_size_sec) do
     case detect_bifurcation(previous_state, current_state, bucket_start, bucket_size_sec) do
-      {:ok, _window} -> :ok
+      {:ok, _window} ->
+        :ok
+
       {:error, reason} ->
         Logger.warning("Bifurcation detection failed: #{inspect(reason)}")
         :ok
@@ -392,13 +450,18 @@ defmodule AppAiDrift.Epistemic.Engine do
   end
 
   defp maybe_close_bifurcation(nil, _, _), do: {:ok, nil}
+
   defp maybe_close_bifurcation(window, current_state, bucket_start) do
     if current_state.stability_score > @stability_threshold do
-      close_bifurcation_window(window, %{
-        resolution_type: "convergence",
-        resolved_to_state_id: current_state.state_id,
-        resolution_confidence: current_state.confidence
-      }, bucket_start)
+      close_bifurcation_window(
+        window,
+        %{
+          resolution_type: "convergence",
+          resolved_to_state_id: current_state.state_id,
+          resolution_confidence: current_state.confidence
+        },
+        bucket_start
+      )
     else
       {:ok, window}
     end
@@ -408,11 +471,12 @@ defmodule AppAiDrift.Epistemic.Engine do
     # Use provided ended_at or derive from window start + reasonable duration
     final_ended_at = ended_at || DateTime.add(window.started_at, 60, :second)
 
-    attrs = Map.merge(resolution_params, %{
-      end_state_id: resolution_params.resolved_to_state_id,
-      ended_at: final_ended_at,
-      status: "closed"
-    })
+    attrs =
+      Map.merge(resolution_params, %{
+        end_state_id: resolution_params.resolved_to_state_id,
+        ended_at: final_ended_at,
+        status: "closed"
+      })
 
     window
     |> BifurcationWindow.changeset(attrs)

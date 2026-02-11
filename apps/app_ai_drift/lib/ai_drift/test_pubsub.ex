@@ -174,6 +174,7 @@ defmodule AppAiDrift.TestPubSub do
     # Trigger events with delays to see them appear one by one
     IO.puts("1. Triggering drift detection...")
     trigger_drift_event(tenant_id)
+
     receive do
     after
       2000 -> :ok
@@ -181,6 +182,7 @@ defmodule AppAiDrift.TestPubSub do
 
     IO.puts("\n2. Updating risk scores...")
     trigger_risk_update(tenant_id)
+
     receive do
     after
       2000 -> :ok

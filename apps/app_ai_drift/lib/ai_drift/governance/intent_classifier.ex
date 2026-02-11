@@ -358,9 +358,14 @@ defmodule AppAiDrift.Governance.IntentClassifier do
 
   defp determine_sub_category(:routine_maintenance, evidence) do
     cond do
-      Enum.any?(evidence, &(Map.get(&1, :tags) && "retraining" in Map.get(&1, :tags))) -> "model_retraining"
-      Enum.any?(evidence, &(Map.get(&1, :tags) && "tuning" in Map.get(&1, :tags))) -> "hyperparameter_tuning"
-      true -> "general_maintenance"
+      Enum.any?(evidence, &(Map.get(&1, :tags) && "retraining" in Map.get(&1, :tags))) ->
+        "model_retraining"
+
+      Enum.any?(evidence, &(Map.get(&1, :tags) && "tuning" in Map.get(&1, :tags))) ->
+        "hyperparameter_tuning"
+
+      true ->
+        "general_maintenance"
     end
   end
 
@@ -368,7 +373,7 @@ defmodule AppAiDrift.Governance.IntentClassifier do
 
   defp collect_governance_tags(evidence) do
     evidence
-    |> Enum.flat_map(&(Map.get(&1, :tags, [])))
+    |> Enum.flat_map(&Map.get(&1, :tags, []))
     |> Enum.uniq()
   end
 

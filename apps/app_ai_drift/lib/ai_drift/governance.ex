@@ -84,7 +84,10 @@ defmodule AppAiDrift.Governance do
       {:ok, result}
     else
       {:error, :boundary_violation} = error ->
-        Logger.warning("[Governance] Boundary violation for drift event #{Map.get(drift_event, :id)}")
+        Logger.warning(
+          "[Governance] Boundary violation for drift event #{Map.get(drift_event, :id)}"
+        )
+
         error
 
       error ->
@@ -306,7 +309,8 @@ defmodule AppAiDrift.Governance do
       type: :drift_detected,
       severity: determine_alert_severity(risk.compound_score),
       title: "Drift Detected: #{classification.category}",
-      content: "System #{Map.get(drift_event, :system_id)} experienced #{classification.category} drift",
+      content:
+        "System #{Map.get(drift_event, :system_id)} experienced #{classification.category} drift",
       system_id: Map.get(drift_event, :system_id),
       metadata: %{
         classification: classification,
@@ -415,7 +419,9 @@ defmodule AppAiDrift.Governance do
     contacts = []
 
     contacts =
-      if Map.get(config, :email), do: [%{type: :email, value: Map.get(config, :email)} | contacts], else: contacts
+      if Map.get(config, :email),
+        do: [%{type: :email, value: Map.get(config, :email)} | contacts],
+        else: contacts
 
     contacts =
       if Map.get(config, :webhook),
@@ -423,7 +429,9 @@ defmodule AppAiDrift.Governance do
         else: contacts
 
     contacts =
-      if Map.get(config, :slack), do: [%{type: :slack, value: Map.get(config, :slack)} | contacts], else: contacts
+      if Map.get(config, :slack),
+        do: [%{type: :slack, value: Map.get(config, :slack)} | contacts],
+        else: contacts
 
     contacts
   end
