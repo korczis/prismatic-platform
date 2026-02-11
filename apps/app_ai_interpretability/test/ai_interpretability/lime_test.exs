@@ -43,7 +43,10 @@ defmodule AppAiInterpretability.LIMETest do
     end
 
     test "explains with model_fn" do
-      model_fn = fn features -> Map.get(features, "age", 0) * 0.01 + Map.get(features, "income", 0) * 0.00001 end
+      model_fn = fn features ->
+        Map.get(features, "age", 0) * 0.01 + Map.get(features, "income", 0) * 0.00001
+      end
+
       subject = Map.put(@valid_subject, :model_fn, model_fn)
       assert {:ok, result} = LIME.explain(subject)
       assert is_map(result.coefficients)

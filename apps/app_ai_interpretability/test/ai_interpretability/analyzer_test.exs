@@ -77,7 +77,9 @@ defmodule AppAiInterpretability.AnalyzerTest do
   describe "Alignable trait: enforce_alignment/3" do
     test "returns enforcement pending" do
       analyzer = Analyzer.new()
-      assert {:ok, :enforcement_pending} = Analyzer.enforce_alignment(analyzer, @valid_subject, [])
+
+      assert {:ok, :enforcement_pending} =
+               Analyzer.enforce_alignment(analyzer, @valid_subject, [])
     end
   end
 

@@ -173,7 +173,8 @@ defmodule AppAiInterpretability.Analyzer do
   end
 
   @spec compute_explanation_confidence(map()) :: float()
-  defp compute_explanation_confidence(%{contributions: contributions}) when is_map(contributions) do
+  defp compute_explanation_confidence(%{contributions: contributions})
+       when is_map(contributions) do
     values = Map.values(contributions)
 
     if Enum.empty?(values) do

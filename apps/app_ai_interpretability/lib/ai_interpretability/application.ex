@@ -3,7 +3,8 @@ defmodule AppAiInterpretability.Application do
   use Application
 
   @impl true
-  @spec start(Application.start_type(), term()) :: {:ok, pid()} | {:ok, pid(), term()} | {:error, term()}
+  @spec start(Application.start_type(), term()) ::
+          {:ok, pid()} | {:ok, pid(), term()} | {:error, term()}
   def start(_type, _args) do
     children = []
     opts = [strategy: :one_for_one, name: AppAiInterpretability.Supervisor]

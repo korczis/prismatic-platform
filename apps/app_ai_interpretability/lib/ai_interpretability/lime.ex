@@ -86,7 +86,12 @@ defmodule AppAiInterpretability.LIME do
     intercept = compute_intercept(features, coefficients, output)
     r_squared = compute_r_squared(features, coefficients, intercept, output)
 
-    {:ok, %{coefficients: coefficients, intercept: Float.round(intercept, 6), r_squared: Float.round(r_squared, 4)}}
+    {:ok,
+     %{
+       coefficients: coefficients,
+       intercept: Float.round(intercept, 6),
+       r_squared: Float.round(r_squared, 4)
+     }}
   end
 
   @spec explain_without_model(map(), number(), keyword()) :: {:ok, map()}
@@ -116,7 +121,12 @@ defmodule AppAiInterpretability.LIME do
       intercept = compute_intercept(features, coefficients, output)
       r_squared = compute_r_squared(features, coefficients, intercept, output)
 
-      {:ok, %{coefficients: coefficients, intercept: Float.round(intercept, 6), r_squared: Float.round(r_squared, 4)}}
+      {:ok,
+       %{
+         coefficients: coefficients,
+         intercept: Float.round(intercept, 6),
+         r_squared: Float.round(r_squared, 4)
+       }}
     end
   end
 
@@ -128,7 +138,7 @@ defmodule AppAiInterpretability.LIME do
         acc + coeff * (value + 0.0)
       end)
 
-    (output - predicted_from_features) + 0.0
+    output - predicted_from_features + 0.0
   end
 
   @spec compute_r_squared(map(), map(), float(), number()) :: float()

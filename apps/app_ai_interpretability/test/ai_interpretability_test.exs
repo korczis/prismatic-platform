@@ -32,7 +32,8 @@ defmodule AiInterpretabilityTest do
     end
 
     test "returns error for unknown method" do
-      assert {:error, :unknown_method} = AppAiInterpretability.explain(@valid_subject, method: :unknown)
+      assert {:error, :unknown_method} =
+               AppAiInterpretability.explain(@valid_subject, method: :unknown)
     end
 
     test "returns error for invalid subject" do
@@ -90,7 +91,9 @@ defmodule AiInterpretabilityTest do
     end
 
     test "respects count option" do
-      assert {:ok, counterfactuals} = AppAiInterpretability.counterfactuals(@valid_subject, count: 1)
+      assert {:ok, counterfactuals} =
+               AppAiInterpretability.counterfactuals(@valid_subject, count: 1)
+
       assert length(counterfactuals) == 1
     end
 
@@ -145,7 +148,9 @@ defmodule AiInterpretabilityTest do
 
   describe "create_knowledge/2" do
     test "creates a knowledge state" do
-      assert {:ok, knowledge} = AppAiInterpretability.create_knowledge(:interpretability, %{score: 0.95})
+      assert {:ok, knowledge} =
+               AppAiInterpretability.create_knowledge(:interpretability, %{score: 0.95})
+
       assert knowledge.domain == :interpretability
       assert knowledge.data == %{score: 0.95}
       assert knowledge.crdt_type == :lww_register
