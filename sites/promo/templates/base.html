@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}" class="scroll-smooth">
+<html lang="{{ lang }}" class="dark scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
@@ -91,55 +91,26 @@
         }
     </style>
 
-    <!-- Chart.js -->
-    <script src="{{ config.base_url }}/js/vendor/chart.umd.min.js"></script>
-
-    <!-- Three.js (3D visualizations) -->
-    <script src="{{ config.base_url }}/js/vendor/three.min.js"></script>
-    <script src="{{ config.base_url }}/js/vendor/OrbitControls.min.js"></script>
-
-    <!-- Prevent dark mode flash -->
-    <script>
-        (function() {
-            if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
+    {% block head_scripts %}{% endblock %}
 </head>
 
-<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white antialiased">
+<body class="bg-gray-950 text-white antialiased">
     <!-- Navigation -->
-    <nav
-        class="fixed w-full z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-100 dark:border-gray-800">
+    <nav class="fixed w-full z-50 bg-gray-950/70 backdrop-blur-xl border-b border-white/5">
         <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 py-3">
-            <a href="{{ config.base_url }}" class="flex items-center space-x-3">
-                <div
-                    class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <a href="{{ config.base_url }}" class="flex items-center space-x-3 group">
+                <div class="w-9 h-9 bg-white rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                     </svg>
                 </div>
-                <span class="text-xl font-bold text-gray-900 dark:text-white">Prismatic</span>
+                <span class="text-lg font-bold tracking-tight text-white">Prismatic</span>
             </a>
 
-            <div class="flex items-center lg:order-2 space-x-3">
-                <!-- Dark Mode Toggle -->
-                <button id="theme-toggle" type="button"
-                    class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5">
-                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                    </svg>
-                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                            d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                            fill-rule="evenodd" clip-rule="evenodd"></path>
-                    </svg>
-                </button>
-
+            <div class="flex items-center lg:order-2">
                 <!-- Mobile menu button -->
                 <button data-collapse-toggle="navbar-menu" type="button"
-                    class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg lg:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600">
+                    class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-400 rounded-lg lg:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10">
                     <span class="sr-only">Open main menu</span>
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 17 14">
                         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -149,32 +120,43 @@
             </div>
 
             <div class="items-center justify-between hidden w-full lg:flex lg:w-auto lg:order-1" id="navbar-menu">
-                <ul
-                    class="flex flex-col p-4 lg:p-0 mt-4 font-medium border border-gray-100 rounded-lg bg-gray-50 lg:space-x-5 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent dark:bg-gray-800 lg:dark:bg-transparent dark:border-gray-700 text-sm">
+                <ul class="flex flex-col p-4 lg:p-0 mt-4 font-medium rounded-lg bg-gray-900 lg:space-x-1 lg:flex-row lg:mt-0 lg:border-0 lg:bg-transparent border-gray-800 text-sm">
                     <li>
                         <a href="{{ config.base_url }}/apps/"
-                            class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-blue-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-400 lg:dark:hover:bg-transparent">Apps</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Apps</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/agents/"
-                            class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-purple-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-purple-400 lg:dark:hover:bg-transparent">Agents</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Agents</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/osint/"
-                            class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-emerald-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-emerald-400 lg:dark:hover:bg-transparent">OSINT</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">OSINT</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/architecture/"
-                            class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-blue-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-500 lg:dark:hover:bg-transparent">Architecture</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Architecture</a>
                     </li>
                     <li>
                         <a href="{{ config.base_url }}/technologies/"
-                            class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-teal-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-teal-400 lg:dark:hover:bg-transparent">Tech</a>
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Tech</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/lab/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Lab</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/academy/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">Academy</a>
+                    </li>
+                    <li>
+                        <a href="{{ config.base_url }}/api/"
+                            class="block py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">API</a>
                     </li>
                     <!-- More dropdown -->
                     <li class="relative" x-data="{ open: false }">
                         <button @click="open = !open" @click.outside="open = false"
-                            class="flex items-center gap-1 py-2 px-3 text-gray-900 rounded hover:bg-gray-100 lg:hover:bg-transparent lg:hover:text-blue-600 lg:p-0 dark:text-white dark:hover:bg-gray-700 dark:hover:text-blue-400 lg:dark:hover:bg-transparent">
+                            class="flex items-center gap-1 py-2 px-3 text-gray-300 rounded-lg hover:text-white hover:bg-white/5 lg:px-3 lg:py-1.5 transition-colors">
                             More
                             <svg class="w-3 h-3 transition-transform" :class="open ? 'rotate-180' : ''" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
@@ -186,22 +168,21 @@
                             x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                             x-transition:leave="transition ease-in duration-75"
                             x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
-                            class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50"
+                            class="absolute right-0 mt-2 w-56 bg-gray-900 rounded-xl shadow-2xl border border-white/10 py-2 z-50"
                             x-cloak>
                             <a href="{{ config.base_url }}/commands/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Commands</a>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Commands</a>
                             <a href="{{ config.base_url }}/teams/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Color
-                                Teams</a>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Color Teams</a>
                             <a href="{{ config.base_url }}/capabilities/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Doctrine</a>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Doctrine</a>
                             <a href="{{ config.base_url }}/registry/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Registry</a>
-                            <div class="my-1 border-t border-gray-200 dark:border-gray-700"></div>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Registry</a>
+                            <div class="my-1 border-t border-white/5"></div>
                             <a href="{{ config.base_url }}/glossary/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Glossary</a>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">Glossary</a>
                             <a href="{{ config.base_url }}/faq/"
-                                class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">FAQ</a>
+                                class="block px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-white/5">FAQ</a>
                         </div>
                     </li>
                 </ul>
@@ -217,15 +198,15 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 border-t border-gray-800">
+    <footer class="bg-gray-950 border-t border-white/5">
         <div class="max-w-screen-xl px-4 py-12 mx-auto">
             <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
                 <!-- Brand -->
                 <div class="lg:col-span-2">
                     <a href="{{ config.base_url }}" class="flex items-center space-x-3 mb-4">
                         <div
-                            class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            class="w-10 h-10 bg-white rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-gray-950" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
                             </svg>
                         </div>
@@ -262,30 +243,32 @@
                 <div>
                     <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Resources</h3>
                     <ul class="space-y-3">
+                        <li><a href="{{ config.base_url }}/lab/"
+                                class="text-gray-400 hover:text-white transition-colors">Lab</a></li>
+                        <li><a href="{{ config.base_url }}/academy/"
+                                class="text-gray-400 hover:text-white transition-colors">Academy</a></li>
+                        <li><a href="{{ config.base_url }}/api/"
+                                class="text-gray-400 hover:text-white transition-colors">API Reference</a></li>
                         <li><a href="{{ config.base_url }}/architecture/"
                                 class="text-gray-400 hover:text-white transition-colors">Architecture</a></li>
                         <li><a href="{{ config.base_url }}/teams/"
                                 class="text-gray-400 hover:text-white transition-colors">Color Teams</a></li>
-                        <li><a href="{{ config.base_url }}/capabilities/"
-                                class="text-gray-400 hover:text-white transition-colors">Doctrine</a></li>
                         <li><a href="{{ config.base_url }}/glossary/"
                                 class="text-gray-400 hover:text-white transition-colors">Glossary</a></li>
-                        <li><a href="{{ config.base_url }}/faq/"
-                                class="text-gray-400 hover:text-white transition-colors">FAQ</a></li>
                     </ul>
                 </div>
             </div>
 
-            <div class="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
+            <div class="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center">
                 <p class="text-sm text-gray-500">
                     &copy; 2026 Prismatic Platform. Built with <a href="{{ config.base_url }}/capabilities/no-mercy/"
-                        class="text-red-500 hover:text-red-400">NO MERCY</a>, <a
+                        class="text-gray-400 hover:text-white">NO MERCY</a>, <a
                         href="{{ config.base_url }}/capabilities/no-doubts/"
-                        class="text-blue-500 hover:text-blue-400">NO DOUBTS</a>.
+                        class="text-gray-400 hover:text-white">NO DOUBTS</a>.
                 </p>
                 <div class="flex items-center space-x-4 mt-4 md:mt-0">
                     <span class="text-sm text-gray-500">v7.5.0</span>
-                    <span class="text-sm text-emerald-500 font-semibold">Quality: 100/100</span>
+                    <span class="text-sm text-gray-400 font-semibold">Quality: 100/100</span>
                 </div>
             </div>
         </div>
@@ -293,7 +276,7 @@
 
     <!-- Back to Top Button (Flowbite-style) -->
     <button id="back-to-top" type="button"
-        class="fixed bottom-6 right-6 z-50 hidden p-3 text-white bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg hover:shadow-xl hover:shadow-purple-500/25 hover:scale-110 focus:ring-4 focus:ring-blue-300 transition-all duration-300"
+        class="fixed bottom-6 right-6 z-50 hidden p-3 text-gray-950 bg-white rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-300"
         aria-label="Back to top">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -306,32 +289,11 @@
     <!-- Mermaid.js Initialization (on-demand) -->
     <script src="{{ config.base_url }}/js/mermaid-init.js" defer></script>
 
-    <!-- Dark Mode Script -->
+    <!-- Back to Top + Nav scroll -->
     <script>
-        // Set initial icon state
-        if (document.documentElement.classList.contains('dark')) {
-            document.getElementById('theme-toggle-light-icon').classList.remove('hidden');
-        } else {
-            document.getElementById('theme-toggle-dark-icon').classList.remove('hidden');
-        }
-
-        // Toggle dark mode
-        document.getElementById('theme-toggle').addEventListener('click', function () {
-            document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden');
-            document.getElementById('theme-toggle-light-icon').classList.toggle('hidden');
-
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('color-theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('color-theme', 'dark');
-            }
-        });
-
-        // Back to Top button
         (function () {
             var btn = document.getElementById('back-to-top');
+            var nav = document.querySelector('nav');
             if (!btn) return;
             window.addEventListener('scroll', function () {
                 if (window.scrollY > 400) {
@@ -340,6 +302,13 @@
                 } else {
                     btn.classList.add('hidden');
                     btn.classList.remove('flex');
+                }
+                if (nav && window.scrollY > 20) {
+                    nav.classList.add('border-white/10');
+                    nav.classList.remove('border-white/5');
+                } else if (nav) {
+                    nav.classList.remove('border-white/10');
+                    nav.classList.add('border-white/5');
                 }
             });
             btn.addEventListener('click', function () {
