@@ -293,7 +293,7 @@ defmodule PrismaticWeb.Billing.EventIdempotence do
     :ok
   rescue
     error ->
-      Logger.warning("[EventIdempotence] Failed to load cache from database",
+      Logger.debug("[EventIdempotence] Failed to load cache from database",
         error: inspect(error),
         fallback: "cache will populate on-demand"
       )

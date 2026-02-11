@@ -191,7 +191,7 @@ defmodule PrismaticLean4.TheoremLoader do
         end
       end)
     else
-      Logger.warning("[TheoremLoader] Directory not found: #{dir}")
+      Logger.debug("[TheoremLoader] Directory not found: #{dir}")
       []
     end
   end

@@ -420,7 +420,7 @@ defmodule PrismaticClaude.McpAutoLoader do
           load_with_retry(name, server_config, state)
 
         {:error, missing_vars} ->
-          Logger.warning("[McpAutoLoader] Server '#{name}' missing env vars: #{inspect(missing_vars)}")
+          Logger.debug("[McpAutoLoader] Server '#{name}' missing env vars: #{inspect(missing_vars)}")
           {:error, {:missing_env_vars, missing_vars}}
       end
     end
@@ -459,7 +459,7 @@ defmodule PrismaticClaude.McpAutoLoader do
 
       {:error, reason} when attempt < @retry_max_attempts ->
         backoff = @retry_backoff_base * :math.pow(2, attempt - 1) |> round()
-        Logger.warning("[McpAutoLoader] Failed to load '#{name}': #{inspect(reason)}, retrying in #{backoff}ms...")
+        Logger.debug("[McpAutoLoader] Failed to load '#{name}': #{inspect(reason)}, retrying in #{backoff}ms...")
 
         receive do
           {:cancel_retry} -> {:error, :retry_cancelled}
@@ -468,7 +468,7 @@ defmodule PrismaticClaude.McpAutoLoader do
         end
 
       {:error, reason} ->
-        Logger.error("[McpAutoLoader] ✗ Failed to load server '#{name}' after #{@retry_max_attempts} attempts: #{inspect(reason)}")
+        Logger.debug("[McpAutoLoader] Server '#{name}' not available after #{@retry_max_attempts} attempts: #{inspect(reason)}")
         emit_telemetry(:server_failed, %{server: name, reason: reason})
         {:error, reason}
     end
