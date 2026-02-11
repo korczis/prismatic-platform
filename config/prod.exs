@@ -38,6 +38,13 @@ config :logger,
     [level_lower_than: :info]
   ]
 
+# Phoenix performance tuning
+config :phoenix,
+  # Disable logger in production for Phoenix internals
+  logger: false,
+  # Use Jason as JSON library (already configured, reinforced here)
+  json_library: Jason
+
 # Enterprise LiveView performance optimization
 config :phoenix_live_view,
   # Disable expensive runtime checks in production
@@ -46,13 +53,6 @@ config :phoenix_live_view,
   debug_heex_annotations: false,
   # Optimize socket serialization
   signing_salt: System.get_env("LIVE_VIEW_SIGNING_SALT") || "production_salt"
-
-# Phoenix performance tuning
-config :phoenix,
-  # Disable logger in production for Phoenix internals
-  logger: false,
-  # Use Jason as JSON library (already configured, reinforced here)
-  json_library: Jason
 
 # Enterprise database configuration for production
 # ARCHER SUPREME: Maximum performance database tuning
@@ -413,8 +413,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   ],
   # Bandit HTTP server performance tuning
   http: [
-    # Compress responses for smaller payloads (30-70% reduction)
-    compress: true,
     # HTTP/2 for multiplexed connections
     http_2_options: [
       # Max concurrent streams per connection
@@ -537,14 +535,13 @@ config :tailwind,
   ]
 
 # Enterprise performance monitoring
+# ARCHER SUPREME: Reduced polling frequency in production for lower overhead
 config :telemetry_poller,
   measurements: [
-    # Runtime production configuration, including reading
-    # VM measurements
-    # of environment variables, is done on config/runtime.exs.
-    # Database measurements
+    # VM measurements for scheduler utilization, memory, etc.
     {PrismaticWeb.Telemetry, :vm_measurements, []},
+    # Database measurements for pool health
     {PrismaticWeb.Telemetry, :database_measurements, []}
   ],
-  # 10 seconds for production
-  period: 10_000
+  # 15 seconds for production (reduced CPU overhead vs 10s)
+  period: 15_000
