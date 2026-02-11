@@ -786,29 +786,29 @@ defmodule PrismaticWeb.IdeLiveRevamped do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
       <!-- Top Navigation Bar -->
-      <.navbar assigns={assigns} />
+      <.navbar {assigns} />
       
     <!-- Main IDE Layout -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Browser Pane (Left) -->
         <%= if !@browser_collapsed do %>
-          <.browser_pane assigns={assigns} />
+          <.browser_pane {assigns} />
         <% end %>
         
     <!-- Inspector Pane (Center) -->
         <%= if !@inspector_collapsed do %>
-          <.inspector_pane assigns={assigns} />
+          <.inspector_pane {assigns} />
         <% end %>
         
     <!-- Transcript Pane (Right) -->
         <%= if !@transcript_collapsed do %>
-          <.transcript_pane assigns={assigns} />
+          <.transcript_pane {assigns} />
         <% end %>
       </div>
       
     <!-- Command Palette Modal -->
       <%= if @command_palette_open do %>
-        <.command_palette assigns={assigns} />
+        <.command_palette {assigns} />
       <% end %>
       
     <!-- Global Keyboard Shortcuts -->

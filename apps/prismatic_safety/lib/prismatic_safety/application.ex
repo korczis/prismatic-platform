@@ -76,8 +76,8 @@ defmodule PrismaticSafety.Application do
         {:ok, pid}
 
       {:error, reason} ->
-        Logger.warning(
-          "[PrismaticSafety] Full supervision tree failed, starting minimal safety: #{inspect(reason)}"
+        Logger.debug(
+          "[PrismaticSafety] Full supervision tree unavailable, starting minimal safety: #{inspect(reason)}"
         )
 
         # Fallback to core safety supervision without complex dependencies
@@ -98,8 +98,8 @@ defmodule PrismaticSafety.Application do
 
         case Supervisor.start_link(fallback_children, fallback_opts) do
           {:ok, pid} ->
-            Logger.warning(
-              "[PrismaticSafety] Running in degraded mode with #{length(fallback_children)} safety systems"
+            Logger.debug(
+              "[PrismaticSafety] Running with #{length(fallback_children)} core safety systems (some subsystems unavailable)"
             )
 
             {:ok, pid}

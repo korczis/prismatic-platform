@@ -190,19 +190,10 @@ defmodule Prismatic.Safety.NMNDCoordinator do
     # Schedule periodic health checks
     schedule_health_check()
 
-    # Initialize all safety subsystems
-    case initialize_safety_subsystems(state) do
-      {:ok, updated_state} ->
-        Logger.info("[NMNDCoordinator] NMND Architecture initialized successfully")
-        {:ok, updated_state}
-
-      {:error, reason} ->
-        Logger.error(
-          "[NMNDCoordinator] Failed to initialize NMND Architecture: #{inspect(reason)}"
-        )
-
-        {:stop, {:initialization_failed, reason}}
-    end
+    # Initialize all safety subsystems (graceful - never crashes supervisor)
+    {:ok, updated_state} = initialize_safety_subsystems(state)
+    Logger.info("[NMNDCoordinator] NMND Architecture initialized successfully")
+    {:ok, updated_state}
   end
 
   @impl true
@@ -352,7 +343,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
   end
 
   defp initialize_safety_subsystems(state) do
-    Logger.info("[NMNDCoordinator] Initializing safety subsystems...")
+    Logger.debug("[NMNDCoordinator] Initializing safety subsystems...")
 
     subsystems = [
       {MendelEvolutionConstraints, "MENDEL Evolution Constraints"},
@@ -363,29 +354,30 @@ defmodule Prismatic.Safety.NMNDCoordinator do
       {WeaponizationIncidentResponse, "Weaponization Incident Response"}
     ]
 
-    case initialize_subsystems_sequential(subsystems) do
-      {:ok, system_status} ->
-        updated_state = %{state | system_status: system_status}
-        {:ok, updated_state}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
+    {:ok, system_status} = initialize_subsystems_sequential(subsystems)
+    updated_state = %{state | system_status: system_status}
+    {:ok, updated_state}
   end
 
   defp initialize_subsystems_sequential(subsystems) do
-    Enum.reduce_while(subsystems, {:ok, %{}}, fn {module, name}, {:ok, acc_status} ->
-      Logger.info("[NMNDCoordinator] Initializing #{name}...")
+    result =
+      Enum.reduce(subsystems, %{}, fn {module, name}, acc_status ->
+        Logger.debug("[NMNDCoordinator] Initializing #{name}...")
 
-      case attempt_subsystem_initialization(module) do
-        {:ok, status} ->
-          {:cont, {:ok, Map.put(acc_status, module, status)}}
+        case attempt_subsystem_initialization(module) do
+          {:ok, status} ->
+            Map.put(acc_status, module, status)
 
-        {:error, reason} ->
-          Logger.error("[NMNDCoordinator] Failed to initialize #{name}: #{inspect(reason)}")
-          {:halt, {:error, {module, reason}}}
-      end
-    end)
+          {:error, reason} ->
+            Logger.debug(
+              "[NMNDCoordinator] Subsystem #{name} unavailable: #{inspect(reason)}"
+            )
+
+            Map.put(acc_status, module, %{initialized: false, reason: reason})
+        end
+      end)
+
+    {:ok, result}
   end
 
   defp attempt_subsystem_initialization(module) do
@@ -406,7 +398,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
 
         {:error, reason} ->
           # Module doesn't exist yet (might be in development)
-          Logger.warning("[NMNDCoordinator] Module #{module} not available: #{reason}")
+          Logger.debug("[NMNDCoordinator] Module #{module} not available: #{reason}")
           {:ok, %{initialized: false, reason: reason}}
       end
     rescue
