@@ -110,7 +110,8 @@ defmodule PrismaticApi.Controllers.DispatchWiringTest do
         def tuple_fn, do: {1, "two", :three}
       end
 
-      assert {:ok, [1, "two", :three]} == DispatchController.safe_apply(TupleModule, :tuple_fn, [])
+      assert {:ok, [1, "two", :three]} ==
+               DispatchController.safe_apply(TupleModule, :tuple_fn, [])
     end
   end
 

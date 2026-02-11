@@ -69,10 +69,12 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
 
     test "PrismaticDd entity functions pass function filter" do
       specs = Code.Typespec.fetch_specs(PrismaticDd)
-      specs_map = case specs do
-        {:ok, s} -> Map.new(s, fn {{name, arity}, _} -> {{name, arity}, true} end)
-        _ -> %{}
-      end
+
+      specs_map =
+        case specs do
+          {:ok, s} -> Map.new(s, fn {{name, arity}, _} -> {{name, arity}, true} end)
+          _ -> %{}
+        end
 
       # Key functions should pass the filter
       assert Map.has_key?(specs_map, {:create_person, 2})
@@ -179,7 +181,7 @@ defmodule PrismaticApi.Discovery.DdLabsAcademyIntegrationTest do
       unique_keys = Enum.uniq(keys)
 
       assert length(keys) == length(unique_keys),
-        "Found duplicate endpoints: #{inspect(keys -- unique_keys)}"
+             "Found duplicate endpoints: #{inspect(keys -- unique_keys)}"
     end
   end
 end

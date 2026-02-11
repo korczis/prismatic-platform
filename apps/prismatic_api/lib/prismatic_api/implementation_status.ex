@@ -23,31 +23,75 @@ defmodule PrismaticApi.ImplementationStatus do
   def check_endpoint(app_name, action_name) do
     case {app_name, action_name} do
       # Health and metadata endpoints are always implemented
-      {"dispatch", "health"} -> :implemented
-      {"dispatch", "list_endpoints"} -> :implemented
-      {"endpoints", _} -> :implemented
-      {"health", _} -> :implemented
+      {"dispatch", "health"} ->
+        :implemented
+
+      {"dispatch", "list_endpoints"} ->
+        :implemented
+
+      {"endpoints", _} ->
+        :implemented
+
+      {"health", _} ->
+        :implemented
 
       # Perimeter endpoints - NOT YET IMPLEMENTED (Phase 2+)
-      {"perimeter", "discover"} -> :not_implemented
-      {"perimeter", "security_rating"} -> :not_implemented
-      {"perimeter", "assess_risk"} -> :not_implemented
-      {"perimeter", "assess_compliance"} -> :not_implemented
-      {"perimeter", "start_monitoring"} -> :not_implemented
-      {"perimeter", "stop_monitoring"} -> :not_implemented
-      {"perimeter", "get_attack_surface"} -> :not_implemented
-      {"perimeter", "discover_certificates"} -> :not_implemented
-      {"perimeter", "analyze_certificate"} -> :not_implemented
-      {"perimeter", "certificate_timeline"} -> :not_implemented
-      {"perimeter", "discover_certificate_subdomains"} -> :not_implemented
-      {"perimeter", "threat_intelligence"} -> :not_implemented
-      {"perimeter", "generate_report"} -> :not_implemented
-      {"perimeter", "dashboard_metrics"} -> :not_implemented
-      {"perimeter", "nis2_compliance"} -> :not_implemented
-      {"perimeter", "zkb_compliance"} -> :not_implemented
-      {"perimeter", "create_tenant"} -> :not_implemented
-      {"perimeter", "list_organizations"} -> :not_implemented
-      {"perimeter", "add_organization"} -> :not_implemented
+      {"perimeter", "discover"} ->
+        :not_implemented
+
+      {"perimeter", "security_rating"} ->
+        :not_implemented
+
+      {"perimeter", "assess_risk"} ->
+        :not_implemented
+
+      {"perimeter", "assess_compliance"} ->
+        :not_implemented
+
+      {"perimeter", "start_monitoring"} ->
+        :not_implemented
+
+      {"perimeter", "stop_monitoring"} ->
+        :not_implemented
+
+      {"perimeter", "get_attack_surface"} ->
+        :not_implemented
+
+      {"perimeter", "discover_certificates"} ->
+        :not_implemented
+
+      {"perimeter", "analyze_certificate"} ->
+        :not_implemented
+
+      {"perimeter", "certificate_timeline"} ->
+        :not_implemented
+
+      {"perimeter", "discover_certificate_subdomains"} ->
+        :not_implemented
+
+      {"perimeter", "threat_intelligence"} ->
+        :not_implemented
+
+      {"perimeter", "generate_report"} ->
+        :not_implemented
+
+      {"perimeter", "dashboard_metrics"} ->
+        :not_implemented
+
+      {"perimeter", "nis2_compliance"} ->
+        :not_implemented
+
+      {"perimeter", "zkb_compliance"} ->
+        :not_implemented
+
+      {"perimeter", "create_tenant"} ->
+        :not_implemented
+
+      {"perimeter", "list_organizations"} ->
+        :not_implemented
+
+      {"perimeter", "add_organization"} ->
+        :not_implemented
 
       # Default: any endpoint not explicitly blocked above is allowed through
       # to the dispatch flow. The Registry.lookup in dispatch_with_implementation_check
