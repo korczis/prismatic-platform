@@ -6,6 +6,10 @@ defmodule Sparkline.Billing.StartupValidator do
 
   require Logger
 
+  # In dev/test, billing env vars are typically not configured.
+  # Use debug level to avoid noisy errors during local development.
+  @dev_or_test Mix.env() in [:dev, :test]
+
   @required_env_vars [
     "DODO_API_KEY",
     "DODO_WEBHOOK_SECRET",
@@ -31,7 +35,14 @@ defmodule Sparkline.Billing.StartupValidator do
       {:ok, config}
     else
       {:error, reason} = error ->
-        Logger.error("❌ Payment system validation FAILED", reason: inspect(reason))
+        if @dev_or_test do
+          Logger.debug("Payment system validation skipped (billing not configured in dev/test)",
+            reason: inspect(reason)
+          )
+        else
+          Logger.error("Payment system validation FAILED", reason: inspect(reason))
+        end
+
         error
     end
   end

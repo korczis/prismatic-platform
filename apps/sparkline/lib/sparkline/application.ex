@@ -5,6 +5,10 @@ defmodule Sparkline.Application do
 
   use Application
 
+  # In dev/test, billing env vars are typically not configured.
+  # Use debug level to avoid noisy errors during local development.
+  @dev_or_test Mix.env() in [:dev, :test]
+
   @impl true
   def start(_type, _args) do
     require Logger
@@ -164,7 +168,14 @@ defmodule Sparkline.Application do
             Logger.info("✅ Payment system validation passed", config: inspect(config))
 
           {:error, reason} ->
-            Logger.error("❌ Payment system validation failed", reason: inspect(reason))
+            if @dev_or_test do
+              Logger.debug("Payment system validation skipped (billing not configured in dev/test)",
+                reason: inspect(reason)
+              )
+            else
+              Logger.error("Payment system validation failed", reason: inspect(reason))
+            end
+
             # Don't crash the application, but alert operations
             # In production, this could trigger PagerDuty or similar
         end

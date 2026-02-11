@@ -26,6 +26,10 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
   require Logger
   alias Sparkline.Billing.ProviderProductMapping
 
+  # In dev/test, billing env vars are typically not configured.
+  # Use debug level to avoid noisy warnings/errors during local development.
+  @dev_or_test Mix.env() in [:dev, :test]
+
   @doc """
   Seeds product mappings if auto-seeding is enabled.
 
@@ -78,11 +82,18 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     }
 
     if Enum.empty?(mappings) do
-      Logger.warning("⚠️  No product mappings configured. Using defaults for test environment.",
-        provider: provider,
-        environment: environment,
-        env_vars_found: env_vars_status
-      )
+      if @dev_or_test do
+        Logger.debug("No product mappings configured (billing env vars not set in dev/test)",
+          provider: provider,
+          environment: environment
+        )
+      else
+        Logger.warning("No product mappings configured. Using defaults for test environment.",
+          provider: provider,
+          environment: environment,
+          env_vars_found: env_vars_status
+        )
+      end
 
       if environment == "test" || environment == "sandbox" do
         # STRICT FIX: Only seed the current environment - no cross-contamination
@@ -104,17 +115,26 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
 
         seed_mappings(all_mappings)
       else
-        Logger.error("❌ Production/staging requires explicit product ID configuration!",
-          provider: provider,
-          environment: environment,
-          required_env_vars: [
-            "#{String.upcase(provider)}_STARTER_PRODUCT_ID",
-            "#{String.upcase(provider)}_PRO_PRODUCT_ID"
-          ],
-          current_env_vars: env_vars_status
-        )
+        if @dev_or_test do
+          Logger.debug("No product ID env vars configured (expected in dev/test)",
+            provider: provider,
+            environment: environment
+          )
 
-        {:error, :no_mappings_configured}
+          :ok
+        else
+          Logger.error("Production/staging requires explicit product ID configuration!",
+            provider: provider,
+            environment: environment,
+            required_env_vars: [
+              "#{String.upcase(provider)}_STARTER_PRODUCT_ID",
+              "#{String.upcase(provider)}_PRO_PRODUCT_ID"
+            ],
+            current_env_vars: env_vars_status
+          )
+
+          {:error, :no_mappings_configured}
+        end
       end
     else
       Logger.info("🔧 Using configured environment variable mappings",
@@ -241,7 +261,12 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       if starter_id do
         [build_starter_mapping(provider, environment, starter_id) | mappings]
       else
-        Logger.warning("⚠️  No STARTER_PRODUCT_ID configured for #{provider} in #{environment}")
+        if @dev_or_test do
+          Logger.debug("No STARTER_PRODUCT_ID configured for #{provider} in #{environment}")
+        else
+          Logger.warning("No STARTER_PRODUCT_ID configured for #{provider} in #{environment}")
+        end
+
         mappings
       end
 
@@ -249,13 +274,23 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
       if pro_id do
         [build_pro_mapping(provider, environment, pro_id) | mappings]
       else
-        Logger.warning("⚠️  No PRO_PRODUCT_ID configured for #{provider} in #{environment}")
+        if @dev_or_test do
+          Logger.debug("No PRO_PRODUCT_ID configured for #{provider} in #{environment}")
+        else
+          Logger.warning("No PRO_PRODUCT_ID configured for #{provider} in #{environment}")
+        end
+
         mappings
       end
 
     if Enum.empty?(mappings) do
-      Logger.error("❌ No product IDs found in environment variables for #{provider}")
-      Logger.error("   Please set DODO_STARTER_PRODUCT_ID and DODO_PRO_PRODUCT_ID")
+      if @dev_or_test do
+        Logger.debug("No product IDs found in environment variables for #{provider}")
+      else
+        Logger.error("No product IDs found in environment variables for #{provider}")
+        Logger.error("   Please set DODO_STARTER_PRODUCT_ID and DODO_PRO_PRODUCT_ID")
+      end
+
       []
     else
       mappings
@@ -378,7 +413,7 @@ defmodule Sparkline.Billing.ProductMappingSeeder do
     config = Application.get_env(:sparkline, :dodo, [])
     env_atom = config[:environment]
 
-    Logger.warning("🔍 Environment detection DEBUG",
+    Logger.debug("Environment detection",
       config_env_atom: inspect(env_atom),
       dodo_env_var: System.get_env("DODO_ENVIRONMENT"),
       will_return:
