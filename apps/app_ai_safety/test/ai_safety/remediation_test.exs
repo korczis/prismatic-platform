@@ -65,7 +65,9 @@ defmodule AppAiSafety.RemediationTest do
         %{severity: :low, name: "b"}
       ]
 
-      assert {:ok, actions} = Remediation.apply_strategies(violations, override_strategy: :request_review)
+      assert {:ok, actions} =
+               Remediation.apply_strategies(violations, override_strategy: :request_review)
+
       assert Enum.all?(actions, fn a -> a.strategy == :request_review end)
     end
 

@@ -40,7 +40,8 @@ defmodule AppAiSafety do
   boolean, `:violations` list, `:constraints_checked` count, and `:confidence`.
   """
   @spec check(term(), [map()], keyword()) :: {:ok, map()} | {:error, term()}
-  def check(subject, constraints, opts \\ []), do: Monitor.evaluate_safety(subject, constraints, opts)
+  def check(subject, constraints, opts \\ []),
+    do: Monitor.evaluate_safety(subject, constraints, opts)
 
   # Constraint management
 

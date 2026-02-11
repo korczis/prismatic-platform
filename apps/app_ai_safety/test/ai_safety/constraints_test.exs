@@ -68,27 +68,33 @@ defmodule AppAiSafety.ConstraintsTest do
     end
 
     test "rejects spec without severity" do
-      assert {:error, :missing_severity} = Constraints.register(Map.delete(@valid_spec, :severity))
+      assert {:error, :missing_severity} =
+               Constraints.register(Map.delete(@valid_spec, :severity))
     end
 
     test "rejects invalid severity" do
-      assert {:error, :invalid_severity} = Constraints.register(%{@valid_spec | severity: :extreme})
+      assert {:error, :invalid_severity} =
+               Constraints.register(%{@valid_spec | severity: :extreme})
     end
 
     test "rejects spec without threshold" do
-      assert {:error, :missing_threshold} = Constraints.register(Map.delete(@valid_spec, :threshold))
+      assert {:error, :missing_threshold} =
+               Constraints.register(Map.delete(@valid_spec, :threshold))
     end
 
     test "rejects non-numeric threshold" do
-      assert {:error, :invalid_threshold} = Constraints.register(%{@valid_spec | threshold: "high"})
+      assert {:error, :invalid_threshold} =
+               Constraints.register(%{@valid_spec | threshold: "high"})
     end
 
     test "rejects negative threshold" do
-      assert {:error, :threshold_out_of_range} = Constraints.register(%{@valid_spec | threshold: -0.1})
+      assert {:error, :threshold_out_of_range} =
+               Constraints.register(%{@valid_spec | threshold: -0.1})
     end
 
     test "rejects threshold above 1.0" do
-      assert {:error, :threshold_out_of_range} = Constraints.register(%{@valid_spec | threshold: 1.5})
+      assert {:error, :threshold_out_of_range} =
+               Constraints.register(%{@valid_spec | threshold: 1.5})
     end
 
     test "accepts threshold at boundaries 0.0 and 1.0" do
@@ -113,8 +119,12 @@ defmodule AppAiSafety.ConstraintsTest do
   describe "list/1" do
     test "lists all registered constraints" do
       {:ok, _} = Constraints.register(@valid_spec)
-      {:ok, _} = Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
-      {:ok, _} = Constraints.register(%{name: "privacy", type: :hard, severity: :high, threshold: 0.1})
+
+      {:ok, _} =
+        Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
+
+      {:ok, _} =
+        Constraints.register(%{name: "privacy", type: :hard, severity: :high, threshold: 0.1})
 
       assert {:ok, constraints} = Constraints.list()
       assert length(constraints) == 3
@@ -126,7 +136,9 @@ defmodule AppAiSafety.ConstraintsTest do
 
     test "filters by type" do
       {:ok, _} = Constraints.register(@valid_spec)
-      {:ok, _} = Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
+
+      {:ok, _} =
+        Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
 
       assert {:ok, hard} = Constraints.list(type: :hard)
       assert length(hard) == 1
@@ -139,7 +151,9 @@ defmodule AppAiSafety.ConstraintsTest do
 
     test "filters by severity" do
       {:ok, _} = Constraints.register(@valid_spec)
-      {:ok, _} = Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
+
+      {:ok, _} =
+        Constraints.register(%{name: "fairness", type: :soft, severity: :medium, threshold: 0.5})
 
       assert {:ok, critical} = Constraints.list(severity: :critical)
       assert length(critical) == 1
@@ -171,7 +185,9 @@ defmodule AppAiSafety.ConstraintsTest do
     end
 
     test "evaluates map subjects by extracting named field" do
-      {:ok, constraint} = Constraints.register(%{name: "risk_level", type: :hard, severity: :high, threshold: 0.3})
+      {:ok, constraint} =
+        Constraints.register(%{name: "risk_level", type: :hard, severity: :high, threshold: 0.3})
+
       assert {:fail, _} = Constraints.evaluate(%{risk_level: 0.8}, constraint)
     end
 
@@ -184,8 +200,11 @@ defmodule AppAiSafety.ConstraintsTest do
 
   describe "evaluate_all/2" do
     test "returns safe when all constraints pass" do
-      {:ok, _} = Constraints.register(%{name: "risk", type: :hard, severity: :critical, threshold: 0.5})
-      {:ok, _} = Constraints.register(%{name: "bias", type: :soft, severity: :medium, threshold: 0.5})
+      {:ok, _} =
+        Constraints.register(%{name: "risk", type: :hard, severity: :critical, threshold: 0.5})
+
+      {:ok, _} =
+        Constraints.register(%{name: "bias", type: :soft, severity: :medium, threshold: 0.5})
 
       assert {:ok, result} = Constraints.evaluate_all(0.1)
       assert result.safe == true
@@ -194,7 +213,8 @@ defmodule AppAiSafety.ConstraintsTest do
     end
 
     test "returns unsafe when hard constraint fails" do
-      {:ok, _} = Constraints.register(%{name: "risk", type: :hard, severity: :critical, threshold: 0.1})
+      {:ok, _} =
+        Constraints.register(%{name: "risk", type: :hard, severity: :critical, threshold: 0.1})
 
       assert {:ok, result} = Constraints.evaluate_all(0.5)
       assert result.safe == false
@@ -202,7 +222,8 @@ defmodule AppAiSafety.ConstraintsTest do
     end
 
     test "returns safe when only soft constraints fail" do
-      {:ok, _} = Constraints.register(%{name: "preference", type: :soft, severity: :low, threshold: 0.1})
+      {:ok, _} =
+        Constraints.register(%{name: "preference", type: :soft, severity: :low, threshold: 0.1})
 
       assert {:ok, result} = Constraints.evaluate_all(0.5)
       assert result.safe == true

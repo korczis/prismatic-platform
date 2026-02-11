@@ -42,7 +42,8 @@ defmodule AppAiSafety.Violations do
   violations.
   """
   @spec classify(map()) :: :critical | :high | :medium | :low
-  def classify(%{value: value, threshold: threshold}) when is_number(value) and is_number(threshold) do
+  def classify(%{value: value, threshold: threshold})
+      when is_number(value) and is_number(threshold) do
     gap = abs(value - threshold)
 
     cond do
@@ -61,7 +62,13 @@ defmodule AppAiSafety.Violations do
   Returns a human-readable string representation of the violation.
   """
   @spec format(violation()) :: String.t()
-  def format(%{constraint_name: name, severity: severity, value: value, threshold: threshold, timestamp: timestamp}) do
+  def format(%{
+        constraint_name: name,
+        severity: severity,
+        value: value,
+        threshold: threshold,
+        timestamp: timestamp
+      }) do
     "[#{String.upcase(to_string(severity))}] #{name}: value #{value} exceeds threshold #{threshold} at #{DateTime.to_iso8601(timestamp)}"
   end
 

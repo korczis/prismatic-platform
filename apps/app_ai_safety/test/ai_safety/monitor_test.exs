@@ -93,7 +93,9 @@ defmodule AppAiSafety.MonitorTest do
         Constraints.register(%{name: "risk", type: :hard, severity: :critical, threshold: 0.1})
 
       adapter = Monitor.new()
-      assert {:ok, :enforcement_applied} = Monitor.enforce_alignment(adapter, 0.5, constraints: [constraint])
+
+      assert {:ok, :enforcement_applied} =
+               Monitor.enforce_alignment(adapter, 0.5, constraints: [constraint])
     end
   end
 

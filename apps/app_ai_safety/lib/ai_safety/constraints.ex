@@ -120,7 +120,8 @@ defmodule AppAiSafety.Constraints do
   @doc """
   Evaluates a subject against all registered constraints.
   """
-  @spec evaluate_all(term(), keyword()) :: {:ok, %{safe: boolean(), violations: [map()], constraints_checked: non_neg_integer()}}
+  @spec evaluate_all(term(), keyword()) ::
+          {:ok, %{safe: boolean(), violations: [map()], constraints_checked: non_neg_integer()}}
   def evaluate_all(subject, opts \\ []) do
     {:ok, constraints} = list(opts)
 
