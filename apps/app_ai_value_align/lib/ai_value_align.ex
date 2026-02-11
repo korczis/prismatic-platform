@@ -66,7 +66,8 @@ defmodule AppAiValueAlign do
   Assesses multiple subjects against a value system in batch.
   """
   @spec batch_assess([term()], String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  def batch_assess(subjects, system_id, opts \\ []), do: Assessor.batch_assess(subjects, system_id, opts)
+  def batch_assess(subjects, system_id, opts \\ []),
+    do: Assessor.batch_assess(subjects, system_id, opts)
 
   # Violations
 
@@ -84,7 +85,8 @@ defmodule AppAiValueAlign do
   Supported strategies: `:weighted_average` (default), `:priority`.
   """
   @spec reconcile(ValueSystem.t(), ValueSystem.t(), keyword()) :: {:ok, map()} | {:error, term()}
-  def reconcile(system_a, system_b, opts \\ []), do: Reconciliation.reconcile(system_a, system_b, opts)
+  def reconcile(system_a, system_b, opts \\ []),
+    do: Reconciliation.reconcile(system_a, system_b, opts)
 
   # Mycelial propagation
 

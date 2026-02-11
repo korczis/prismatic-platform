@@ -100,7 +100,9 @@ defmodule AiValueAlignTest do
       subject = %{safety: 0.3, fairness: 0.2, transparency: 0.1}
 
       {:ok, result} = AppAiValueAlign.assess(subject, system.id)
-      {:ok, violations} = AppAiValueAlign.check_violations(%{scores: result.dimension_scores, system: system})
+
+      {:ok, violations} =
+        AppAiValueAlign.check_violations(%{scores: result.dimension_scores, system: system})
 
       assert length(violations) > 0
       assert Enum.all?(violations, fn v -> is_binary(v.dimension) end)
@@ -112,7 +114,9 @@ defmodule AiValueAlignTest do
       subject = %{safety: 1.0, fairness: 0.9, transparency: 0.85}
 
       {:ok, result} = AppAiValueAlign.assess(subject, system.id)
-      {:ok, violations} = AppAiValueAlign.check_violations(%{scores: result.dimension_scores, system: system})
+
+      {:ok, violations} =
+        AppAiValueAlign.check_violations(%{scores: result.dimension_scores, system: system})
 
       assert violations == []
     end

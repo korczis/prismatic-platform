@@ -96,7 +96,8 @@ defmodule AppAiValueAlign.ValueSystemTest do
     end
 
     test "rejects non-list dimensions" do
-      assert {:error, :invalid_dimensions} = ValueSystem.validate(%{name: "Test", dimensions: "bad"})
+      assert {:error, :invalid_dimensions} =
+               ValueSystem.validate(%{name: "Test", dimensions: "bad"})
     end
 
     test "rejects empty dimensions" do
