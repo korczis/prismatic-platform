@@ -58,7 +58,14 @@ defmodule AiTransparencyTest do
   describe "get_provenance/1" do
     test "retrieves tracked provenance" do
       eid = unique_id()
-      {:ok, _} = AppAiTransparency.track_data(%{entity_id: eid, source: :sensor_array, transformations: []})
+
+      {:ok, _} =
+        AppAiTransparency.track_data(%{
+          entity_id: eid,
+          source: :sensor_array,
+          transformations: []
+        })
+
       assert {:ok, record} = AppAiTransparency.get_provenance(eid)
       assert record.entity_id == eid
       assert record.source == :sensor_array
@@ -216,7 +223,8 @@ defmodule AiTransparencyTest do
     test "generates a full report" do
       eid = unique_id()
 
-      {:ok, _} = AppAiTransparency.track_data(%{entity_id: eid, source: :sensor, transformations: []})
+      {:ok, _} =
+        AppAiTransparency.track_data(%{entity_id: eid, source: :sensor, transformations: []})
 
       {:ok, _} =
         AppAiTransparency.audit_decision(%{
@@ -247,7 +255,9 @@ defmodule AiTransparencyTest do
   describe "compute_metrics/1" do
     test "computes metrics for an entity with data" do
       eid = unique_id()
-      {:ok, _} = AppAiTransparency.track_data(%{entity_id: eid, source: :sensor, transformations: []})
+
+      {:ok, _} =
+        AppAiTransparency.track_data(%{entity_id: eid, source: :sensor, transformations: []})
 
       assert {:ok, result} = AppAiTransparency.compute_metrics(%{entity_id: eid})
       assert result.entity_id == eid

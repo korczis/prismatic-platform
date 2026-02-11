@@ -61,10 +61,11 @@ defmodule AppAiTransparency.Reporting do
     if is_nil(entity_id) do
       {:error, :missing_entity_id}
     else
-      provenance_status = case AppAiTransparency.DataProvenance.get(entity_id) do
-        {:ok, _} -> :tracked
-        {:error, :not_found} -> :not_tracked
-      end
+      provenance_status =
+        case AppAiTransparency.DataProvenance.get(entity_id) do
+          {:ok, _} -> :tracked
+          {:error, :not_found} -> :not_tracked
+        end
 
       {:ok, decisions} = AppAiTransparency.DecisionAudit.list(system_id: entity_id)
       {:ok, metrics_result} = AppAiTransparency.Metrics.compute(%{entity_id: entity_id})
@@ -100,10 +101,11 @@ defmodule AppAiTransparency.Reporting do
     if is_nil(entity_id) do
       {:error, :missing_entity_id}
     else
-      has_provenance = case AppAiTransparency.DataProvenance.get(entity_id) do
-        {:ok, _} -> true
-        {:error, :not_found} -> false
-      end
+      has_provenance =
+        case AppAiTransparency.DataProvenance.get(entity_id) do
+          {:ok, _} -> true
+          {:error, :not_found} -> false
+        end
 
       {:ok, decisions} = AppAiTransparency.DecisionAudit.list(system_id: entity_id)
       has_audit = not Enum.empty?(decisions)
@@ -136,10 +138,11 @@ defmodule AppAiTransparency.Reporting do
 
   @spec add_provenance(map(), String.t()) :: map()
   defp add_provenance(report, entity_id) do
-    provenance = case AppAiTransparency.DataProvenance.get(entity_id) do
-      {:ok, record} -> record
-      {:error, :not_found} -> nil
-    end
+    provenance =
+      case AppAiTransparency.DataProvenance.get(entity_id) do
+        {:ok, record} -> record
+        {:error, :not_found} -> nil
+      end
 
     Map.put(report, :provenance, provenance)
   end
@@ -158,10 +161,11 @@ defmodule AppAiTransparency.Reporting do
 
   @spec add_data_sources(map(), String.t()) :: map()
   defp add_data_sources(report, entity_id) do
-    sources = case AppAiTransparency.DataProvenance.get(entity_id) do
-      {:ok, record} -> [Map.get(record, :source)]
-      {:error, :not_found} -> []
-    end
+    sources =
+      case AppAiTransparency.DataProvenance.get(entity_id) do
+        {:ok, record} -> [Map.get(record, :source)]
+        {:error, :not_found} -> []
+      end
 
     Map.put(report, :data_sources, sources)
   end

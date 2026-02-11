@@ -42,7 +42,14 @@ defmodule AppAiTransparency.DataProvenanceTest do
 
     test "tracks with metadata" do
       eid = unique_id()
-      spec = %{entity_id: eid, source: :db, transformations: [], metadata: %{version: "1.0", team: "data"}}
+
+      spec = %{
+        entity_id: eid,
+        source: :db,
+        transformations: [],
+        metadata: %{version: "1.0", team: "data"}
+      }
+
       assert {:ok, record} = DataProvenance.track(spec)
       assert record.metadata == %{version: "1.0", team: "data"}
     end
@@ -149,7 +156,8 @@ defmodule AppAiTransparency.DataProvenanceTest do
     end
 
     test "rejects non-string entity_id" do
-      assert {:error, :invalid_entity_id} = DataProvenance.validate(%{entity_id: 123, source: :db})
+      assert {:error, :invalid_entity_id} =
+               DataProvenance.validate(%{entity_id: 123, source: :db})
     end
 
     test "rejects non-list transformations" do

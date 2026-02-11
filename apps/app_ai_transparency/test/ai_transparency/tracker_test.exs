@@ -73,7 +73,10 @@ defmodule AppAiTransparency.TrackerTest do
 
     test "stores options in metadata" do
       tracker = Tracker.new()
-      assert {:ok, result} = Tracker.assess_alignment(tracker, %{entity_id: "e1"}, detail_level: :full)
+
+      assert {:ok, result} =
+               Tracker.assess_alignment(tracker, %{entity_id: "e1"}, detail_level: :full)
+
       assert result.metadata == %{detail_level: :full}
     end
   end

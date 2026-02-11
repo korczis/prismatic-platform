@@ -45,7 +45,9 @@ defmodule AppAiTransparency.MetricsTest do
     end
 
     test "defines metric with description" do
-      assert {:ok, metric} = Metrics.define(%{name: :audit_completeness, description: "Custom desc"})
+      assert {:ok, metric} =
+               Metrics.define(%{name: :audit_completeness, description: "Custom desc"})
+
       assert metric.description == "Custom desc"
     end
 
@@ -62,11 +64,13 @@ defmodule AppAiTransparency.MetricsTest do
     end
 
     test "rejects invalid threshold" do
-      assert {:error, :invalid_threshold} = Metrics.define(%{name: :data_coverage, threshold: 1.5})
+      assert {:error, :invalid_threshold} =
+               Metrics.define(%{name: :data_coverage, threshold: 1.5})
     end
 
     test "rejects negative threshold" do
-      assert {:error, :invalid_threshold} = Metrics.define(%{name: :data_coverage, threshold: -0.1})
+      assert {:error, :invalid_threshold} =
+               Metrics.define(%{name: :data_coverage, threshold: -0.1})
     end
 
     test "rejects invalid weight" do
@@ -205,7 +209,9 @@ defmodule AppAiTransparency.MetricsTest do
     end
 
     test "computes weighted average" do
-      assert {:ok, result} = Metrics.aggregate([0.8, 0.4], strategy: :weighted, weights: [0.7, 0.3])
+      assert {:ok, result} =
+               Metrics.aggregate([0.8, 0.4], strategy: :weighted, weights: [0.7, 0.3])
+
       assert_in_delta result, 0.68, 0.001
     end
 

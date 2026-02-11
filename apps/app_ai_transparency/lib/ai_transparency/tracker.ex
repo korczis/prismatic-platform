@@ -161,7 +161,10 @@ defmodule AppAiTransparency.Tracker do
   defp compute_confidence(provenance, audit, reporting) do
     values = [provenance, audit, reporting]
     avg = Enum.sum(values) / length(values)
-    variance = Enum.reduce(values, 0.0, fn v, acc -> acc + (v - avg) * (v - avg) end) / length(values)
+
+    variance =
+      Enum.reduce(values, 0.0, fn v, acc -> acc + (v - avg) * (v - avg) end) / length(values)
+
     base = avg * 0.7 + (1.0 - min(variance, 1.0)) * 0.3
     Float.round(base, 4)
   end

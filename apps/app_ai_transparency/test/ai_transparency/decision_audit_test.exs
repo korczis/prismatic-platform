@@ -181,9 +181,7 @@ defmodule AppAiTransparency.DecisionAuditTest do
         )
 
       {:ok, _} =
-        DecisionAudit.log(
-          valid_spec(%{system_id: sys_id, reasoning: "Low score detected"})
-        )
+        DecisionAudit.log(valid_spec(%{system_id: sys_id, reasoning: "Low score detected"}))
 
       assert {:ok, results} = DecisionAudit.search(system_id: sys_id, query: "alpha bravo")
       assert length(results) == 1
@@ -194,7 +192,9 @@ defmodule AppAiTransparency.DecisionAuditTest do
       {:ok, _} = DecisionAudit.log(valid_spec(%{system_id: sys_id, confidence: 0.88}))
       {:ok, _} = DecisionAudit.log(valid_spec(%{system_id: sys_id, confidence: 0.3}))
 
-      assert {:ok, results} = DecisionAudit.search(system_id: sys_id, confidence_range: {0.5, 1.0})
+      assert {:ok, results} =
+               DecisionAudit.search(system_id: sys_id, confidence_range: {0.5, 1.0})
+
       assert length(results) == 1
       assert hd(results).confidence >= 0.5
     end
@@ -202,12 +202,17 @@ defmodule AppAiTransparency.DecisionAuditTest do
     test "returns empty when no matches" do
       sys_id = unique_id("sys")
       {:ok, _} = DecisionAudit.log(valid_spec(%{system_id: sys_id}))
-      assert {:ok, []} = DecisionAudit.search(system_id: sys_id, query: "zzz_nonexistent_term_zzz")
+
+      assert {:ok, []} =
+               DecisionAudit.search(system_id: sys_id, query: "zzz_nonexistent_term_zzz")
     end
 
     test "case-insensitive query search" do
       sys_id = unique_id("sys")
-      {:ok, _} = DecisionAudit.log(valid_spec(%{system_id: sys_id, reasoning: "Feature Analysis result"}))
+
+      {:ok, _} =
+        DecisionAudit.log(valid_spec(%{system_id: sys_id, reasoning: "Feature Analysis result"}))
+
       assert {:ok, results} = DecisionAudit.search(system_id: sys_id, query: "FEATURE ANALYSIS")
       assert length(results) == 1
     end

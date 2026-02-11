@@ -137,7 +137,15 @@ defmodule AppAiTransparency.Metrics do
     if Enum.empty?(decisions) do
       0.0
     else
-      required_fields = [:decision_id, :system_id, :action, :reasoning, :inputs, :outputs, :confidence]
+      required_fields = [
+        :decision_id,
+        :system_id,
+        :action,
+        :reasoning,
+        :inputs,
+        :outputs,
+        :confidence
+      ]
 
       complete =
         Enum.count(decisions, fn d ->
