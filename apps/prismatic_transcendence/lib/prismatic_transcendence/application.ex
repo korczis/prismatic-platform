@@ -33,7 +33,7 @@ defmodule PrismaticTranscendence.Application do
 
   @impl true
   def start(_type, _args) do
-    Logger.info("🚀 L4 TRANSCENDENCE ENGINE: Starting...")
+    Logger.debug("L4 TRANSCENDENCE ENGINE: Starting...")
 
     children = [
       # P0 Anticipation Engine - Revolutionary Proactive Quality Intelligence
@@ -47,9 +47,9 @@ defmodule PrismaticTranscendence.Application do
 
     case Supervisor.start_link(children, opts) do
       {:ok, pid} ->
-        Logger.info("✅ L4 TRANSCENDENCE ENGINE: Started successfully")
-        Logger.info("🔮 P0 ANTICIPATION ENGINE: Proactive quality intelligence operational")
-        Logger.info("🚀 L4 QUALITY PARADIGM EVOLVER: Transcendence evolution ready")
+        Logger.debug("L4 TRANSCENDENCE ENGINE: Started successfully")
+        Logger.debug("P0 ANTICIPATION ENGINE: Proactive quality intelligence operational")
+        Logger.debug("L4 QUALITY PARADIGM EVOLVER: Transcendence evolution ready")
         {:ok, pid}
 
       {:error, reason} = error ->
@@ -60,7 +60,7 @@ defmodule PrismaticTranscendence.Application do
 
   @impl true
   def stop(_state) do
-    Logger.info("🛑 L4 TRANSCENDENCE ENGINE: Shutting down...")
+    Logger.debug("L4 TRANSCENDENCE ENGINE: Shutting down...")
     :ok
   end
 end

@@ -116,7 +116,7 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
 
   @impl true
   def init(_opts) do
-    Logger.info("🚀 Initializing L4 Quality Paradigm Evolution Engine")
+    Logger.debug("Initializing L4 Quality Paradigm Evolution Engine")
 
     initial_state = %__MODULE__{
       paradigm_version: "1.0.0",
@@ -140,7 +140,7 @@ defmodule PrismaticTranscendence.QualityParadigmEvolver do
     # Schedule periodic evolution checks
     schedule_evolution_check()
 
-    Logger.info("✅ L4 Quality Paradigm Evolver ready for transcendence")
+    Logger.debug("L4 Quality Paradigm Evolver ready for transcendence")
 
     {:ok, initial_state}
   end

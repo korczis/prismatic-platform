@@ -142,7 +142,7 @@ defmodule PrismaticTranscendence.AnticipationEngine do
 
   @impl true
   def init(_opts) do
-    Logger.info("🔮 Initializing P0 Anticipation Engine - Proactive Quality Intelligence")
+    Logger.debug("Initializing P0 Anticipation Engine - Proactive Quality Intelligence")
 
     initial_state = %__MODULE__{
       model_version: "1.0.0",
@@ -169,7 +169,7 @@ defmodule PrismaticTranscendence.AnticipationEngine do
     # Schedule historical pattern analysis
     schedule_pattern_analysis()
 
-    Logger.info("✅ P0 Anticipation Engine operational - Proactive quality intelligence active")
+    Logger.debug("P0 Anticipation Engine operational - Proactive quality intelligence active")
 
     {:ok, initial_state}
   end

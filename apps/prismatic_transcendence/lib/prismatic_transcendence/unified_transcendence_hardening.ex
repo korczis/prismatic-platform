@@ -138,7 +138,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
 
   @impl true
   def init(_opts) do
-    Logger.info("🛡️ Initializing Unified Transcendence Hardening System")
+    Logger.debug("Initializing Unified Transcendence Hardening System")
 
     initial_state = %__MODULE__{
       protection_level: :monitoring,
@@ -160,7 +160,7 @@ defmodule PrismaticTranscendence.UnifiedTranscendenceHardening do
     # Schedule periodic stability monitoring
     schedule_stability_check()
 
-    Logger.info("✅ Unified Transcendence Hardening System operational")
+    Logger.debug("Unified Transcendence Hardening System operational")
 
     {:ok, initial_state}
   end
