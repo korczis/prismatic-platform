@@ -29,7 +29,7 @@ config :app_ai_drift, Oban,
     {Lifeline, rescue_after: to_timeout.(minute: 30)},
 
     # Pruning old jobs (keep 7 days of completed jobs)
-    {Pruner, max_age: 60 * 60 * 24 * 7},
+    {Pruner, max_age: 60 * 60 * 24 * 7}
 
     # Periodic jobs with cron schedule (DISABLED for DD testing)
     # {Oban.Plugins.Cron,

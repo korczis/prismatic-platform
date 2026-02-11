@@ -460,6 +460,15 @@ if is_prod do
       quality: "domain::quality"
     }
 
+  # ============================================================================
+  # DUE DILIGENCE (DD) CONFIGURATION
+  # ============================================================================
+  # DD stores entities, cases, and graph relationships as JSON files on disk.
+  # In production, use the persistent volume mount (/app/data) so data survives
+  # deploys. The release directory is read-only.
+  config :prismatic_dd,
+    data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd"
+
   config :prismatic_hawkeye, PrismaticHawkeye.Repo, hawkeye_db_config
 
   # ============================================================================
@@ -483,18 +492,13 @@ if is_prod do
   config :prismatic_storage_duckdb, :use_memory_db, true
 
   # ============================================================================
-  # DUE DILIGENCE (DD) CONFIGURATION
-  # ============================================================================
-  # DD stores entities, cases, and graph relationships as JSON files on disk.
-  # In production, use the persistent volume mount (/app/data) so data survives
-  # deploys. The release directory is read-only.
-  config :prismatic_dd,
-    data_dir: System.get_env("DD_DATA_DIR") || "/app/data/dd"
-
-  # ============================================================================
   # MEILISEARCH CONFIGURATION
   # ============================================================================
+  # ============================================================================
   # Meilisearch for full-text search with instant results and typo tolerance
+  # PRISMATIC API CONFIGURATION (AUTO-INTROSPECTING REST GATEWAY)
+  # ============================================================================
+
   config :prismatic_storage_meilisearch,
     host: System.get_env("MEILISEARCH_HOST") || "http://localhost:7700",
     api_key: System.get_env("MEILISEARCH_MASTER_KEY"),
@@ -502,10 +506,6 @@ if is_prod do
     timeout: String.to_integer(System.get_env("MEILISEARCH_TIMEOUT") || "10000"),
     max_results: String.to_integer(System.get_env("MEILISEARCH_MAX_RESULTS") || "1000"),
     primary_key: "id"
-
-  # ============================================================================
-  # PRISMATIC API CONFIGURATION (AUTO-INTROSPECTING REST GATEWAY)
-  # ============================================================================
 
   if System.get_env("API_SERVICE_ENABLED") == "true" do
     api_port = String.to_integer(System.get_env("API_PORT") || "4004")
