@@ -204,7 +204,8 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
   defp check_warnings_as_errors(app_path) do
     mix_exs = read_mix_exs(app_path)
 
-    if mix_exs != nil and Regex.match?(~r/elixirc_options:\s*\[.*warnings_as_errors:\s*true/, mix_exs) do
+    if mix_exs != nil and
+         Regex.match?(~r/elixirc_options:\s*\[.*warnings_as_errors:\s*true/, mix_exs) do
       :pass
     else
       :fail
@@ -332,19 +333,21 @@ defmodule Mix.Tasks.Quality.EnforceStandard do
       end
 
     if Map.get(result.checks, :claude_md) == :fail do
-      Mix.shell().info(
-        "  [MANUAL] #{result.app}: Create CLAUDE.md (use app-specific template)"
-      )
+      Mix.shell().info("  [MANUAL] #{result.app}: Create CLAUDE.md (use app-specific template)")
     end
 
     if Map.get(result.checks, :test_files) == :fail do
-      Mix.shell().info(
-        "  [MANUAL] #{result.app}: Add test files to test/ directory"
-      )
+      Mix.shell().info("  [MANUAL] #{result.app}: Add test files to test/ directory")
     end
 
     mix_exs_issues =
-      [:elixir_version, :warnings_as_errors, :dialyzer_config, :test_coverage_config, :quality_alias]
+      [
+        :elixir_version,
+        :warnings_as_errors,
+        :dialyzer_config,
+        :test_coverage_config,
+        :quality_alias
+      ]
       |> Enum.filter(fn check -> Map.get(result.checks, check) == :fail end)
 
     if length(mix_exs_issues) > 0 do

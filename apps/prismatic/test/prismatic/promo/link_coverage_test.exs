@@ -12,7 +12,17 @@ defmodule Prismatic.Promo.LinkCoverageTest do
   use ExUnit.Case, async: true
 
   @promo_content_dir Path.expand(
-                       Path.join([__DIR__, "..", "..", "..", "..", "..", "sites", "promo", "content"])
+                       Path.join([
+                         __DIR__,
+                         "..",
+                         "..",
+                         "..",
+                         "..",
+                         "..",
+                         "sites",
+                         "promo",
+                         "content"
+                       ])
                      )
 
   @expected_sections ~w(agents apps architecture capabilities commands faq glossary osint registry teams technologies)

@@ -185,7 +185,12 @@ defmodule Mix.Tasks.Quality.StandardizeMix do
       current_match = Regex.run(pattern, content) |> List.first()
 
       if String.contains?(current_match, @target_elixir_version) do
-        {content, %{name: "elixir_version", applied: false, description: "Already ~> #{@target_elixir_version}"}}
+        {content,
+         %{
+           name: "elixir_version",
+           applied: false,
+           description: "Already ~> #{@target_elixir_version}"
+         }}
       else
         new_content = Regex.replace(pattern, content, ~s(elixir: "~> #{@target_elixir_version}"))
 
@@ -197,17 +202,25 @@ defmodule Mix.Tasks.Quality.StandardizeMix do
          }}
       end
     else
-      {content, %{name: "elixir_version", applied: false, description: "No elixir version found in project/0"}}
+      {content,
+       %{
+         name: "elixir_version",
+         applied: false,
+         description: "No elixir version found in project/0"
+       }}
     end
   end
 
   @spec transform_warnings_as_errors(String.t()) :: {String.t(), transformation()}
   defp transform_warnings_as_errors(content) do
     if Regex.match?(~r/elixirc_options:\s*\[.*warnings_as_errors:\s*true/, content) do
-      {content,
-       %{name: "warnings_as_errors", applied: false, description: "Already present"}}
+      {content, %{name: "warnings_as_errors", applied: false, description: "Already present"}}
     else
-      case inject_project_key(content, "elixirc_options: [warnings_as_errors: true]", "start_permanent") do
+      case inject_project_key(
+             content,
+             "elixirc_options: [warnings_as_errors: true]",
+             "start_permanent"
+           ) do
         {:ok, new_content} ->
           {new_content,
            %{
@@ -349,7 +362,9 @@ defmodule Mix.Tasks.Quality.StandardizeMix do
     trimmed_target = String.trim_trailing(target_line)
 
     if String.contains?(content, trimmed_target) do
-      new_content = String.replace(content, trimmed_target, "#{new_line}\n#{trimmed_target}", global: false)
+      new_content =
+        String.replace(content, trimmed_target, "#{new_line}\n#{trimmed_target}", global: false)
+
       {:ok, new_content}
     else
       {:error, "Target line not found for injection"}

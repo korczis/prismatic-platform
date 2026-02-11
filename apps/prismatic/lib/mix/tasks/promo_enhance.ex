@@ -170,8 +170,19 @@ defmodule Mix.Tasks.Promo.Enhance do
         section_count = count_sections(body)
         {has_extra, extra_keys} = analyze_frontmatter(frontmatter_raw)
         crossref_count = count_crossrefs(content)
-        score_breakdown = calculate_score_breakdown(word_count, section_count, has_extra, extra_keys, crossref_count)
-        total_score = score_breakdown.word_count + score_breakdown.sections + score_breakdown.frontmatter + score_breakdown.crossrefs
+
+        score_breakdown =
+          calculate_score_breakdown(
+            word_count,
+            section_count,
+            has_extra,
+            extra_keys,
+            crossref_count
+          )
+
+        total_score =
+          score_breakdown.word_count + score_breakdown.sections + score_breakdown.frontmatter +
+            score_breakdown.crossrefs
 
         content_root = resolve_content_path()
         relative = Path.relative_to(file, content_root)
@@ -241,7 +252,9 @@ defmodule Mix.Tasks.Promo.Enhance do
         |> String.split("\n")
         |> Enum.count(fn line ->
           trimmed = String.trim(line)
-          trimmed != "" and not String.starts_with?(trimmed, "#") and not String.starts_with?(trimmed, "[") and String.contains?(trimmed, "=")
+
+          trimmed != "" and not String.starts_with?(trimmed, "#") and
+            not String.starts_with?(trimmed, "[") and String.contains?(trimmed, "=")
         end)
 
       {true, key_count}
@@ -255,7 +268,13 @@ defmodule Mix.Tasks.Promo.Enhance do
     Regex.scan(~r/@\//, content) |> length()
   end
 
-  @spec calculate_score_breakdown(non_neg_integer(), non_neg_integer(), boolean(), non_neg_integer(), non_neg_integer()) ::
+  @spec calculate_score_breakdown(
+          non_neg_integer(),
+          non_neg_integer(),
+          boolean(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) ::
           %{word_count: float(), sections: float(), frontmatter: float(), crossrefs: float()}
   defp calculate_score_breakdown(word_count, section_count, has_extra, extra_keys, crossref_count) do
     word_score = min(word_count / @word_count_target, 1.0) * @word_count_max_points
@@ -365,7 +384,13 @@ defmodule Mix.Tasks.Promo.Enhance do
     )
   end
 
-  @spec output_summary(list(analysis()), non_neg_integer(), non_neg_integer(), non_neg_integer(), number()) :: :ok
+  @spec output_summary(
+          list(analysis()),
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer(),
+          number()
+        ) :: :ok
   defp output_summary(analyses, pass_count, needs_work_count, total_count, threshold) do
     avg_score =
       if total_count > 0 do
@@ -408,7 +433,11 @@ defmodule Mix.Tasks.Promo.Enhance do
     Mix.shell().info("  Files scanned:    #{total_count}")
     Mix.shell().info("  \e[32mPASS:             #{pass_count}\e[0m")
     Mix.shell().info("  \e[31mNEEDS_WORK:       #{needs_work_count}\e[0m")
-    Mix.shell().info("  Pass rate:        #{if total_count > 0, do: Float.round(pass_count / total_count * 100, 1), else: 0.0}%")
+
+    Mix.shell().info(
+      "  Pass rate:        #{if total_count > 0, do: Float.round(pass_count / total_count * 100, 1), else: 0.0}%"
+    )
+
     Mix.shell().info("  Average score:    #{avg_score} / 100")
     Mix.shell().info("  Average words:    #{avg_words}")
     Mix.shell().info("  Total words:      #{format_number(total_words)}")
@@ -468,7 +497,8 @@ defmodule Mix.Tasks.Promo.Enhance do
         total_files: total_count,
         pass_count: pass_count,
         needs_work_count: needs_work_count,
-        pass_rate: if(total_count > 0, do: Float.round(pass_count / total_count * 100, 1), else: 0.0),
+        pass_rate:
+          if(total_count > 0, do: Float.round(pass_count / total_count * 100, 1), else: 0.0),
         average_score: avg_score,
         total_words: Enum.reduce(analyses, 0, fn a, acc -> acc + a.word_count end)
       },
