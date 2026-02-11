@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title>
+      {assigns[:page_title] || "AppIde"}
+    </.live_title>
+    <style>
+      /* Minimal reset and dark theme base - TailwindCSS loaded via CDN for development */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      body { background-color: #111827; color: #d1d5db; min-height: 100vh; }
+      /* Scrollbar styling for dark theme */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: #1f2937; }
+      ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+      /* LiveView connection state indicators */
+      .phx-disconnected { opacity: 0.6; pointer-events: none; transition: opacity 0.3s; }
+      .phx-loading { cursor: wait; }
+      .phx-loading * { pointer-events: none; }
+    </style>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'ide-bg': '#111827',
+              'ide-panel': '#1f2937',
+              'ide-border': '#374151',
+              'ide-active': '#2563eb',
+            }
+          }
+        }
+      }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.5/dist/cdn.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/phoenix@1.8.3/priv/static/phoenix.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/phoenix_live_view@1.1.21/priv/static/phoenix_live_view.min.js">
+    </script>
+    <script defer phx-track-static src={~p"/assets/app.js"}>
+    </script>
+  </head>
+  <body class="bg-gray-900 text-gray-300 antialiased">
+    {@inner_content}
+  </body>
+</html>

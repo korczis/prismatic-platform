@@ -179,6 +179,12 @@ config :prismatic, :meilisearch,
 # Set environment to test
 config :prismatic, env: :test
 
+# ============================================================================
+# PRISMATIC CONVERGENCE TEST CONFIGURATION
+# ============================================================================
+# Reduce DNS timeout in test environment to avoid slow DNS resolution blocking tests
+config :prismatic_convergence, dns_timeout_ms: 5_000
+
 # Configure PrismaticCore JWT authentication for testing
 config :prismatic_core, :jwt,
   # Use HS256 for fast testing (no key pairs needed)
@@ -337,8 +343,6 @@ config :sparkline, Sparkline.Repo,
   pool: Sandbox,
   pool_size: "POOL_SIZE" |> System.get_env("10") |> String.to_integer()
 
-config :sparkline, dev_routes: true
-
 # SparklineWeb.Endpoint configuration for umbrella test environment
 # Required for LiveView tests (signing_salt, secret_key_base)
 config :sparkline, SparklineWeb.Endpoint,
@@ -351,6 +355,8 @@ config :sparkline, SparklineWeb.Endpoint,
   ],
   pubsub_server: Sparkline.PubSub,
   live_view: [signing_salt: "eFpDbD98"]
+
+config :sparkline, dev_routes: true
 
 # ============================================================================
 # STRIPE TEST CONFIGURATION
@@ -383,3 +389,17 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
+
+# ============================================================================
+# APP IDE TEST CONFIGURATION
+# ============================================================================
+config :app_ide, AppIdeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4016],
+  secret_key_base: "test_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_testing",
+  server: false
+
+config :app_ide,
+  workspace_allowlist: ["/tmp/test_workspace"],
+  max_sessions: 10,
+  session_timeout_ms: 60_000,
+  audit_enabled: false

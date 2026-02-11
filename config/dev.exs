@@ -680,6 +680,18 @@ config :stripity_stripe,
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
+# AppIde development configuration
+config :app_ide, AppIdeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4006],
+  check_origin: false,
+  secret_key_base: "dev_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_security",
+  watchers: []
+
+config :app_ide,
+  workspace_allowlist: [
+    Path.expand("../", __DIR__)
+  ]
+
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,
   # Poll VM metrics every 5 seconds for monitoring
