@@ -46,6 +46,11 @@ defmodule AppAiDriftWeb.Router do
     )
   end
 
+  # Minimal pipeline for Swagger UI (no auth required)
+  pipeline :swagger_ui do
+    plug(:accepts, ["html"])
+  end
+
   # Health check endpoint
   scope "/", AppAiDriftWeb do
     pipe_through(:api)
@@ -53,7 +58,14 @@ defmodule AppAiDriftWeb.Router do
     get("/health", HealthController, :index)
   end
 
-  # OpenAPI Spec and Swagger UI
+  # Swagger UI Documentation (primary route - no auth required)
+  scope "/docs" do
+    pipe_through(:swagger_ui)
+
+    get("/", OpenApiSpex.Plug.SwaggerUI, path: "/api/drift/openapi")
+  end
+
+  # OpenAPI Spec and Swagger UI (legacy route)
   scope "/api/drift" do
     pipe_through(:browser)
 
