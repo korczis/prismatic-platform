@@ -18,7 +18,10 @@ defmodule AiEvoMonitorTest do
 
     test "starts with custom metrics" do
       entity_id = unique_entity_id()
-      assert {:ok, status} = AppAiEvoMonitor.start_monitor(entity_id: entity_id, metrics: [:accuracy, :loss])
+
+      assert {:ok, status} =
+               AppAiEvoMonitor.start_monitor(entity_id: entity_id, metrics: [:accuracy, :loss])
+
       assert status.metrics == [:accuracy, :loss]
     end
 
@@ -45,14 +48,34 @@ defmodule AiEvoMonitorTest do
   describe "record_observation/2" do
     test "records a valid observation" do
       entity_id = unique_entity_id()
-      assert :ok = AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.95})
+
+      assert :ok =
+               AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.95})
     end
 
     test "records multiple observations" do
       entity_id = unique_entity_id()
-      assert :ok = AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.91, timestamp: 1})
-      assert :ok = AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.93, timestamp: 2})
-      assert :ok = AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.95, timestamp: 3})
+
+      assert :ok =
+               AppAiEvoMonitor.record_observation(entity_id, %{
+                 metric: :accuracy,
+                 value: 0.91,
+                 timestamp: 1
+               })
+
+      assert :ok =
+               AppAiEvoMonitor.record_observation(entity_id, %{
+                 metric: :accuracy,
+                 value: 0.93,
+                 timestamp: 2
+               })
+
+      assert :ok =
+               AppAiEvoMonitor.record_observation(entity_id, %{
+                 metric: :accuracy,
+                 value: 0.95,
+                 timestamp: 3
+               })
 
       assert {:ok, history} = AppAiEvoMonitor.get_history(entity_id)
       assert length(history) == 3
@@ -62,14 +85,20 @@ defmodule AiEvoMonitorTest do
   describe "detect_bifurcation/1" do
     test "detects hopf bifurcation in volatile series" do
       series = [0.1, 0.1, 0.1, 0.1, 0.5, 0.8, 0.2, 0.9, 0.1, 0.85]
-      assert {:ok, result} = AppAiEvoMonitor.detect_bifurcation(time_series: series, detector: :hopf)
+
+      assert {:ok, result} =
+               AppAiEvoMonitor.detect_bifurcation(time_series: series, detector: :hopf)
+
       assert result.detected == true
       assert result.type == :hopf
     end
 
     test "detects saddle-node bifurcation" do
       series = [0.1, 0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9]
-      assert {:ok, result} = AppAiEvoMonitor.detect_bifurcation(time_series: series, detector: :saddle_node)
+
+      assert {:ok, result} =
+               AppAiEvoMonitor.detect_bifurcation(time_series: series, detector: :saddle_node)
+
       assert result.detected == true
     end
 
@@ -100,7 +129,10 @@ defmodule AiEvoMonitorTest do
 
     test "supports adwin method" do
       observations = [0.1, 0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9]
-      assert {:ok, drift} = AppAiEvoMonitor.detect_drift(observations: observations, method: :adwin)
+
+      assert {:ok, drift} =
+               AppAiEvoMonitor.detect_drift(observations: observations, method: :adwin)
+
       assert is_boolean(drift.detected)
     end
 
@@ -142,8 +174,14 @@ defmodule AiEvoMonitorTest do
 
     test "returns recorded observations" do
       entity_id = unique_entity_id()
+
       AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.9, timestamp: 1})
-      AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.95, timestamp: 2})
+
+      AppAiEvoMonitor.record_observation(entity_id, %{
+        metric: :accuracy,
+        value: 0.95,
+        timestamp: 2
+      })
 
       assert {:ok, history} = AppAiEvoMonitor.get_history(entity_id)
       assert length(history) == 2
@@ -163,7 +201,9 @@ defmodule AiEvoMonitorTest do
 
     test "reflects recorded data" do
       entity_id = unique_entity_id()
+
       AppAiEvoMonitor.record_observation(entity_id, %{metric: :accuracy, value: 0.9, timestamp: 1})
+
       AppAiEvoMonitor.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
 
       assert {:ok, status} = AppAiEvoMonitor.get_status(entity_id)

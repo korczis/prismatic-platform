@@ -12,13 +12,19 @@ defmodule AppAiEvoMonitor.EvolutionHistoryTest do
   describe "record/2" do
     test "records a valid observation" do
       entity_id = unique_entity_id()
-      assert :ok = EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.95, timestamp: 1})
+
+      assert :ok =
+               EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.95, timestamp: 1})
     end
 
     test "records multiple observations" do
       entity_id = unique_entity_id()
-      assert :ok = EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.91, timestamp: 1})
-      assert :ok = EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.93, timestamp: 2})
+
+      assert :ok =
+               EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.91, timestamp: 1})
+
+      assert :ok =
+               EvolutionHistory.record(entity_id, %{metric: :accuracy, value: 0.93, timestamp: 2})
 
       assert {:ok, history} = EvolutionHistory.get_history(entity_id)
       assert length(history) == 2

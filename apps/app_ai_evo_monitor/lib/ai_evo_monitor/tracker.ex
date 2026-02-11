@@ -37,7 +37,10 @@ defmodule AppAiEvoMonitor.Tracker do
 
   @impl PrismaticAiAlignmentCore.Traits.Alignable
   def assess_alignment(_adapter, subject, _opts) do
-    score = if is_map(subject) and is_number(Map.get(subject, :fitness)), do: Map.get(subject, :fitness), else: 0.5
+    score =
+      if is_map(subject) and is_number(Map.get(subject, :fitness)),
+        do: Map.get(subject, :fitness),
+        else: 0.5
 
     {:ok,
      %{

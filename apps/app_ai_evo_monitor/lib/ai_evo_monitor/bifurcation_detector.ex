@@ -67,11 +67,23 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   end
 
   def detect(series, _detector) when is_list(series) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :insufficient_data}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :insufficient_data}
+    }
   end
 
   def detect(_series, _detector) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :invalid_input}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :invalid_input}
+    }
   end
 
   @doc """
@@ -143,7 +155,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   end
 
   def hopf(_series) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :insufficient_data}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :insufficient_data}
+    }
   end
 
   @doc """
@@ -173,7 +191,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
     rolling_means = compute_rolling_means(series, window_size)
 
     if length(rolling_means) < 2 do
-      %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :window_too_large}}
+      %{
+        detected: false,
+        type: :none,
+        confidence: 0.0,
+        point: nil,
+        details: %{reason: :window_too_large}
+      }
     else
       changes =
         rolling_means
@@ -213,7 +237,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   end
 
   def saddle_node(_series) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :insufficient_data}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :insufficient_data}
+    }
   end
 
   @doc """
@@ -306,7 +336,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   end
 
   def pitchfork(_series) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :insufficient_data}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :insufficient_data}
+    }
   end
 
   @doc """
@@ -335,7 +371,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
     slopes = compute_rolling_slopes(series, window_size)
 
     if length(slopes) < 2 do
-      %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :window_too_large}}
+      %{
+        detected: false,
+        type: :none,
+        confidence: 0.0,
+        point: nil,
+        details: %{reason: :window_too_large}
+      }
     else
       # Find sign changes: look for transitions where slope changes sign significantly
       # Check pairs with gap of 1 to detect gradual transitions through zero
@@ -397,7 +439,13 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
   end
 
   def transcritical(_series) do
-    %{detected: false, type: :none, confidence: 0.0, point: nil, details: %{reason: :insufficient_data}}
+    %{
+      detected: false,
+      type: :none,
+      confidence: 0.0,
+      point: nil,
+      details: %{reason: :insufficient_data}
+    }
   end
 
   @doc """
@@ -467,7 +515,12 @@ defmodule AppAiEvoMonitor.BifurcationDetector do
       |> Enum.with_index()
       |> Enum.filter(fn {[a, b], _idx} -> abs(b - a) > 0.05 end)
       |> Enum.map(fn {[a, b], idx} ->
-        %{index: idx + window_size, magnitude: Float.round(abs(b - a), 6), from: Float.round(a, 6), to: Float.round(b, 6)}
+        %{
+          index: idx + window_size,
+          magnitude: Float.round(abs(b - a), 6),
+          from: Float.round(a, 6),
+          to: Float.round(b, 6)
+        }
       end)
 
     max_shift =

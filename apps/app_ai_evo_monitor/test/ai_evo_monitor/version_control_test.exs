@@ -43,8 +43,12 @@ defmodule AppAiEvoMonitor.VersionControlTest do
 
     test "creates multiple checkpoints for same entity" do
       entity_id = unique_entity_id()
-      assert {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
-      assert {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
+
+      assert {:ok, _} =
+               VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      assert {:ok, _} =
+               VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
 
       assert {:ok, checkpoints} = VersionControl.list_checkpoints(entity_id)
       assert length(checkpoints) == 2
@@ -68,15 +72,23 @@ defmodule AppAiEvoMonitor.VersionControlTest do
     end
 
     test "returns not_found for nonexistent entity" do
-      assert {:error, :not_found} = VersionControl.get_checkpoint("nonexistent-#{System.unique_integer([:positive])}", "v1.0")
+      assert {:error, :not_found} =
+               VersionControl.get_checkpoint(
+                 "nonexistent-#{System.unique_integer([:positive])}",
+                 "v1.0"
+               )
     end
   end
 
   describe "list_checkpoints/1" do
     test "lists checkpoints in order" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
 
       assert {:ok, checkpoints} = VersionControl.list_checkpoints(entity_id)
       assert length(checkpoints) == 2
@@ -92,9 +104,14 @@ defmodule AppAiEvoMonitor.VersionControlTest do
   describe "latest/1" do
     test "returns the most recent checkpoint" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
       Process.sleep(1)
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
 
       assert {:ok, latest} = VersionControl.latest(entity_id)
       assert latest.version == "v2.0"
@@ -109,8 +126,20 @@ defmodule AppAiEvoMonitor.VersionControlTest do
   describe "diff/3" do
     test "computes diff between two checkpoints" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{a: 1, b: 2}, metrics: %{acc: 0.9}})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{a: 1, c: 3}, metrics: %{acc: 0.95}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.0",
+          state: %{a: 1, b: 2},
+          metrics: %{acc: 0.9}
+        })
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v2.0",
+          state: %{a: 1, c: 3},
+          metrics: %{acc: 0.95}
+        })
 
       assert {:ok, diff} = VersionControl.diff(entity_id, "v1.0", "v2.0")
       assert diff.entity_id == entity_id
@@ -122,17 +151,30 @@ defmodule AppAiEvoMonitor.VersionControlTest do
 
     test "returns error when checkpoint not found" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
 
       assert {:error, :not_found} = VersionControl.diff(entity_id, "v1.0", "v999")
     end
 
     test "diff of identical checkpoints shows no changes" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{a: 1}, metrics: %{acc: 0.9}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.0",
+          state: %{a: 1},
+          metrics: %{acc: 0.9}
+        })
 
       # Create second checkpoint with same data
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.1", state: %{a: 1}, metrics: %{acc: 0.9}})
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.1",
+          state: %{a: 1},
+          metrics: %{acc: 0.9}
+        })
 
       assert {:ok, diff} = VersionControl.diff(entity_id, "v1.0", "v1.1")
       assert diff.state_changes == %{}
@@ -154,7 +196,8 @@ defmodule AppAiEvoMonitor.VersionControlTest do
     end
 
     test "rejects invalid metrics" do
-      assert {:error, :invalid_metrics} = VersionControl.validate(%{state: %{}, metrics: "not a map"})
+      assert {:error, :invalid_metrics} =
+               VersionControl.validate(%{state: %{}, metrics: "not a map"})
     end
 
     test "rejects non-map" do

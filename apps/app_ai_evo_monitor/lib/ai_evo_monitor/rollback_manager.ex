@@ -83,7 +83,9 @@ defmodule AppAiEvoMonitor.RollbackManager do
           end
 
         reason = Keyword.get(opts, :reason, "manual rollback")
-        record = create_rollback_record(entity_id, %{from: current_version, to: version, reason: reason})
+
+        record =
+          create_rollback_record(entity_id, %{from: current_version, to: version, reason: reason})
 
         :ets.insert(@table, {entity_id, record})
 

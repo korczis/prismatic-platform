@@ -145,7 +145,25 @@ defmodule AppAiEvoMonitor.DriftDetectorTest do
   describe "classify/1" do
     test "classifies sudden drift" do
       # Needs enough windows to detect: 4 windows of 4 with a clear jump
-      observations = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9]
+      observations = [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ]
+
       result = DriftDetector.classify(observations)
       assert result in [:sudden, :incremental]
     end
@@ -163,7 +181,25 @@ defmodule AppAiEvoMonitor.DriftDetectorTest do
 
     test "classifies recurring drift" do
       # Oscillating means at the window level
-      observations = [0.1, 0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9, 0.1, 0.1, 0.1, 0.1, 0.9, 0.9, 0.9, 0.9]
+      observations = [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ]
+
       result = DriftDetector.classify(observations)
       assert result in [:recurring, :sudden, :incremental]
     end

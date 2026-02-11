@@ -12,7 +12,9 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
   describe "rollback/3" do
     test "executes rollback to existing checkpoint" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
 
       assert {:ok, record} = RollbackManager.rollback(entity_id, "v1.0")
       assert record.entity_id == entity_id
@@ -24,7 +26,9 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
     test "includes reason in rollback record" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
 
       assert {:ok, record} = RollbackManager.rollback(entity_id, "v1.0", reason: "drift detected")
       assert record.reason == "drift detected"
@@ -32,8 +36,12 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
     test "tracks from_version" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}})
 
       assert {:ok, record} = RollbackManager.rollback(entity_id, "v1.0")
       assert record.from_version == "v2.0"
@@ -46,7 +54,10 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
     test "records rollback in history" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
       {:ok, _} = RollbackManager.rollback(entity_id, "v1.0")
 
       assert {:ok, records} = RollbackManager.list_rollbacks(entity_id)
@@ -122,8 +133,22 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
   describe "safe_checkpoint/1" do
     test "finds safe checkpoint" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}, safe: true})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}, safe: false})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.0",
+          state: %{},
+          metrics: %{},
+          safe: true
+        })
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v2.0",
+          state: %{},
+          metrics: %{},
+          safe: false
+        })
 
       assert {:ok, checkpoint} = RollbackManager.safe_checkpoint(entity_id)
       assert checkpoint.version == "v1.0"
@@ -132,9 +157,30 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
     test "returns most recent safe checkpoint" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}, safe: true})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v2.0", state: %{}, metrics: %{}, safe: true})
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v3.0", state: %{}, metrics: %{}, safe: false})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.0",
+          state: %{},
+          metrics: %{},
+          safe: true
+        })
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v2.0",
+          state: %{},
+          metrics: %{},
+          safe: true
+        })
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v3.0",
+          state: %{},
+          metrics: %{},
+          safe: false
+        })
 
       assert {:ok, checkpoint} = RollbackManager.safe_checkpoint(entity_id)
       assert checkpoint.version == "v2.0"
@@ -142,7 +188,14 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
     test "returns error when no safe checkpoints exist" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}, safe: false})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{
+          version: "v1.0",
+          state: %{},
+          metrics: %{},
+          safe: false
+        })
 
       assert {:error, :no_safe_checkpoint} = RollbackManager.safe_checkpoint(entity_id)
     end
@@ -155,7 +208,13 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
 
   describe "create_rollback_record/2" do
     test "creates immutable record" do
-      record = RollbackManager.create_rollback_record("ai-001", %{from: "v2.0", to: "v1.0", reason: "drift"})
+      record =
+        RollbackManager.create_rollback_record("ai-001", %{
+          from: "v2.0",
+          to: "v1.0",
+          reason: "drift"
+        })
+
       assert record.entity_id == "ai-001"
       assert record.from_version == "v2.0"
       assert record.to_version == "v1.0"
@@ -168,7 +227,10 @@ defmodule AppAiEvoMonitor.RollbackManagerTest do
   describe "list_rollbacks/1" do
     test "lists rollback history" do
       entity_id = unique_entity_id()
-      {:ok, _} = VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
+      {:ok, _} =
+        VersionControl.checkpoint(entity_id, %{version: "v1.0", state: %{}, metrics: %{}})
+
       {:ok, _} = RollbackManager.rollback(entity_id, "v1.0")
 
       assert {:ok, records} = RollbackManager.list_rollbacks(entity_id)

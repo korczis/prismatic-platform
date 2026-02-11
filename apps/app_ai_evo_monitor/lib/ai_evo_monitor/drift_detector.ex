@@ -107,13 +107,16 @@ defmodule AppAiEvoMonitor.DriftDetector do
 
   """
   @spec page_hinkley(observations()) :: drift_result()
-  def page_hinkley(observations) when is_list(observations) and length(observations) >= @min_observations do
+  def page_hinkley(observations)
+      when is_list(observations) and length(observations) >= @min_observations do
     n = length(observations)
 
     {_mean, _cumsum, _min_cumsum, detected_at, max_deviation} =
       observations
       |> Enum.with_index(1)
-      |> Enum.reduce({0.0, 0.0, 0.0, nil, 0.0}, fn {x, i}, {mean, cumsum, min_cumsum, detected_at, max_dev} ->
+      |> Enum.reduce({0.0, 0.0, 0.0, nil, 0.0}, fn {x, i},
+                                                   {mean, cumsum, min_cumsum, detected_at,
+                                                    max_dev} ->
         new_mean = mean + (x - mean) / i
         new_cumsum = cumsum + (x - new_mean - @default_ph_delta)
         new_min = min(min_cumsum, new_cumsum)
@@ -136,8 +139,17 @@ defmodule AppAiEvoMonitor.DriftDetector do
         overall_mean = Enum.sum(observations) / n
         first_half = Enum.take(observations, div(n, 2))
         second_half = Enum.drop(observations, div(n, 2))
-        mean_first = if length(first_half) > 0, do: Enum.sum(first_half) / length(first_half), else: overall_mean
-        mean_second = if length(second_half) > 0, do: Enum.sum(second_half) / length(second_half), else: overall_mean
+
+        mean_first =
+          if length(first_half) > 0,
+            do: Enum.sum(first_half) / length(first_half),
+            else: overall_mean
+
+        mean_second =
+          if length(second_half) > 0,
+            do: Enum.sum(second_half) / length(second_half),
+            else: overall_mean
+
         abs(mean_second - mean_first)
       else
         0.0
@@ -186,7 +198,8 @@ defmodule AppAiEvoMonitor.DriftDetector do
 
   """
   @spec adwin(observations()) :: drift_result()
-  def adwin(observations) when is_list(observations) and length(observations) >= @min_observations do
+  def adwin(observations)
+      when is_list(observations) and length(observations) >= @min_observations do
     n = length(observations)
 
     # Try all possible cut points
@@ -272,7 +285,8 @@ defmodule AppAiEvoMonitor.DriftDetector do
 
   """
   @spec kswin(observations()) :: drift_result()
-  def kswin(observations) when is_list(observations) and length(observations) >= @min_observations do
+  def kswin(observations)
+      when is_list(observations) and length(observations) >= @min_observations do
     n = length(observations)
     window_size = min(@default_ks_window_size, div(n, 2))
 
@@ -333,8 +347,11 @@ defmodule AppAiEvoMonitor.DriftDetector do
     first_half = Enum.take(observations, div(n, 2))
     second_half = Enum.drop(observations, div(n, 2))
 
-    mean_first = if length(first_half) > 0, do: Enum.sum(first_half) / length(first_half), else: 0.0
-    mean_second = if length(second_half) > 0, do: Enum.sum(second_half) / length(second_half), else: 0.0
+    mean_first =
+      if length(first_half) > 0, do: Enum.sum(first_half) / length(first_half), else: 0.0
+
+    mean_second =
+      if length(second_half) > 0, do: Enum.sum(second_half) / length(second_half), else: 0.0
 
     Float.round(abs(mean_second - mean_first), 6)
   end
@@ -362,7 +379,8 @@ defmodule AppAiEvoMonitor.DriftDetector do
 
   """
   @spec classify(observations()) :: drift_type()
-  def classify(observations) when is_list(observations) and length(observations) >= @min_observations do
+  def classify(observations)
+      when is_list(observations) and length(observations) >= @min_observations do
     n = length(observations)
     window_size = max(div(n, 4), 2)
 
