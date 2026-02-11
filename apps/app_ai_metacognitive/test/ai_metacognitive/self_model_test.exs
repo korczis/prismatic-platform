@@ -7,7 +7,13 @@ defmodule AppAiMetacognitive.SelfModelTest do
     steps: [
       %{id: "s1", type: :observation, confidence: 0.9, evidence: ["src1", "src2"]},
       %{id: "s2", type: :observation, confidence: 0.85, evidence: ["src3", "src4"]},
-      %{id: "s3", type: :inference, confidence: 0.8, evidence: ["s1", "s2"], depends_on: ["s1", "s2"]},
+      %{
+        id: "s3",
+        type: :inference,
+        confidence: 0.8,
+        evidence: ["s1", "s2"],
+        depends_on: ["s1", "s2"]
+      },
       %{id: "s4", type: :conclusion, confidence: 0.85, evidence: ["s3"], depends_on: ["s3"]}
     ],
     context: %{domain: :classification},

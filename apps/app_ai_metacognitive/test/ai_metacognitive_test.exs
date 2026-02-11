@@ -88,9 +88,27 @@ defmodule AiMetacognitiveTest do
       clean_trace = %{
         steps: [
           %{id: "s1", type: :observation, confidence: 0.5, evidence: ["a", "b"]},
-          %{id: "s2", type: :inference, confidence: 0.6, evidence: ["s1", "c"], depends_on: ["s1"]},
-          %{id: "s3", type: :hypothesis, confidence: 0.4, evidence: ["s2", "d"], depends_on: ["s2"]},
-          %{id: "s4", type: :conclusion, confidence: 0.55, evidence: ["s3", "e"], depends_on: ["s3"]}
+          %{
+            id: "s2",
+            type: :inference,
+            confidence: 0.6,
+            evidence: ["s1", "c"],
+            depends_on: ["s1"]
+          },
+          %{
+            id: "s3",
+            type: :hypothesis,
+            confidence: 0.4,
+            evidence: ["s2", "d"],
+            depends_on: ["s2"]
+          },
+          %{
+            id: "s4",
+            type: :conclusion,
+            confidence: 0.55,
+            evidence: ["s3", "e"],
+            depends_on: ["s3"]
+          }
         ],
         context: %{},
         metadata: %{}
@@ -256,7 +274,9 @@ defmodule AiMetacognitiveTest do
 
   describe "create_knowledge/2" do
     test "creates a knowledge state" do
-      assert {:ok, knowledge} = AppAiMetacognitive.create_knowledge(:metacognitive, %{score: 0.85})
+      assert {:ok, knowledge} =
+               AppAiMetacognitive.create_knowledge(:metacognitive, %{score: 0.85})
+
       assert knowledge.domain == :metacognitive
       assert knowledge.data == %{score: 0.85}
       assert knowledge.crdt_type == :lww_register

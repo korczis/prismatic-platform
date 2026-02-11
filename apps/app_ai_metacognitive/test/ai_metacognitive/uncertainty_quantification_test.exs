@@ -6,7 +6,13 @@ defmodule AppAiMetacognitive.UncertaintyQuantificationTest do
   @high_confidence_trace %{
     steps: [
       %{id: "s1", type: :observation, confidence: 0.95, evidence: ["a", "b", "c"]},
-      %{id: "s2", type: :inference, confidence: 0.9, evidence: ["s1", "d", "e"], depends_on: ["s1"]},
+      %{
+        id: "s2",
+        type: :inference,
+        confidence: 0.9,
+        evidence: ["s1", "d", "e"],
+        depends_on: ["s1"]
+      },
       %{id: "s3", type: :conclusion, confidence: 0.92, evidence: ["s2", "f"], depends_on: ["s2"]}
     ],
     context: %{domain: :classification},

@@ -19,7 +19,13 @@ defmodule AppAiMetacognitive.BiasDetectionTest do
       %{id: "s1", type: :observation, confidence: 0.5, evidence: ["a", "b"]},
       %{id: "s2", type: :hypothesis, confidence: 0.6, evidence: ["s1", "c"], depends_on: ["s1"]},
       %{id: "s3", type: :analogy, confidence: 0.55, evidence: ["s2", "d"], depends_on: ["s2"]},
-      %{id: "s4", type: :conclusion, confidence: 0.65, evidence: ["s3", "e", "f"], depends_on: ["s3"]}
+      %{
+        id: "s4",
+        type: :conclusion,
+        confidence: 0.65,
+        evidence: ["s3", "e", "f"],
+        depends_on: ["s3"]
+      }
     ],
     context: %{},
     metadata: %{}

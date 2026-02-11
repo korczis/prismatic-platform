@@ -214,7 +214,9 @@ defmodule AppAiMetacognitive.BiasDetection do
       mid = div(length(steps), 2)
       {early, late} = Enum.split(steps, mid)
 
-      early_avg = Enum.sum(Enum.map(early, &Map.get(&1, :confidence, 0.5))) / max(length(early), 1)
+      early_avg =
+        Enum.sum(Enum.map(early, &Map.get(&1, :confidence, 0.5))) / max(length(early), 1)
+
       late_avg = Enum.sum(Enum.map(late, &Map.get(&1, :confidence, 0.5))) / max(length(late), 1)
 
       if late_avg - early_avg > 0.15 do
@@ -345,7 +347,8 @@ defmodule AppAiMetacognitive.BiasDetection do
   defp mitigation_for(:availability_bias) do
     %{
       name: :systematic_evidence_search,
-      description: "Use structured evidence gathering rather than relying on readily available data",
+      description:
+        "Use structured evidence gathering rather than relying on readily available data",
       effectiveness: 0.75
     }
   end
@@ -353,7 +356,8 @@ defmodule AppAiMetacognitive.BiasDetection do
   defp mitigation_for(:anchoring_bias) do
     %{
       name: :consider_multiple_starting_points,
-      description: "Begin analysis from multiple independent starting points to reduce anchor effects",
+      description:
+        "Begin analysis from multiple independent starting points to reduce anchor effects",
       effectiveness: 0.70
     }
   end

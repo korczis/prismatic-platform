@@ -213,7 +213,9 @@ defmodule AppAiMetacognitive.ReasoningPatterns do
     # Step count (more steps = potentially more complete, diminishing returns)
     step_score = min(length(steps) / 5.0, 1.0)
 
-    score = type_diversity * 0.3 + evidence_breadth * 0.25 + conclusion_score * 0.25 + step_score * 0.2
+    score =
+      type_diversity * 0.3 + evidence_breadth * 0.25 + conclusion_score * 0.25 + step_score * 0.2
+
     {:ok, Float.round(min(max(score, 0.0), 1.0), 4)}
   end
 

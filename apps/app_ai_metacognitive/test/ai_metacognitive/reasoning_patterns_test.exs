@@ -211,7 +211,13 @@ defmodule AppAiMetacognitive.ReasoningPatternsTest do
     test "detects missing dependencies" do
       gap_trace = %{
         steps: [
-          %{id: "s1", type: :inference, confidence: 0.8, evidence: ["a"], depends_on: ["missing_step"]}
+          %{
+            id: "s1",
+            type: :inference,
+            confidence: 0.8,
+            evidence: ["a"],
+            depends_on: ["missing_step"]
+          }
         ],
         context: %{},
         metadata: %{}
