@@ -38,7 +38,7 @@ defmodule PrismaticAiAlignmentCore.ContractTest do
       end
 
     quote do
-      unquote_splicing(trait_tests)
+      (unquote_splicing(trait_tests))
     end
   end
 
@@ -242,7 +242,10 @@ defmodule PrismaticAiAlignmentCore.ContractTest do
           describe "#{inspect(unquote(adapter_module))} Observable contract" do
             test "subscribe/3 returns {:ok, term()} or {:error, term()}" do
               adapter = unquote(adapter_factory).()
-              result = unquote(adapter_module).subscribe(adapter, [:alignment_check], fn _ -> :ok end)
+
+              result =
+                unquote(adapter_module).subscribe(adapter, [:alignment_check], fn _ -> :ok end)
+
               assert match?({:ok, _}, result) or match?({:error, _}, result)
             end
 

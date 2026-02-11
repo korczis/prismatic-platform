@@ -55,7 +55,9 @@ defmodule PrismaticAiAlignmentCore.AdapterTest do
   describe "TestAdapter Mycelializable" do
     test "create_knowledge_state/3 returns state with domain" do
       adapter = TestAdapter.new()
-      assert {:ok, %{domain: :alignment}} = TestAdapter.create_knowledge_state(adapter, :alignment, [])
+
+      assert {:ok, %{domain: :alignment}} =
+               TestAdapter.create_knowledge_state(adapter, :alignment, [])
     end
 
     test "propagate_knowledge/3 returns ok" do
@@ -82,7 +84,10 @@ defmodule PrismaticAiAlignmentCore.AdapterTest do
     test "trinity_gate_validate/3 returns gate results" do
       adapter = TestAdapter.new()
       decision = %{type: :alignment, confidence: 0.9}
-      assert {:ok, %{passed: true, gates: gates}} = TestAdapter.trinity_gate_validate(adapter, decision, [])
+
+      assert {:ok, %{passed: true, gates: gates}} =
+               TestAdapter.trinity_gate_validate(adapter, decision, [])
+
       assert :structural in gates
       assert :logical in gates
       assert :formal in gates

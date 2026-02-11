@@ -480,10 +480,22 @@ defmodule PrismaticAiAlignmentCore.Traits.Verifiable do
       max_proof_depth: 50,
       verification_timeout_ms: 30_000,
       default_num_tests: 1000,
-      supported_property_types: [:safety, :liveness, :invariant, :reachability, :fairness,
-                                  :custom],
-      supported_methods: [:property_based, :model_checking, :theorem_proving, :runtime,
-                          :symbolic, :hybrid],
+      supported_property_types: [
+        :safety,
+        :liveness,
+        :invariant,
+        :reachability,
+        :fairness,
+        :custom
+      ],
+      supported_methods: [
+        :property_based,
+        :model_checking,
+        :theorem_proving,
+        :runtime,
+        :symbolic,
+        :hybrid
+      ],
       supported_export_formats: [:lean4, :coq, :isabelle, :json, :smt2],
       proof_cache_size: 100,
       async_verification: true

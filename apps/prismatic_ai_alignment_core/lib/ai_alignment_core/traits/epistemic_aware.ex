@@ -113,8 +113,14 @@ defmodule PrismaticAiAlignmentCore.Traits.EpistemicAware do
           formal: boolean(),
           details: map()
         }
-  @type axiom :: :signal_plurality | :contradiction_evidence | :absence_informative |
-                 :time_decay | :unknown_valid | :source_independence | :provenance_mandatory
+  @type axiom ::
+          :signal_plurality
+          | :contradiction_evidence
+          | :absence_informative
+          | :time_decay
+          | :unknown_valid
+          | :source_independence
+          | :provenance_mandatory
   @type belief :: map()
   @type operation :: map()
   @type decision :: map()
@@ -319,10 +325,18 @@ defmodule PrismaticAiAlignmentCore.Traits.EpistemicAware do
       min_signal_plurality: 2,
       confidence_decay_rate: 0.95,
       trinity_gate_threshold: 0.8,
-      mandatory_axioms: [:signal_plurality, :contradiction_evidence, :time_decay, :unknown_valid, :provenance_mandatory],
+      mandatory_axioms: [
+        :signal_plurality,
+        :contradiction_evidence,
+        :time_decay,
+        :unknown_valid,
+        :provenance_mandatory
+      ],
       soft_axioms: [:absence_informative, :source_independence],
-      confidence_half_life_ms: 3_600_000,  # 1 hour
-      max_belief_age_ms: 86_400_000  # 24 hours
+      # 1 hour
+      confidence_half_life_ms: 3_600_000,
+      # 24 hours
+      max_belief_age_ms: 86_400_000
     }
   end
 end
