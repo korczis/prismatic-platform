@@ -31,7 +31,7 @@ defmodule PrismaticCrawlerCore.Application do
 
     opts = [strategy: :one_for_one, name: PrismaticCrawlerCore.Supervisor]
 
-    Logger.info("Starting PrismaticCrawlerCore.Application")
+    Logger.debug("Starting PrismaticCrawlerCore.Application")
 
     Supervisor.start_link(children, opts)
   end

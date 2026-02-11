@@ -203,7 +203,7 @@ defmodule PrismaticBrowser.BrowserPool do
   @impl true
   @spec handle_cast(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_cast(:warmup, state) do
-    Logger.info("Warming up browser pool (#{state.config.pool_size} instances)")
+    Logger.debug("Warming up browser pool (#{state.config.pool_size} instances)")
 
     pool = Enum.map(1..state.config.pool_size, fn _ ->
       create_session(state.config)
@@ -217,7 +217,7 @@ defmodule PrismaticBrowser.BrowserPool do
   @impl true
   @spec handle_info(term(), term()) :: {:noreply, term()} | {:stop, term(), term()}
   def handle_info(:initialize_pool, state) do
-    Logger.info("Initializing browser pool")
+    Logger.debug("Initializing browser pool")
 
     pool = Enum.map(1..state.config.pool_size, fn _ ->
       create_session(state.config)

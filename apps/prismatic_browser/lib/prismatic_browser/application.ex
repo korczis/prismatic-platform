@@ -16,7 +16,7 @@ defmodule PrismaticBrowser.Application do
   def start(_type, _args) do
     # ARCHER SUPREME HAWKEYE_MODE: Skip browser automation in lightweight mode
     if System.get_env("PRISMATIC_MODE") == "hawkeye" do
-      Logger.info("HAWKEYE_MODE: Skipping PrismaticBrowser - not needed for Visitor Intelligence")
+      Logger.debug("HAWKEYE_MODE: Skipping PrismaticBrowser - not needed for Visitor Intelligence")
       # Return minimal supervisor instead of :ignore to keep Mix happy
       Supervisor.start_link([], strategy: :one_for_one, name: PrismaticBrowser.Supervisor)
     else
@@ -33,9 +33,9 @@ defmodule PrismaticBrowser.Application do
 
       opts = [strategy: :one_for_one, name: PrismaticBrowser.Supervisor]
 
-      Logger.info("Starting PrismaticBrowser application")
-      Logger.info("Browser pool size: #{browser_pool_size()}")
-      Logger.info("Headless mode: #{headless?()}")
+      Logger.debug("Starting PrismaticBrowser application")
+      Logger.debug("Browser pool size: #{browser_pool_size()}")
+      Logger.debug("Headless mode: #{headless?()}")
 
       Supervisor.start_link(children, opts)
     end
