@@ -146,7 +146,7 @@ primary_region = 'fra'
 # Process Groups Configuration
 # =============================================================================
 [processes]
-  app = '/app/bin/prismatic start'
+  app = 'sh -c "export RELEASE_DISTRIBUTION=none && export ECTO_IPV6=true && export PHX_SERVER=true && /app/bin/prismatic start"'
 
 # =============================================================================
 # VM Configuration (Production Optimized)
