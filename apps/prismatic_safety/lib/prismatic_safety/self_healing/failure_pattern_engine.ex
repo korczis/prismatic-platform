@@ -983,11 +983,20 @@ defmodule Prismatic.Safety.SelfHealing.FailurePatternEngine do
     # Apply filters
     filtered =
       Enum.reduce(opts, all_entries, fn
-        {:category, cat}, acc -> Enum.filter(acc, &(Map.get(&1, :category) == cat))
-        {:severity, sev}, acc -> Enum.filter(acc, &(Map.get(&1, :severity) == sev))
-        {:component, comp}, acc -> Enum.filter(acc, &(Map.get(&1, :component) == comp))
-        {:since, dt}, acc -> Enum.filter(acc, &(DateTime.compare(Map.get(&1, :timestamp), dt) == :gt))
-        _, acc -> acc
+        {:category, cat}, acc ->
+          Enum.filter(acc, &(Map.get(&1, :category) == cat))
+
+        {:severity, sev}, acc ->
+          Enum.filter(acc, &(Map.get(&1, :severity) == sev))
+
+        {:component, comp}, acc ->
+          Enum.filter(acc, &(Map.get(&1, :component) == comp))
+
+        {:since, dt}, acc ->
+          Enum.filter(acc, &(DateTime.compare(Map.get(&1, :timestamp), dt) == :gt))
+
+        _, acc ->
+          acc
       end)
 
     filtered

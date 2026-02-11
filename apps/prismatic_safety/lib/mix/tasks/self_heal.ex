@@ -349,7 +349,10 @@ defmodule Mix.Tasks.SelfHeal do
 
           Mix.shell().info("  #{color(:bold)}#{Map.get(event, :id)}#{color(:reset)}")
           Mix.shell().info("    Type: #{Map.get(event, :type)}")
-          Mix.shell().info("    Status: #{status_color}#{Map.get(event, :status)}#{color(:reset)}")
+
+          Mix.shell().info(
+            "    Status: #{status_color}#{Map.get(event, :status)}#{color(:reset)}"
+          )
 
           if Map.get(event, :strategy_id) do
             Mix.shell().info("    Strategy: #{Map.get(event, :strategy_id)}")

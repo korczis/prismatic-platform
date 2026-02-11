@@ -751,7 +751,9 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
   end
 
   defp initiate_healing(failure_event, analysis, state) do
-    Logger.info("[SelfHealingCoordinator] Initiating healing for #{Map.get(failure_event, :component)}")
+    Logger.info(
+      "[SelfHealingCoordinator] Initiating healing for #{Map.get(failure_event, :component)}"
+    )
 
     # Build healing context
     context = %{
@@ -847,8 +849,9 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
 
     # Update component health
     new_component_health =
-      Enum.reduce(Map.get(component_scores, :components, []), state.component_health, fn {comp, score},
-                                                                                  acc ->
+      Enum.reduce(Map.get(component_scores, :components, []), state.component_health, fn {comp,
+                                                                                          score},
+                                                                                         acc ->
         existing = Map.get(acc, comp, %{})
 
         updated = %{
@@ -979,7 +982,7 @@ defmodule Prismatic.Safety.SelfHealing.Coordinator do
       scores =
         Enum.map(components, fn comp ->
           health = Map.get(state.component_health, comp, %{})
-          {comp, (Map.get(health, :score, 1.0)) * 100}
+          {comp, Map.get(health, :score, 1.0) * 100}
         end)
 
       average = Enum.sum(Enum.map(scores, fn {_, s} -> s end)) / length(scores)
