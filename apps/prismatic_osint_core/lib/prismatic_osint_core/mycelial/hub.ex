@@ -380,7 +380,7 @@ defmodule PrismaticOsintCore.Mycelial.Hub do
     # Schedule periodic cross-domain checks
     schedule_cross_domain_check()
 
-    Logger.info("[Mycelial.Hub] Initialized with #{map_size(initial_domains)} domains")
+    Logger.debug("[Mycelial.Hub] Initialized with #{map_size(initial_domains)} domains")
 
     {:ok, state}
   end

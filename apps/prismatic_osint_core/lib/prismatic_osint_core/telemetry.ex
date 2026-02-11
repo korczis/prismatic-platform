@@ -89,7 +89,7 @@ defmodule PrismaticOsintCore.Telemetry do
     attach_circuit_breaker_handlers()
     attach_rate_limiter_handlers()
 
-    Logger.info("OSINT telemetry handlers attached")
+    Logger.debug("OSINT telemetry handlers attached")
     :ok
   end
 

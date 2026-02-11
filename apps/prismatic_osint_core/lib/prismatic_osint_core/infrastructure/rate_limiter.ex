@@ -293,7 +293,7 @@ defmodule PrismaticOsintCore.Infrastructure.RateLimiter do
     # Schedule periodic refill
     schedule_refill()
 
-    Logger.info("Rate limiter started with #{map_size(@source_limits)} configured sources")
+    Logger.debug("Rate limiter started with #{map_size(@source_limits)} configured sources")
 
     {:ok, %{}}
   end

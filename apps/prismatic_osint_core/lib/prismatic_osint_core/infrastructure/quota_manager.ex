@@ -288,7 +288,7 @@ defmodule PrismaticOsintCore.Infrastructure.QuotaManager do
       opts: opts
     }
 
-    Logger.info("[QuotaManager] Initialized with #{map_size(quotas)} source quotas")
+    Logger.debug("[QuotaManager] Initialized with #{map_size(quotas)} source quotas")
 
     {:ok, state}
   end

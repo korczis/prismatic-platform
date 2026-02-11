@@ -522,7 +522,7 @@ defmodule PrismaticOsintCore.Investigation.Supervisor do
       {Task.Supervisor, name: @task_supervisor_name}
     ]
 
-    Logger.info(
+    Logger.debug(
       "Starting Investigation supervisor with #{length(children)} children",
       children: Enum.map(children, fn {mod, _} -> mod end)
     )

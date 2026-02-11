@@ -31,7 +31,7 @@ defmodule PrismaticOsintCore.Application do
   def start(_type, _args) do
     # ARCHER SUPREME HAWKEYE_MODE: Skip OSINT in lightweight mode
     if System.get_env("PRISMATIC_MODE") == "hawkeye" do
-      Logger.info(
+      Logger.debug(
         "HAWKEYE_MODE: Skipping PrismaticOsintCore - not needed for Visitor Intelligence"
       )
 
@@ -50,7 +50,7 @@ defmodule PrismaticOsintCore.Application do
         PrismaticOsintCore.Investigation.Supervisor
       ]
 
-      Logger.info("Starting PrismaticOsintCore application with #{length(children)} children")
+      Logger.debug("Starting PrismaticOsintCore application with #{length(children)} children")
 
       opts = [strategy: :one_for_one, name: PrismaticOsintCore.Supervisor]
       Supervisor.start_link(children, opts)
