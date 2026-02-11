@@ -13,14 +13,14 @@ defmodule AppIdeWeb.Endpoint do
 
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [
-      connect_info: [session: @session_options],
+      connect_info: [:user_agent, session: @session_options],
       timeout: 45_000,
       transport_log: false,
       check_origin: false,
       compress: true
     ],
     longpoll: [
-      connect_info: [session: @session_options],
+      connect_info: [:user_agent, session: @session_options],
       check_origin: false
     ]
 

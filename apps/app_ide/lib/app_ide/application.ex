@@ -15,6 +15,8 @@ defmodule AppIde.Application do
 
       Supervisor.start_link([], strategy: :one_for_one, name: AppIde.NoopSupervisor)
     else
+
+
       children = [
         # PubSub for real-time updates between IDE sessions
         {Phoenix.PubSub, name: AppIde.PubSub},
@@ -31,6 +33,15 @@ defmodule AppIde.Application do
         # Claude Code relay infrastructure
         {AppIde.Claude.ProcessManager, []},
         {AppIde.Claude.Relay, []},
+
+        # AIAD Command Center - dynamic discovery and hot-reload
+        # AIAD Command Center - dynamic discovery and hot-reload
+        AppIde.AIAD.Registry,
+        AppIde.AIAD.QualityDNA,
+        AppIde.AIAD.Watcher,
+
+        # Git Integration
+        AppIde.Git.Server,
 
         # Audit logger - records all operations
         {AppIde.Telemetry.AuditLogger, []},

@@ -19,12 +19,27 @@ defmodule AppIdeWeb.Router do
 
     live "/", IdeLive, :index
     live "/session/:session_id", IdeLive, :session
+
+    # AIAD Command Center routes
+    live "/aiad", AIADLive, :dashboard
+    live "/aiad/:type", AIADLive, :type_list
+    live "/aiad/:type/:id", AIADLive, :detail
   end
 
   scope "/ide/api", AppIdeWeb do
     pipe_through :api
 
     get "/health", HealthController, :index
+
+    # AIAD API endpoints
+    get "/aiad/stats", AIADController, :stats
+    get "/aiad/resources", AIADController, :list_resources
+    get "/aiad/resources/:type", AIADController, :list_by_type
+    get "/aiad/resources/:type/:id", AIADController, :show_resource
+    get "/aiad/search", AIADController, :search
+    post "/aiad/rescan", AIADController, :rescan
+    get "/aiad/quality", AIADController, :quality
+    get "/aiad/sessions", AIADController, :sessions
   end
 
   # Development routes

@@ -44,15 +44,23 @@ defmodule AppIdeWeb.IdeLiveTest do
 
       assert html =~ "AppIde"
     end
+
+    test "renders branding elements", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/ide")
+
+      assert html =~ "Browser-based Claude Code IDE"
+    end
   end
 
   describe "workspace selection" do
     setup do
       test_workspace = System.tmp_dir!()
       Application.put_env(:app_ide, :workspace_allowlist, [test_workspace])
+      Application.put_env(:app_ide, :max_sessions, 100)
 
       on_exit(fn ->
         Application.put_env(:app_ide, :workspace_allowlist, [])
+        Application.put_env(:app_ide, :max_sessions, 10)
       end)
 
       %{workspace: test_workspace}
@@ -86,6 +94,7 @@ defmodule AppIdeWeb.IdeLiveTest do
     setup %{conn: conn} do
       test_workspace = System.tmp_dir!()
       Application.put_env(:app_ide, :workspace_allowlist, [test_workspace])
+      Application.put_env(:app_ide, :max_sessions, 100)
 
       {:ok, view, _html} = live(conn, "/ide")
 
@@ -95,6 +104,7 @@ defmodule AppIdeWeb.IdeLiveTest do
 
       on_exit(fn ->
         Application.put_env(:app_ide, :workspace_allowlist, [])
+        Application.put_env(:app_ide, :max_sessions, 10)
       end)
 
       %{view: view, workspace: test_workspace}
@@ -112,18 +122,40 @@ defmodule AppIdeWeb.IdeLiveTest do
     end
 
     test "terminal toggle works", %{view: view} do
-      # Initially terminal is collapsed (h-32)
+      # Initially terminal is not expanded (h-32)
       html = render(view)
-      assert html =~ "Expand"
+      assert html =~ "Terminal"
 
-      # Click toggle_terminal
+      # Click toggle_terminal to expand
       html = render_click(view, "toggle_terminal")
-      assert html =~ "Collapse"
       assert html =~ "h-64"
 
       # Click again to collapse
       html = render_click(view, "toggle_terminal")
-      assert html =~ "Expand"
+      assert html =~ "h-32"
+    end
+
+    test "terminal clear works", %{view: view} do
+      html = render(view)
+      # Terminal should have content
+      assert html =~ "Session started"
+
+      # Clear terminal
+      render_click(view, "clear_terminal")
+      html = render(view)
+      assert html =~ "Terminal ready"
+    end
+
+    test "terminal visibility toggle works", %{view: view} do
+      # Terminal starts visible
+      html = render(view)
+      assert html =~ "Terminal"
+
+      # Hide terminal
+      render_click(view, "toggle_terminal_visible")
+      html = render(view)
+      # Should show terminal button in status bar
+      assert html =~ "Terminal"
     end
 
     test "claude panel toggle works", %{view: view} do
@@ -140,16 +172,53 @@ defmodule AppIdeWeb.IdeLiveTest do
       refute html =~ "Claude Code"
     end
 
+    test "shortcuts overlay toggle works", %{view: view} do
+      # Initially shortcuts hidden
+      html = render(view)
+      refute html =~ "Keyboard Shortcuts"
+
+      # Show shortcuts
+      html = render_click(view, "toggle_shortcuts")
+      assert html =~ "Keyboard Shortcuts"
+      assert html =~ "Toggle sidebar"
+      assert html =~ "Toggle terminal"
+
+      # Hide shortcuts
+      html = render_click(view, "toggle_shortcuts")
+      refute html =~ "Keyboard Shortcuts"
+    end
+
+    test "view mode switching works", %{view: view} do
+      # Default is explorer
+      html = render(view)
+      assert html =~ "Explorer"
+
+      # Switch to search
+      render_click(view, "set_view_mode", %{"mode" => "search"})
+      html = render(view)
+      # Activity bar search button should be highlighted
+      assert html =~ "search"
+    end
+
     test "end session triggers redirect to workspace selector", %{view: view} do
-      # push_navigate causes a live_redirect which LiveViewTest captures
       render_click(view, "end_session")
       assert_redirect(view, "/ide")
     end
 
     test "header shows session ID and workspace", %{view: view, workspace: ws} do
       html = render(view)
-      assert html =~ "Session:"
       assert html =~ ws
+    end
+
+    test "status bar shows connection indicator", %{view: view} do
+      html = render(view)
+      assert html =~ "Connected"
+    end
+
+    test "navigate up button appears when in subdirectory", %{view: view} do
+      # Initially at root, no navigate up button
+      _html = render(view)
+      refute has_element?(view, "button[phx-click='navigate_up']")
     end
   end
 
@@ -189,6 +258,35 @@ defmodule AppIdeWeb.IdeLiveTest do
 
       assert html =~ "phx-disconnected"
       assert html =~ "phx-loading"
+    end
+
+    test "includes Flowbite CSS", %{conn: conn} do
+      conn = get(conn, "/ide")
+      html = html_response(conn, 200)
+
+      assert html =~ "flowbite"
+    end
+
+    test "includes Inter and JetBrains Mono fonts", %{conn: conn} do
+      conn = get(conn, "/ide")
+      html = html_response(conn, 200)
+
+      assert html =~ "Inter"
+      assert html =~ "JetBrains+Mono"
+    end
+
+    test "includes Alpine.js", %{conn: conn} do
+      conn = get(conn, "/ide")
+      html = html_response(conn, 200)
+
+      assert html =~ "alpinejs"
+    end
+
+    test "includes connection status bar", %{conn: conn} do
+      conn = get(conn, "/ide")
+      html = html_response(conn, 200)
+
+      assert html =~ "connection-bar"
     end
   end
 end

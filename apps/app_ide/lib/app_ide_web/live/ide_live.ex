@@ -71,7 +71,11 @@ defmodule AppIdeWeb.IdeLive do
       |> assign(:active_jobs_count, 0)
       # File view and context menu state
       |> assign(:file_view_mode, :tree)
+      |> assign(:file_view_mode, :tree)
       |> assign(:context_menu, nil)
+      # Git state
+      |> assign(:git_status, %{staged: [], unstaged: [], untracked: []})
+      |> assign(:git_commit_message, "")
       # Mobile-first state
       |> assign(:device_info, device_info)
       |> assign(:device_class, device_info.class)
@@ -416,6 +420,61 @@ defmodule AppIdeWeb.IdeLive do
      |> push_navigate(to: ~p"/ide")}
   end
 
+  @impl true
+  def handle_event("git_refresh", _params, socket) do
+    socket =
+      if is_nil(socket.assigns[:git_status]),
+        do: assign(socket, :git_status, %{staged: [], unstaged: [], untracked: []}),
+        else: socket
+
+    case AppIde.Git.Client.status(socket.assigns.workspace) do
+      {:ok, status} ->
+        {:noreply, assign(socket, :git_status, status)}
+
+      {:error, _reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to refresh git status")}
+    end
+  end
+
+  @impl true
+  def handle_event("git_stage", %{"file" => file}, socket) do
+    AppIde.Git.Client.stage(socket.assigns.workspace, file)
+    handle_event("git_refresh", %{}, socket)
+  end
+
+  @impl true
+  def handle_event("git_unstage", %{"file" => file}, socket) do
+    AppIde.Git.Client.unstage(socket.assigns.workspace, file)
+    handle_event("git_refresh", %{}, socket)
+  end
+
+  @impl true
+  def handle_event("git_commit_change", %{"value" => message}, socket) do
+    {:noreply, assign(socket, :git_commit_message, message)}
+  end
+
+  @impl true
+  def handle_event("git_commit", _params, socket) do
+    message = socket.assigns.git_commit_message
+
+    if message != "" do
+      case AppIde.Git.Client.commit(socket.assigns.workspace, message) do
+        {:ok, _output} ->
+          socket =
+            socket
+            |> put_flash(:info, "Changes committed")
+            |> assign(:git_commit_message, "")
+
+          handle_event("git_refresh", %{}, socket)
+
+        {:error, output} ->
+          {:noreply, put_flash(socket, :error, "Commit failed: #{output}")}
+      end
+    else
+      {:noreply, socket}
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # Info Handlers
   # ---------------------------------------------------------------------------
@@ -686,8 +745,21 @@ defmodule AppIdeWeb.IdeLive do
               phx-click="navigate_to_aiad"
               role="tab"
             >
+              <span class="font-bold text-xs">A</span>
+            </button>
+            <button
+              class="w-8 h-8 rounded flex items-center justify-center text-ide-text-dim hover:text-ide-text hover:bg-ide-hover transition-colors"
+              data-tooltip="Source Control"
+              aria-label="Source Control"
+              phx-click="set_view_mode"
+              phx-value-mode="git"
+              role="tab"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.6,9.45c-1.39-1.29-3.41-1.29-4.8,0c-1.78,1.66-0.34,4.2,1.35,4.72C8.52,14.39,8.1,14.97,8,15.75c-0.29,0-5-0.75-5-3.5
+                    c0-1.5,1-3.5,3.01-3.5L6,8.74c0.01-0.09,0.01-0.18,0.01-0.28C6.01,5.34,8.47,3,11.5,3c2.97,0,5.4,2.23,5.5,5.17
+                    c1.68,0.18,3,1.6,3,3.33c0,1.85-1.51,3.36-3.37,3.36c-0.38,0-0.75-0.06-1.1-0.19c-0.21,0.58-0.65,1.06-1.19,1.38" />
+                <circle cx="12" cy="18" r="2" />
               </svg>
             </button>
             <button
@@ -736,6 +808,92 @@ defmodule AppIdeWeb.IdeLive do
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
               </svg>
             </button>
+
+            <%!-- Git View --%>
+            <div :if={@view_mode == :git} class="flex flex-col h-full bg-ide-bg min-h-0">
+              <div class="flex items-center justify-between px-3 py-2 border-b border-ide-border shrink-0">
+                <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-widest">Source Control</span>
+                <button
+                  phx-click="git_refresh"
+                  class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
+                  title="Refresh Status"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-2 min-h-0">
+                <%!-- Staged Changes --%>
+                <div class="mb-4">
+                  <div class="flex items-center justify-between mb-1 px-1">
+                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">Staged</span>
+                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">{length(@git_status.staged)}</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <div :for={file <- @git_status.staged} class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs">
+                      <span class="text-ide-text truncate" title={file}>{format_git_file(file)}</span>
+                      <button
+                        phx-click="git_unstage"
+                        phx-value-file={file}
+                        class="opacity-0 group-hover:opacity-100 p-0.5 text-ide-text-dim hover:text-ide-text transition-opacity"
+                        title="Unstage Changes"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div :if={@git_status.staged == []} class="text-xs text-ide-text-muted italic px-2">No staged changes</div>
+                  </div>
+                </div>
+
+                <%!-- Unstaged Changes --%>
+                <div class="mb-4">
+                  <div class="flex items-center justify-between mb-1 px-1">
+                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">Changes</span>
+                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">{length(@git_status.unstaged) + length(@git_status.untracked)}</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    <div :for={file <- @git_status.unstaged ++ @git_status.untracked} class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs">
+                      <span class="text-ide-text-secondary truncate" title={file}>{format_git_file(file)}</span>
+                      <button
+                        phx-click="git_stage"
+                        phx-value-file={file}
+                        class="opacity-0 group-hover:opacity-100 p-0.5 text-ide-text-dim hover:text-ide-text transition-opacity"
+                        title="Stage Changes"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div :if={@git_status.unstaged == [] && @git_status.untracked == []} class="text-xs text-ide-text-muted italic px-2">No changes</div>
+                  </div>
+                </div>
+              </div>
+
+              <%!-- Commit Box --%>
+              <div class="p-3 border-t border-ide-border shrink-0">
+                <textarea
+                  class="w-full bg-ide-surface border border-ide-border rounded p-2 text-xs text-ide-text placeholder-ide-text-dim focus:border-indigo-500/50 focus:outline-none mb-2 resize-none"
+                  rows="3"
+                  placeholder="Commit message..."
+                  phx-keyup="git_commit_change"
+                >{@git_commit_message}</textarea>
+                <button
+                  phx-click="git_commit"
+                  disabled={@git_status.staged == [] || @git_commit_message == ""}
+                  class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-ide-surface disabled:text-ide-text-muted text-white text-xs font-semibold py-1.5 rounded transition-colors flex items-center justify-center gap-2"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                  </svg>
+                  Commit
+                </button>
+              </div>
+            </div>
 
             <%!-- Spacer --%>
             <div class="flex-1"></div>
@@ -1357,5 +1515,9 @@ defmodule AppIdeWeb.IdeLive do
         |> put_flash(:error, "Claude relay error: #{inspect(reason)}")
         |> add_terminal_line("Claude error: #{inspect(reason)}")
     end
+  end
+
+  defp format_git_file(file) do
+    Path.basename(file)
   end
 end

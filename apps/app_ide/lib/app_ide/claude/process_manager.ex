@@ -271,6 +271,11 @@ defmodule AppIde.Claude.ProcessManager do
 
     case cli_path do
       {:error, reason} ->
+        Logger.error(
+          "[AppIde.Claude.ProcessManager] Cannot spawn process: #{inspect(reason)}. " <>
+            "Ensure 'claude' CLI is installed and in PATH, or set :claude_cli_path in :app_ide config."
+        )
+
         {:error, reason}
 
       path ->
@@ -279,20 +284,29 @@ defmodule AppIde.Claude.ProcessManager do
 
         process_id = generate_process_id(job_id)
 
-        port =
-          Port.open({:spawn_executable, path}, [
-            :binary,
-            :exit_status,
-            :stderr_to_stdout,
-            {:args, args},
-            {:cd, job_spec.workspace},
-            {:env, env}
-          ])
+        try do
+          port =
+            Port.open({:spawn_executable, path}, [
+              :binary,
+              :exit_status,
+              :stderr_to_stdout,
+              {:args, args},
+              {:cd, job_spec.workspace},
+              {:env, env}
+            ])
 
-        os_pid = extract_os_pid(port)
-        timer_ref = schedule_timeout(process_id, job_spec.timeout_ms)
+          os_pid = extract_os_pid(port)
+          timer_ref = schedule_timeout(process_id, job_spec.timeout_ms)
 
-        {:ok, process_id, port, os_pid, timer_ref}
+          {:ok, process_id, port, os_pid, timer_ref}
+        rescue
+          error ->
+            Logger.error(
+              "[AppIde.Claude.ProcessManager] Failed to open port for #{path}: #{Exception.message(error)}"
+            )
+
+            {:error, {:port_open_failed, Exception.message(error)}}
+        end
     end
   end
 
@@ -300,10 +314,18 @@ defmodule AppIde.Claude.ProcessManager do
     args = [
       "--print",
       "--output-format",
-      "stream-json",
-      "--allowedTools",
-      Enum.join(job_spec.allowed_tools, ",")
+      "stream-json"
     ]
+
+    # Only add --allowedTools if the list is non-empty
+    args =
+      case job_spec.allowed_tools do
+        tools when is_list(tools) and tools != [] ->
+          args ++ ["--allowedTools", Enum.join(tools, ",")]
+
+        _ ->
+          args
+      end
 
     args =
       if job_spec.type == :suggest_diff do

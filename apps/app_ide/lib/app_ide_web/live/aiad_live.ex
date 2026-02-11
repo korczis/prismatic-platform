@@ -685,8 +685,8 @@ defmodule AppIdeWeb.AIADLive do
             <span class={["w-1.5 h-1.5 rounded-full", if(@connected, do: "bg-emerald-400", else: "bg-red-400")]}></span>
             <span class="text-[10px] text-ide-text-dim">{if @connected, do: "Connected", else: "Reconnecting"}</span>
           </div>
-          <span :if={@active_type} class="text-[10px] text-ide-text-dim font-mono">
-            {Map.get(@type_labels, @active_type)} ({length(@resources)})
+          <span :if={@active_type && is_list(@resources)} class="text-[10px] text-ide-text-dim font-mono">
+            {Map.get(@type_labels, @active_type, to_string(@active_type))} ({length(@resources)})
           </span>
         </div>
         <div class="flex items-center gap-3">

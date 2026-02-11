@@ -75,6 +75,7 @@ defmodule AppIdeWeb do
 
       # Core UI components
       import AppIdeWeb.CoreComponents
+      import AppIdeWeb.MobileComponents
 
       # Shortcut for generating JS commands
       alias Phoenix.LiveView.JS
