@@ -71,7 +71,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   @spec init(list()) :: {:ok, term()} | {:error, term()}
   def init(_opts) do
     db_path = get_db_path()
-    Logger.info("Starting DuckDB connection pool: #{db_path}")
+    Logger.debug("Starting DuckDB connection pool: #{db_path}")
 
     with {:ok, db} <- Duckdbex.open(db_path),
          {:ok, conn} <- Duckdbex.connection(db) do
@@ -219,7 +219,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
   ## Private Functions
 
   defp initialize_schema(conn) do
-    Logger.info("Initializing DuckDB knowledge schema...")
+    Logger.debug("Initializing DuckDB knowledge schema...")
 
     # Create agents table
     Duckdbex.query(conn, """
@@ -295,7 +295,7 @@ defmodule PrismaticStorage.DuckDB.ConnectionPool do
     Duckdbex.query(conn, "CREATE INDEX IF NOT EXISTS idx_commands_name ON commands(name)")
     Duckdbex.query(conn, "CREATE INDEX IF NOT EXISTS idx_documentation_category ON documentation(category)")
 
-    Logger.info("DuckDB schema initialized successfully")
+    Logger.debug("DuckDB schema initialized successfully")
   end
 
   defp schedule_health_check do
