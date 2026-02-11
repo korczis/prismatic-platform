@@ -1379,20 +1379,28 @@ defmodule Prismatic.Safety.Prediction.QualityPredictionEngine do
   end
 
   defp trigger_auto_evolution(severity, _predictions) do
-    Logger.info("[QualityPredictionEngine] Triggering auto-evolution for #{severity} alert")
+    # Skip in production releases where mix binary is not available
+    if not function_exported?(Mix, :env, 0) or System.find_executable("mix") == nil do
+      Logger.debug(
+        "[QualityPredictionEngine] Skipping auto-evolution in production release (#{severity})"
+      )
+    else
+      Logger.info("[QualityPredictionEngine] Triggering auto-evolution for #{severity} alert")
 
-    # Start autoevolve in background task
-    Task.Supervisor.start_child(
-      Prismatic.Safety.TaskSupervisor,
-      fn ->
-        try do
-          {_output, _exit_code} =
-            System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
-        rescue
-          e -> Logger.warning("[QualityPredictionEngine] Autoevolve task failed: #{inspect(e)}")
+      # Start autoevolve in background task
+      Task.Supervisor.start_child(
+        Prismatic.Safety.TaskSupervisor,
+        fn ->
+          try do
+            {_output, _exit_code} =
+              System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+          rescue
+            e ->
+              Logger.warning("[QualityPredictionEngine] Autoevolve task failed: #{inspect(e)}")
+          end
         end
-      end
-    )
+      )
+    end
   end
 
   defp notify_safety_systems(severity, predictions) do

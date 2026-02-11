@@ -532,7 +532,10 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_crawler: :permanent,
           prismatic_agents: :permanent,
           prismatic_kernel: :permanent,
-          prismatic_presales: :permanent
+          prismatic_presales: :permanent,
+          # Safety monitoring is non-critical for serving requests.
+          # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
+          prismatic_safety: :transient
         ],
         version: "0.3.0",
         steps: [:assemble, :tar],

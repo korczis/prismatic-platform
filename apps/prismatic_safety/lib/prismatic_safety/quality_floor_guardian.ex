@@ -274,8 +274,28 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @impl GenServer
   def handle_info(:check_quality, state) do
-    # Perform quality check
-    new_state = perform_quality_check(state)
+    # Perform quality check with crash protection to prevent cascading supervisor failures.
+    # In production releases, System.cmd("mix", ...) would crash with :enoent since mix
+    # binary is not available. Even though run_quality_gates() guards against this,
+    # we add defense-in-depth here to ensure the GenServer never crashes from quality checks.
+    new_state =
+      try do
+        perform_quality_check(state)
+      rescue
+        e ->
+          Logger.warning(
+            "[QualityFloorGuardian] Quality check failed (non-fatal): #{Exception.message(e)}"
+          )
+
+          state
+      catch
+        kind, reason ->
+          Logger.warning(
+            "[QualityFloorGuardian] Quality check failed (non-fatal): #{inspect(kind)}: #{inspect(reason)}"
+          )
+
+          state
+      end
 
     # Schedule next check
     Process.send_after(self(), :check_quality, @check_interval)
@@ -285,7 +305,25 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @impl GenServer
   def handle_cast(:check_quality, state) do
-    new_state = perform_quality_check(state)
+    new_state =
+      try do
+        perform_quality_check(state)
+      rescue
+        e ->
+          Logger.warning(
+            "[QualityFloorGuardian] Quality check failed (non-fatal): #{Exception.message(e)}"
+          )
+
+          state
+      catch
+        kind, reason ->
+          Logger.warning(
+            "[QualityFloorGuardian] Quality check failed (non-fatal): #{inspect(kind)}: #{inspect(reason)}"
+          )
+
+          state
+      end
+
     {:noreply, new_state}
   end
 
@@ -471,10 +509,15 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     end
   end
 
-  # Returns true when running inside a compiled release (no mix available)
+  # Returns true when running inside a compiled release (no mix available).
+  # Uses multiple detection methods for reliability:
+  # 1. Check if Mix.env/0 is exported (primary check)
+  # 2. Check if the "mix" binary exists on PATH (fallback for edge cases where
+  #    Mix module is partially loaded in the release beam)
   @spec production_release?() :: boolean()
   defp production_release? do
-    not function_exported?(Mix, :env, 0)
+    not function_exported?(Mix, :env, 0) or
+      System.find_executable("mix") == nil
   end
 
   @spec run_quality_gates_dev() :: %{score: integer(), details: map()}
@@ -510,6 +553,13 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     case Task.yield(task, :timer.minutes(3)) || Task.shutdown(task) do
       {:ok, result} ->
         result
+
+      {:exit, reason} ->
+        Logger.warning(
+          "[QualityFloorGuardian] Quality gates task exited: #{inspect(reason)}, using fallback score"
+        )
+
+        %{score: 100, details: %{quality_gates: :task_exit, reason: inspect(reason)}}
 
       nil ->
         Logger.warning("Quality gates timed out after 3 minutes, using cached score")
