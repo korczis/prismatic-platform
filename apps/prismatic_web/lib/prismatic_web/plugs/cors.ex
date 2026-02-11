@@ -173,9 +173,17 @@ defmodule PrismaticWeb.Plugs.CORS do
 
     case env do
       "prod" ->
-        # Production should have explicitly configured origins
-        Logger.warning("CORS origins not configured for production. Using restrictive defaults.")
-        []
+        # Production: use fly.dev domains and configured domain if available
+        prod_origins = [
+          "https://prismatic.fly.dev",
+          "https://prismatic-staging.fly.dev",
+          "https://prismatic-prod.fly.dev"
+        ]
+
+        case System.get_env("PHX_HOST") do
+          nil -> prod_origins
+          host -> ["https://#{host}" | prod_origins]
+        end
 
       "test" ->
         ["http://localhost:4002", "http://127.0.0.1:4002"]
@@ -189,7 +197,6 @@ defmodule PrismaticWeb.Plugs.CORS do
           "http://127.0.0.1:4000",
           "http://127.0.0.1:4001",
           "http://127.0.0.1:4002",
-          # Common development ports
           "http://localhost:3000",
           "http://localhost:8000",
           "http://localhost:8080"

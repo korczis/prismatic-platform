@@ -527,8 +527,14 @@ defmodule Prismatic.OSINT.SourcesLoader do
   @spec get_stats() :: {:ok, map()} | {:error, term()}
   def get_stats do
     with {:ok, adapter} <- get_or_create_adapter() do
-      {:ok, PrismaticStorageMeilisearch.get_metrics(adapter)}
+      case PrismaticStorageMeilisearch.get_metrics(adapter) do
+        metrics when is_map(metrics) -> {:ok, metrics}
+        {:error, reason} -> {:error, reason}
+        other -> {:error, {:unexpected_metrics_response, other}}
+      end
     end
+  rescue
+    e -> {:error, {:get_stats_failed, Exception.message(e)}}
   end
 
   # Private Functions
@@ -633,11 +639,18 @@ defmodule Prismatic.OSINT.SourcesLoader do
         end
 
       {:error, reason} ->
-        Logger.error("""
-        [OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}
-        """)
+        Logger.error(
+          "[OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}"
+        )
 
         {:error, reason}
+
+      unexpected ->
+        Logger.error(
+          "[OSINT Sources] Meilisearch health check returned unexpected result: #{inspect(unexpected)}"
+        )
+
+        {:error, {:unexpected_response, unexpected}}
     end
   end
 

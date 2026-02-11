@@ -115,7 +115,7 @@ defmodule Prismatic.Healing.AutoFixer do
         {:ok, :no_fix_needed}
 
       :manual_review ->
-        Logger.info(
+        Logger.debug(
           "[AutoFixer] Warning requires manual review: #{String.slice(message, 0, 100)}"
         )
 
@@ -235,8 +235,7 @@ defmodule Prismatic.Healing.AutoFixer do
   defp apply_fix_strategy(:restart_genserver, message, _metadata) do
     case extract_genserver_name(message) do
       {:ok, name} ->
-        Logger.info("[AutoFixer] Would restart GenServer: #{name}")
-        # Actual restart would require process lookup and supervisor interaction
+        Logger.debug("[AutoFixer] Would restart GenServer: #{name}")
         {:ok, :no_fix_needed}
 
       :error ->
@@ -247,7 +246,7 @@ defmodule Prismatic.Healing.AutoFixer do
   defp apply_fix_strategy(:add_missing_module, message, _metadata) do
     case extract_module_name(message) do
       {:ok, module} ->
-        Logger.info("[AutoFixer] Would add missing module: #{module}")
+        Logger.debug("[AutoFixer] Would add missing module: #{module}")
         store_fix_intention(:add_module, %{module: module})
         {:ok, :no_fix_needed}
 

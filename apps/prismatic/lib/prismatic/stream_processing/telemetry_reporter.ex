@@ -539,15 +539,23 @@ defmodule Prismatic.StreamProcessing.TelemetryReporter do
   defp log_metrics_report(metrics, config) do
     report = generate_comprehensive_report(metrics, config)
 
-    Logger.info("""
-    [TelemetryReporter] Stream Processing Metrics Report
-    ================================================
-    Throughput: #{report.throughput.events_per_second} events/sec
-    Latency: #{Float.round(report.latency.average_ms, 1)}ms avg
-    Pipeline: #{report.pipeline.events_produced} produced, #{report.pipeline.events_consumed} consumed
-    Success Rate: #{Float.round(report.pipeline.success_rate, 1)}%
-    System Load: #{Float.round(report.health.system_load * 100, 1)}%
-    """)
+    # Only log if there is actual activity to report
+    has_activity =
+      report.pipeline.events_produced > 0 or
+        report.pipeline.events_consumed > 0 or
+        report.errors.processing_errors > 0
+
+    if has_activity do
+      Logger.info("""
+      [TelemetryReporter] Stream Processing Metrics Report
+      ================================================
+      Throughput: #{report.throughput.events_per_second} events/sec
+      Latency: #{Float.round(report.latency.average_ms, 1)}ms avg
+      Pipeline: #{report.pipeline.events_produced} produced, #{report.pipeline.events_consumed} consumed
+      Success Rate: #{Float.round(report.pipeline.success_rate, 1)}%
+      System Load: #{Float.round(report.health.system_load * 100, 1)}%
+      """)
+    end
 
     if report.errors.processing_errors > 0 or report.errors.batch_errors > 0 do
       Logger.warning(

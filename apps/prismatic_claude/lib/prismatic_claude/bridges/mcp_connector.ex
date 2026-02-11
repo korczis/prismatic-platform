@@ -40,7 +40,8 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   require Logger
 
   @mcp_base_url "http://localhost:4000/api/mcp"
-  @reconnect_interval 5_000
+  @initial_reconnect_interval 5_000
+  @max_reconnect_interval 300_000
   @request_timeout 30_000
 
   ## Client API
@@ -112,6 +113,7 @@ defmodule PrismaticClaude.Bridges.McpConnector do
       tools: [],
       capabilities: [],
       event_subscribers: [],
+      reconnect_interval: @initial_reconnect_interval,
       stats: %{
         requests: 0,
         errors: 0,
@@ -234,13 +236,14 @@ defmodule PrismaticClaude.Bridges.McpConnector do
   def handle_info(:connect, state) do
     case attempt_connection() do
       :ok ->
-        Logger.info("[McpConnector] ✓ Connected to Prismatic MCP server")
+        Logger.info("[McpConnector] Connected to Prismatic MCP server")
 
         # Fetch initial data
         send(self(), :fetch_capabilities)
 
         new_state = %{state |
           connected: true,
+          reconnect_interval: @initial_reconnect_interval,
           last_ping: DateTime.utc_now() |> DateTime.truncate(:second)
         }
 
@@ -249,11 +252,17 @@ defmodule PrismaticClaude.Bridges.McpConnector do
         {:noreply, new_state}
 
       {:error, reason} ->
-        Logger.warning("[McpConnector] Failed to connect: #{inspect(reason)}, retrying in #{@reconnect_interval}ms...")
+        current_interval = Map.get(state, :reconnect_interval, @initial_reconnect_interval)
+        # Exponential backoff: double interval up to max
+        next_interval = min(current_interval * 2, @max_reconnect_interval)
 
-        Process.send_after(self(), :connect, @reconnect_interval)
+        Logger.debug(
+          "[McpConnector] MCP server unavailable: #{inspect(reason)}, next retry in #{div(current_interval, 1000)}s"
+        )
 
-        {:noreply, %{state | connected: false}}
+        Process.send_after(self(), :connect, current_interval)
+
+        {:noreply, %{state | connected: false, reconnect_interval: next_interval}}
     end
   end
 

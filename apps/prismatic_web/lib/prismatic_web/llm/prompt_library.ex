@@ -119,7 +119,17 @@ defmodule PrismaticWeb.PromptLibrary do
   @spec search_by_filters(term()) :: term()
   def search_by_filters(%{} = filters) do
     limit = Map.get(filters, :limit, 20)
-    status = Map.get(filters, "status", "published")
+
+    # Map legacy "published" to :stable (Ecto.Enum values: :draft, :stable, :deprecated)
+    status =
+      case Map.get(filters, "status", "stable") do
+        "published" -> :stable
+        "draft" -> :draft
+        "deprecated" -> :deprecated
+        "stable" -> :stable
+        atom when is_atom(atom) -> atom
+        _other -> :stable
+      end
 
     query =
       from(p in LlmPrompts,

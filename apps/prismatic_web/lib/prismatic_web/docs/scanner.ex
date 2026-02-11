@@ -85,7 +85,9 @@ defmodule PrismaticWeb.Docs.Scanner do
           scanned_at: DateTime.truncate(DateTime.utc_now(), :second)
         }
 
-        Logger.info("Documentation scan completed: #{summary.total_count} files analyzed")
+        if summary.total_count > 0 do
+          Logger.info("Documentation scan completed: #{summary.total_count} files analyzed")
+        end
         {:ok, result}
       end
     rescue

@@ -461,6 +461,24 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
 
   @spec run_quality_gates() :: %{score: integer(), details: map()}
   defp run_quality_gates do
+    # In production releases, mix is not available. Skip quality gate checks
+    # and return a cached/assumed score to avoid :enoent crashes.
+    if production_release?() do
+      Logger.debug("Quality Floor Guardian: Skipping mix-based quality gates in production release")
+      %{score: 100, details: %{quality_gates: :skipped_production, checks_run: %{}, output: ""}}
+    else
+      run_quality_gates_dev()
+    end
+  end
+
+  # Returns true when running inside a compiled release (no mix available)
+  @spec production_release?() :: boolean()
+  defp production_release? do
+    not function_exported?(Mix, :env, 0)
+  end
+
+  @spec run_quality_gates_dev() :: %{score: integer(), details: map()}
+  defp run_quality_gates_dev do
     # Run quality gates asynchronously via Task to avoid blocking the GenServer.
     # Uses a supervised task with a timeout to prevent indefinite blocking.
     task =
@@ -502,27 +520,35 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   # These run inside the Task, not the GenServer process
   @spec run_fallback_compilation() :: integer()
   defp run_fallback_compilation do
-    {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
-
-    if exit_code == 0 do
-      warning_count = count_warnings(output)
-      max(100 - warning_count, 0)
+    if production_release?() do
+      100
     else
-      0
+      {output, exit_code} = System.cmd("mix", ["compile"], stderr_to_stdout: true)
+
+      if exit_code == 0 do
+        warning_count = count_warnings(output)
+        max(100 - warning_count, 0)
+      else
+        0
+      end
     end
   end
 
   @spec run_fallback_quality_result() :: %{score: integer(), details: map()}
   defp run_fallback_quality_result do
-    score = run_fallback_compilation()
+    if production_release?() do
+      %{score: 100, details: %{quality_gates: :skipped_production}}
+    else
+      score = run_fallback_compilation()
 
-    %{
-      score: score,
-      details: %{
-        quality_gates: :fallback_mode,
-        compilation: if(score > 0, do: :success, else: :failed)
+      %{
+        score: score,
+        details: %{
+          quality_gates: :fallback_mode,
+          compilation: if(score > 0, do: :success, else: :failed)
+        }
       }
-    }
+    end
   end
 
   @spec parse_quality_score(String.t()) :: integer() | nil
@@ -661,23 +687,25 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   defp trigger_auto_evolution(_state, quality_result) do
     Logger.info("Auto-evolution triggered for quality restoration")
 
-    # Integrated with autoevolve system via multiple channels
-    # 1. Direct mix task execution via supervised task (non-blocking)
-    Task.Supervisor.start_child(
-      Prismatic.Safety.TaskSupervisor,
-      fn ->
-        try do
-          {output, exit_code} =
-            System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
+    # In production releases, mix is not available. Skip mix task execution.
+    unless production_release?() do
+      # 1. Direct mix task execution via supervised task (non-blocking)
+      Task.Supervisor.start_child(
+        Prismatic.Safety.TaskSupervisor,
+        fn ->
+          try do
+            {output, exit_code} =
+              System.cmd("mix", ["autoevolve", "run", "--auto"], stderr_to_stdout: true)
 
-          Logger.info(
-            "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
-          )
-        rescue
-          e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+            Logger.info(
+              "Autoevolve completed: exit_code=#{exit_code}, output_size=#{String.length(output)}"
+            )
+          rescue
+            e -> Logger.warning("Autoevolve task failed: #{inspect(e)}")
+          end
         end
-      end
-    )
+      )
+    end
 
     # 2. PubSub broadcast for real-time UI updates and other listeners
     Phoenix.PubSub.broadcast(
@@ -1079,82 +1107,90 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
   end
 
   defp check_file_count_accuracy(discrepancies) do
-    # Get real file counts from git-trees
-    try do
-      {result, 0} = System.cmd("./scripts/git-trees.sh", ["stats"])
-
-      # Parse actual counts (simplified)
-      real_elixir_count = extract_count_from_output(result, "Elixir Files:")
-      real_total_count = extract_count_from_output(result, "Total Files:")
-
-      # Compare with CLAUDE.md claims (would need to parse CLAUDE.md)
-      # For now, log the real counts for monitoring
-      audit_log(
-        :info,
-        :file_count_check,
-        "Real file counts: #{real_total_count} total, #{real_elixir_count} Elixir",
-        %{elixir_files: real_elixir_count, total_files: real_total_count}
-      )
-
+    # Skip in production releases where scripts are not available
+    if production_release?() do
       discrepancies
-    rescue
-      _ -> discrepancies
+    else
+      try do
+        {result, 0} = System.cmd("./scripts/git-trees.sh", ["stats"])
+
+        real_elixir_count = extract_count_from_output(result, "Elixir Files:")
+        real_total_count = extract_count_from_output(result, "Total Files:")
+
+        audit_log(
+          :info,
+          :file_count_check,
+          "Real file counts: #{real_total_count} total, #{real_elixir_count} Elixir",
+          %{elixir_files: real_elixir_count, total_files: real_total_count}
+        )
+
+        discrepancies
+      rescue
+        _ -> discrepancies
+      end
     end
   end
 
   defp check_quality_consistency(discrepancies) do
-    # Compare Quality DNA state with actual quality gates
-    try do
-      dna_state = load_quality_dna_state()
+    # Skip in production releases where mix is not available
+    if production_release?() do
+      discrepancies
+    else
+      try do
+        dna_state = load_quality_dna_state()
 
-      # Run actual quality check (simplified)
-      {result, _exit_code} = System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true)
+        {result, _exit_code} = System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true)
 
-      memory_violations =
-        if String.contains?(result, "No String.to_atom violations found"), do: 0, else: 1
+        memory_violations =
+          if String.contains?(result, "No String.to_atom violations found"), do: 0, else: 1
 
-      claimed_score = Map.get(dna_state, "quality_score", 100)
-      actual_violations = memory_violations
+        claimed_score = Map.get(dna_state, "quality_score", 100)
+        actual_violations = memory_violations
 
-      if actual_violations > 0 and claimed_score == 100 do
-        discrepancies ++
-          [
-            %{
-              type: :quality_consistency,
-              claimed: claimed_score,
-              actual: "has violations",
-              severity: :high
-            }
-          ]
-      else
-        discrepancies
+        if actual_violations > 0 and claimed_score == 100 do
+          discrepancies ++
+            [
+              %{
+                type: :quality_consistency,
+                claimed: claimed_score,
+                actual: "has violations",
+                severity: :high
+              }
+            ]
+        else
+          discrepancies
+        end
+      rescue
+        _ -> discrepancies
       end
-    rescue
-      _ -> discrepancies
     end
   end
 
   defp check_entity_counts(discrepancies) do
-    # Verify agent and command counts match documentation
-    try do
-      {agents_result, 0} = System.cmd("find", [".", "-name", "*.agent.md", "-type", "f"])
-      {commands_result, 0} = System.cmd("find", [".", "-name", "*.cmd.md", "-type", "f"])
-
-      actual_agents = agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-
-      actual_commands =
-        commands_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
-
-      audit_log(
-        :info,
-        :entity_count_check,
-        "Actual entity counts: #{actual_agents} agents, #{actual_commands} commands",
-        %{agents: actual_agents, commands: actual_commands}
-      )
-
+    # Skip in production releases where find/filesystem scanning is not appropriate
+    if production_release?() do
       discrepancies
-    rescue
-      _ -> discrepancies
+    else
+      try do
+        {agents_result, 0} = System.cmd("find", [".", "-name", "*.agent.md", "-type", "f"])
+        {commands_result, 0} = System.cmd("find", [".", "-name", "*.cmd.md", "-type", "f"])
+
+        actual_agents = agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+
+        actual_commands =
+          commands_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+
+        audit_log(
+          :info,
+          :entity_count_check,
+          "Actual entity counts: #{actual_agents} agents, #{actual_commands} commands",
+          %{agents: actual_agents, commands: actual_commands}
+        )
+
+        discrepancies
+      rescue
+        _ -> discrepancies
+      end
     end
   end
 

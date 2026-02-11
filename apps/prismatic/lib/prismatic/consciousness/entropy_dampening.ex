@@ -183,7 +183,7 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   def handle_call(:monitor_entropy, _from, state) do
     entropy = calculate_entropy_variance(state)
 
-    Logger.info("[EntropyDampening] Current entropy variance: #{Float.round(entropy, 4)}")
+    Logger.debug("[EntropyDampening] Current entropy variance: #{Float.round(entropy, 4)}")
 
     status =
       cond do
@@ -287,8 +287,8 @@ defmodule Prismatic.Consciousness.EntropyDampening do
   ## Private Functions
 
   defp schedule_entropy_check do
-    # Check every second
-    Process.send_after(self(), :check_entropy, 1_000)
+    # Check every 30 seconds (reduced from 1s to minimize log noise)
+    Process.send_after(self(), :check_entropy, 30_000)
   end
 
   defp rate_limited?(state, source) do

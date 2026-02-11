@@ -89,7 +89,9 @@ defmodule PrismaticWeb.Docs.LinkValidator do
         validated_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
-      Logger.info("Link validation completed: #{summary.total_links} links checked")
+      if summary.total_links > 0 do
+        Logger.info("Link validation completed: #{summary.total_links} links checked")
+      end
       {:ok, result}
     rescue
       error ->

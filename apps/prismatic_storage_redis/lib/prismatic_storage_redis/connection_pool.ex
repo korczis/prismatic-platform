@@ -50,7 +50,7 @@ defmodule PrismaticStorageRedis.ConnectionPool do
 
   @impl GenServer
   def handle_cast(msg, state) do
-    Logger.warning("Redis ConnectionPool received unexpected cast: #{inspect(msg)}")
+    Logger.debug("Redis ConnectionPool received unexpected cast: #{inspect(msg)}")
     {:noreply, state}
   end
 
