@@ -212,11 +212,21 @@ defmodule PrismaticTrinityNexus.InvestigationTest do
       Task.await(task)
 
       # After the spawned process dies, its Registry entries are cleaned up.
-      # Give the Registry a moment to process the DOWN message.
-      Process.sleep(50)
+      # Give the Registry time to process the DOWN message.
+      # Poll up to 500ms for the entry to be removed.
+      result =
+        Enum.reduce_while(1..10, :not_cleaned, fn _, _acc ->
+          Process.sleep(50)
+          after_list = Investigation.list_active()
 
-      after_list = Investigation.list_active()
-      assert length(after_list) == before_count
+          if length(after_list) == before_count do
+            {:halt, :cleaned}
+          else
+            {:cont, :not_cleaned}
+          end
+        end)
+
+      assert result == :cleaned
     end
   end
 

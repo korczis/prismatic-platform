@@ -62,6 +62,10 @@ defmodule PrismaticTrinityNexus.OSINTEngine do
 
   @impl true
   def init(_opts) do
+    # Trap exits so linked source worker processes don't kill the GenServer
+    # when they are stopped via Process.exit(pid, :shutdown)
+    Process.flag(:trap_exit, true)
+
     state = %{
       active_investigations: %{},
       source_processes: %{},
@@ -109,6 +113,13 @@ defmodule PrismaticTrinityNexus.OSINTEngine do
     broadcast_source_failed(investigation_id, source_name, reason)
     new_state = mark_source_failed(investigation_id, source_name, reason, state)
     {:noreply, new_state}
+  end
+
+  @impl true
+  def handle_info({:EXIT, _pid, _reason}, state) do
+    # Source worker processes are linked; trap and ignore their exits
+    # since we manage their lifecycle explicitly in stop_investigation_aggregation
+    {:noreply, state}
   end
 
   # Private implementation functions
