@@ -183,6 +183,8 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.Leads.LeadStore,
               # Golden Path Analytics - Business intelligence for core product demo flow
               PrismaticWeb.Analytics.GoldenPathAnalytics,
+              # Agent Execution History - ETS-backed store for DD agent run history
+              PrismaticWeb.Contexts.AgentExecutionHistory,
               # Start to serve requests, typically the last entry
               PrismaticWeb.Endpoint
             ]

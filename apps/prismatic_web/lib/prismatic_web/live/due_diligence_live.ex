@@ -30,6 +30,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   alias PrismaticWeb.Security.InvestigationValidator
 
   # Agent Enrichment components
+  alias PrismaticWeb.Contexts.AgentExecutionHistory
   alias PrismaticWeb.Contexts.AgentResultsIntegrator
   alias PrismaticWeb.Live.Components.AgentEnrichmentPanel
   alias PrismaticWeb.Live.Components.AgentExecutionMonitor
@@ -86,7 +87,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:agent_filter, :all)
       |> assign(:agent_search, "")
       |> assign(:monitored_agent, nil)
-      |> assign(:execution_history, [])
+      |> assign(:execution_history, load_execution_history(investigation_id))
+      |> assign(:history_filter, :all)
 
     # Subscribe to investigation updates and agent enrichment events
     if connected?(socket) do
@@ -339,9 +341,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
     updated_findings =
       AgentResultsIntegrator.merge_findings(socket.assigns.findings, new_findings)
 
-    # Store execution result in history
+    # Store execution result in history (in-memory assign + persistent ETS)
     execution_history = Map.get(socket.assigns, :execution_history, [])
     updated_history = [execution_result | execution_history]
+
+    investigation_id = Map.get(socket.assigns, :investigation_id)
+    if investigation_id, do: AgentExecutionHistory.record(investigation_id, execution_result)
 
     # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
@@ -365,9 +370,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
   def handle_info({:agent_failed, agent_id, %{error: error_message} = failure_result}, socket) do
     Logger.warning("Agent #{agent_id} failed: #{error_message}")
 
-    # Store failure in execution history
+    # Store failure in execution history (in-memory assign + persistent ETS)
     execution_history = Map.get(socket.assigns, :execution_history, [])
     updated_history = [failure_result | execution_history]
+
+    investigation_id = Map.get(socket.assigns, :investigation_id)
+    if investigation_id, do: AgentExecutionHistory.record(investigation_id, failure_result)
 
     # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
@@ -567,6 +575,34 @@ defmodule PrismaticWeb.DueDiligenceLive do
       end
 
     {:noreply, assign(socket, :monitored_agent, agent)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("rerun_agent", %{"agent-id" => agent_id}, socket) do
+    Logger.info("Re-running agent #{agent_id} from execution history")
+
+    agent =
+      case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
+        {:ok, agent} -> Map.put_new(agent, :id, agent.agent_id)
+        {:error, :not_found} ->
+          %{agent_id: agent_id, id: agent_id, name: agent_id,
+            description: "Agent", category: :unknown, execution_time: "30-60 minutes"}
+      end
+
+    socket =
+      socket
+      |> assign(:monitored_agent, agent)
+      |> assign(:active_tab, :agents)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("filter_history", %{"status" => status}, socket) do
+    filter = if status == "all", do: :all, else: String.to_existing_atom(status)
+    {:noreply, assign(socket, :history_filter, filter)}
   end
 
   # ============================================================================
@@ -887,6 +923,19 @@ defmodule PrismaticWeb.DueDiligenceLive do
               <.icon name="hero-cpu-chip" class="w-4 h-4 inline-block mr-1" />
               Agents
             </button>
+
+            <%!-- History Tab --%>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="history"
+              class={"#{if @active_tab == :history, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              <.icon name="hero-clock" class="w-4 h-4 inline-block mr-1" />
+              History
+              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
+                {length(@execution_history)}
+              </span>
+            </button>
           </nav>
         </div>
       </div>
@@ -897,6 +946,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
             {render_overview_tab(assigns)}
           <% @active_tab == :agents -> %>
             {render_agents_tab(assigns)}
+          <% @active_tab == :history -> %>
+            {render_history_tab(assigns)}
           <% true -> %>
             {render_category_tab(assigns, @active_tab)}
         <% end %>
@@ -1284,6 +1335,160 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <% end %>
     </div>
     """
+  end
+
+  defp render_history_tab(assigns) do
+    history = assigns.execution_history
+    history_filter = Map.get(assigns, :history_filter, :all)
+
+    filtered_history =
+      case history_filter do
+        :all -> history
+        status -> Enum.filter(history, &(&1.status == status))
+      end
+
+    assigns =
+      assigns
+      |> assign(:filtered_history, filtered_history)
+      |> assign(:history_stats, compute_history_stats(history))
+
+    ~H"""
+    <div class="space-y-6">
+      <%!-- History Stats Summary --%>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 bg-white/[0.03] rounded-lg shadow">
+          <p class="text-xs text-gray-400 uppercase tracking-wide">Total Runs</p>
+          <p class="mt-1 text-2xl font-bold text-white">{@history_stats.total}</p>
+        </div>
+        <div class="p-4 bg-white/[0.03] rounded-lg shadow">
+          <p class="text-xs text-gray-400 uppercase tracking-wide">Completed</p>
+          <p class="mt-1 text-2xl font-bold text-green-400">{@history_stats.completed}</p>
+        </div>
+        <div class="p-4 bg-white/[0.03] rounded-lg shadow">
+          <p class="text-xs text-gray-400 uppercase tracking-wide">Failed</p>
+          <p class="mt-1 text-2xl font-bold text-red-400">{@history_stats.failed}</p>
+        </div>
+        <div class="p-4 bg-white/[0.03] rounded-lg shadow">
+          <p class="text-xs text-gray-400 uppercase tracking-wide">Total Findings</p>
+          <p class="mt-1 text-2xl font-bold text-blue-400">{@history_stats.total_findings}</p>
+        </div>
+      </div>
+
+      <%!-- Filter Controls --%>
+      <div class="flex items-center gap-3">
+        <span class="text-sm text-gray-400">Filter:</span>
+        <%= for {filter_key, filter_label} <- [{:all, "All"}, {:completed, "Completed"}, {:failed, "Failed"}] do %>
+          <button
+            phx-click="filter_history"
+            phx-value-status={to_string(filter_key)}
+            class={"px-3 py-1.5 rounded-lg text-xs font-medium transition-colors #{if @history_filter == filter_key, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white"}"}
+          >
+            {filter_label}
+          </button>
+        <% end %>
+      </div>
+
+      <%!-- Execution History List --%>
+      <%= case @filtered_history do %>
+        <% [_ | _] -> %>
+          <div class="space-y-3">
+            <%= for entry <- @filtered_history do %>
+              <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-start justify-between">
+                  <div class="flex-1 min-w-0">
+                    <%!-- Agent Name + Status --%>
+                    <div class="flex items-center gap-3 mb-2">
+                      <h3 class="text-sm font-semibold text-white truncate">
+                        {entry.agent_id}
+                      </h3>
+                      <span class={"inline-block px-2 py-0.5 rounded text-xs font-medium #{execution_status_badge(entry.status)}"}>
+                        {String.upcase(to_string(entry.status))}
+                      </span>
+                      <span class={"inline-block px-2 py-0.5 rounded text-xs font-medium #{agent_category_badge(entry.agent_category)}"}>
+                        {format_agent_category(entry.agent_category)}
+                      </span>
+                    </div>
+
+                    <%!-- Metadata Row --%>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-gray-400">
+                      <span class="flex items-center gap-1">
+                        <.icon name="hero-clock" class="w-3.5 h-3.5" />
+                        {format_duration(entry.duration_ms)}
+                      </span>
+                      <span class="flex items-center gap-1">
+                        <.icon name="hero-document-magnifying-glass" class="w-3.5 h-3.5" />
+                        {entry.findings_count} findings
+                      </span>
+                      <span class="flex items-center gap-1">
+                        <.icon name="hero-calendar" class="w-3.5 h-3.5" />
+                        {format_execution_time(entry.completed_at)}
+                      </span>
+                      <%= if entry.error do %>
+                        <span class="text-red-400 truncate max-w-[300px]">
+                          {entry.error}
+                        </span>
+                      <% end %>
+                    </div>
+                  </div>
+
+                  <%!-- Re-run Button --%>
+                  <div class="ml-4 flex-shrink-0">
+                    <button
+                      phx-click="rerun_agent"
+                      phx-value-agent-id={entry.agent_id}
+                      class="px-3 py-1.5 bg-white/5 text-gray-300 rounded-lg hover:bg-white/10 hover:text-white text-xs font-medium transition-colors border border-white/10"
+                    >
+                      <.icon name="hero-arrow-path" class="w-3.5 h-3.5 inline-block mr-1" />
+                      Re-run
+                    </button>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% [] -> %>
+          <div class="p-12 text-center bg-white/[0.03] rounded-lg shadow">
+            <.icon name="hero-clock" class="w-12 h-12 mx-auto text-gray-500 mb-4" />
+            <h3 class="text-sm font-semibold text-white">No execution history</h3>
+            <p class="mt-1 text-sm text-gray-400">
+              Run agents from the Agents tab to see execution history here
+            </p>
+          </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  defp compute_history_stats(history) do
+    %{
+      total: length(history),
+      completed: Enum.count(history, &(&1.status == :completed)),
+      failed: Enum.count(history, &(&1.status == :failed)),
+      total_findings: history |> Enum.map(&Map.get(&1, :findings_count, 0)) |> Enum.sum()
+    }
+  end
+
+  defp execution_status_badge(:completed), do: "bg-green-500/10 text-green-300"
+  defp execution_status_badge(:failed), do: "bg-red-500/10 text-red-300"
+  defp execution_status_badge(_), do: "bg-gray-500/10 text-gray-300"
+
+  defp format_duration(ms) when ms < 1000, do: "#{ms}ms"
+  defp format_duration(ms) when ms < 60_000, do: "#{Float.round(ms / 1000, 1)}s"
+  defp format_duration(ms), do: "#{div(ms, 60_000)}m #{rem(div(ms, 1000), 60)}s"
+
+  defp format_execution_time(nil), do: "N/A"
+
+  defp format_execution_time(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%H:%M:%S")
+  end
+
+  defp format_execution_time(_), do: "N/A"
+
+  defp load_execution_history(investigation_id) do
+    case AgentExecutionHistory.list(investigation_id, sort: :completed_at, sort_dir: :desc) do
+      {:ok, history} -> history
+      _ -> []
+    end
   end
 
   defp render_finding_card(assigns, finding) do
