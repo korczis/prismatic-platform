@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full bg-gray-950">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title suffix=" · Trinity Nexus">
+      <%= assigns[:page_title] || "Investigation Dashboard" %>
+    </.live_title>
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              gray: {
+                950: '#0a0a0a'
+              }
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Custom styles -->
+    <style>
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .animate-pulse-slow {
+        animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      .status-indicator {
+        animation: status-pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes status-pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .connection-status {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 50;
+      }
+    </style>
+
+    <phx-socket src="/live" csrf-token={get_csrf_token()} />
+  </head>
+
+  <body class="bg-gray-950 text-white min-h-full">
+    <!-- Connection Status Indicator -->
+    <div id="connection-status" class="connection-status">
+      <div
+        id="connected-indicator"
+        class="hidden px-3 py-1 bg-green-600 text-green-100 text-sm rounded-lg font-medium"
+      >
+        🟢 Connected
+      </div>
+      <div
+        id="disconnected-indicator"
+        class="hidden px-3 py-1 bg-red-600 text-red-100 text-sm rounded-lg font-medium"
+      >
+        🔴 Disconnected
+      </div>
+      <div
+        id="connecting-indicator"
+        class="hidden px-3 py-1 bg-yellow-600 text-yellow-100 text-sm rounded-lg font-medium"
+      >
+        🟡 Connecting...
+      </div>
+    </div>
+
+    <%= @inner_content %>
+
+    <!-- Phoenix LiveView JavaScript -->
+    <script>
+      // Connection status management
+      window.addEventListener("phx:live_socket_state", (e) => {
+        const state = e.detail.state;
+        const connected = document.getElementById("connected-indicator");
+        const disconnected = document.getElementById("disconnected-indicator");
+        const connecting = document.getElementById("connecting-indicator");
+
+        // Hide all indicators
+        connected.classList.add("hidden");
+        disconnected.classList.add("hidden");
+        connecting.classList.add("hidden");
+
+        // Show appropriate indicator
+        switch(state) {
+          case "open":
+            connected.classList.remove("hidden");
+            break;
+          case "closed":
+            disconnected.classList.remove("hidden");
+            break;
+          case "connecting":
+            connecting.classList.remove("hidden");
+            break;
+        }
+      });
+
+      // Auto-hide connection indicators after 3 seconds
+      setTimeout(() => {
+        const indicators = document.querySelectorAll('#connection-status > div');
+        indicators.forEach(indicator => {
+          if (!indicator.classList.contains('hidden')) {
+            setTimeout(() => indicator.classList.add('hidden'), 3000);
+          }
+        });
+      }, 1000);
+    </script>
+  </body>
+</html>
