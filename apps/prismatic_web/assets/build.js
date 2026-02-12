@@ -85,65 +85,89 @@ const config = {
   },
 };
 
-// CSS build function
-async function buildCSS() {
+// Build TailwindCSS to a temp file (esbuild will overwrite app.css with its own CSS)
+async function buildTailwind() {
   const { execSync } = require('child_process');
 
   try {
-    console.log('🎨 Building CSS with TailwindCSS...');
+    console.log('Building CSS with TailwindCSS...');
 
-    const cssOutdir = path.join(__dirname, '../priv/static/assets');
     const cssInput = path.join(__dirname, 'css/app.css');
-    const cssOutput = path.join(cssOutdir, 'app.css');
+    const cssOutput = path.join(outdir, 'tailwind.css');
 
-    // Ensure output directory exists
-    if (!fs.existsSync(cssOutdir)) {
-      fs.mkdirSync(cssOutdir, { recursive: true });
-    }
-
-    // Build with Tailwind CLI
     const tailwindCmd = isMinify
       ? `npx tailwindcss -i ${cssInput} -o ${cssOutput} --minify`
       : `npx tailwindcss -i ${cssInput} -o ${cssOutput}`;
 
     execSync(tailwindCmd, { stdio: 'inherit', cwd: __dirname });
-    console.log('✅ CSS build completed!');
+    console.log('TailwindCSS build completed');
   } catch (error) {
-    console.error('❌ CSS build failed:', error);
+    console.error('CSS build failed:', error);
     process.exit(1);
   }
+}
+
+// Merge TailwindCSS + esbuild CSS into final app.css
+// Order: Tailwind (base/components/utilities) first, then JS-extracted CSS (Monaco, etc.)
+function mergeCSS() {
+  const tailwindPath = path.join(outdir, 'tailwind.css');
+  const esbuildCssPath = path.join(outdir, 'app.css');
+  const finalPath = path.join(outdir, 'app.css');
+
+  let tailwindCSS = '';
+  let esbuildCSS = '';
+
+  if (fs.existsSync(tailwindPath)) {
+    tailwindCSS = fs.readFileSync(tailwindPath, 'utf8');
+  }
+  if (fs.existsSync(esbuildCssPath)) {
+    esbuildCSS = fs.readFileSync(esbuildCssPath, 'utf8');
+  }
+
+  fs.writeFileSync(finalPath, tailwindCSS + '\n' + esbuildCSS);
+
+  // Clean up temp file
+  if (fs.existsSync(tailwindPath)) {
+    fs.unlinkSync(tailwindPath);
+  }
+
+  const sizeKB = Math.round(fs.statSync(finalPath).size / 1024);
+  console.log(`Merged CSS: ${sizeKB}KB (Tailwind + esbuild)`);
 }
 
 // Build function
 async function build() {
   try {
-    console.log(`🚀 Building with esbuild (${isDev ? 'development' : 'production'} mode)...`);
+    console.log(`Building with esbuild (${isDev ? 'development' : 'production'} mode)...`);
 
-    // Build CSS first
-    await buildCSS();
+    // 1. Build TailwindCSS to temp file
+    await buildTailwind();
 
     if (isWatch) {
       // Watch mode for development
       const ctx = await esbuild.context(config);
       await ctx.watch();
-      console.log('👀 Watching for changes...');
+      console.log('Watching for changes...');
     } else {
-      // Single build for production
+      // 2. Run esbuild (produces app.js + app.css from JS imports like Monaco)
       const result = await esbuild.build(config);
+
+      // 3. Merge Tailwind CSS + esbuild CSS into final app.css
+      mergeCSS();
 
       // Output bundle analysis
       if (result.metafile) {
         const analysis = await esbuild.analyzeMetafile(result.metafile, {
           verbose: false,
         });
-        console.log('\n📊 Bundle Analysis:');
+        console.log('\nBundle Analysis:');
         console.log(analysis);
       }
 
-      console.log('✅ Build completed successfully!');
+      console.log('Build completed successfully!');
     }
   } catch (error) {
-    console.error('❌ Build failed:', error);
+    console.error('Build failed:', error);
     process.exit(1);
   }
 }
