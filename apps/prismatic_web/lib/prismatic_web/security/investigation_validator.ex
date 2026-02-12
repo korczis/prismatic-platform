@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
   ]
 
   # Valid investigation tabs (including categories + agents tab)
-  @valid_tabs @valid_categories ++ ["agents", "history"]
+  @valid_tabs @valid_categories ++ ["agents", "history", "workflows"]
 
   @typedoc "Valid investigation category atoms"
   @type category ::
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
   @type status :: :active | :completed | :failed | :archived | :deleted | :pending | :loading | :error | :unknown
 
   @typedoc "Valid tab atoms"
-  @type tab :: category() | :agents | :history
+  @type tab :: category() | :agents | :history | :workflows
 
   @doc """
   Validates an investigation category string and safely converts to atom.
@@ -321,6 +321,10 @@ defmodule PrismaticWeb.Security.InvestigationValidator do
       "history" ->
         emit_telemetry(:valid, :tab, tab_string)
         {:ok, :history}
+
+      "workflows" ->
+        emit_telemetry(:valid, :tab, tab_string)
+        {:ok, :workflows}
 
       _ ->
         emit_invalid_telemetry(:tab, tab_string, @valid_tabs)

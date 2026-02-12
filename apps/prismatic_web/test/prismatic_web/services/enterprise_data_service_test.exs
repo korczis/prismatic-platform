@@ -82,8 +82,8 @@ defmodule PrismaticWeb.Services.EnterpriseDataServiceTest do
       }
 
       trends = [
-        %{period: ~D[2024-01], total_revenue: Decimal.new("1000000")},
-        %{period: ~D[2024-02], total_revenue: Decimal.new("1200000")}
+        %{period: ~D[2024-01-01], total_revenue: Decimal.new("1000000")},
+        %{period: ~D[2024-02-01], total_revenue: Decimal.new("1200000")}
       ]
 
       segments = [

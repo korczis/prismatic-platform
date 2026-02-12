@@ -85,6 +85,31 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   end
 
   @doc """
+  Records a workflow execution result for an investigation.
+
+  Workflow entries are stored with a `"wf:"` prefixed key to distinguish them
+  from individual agent execution entries.
+  """
+  @spec record_workflow(String.t(), map()) :: :ok
+  def record_workflow(investigation_id, workflow_result) when is_binary(investigation_id) do
+    GenServer.cast(__MODULE__, {:record_workflow, investigation_id, workflow_result})
+  end
+
+  @doc """
+  Lists workflow execution history for an investigation.
+
+  ## Options
+
+  - `:status` - Filter by workflow status (`:completed` | `:failed` | `:cancelled`)
+  - `:limit` - Maximum entries to return (default: 50)
+  - `:sort_dir` - Sort direction (`:desc` | `:asc`, default: `:desc`)
+  """
+  @spec list_workflows(String.t(), keyword()) :: {:ok, list(map())}
+  def list_workflows(investigation_id, opts \\ []) do
+    GenServer.call(__MODULE__, {:list_workflows, investigation_id, opts})
+  end
+
+  @doc """
   Clears all execution history for an investigation.
   """
   @spec clear(String.t()) :: :ok
@@ -117,6 +142,20 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   end
 
   @impl true
+  def handle_cast({:record_workflow, investigation_id, workflow_result}, state) do
+    execution_id = workflow_result[:execution_id] || workflow_result.execution_id
+    key = {investigation_id, "wf:" <> execution_id}
+
+    entry =
+      workflow_result
+      |> Map.put(:recorded_at, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> Map.put(:entry_type, :workflow)
+
+    :ets.insert(state.table, {key, entry})
+    {:noreply, state}
+  end
+
+  @impl true
   def handle_cast({:clear, investigation_id}, state) do
     pattern = {{investigation_id, :_}, :_}
     :ets.match_delete(state.table, pattern)
@@ -143,6 +182,22 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
       end
 
     {:reply, result, state}
+  end
+
+  @impl true
+  def handle_call({:list_workflows, investigation_id, opts}, _from, state) do
+    entries = fetch_workflow_entries(state.table, investigation_id)
+    filtered = maybe_filter_workflow_status(entries, Keyword.get(opts, :status))
+
+    sorted =
+      Enum.sort_by(filtered, fn entry ->
+        Map.get(entry, :started_at) || Map.get(entry, :recorded_at)
+      end)
+
+    sort_dir = Keyword.get(opts, :sort_dir, :desc)
+    sorted = if sort_dir == :desc, do: Enum.reverse(sorted), else: sorted
+    limited = Enum.take(sorted, Keyword.get(opts, :limit, 50))
+    {:reply, {:ok, limited}, state}
   end
 
   @impl true
@@ -216,6 +271,21 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   defp avg_duration(entries) do
     total = entries |> Enum.map(& &1.duration_ms) |> Enum.sum()
     div(total, length(entries))
+  end
+
+  defp fetch_workflow_entries(table, investigation_id) do
+    # Match entries with "wf:" prefixed keys
+    pattern = {{investigation_id, :_}, :"$1"}
+
+    :ets.match(table, pattern)
+    |> Enum.map(fn [entry] -> entry end)
+    |> Enum.filter(fn entry -> Map.get(entry, :entry_type) == :workflow end)
+  end
+
+  defp maybe_filter_workflow_status(entries, nil), do: entries
+
+  defp maybe_filter_workflow_status(entries, status) do
+    Enum.filter(entries, &(&1.status == status))
   end
 
   defp enforce_investigation_limit(table, investigation_id) do

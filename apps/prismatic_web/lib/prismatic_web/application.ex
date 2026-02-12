@@ -185,6 +185,8 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.Analytics.GoldenPathAnalytics,
               # Agent Execution History - ETS-backed store for DD agent run history
               PrismaticWeb.Contexts.AgentExecutionHistory,
+              # Agent Workflow Executor - Orchestrates multi-agent DD workflows
+              PrismaticWeb.Contexts.AgentWorkflowExecutor,
               # Start to serve requests, typically the last entry
               PrismaticWeb.Endpoint
             ]

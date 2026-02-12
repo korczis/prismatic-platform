@@ -227,7 +227,7 @@ defmodule PrismaticWeb.LLM.OllamaIntegrationTest do
 
       case ProviderManager.chat("ollama", model, messages, config, opts) do
         {:error, reason} ->
-          assert reason in [:timeout, :econnrefused, {:http, _}]
+          assert reason in [:timeout, :econnrefused] or match?({:http, _}, reason)
           IO.puts("\n✓ Ollama timeout handling: #{inspect(reason)}")
 
         {:ok, _} ->

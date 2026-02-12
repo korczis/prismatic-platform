@@ -715,21 +715,25 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       # Remove oldest entries
       entries_to_remove = current_count - buffer_size
 
-      # :"$$" returns bound variables as a flat list [timestamp, entry],
-      # NOT as [{key, entry}]. Sort by timestamp ($1) which is the same
-      # DateTime used in both the key and the entry.
-      oldest_entries =
+      # :"$$" returns bound variables as a flat list [timestamp, entry].
+      # Use :"$1" directly to get only the timestamp for sorting/deletion.
+      oldest_keys =
         state.ets_table
-        |> :ets.select([{pattern, [], [:"$$"]}])
-        |> Enum.sort_by(fn [timestamp, _entry] -> timestamp end, {:asc, DateTime})
+        |> :ets.select([{pattern, [], [:"$1"]}])
+        |> Enum.sort({:asc, DateTime})
         |> Enum.take(entries_to_remove)
 
-      Enum.each(oldest_entries, fn [timestamp, _entry] ->
+      Enum.each(oldest_keys, fn timestamp ->
         :ets.delete(state.ets_table, {metric_name, timestamp})
       end)
 
       Logger.debug("[HistoryManager] Removed #{entries_to_remove} old entries for #{metric_name}")
     end
+  rescue
+    error ->
+      # Self-contained error handling prevents cascading into WarningAggregator.
+      # Log at debug level to avoid triggering self-healing feedback loops.
+      Logger.debug("[HistoryManager] Buffer limit enforcement skipped: #{inspect(error)}")
   end
 
   defp do_cleanup_old_entries(state) do

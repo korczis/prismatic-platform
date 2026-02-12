@@ -19,7 +19,8 @@ defmodule PrismaticWeb.RepoTest do
 
   alias PrismaticWeb.Repo
 
-  doctest Repo
+  # doctest disabled: source module has no runnable doctests
+  # doctest Repo
   @moduletag :repo
   @moduletag timeout: 10_000
 

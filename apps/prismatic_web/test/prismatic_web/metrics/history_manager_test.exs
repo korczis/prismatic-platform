@@ -687,50 +687,93 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
   end
 
   # Regression: enforce_buffer_limit/3 FunctionClauseError (production 2026-02-12)
-  # The ETS select with :"$$" returns [timestamp, entry] (flat list), not [{key, entry}].
-  # The old code tried to pattern match [{_key, entry}] which caused FunctionClauseError
-  # in a tight loop, crashing WarningAggregator self-healing cascade.
+  # Root cause: old code used `fn [{_key, entry}]` pattern on :"$$" output which
+  # returns flat list `[timestamp, entry]`, not `[{key, entry}]`.
+  # Fix: use `:"$1"` to select only timestamps, sort directly, delete by key.
+  # The error cascaded because enforce_buffer_limit raised inside do_record_metric,
+  # which logged an error, triggering WarningAggregator -> record_metric -> repeat.
   describe "enforce_buffer_limit regression" do
-    test "buffer enforcement works when entries exceed buffer_size" do
-      metric_name = :regression_buffer_limit_test
+    test "recording metrics does not raise FunctionClauseError" do
+      metric_name = :regression_no_crash_test
 
-      # Record multiple entries — since ETS key includes second-precision timestamp,
-      # entries within the same second overwrite each other in `:set` table.
-      # The key test is that no FunctionClauseError occurs during enforce_buffer_limit.
+      # Record multiple entries — verifies no error path is triggered.
       Enum.each(1..50, fn i ->
         result = HistoryManager.record_metric(metric_name, i * 1.0, %{index: i})
         assert result == :ok, "record_metric failed on iteration #{i}"
       end)
 
       {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 100)
-      # At least 1 entry present (may be fewer than 50 due to same-second key collision)
       assert length(history) >= 1
     end
 
-    test "buffer limit evicts oldest entries without FunctionClauseError" do
+    test "eviction actually triggers and removes oldest entries" do
       metric_name = :regression_eviction_test
-
-      # Directly test the internal buffer enforcement by inserting entries
-      # into ETS manually past the buffer limit, then recording one more
-      # which triggers enforce_buffer_limit.
       ets_table = :metrics_history
 
-      # Insert entries with distinct second-precision timestamps
+      # Insert buffer_size + 10 entries directly into ETS with distinct timestamps.
+      # Default buffer_size is 1000. This ACTUALLY triggers the eviction code path.
+      buffer_size = 1_000
+      overflow = 10
+      total = buffer_size + overflow
       base_time = DateTime.utc_now() |> DateTime.truncate(:second)
 
-      Enum.each(0..5, fn i ->
-        ts = DateTime.add(base_time, -100 + i, :second)
+      Enum.each(0..(total - 1), fn i ->
+        ts = DateTime.add(base_time, -(total - i), :second)
         key = {metric_name, ts}
         entry = %{timestamp: ts, value: i * 1.0, context: %{}}
         :ets.insert(ets_table, {key, entry})
       end)
 
-      # Now record via GenServer — this triggers enforce_buffer_limit internally.
-      # If the bug is present, this would crash with FunctionClauseError.
+      # Verify we exceeded the buffer
+      pattern = {{metric_name, :"$1"}, :"$2"}
+      pre_count = :ets.select_count(ets_table, [{pattern, [], [true]}])
+      assert pre_count == total
+
+      # Record one more metric via GenServer — triggers enforce_buffer_limit.
+      # Before the fix, this raised FunctionClauseError in the anonymous function.
       assert :ok == HistoryManager.record_metric(metric_name, 999.0, %{trigger: true})
 
-      {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 100)
-      assert length(history) > 0
+      # After eviction, count should be at most buffer_size + 1
+      post_count = :ets.select_count(ets_table, [{pattern, [], [true]}])
+      assert post_count <= buffer_size + 1,
+             "Expected <= #{buffer_size + 1} entries after eviction, got #{post_count}"
+
+      # Verify the newest entries survived (oldest were evicted)
+      {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 5)
+      assert length(history) >= 1
+      # The trigger entry (999.0) should be present
+      assert Enum.any?(history, fn e -> e.value == 999.0 end)
+    end
+
+    test "eviction preserves newest entries and removes oldest" do
+      metric_name = :regression_order_test
+      ets_table = :metrics_history
+      buffer_size = 1_000
+      overflow = 5
+      total = buffer_size + overflow
+      base_time = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      # Insert entries: oldest (value 0.0) to newest (value total-1)
+      Enum.each(0..(total - 1), fn i ->
+        ts = DateTime.add(base_time, -(total - i), :second)
+        key = {metric_name, ts}
+        entry = %{timestamp: ts, value: i * 1.0, context: %{}}
+        :ets.insert(ets_table, {key, entry})
+      end)
+
+      # Trigger eviction
+      assert :ok == HistoryManager.record_metric(metric_name, 9999.0)
+
+      # The oldest entries (values 0.0 through ~4.0) should have been evicted
+      {:ok, all_history} = HistoryManager.get_recent_history(metric_name, limit: buffer_size + 1)
+      values = Enum.map(all_history, & &1.value) |> MapSet.new()
+
+      # Newest entries should survive
+      assert MapSet.member?(values, 9999.0), "Newest entry (trigger) should survive eviction"
+      assert MapSet.member?(values, (total - 1) * 1.0), "Second newest should survive"
+
+      # Oldest entries should be gone
+      refute MapSet.member?(values, 0.0), "Oldest entry should have been evicted"
     end
   end
 end

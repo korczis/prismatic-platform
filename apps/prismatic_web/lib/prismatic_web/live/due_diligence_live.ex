@@ -32,8 +32,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # Agent Enrichment components
   alias PrismaticWeb.Contexts.AgentExecutionHistory
   alias PrismaticWeb.Contexts.AgentResultsIntegrator
+  alias PrismaticWeb.Contexts.AgentWorkflowExecutor
   alias PrismaticWeb.Live.Components.AgentEnrichmentPanel
   alias PrismaticWeb.Live.Components.AgentExecutionMonitor
+  alias PrismaticWeb.Live.Components.WorkflowExecutionMonitor
 
   require Logger
 
@@ -89,11 +91,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:monitored_agent, nil)
       |> assign(:execution_history, load_execution_history(investigation_id))
       |> assign(:history_filter, :all)
+      |> assign(:workflow_status, nil)
+      |> assign(:available_workflows, [])
 
-    # Subscribe to investigation updates and agent enrichment events
+    # Subscribe to investigation updates, agent enrichment events, and workflow events
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}")
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}:agents")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}:workflows")
     end
 
     # Load investigation from database
@@ -106,19 +111,22 @@ defmodule PrismaticWeb.DueDiligenceLive do
           status = parse_investigation_status(db_investigation.status)
           subject = get_investigation_subject_display(db_investigation)
 
-          socket
-          |> assign(:summary, summary)
-          |> assign(:findings, findings)
-          |> assign(:status, status)
-          |> assign(:investigation_running, false)
-          |> assign(:case_data, %{
+          case_data = %{
             investigation_type: db_investigation.type || "due_diligence",
             subject_type: :organization,
             subject: subject,
             keywords: extract_keywords_from_subject(subject),
             findings: findings,
             priority: :normal
-          })
+          }
+
+          socket
+          |> assign(:summary, summary)
+          |> assign(:findings, findings)
+          |> assign(:status, status)
+          |> assign(:investigation_running, false)
+          |> assign(:case_data, case_data)
+          |> assign(:available_workflows, PrismaticWeb.AgentDiscovery.get_agent_workflows(case_data))
 
         {:error, :not_found} ->
           # If not found in database, show loading state (investigation might be running)
@@ -395,6 +403,117 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   # ============================================================================
+  # Event Handlers - Workflow PubSub Messages
+  # ============================================================================
+
+  @impl true
+  def handle_info({:workflow_started, _wf_id, exec_id, meta}, socket) do
+    workflow_status = %{
+      execution_id: exec_id,
+      workflow_id: nil,
+      status: :running,
+      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      completed_at: nil,
+      duration_ms: nil,
+      total_agents: meta.total_agents,
+      completed_agents: 0,
+      failed_agents: 0,
+      agent_statuses: meta.execution_plan
+        |> Enum.flat_map(fn {_type, agents} -> agents end)
+        |> Map.new(fn id -> {id, :pending} end),
+      findings_count: 0,
+      error: nil,
+      execution_plan: meta.execution_plan
+    }
+
+    {:noreply, assign(socket, :workflow_status, workflow_status)}
+  end
+
+  @impl true
+  def handle_info({:workflow_agent_started, _wf_id, _exec_id, agent_id}, socket) do
+    socket = update_workflow_agent_status(socket, agent_id, :running)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:workflow_agent_completed, _wf_id, _exec_id, agent_id, findings_count}, socket) do
+    socket =
+      socket
+      |> update_workflow_agent_status(agent_id, :completed)
+      |> update_workflow_findings_count(findings_count)
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:workflow_agent_failed, _wf_id, _exec_id, agent_id, _error}, socket) do
+    socket = update_workflow_agent_status(socket, agent_id, :failed)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:workflow_progress, _wf_id, _exec_id, _percent, _agent_statuses}, socket) do
+    # Progress is already tracked via individual agent status updates
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:workflow_completed, _wf_id, exec_id, total_findings, duration_ms}, socket) do
+    case socket.assigns.workflow_status do
+      %{execution_id: ^exec_id} = ws ->
+        updated = %{ws |
+          status: :completed,
+          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+          duration_ms: duration_ms,
+          findings_count: total_findings
+        }
+
+        # Record in history
+        investigation_id = Map.get(socket.assigns, :investigation_id)
+        if investigation_id, do: AgentExecutionHistory.record_workflow(investigation_id, updated)
+
+        socket =
+          socket
+          |> assign(:workflow_status, updated)
+          |> put_flash(:success, "Workflow completed: #{total_findings} findings in #{format_duration(duration_ms)}")
+
+        {:noreply, socket}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:workflow_failed, _wf_id, _exec_id, failed_agent, error}, socket) do
+    case socket.assigns.workflow_status do
+      %{} = ws ->
+        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        duration_ms = DateTime.diff(now, ws.started_at, :millisecond)
+
+        updated = %{ws |
+          status: :failed,
+          completed_at: now,
+          duration_ms: duration_ms,
+          error: "Agent #{failed_agent} failed: #{error}"
+        }
+
+        investigation_id = Map.get(socket.assigns, :investigation_id)
+        if investigation_id, do: AgentExecutionHistory.record_workflow(investigation_id, updated)
+
+        socket =
+          socket
+          |> assign(:workflow_status, updated)
+          |> put_flash(:error, "Workflow failed at agent #{failed_agent}: #{error}")
+
+        {:noreply, socket}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  # ============================================================================
   # Event Handlers - User Actions
   # ============================================================================
 
@@ -596,6 +715,39 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:active_tab, :agents)
 
     {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("start_workflow", %{"workflow-id" => workflow_id}, socket) do
+    investigation_id = socket.assigns.investigation_id
+    case_data = socket.assigns.case_data
+
+    case AgentWorkflowExecutor.execute_workflow(investigation_id, workflow_id, case_data) do
+      {:ok, _exec_id} ->
+        socket =
+          socket
+          |> assign(:active_tab, :workflows)
+          |> put_flash(:info, "Workflow started: #{workflow_id}")
+
+        {:noreply, socket}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Failed to start workflow: #{reason}")}
+    end
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("cancel_workflow", _params, socket) do
+    case socket.assigns.workflow_status do
+      %{execution_id: exec_id} ->
+        AgentWorkflowExecutor.cancel_workflow(exec_id)
+        {:noreply, put_flash(socket, :info, "Workflow cancellation requested")}
+
+      _ ->
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -924,6 +1076,19 @@ defmodule PrismaticWeb.DueDiligenceLive do
               Agents
             </button>
 
+            <%!-- Workflows Tab --%>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="workflows"
+              class={"#{if @active_tab == :workflows, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              <.icon name="hero-arrow-path" class="w-4 h-4 inline-block mr-1" />
+              Workflows
+              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
+                {length(@available_workflows)}
+              </span>
+            </button>
+
             <%!-- History Tab --%>
             <button
               phx-click="switch_tab"
@@ -946,6 +1111,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
             {render_overview_tab(assigns)}
           <% @active_tab == :agents -> %>
             {render_agents_tab(assigns)}
+          <% @active_tab == :workflows -> %>
+            {render_workflows_tab(assigns)}
           <% @active_tab == :history -> %>
             {render_history_tab(assigns)}
           <% true -> %>
@@ -1459,6 +1626,117 @@ defmodule PrismaticWeb.DueDiligenceLive do
     """
   end
 
+  defp render_workflows_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <%!-- Active Workflow Monitor --%>
+      <%= if @workflow_status do %>
+        <% workflow = Enum.find(@available_workflows, fn wf -> wf.workflow_id == @workflow_status[:workflow_id] end) || %{
+          name: @workflow_status[:workflow_name] || "Workflow",
+          description: "Multi-agent workflow execution",
+          estimated_duration: "Unknown"
+        } %>
+        <.live_component
+          module={WorkflowExecutionMonitor}
+          id="workflow-monitor"
+          investigation_id={@investigation_id}
+          workflow={workflow}
+          workflow_status={@workflow_status}
+        />
+      <% end %>
+
+      <%!-- Available Workflows --%>
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow">
+        <div class="mb-4">
+          <h2 class="text-2xl font-semibold text-white">
+            <.icon name="hero-arrow-path" class="w-6 h-6 inline-block mr-2" />
+            Multi-Agent Workflows
+          </h2>
+          <p class="mt-1 text-sm text-gray-400">
+            Run coordinated multi-agent workflows for comprehensive analysis
+          </p>
+        </div>
+      </div>
+
+      <%!-- Workflow Cards --%>
+      <%= case @available_workflows do %>
+        <% [_ | _] -> %>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <%= for workflow <- @available_workflows do %>
+              <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
+                <div class="flex items-start justify-between mb-3">
+                  <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-semibold text-white">
+                      {workflow.name}
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-400">
+                      {workflow.description}
+                    </p>
+                  </div>
+                </div>
+
+                <%!-- Agent Sequence Preview --%>
+                <div class="mb-4">
+                  <p class="text-xs text-gray-500 mb-2">Agent sequence:</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <%= for agent_id <- workflow.agent_sequence do %>
+                      <span class="px-2 py-0.5 bg-white/5 text-gray-400 rounded text-xs font-mono">
+                        {agent_id}
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+
+                <%!-- Parallel Groups Info --%>
+                <%= if workflow.parallel_groups != [] do %>
+                  <div class="mb-4">
+                    <p class="text-xs text-gray-500 mb-1">
+                      {length(workflow.parallel_groups)} parallel group(s)
+                    </p>
+                  </div>
+                <% end %>
+
+                <%!-- Footer --%>
+                <div class="flex items-center justify-between pt-3 border-t border-white/5">
+                  <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-500">
+                      {length(workflow.agent_sequence)} agents
+                    </span>
+                    <span class="text-xs text-gray-500">
+                      Est. {workflow.estimated_duration}
+                    </span>
+                  </div>
+                  <button
+                    phx-click="start_workflow"
+                    phx-value-workflow-id={workflow.workflow_id}
+                    disabled={@workflow_status != nil and @workflow_status.status == :running}
+                    class={[
+                      "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+                      if(@workflow_status != nil and @workflow_status.status == :running,
+                        do: "bg-gray-700 text-gray-500 cursor-not-allowed",
+                        else: "bg-blue-600 text-white hover:bg-blue-700"
+                      )
+                    ]}
+                  >
+                    Run Workflow
+                  </button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% [] -> %>
+          <div class="p-12 text-center bg-white/[0.03] rounded-lg shadow">
+            <.icon name="hero-arrow-path" class="w-12 h-12 mx-auto text-gray-500 mb-4" />
+            <h3 class="text-sm font-semibold text-white">No workflows available</h3>
+            <p class="mt-1 text-sm text-gray-400">
+              Workflows require investigation context to generate recommendations
+            </p>
+          </div>
+      <% end %>
+    </div>
+    """
+  end
+
   defp compute_history_stats(history) do
     %{
       total: length(history),
@@ -1695,6 +1973,36 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp category_border_color(_), do: "border-gray-600"
 
   # Agent tab helpers
+
+  defp update_workflow_agent_status(socket, agent_id, new_status) do
+    case socket.assigns.workflow_status do
+      %{agent_statuses: statuses} = ws ->
+        updated_statuses = Map.put(statuses, agent_id, new_status)
+        completed = Enum.count(updated_statuses, fn {_id, s} -> s == :completed end)
+        failed = Enum.count(updated_statuses, fn {_id, s} -> s == :failed end)
+
+        updated = %{ws |
+          agent_statuses: updated_statuses,
+          completed_agents: completed,
+          failed_agents: failed
+        }
+
+        assign(socket, :workflow_status, updated)
+
+      _ ->
+        socket
+    end
+  end
+
+  defp update_workflow_findings_count(socket, additional_findings) do
+    case socket.assigns.workflow_status do
+      %{findings_count: current} = ws ->
+        assign(socket, :workflow_status, %{ws | findings_count: current + additional_findings})
+
+      _ ->
+        socket
+    end
+  end
 
   defp maybe_forward_to_monitor(socket, agent_id, update) do
     case socket.assigns[:monitored_agent] do
@@ -2824,4 +3132,5 @@ defmodule PrismaticWeb.DueDiligenceLive do
       }
     ]
   end
+
 end
