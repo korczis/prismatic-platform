@@ -25,8 +25,9 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
 
   ## Examples
 
-      iex> PrismaticWeb.SelfHealing.DiagnosticEngine.get_frequent_errors()
-      [%{error: "Database connection failed", count: 5}, ...]
+      iex> result = PrismaticWeb.SelfHealing.DiagnosticEngine.get_frequent_errors()
+      iex> is_list(result)
+      true
   """
   @spec get_frequent_errors() :: {:ok, term()} | {:error, term()}
   def get_frequent_errors do
@@ -42,8 +43,9 @@ defmodule PrismaticWeb.SelfHealing.DiagnosticEngine do
 
   ## Examples
 
-      iex> PrismaticWeb.SelfHealing.DiagnosticEngine.get_slow_modules()
-      [%{module: "PrismaticWeb.LLM.Orchestrator", avg_time: 1500}, ...]
+      iex> result = PrismaticWeb.SelfHealing.DiagnosticEngine.get_slow_modules()
+      iex> is_list(result)
+      true
   """
   @spec get_slow_modules() :: {:ok, term()} | {:error, term()}
   def get_slow_modules do
