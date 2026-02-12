@@ -323,6 +323,33 @@ apps/*/.cache/
 # External project garden (read-only inspiration repos)
 garden/
 
+# Sites (promo, etc.) - not needed for runtime
+sites/
+
+# Claude session context and memory (large)
+.claude/
+
+# AIAD directory (NOT needed at runtime - only development tooling)
+.aiad/
+
+# Lean4 proofs (not needed at runtime)
+lean4/
+*.lean
+lakefile.lean
+
+# Test files (not needed in production)
+**/test/
+**/*_test.exs
+test/
+
+# Git test artifacts
+git_test.txt
+test_output.txt
+
+# Benchmarks
+bench/
+benchmarks/
+
 # Sample data and fixtures
 sample_data/
 fixtures/
@@ -363,9 +390,7 @@ integration_test_data/
 !Dockerfile
 !.dockerignore
 
-# AIAD directory (required for mix compilation)
-!.aiad/
-!.aiad/**
+# AIAD directory NOT needed for production build
 
 # ------------------------------------------------------------------------------
 # PERFORMANCE OPTIMIZATION NOTES
