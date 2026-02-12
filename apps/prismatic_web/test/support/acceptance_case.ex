@@ -15,7 +15,7 @@ defmodule PrismaticWeb.AcceptanceCase do
       use Wallaby.Feature
 
       import PrismaticWeb.AcceptanceCase
-      import PrismaticWeb.Router.Helpers
+      # Router.Helpers not available in Phoenix 1.7+ (use verified routes ~p"..." instead)
 
       alias PrismaticWeb.Repo
 

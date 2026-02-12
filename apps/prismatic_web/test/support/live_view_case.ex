@@ -54,8 +54,7 @@ defmodule PrismaticWeb.LiveViewCase do
       import Phoenix.LiveViewTest
       import PrismaticWeb.LiveViewCase
 
-      # Import routing helpers for tests
-      import PrismaticWeb.Router.Helpers
+      # Router.Helpers not available in Phoenix 1.7+ (use verified routes ~p"..." instead)
 
       # Default endpoint for LiveView tests
       @endpoint PrismaticWeb.Endpoint
