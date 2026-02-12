@@ -1,6 +1,6 @@
 +++
 title = "Glossary"
-description = "Comprehensive terminology reference with 127+ defined terms covering architecture, doctrine, agents, intelligence, security, and epistemic frameworks"
+description = "Comprehensive terminology reference with 180+ defined terms covering architecture, doctrine, agents, intelligence, security, epistemic frameworks, distributed systems, and formal verification"
 sort_by = "title"
 template = "glossary/list.html"
 page_template = "glossary/detail.html"
@@ -15,13 +15,13 @@ image_alt = "Prismatic Platform terminology and glossary reference"
 og_type = "article"
 twitter_card = "summary_large_image"
 academic_tier = "documentation"
-content_version = "2.0.0"
-last_enhanced = "2026-02-06"
-quality_score = 95
+content_version = "3.0.0"
+last_enhanced = "2026-02-12"
+quality_score = 98
 related_articles = ["3nl", "aiad", "nabla"]
 glossary_terms = ["glossary", "terminology", "cross-reference"]
 see_also = ["architecture", "capabilities", "agents"]
-total_terms = 127
+total_terms = 181
 categories_count = 7
 +++
 
