@@ -34,7 +34,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
   def violation_metrics(assigns) do
     ~H"""
     <div class="mb-6">
-      <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h2 class="text-2xl font-semibold text-white mb-4">
         Guardrails Violations
       </h2>
       
@@ -63,8 +63,8 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
       </div>
       
     <!-- Violation Trend Chart -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-4">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-4">
+        <h3 class="text-lg font-medium text-white mb-4">
           Violations Trend (Last Hour)
         </h3>
         <canvas
@@ -90,12 +90,12 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</h3>
+        <h3 class="text-sm font-medium text-gray-400">{@title}</h3>
         <.icon name={@icon} class={"w-5 h-5 #{@icon_color}"} />
       </div>
-      <p class="text-3xl font-bold text-gray-900 dark:text-white">
+      <p class="text-3xl font-bold text-white">
         {@value}
       </p>
     </div>
@@ -106,15 +106,15 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
 
   defp violations_table(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h3 class="text-lg font-medium text-white">
           Recent Violations (Last 10)
         </h3>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <th scope="col" class="px-6 py-3">Channel</th>
               <th scope="col" class="px-6 py-3">Reason</th>
@@ -124,13 +124,13 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
           <tbody>
             <%= if @violations == [] do %>
               <tr>
-                <td colspan="3" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="3" class="px-6 py-4 text-center text-gray-400">
                   No violations recorded
                 </td>
               </tr>
             <% else %>
               <%= for violation <- @violations do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">
                     <span class={[
                       "px-2 py-1 rounded text-xs font-medium",
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
                       {violation.channel}
                     </span>
                   </td>
-                  <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 font-medium text-white">
                     {violation.reason}
                   </td>
                   <td class="px-6 py-4">
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Components.Telemetry.ViolationMetricsComponent do
     Calendar.strftime(datetime, "%Y-%m-%d %H:%M:%S UTC")
   end
 
-  defp channel_badge_class(:irc), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp channel_badge_class(:mcp), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp channel_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp channel_badge_class(:irc), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp channel_badge_class(:mcp), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp channel_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 end

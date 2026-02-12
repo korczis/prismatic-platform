@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
   def ab_statistics(assigns) do
     ~H"""
     <div class="mb-6">
-      <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h2 class="text-2xl font-semibold text-white mb-4">
         A/B Test Statistics
       </h2>
 
@@ -73,12 +73,12 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
 
   defp stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</h3>
+        <h3 class="text-sm font-medium text-gray-400">{@title}</h3>
         <.icon name={@icon} class={"w-5 h-5 #{@icon_color}"} />
       </div>
-      <p class="text-3xl font-bold text-gray-900 dark:text-white">
+      <p class="text-3xl font-bold text-white">
         {@value}
       </p>
     </div>
@@ -89,15 +89,15 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
 
   defp cohorts_table(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h3 class="text-lg font-medium text-white">
           Statistics by Cohort
         </h3>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <th scope="col" class="px-6 py-3">Cohort</th>
               <th scope="col" class="px-6 py-3">Runs</th>
@@ -108,8 +108,8 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
           </thead>
           <tbody>
             <%= for {cohort, stats} <- @cohorts do %>
-              <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white capitalize">
+              <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                <td class="px-6 py-4 font-medium text-white capitalize">
                   {cohort}
                 </td>
                 <td class="px-6 py-4">{stats.count}</td>
@@ -146,8 +146,8 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
 
   defp empty_state(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
-      <p class="text-gray-500 dark:text-gray-400">{@message}</p>
+    <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+      <p class="text-gray-400">{@message}</p>
     </div>
     """
   end
@@ -164,13 +164,13 @@ defmodule PrismaticWeb.Components.Telemetry.AbStatisticsComponent do
   end
 
   defp fitness_class_and_label(fitness) when fitness >= 2.0,
-    do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Excellent"}
+    do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Excellent"}
 
   defp fitness_class_and_label(fitness) when fitness >= 1.0,
-    do: {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", "Good"}
+    do: {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Good"}
 
   defp fitness_class_and_label(fitness) when fitness >= 0.5,
-    do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Fair"}
+    do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Fair"}
 
-  defp fitness_class_and_label(_fitness), do: {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Poor"}
+  defp fitness_class_and_label(_fitness), do: {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Poor"}
 end

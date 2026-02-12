@@ -26,7 +26,7 @@ defmodule PrismaticWeb.OperationsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <%!-- <.auto_breadcrumb
         current_page={@current_page}
         current_path={"/operations/#{@action}"}
@@ -38,10 +38,10 @@ defmodule PrismaticWeb.OperationsLive do
         <div class="mb-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Operations Center
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-gray-400">
                 {get_page_description(@action)}
               </p>
             </div>
@@ -94,9 +94,9 @@ defmodule PrismaticWeb.OperationsLive do
       class={[
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@action == @target_action,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.OperationsLive do
         end
       ]}>
       </div>
-      <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
+      <span class="text-sm font-medium text-gray-300 capitalize">
         {@status}
       </span>
     </div>
@@ -133,8 +133,8 @@ defmodule PrismaticWeb.OperationsLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Development Operations -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Development Operations
         </h3>
         <div class="space-y-4">
@@ -146,8 +146,8 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       
     <!-- Infrastructure Status -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Infrastructure Status
         </h3>
         <div class="space-y-4">
@@ -159,8 +159,8 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       
     <!-- Recent Activities -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 lg:col-span-2">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Recent Activities
         </h3>
         <div class="space-y-3">
@@ -194,8 +194,8 @@ defmodule PrismaticWeb.OperationsLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Performance Metrics -->
       <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Real-time Performance Metrics
           </h3>
           <div class="grid grid-cols-2 gap-4">
@@ -206,11 +206,11 @@ defmodule PrismaticWeb.OperationsLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Performance Trends
           </h3>
-          <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+          <div class="h-64 flex items-center justify-center text-gray-400">
             [Performance charts would be integrated here with Chart.js]
           </div>
         </div>
@@ -218,8 +218,8 @@ defmodule PrismaticWeb.OperationsLive do
       
     <!-- Performance Alerts -->
       <div class="space-y-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Performance Alerts
           </h3>
           <div class="space-y-3">
@@ -240,8 +240,8 @@ defmodule PrismaticWeb.OperationsLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Top Bottlenecks
           </h3>
           <div class="space-y-3">
@@ -260,8 +260,8 @@ defmodule PrismaticWeb.OperationsLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- System Health Overview -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           System Health Overview
         </h3>
         <div class="space-y-4">
@@ -274,8 +274,8 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       
     <!-- Detailed Health Metrics -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Detailed Health Metrics
         </h3>
         <div class="space-y-4">
@@ -287,11 +287,11 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       
     <!-- Historical Health Data -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 lg:col-span-2">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Health Trends (Last 24 Hours)
         </h3>
-        <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+        <div class="h-64 flex items-center justify-center text-gray-400">
           [Health trend charts would be integrated here with Chart.js]
         </div>
       </div>
@@ -307,9 +307,9 @@ defmodule PrismaticWeb.OperationsLive do
   defp devops_metric(assigns) do
     ~H"""
     <div class="flex items-center justify-between">
-      <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
+      <span class="text-sm text-gray-400">{@label}</span>
       <div class="flex items-center space-x-2">
-        <span class="text-sm font-semibold text-gray-900 dark:text-white">{@value}</span>
+        <span class="text-sm font-semibold text-white">{@value}</span>
         <.trend_indicator trend={@trend} />
       </div>
     </div>
@@ -357,16 +357,16 @@ defmodule PrismaticWeb.OperationsLive do
     assigns = assign(assigns, :detail, detail)
 
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div class="flex items-center space-x-3">
         <div class={[
           "h-2 w-2 rounded-full",
           if(@status == "healthy", do: "bg-green-500", else: "bg-red-500")
         ]}>
         </div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{@name}</span>
+        <span class="text-sm font-medium text-white">{@name}</span>
       </div>
-      <span class="text-sm text-gray-600 dark:text-gray-400">{@detail}</span>
+      <span class="text-sm text-gray-400">{@detail}</span>
     </div>
     """
   end
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp activity_item(assigns) do
     ~H"""
-    <div class="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
       <div class={[
         "h-2 w-2 rounded-full mt-2",
         case @status do
@@ -392,10 +392,10 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-900 dark:text-white">{@action}</span>
-          <span class="text-xs text-gray-500 dark:text-gray-400">{@timestamp}</span>
+          <span class="text-sm font-medium text-white">{@action}</span>
+          <span class="text-xs text-gray-400">{@timestamp}</span>
         </div>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{@description}</p>
+        <p class="text-sm text-gray-400 mt-1">{@description}</p>
       </div>
     </div>
     """
@@ -409,19 +409,19 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp perf_metric(assigns) do
     ~H"""
-    <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+    <div class="bg-white/[0.03] p-4 rounded-lg">
       <div class="flex items-center justify-between">
-        <span class="text-sm text-gray-600 dark:text-gray-400">{@label}</span>
+        <span class="text-sm text-gray-400">{@label}</span>
         <.trend_indicator trend={@trend} />
       </div>
       <div class="mt-2">
-        <span class="text-lg font-semibold text-gray-900 dark:text-white">{@value}</span>
+        <span class="text-lg font-semibold text-white">{@value}</span>
         <span class={[
           "text-sm ml-2",
           case @trend do
-            "good" -> "text-green-600 dark:text-green-400"
-            "neutral" -> "text-gray-600 dark:text-gray-400"
-            _ -> "text-red-600 dark:text-red-400"
+            "good" -> "text-green-400"
+            "neutral" -> "text-gray-400"
+            _ -> "text-red-400"
           end
         ]}>
           {@change}
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp perf_alert(assigns) do
     ~H"""
-    <div class="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
       <div class={[
         "h-2 w-2 rounded-full mt-2",
         case @level do
@@ -452,10 +452,10 @@ defmodule PrismaticWeb.OperationsLive do
       </div>
       <div class="flex-1">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-900 dark:text-white">{@metric}</span>
-          <span class="text-xs text-gray-500 dark:text-gray-400">{@timestamp}</span>
+          <span class="text-sm font-medium text-white">{@metric}</span>
+          <span class="text-xs text-gray-400">{@timestamp}</span>
         </div>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Current: {@value} | Threshold: {@threshold}
         </p>
       </div>
@@ -470,21 +470,21 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp bottleneck_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{@component}</span>
+        <span class="text-sm font-medium text-white">{@component}</span>
         <span class={[
           "text-xs ml-2 px-2 py-1 rounded-full",
           case @impact do
-            "High" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-            "Medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-            _ -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+            "High" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+            "Medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+            _ -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
           end
         ]}>
           {@impact}
         </span>
       </div>
-      <button class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300">
+      <button class="text-sm text-indigo-400 hover:text-indigo-800 hover:text-indigo-300">
         {@action}
       </button>
     </div>
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp health_check_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div class="flex items-center space-x-3">
         <div class={[
           "h-3 w-3 rounded-full",
@@ -509,16 +509,16 @@ defmodule PrismaticWeb.OperationsLive do
           end
         ]}>
         </div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{@service}</span>
+        <span class="text-sm font-medium text-white">{@service}</span>
       </div>
       <div class="text-right">
-        <div class="text-sm text-gray-600 dark:text-gray-400">{@response_time}</div>
+        <div class="text-sm text-gray-400">{@response_time}</div>
         <div class={[
           "text-xs capitalize",
           case @status do
-            "healthy" -> "text-green-600 dark:text-green-400"
-            "warning" -> "text-yellow-600 dark:text-yellow-400"
-            _ -> "text-red-600 dark:text-red-400"
+            "healthy" -> "text-green-400"
+            "warning" -> "text-yellow-400"
+            _ -> "text-red-400"
           end
         ]}>
           {@status}
@@ -536,18 +536,18 @@ defmodule PrismaticWeb.OperationsLive do
 
   defp health_metric(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{@category}</span>
-        <div class="text-xs text-gray-500 dark:text-gray-400">Target: {@target}</div>
+        <span class="text-sm font-medium text-white">{@category}</span>
+        <div class="text-xs text-gray-400">Target: {@target}</div>
       </div>
       <div class="text-right">
-        <span class="text-sm font-semibold text-gray-900 dark:text-white">{@value}</span>
+        <span class="text-sm font-semibold text-white">{@value}</span>
         <div class={[
           "text-xs",
           if(@status == "good",
-            do: "text-green-600 dark:text-green-400",
-            else: "text-red-600 dark:text-red-400"
+            do: "text-green-400",
+            else: "text-red-400"
           )
         ]}>
           {if @status == "good", do: "✓ Good", else: "⚠ Needs attention"}

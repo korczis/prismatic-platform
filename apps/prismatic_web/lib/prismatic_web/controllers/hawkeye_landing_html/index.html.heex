@@ -1,15 +1,15 @@
 <!-- HAWKEYE_CONTROLLER_LANDING -->
 <!-- Controller-based landing page (eliminates LiveView refresh loop) -->
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <%!-- Top Navigation --%>
-  <nav class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-600">
+  <nav class="bg-gray-950 border-b border-white/5">
     <div class="max-w-6xl mx-auto px-6 py-4">
       <div class="flex justify-between items-center">
         <%!-- Logo and Brand --%>
         <div class="flex items-center space-x-3">
-          <div class="inline-flex justify-center items-center bg-blue-100 rounded-full p-2 dark:bg-blue-900">
+          <div class="inline-flex justify-center items-center bg-blue-100 rounded-full p-2 bg-blue-500/10">
             <svg
-              class="w-6 h-6 text-blue-600 dark:text-blue-300"
+              class="w-6 h-6 text-blue-600 text-blue-300"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -22,20 +22,20 @@
               </path>
             </svg>
           </div>
-          <span class="text-xl font-bold text-gray-900 dark:text-white">HAWKEYE</span>
+          <span class="text-xl font-bold text-white">HAWKEYE</span>
         </div>
 
         <%!-- Navigation Links --%>
         <div class="flex items-center space-x-3">
           <a
             href={~p"/login"}
-            class="inline-flex justify-center items-center py-2 px-4 text-sm font-medium text-center text-gray-900 rounded-lg border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:ring-gray-800"
+            class="inline-flex justify-center items-center py-2 px-4 text-sm font-medium text-center text-white rounded-lg border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-100 text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
           >
             Log in
           </a>
           <a
             href={~p"/hawkeye/register"}
-            class="inline-flex justify-center items-center py-2 px-4 text-sm font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
+            class="inline-flex justify-center items-center py-2 px-4 text-sm font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:ring-blue-900"
           >
             Sign up
           </a>
@@ -45,12 +45,12 @@
   </nav>
 
   <%!-- Hero Section --%>
-  <section class="bg-white dark:bg-gray-900">
+  <section class="bg-gray-950">
     <div class="max-w-6xl mx-auto px-6 py-14 text-center">
       <%!-- Constrained Logo / Branding --%>
-      <div class="inline-flex justify-center items-center mb-7 bg-blue-100 rounded-full p-4 dark:bg-blue-900 max-h-20 max-w-20">
+      <div class="inline-flex justify-center items-center mb-7 bg-blue-100 rounded-full p-4 bg-blue-500/10 max-h-20 max-w-20">
         <svg
-          class="w-12 h-12 text-blue-600 dark:text-blue-300"
+          class="w-12 h-12 text-blue-600 text-blue-300"
           fill="currentColor"
           viewBox="0 0 20 20"
           xmlns="http://www.w3.org/2000/svg"
@@ -65,12 +65,12 @@
       </div>
 
       <%!-- Main Headline --%>
-      <h1 class="mb-4 text-4xl font-extrabold tracking-tight leading-none text-gray-900 md:text-5xl lg:text-6xl dark:text-white">
+      <h1 class="mb-4 text-4xl font-extrabold tracking-tight leading-none text-white md:text-5xl lg:text-6xl text-white">
         Hawkeye reveals buying intent — <br class="hidden md:inline" />with confidence, not guesses.
       </h1>
 
       <%!-- Subheadline --%>
-      <p class="mb-8 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 dark:text-gray-400">
+      <p class="mb-8 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 text-gray-400">
         Privacy-first B2B visitor intelligence.
         <span class="block mt-2">
           Understand company intent and decision-maker signals without forms, dark patterns, or black-box identification.
@@ -81,7 +81,7 @@
       <div class="flex flex-col mb-8 lg:mb-16 space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
         <a
           href={~p"/hawkeye/register"}
-          class="flex w-full sm:w-auto justify-center rounded-md bg-blue-700 py-3 px-5 text-base font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900"
+          class="flex w-full sm:w-auto justify-center rounded-md bg-blue-700 py-3 px-5 text-base font-medium text-white hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 focus:ring-blue-900"
         >
           Sign up
           <svg class="ml-2 -mr-1 w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
@@ -95,7 +95,7 @@
         </a>
         <a
           href={~p"/login"}
-          class="flex w-full sm:w-auto justify-center rounded-md border border-gray-300 py-3 px-5 text-base font-medium text-gray-900 hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:text-white dark:border-gray-700 dark:hover:bg-gray-700 dark:focus:ring-gray-800"
+          class="flex w-full sm:w-auto justify-center rounded-md border border-white/10 py-3 px-5 text-base font-medium text-white hover:bg-white/5 focus:ring-4 focus:ring-gray-100 text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
         >
           Log in
         </a>
@@ -104,13 +104,13 @@
   </section>
 
   <%!-- What Hawkeye Does Section --%>
-  <section class="bg-white dark:bg-gray-900">
+  <section class="bg-gray-950">
     <div class="py-8 px-4 mx-auto max-w-screen-xl sm:py-16 lg:px-6">
       <div class="mb-8 max-w-screen-md lg:mb-16">
-        <h2 class="mb-4 text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white">
+        <h2 class="mb-4 text-4xl tracking-tight font-extrabold text-white">
           What Hawkeye does
         </h2>
-        <p class="text-gray-500 sm:text-xl dark:text-gray-400">
+        <p class="text-gray-500 sm:text-xl text-gray-400">
           Hawkeye provides B2B visitor intelligence that respects privacy and acknowledges uncertainty.
         </p>
       </div>
@@ -118,9 +118,9 @@
       <div class="space-y-8 md:grid md:grid-cols-2 lg:grid-cols-2 md:gap-12 md:space-y-0">
         <%!-- Feature 1 --%>
         <div>
-          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 dark:bg-blue-900">
+          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 bg-blue-500/10">
             <svg
-              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 dark:text-blue-300"
+              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 text-blue-300"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -129,17 +129,17 @@
               </path>
             </svg>
           </div>
-          <h3 class="mb-2 text-xl font-bold dark:text-white">Identifies visiting companies in real time</h3>
-          <p class="text-gray-500 dark:text-gray-400">
+          <h3 class="mb-2 text-xl font-bold text-white">Identifies visiting companies in real time</h3>
+          <p class="text-gray-400">
             Automatically detect which companies are visiting your site through IP enrichment and reverse DNS lookups.
           </p>
         </div>
 
         <%!-- Feature 2 --%>
         <div>
-          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 dark:bg-blue-900">
+          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 bg-blue-500/10">
             <svg
-              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 dark:text-blue-300"
+              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 text-blue-300"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -154,17 +154,17 @@
               </path>
             </svg>
           </div>
-          <h3 class="mb-2 text-xl font-bold dark:text-white">Infers buying intent probabilistically</h3>
-          <p class="text-gray-500 dark:text-gray-400">
+          <h3 class="mb-2 text-xl font-bold text-white">Infers buying intent probabilistically</h3>
+          <p class="text-gray-400">
             Score visitor intent based on behavioral signals: page depth, time on site, and content engagement.
           </p>
         </div>
 
         <%!-- Feature 3 --%>
         <div>
-          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 dark:bg-blue-900">
+          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 bg-blue-500/10">
             <svg
-              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 dark:text-blue-300"
+              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 text-blue-300"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -173,17 +173,17 @@
               </path>
             </svg>
           </div>
-          <h3 class="mb-2 text-xl font-bold dark:text-white">Detects likely decision-maker roles</h3>
-          <p class="text-gray-500 dark:text-gray-400">
+          <h3 class="mb-2 text-xl font-bold text-white">Detects likely decision-maker roles</h3>
+          <p class="text-gray-400">
             Predict visitor roles (CTO, VP Engineering, etc.) through behavioral pattern matching and OSINT enrichment.
           </p>
         </div>
 
         <%!-- Feature 4 --%>
         <div>
-          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 dark:bg-blue-900">
+          <div class="flex justify-center items-center mb-4 w-10 h-10 rounded-full bg-blue-100 lg:h-12 lg:w-12 bg-blue-500/10">
             <svg
-              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 dark:text-blue-300"
+              class="w-5 h-5 text-blue-600 lg:w-6 lg:h-6 text-blue-300"
               fill="currentColor"
               viewBox="0 0 20 20"
               xmlns="http://www.w3.org/2000/svg"
@@ -196,8 +196,8 @@
               </path>
             </svg>
           </div>
-          <h3 class="mb-2 text-xl font-bold dark:text-white">Shows confidence levels or abstains when uncertain</h3>
-          <p class="text-gray-500 dark:text-gray-400">
+          <h3 class="mb-2 text-xl font-bold text-white">Shows confidence levels or abstains when uncertain</h3>
+          <p class="text-gray-400">
             Every insight includes confidence scores (0-100%). System abstains when evidence is insufficient.
           </p>
         </div>
@@ -206,13 +206,13 @@
   </section>
 
   <%!-- How It Works Section --%>
-  <section class="bg-gray-50 dark:bg-gray-800">
+  <section class="bg-white/[0.03]">
     <div class="py-8 px-4 mx-auto max-w-screen-xl sm:py-16 lg:px-6">
       <div class="mb-8 max-w-screen-md">
-        <h2 class="mb-4 text-4xl tracking-tight font-extrabold text-gray-900 dark:text-white">
+        <h2 class="mb-4 text-4xl tracking-tight font-extrabold text-white">
           How it works
         </h2>
-        <p class="text-gray-500 sm:text-xl dark:text-gray-400">
+        <p class="text-gray-500 sm:text-xl text-gray-400">
           Hawkeye uses a progressive enrichment pipeline to transform visitor signals into actionable intelligence.
         </p>
       </div>
@@ -221,13 +221,13 @@
         <%!-- Step 1 --%>
         <div class="flex">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 text-blue-300 font-bold">
               1
             </div>
           </div>
           <div class="ml-4">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">IP-to-Company Identification</h3>
-            <p class="text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-bold text-white">IP-to-Company Identification</h3>
+            <p class="text-gray-400">
               Visitor arrives → IP enrichment → Company detected (Hunter.io, Clearbit, IPInfo)
             </p>
           </div>
@@ -236,13 +236,13 @@
         <%!-- Step 2 --%>
         <div class="flex">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 text-blue-300 font-bold">
               2
             </div>
           </div>
           <div class="ml-4">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Behavioral Feature Extraction</h3>
-            <p class="text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-bold text-white">Behavioral Feature Extraction</h3>
+            <p class="text-gray-400">
               Track 25 behavioral signals: page views, timing, intent signals, company context
             </p>
           </div>
@@ -251,13 +251,13 @@
         <%!-- Step 3 --%>
         <div class="flex">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 text-blue-300 font-bold">
               3
             </div>
           </div>
           <div class="ml-4">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">People Intelligence Enrichment</h3>
-            <p class="text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-bold text-white">People Intelligence Enrichment</h3>
+            <p class="text-gray-400">
               LinkedIn + PeopleDataLabs → Candidate list → Probabilistic role inference
             </p>
           </div>
@@ -266,13 +266,13 @@
         <%!-- Step 4 --%>
         <div class="flex">
           <div class="flex-shrink-0">
-            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold">
+            <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 text-blue-300 font-bold">
               4
             </div>
           </div>
           <div class="ml-4">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Epistemic Guardrails</h3>
-            <p class="text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-bold text-white">Epistemic Guardrails</h3>
+            <p class="text-gray-400">
               Confidence &lt; 70% → Redact PII | Contradictory signals → System abstains | GDPR Article 22 compliant
             </p>
           </div>
@@ -282,11 +282,11 @@
   </section>
 
   <%!-- Epistemic Honesty Block --%>
-  <section class="bg-white dark:bg-gray-900">
+  <section class="bg-gray-950">
     <div class="py-8 px-4 mx-auto max-w-screen-xl sm:py-16 lg:px-6">
       <div class="max-w-screen-md mx-auto text-center">
         <svg
-          class="mx-auto mb-4 w-12 h-12 text-gray-400 dark:text-gray-600"
+          class="mx-auto mb-4 w-12 h-12 text-gray-400 text-gray-500"
           fill="currentColor"
           viewBox="0 0 20 20"
           xmlns="http://www.w3.org/2000/svg"
@@ -298,13 +298,13 @@
           >
           </path>
         </svg>
-        <h2 class="mb-4 text-3xl tracking-tight font-extrabold text-gray-900 dark:text-white">
+        <h2 class="mb-4 text-3xl tracking-tight font-extrabold text-white">
           Epistemic Honesty
         </h2>
-        <p class="mb-5 text-lg text-gray-500 dark:text-gray-400">
+        <p class="mb-5 text-lg text-gray-400">
           <span class="font-semibold">"Hawkeye never pretends certainty where there is none."</span>
         </p>
-        <p class="text-gray-500 dark:text-gray-400">
+        <p class="text-gray-400">
           Every insight includes confidence, reasoning, or a clear abstention.
           <span class="block mt-2 font-medium">
             Built for GDPR — not retrofitted for it.
@@ -315,25 +315,25 @@
   </section>
 
   <%!-- Footer --%>
-  <footer class="bg-gray-50 dark:bg-gray-800">
+  <footer class="bg-white/[0.03]">
     <div class="p-4 py-6 mx-auto max-w-screen-xl md:p-8 lg:p-10">
       <div class="text-center">
-        <span class="block text-sm text-center text-gray-500 dark:text-gray-400">
+        <span class="block text-sm text-center text-gray-400">
           © 2024 HAWKEYE. Privacy-first B2B visitor intelligence.
         </span>
         <ul class="flex justify-center mt-5 space-x-5">
           <li>
-            <a href="/legal/privacy" class="text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-gray-400">
+            <a href="/legal/privacy" class="text-gray-500 hover:text-white text-gray-400">
               Privacy Policy
             </a>
           </li>
           <li>
-            <a href="/legal/terms" class="text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-gray-400">
+            <a href="/legal/terms" class="text-gray-500 hover:text-white text-gray-400">
               Terms of Service
             </a>
           </li>
           <li>
-            <a href="/legal/gdpr" class="text-gray-500 hover:text-gray-900 dark:hover:text-white dark:text-gray-400">
+            <a href="/legal/gdpr" class="text-gray-500 hover:text-white text-gray-400">
               GDPR Compliance
             </a>
           </li>

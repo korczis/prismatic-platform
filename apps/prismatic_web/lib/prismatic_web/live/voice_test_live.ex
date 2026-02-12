@@ -113,19 +113,19 @@ defmodule PrismaticWeb.VoiceTestLive do
     ~H"""
     <div class="container mx-auto px-4 py-8 max-w-6xl" phx-hook="VoiceTest" id="voice-test-container">
       <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 class="text-4xl font-bold text-white mb-2">
           Voice to Text Demo
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           Real-time speech-to-text transcription using AI providers
         </p>
       </div>
 
       <%= if @error do %>
-        <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+        <div class="mb-6 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
           <div class="flex items-center">
             <svg
-              class="w-5 h-5 text-red-600 dark:text-red-400 mr-2"
+              class="w-5 h-5 text-red-400 mr-2"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <span class="text-red-800 dark:text-red-200 font-medium">
+            <span class="text-red-800 text-red-300 font-medium">
               Error: {@error}
             </span>
           </div>
@@ -145,8 +145,8 @@ defmodule PrismaticWeb.VoiceTestLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <%!-- Control Panel --%>
         <div class="lg:col-span-1">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Controls
             </h2>
 
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                   </svg>
                   Stop Recording
                 </button>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 text-center">
+                <p class="mt-2 text-sm text-gray-400 text-center">
                   Recording in progress...
                 </p>
               <% else %>
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                   </svg>
                   Start Recording
                 </button>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 text-center">
+                <p class="mt-2 text-sm text-gray-400 text-center">
                   Click to start voice recording
                 </p>
               <% end %>
@@ -192,33 +192,33 @@ defmodule PrismaticWeb.VoiceTestLive do
             <%= if @transcriptions != [] do %>
               <button
                 phx-click="clear_transcriptions"
-                class="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium rounded-lg transition-colors duration-200"
+                class="w-full px-4 py-2 bg-gray-200 hover:bg-white/10 hover:bg-white/5 text-gray-200 font-medium rounded-lg transition-colors duration-200"
               >
                 Clear Transcriptions
               </button>
             <% end %>
 
             <%= if @session_stats do %>
-              <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+              <div class="mt-6 pt-6 border-t border-white/5">
+                <h3 class="text-sm font-semibold text-white mb-3">
                   Session Statistics
                 </h3>
                 <div class="space-y-2 text-sm">
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Uptime:</span>
+                    <span class="font-medium text-white">
                       {format_duration(Map.get(@session_stats, "uptime_ms"))}
                     </span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Chunks processed:</span>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Chunks processed:</span>
+                    <span class="font-medium text-white">
                       {Map.get(@session_stats, "total_chunks")}
                     </span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600 dark:text-gray-400">Buffer size:</span>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Buffer size:</span>
+                    <span class="font-medium text-white">
                       {format_bytes(Map.get(@session_stats, "buffer_size"))}
                     </span>
                   </div>
@@ -228,14 +228,14 @@ defmodule PrismaticWeb.VoiceTestLive do
 
             <%!-- Audio Visualization --%>
             <%= if @recording do %>
-              <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+              <div class="mt-6 pt-6 border-t border-white/5">
+                <h3 class="text-sm font-semibold text-white mb-2">
                   Audio Levels
                 </h3>
 
                 <%!-- Waveform Canvas --%>
                 <div
-                  class="bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden mb-3"
+                  class="bg-gray-900 bg-gray-950 rounded-lg overflow-hidden mb-3"
                   style="height: 120px;"
                 >
                   <canvas id="waveform-canvas" phx-update="ignore"></canvas>
@@ -243,11 +243,11 @@ defmodule PrismaticWeb.VoiceTestLive do
 
                 <%!-- Level Meter --%>
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                  <div class="flex items-center justify-between text-xs text-gray-400">
                     <span>Volume</span>
                     <span>{round(@audio_level * 100)}%</span>
                   </div>
-                  <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <div class="h-2 bg-white/10 rounded-full overflow-hidden">
                     <div
                       class={[
                         "h-full transition-all duration-100 rounded-full",
@@ -261,11 +261,11 @@ defmodule PrismaticWeb.VoiceTestLive do
                   <%!-- Speaking Indicator --%>
                   <div class="flex items-center justify-center">
                     <%= if @is_speaking do %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                         <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600 bg-white/[0.03] text-gray-400">
                         <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
@@ -278,11 +278,11 @@ defmodule PrismaticWeb.VoiceTestLive do
 
         <%!-- Transcriptions Panel --%>
         <div class="lg:col-span-2">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Transcriptions
               <%= if @transcriptions != [] do %>
-                <span class="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">
+                <span class="ml-2 text-sm font-normal text-gray-400">
                   ({length(@transcriptions)} results)
                 </span>
               <% end %>
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.VoiceTestLive do
             <%= if @transcriptions == [] do %>
               <div class="text-center py-12">
                 <svg
-                  class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600 mb-4"
+                  class="w-16 h-16 mx-auto text-gray-400 text-gray-500 mb-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -303,14 +303,14 @@ defmodule PrismaticWeb.VoiceTestLive do
                     d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
                   />
                 </svg>
-                <p class="text-gray-500 dark:text-gray-400">
+                <p class="text-gray-400">
                   No transcriptions yet. Start recording to see results.
                 </p>
               </div>
             <% else %>
               <div class="space-y-4 max-h-[600px] overflow-y-auto">
                 <%= for transcription <- @transcriptions do %>
-                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="border border-white/5 rounded-lg p-4 hover:bg-white/5/50 transition-colors">
                     <div class="flex items-start justify-between mb-2">
                       <div class="flex items-center space-x-2">
                         <span class={[
@@ -319,11 +319,11 @@ defmodule PrismaticWeb.VoiceTestLive do
                         ]}>
                           {provider_name(transcription.provider)}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           {Calendar.strftime(transcription.timestamp, "%H:%M:%S")}
                         </span>
                       </div>
-                      <div class="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
+                      <div class="flex items-center space-x-3 text-xs text-gray-400">
                         <span title="Confidence">
                           {round(transcription.confidence * 100)}%
                         </span>
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.VoiceTestLive do
                         </span>
                       </div>
                     </div>
-                    <p class="text-gray-900 dark:text-white">
+                    <p class="text-white">
                       {transcription.text}
                     </p>
                   </div>
@@ -385,8 +385,8 @@ defmodule PrismaticWeb.VoiceTestLive do
   defp provider_name(provider) when is_binary(provider), do: provider
   defp provider_name(provider), do: to_string(provider)
 
-  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-  defp provider_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 end

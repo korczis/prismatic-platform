@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Components.PageHeader do
     ~H"""
     <div
       class={[
-        "bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6",
+        "bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6",
         @class
       ]}
       {@rest}

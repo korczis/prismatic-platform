@@ -157,15 +157,15 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-healing-live">
+    <div class="p-6 bg-gray-950 min-h-screen" data-test="intelligence-healing-live">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Self-Healing Status
             </h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Autonomous healing operations across 5 levels
             </p>
           </div>
@@ -177,15 +177,15 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
                 checked={@show_resolved}
                 phx-click="toggle_resolved"
               />
-              <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:after:border-gray-600 peer-checked:bg-blue-600">
+              <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all after:border-gray-600 peer-checked:bg-blue-600">
               </div>
-              <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">
+              <span class="ms-3 text-sm font-medium text-white text-gray-300">
                 Show resolved
               </span>
             </label>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh healing data"
             >
               Refresh
@@ -196,34 +196,34 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Total Operations</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.total_operations}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Total Operations</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.total_operations}</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Success Rate</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Success Rate</div>
           <div class={"text-3xl font-bold mt-1 #{success_rate_color(@summary.success_rate)}"}>
             {format_percentage(@summary.success_rate)}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Active Now</div>
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1">{@summary.active_count}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Active Now</div>
+          <div class="text-3xl font-bold text-blue-400 mt-1">{@summary.active_count}</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Backlog</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Backlog</div>
           <div class={"text-3xl font-bold mt-1 #{backlog_color(@summary.backlog_count)}"}>{@summary.backlog_count}</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Avg Duration</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.avg_duration_sec}s</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Avg Duration</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.avg_duration_sec}s</div>
         </div>
       </div>
       
     <!-- Healing Timeline Chart -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Healing Operations Timeline
           </h2>
           <div class="h-64">
@@ -243,15 +243,15 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
     <!-- Healing Levels + Agents -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- 5-Level Healing Hierarchy -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Healing Levels
           </h2>
           <div class="space-y-3">
             <button
               phx-click="filter_level"
               phx-value-level="all"
-              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_level == nil, do: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300", else: "hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"}"}
+              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_level == nil, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
             >
               All Levels
             </button>
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
               <button
                 phx-click="filter_level"
                 phx-value-level={level.number}
-                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_level == level.number, do: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300", else: "hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"}"}
+                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_level == level.number, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
                 aria-label={"Filter by level #{level.number}: #{level.name}"}
               >
                 <div>
@@ -278,25 +278,25 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
         </div>
         
     <!-- Active Healing Agents -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Healing Agents
           </h2>
           <div class="space-y-4">
             <%= for agent <- @agents do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                 <div>
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">{agent.name}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-sm font-medium text-white">{agent.name}</div>
+                  <div class="text-xs text-gray-400">
                     Level {agent.level} | {agent.specialization}
                   </div>
                 </div>
                 <div class="flex items-center gap-3">
                   <div class="text-right">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {agent.healed_count}
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">healed</div>
+                    <div class="text-xs text-gray-400">healed</div>
                   </div>
                   <span class={"inline-flex w-3 h-3 rounded-full #{agent_status_dot(agent.status)}"}></span>
                 </div>
@@ -308,18 +308,18 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       
     <!-- Operations Log -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Recent Operations
             <%= if @selected_level do %>
-              <span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+              <span class="text-sm font-normal text-gray-400 ml-2">
                 (Level {@selected_level})
               </span>
             <% end %>
           </h2>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400" role="table">
-              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <table class="w-full text-sm text-left text-gray-400" role="table">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">ID</th>
                   <th scope="col" class="px-6 py-3">Level</th>
@@ -331,12 +331,12 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
               </thead>
               <tbody>
                 <%= for op <- filtered_operations(@operations, @selected_level, @show_resolved) do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
                     <td class="px-6 py-4 font-mono text-xs">{op.id}</td>
                     <td class="px-6 py-4">
                       <span class="font-medium">L{op.level}</span>
                     </td>
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 font-medium text-white">
                       {op.issue}
                     </td>
                     <td class="px-6 py-4">
@@ -358,28 +358,28 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Quality Predictions</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
+          <p class="text-sm text-gray-400">
             ML-powered quality score forecasting
           </p>
         </.link>
         <.link
           navigate="/intelligence/debt"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Architecture Debt</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
+          <p class="text-sm text-gray-400">
             Track architecture debt across the platform
           </p>
         </.link>
         <.link
           navigate="/intelligence/integration"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Integration Health</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Integration Health</h3>
+          <p class="text-sm text-gray-400">
             Cross-application integration monitoring
           </p>
         </.link>
@@ -564,29 +564,29 @@ defmodule PrismaticWeb.IntelligenceLive.HealingLive do
   defp format_timestamp(%DateTime{} = dt), do: Calendar.strftime(dt, "%H:%M:%S")
   defp format_timestamp(_), do: "N/A"
 
-  defp success_rate_color(rate) when rate >= 0.95, do: "text-green-600 dark:text-green-400"
-  defp success_rate_color(rate) when rate >= 0.80, do: "text-yellow-600 dark:text-yellow-400"
-  defp success_rate_color(_), do: "text-red-600 dark:text-red-400"
+  defp success_rate_color(rate) when rate >= 0.95, do: "text-green-400"
+  defp success_rate_color(rate) when rate >= 0.80, do: "text-yellow-400"
+  defp success_rate_color(_), do: "text-red-400"
 
-  defp backlog_color(count) when count == 0, do: "text-green-600 dark:text-green-400"
-  defp backlog_color(count) when count <= 5, do: "text-yellow-600 dark:text-yellow-400"
-  defp backlog_color(_), do: "text-red-600 dark:text-red-400"
+  defp backlog_color(count) when count == 0, do: "text-green-400"
+  defp backlog_color(count) when count <= 5, do: "text-yellow-400"
+  defp backlog_color(_), do: "text-red-400"
 
-  defp operation_status_class("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp operation_status_class("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp operation_status_class("in_progress"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp operation_status_class("in_progress"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp operation_status_class("queued"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp operation_status_class("queued"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp operation_status_class("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp operation_status_class("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp operation_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp operation_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp level_status_class("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp level_status_class("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp level_status_class("standby"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp level_status_class("standby"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp level_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp level_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp agent_status_dot(:active), do: "bg-green-500"
   defp agent_status_dot(:idle), do: "bg-yellow-500"

@@ -110,86 +110,86 @@ defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-8">
-      <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
+    <div class="min-h-screen bg-gray-950 p-8">
+      <h1 class="text-3xl font-bold mb-8 text-white">
         Risk Matrix Dashboard
       </h1>
       
     <!-- Risk Matrix Visualization -->
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow mb-8">
-        <h2 class="text-xl font-semibold mb-6 text-gray-900 dark:text-white">Risk / Impact Matrix</h2>
+      <div class="bg-white/[0.03] p-6 rounded-lg shadow mb-8">
+        <h2 class="text-xl font-semibold mb-6 text-white">Risk / Impact Matrix</h2>
         <div class="grid grid-cols-4 gap-4">
           <!-- Headers -->
           <div></div>
-          <div class="text-center font-semibold text-gray-700 dark:text-gray-300">No Risk</div>
-          <div class="text-center font-semibold text-gray-700 dark:text-gray-300">Low Risk</div>
-          <div class="text-center font-semibold text-gray-700 dark:text-gray-300">High Risk</div>
+          <div class="text-center font-semibold text-gray-300">No Risk</div>
+          <div class="text-center font-semibold text-gray-300">Low Risk</div>
+          <div class="text-center font-semibold text-gray-300">High Risk</div>
           
     <!-- Critical Impact Row -->
-          <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">Critical</div>
-          <div class="bg-green-100 dark:bg-green-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-green-800 dark:text-green-200">{@risk_matrix.critical_none}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P0</p>
+          <div class="font-semibold text-right pr-4 text-gray-300">Critical</div>
+          <div class="bg-green-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-green-800 text-green-300">{@risk_matrix.critical_none}</p>
+            <p class="text-xs text-gray-400">P0</p>
           </div>
-          <div class="bg-yellow-100 dark:bg-yellow-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-yellow-800 dark:text-yellow-200">{@risk_matrix.critical_low}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P1</p>
+          <div class="bg-yellow-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-yellow-300">{@risk_matrix.critical_low}</p>
+            <p class="text-xs text-gray-400">P1</p>
           </div>
-          <div class="bg-red-100 dark:bg-red-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-red-800 dark:text-red-200">{@risk_matrix.critical_high}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P2</p>
+          <div class="bg-red-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-red-800 text-red-300">{@risk_matrix.critical_high}</p>
+            <p class="text-xs text-gray-400">P2</p>
           </div>
           
     <!-- High Impact Row -->
-          <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">High</div>
-          <div class="bg-green-100 dark:bg-green-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-green-800 dark:text-green-200">{@risk_matrix.high_none}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P3</p>
+          <div class="font-semibold text-right pr-4 text-gray-300">High</div>
+          <div class="bg-green-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-green-800 text-green-300">{@risk_matrix.high_none}</p>
+            <p class="text-xs text-gray-400">P3</p>
           </div>
-          <div class="bg-yellow-100 dark:bg-yellow-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-yellow-800 dark:text-yellow-200">{@risk_matrix.high_low}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P4</p>
+          <div class="bg-yellow-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-yellow-300">{@risk_matrix.high_low}</p>
+            <p class="text-xs text-gray-400">P4</p>
           </div>
-          <div class="bg-orange-100 dark:bg-orange-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-orange-800 dark:text-orange-200">{@risk_matrix.high_high}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P5</p>
+          <div class="bg-orange-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-orange-800 text-orange-300">{@risk_matrix.high_high}</p>
+            <p class="text-xs text-gray-400">P5</p>
           </div>
           
     <!-- Low Impact Row -->
-          <div class="font-semibold text-right pr-4 text-gray-700 dark:text-gray-300">Low</div>
-          <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-blue-800 dark:text-blue-200">{@risk_matrix.low_none}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P6</p>
+          <div class="font-semibold text-right pr-4 text-gray-300">Low</div>
+          <div class="bg-blue-500/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-blue-800 text-blue-300">{@risk_matrix.low_none}</p>
+            <p class="text-xs text-gray-400">P6</p>
           </div>
-          <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-gray-800 dark:text-gray-200">{@risk_matrix.low_low}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P7</p>
+          <div class="bg-white/5 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-gray-200">{@risk_matrix.low_low}</p>
+            <p class="text-xs text-gray-400">P7</p>
           </div>
-          <div class="bg-gray-200 dark:bg-gray-600 p-4 rounded text-center">
-            <p class="text-2xl font-bold text-gray-800 dark:text-gray-200">{@risk_matrix.low_high}</p>
-            <p class="text-xs text-gray-600 dark:text-gray-400">P8</p>
+          <div class="bg-white/10 p-4 rounded text-center">
+            <p class="text-2xl font-bold text-gray-200">{@risk_matrix.low_high}</p>
+            <p class="text-xs text-gray-400">P8</p>
           </div>
         </div>
       </div>
       
     <!-- Operations List -->
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-        <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Operations by Priority</h2>
+      <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+        <h2 class="text-xl font-semibold mb-4 text-white">Operations by Priority</h2>
         <div class="space-y-3">
           <%= for op <- Enum.sort_by(@operations, & &1.priority) do %>
-            <div class="border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-500 transition-colors">
+            <div class="border-2 border-white/5 rounded-lg p-4 hover:border-blue-500 transition-colors">
               <div class="flex items-center justify-between">
                 <div class="flex-1">
                   <div class="flex items-center space-x-3 mb-1">
-                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs font-bold rounded">
+                    <span class="px-2 py-1 bg-blue-500/10 text-blue-800 text-blue-300 text-xs font-bold rounded">
                       {op.priority}
                     </span>
-                    <span class={"px-2 py-1 text-xs font-medium rounded #{if(op.status == :completed, do: "bg-green-100 text-green-800", else: if(op.status == :in_progress, do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800"))}"}>
+                    <span class={"px-2 py-1 text-xs font-medium rounded #{if(op.status == :completed, do: "bg-green-100 text-green-800", else: if(op.status == :in_progress, do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-200"))}"}>
                       {String.upcase(to_string(op.status))}
                     </span>
                   </div>
-                  <p class="font-semibold text-gray-900 dark:text-white">{op.name}</p>
-                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                  <p class="font-semibold text-white">{op.name}</p>
+                  <p class="text-sm text-gray-400">
                     Impact: {String.capitalize(to_string(op.impact))} | Risk: {String.capitalize(to_string(op.risk))}
                   </p>
                 </div>

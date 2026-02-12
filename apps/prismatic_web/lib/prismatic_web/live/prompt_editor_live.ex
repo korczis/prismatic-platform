@@ -328,17 +328,17 @@ defmodule PrismaticWeb.PromptEditorLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_user}>
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div class="min-h-screen bg-gray-950">
     <!-- Main editor container -->
         <div class="container mx-auto px-4 py-6">
           <!-- Header -->
           <div class="mb-6">
             <div class="flex items-center justify-between">
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   {@page_title}
                 </h1>
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <p class="mt-1 text-sm text-gray-400">
                   Create and edit prompt templates with real-time variable detection
                 </p>
               </div>
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                 <button
                   type="button"
                   phx-click="discard_changes"
-                  class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+                  class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <.icon name="hero-arrow-uturn-left" class="w-4 h-4 mr-2" /> Discard
                 </button>
@@ -377,16 +377,16 @@ defmodule PrismaticWeb.PromptEditorLive do
           
     <!-- Security errors -->
           <div :if={@security_errors != []} class="mb-6">
-            <div class="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-800">
+            <div class="bg-red-50 border border-red-200 rounded-md p-4 bg-red-500/10/20 border-red-500/20">
               <div class="flex">
                 <div class="flex-shrink-0">
                   <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-red-400" />
                 </div>
                 <div class="ml-3">
-                  <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+                  <h3 class="text-sm font-medium text-red-800 text-red-300">
                     Security Issues Detected
                   </h3>
-                  <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+                  <div class="mt-2 text-sm text-red-300">
                     <ul class="list-disc pl-5 space-y-1">
                       <li :for={error <- @security_errors}>{error}</li>
                     </ul>
@@ -403,17 +403,17 @@ defmodule PrismaticWeb.PromptEditorLive do
               "lg:col-span-3",
               "metadata-panel" in @collapsed_panels && "hidden lg:block"
             ]}>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+                <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                    <h3 class="text-sm font-medium text-white">
                       Prompt Metadata
                     </h3>
                     <button
                       type="button"
                       phx-click="toggle_panel"
                       phx-value-panel="metadata-panel"
-                      class="lg:hidden p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      class="lg:hidden p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
                     >
                       <.icon name="hero-chevron-up" class="w-4 h-4" />
                     </button>
@@ -431,9 +431,9 @@ defmodule PrismaticWeb.PromptEditorLive do
             
     <!-- Center Panel: Editor -->
             <div class="lg:col-span-6">
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                  <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+                <div class="px-4 py-3 border-b border-white/5">
+                  <h3 class="text-sm font-medium text-white">
                     Prompt Editor
                   </h3>
                 </div>
@@ -461,16 +461,16 @@ defmodule PrismaticWeb.PromptEditorLive do
               </div>
               
     <!-- Preview Panel -->
-              <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+              <div class="mt-6 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+                <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                    <h3 class="text-sm font-medium text-white">
                       Live Preview
                     </h3>
                     <div class="flex items-center space-x-2">
                       <select
                         phx-change="change_preview_mode"
-                        class="text-xs border-gray-300 rounded-md dark:border-gray-600 dark:bg-gray-700"
+                        class="text-xs border-white/10 rounded-md border-white/5 bg-white/5"
                       >
                         <option value="rendered" selected={@preview_mode == "rendered"}>
                           Rendered
@@ -498,12 +498,12 @@ defmodule PrismaticWeb.PromptEditorLive do
               "lg:col-span-3",
               "variables-panel" in @collapsed_panels && "hidden lg:block"
             ]}>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-                <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+                <div class="px-4 py-3 border-b border-white/5">
                   <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                    <h3 class="text-sm font-medium text-white">
                       Variables
-                      <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-200">
+                      <span class="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
                         {map_size(@extracted_variables)}
                       </span>
                     </h3>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.PromptEditorLive do
                       type="button"
                       phx-click="toggle_panel"
                       phx-value-panel="variables-panel"
-                      class="lg:hidden p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      class="lg:hidden p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
                     >
                       <.icon name="hero-chevron-up" class="w-4 h-4" />
                     </button>

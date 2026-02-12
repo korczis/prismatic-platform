@@ -118,13 +118,13 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   @impl Phoenix.LiveView
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 🧠 Mycelial Pattern Propagation
               </h1>
               <div class="ml-4 flex items-center space-x-2">
@@ -134,7 +134,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                 ]}>
                   {if @dashboard_state.connected, do: "🟢 Live", else: "🔴 Offline"}
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   Updated: {format_datetime(@dashboard_state.last_update)}
                 </span>
               </div>
@@ -144,7 +144,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
             <div class="flex items-center space-x-4">
               <select
                 phx-change="filter_domain"
-                class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"
+                class="rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5"
                 value={@dashboard_state.filters.domain}
               >
                 <option value="all">All Domains</option>
@@ -156,7 +156,7 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
 
               <select
                 phx-change="filter_time_range"
-                class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"
+                class="rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5"
                 value={@dashboard_state.filters.time_range}
               >
                 <option value="last_hour">Last Hour</option>
@@ -213,8 +213,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     <!-- Charts Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Throughput Chart -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Pattern Propagation Throughput
             </h3>
             <div class="h-64">
@@ -228,8 +228,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
           
     <!-- Domain Distribution -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Domain Distribution
             </h3>
             <div class="h-64">
@@ -246,8 +246,8 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
     <!-- Success Rates & Top Patterns -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <!-- Success Rates by Domain -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Success Rates by Domain
             </h3>
             <div class="h-64">
@@ -261,33 +261,33 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
           </div>
           
     <!-- Top Performing Patterns -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Top Performing Patterns
             </h3>
             <div class="space-y-3">
               <%= for pattern <- Enum.take(@dashboard_state.top_patterns, 8) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div class="flex items-center space-x-3">
                     <div class="flex-shrink-0">
-                      <span class="text-sm font-mono bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">
+                      <span class="text-sm font-mono bg-blue-500/10 text-blue-800 text-blue-300 px-2 py-1 rounded">
                         {String.slice(Map.get(pattern, :pattern_fingerprint, ""), 0, 8)}...
                       </span>
                     </div>
                     <div>
-                      <p class="text-sm font-medium text-gray-900 dark:text-white">
+                      <p class="text-sm font-medium text-white">
                         {String.capitalize(to_string(Map.get(pattern, :domain, :unknown)))}
                       </p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                      <p class="text-xs text-gray-400">
                         {Map.get(pattern, :outcome_count, 0)} outcomes
                       </p>
                     </div>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm font-medium text-gray-900 dark:text-white">
+                    <p class="text-sm font-medium text-white">
                       {Float.round(Map.get(pattern, :weight, 0.0), 3)}
                     </p>
-                    <div class="w-16 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+                    <div class="w-16 bg-white/10 rounded-full h-2 bg-white/5">
                       <div class="bg-blue-600 h-2 rounded-full" style={"width: #{Map.get(pattern, :weight, 0.0) * 100}%"}>
                       </div>
                     </div>
@@ -299,20 +299,20 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
         </div>
         
     <!-- Real-time Events -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">
               Real-time Events
             </h3>
           </div>
           <div class="max-h-64 overflow-y-auto">
             <%= if Enum.empty?(@dashboard_state.real_time_events) do %>
-              <div class="p-6 text-center text-gray-500 dark:text-gray-400">
+              <div class="p-6 text-center text-gray-400">
                 No recent events. Patterns will appear here as they are propagated.
               </div>
             <% else %>
               <%= for event <- Enum.take(@dashboard_state.real_time_events, 20) do %>
-                <div class="px-6 py-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <div class="px-6 py-3 border-b border-white/5 last:border-b-0 hover:bg-white/5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
                       <span class={[
@@ -321,16 +321,16 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
                       ]}>
                         {Map.get(event, :type)}
                       </span>
-                      <span class="text-sm text-gray-900 dark:text-white">
+                      <span class="text-sm text-white">
                         {Map.get(event, :domain)} → {Enum.join(Map.get(event, :target_domains) || [], ", ")}
                       </span>
                     </div>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {format_relative_time(Map.get(event, :timestamp))}
                     </span>
                   </div>
                   <%= if Map.get(event, :details) do %>
-                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">
+                    <p class="mt-1 text-xs text-gray-300">
                       {Map.get(event, :details)}
                     </p>
                   <% end %>
@@ -347,17 +347,17 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   # Component for metric cards
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <span class="text-2xl">{@icon}</span>
         </div>
         <div class="ml-4 w-0 flex-1">
           <dl>
-            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+            <dt class="text-sm font-medium text-gray-400 truncate">
               {@title}
             </dt>
-            <dd class="text-2xl font-semibold text-gray-900 dark:text-white">
+            <dd class="text-2xl font-semibold text-white">
               {@value}
             </dd>
           </dl>
@@ -620,5 +620,5 @@ defmodule PrismaticWeb.Live.PatternPropagationLive do
   defp event_type_color(:pattern_propagated), do: "bg-blue-100 text-blue-800"
   defp event_type_color(:pattern_learned), do: "bg-green-100 text-green-800"
   defp event_type_color(:pattern_rejected), do: "bg-red-100 text-red-800"
-  defp event_type_color(_), do: "bg-gray-100 text-gray-800"
+  defp event_type_color(_), do: "bg-gray-100 text-gray-200"
 end

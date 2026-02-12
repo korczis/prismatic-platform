@@ -29,9 +29,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
   @spec society_orchestration_form(term()) :: term()
   def society_orchestration_form(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between mb-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           Society Orchestration
         </h3>
         <div class="flex items-center gap-2">
@@ -44,12 +44,12 @@ defmodule PrismaticWeb.Components.SocietyForm do
       <form phx-submit="launch_society" class="space-y-6">
         <!-- Society Selection -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Society
           </label>
           <select
             name="society_id"
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-sm"
             value={Map.get(@society, "id", "")}
           >
             <option value="">Select society...</option>
@@ -67,24 +67,24 @@ defmodule PrismaticWeb.Components.SocietyForm do
         
     <!-- Agent Multi-Select -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Selected Agents ({length(@selected_agents)})
           </label>
-          <div class="border border-gray-300 dark:border-gray-600 rounded-lg p-3 max-h-40 overflow-y-auto bg-gray-50 dark:bg-gray-700">
+          <div class="border border-white/10 rounded-lg p-3 max-h-40 overflow-y-auto bg-white/[0.03]">
             <%= if @selected_agents == [] do %>
-              <p class="text-sm text-gray-500 dark:text-gray-400 italic">No agents selected</p>
+              <p class="text-sm text-gray-400 italic">No agents selected</p>
             <% else %>
               <div class="flex flex-wrap gap-2">
                 <div
                   :for={agent <- @selected_agents}
-                  class="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs"
+                  class="flex items-center gap-1 px-2 py-1 bg-blue-500/10 text-blue-800 text-blue-300 rounded text-xs"
                 >
                   <span>{Map.get(agent, "name") || Map.get(agent, :name)}</span>
                   <button
                     type="button"
                     phx-click="remove_agent"
                     phx-value-agent-id={Map.get(agent, "id") || Map.get(agent, :id)}
-                    class="text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-100"
+                    class="text-blue-600 hover:text-blue-300 hover:text-blue-100"
                   >
                     ×
                   </button>
@@ -100,12 +100,12 @@ defmodule PrismaticWeb.Components.SocietyForm do
               placeholder="Search agents..."
               phx-keyup="search_agents"
               phx-debounce="300"
-              class="w-full text-sm rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+              class="w-full text-sm rounded border-white/10 bg-white/5"
             />
-            <div class="mt-2 border border-gray-200 dark:border-gray-600 rounded max-h-32 overflow-y-auto bg-white dark:bg-gray-800">
+            <div class="mt-2 border border-white/5 rounded max-h-32 overflow-y-auto bg-white/[0.03]">
               <div
                 :for={agent <- Enum.take(@available_agents, 10)}
-                class="p-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer border-b border-gray-100 dark:border-gray-600 last:border-b-0"
+                class="p-2 hover:bg-white/5 cursor-pointer border-b border-white/5 last:border-b-0"
               >
                 <button
                   type="button"
@@ -113,10 +113,10 @@ defmodule PrismaticWeb.Components.SocietyForm do
                   phx-value-agent-id={Map.get(agent, "id") || Map.get(agent, :id)}
                   class="w-full text-left text-sm"
                 >
-                  <div class="font-medium text-gray-900 dark:text-white">
+                  <div class="font-medium text-white">
                     {Map.get(agent, "name") || Map.get(agent, :name)}
                   </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     {Map.get(agent, "description") || Map.get(agent, :description, "No description")}
                   </div>
                 </button>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
     <!-- Plan Builder -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Sample Size
             </label>
             <input
@@ -137,12 +137,12 @@ defmodule PrismaticWeb.Components.SocietyForm do
               value={Map.get(@plan_config, "sample_size", 20)}
               min="1"
               max="100"
-              class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
+              class="w-full rounded border-white/10 bg-white/5 text-sm"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Max Concurrent Runs
             </label>
             <input
@@ -151,17 +151,17 @@ defmodule PrismaticWeb.Components.SocietyForm do
               value={Map.get(@plan_config, "max_concurrent_runs", 2)}
               min="1"
               max="5"
-              class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
+              class="w-full rounded border-white/10 bg-white/5 text-sm"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Primary Metric
             </label>
             <select
               name="primary_metric"
-              class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
+              class="w-full rounded border-white/10 bg-white/5 text-sm"
             >
               <option
                 value="trust_recovery"
@@ -185,12 +185,12 @@ defmodule PrismaticWeb.Components.SocietyForm do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Stopping Rule
             </label>
             <select
               name="stopping_rule"
-              class="w-full rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-sm"
+              class="w-full rounded border-white/10 bg-white/5 text-sm"
             >
               <option
                 value="sequential_prob_test"
@@ -213,10 +213,10 @@ defmodule PrismaticWeb.Components.SocietyForm do
         
     <!-- Bridge Controls -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+          <div class="flex items-center justify-between p-3 border border-white/5 rounded-lg">
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-white">IRC Bridge</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">Send summaries to IRC channels</p>
+              <h4 class="text-sm font-medium text-white">IRC Bridge</h4>
+              <p class="text-xs text-gray-400">Send summaries to IRC channels</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input
@@ -226,15 +226,15 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 phx-click="toggle_irc"
                 class="sr-only peer"
               />
-              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
               </div>
             </label>
           </div>
 
-          <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+          <div class="flex items-center justify-between p-3 border border-white/5 rounded-lg">
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-white">MCP Bridge</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">Pull external evidence</p>
+              <h4 class="text-sm font-medium text-white">MCP Bridge</h4>
+              <p class="text-xs text-gray-400">Pull external evidence</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input
@@ -244,7 +244,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 phx-click="toggle_mcp"
                 class="sr-only peer"
               />
-              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600">
               </div>
             </label>
           </div>
@@ -252,16 +252,16 @@ defmodule PrismaticWeb.Components.SocietyForm do
         
     <!-- Anti-loop Token Display -->
         <%= if @irc_enabled do %>
-          <div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+          <div class="p-3 bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg">
             <div class="flex items-center gap-2">
-              <div class="w-4 h-4 text-yellow-600 dark:text-yellow-400">⚠️</div>
+              <div class="w-4 h-4 text-yellow-400">⚠️</div>
               <div>
-                <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                <h4 class="text-sm font-medium text-yellow-300">
                   Anti-loop Token
                 </h4>
-                <p class="text-xs text-yellow-700 dark:text-yellow-300">
+                <p class="text-xs text-yellow-300">
                   Token:
-                  <code class="bg-yellow-200 dark:bg-yellow-800 px-1 rounded">
+                  <code class="bg-yellow-200 bg-yellow-500/10 px-1 rounded">
                     ARCHER-{:crypto.strong_rand_bytes(4) |> Base.encode16()}
                   </code>
                 </p>
@@ -273,17 +273,17 @@ defmodule PrismaticWeb.Components.SocietyForm do
     <!-- DIFF Queue Preview -->
         <%= if @diff_queue != [] do %>
           <div>
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+            <h4 class="text-sm font-medium text-white mb-2">
               Pending DIFFs ({length(@diff_queue)})
             </h4>
             <div class="space-y-2 max-h-32 overflow-y-auto">
               <div
                 :for={diff <- Enum.take(@diff_queue, 5)}
-                class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded border"
+                class="flex items-center justify-between p-2 bg-white/[0.03] rounded border"
               >
                 <div class="text-sm">
                   <span class="font-medium">{Map.get(diff, "agent") || Map.get(diff, :agent)}</span>
-                  <span class="text-gray-500 dark:text-gray-400">
+                  <span class="text-gray-400">
                     • {Map.get(diff, "paths_count") || length(Map.get(diff, "paths", []))} paths
                   </span>
                 </div>
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                     type="button"
                     phx-click="preview_diff"
                     phx-value-diff-id={Map.get(diff, "id") || Map.get(diff, :id)}
-                    class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded hover:bg-blue-200 dark:hover:bg-blue-800"
+                    class="px-2 py-1 text-xs bg-blue-500/10 text-blue-800 text-blue-300 rounded hover:bg-blue-200 hover:bg-blue-800"
                   >
                     Preview
                   </button>
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
                     type="button"
                     phx-click="resolve_diff"
                     phx-value-diff-id={Map.get(diff, "id") || Map.get(diff, :id)}
-                    class="px-2 py-1 text-xs bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded hover:bg-amber-200 dark:hover:bg-amber-800"
+                    class="px-2 py-1 text-xs bg-amber-500/10 text-amber-800 text-amber-300 rounded hover:bg-amber-200 hover:bg-amber-800"
                   >
                     Resolve
                   </button>
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
         <% end %>
         
     <!-- Launch Controls -->
-        <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
+        <div class="flex items-center justify-between pt-4 border-t border-white/5">
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-2">
               <input
@@ -320,9 +320,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 name="launch_mode"
                 value="dry"
                 checked={@launch_mode == "dry"}
-                class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
               />
-              <label for="mode_dry" class="text-sm font-medium text-gray-900 dark:text-gray-300">
+              <label for="mode_dry" class="text-sm font-medium text-white text-gray-300">
                 Dry Run
               </label>
             </div>
@@ -333,9 +333,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
                 name="launch_mode"
                 value="real"
                 checked={@launch_mode == "real"}
-                class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
               />
-              <label for="mode_real" class="text-sm font-medium text-gray-900 dark:text-gray-300">
+              <label for="mode_real" class="text-sm font-medium text-white text-gray-300">
                 Real Mode
               </label>
             </div>
@@ -346,13 +346,13 @@ defmodule PrismaticWeb.Components.SocietyForm do
               <button
                 type="button"
                 phx-click="cancel_launch"
-                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 focus:ring-4 focus:outline-none focus:ring-red-300 dark:bg-red-900 dark:text-red-300 dark:border-red-800 dark:hover:bg-red-800 dark:focus:ring-red-800"
+                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 border border-red-300 rounded-lg hover:bg-red-200 focus:ring-4 focus:outline-none focus:ring-red-300 bg-red-500/10 text-red-300 border-red-500/20 hover:bg-red-800 focus:ring-red-800"
               >
                 Cancel
               </button>
-              <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+              <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg">
                 <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
-                <span class="text-sm text-blue-700 dark:text-blue-300">Launching...</span>
+                <span class="text-sm text-blue-300">Launching...</span>
               </div>
             <% else %>
               <button
@@ -373,13 +373,13 @@ defmodule PrismaticWeb.Components.SocietyForm do
   # Helper functions for dynamic classes and status
 
   defp society_status_class(%{"status" => "active"}),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp society_status_class(%{"status" => "launching"}),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+    do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp society_status_class(%{"status" => "error"}), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp society_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp society_status_class(%{"status" => "error"}), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp society_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp society_status_text(%{"status" => "active"}), do: "Active"
   defp society_status_text(%{"status" => "launching"}), do: "Launching"
@@ -387,7 +387,7 @@ defmodule PrismaticWeb.Components.SocietyForm do
   defp society_status_text(_), do: "Ready"
 
   defp launch_button_class(selected_agents) when is_list(selected_agents) and selected_agents != [] do
-    "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+    "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
   end
 
   defp launch_button_class(_) do

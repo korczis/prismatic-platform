@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Components.Flowbite do
   """
   @spec layout_classes() :: term()
   def layout_classes do
-    "antialiased bg-gray-50 dark:bg-gray-900"
+    "antialiased bg-gray-950"
   end
 
   @doc """

@@ -209,18 +209,18 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   def stat_card(assigns) do
     ~H"""
     <div class={[
-      "p-6 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700",
+      "p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5",
       @class
     ]}>
       <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</h3>
-        <div class={"p-2 rounded-lg bg-#{@color}-100 dark:bg-#{@color}-900"}>
-          <.icon name={@icon} class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"} />
+        <h3 class="text-sm font-medium text-gray-400">{@title}</h3>
+        <div class={"p-2 rounded-lg bg-#{@color}-100 bg-#{@color}-900"}>
+          <.icon name={@icon} class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"} />
         </div>
       </div>
-      <p class="text-3xl font-bold text-gray-900 dark:text-white">{@value}</p>
+      <p class="text-3xl font-bold text-white">{@value}</p>
       <%= if @subtitle do %>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{@subtitle}</p>
+        <p class="mt-1 text-xs text-gray-400">{@subtitle}</p>
       <% end %>
     </div>
     """
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
         if(@active,
           do: "bg-indigo-600 text-white",
           else:
-            "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+            "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
         ),
         @class
       ]}
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
         "ml-2 px-2 py-0.5 text-xs font-semibold rounded-full",
         if(@active,
           do: "bg-indigo-500 text-white",
-          else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+          else: "bg-white/10 text-gray-300"
         )
       ]}>
         {@count}
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
           name={@name}
           id={@name}
           value={@value}
-          class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
           placeholder={@placeholder}
         />
       </div>
@@ -394,10 +394,10 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
         class="sr-only peer"
         {@rest}
       />
-      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed">
+      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 peer-focus:ring-blue-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-blue-600 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed">
       </div>
       <%= if @label do %>
-        <span class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</span>
+        <span class="ml-3 text-sm font-medium text-gray-300">{@label}</span>
       <% end %>
     </label>
     """
@@ -407,15 +407,15 @@ defmodule PrismaticWeb.Components.PlatformManagementComponents do
   # Private Helper Functions
   # ============================================================================
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp health_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_dot_class(:degraded), do: "bg-yellow-500"

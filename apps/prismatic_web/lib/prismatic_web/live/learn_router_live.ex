@@ -448,7 +448,7 @@ defmodule PrismaticWeb.LearnRouterLive do
     ~H"""
     <div class="space-y-6">
       <div :if={@academy_content}>
-        <div class="prose prose-sm max-w-none dark:prose-invert">
+        <div class="prose prose-sm max-w-none prose-invert">
           <h3>What is {String.capitalize(@learn_target.slug)}?</h3>
           <p>{@academy_content.definition}</p>
 
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.LearnRouterLive do
       </div>
 
       <div :if={@academy_case}>
-        <div class="prose prose-sm max-w-none dark:prose-invert">
+        <div class="prose prose-sm max-w-none prose-invert">
           <h3>{@academy_case.title}</h3>
           <p>{@academy_case.description}</p>
         </div>

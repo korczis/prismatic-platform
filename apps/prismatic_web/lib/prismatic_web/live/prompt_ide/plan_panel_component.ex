@@ -48,24 +48,24 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="plan-panel h-full flex flex-col bg-white dark:bg-gray-800">
-      <div class="plan-header px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white">Execution Plan</h3>
+    <div class="plan-panel h-full flex flex-col bg-white/[0.03]">
+      <div class="plan-header px-4 py-2 border-b border-white/5">
+        <h3 class="text-sm font-medium text-white">Execution Plan</h3>
       </div>
 
       <%= if @plan do %>
         <div class="plan-content flex-1 overflow-y-auto p-4 space-y-3">
           <%!-- Plan Summary --%>
-          <div class="plan-summary bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+          <div class="plan-summary bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-3">
             <div class="flex items-center justify-between text-sm">
-              <span class="text-gray-700 dark:text-gray-300">Total Steps:</span>
-              <span class="font-semibold text-blue-600 dark:text-blue-400">
+              <span class="text-gray-300">Total Steps:</span>
+              <span class="font-semibold text-blue-400">
                 {length(@plan.steps)}
               </span>
             </div>
             <div class="flex items-center justify-between text-sm mt-1">
-              <span class="text-gray-700 dark:text-gray-300">Estimated Duration:</span>
-              <span class="font-semibold text-blue-600 dark:text-blue-400">
+              <span class="text-gray-300">Estimated Duration:</span>
+              <span class="font-semibold text-blue-400">
                 {format_duration(@plan.estimated_duration)}
               </span>
             </div>
@@ -74,20 +74,20 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
           <%!-- Step List --%>
           <div class="steps-list space-y-2">
             <%= for {step, index} <- Enum.with_index(@plan.steps) do %>
-              <div class="step-item border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+              <div class="step-item border border-white/5 rounded-lg overflow-hidden">
                 <%!-- Step Header --%>
                 <button
                   type="button"
                   phx-click="toggle_step"
                   phx-value-step_index={index}
                   phx-target={@myself}
-                  class="w-full flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                  class="w-full flex items-center justify-between px-3 py-2 bg-white/[0.03]/50 hover:bg-white/5/50 transition-colors"
                 >
                   <div class="flex items-center space-x-3">
                     <span class="flex items-center justify-center w-6 h-6 text-xs font-semibold text-white bg-blue-600 rounded-full">
                       {index + 1}
                     </span>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {step.name}
                     </span>
                     <%= if step.risky do %>
@@ -102,7 +102,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
                     <% end %>
                   </div>
                   <div class="flex items-center space-x-2">
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {format_duration(step.estimated_duration)}
                     </span>
                     <svg
@@ -127,20 +127,20 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
 
                 <%!-- Step Details (Collapsible) --%>
                 <%= if MapSet.member?(@expanded_steps, index) do %>
-                  <div class="step-details px-3 py-2 bg-white dark:bg-gray-900 text-sm space-y-2">
+                  <div class="step-details px-3 py-2 bg-gray-950 text-sm space-y-2">
                     <div>
-                      <span class="font-medium text-gray-700 dark:text-gray-300">Description:</span>
-                      <p class="text-gray-600 dark:text-gray-400 mt-1">{step.description}</p>
+                      <span class="font-medium text-gray-300">Description:</span>
+                      <p class="text-gray-400 mt-1">{step.description}</p>
                     </div>
 
                     <%= if step.tools do %>
                       <div>
-                        <span class="font-medium text-gray-700 dark:text-gray-300">
+                        <span class="font-medium text-gray-300">
                           Required Tools:
                         </span>
                         <div class="flex flex-wrap gap-1 mt-1">
                           <%= for tool <- step.tools do %>
-                            <span class="px-2 py-0.5 text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
+                            <span class="px-2 py-0.5 text-xs bg-purple-500/10/30 text-purple-300 rounded">
                               {tool}
                             </span>
                           <% end %>
@@ -150,10 +150,10 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
 
                     <%= if step.side_effects do %>
                       <div>
-                        <span class="font-medium text-gray-700 dark:text-gray-300">
+                        <span class="font-medium text-gray-300">
                           Side Effects:
                         </span>
-                        <ul class="list-disc list-inside text-gray-600 dark:text-gray-400 mt-1">
+                        <ul class="list-disc list-inside text-gray-400 mt-1">
                           <%= for effect <- step.side_effects do %>
                             <li>{effect}</li>
                           <% end %>
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
         <div class="plan-empty flex-1 flex items-center justify-center text-center p-4">
           <div>
             <svg
-              class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+              class="w-16 h-16 mx-auto text-gray-300 text-gray-500 mb-3"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -183,8 +183,8 @@ defmodule PrismaticWeb.PromptIde.PlanPanelComponent do
               >
               </path>
             </svg>
-            <p class="text-gray-500 dark:text-gray-400">No plan generated yet</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+            <p class="text-gray-400">No plan generated yet</p>
+            <p class="text-sm text-gray-500 mt-1">
               Click "Analyze Plan" to see execution steps
             </p>
           </div>

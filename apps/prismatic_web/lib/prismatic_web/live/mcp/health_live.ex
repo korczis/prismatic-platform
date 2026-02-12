@@ -53,15 +53,15 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700 rounded-lg mb-6">
+        <div class="bg-white/[0.03] shadow-lg border-b border-white/5 rounded-lg mb-6">
           <div class="px-6 py-4">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               🏥 MCP Health Monitoring
             </h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Real-time health status and performance metrics for all MCP servers
             </p>
           </div>
@@ -69,11 +69,11 @@ defmodule PrismaticWeb.Mcp.HealthLive do
         
     <!-- Health Summary Cards -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Servers</p>
-                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                <p class="text-sm font-medium text-gray-400">Total Servers</p>
+                <p class="text-3xl font-bold text-white mt-2">
                   {length(@servers)}
                 </p>
               </div>
@@ -81,11 +81,11 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Healthy</p>
-                <p class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
+                <p class="text-sm font-medium text-gray-400">Healthy</p>
+                <p class="text-3xl font-bold text-green-400 mt-2">
                   {count_healthy(@servers, @health_status)}
                 </p>
               </div>
@@ -93,11 +93,11 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Degraded</p>
-                <p class="text-3xl font-bold text-yellow-600 dark:text-yellow-400 mt-2">
+                <p class="text-sm font-medium text-gray-400">Degraded</p>
+                <p class="text-3xl font-bold text-yellow-400 mt-2">
                   {count_degraded(@servers, @health_status)}
                 </p>
               </div>
@@ -105,11 +105,11 @@ defmodule PrismaticWeb.Mcp.HealthLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Unhealthy</p>
-                <p class="text-3xl font-bold text-red-600 dark:text-red-400 mt-2">
+                <p class="text-sm font-medium text-gray-400">Unhealthy</p>
+                <p class="text-3xl font-bold text-red-400 mt-2">
                   {count_unhealthy(@servers, @health_status)}
                 </p>
               </div>
@@ -119,12 +119,12 @@ defmodule PrismaticWeb.Mcp.HealthLive do
         </div>
         
     <!-- Server Health List -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Server Health Status</h2>
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-lg font-semibold text-white">Server Health Status</h2>
           </div>
 
-          <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <div class="divide-y divide-white/5">
             <%= for server <- @servers do %>
               <.server_health_row server={server} health={Map.get(@health_status, server.name)} />
             <% end %>
@@ -137,14 +137,14 @@ defmodule PrismaticWeb.Mcp.HealthLive do
 
   defp server_health_row(assigns) do
     ~H"""
-    <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors">
+    <div class="px-6 py-4 hover:bg-white/5 hover:bg-gray-750 transition-colors">
       <div class="flex items-center justify-between">
         <div class="flex-1">
           <div class="flex items-center space-x-3">
             <.health_dot health={@health} />
             <div>
-              <h3 class="text-sm font-medium text-gray-900 dark:text-white">{@server.name}</h3>
-              <p class="text-xs text-gray-500 dark:text-gray-400">{@server.description}</p>
+              <h3 class="text-sm font-medium text-white">{@server.name}</h3>
+              <p class="text-xs text-gray-400">{@server.description}</p>
             </div>
           </div>
         </div>
@@ -239,10 +239,10 @@ defmodule PrismaticWeb.Mcp.HealthLive do
   defp health_dot_color(:unhealthy), do: "bg-red-500"
   defp health_dot_color(_), do: "bg-gray-400"
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp health_label(:healthy), do: "Healthy"
   defp health_label(:degraded), do: "Degraded"

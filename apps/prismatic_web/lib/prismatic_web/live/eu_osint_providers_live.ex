@@ -574,14 +574,14 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @health_status do
-        "healthy" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "degraded" -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        "unhealthy" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        "error" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        "inactive" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-        "unknown" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "healthy" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "degraded" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+        "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "unhealthy" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "error" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "inactive" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        "unknown" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
       end
     ]}>
       <svg class="w-3 h-3 mr-1" viewBox="0 0 12 12" fill="none">
@@ -602,13 +602,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           }
           class={
             case @health_status do
-              "healthy" -> "text-green-600 dark:text-green-400"
-              "degraded" -> "text-orange-600 dark:text-orange-400"
-              "warning" -> "text-yellow-600 dark:text-yellow-400"
-              "unhealthy" -> "text-red-600 dark:text-red-400"
-              "error" -> "text-red-600 dark:text-red-400"
-              "inactive" -> "text-gray-400 dark:text-gray-500"
-              _ -> "text-gray-400 dark:text-gray-500"
+              "healthy" -> "text-green-400"
+              "degraded" -> "text-orange-600 text-orange-400"
+              "warning" -> "text-yellow-400"
+              "unhealthy" -> "text-red-400"
+              "error" -> "text-red-400"
+              "inactive" -> "text-gray-500"
+              _ -> "text-gray-500"
             end
           }
         />
@@ -633,11 +633,11 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @tier_info.color do
-        "green" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "blue" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-        "yellow" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        "gray" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "green" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "blue" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        "yellow" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "gray" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
       end
     ]}>
       {@tier_info.name}
@@ -663,12 +663,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         <%= if @current_page > 1 do %>
           <.link
             patch={@path_builder.(@current_page - 1)}
-            class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+            class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5"
           >
             Previous
           </.link>
         <% else %>
-          <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-400 bg-white border border-gray-300 rounded-md cursor-not-allowed dark:bg-gray-800 dark:border-gray-600">
+          <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-400 bg-white/[0.03] border border-white/10 rounded-md cursor-not-allowed bg-white/[0.03] border-white/5">
             Previous
           </span>
         <% end %>
@@ -676,12 +676,12 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         <%= if @current_page < @total_pages do %>
           <.link
             patch={@path_builder.(@current_page + 1)}
-            class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+            class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5"
           >
             Next
           </.link>
         <% else %>
-          <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-400 bg-white border border-gray-300 rounded-md cursor-not-allowed dark:bg-gray-800 dark:border-gray-600">
+          <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-gray-400 bg-white/[0.03] border border-white/10 rounded-md cursor-not-allowed bg-white/[0.03] border-white/5">
             Next
           </span>
         <% end %>
@@ -689,7 +689,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
       <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
         <div>
-          <p class="text-sm text-gray-700 dark:text-gray-300">
+          <p class="text-sm text-gray-300">
             Showing <span class="font-medium">{(@current_page - 1) * @per_page + 1}</span>
             to <span class="font-medium">{min(@current_page * @per_page, @total_count)}</span>
             of <span class="font-medium">{@total_count}</span>
@@ -703,13 +703,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
             <%= if @current_page > 1 do %>
               <.link
                 patch={@path_builder.(@current_page - 1)}
-                class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 dark:ring-gray-600 dark:hover:bg-gray-700"
+                class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0 ring-white/10 hover:bg-white/5"
                 aria-label="Previous page"
               >
                 <.icon name="hero-chevron-left" class="h-5 w-5" />
               </.link>
             <% else %>
-              <span class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed dark:ring-gray-600 dark:text-gray-500">
+              <span class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed ring-white/10 text-gray-500">
                 <.icon name="hero-chevron-left" class="h-5 w-5" />
               </span>
             <% end %>
@@ -726,7 +726,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
               <% else %>
                 <.link
                   patch={@path_builder.(page_num)}
-                  class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 dark:text-gray-300 dark:ring-gray-600 dark:hover:bg-gray-700"
+                  class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-white ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0 text-gray-300 ring-white/10 hover:bg-white/5"
                   aria-label={"Go to page #{page_num}"}
                 >
                   {page_num}
@@ -738,13 +738,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
             <%= if @current_page < @total_pages do %>
               <.link
                 patch={@path_builder.(@current_page + 1)}
-                class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 dark:ring-gray-600 dark:hover:bg-gray-700"
+                class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0 ring-white/10 hover:bg-white/5"
                 aria-label="Next page"
               >
                 <.icon name="hero-chevron-right" class="h-5 w-5" />
               </.link>
             <% else %>
-              <span class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed dark:ring-gray-600 dark:text-gray-500">
+              <span class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-300 ring-1 ring-inset ring-gray-300 cursor-not-allowed ring-white/10 text-gray-500">
                 <.icon name="hero-chevron-right" class="h-5 w-5" />
               </span>
             <% end %>

@@ -157,15 +157,15 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-integration-live">
+    <div class="p-6 bg-gray-950 min-h-screen" data-test="intelligence-integration-live">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Integration Health Map
             </h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Cross-application integration monitoring across {length(@connections)} connections
             </p>
           </div>
@@ -174,28 +174,28 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
               <button
                 phx-click="set_view"
                 phx-value-mode="overview"
-                class={"px-4 py-2 text-sm font-medium rounded-l-lg border #{if @view_mode == :overview, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-white dark:border-gray-600"}"}
+                class={"px-4 py-2 text-sm font-medium rounded-l-lg border #{if @view_mode == :overview, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-white border-white/5 hover:bg-white/5 text-white border-white/5"}"}
               >
                 Overview
               </button>
               <button
                 phx-click="set_view"
                 phx-value-mode="channels"
-                class={"px-4 py-2 text-sm font-medium border-t border-b #{if @view_mode == :channels, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-white dark:border-gray-600"}"}
+                class={"px-4 py-2 text-sm font-medium border-t border-b #{if @view_mode == :channels, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-white border-white/5 hover:bg-white/5 text-white border-white/5"}"}
               >
                 Channels
               </button>
               <button
                 phx-click="set_view"
                 phx-value-mode="latency"
-                class={"px-4 py-2 text-sm font-medium rounded-r-lg border #{if @view_mode == :latency, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-gray-900 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-white dark:border-gray-600"}"}
+                class={"px-4 py-2 text-sm font-medium rounded-r-lg border #{if @view_mode == :latency, do: "bg-blue-700 text-white border-blue-700", else: "bg-white text-white border-white/5 hover:bg-white/5 text-white border-white/5"}"}
               >
                 Latency
               </button>
             </div>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh integration data"
             >
               Refresh
@@ -206,29 +206,29 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Overall Health</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Overall Health</div>
           <div class={"text-3xl font-bold mt-1 #{health_color(@summary.overall_health)}"}>{@summary.overall_health}%</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Active Connections</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.active_connections}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Active Connections</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.active_connections}</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">PubSub Channels</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.pubsub_channels}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">PubSub Channels</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.pubsub_channels}</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Avg Latency</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Avg Latency</div>
           <div class={"text-3xl font-bold mt-1 #{latency_color(@summary.avg_latency_ms)}"}>{@summary.avg_latency_ms}ms</div>
         </div>
       </div>
       
     <!-- Integration Map / Channel View / Latency View -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <%= if @view_mode == :overview do %>
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Application Integration Map
             </h2>
             <div class="h-80">
@@ -244,12 +244,12 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
             </div>
           <% end %>
           <%= if @view_mode == :channels do %>
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               PubSub Channel Health
             </h2>
             <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400" role="table">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <table class="w-full text-sm text-left text-gray-400" role="table">
+                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">Channel</th>
                     <th scope="col" class="px-6 py-3">Status</th>
@@ -260,8 +260,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
                 </thead>
                 <tbody>
                   <%= for channel <- @channels do %>
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                      <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                      <td class="px-6 py-4 font-medium text-white">
                         {channel.name}
                       </td>
                       <td class="px-6 py-4">
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
             </div>
           <% end %>
           <%= if @view_mode == :latency do %>
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Cross-App Communication Latency
             </h2>
             <div class="h-80">
@@ -303,8 +303,8 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       
     <!-- Application Connections -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Application Connections
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -312,19 +312,19 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
               <button
                 phx-click="select_app"
                 phx-value-app={conn.source}
-                class={"block w-full text-left p-4 rounded-lg border transition-all #{if @selected_app == conn.source, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-blue-300"}"}
+                class={"block w-full text-left p-4 rounded-lg border transition-all #{if @selected_app == conn.source, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-blue-300"}"}
                 aria-label={"View connection: #{conn.source} to #{conn.target}"}
               >
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">{conn.source}</span>
+                  <span class="text-sm font-medium text-white">{conn.source}</span>
                   <span class={"text-xs px-2 py-0.5 rounded #{status_class(conn.status)}"}>
                     {conn.status}
                   </span>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   -> {conn.target}
                 </div>
-                <div class="mt-2 flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                <div class="mt-2 flex items-center gap-4 text-xs text-gray-400">
                   <span>Latency: {conn.latency_ms}ms</span>
                   <span>Type: {conn.connection_type}</span>
                 </div>
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
             <div class="mt-4 flex justify-end">
               <button
                 phx-click="clear_app"
-                class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                class="text-sm text-blue-400 hover:underline"
               >
                 Clear selection
               </button>
@@ -347,21 +347,21 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
     <!-- Integration Alerts -->
       <%= if length(@alerts) > 0 do %>
         <div class="mb-8">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Integration Alerts
             </h2>
             <div class="space-y-3">
               <%= for alert <- @alerts do %>
                 <div class={"p-4 rounded-lg border-l-4 #{alert_border_color(alert.severity)}"}>
                   <div class="flex items-center justify-between">
-                    <span class="font-medium text-gray-900 dark:text-white">{alert.title}</span>
+                    <span class="font-medium text-white">{alert.title}</span>
                     <span class={"text-xs px-2 py-1 rounded #{severity_badge_class(alert.severity)}"}>
                       {alert.severity}
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{alert.description}</p>
-                  <span class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                  <p class="text-sm text-gray-400 mt-1">{alert.description}</p>
+                  <span class="text-xs text-gray-500 mt-1">
                     {format_timestamp(alert.detected_at)}
                   </span>
                 </div>
@@ -375,28 +375,28 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Quality Predictions</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
+          <p class="text-sm text-gray-400">
             ML-powered quality score forecasting
           </p>
         </.link>
         <.link
           navigate="/intelligence/debt"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Architecture Debt</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
+          <p class="text-sm text-gray-400">
             Track architecture debt across the platform
           </p>
         </.link>
         <.link
           navigate="/intelligence/healing"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Self-Healing</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Self-Healing</h3>
+          <p class="text-sm text-gray-400">
             Autonomous healing operations status
           </p>
         </.link>
@@ -552,32 +552,32 @@ defmodule PrismaticWeb.IntelligenceLive.IntegrationLive do
   # Private Functions - Formatting
   # ============================================================================
 
-  defp health_color(health) when health >= 95, do: "text-green-600 dark:text-green-400"
-  defp health_color(health) when health >= 80, do: "text-blue-600 dark:text-blue-400"
-  defp health_color(health) when health >= 60, do: "text-yellow-600 dark:text-yellow-400"
-  defp health_color(_), do: "text-red-600 dark:text-red-400"
+  defp health_color(health) when health >= 95, do: "text-green-400"
+  defp health_color(health) when health >= 80, do: "text-blue-400"
+  defp health_color(health) when health >= 60, do: "text-yellow-400"
+  defp health_color(_), do: "text-red-400"
 
-  defp latency_color(ms) when ms <= 10, do: "text-green-600 dark:text-green-400"
-  defp latency_color(ms) when ms <= 25, do: "text-yellow-600 dark:text-yellow-400"
-  defp latency_color(_), do: "text-red-600 dark:text-red-400"
+  defp latency_color(ms) when ms <= 10, do: "text-green-400"
+  defp latency_color(ms) when ms <= 25, do: "text-yellow-400"
+  defp latency_color(_), do: "text-red-400"
 
-  defp status_class("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_class("degraded"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class("degraded"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_class("unhealthy"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class("unhealthy"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp severity_badge_class("warning"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_badge_class("warning"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp alert_border_color("critical"), do: "border-red-500 bg-red-50 dark:bg-red-900/10"
-  defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 dark:bg-yellow-900/10"
-  defp alert_border_color(_), do: "border-gray-300 bg-gray-50 dark:bg-gray-800"
+  defp alert_border_color("critical"), do: "border-red-500 bg-red-50 bg-red-500/10/10"
+  defp alert_border_color("warning"), do: "border-yellow-500 bg-yellow-50 bg-yellow-500/10/10"
+  defp alert_border_color(_), do: "border-white/10 bg-white/[0.03]"
 
   defp format_timestamp(%DateTime{} = dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S UTC")

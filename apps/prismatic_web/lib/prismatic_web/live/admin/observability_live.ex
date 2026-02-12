@@ -202,18 +202,18 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <div class="mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Observability</h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <h1 class="text-3xl font-bold text-white">Observability</h1>
+            <p class="mt-2 text-sm text-gray-400">
               Telemetry events and system monitoring
             </p>
           </div>
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
           >
             🔄 Refresh
           </button>
@@ -221,37 +221,37 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
       </div>
 
       <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Events/sec</div>
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Events/sec</div>
+          <div class="text-3xl font-bold text-blue-400">
             {@metrics.events_per_second}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">P95 Latency</div>
-          <div class="text-3xl font-bold text-green-600 dark:text-green-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">P95 Latency</div>
+          <div class="text-3xl font-bold text-green-400">
             {@metrics.p95_latency} ms
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">P99 Latency</div>
-          <div class="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">P99 Latency</div>
+          <div class="text-3xl font-bold text-yellow-400">
             {@metrics.p99_latency} ms
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Error Rate</div>
-          <div class="text-3xl font-bold text-red-600 dark:text-red-400">{@metrics.error_rate}%</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Error Rate</div>
+          <div class="text-3xl font-bold text-red-400">{@metrics.error_rate}%</div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Active Alerts</div>
-          <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">{length(@alerts)}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Active Alerts</div>
+          <div class="text-3xl font-bold text-orange-600 text-orange-400">{length(@alerts)}</div>
         </div>
       </div>
 
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Event Rate Over Time
           </h2>
           <div class="h-64">
@@ -264,8 +264,8 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Event Types Distribution
           </h2>
           <div class="h-64">
@@ -279,10 +279,10 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         </div>
       </div>
 
-      <div class="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Active Alerts</h2>
+      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Active Alerts</h2>
         <%= if Enum.empty?(@alerts) do %>
-          <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+          <div class="text-center py-8 text-gray-400">
             ✅ No active alerts. System is healthy!
           </div>
         <% else %>
@@ -291,9 +291,9 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
               <div class={"p-4 rounded-lg border-l-4 #{alert_border_class(alert.severity)} #{alert_bg_class(alert.severity)}"}>
                 <div class="flex items-start justify-between">
                   <div>
-                    <h3 class="font-semibold text-gray-900 dark:text-white">{alert.title}</h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{alert.description}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                    <h3 class="font-semibold text-white">{alert.title}</h3>
+                    <p class="text-sm text-gray-400 mt-1">{alert.description}</p>
+                    <p class="text-xs text-gray-500 text-gray-500 mt-2">
                       {Calendar.strftime(alert.timestamp, "%Y-%m-%d %H:%M:%S")}
                     </p>
                   </div>
@@ -307,13 +307,13 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
         <% end %>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Events</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h2 class="text-xl font-semibold text-white">Recent Events</h2>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Timestamp</th>
                 <th scope="col" class="px-6 py-3">Type</th>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
             </thead>
             <tbody>
               <%= for event <- @events do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
                   <td class="px-6 py-4 text-xs">{Calendar.strftime(event.timestamp, "%H:%M:%S")}</td>
                   <td class="px-6 py-4 font-mono text-xs">{event.type}</td>
                   <td class="px-6 py-4">
@@ -346,17 +346,17 @@ defmodule PrismaticWeb.Admin.ObservabilityLive do
   defp alert_border_class(:warning), do: "border-yellow-500"
   defp alert_border_class(:info), do: "border-blue-500"
 
-  defp alert_bg_class(:critical), do: "bg-red-50 dark:bg-red-900/20"
-  defp alert_bg_class(:warning), do: "bg-yellow-50 dark:bg-yellow-900/20"
-  defp alert_bg_class(:info), do: "bg-blue-50 dark:bg-blue-900/20"
+  defp alert_bg_class(:critical), do: "bg-red-50 bg-red-500/10/20"
+  defp alert_bg_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/20"
+  defp alert_bg_class(:info), do: "bg-blue-50 bg-blue-500/10/20"
 
-  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp severity_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp severity_badge_class(:info), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(:info), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp level_badge_class(:error), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp level_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp level_badge_class(:info), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp level_badge_class(:error), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp level_badge_class(:warning), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp level_badge_class(:info), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp format_severity(:critical), do: "Critical"
   defp format_severity(:warning), do: "Warning"

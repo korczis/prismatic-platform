@@ -570,7 +570,7 @@ defmodule PrismaticWeb.BlackboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -590,7 +590,7 @@ defmodule PrismaticWeb.BlackboardLive do
       
     <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="frames" active_tab={@active_tab} label="Frames" icon="📄" />
@@ -645,9 +645,9 @@ defmodule PrismaticWeb.BlackboardLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -725,23 +725,23 @@ defmodule PrismaticWeb.BlackboardLive do
     <!-- Memory Health & Lifecycle -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Memory Health Status -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg leading-6 font-medium text-white mb-4">
             🫀 Memory Health
           </h3>
           <div class="space-y-4">
             <!-- Health Score -->
             <div>
               <div class="flex justify-between text-sm mb-1">
-                <span class="text-gray-500 dark:text-gray-400">Overall Health</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Overall Health</span>
+                <span class="font-medium text-white">
                   {Float.round(
                     (Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:memory_health, 0.0)) * 100,
                     1
                   )}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div class="w-full bg-white/10 rounded-full h-3">
                 <div
                   class="bg-green-600 h-3 rounded-full transition-all duration-500"
                   style={"width: #{Float.round((Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:memory_health, 0.0)) * 100, 1)}%"}
@@ -752,8 +752,8 @@ defmodule PrismaticWeb.BlackboardLive do
             <!-- Storage Efficiency -->
             <div>
               <div class="flex justify-between text-sm mb-1">
-                <span class="text-gray-500 dark:text-gray-400">Storage Efficiency</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Storage Efficiency</span>
+                <span class="font-medium text-white">
                   {Float.round(
                     (Map.get(@memory_status, :utilization, %{}) |> Map.get(:storage_efficiency, 0.0)) *
                       100,
@@ -761,7 +761,7 @@ defmodule PrismaticWeb.BlackboardLive do
                   )}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div class="w-full bg-white/10 rounded-full h-3">
                 <div
                   class="bg-blue-600 h-3 rounded-full transition-all duration-500"
                   style={"width: #{Float.round((Map.get(@memory_status, :utilization, %{}) |> Map.get(:storage_efficiency, 0.0)) * 100, 1)}%"}
@@ -772,15 +772,15 @@ defmodule PrismaticWeb.BlackboardLive do
             <!-- Memory Usage -->
             <div>
               <div class="flex justify-between text-sm mb-1">
-                <span class="text-gray-500 dark:text-gray-400">Memory Usage</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Memory Usage</span>
+                <span class="font-medium text-white">
                   {Float.round(
                     Map.get(@memory_status, :utilization, %{}) |> Map.get(:memory_usage_mb, 0.0),
                     2
                   )} MB
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+              <div class="w-full bg-white/10 rounded-full h-3">
                 <div
                   class="bg-purple-600 h-3 rounded-full transition-all duration-500"
                   style={"width: #{min(Float.round((Map.get(@memory_status, :utilization, %{}) |> Map.get(:memory_usage_mb, 0.0)) / 10, 1), 100)}%"}
@@ -791,26 +791,26 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
         </div>
         <!-- Lifecycle Statistics -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg leading-6 font-medium text-white mb-4">
             🌱 Lifecycle Statistics
           </h3>
           <dl class="space-y-3">
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Total Entries Processed</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Total Entries Processed</dt>
+              <dd class="text-sm font-medium text-white">
                 {Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:total_entries_processed, 0)}
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Breathing Cycles</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Breathing Cycles</dt>
+              <dd class="text-sm font-medium text-white">
                 {Map.get(@memory_status, :lifecycle, %{}) |> Map.get(:breathing_cycles_completed, 0)}
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Last Cleanup</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Last Cleanup</dt>
+              <dd class="text-sm font-medium text-white">
                 {format_timestamp(
                   Map.get(@memory_status, :lifecycle, %{})
                   |> Map.get(:last_cleanup, DateTime.utc_now() |> DateTime.truncate(:second))
@@ -818,8 +818,8 @@ defmodule PrismaticWeb.BlackboardLive do
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Pattern Density</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Pattern Density</dt>
+              <dd class="text-sm font-medium text-white">
                 {Float.round(
                   (Map.get(@memory_status, :utilization, %{}) |> Map.get(:pattern_density, 0.0)) * 100,
                   2
@@ -831,34 +831,34 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Pattern Analysis Dashboard -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🧬 Pattern Analysis
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Routing Patterns -->
           <div class="border-l-4 border-blue-500 pl-4">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Routing Patterns</h4>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <h4 class="text-sm font-medium text-white mb-2">Routing Patterns</h4>
+            <div class="text-2xl font-bold text-blue-400">
               {Map.get(@pattern_analysis, :routing, %{}) |> Map.get(:total_routing_decisions, 0)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Decisions Tracked</div>
+            <div class="text-sm text-gray-400">Decisions Tracked</div>
           </div>
           <!-- Agent Performance -->
           <div class="border-l-4 border-green-500 pl-4">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Agent Performance</h4>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <h4 class="text-sm font-medium text-white mb-2">Agent Performance</h4>
+            <div class="text-2xl font-bold text-green-400">
               {Map.get(@pattern_analysis, :agents, %{}) |> Map.get(:total_agent_traces, 0)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Traces Recorded</div>
+            <div class="text-sm text-gray-400">Traces Recorded</div>
           </div>
           <!-- Response Quality -->
           <div class="border-l-4 border-purple-500 pl-4">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Response Quality</h4>
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <h4 class="text-sm font-medium text-white mb-2">Response Quality</h4>
+            <div class="text-2xl font-bold text-purple-400">
               {Map.get(@pattern_analysis, :quality, %{}) |> Map.get(:total_responses, 0)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Responses Analyzed</div>
+            <div class="text-sm text-gray-400">Responses Analyzed</div>
           </div>
         </div>
       </div>
@@ -877,11 +877,11 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Frame Management
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Monitor and manage blackboard frames in real-time
         </p>
         
@@ -915,14 +915,14 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Frames Table -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">Recent Frames</h4>
+      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-base font-medium text-white">Recent Frames</h4>
         </div>
         <div class="p-6">
           <%= if @recent_frames == [] do %>
             <div class="text-center py-8">
-              <div class="text-gray-500 dark:text-gray-400">
+              <div class="text-gray-400">
                 <p class="text-lg mb-2">No frames available</p>
                 <p class="text-sm">Frames will appear here when created</p>
               </div>
@@ -930,14 +930,14 @@ defmodule PrismaticWeb.BlackboardLive do
           <% else %>
             <div class="space-y-4">
               <%= for frame <- Enum.take(@recent_frames, 10) do %>
-                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{frame.id}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{frame.id}</p>
+                    <p class="text-sm text-gray-400">
                       Type: {frame.type} • Level: {frame.level}
                     </p>
                   </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <div class="text-sm text-gray-400">
                     {format_timestamp(frame.meta.created_at)}
                   </div>
                 </div>
@@ -955,13 +955,13 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header with Add KS Button -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Knowledge Source Registry
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Manage and monitor registered knowledge sources
             </p>
           </div>
@@ -1011,16 +1011,16 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Knowledge Sources Table -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-base font-medium text-white">
             Registered Knowledge Sources
           </h4>
         </div>
         <div class="p-6">
           <%= if @knowledge_sources == [] do %>
             <div class="text-center py-8">
-              <div class="text-gray-500 dark:text-gray-400">
+              <div class="text-gray-400">
                 <p class="text-lg mb-2">No knowledge sources registered</p>
                 <p class="text-sm">Click "Add Knowledge Source" to get started</p>
               </div>
@@ -1028,10 +1028,10 @@ defmodule PrismaticWeb.BlackboardLive do
           <% else %>
             <div class="space-y-4">
               <%= for ks <- @knowledge_sources do %>
-                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{ks.module}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{ks.module}</p>
+                    <p class="text-sm text-gray-400">
                       Status: {ks.status |> to_string() |> String.upcase()} • Priority: {ks.priority}
                     </p>
                   </div>
@@ -1040,16 +1040,16 @@ defmodule PrismaticWeb.BlackboardLive do
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case ks.status do
                         :active ->
-                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                         :inactive ->
-                          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
                         :error ->
-                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                         _ ->
-                          "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                       end
                     ]}>
                       {ks.status |> to_string() |> String.upcase()}
@@ -1057,7 +1057,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     <button
                       phx-click="unregister_ks"
                       phx-value-ks_id={ks.id}
-                      class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm"
+                      class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300 text-sm"
                     >
                       Remove
                     </button>
@@ -1082,9 +1082,9 @@ defmodule PrismaticWeb.BlackboardLive do
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
             &#8203;
           </span>
-          <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Register Knowledge Source
               </h3>
               <form phx-submit="register_ks">
@@ -1092,20 +1092,20 @@ defmodule PrismaticWeb.BlackboardLive do
                   <div>
                     <label
                       for="ks_module"
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      class="block text-sm font-medium text-gray-300"
                     >
                       Module Name
                     </label>
                     <select
                       id="ks_module"
                       name="ks_module"
-                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-white/10 bg-white/5 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                     >
                       <%= for module <- @allowed_ks_modules do %>
                         <option value={module}>{module}</option>
                       <% end %>
                     </select>
-                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    <p class="mt-2 text-sm text-gray-400">
                       Select from allowed knowledge source modules
                     </p>
                   </div>
@@ -1113,7 +1113,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     <button
                       type="button"
                       phx-click={Phoenix.LiveView.JS.hide(to: "#add-ks-modal")}
-                      class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 hover:bg-white/5"
                     >
                       Cancel
                     </button>
@@ -1139,25 +1139,25 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Activation Monitoring
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Real-time monitoring of blackboard activations and rule execution
             </p>
           </div>
           <div class="flex items-center space-x-4">
             <div class="flex items-center">
               <div class="h-3 w-3 rounded-full bg-green-500 animate-pulse mr-2"></div>
-              <span class="text-sm text-gray-500 dark:text-gray-400">Live</span>
+              <span class="text-sm text-gray-400">Live</span>
             </div>
             <button
               type="button"
               phx-click="refresh_data"
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               <svg class="-ml-0.5 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1206,13 +1206,13 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Activation Timeline -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Recent Activations
         </h4>
         <%= if @recent_activations == [] do %>
           <div class="text-center py-8">
-            <div class="text-gray-500 dark:text-gray-400">
+            <div class="text-gray-400">
               <p class="text-lg mb-2">No activations yet</p>
               <p class="text-sm">Activations will appear here in real-time</p>
             </div>
@@ -1220,10 +1220,10 @@ defmodule PrismaticWeb.BlackboardLive do
         <% else %>
           <div class="space-y-4">
             <%= for activation <- Enum.take(@recent_activations, 10) do %>
-              <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                 <div>
-                  <p class="font-medium text-gray-900 dark:text-white">{activation.id}</p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="font-medium text-white">{activation.id}</p>
+                  <p class="text-sm text-gray-400">
                     KS: {activation.ks_id} • Salience: {activation.salience}
                   </p>
                 </div>
@@ -1232,21 +1232,21 @@ defmodule PrismaticWeb.BlackboardLive do
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case activation.status do
                       :completed ->
-                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                       :failed ->
-                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                       :active ->
-                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
                       _ ->
-                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                     end
                   ]}>
                     {activation.status |> to_string() |> String.upcase()}
                   </span>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <div class="text-sm text-gray-400">
                     {format_timestamp(activation.timestamp || DateTime.utc_now() |> DateTime.truncate(:second))}
                   </div>
                 </div>
@@ -1269,9 +1269,9 @@ defmodule PrismaticWeb.BlackboardLive do
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
             &#8203;
           </span>
-          <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Register Knowledge Source
               </h3>
               <form phx-submit="register_ks">
@@ -1279,20 +1279,20 @@ defmodule PrismaticWeb.BlackboardLive do
                   <div>
                     <label
                       for="ks_module"
-                      class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                      class="block text-sm font-medium text-gray-300"
                     >
                       Module Name
                     </label>
                     <select
                       id="ks_module"
                       name="ks_module"
-                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                      class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-white/10 bg-white/5 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                     >
                       <%= for module <- @allowed_ks_modules do %>
                         <option value={module}>{module}</option>
                       <% end %>
                     </select>
-                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    <p class="mt-2 text-sm text-gray-400">
                       Select from allowed knowledge source modules
                     </p>
                   </div>
@@ -1300,7 +1300,7 @@ defmodule PrismaticWeb.BlackboardLive do
                     <button
                       type="button"
                       phx-click={Phoenix.LiveView.JS.hide(to: "#add-ks-modal")}
-                      class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 hover:bg-white/5"
                     >
                       Cancel
                     </button>
@@ -1326,11 +1326,11 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Performance Analytics
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Real-time performance metrics and system health monitoring
         </p>
         
@@ -1364,11 +1364,11 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Performance Charts Placeholder -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Performance Trends
         </h4>
-        <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+        <div class="h-64 flex items-center justify-center border-2 border-dashed border-white/10 rounded-lg">
           <div class="text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
@@ -1383,10 +1383,10 @@ defmodule PrismaticWeb.BlackboardLive do
                 d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
               />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-2 text-sm font-medium text-white">
               Performance Chart
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Chart.js integration coming soon
             </p>
           </div>
@@ -1395,47 +1395,47 @@ defmodule PrismaticWeb.BlackboardLive do
       
     <!-- System Health Details -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h4 class="text-base font-medium text-white mb-4">
             System Status
           </h4>
           <dl class="space-y-3">
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Status</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <dt class="text-sm text-gray-400">Status</dt>
+              <dd class="text-sm font-medium text-white">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                   {@system_status.status |> to_string() |> String.upcase()}
                 </span>
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Uptime</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Uptime</dt>
+              <dd class="text-sm font-medium text-white">
                 {format_uptime(@system_status.uptime)}
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-500 dark:text-gray-400">Error Rate</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Error Rate</dt>
+              <dd class="text-sm font-medium text-white">
                 {Float.round(@system_status.error_rate * 100, 2)}%
               </dd>
             </div>
           </dl>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h4 class="text-base font-medium text-white mb-4">
             Resource Utilization
           </h4>
           <div class="space-y-4">
             <div>
               <div class="flex justify-between text-sm mb-1">
-                <span class="text-gray-500 dark:text-gray-400">Memory</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Memory</span>
+                <span class="font-medium text-white">
                   {@system_status.memory_usage_mb |> Float.round(1)}MB
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class="bg-purple-600 h-2 rounded-full"
                   style={"width: #{min(@system_status.memory_usage_mb / 10, 100)}%"}
@@ -1445,12 +1445,12 @@ defmodule PrismaticWeb.BlackboardLive do
             </div>
             <div>
               <div class="flex justify-between text-sm mb-1">
-                <span class="text-gray-500 dark:text-gray-400">Active Workers</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Active Workers</span>
+                <span class="font-medium text-white">
                   {@system_status.active_workers}
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class="bg-yellow-600 h-2 rounded-full"
                   style={"width: #{min(@system_status.active_workers * 10, 100)}%"}
@@ -1470,18 +1470,18 @@ defmodule PrismaticWeb.BlackboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Interactive Playground
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Test and experiment with blackboard frames and knowledge sources
         </p>
       </div>
       
     <!-- Create Frame Form -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Create Test Frame
         </h4>
         <form phx-submit="create_frame" class="space-y-4">
@@ -1489,14 +1489,14 @@ defmodule PrismaticWeb.BlackboardLive do
             <div>
               <label
                 for="frame_type"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                class="block text-sm font-medium text-gray-300"
               >
                 Frame Type
               </label>
               <select
                 id="frame_type"
                 name="frame[type]"
-                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-white/10 bg-white/5 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
               >
                 <option value="test">Test</option>
                 <option value="query">Query</option>
@@ -1507,14 +1507,14 @@ defmodule PrismaticWeb.BlackboardLive do
             <div>
               <label
                 for="frame_level"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                class="block text-sm font-medium text-gray-300"
               >
                 Frame Level
               </label>
               <select
                 id="frame_level"
                 name="frame[level]"
-                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-white/10 bg-white/5 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
               >
                 <option value="raw">Raw</option>
                 <option value="intermediate">Intermediate</option>
@@ -1524,14 +1524,14 @@ defmodule PrismaticWeb.BlackboardLive do
             </div>
           </div>
           <div>
-            <label for="frame_data" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label for="frame_data" class="block text-sm font-medium text-gray-300">
               Frame Data (JSON)
             </label>
             <textarea
               id="frame_data"
               name="frame[data]"
               rows="4"
-              class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               placeholder='{"key": "value"}'
             >
             </textarea>
@@ -1555,18 +1555,18 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Query Interface -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Query Blackboard
         </h4>
         <form class="space-y-4">
           <div>
-            <label for="query_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label for="query_type" class="block text-sm font-medium text-gray-300">
               Query Type
             </label>
             <select
               id="query_type"
-              class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-white/10 bg-white/5 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
             >
               <option>Get all frames</option>
               <option>Get frames by type</option>
@@ -1578,21 +1578,21 @@ defmodule PrismaticWeb.BlackboardLive do
           <div>
             <label
               for="query_params"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              class="block text-sm font-medium text-gray-300"
             >
               Query Parameters
             </label>
             <input
               type="text"
               id="query_params"
-              class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               placeholder="type=test, level=raw"
             />
           </div>
           <div class="flex justify-end">
             <button
               type="button"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -1609,12 +1609,12 @@ defmodule PrismaticWeb.BlackboardLive do
       </div>
       
     <!-- Query Results -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Query Results
         </h4>
-        <div class="h-48 flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="h-48 flex items-center justify-center border-2 border-dashed border-white/10 rounded-lg">
+          <p class="text-sm text-gray-400">
             Execute a query to see results here
           </p>
         </div>
@@ -1748,7 +1748,7 @@ defmodule PrismaticWeb.BlackboardLive do
   # Simple Status Card Component
   defp simple_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -1756,25 +1756,25 @@ defmodule PrismaticWeb.BlackboardLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "indigo" -> "text-indigo-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}
               </dd>
               <%= if Map.get(assigns, :subtitle) do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">
+                <dd class="text-sm text-gray-400">
                   {@subtitle}
                 </dd>
               <% end %>
@@ -1789,14 +1789,14 @@ defmodule PrismaticWeb.BlackboardLive do
   # Activity Card Component
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+    <div class="bg-white/[0.03] shadow rounded-lg">
       <div class="p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
           <%= if @items == [] do %>
-            <div class="text-gray-500 dark:text-gray-400 text-sm italic">
+            <div class="text-gray-400 text-sm italic">
               No recent activity
             </div>
           <% else %>
@@ -1812,21 +1812,21 @@ defmodule PrismaticWeb.BlackboardLive do
 
   defp activity_item(%{type: "frame"} = assigns) do
     ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
       <div class="flex-shrink-0">
-        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-          <span class="text-sm font-medium text-blue-600 dark:text-blue-400">F</span>
+        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
+          <span class="text-sm font-medium text-blue-400">F</span>
         </span>
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+        <p class="text-sm font-medium text-white truncate">
           {@item.id}
         </p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Type: {@item.type} • Level: {@item.level}
         </p>
       </div>
-      <div class="text-xs text-gray-400 dark:text-gray-500">
+      <div class="text-xs text-gray-500">
         {format_timestamp(@item.meta.created_at)}
       </div>
     </div>
@@ -1835,24 +1835,24 @@ defmodule PrismaticWeb.BlackboardLive do
 
   defp activity_item(%{type: "activation"} = assigns) do
     ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
       <div class="flex-shrink-0">
         <span class={[
           "inline-flex items-center justify-center h-8 w-8 rounded-full",
           case @item.status do
-            :completed -> "bg-green-100 dark:bg-green-900"
-            :failed -> "bg-red-100 dark:bg-red-900"
-            :active -> "bg-yellow-100 dark:bg-yellow-900"
-            _ -> "bg-gray-100 dark:bg-gray-600"
+            :completed -> "bg-green-500/10"
+            :failed -> "bg-red-500/10"
+            :active -> "bg-yellow-500/10"
+            _ -> "bg-white/5"
           end
         ]}>
           <span class={[
             "text-sm font-medium",
             case @item.status do
-              :completed -> "text-green-600 dark:text-green-400"
-              :failed -> "text-red-600 dark:text-red-400"
-              :active -> "text-yellow-600 dark:text-yellow-400"
-              _ -> "text-gray-600 dark:text-gray-400"
+              :completed -> "text-green-400"
+              :failed -> "text-red-400"
+              :active -> "text-yellow-400"
+              _ -> "text-gray-400"
             end
           ]}>
             A
@@ -1860,14 +1860,14 @@ defmodule PrismaticWeb.BlackboardLive do
         </span>
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+        <p class="text-sm font-medium text-white truncate">
           {@item.id}
         </p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           KS: {@item.ks_id} • Salience: {@item.salience}
         </p>
       </div>
-      <div class="text-xs text-gray-400 dark:text-gray-500">
+      <div class="text-xs text-gray-500">
         {@item.status |> to_string() |> String.upcase()}
       </div>
     </div>
@@ -2030,7 +2030,7 @@ defmodule PrismaticWeb.BlackboardLive do
   # Memory Temperature Card Component - Enhanced with percentage
   defp memory_temperature_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center justify-between">
           <div class="flex items-center flex-1">
@@ -2039,25 +2039,25 @@ defmodule PrismaticWeb.BlackboardLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   {@title}
                 </dt>
                 <dd class={[
                   "text-2xl font-bold",
                   case @color do
-                    "red" -> "text-red-600 dark:text-red-400"
-                    "orange" -> "text-orange-600 dark:text-orange-400"
-                    "green" -> "text-green-600 dark:text-green-400"
-                    "blue" -> "text-blue-600 dark:text-blue-400"
-                    "purple" -> "text-purple-600 dark:text-purple-400"
-                    "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                    "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                    _ -> "text-gray-900 dark:text-white"
+                    "red" -> "text-red-400"
+                    "orange" -> "text-orange-600 text-orange-400"
+                    "green" -> "text-green-400"
+                    "blue" -> "text-blue-400"
+                    "purple" -> "text-purple-400"
+                    "yellow" -> "text-yellow-400"
+                    "indigo" -> "text-indigo-400"
+                    _ -> "text-white"
                   end
                 ]}>
                   {@value}
                 </dd>
-                <dd class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <dd class="text-xs text-gray-400 mt-1">
                   {@subtitle}
                 </dd>
               </dl>
@@ -2067,19 +2067,19 @@ defmodule PrismaticWeb.BlackboardLive do
             <div class={[
               "text-xl font-bold",
               case @color do
-                "red" -> "text-red-600 dark:text-red-400"
-                "orange" -> "text-orange-600 dark:text-orange-400"
-                "green" -> "text-green-600 dark:text-green-400"
-                "blue" -> "text-blue-600 dark:text-blue-400"
-                "purple" -> "text-purple-600 dark:text-purple-400"
-                "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                _ -> "text-gray-900 dark:text-white"
+                "red" -> "text-red-400"
+                "orange" -> "text-orange-600 text-orange-400"
+                "green" -> "text-green-400"
+                "blue" -> "text-blue-400"
+                "purple" -> "text-purple-400"
+                "yellow" -> "text-yellow-400"
+                "indigo" -> "text-indigo-400"
+                _ -> "text-white"
               end
             ]}>
               {@percentage}%
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">of total</div>
+            <div class="text-xs text-gray-400">of total</div>
           </div>
         </div>
       </div>

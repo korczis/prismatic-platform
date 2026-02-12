@@ -604,9 +604,9 @@ defmodule PrismaticWeb.Perimeter.DashboardLive do
     """
   end
 
-  defp grade_class(:A), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp grade_class(:B), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp grade_class(:C), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp grade_class(:D), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp grade_class(:F), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp grade_class(:A), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp grade_class(:B), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp grade_class(:C), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp grade_class(:D), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp grade_class(:F), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 end

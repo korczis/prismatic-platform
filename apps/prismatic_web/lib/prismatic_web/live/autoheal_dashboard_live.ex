@@ -194,32 +194,32 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               🏥 AutoHeal Dashboard
             </h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Autonomous self-healing with 5-level healing capabilities and SEADF integration
             </p>
           </div>
           <div class="flex items-center space-x-4">
             <%= if @healing_running do %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Healing
               </span>
             <% else %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 Idle
               </span>
             <% end %>
             <button
               type="button"
               phx-click="refresh_data"
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               🔄 Refresh
             </button>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="scan" active_tab={@active_tab} label="Scan" icon="🔍" />
@@ -278,9 +278,9 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -327,8 +327,8 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <button
             type="button"
@@ -371,50 +371,50 @@ defmodule PrismaticWeb.AutohealDashboardLive do
       </div>
       
     <!-- Component Status -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🛡️ Component Status
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Compilation</span>
-              <span class="text-green-600 dark:text-green-400">✓ {@health.compilation}</span>
+              <span class="text-sm font-medium text-gray-300">Compilation</span>
+              <span class="text-green-400">✓ {@health.compilation}</span>
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Tests</span>
-              <span class="text-green-600 dark:text-green-400">✓ {@health.tests}</span>
+              <span class="text-sm font-medium text-gray-300">Tests</span>
+              <span class="text-green-400">✓ {@health.tests}</span>
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Quality Gates</span>
-              <span class="text-green-600 dark:text-green-400">✓ {@health.quality_gates}</span>
+              <span class="text-sm font-medium text-gray-300">Quality Gates</span>
+              <span class="text-green-400">✓ {@health.quality_gates}</span>
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Network</span>
-              <span class="text-green-600 dark:text-green-400">✓ {@health.network_coverage}%</span>
+              <span class="text-sm font-medium text-gray-300">Network</span>
+              <span class="text-green-400">✓ {@health.network_coverage}%</span>
             </div>
           </div>
         </div>
       </div>
       
     <!-- Event Log -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Events</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
           <%= for event <- Enum.take(@event_log, 10) do %>
             <div class={[
               "p-3 rounded-lg text-sm",
               case event.level do
-                :success -> "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
-                :error -> "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"
-                :warning -> "bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-300"
-                _ -> "bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+                :success -> "bg-green-50 bg-green-500/10/20 text-green-300"
+                :error -> "bg-red-50 bg-red-500/10/20 text-red-300"
+                :warning -> "bg-yellow-50 bg-yellow-500/10/20 text-yellow-300"
+                _ -> "bg-white/[0.03] text-gray-300"
               end
             ]}>
               <span class="font-medium">{format_timestamp(event.timestamp)}</span>
@@ -431,11 +431,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp scan_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🔍 Issue Detection Scanner
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Scan the system for issues across different scopes: compilation, tests, quality gates, and network.
         </p>
         
@@ -446,56 +446,56 @@ defmodule PrismaticWeb.AutohealDashboardLive do
             phx-click="run_scan"
             phx-value-scope="all"
             disabled={@healing_running}
-            class="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-center hover:bg-indigo-100 dark:hover:bg-indigo-900/30 disabled:opacity-50"
+            class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🔄</span>
-            <p class="mt-2 text-sm font-medium text-indigo-800 dark:text-indigo-300">All</p>
+            <p class="mt-2 text-sm font-medium text-indigo-300">All</p>
           </button>
           <button
             type="button"
             phx-click="run_scan"
             phx-value-scope="compilation"
             disabled={@healing_running}
-            class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center hover:bg-blue-100 dark:hover:bg-blue-900/30 disabled:opacity-50"
+            class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🔨</span>
-            <p class="mt-2 text-sm font-medium text-blue-800 dark:text-blue-300">Compilation</p>
+            <p class="mt-2 text-sm font-medium text-blue-300">Compilation</p>
           </button>
           <button
             type="button"
             phx-click="run_scan"
             phx-value-scope="tests"
             disabled={@healing_running}
-            class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center hover:bg-green-100 dark:hover:bg-green-900/30 disabled:opacity-50"
+            class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🧪</span>
-            <p class="mt-2 text-sm font-medium text-green-800 dark:text-green-300">Tests</p>
+            <p class="mt-2 text-sm font-medium text-green-300">Tests</p>
           </button>
           <button
             type="button"
             phx-click="run_scan"
             phx-value-scope="quality"
             disabled={@healing_running}
-            class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-center hover:bg-yellow-100 dark:hover:bg-yellow-900/30 disabled:opacity-50"
+            class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">✅</span>
-            <p class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">Quality</p>
+            <p class="mt-2 text-sm font-medium text-yellow-300">Quality</p>
           </button>
           <button
             type="button"
             phx-click="run_scan"
             phx-value-scope="network"
             disabled={@healing_running}
-            class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-center hover:bg-purple-100 dark:hover:bg-purple-900/30 disabled:opacity-50"
+            class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50"
           >
             <span class="text-2xl">🍄</span>
-            <p class="mt-2 text-sm font-medium text-purple-800 dark:text-purple-300">Network</p>
+            <p class="mt-2 text-sm font-medium text-purple-300">Network</p>
           </button>
         </div>
         
     <!-- Last Scan Results -->
-        <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-          <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Latest Scan Results</h4>
+        <div class="border-t border-white/5 pt-6">
+          <h4 class="text-md font-medium text-white mb-4">Latest Scan Results</h4>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <.healing_stat_card title="Compilation" value={@scan_results.compilation} icon="🔨" color="blue" />
             <.healing_stat_card title="Tests" value={@scan_results.tests} icon="🧪" color="green" />
@@ -512,17 +512,17 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp fix_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🔧 Automatic Repair
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Apply automatic fixes based on selected healing level and scope.
         </p>
         
     <!-- Level Selection -->
         <div class="mb-6">
-          <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Select Healing Level</h4>
+          <h4 class="text-md font-medium text-white mb-4">Select Healing Level</h4>
           <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
             <button
               type="button"
@@ -530,11 +530,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="reactive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center hover:bg-blue-100 dark:hover:bg-blue-900/30 disabled:opacity-50 border-2 border-transparent hover:border-blue-500"
+              class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center hover:bg-blue-100 hover:bg-blue-900/30 disabled:opacity-50 border-2 border-transparent hover:border-blue-500"
             >
               <span class="text-2xl">⚡</span>
-              <p class="mt-2 text-sm font-bold text-blue-800 dark:text-blue-300">L1: Reactive</p>
-              <p class="text-xs text-blue-600 dark:text-blue-400">Fix detected issues</p>
+              <p class="mt-2 text-sm font-bold text-blue-300">L1: Reactive</p>
+              <p class="text-xs text-blue-400">Fix detected issues</p>
             </button>
             <button
               type="button"
@@ -542,11 +542,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="predictive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center hover:bg-green-100 dark:hover:bg-green-900/30 disabled:opacity-50 border-2 border-transparent hover:border-green-500"
+              class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center hover:bg-green-100 hover:bg-green-900/30 disabled:opacity-50 border-2 border-transparent hover:border-green-500"
             >
               <span class="text-2xl">🔮</span>
-              <p class="mt-2 text-sm font-bold text-green-800 dark:text-green-300">L2: Predictive</p>
-              <p class="text-xs text-green-600 dark:text-green-400">Heal before issues</p>
+              <p class="mt-2 text-sm font-bold text-green-300">L2: Predictive</p>
+              <p class="text-xs text-green-400">Heal before issues</p>
             </button>
             <button
               type="button"
@@ -554,11 +554,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="preventive"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-center hover:bg-yellow-100 dark:hover:bg-yellow-900/30 disabled:opacity-50 border-2 border-transparent hover:border-yellow-500"
+              class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center hover:bg-yellow-100 hover:bg-yellow-900/30 disabled:opacity-50 border-2 border-transparent hover:border-yellow-500"
             >
               <span class="text-2xl">🛡️</span>
-              <p class="mt-2 text-sm font-bold text-yellow-800 dark:text-yellow-300">L3: Preventive</p>
-              <p class="text-xs text-yellow-600 dark:text-yellow-400">System hardening</p>
+              <p class="mt-2 text-sm font-bold text-yellow-300">L3: Preventive</p>
+              <p class="text-xs text-yellow-400">System hardening</p>
             </button>
             <button
               type="button"
@@ -566,11 +566,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="evolutionary"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-center hover:bg-purple-100 dark:hover:bg-purple-900/30 disabled:opacity-50 border-2 border-transparent hover:border-purple-500"
+              class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center hover:bg-purple-100 hover:bg-purple-900/30 disabled:opacity-50 border-2 border-transparent hover:border-purple-500"
             >
               <span class="text-2xl">🧬</span>
-              <p class="mt-2 text-sm font-bold text-purple-800 dark:text-purple-300">L4: Evolutionary</p>
-              <p class="text-xs text-purple-600 dark:text-purple-400">Continuous improvement</p>
+              <p class="mt-2 text-sm font-bold text-purple-300">L4: Evolutionary</p>
+              <p class="text-xs text-purple-400">Continuous improvement</p>
             </button>
             <button
               type="button"
@@ -578,24 +578,24 @@ defmodule PrismaticWeb.AutohealDashboardLive do
               phx-value-level="autonomous"
               phx-value-scope="all"
               disabled={@healing_running}
-              class="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-center hover:bg-indigo-100 dark:hover:bg-indigo-900/30 disabled:opacity-50 border-2 border-transparent hover:border-indigo-500"
+              class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center hover:bg-indigo-100 hover:bg-indigo-900/30 disabled:opacity-50 border-2 border-transparent hover:border-indigo-500"
             >
               <span class="text-2xl">🤖</span>
-              <p class="mt-2 text-sm font-bold text-indigo-800 dark:text-indigo-300">L5: Autonomous</p>
-              <p class="text-xs text-indigo-600 dark:text-indigo-400">Full self-management</p>
+              <p class="mt-2 text-sm font-bold text-indigo-300">L5: Autonomous</p>
+              <p class="text-xs text-indigo-400">Full self-management</p>
             </button>
           </div>
         </div>
         
     <!-- Continuous Mode -->
-        <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-          <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Continuous Healing</h4>
+        <div class="border-t border-white/5 pt-6">
+          <h4 class="text-md font-medium text-white mb-4">Continuous Healing</h4>
           <div class="flex items-center space-x-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Cycles</label>
+              <label class="block text-sm font-medium text-gray-300">Cycles</label>
               <select
                 id="heal-cycles"
-                class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+                class="mt-1 block w-full rounded-md border-white/10 bg-white/5"
               >
                 <option value="3">3 cycles</option>
                 <option value="5">5 cycles</option>
@@ -623,68 +623,68 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp levels_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           📊 Healing Levels Reference
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Understanding the 5-level autonomous healing capability progression.
         </p>
 
         <div class="space-y-4">
-          <div class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">⚡</span>
               <div>
-                <span class="font-medium text-blue-800 dark:text-blue-300">L1: Reactive</span>
-                <p class="text-sm text-blue-600 dark:text-blue-400">Traditional healing in response to detected issues</p>
+                <span class="font-medium text-blue-300">L1: Reactive</span>
+                <p class="text-sm text-blue-400">Traditional healing in response to detected issues</p>
               </div>
             </div>
-            <span class="text-blue-800 dark:text-blue-300 font-bold">Basic</span>
+            <span class="text-blue-300 font-bold">Basic</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🔮</span>
               <div>
-                <span class="font-medium text-green-800 dark:text-green-300">L2: Predictive</span>
-                <p class="text-sm text-green-600 dark:text-green-400">Healing before issues manifest</p>
+                <span class="font-medium text-green-300">L2: Predictive</span>
+                <p class="text-sm text-green-400">Healing before issues manifest</p>
               </div>
             </div>
-            <span class="text-green-800 dark:text-green-300 font-bold">Advanced</span>
+            <span class="text-green-300 font-bold">Advanced</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🛡️</span>
               <div>
-                <span class="font-medium text-yellow-800 dark:text-yellow-300">L3: Preventive</span>
-                <p class="text-sm text-yellow-600 dark:text-yellow-400">System hardening to prevent issue categories</p>
+                <span class="font-medium text-yellow-300">L3: Preventive</span>
+                <p class="text-sm text-yellow-400">System hardening to prevent issue categories</p>
               </div>
             </div>
-            <span class="text-yellow-800 dark:text-yellow-300 font-bold">Proactive</span>
+            <span class="text-yellow-300 font-bold">Proactive</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🧬</span>
               <div>
-                <span class="font-medium text-purple-800 dark:text-purple-300">L4: Evolutionary</span>
-                <p class="text-sm text-purple-600 dark:text-purple-400">Continuous improvement of healing capabilities</p>
+                <span class="font-medium text-purple-300">L4: Evolutionary</span>
+                <p class="text-sm text-purple-400">Continuous improvement of healing capabilities</p>
               </div>
             </div>
-            <span class="text-purple-800 dark:text-purple-300 font-bold">Adaptive</span>
+            <span class="text-purple-300 font-bold">Adaptive</span>
           </div>
 
-          <div class="flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg">
             <div class="flex items-center">
               <span class="text-2xl mr-4">🤖</span>
               <div>
-                <span class="font-medium text-indigo-800 dark:text-indigo-300">L5: Autonomous</span>
-                <p class="text-sm text-indigo-600 dark:text-indigo-400">Complete self-management without intervention</p>
+                <span class="font-medium text-indigo-300">L5: Autonomous</span>
+                <p class="text-sm text-indigo-400">Complete self-management without intervention</p>
               </div>
             </div>
-            <span class="text-indigo-800 dark:text-indigo-300 font-bold">Ultimate</span>
+            <span class="text-indigo-300 font-bold">Ultimate</span>
           </div>
         </div>
       </div>
@@ -696,11 +696,11 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp seadf_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           ⚙️ SEADF Integration
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Self-Evolving Autonomous Development Framework integration status and controls.
         </p>
         
@@ -733,24 +733,24 @@ defmodule PrismaticWeb.AutohealDashboardLive do
         </div>
         
     <!-- SEADF Capabilities -->
-        <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-          <h4 class="text-md font-medium text-gray-900 dark:text-white mb-4">Coordinator Capabilities</h4>
+        <div class="border-t border-white/5 pt-6">
+          <h4 class="text-md font-medium text-white mb-4">Coordinator Capabilities</h4>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <h5 class="font-medium text-gray-900 dark:text-white">Issue Detection</h5>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div class="p-4 bg-white/[0.03] rounded-lg">
+              <h5 class="font-medium text-white">Issue Detection</h5>
+              <p class="text-sm text-gray-400 mt-1">
                 Continuous monitoring of compilation, tests, quality gates, and network
               </p>
             </div>
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <h5 class="font-medium text-gray-900 dark:text-white">Automatic Repair</h5>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div class="p-4 bg-white/[0.03] rounded-lg">
+              <h5 class="font-medium text-white">Automatic Repair</h5>
+              <p class="text-sm text-gray-400 mt-1">
                 5-level healing from reactive to fully autonomous
               </p>
             </div>
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <h5 class="font-medium text-gray-900 dark:text-white">Quality Preservation</h5>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div class="p-4 bg-white/[0.03] rounded-lg">
+              <h5 class="font-medium text-white">Quality Preservation</h5>
+              <p class="text-sm text-gray-400 mt-1">
                 Maintains 100/100 quality score with rollback protection
               </p>
             </div>
@@ -765,22 +765,22 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   defp history_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg font-medium text-white">
             📜 Healing History
           </h3>
           <button
             type="button"
             phx-click="generate_report"
-            class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             📊 Generate Report
           </button>
         </div>
         <div class="space-y-3">
           <%= for event <- @event_log do %>
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div class="p-4 bg-white/[0.03] rounded-lg">
               <div class="flex items-center justify-between">
                 <div class="flex items-center">
                   <span class={[
@@ -793,9 +793,9 @@ defmodule PrismaticWeb.AutohealDashboardLive do
                     end
                   ]}>
                   </span>
-                  <span class="font-medium text-gray-900 dark:text-white">{event.message}</span>
+                  <span class="font-medium text-white">{event.message}</span>
                 </div>
-                <span class="text-sm text-gray-500 dark:text-gray-400">{format_timestamp(event.timestamp)}</span>
+                <span class="text-sm text-gray-400">{format_timestamp(event.timestamp)}</span>
               </div>
             </div>
           <% end %>
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.AutohealDashboardLive do
   # Stat Card Component
   defp healing_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -816,23 +816,23 @@ defmodule PrismaticWeb.AutohealDashboardLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">{@title}</dt>
+              <dt class="text-sm font-medium text-gray-400 truncate">{@title}</dt>
               <dd class={[
                 "text-lg font-semibold",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "indigo" -> "text-indigo-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}
               </dd>
               <%= if Map.get(assigns, :subtitle) do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">{@subtitle}</dd>
+                <dd class="text-sm text-gray-400">{@subtitle}</dd>
               <% end %>
             </dl>
           </div>

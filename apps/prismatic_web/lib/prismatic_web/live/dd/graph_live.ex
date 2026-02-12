@@ -175,20 +175,20 @@ defmodule PrismaticWeb.DD.GraphLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-6">
         <nav class="mb-2">
           <ol class="flex items-center space-x-2 text-sm">
             <li>
-              <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+              <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
             </li>
             <li class="text-gray-500">/</li>
-            <li class="text-gray-700 dark:text-gray-300">Graph Explorer</li>
+            <li class="text-gray-300">Graph Explorer</li>
           </ol>
         </nav>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Graph Explorer</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 class="text-3xl font-bold text-white">Graph Explorer</h1>
+        <p class="mt-2 text-gray-400">
           Explore entity relationships interactively
         </p>
       </div>
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.DD.GraphLive do
               name="query"
               value={@search_query}
               placeholder="Search for an entity to explore..."
-              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
               phx-debounce="200"
             />
           </form>
@@ -211,11 +211,11 @@ defmodule PrismaticWeb.DD.GraphLive do
         
     <!-- Depth Control -->
         <div class="flex items-center gap-2">
-          <label class="text-sm text-gray-600 dark:text-gray-400">Depth:</label>
+          <label class="text-sm text-gray-400">Depth:</label>
           <select
             phx-change="set_depth"
             name="depth"
-            class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+            class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
           >
             <option value="1" selected={@depth == 1}>1 level</option>
             <option value="2" selected={@depth == 2}>2 levels</option>
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       <%= if @available_rel_types != [] do %>
         <div class="mb-6">
           <div class="flex items-center gap-3 flex-wrap">
-            <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Filter edges:</span>
+            <span class="text-sm font-medium text-gray-400">Filter edges:</span>
             <%= for rel_type <- @available_rel_types do %>
               <button
                 phx-click="toggle_rel_type"
@@ -240,11 +240,11 @@ defmodule PrismaticWeb.DD.GraphLive do
             <%= if @filter_rel_types != [] do %>
               <button
                 phx-click="clear_rel_filter"
-                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
+                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300 hover:bg-red-200 hover:bg-red-800 transition-colors"
               >
                 Clear filter
               </button>
-              <span class="text-xs text-gray-500 dark:text-gray-400">
+              <span class="text-xs text-gray-400">
                 ({length(@filter_rel_types)}/{length(@available_rel_types)} selected)
               </span>
             <% end %>
@@ -255,8 +255,8 @@ defmodule PrismaticWeb.DD.GraphLive do
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <!-- Entity Selector (Left Panel) -->
         <div class="lg:col-span-1">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Select Entity
             </h2>
             <div class="space-y-2 max-h-96 overflow-y-auto">
@@ -264,12 +264,12 @@ defmodule PrismaticWeb.DD.GraphLive do
                 <button
                   phx-click="select_entity"
                   phx-value-id={entity.id}
-                  class={"w-full text-left p-2 rounded-lg flex items-center gap-2 #{if @selected_entity && @selected_entity.id == entity.id, do: "bg-blue-100 dark:bg-blue-900", else: "hover:bg-gray-100 dark:hover:bg-gray-700"}"}
+                  class={"w-full text-left p-2 rounded-lg flex items-center gap-2 #{if @selected_entity && @selected_entity.id == entity.id, do: "bg-blue-500/10", else: "hover:bg-white/5"}"}
                 >
                   <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                   <div class="min-w-0">
-                    <div class="font-medium text-gray-900 dark:text-white truncate text-sm">{entity.name}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+                    <div class="font-medium text-white truncate text-sm">{entity.name}</div>
+                    <div class="text-xs text-gray-400">{entity.type}</div>
                   </div>
                 </button>
               <% end %>
@@ -280,11 +280,11 @@ defmodule PrismaticWeb.DD.GraphLive do
     <!-- Graph Visualization (Main Panel) -->
         <div class="lg:col-span-3">
           <%= if @exploration do %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
               <.graph_view exploration={@exploration} depth={@depth} />
             </div>
           <% else %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+            <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
               <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -293,10 +293,10 @@ defmodule PrismaticWeb.DD.GraphLive do
                   d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
                 />
               </svg>
-              <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="mt-4 text-lg font-medium text-white">
                 Select an entity to explore
               </h3>
-              <p class="mt-2 text-gray-500 dark:text-gray-400">
+              <p class="mt-2 text-gray-400">
                 Choose an entity from the list to visualize its relationship network
               </p>
             </div>
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.DD.GraphLive do
         phx-update="ignore"
       >
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
+          <span class="text-xs font-medium text-gray-400">Layout:</span>
           <button
             phx-click="change_layout"
             phx-value-layout="fcose"
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.DD.GraphLive do
             Circle
           </button>
           <div class="flex-1"></div>
-          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex items-center gap-3 text-xs text-gray-400">
             <span class="flex items-center gap-1">
               <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
             </span>
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       </div>
       
     <!-- Stats -->
-      <div class="mt-4 mb-4 flex justify-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+      <div class="mt-4 mb-4 flex justify-center gap-6 text-sm text-gray-400">
         <span>{length(@exploration.related)} related entities</span>
         <span>{length(@exploration.relationships)} relationships</span>
         <span>Depth: {@depth}</span>
@@ -380,23 +380,23 @@ defmodule PrismaticWeb.DD.GraphLive do
       
     <!-- Collapsible text detail -->
       <details class="mt-4">
-        <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
+        <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
           Entity &amp; Relationship Details
         </summary>
         <div class="mt-4 space-y-6">
           <!-- Center Entity -->
           <div class="flex items-center justify-center gap-4">
-            <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-xl">
+            <div class="p-4 bg-blue-500/10 rounded-xl">
               <div class="flex items-center gap-3">
                 <span class="text-3xl">{entity_icon(@exploration.center.type)}</span>
                 <div>
                   <.link
                     navigate={~p"/dd/entities/#{@exploration.center.id}"}
-                    class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600"
+                    class="text-xl font-bold text-white hover:text-blue-600"
                   >
                     {@exploration.center.name}
                   </.link>
-                  <div class="text-sm text-gray-600 dark:text-gray-400">
+                  <div class="text-sm text-gray-400">
                     {@exploration.center.type}
                   </div>
                 </div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.DD.GraphLive do
             <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
             <%= if length(level_entities) > 0 do %>
               <div>
-                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
+                <h3 class="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
                   <span class={"w-6 h-6 flex items-center justify-center rounded-full text-xs text-white #{level_color(level)}"}>
                     {level}
                   </span>
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                 </h3>
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                   <%= for %{entity: entity} <- level_entities do %>
-                    <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-3 bg-gray-950 rounded-lg border border-white/5">
                       <div class="flex items-center justify-between mb-2">
                         <div class="flex items-center gap-2">
                           <span class={entity_icon_class(entity.type)}>
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                           </span>
                           <.link
                             navigate={~p"/dd/entities/#{entity.id}"}
-                            class="font-medium text-gray-900 dark:text-white hover:text-blue-600 text-sm truncate"
+                            class="font-medium text-white hover:text-blue-600 text-sm truncate"
                           >
                             {entity.name}
                           </.link>
@@ -439,7 +439,7 @@ defmodule PrismaticWeb.DD.GraphLive do
                           ↗
                         </button>
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+                      <div class="text-xs text-gray-400">{entity.type}</div>
                     </div>
                   <% end %>
                 </div>
@@ -449,23 +449,23 @@ defmodule PrismaticWeb.DD.GraphLive do
           
     <!-- Relationships -->
           <%= if length(@exploration.relationships) > 0 do %>
-            <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="pt-4 border-t border-white/5">
+              <h3 class="text-lg font-semibold text-white mb-4">
                 All Relationships ({length(@exploration.relationships)})
               </h3>
               <div class="space-y-2 max-h-64 overflow-y-auto">
                 <%= for rel <- @exploration.relationships do %>
                   <% from = find_entity(@exploration, rel.from_id) %>
                   <% to = find_entity(@exploration, rel.to_id) %>
-                  <div class="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-900 rounded text-sm">
-                    <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
+                  <div class="flex items-center gap-3 p-2 bg-gray-950 rounded text-sm">
+                    <span class="font-medium text-white truncate max-w-32">
                       {(from && from.name) || rel.from_id}
                     </span>
-                    <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded text-xs">
+                    <span class="px-2 py-0.5 bg-blue-500/10 text-blue-300 rounded text-xs">
                       {PrismaticDd.Graph.Relationship.label(rel.type)}
                     </span>
                     <span class="text-gray-400">→</span>
-                    <span class="font-medium text-gray-900 dark:text-white truncate max-w-32">
+                    <span class="font-medium text-white truncate max-w-32">
                       {(to && to.name) || rel.to_id}
                     </span>
                   </div>
@@ -535,11 +535,11 @@ defmodule PrismaticWeb.DD.GraphLive do
     base = "p-1.5 rounded text-sm"
 
     case type do
-      :person -> "#{base} bg-purple-100 dark:bg-purple-900"
-      :company -> "#{base} bg-blue-100 dark:bg-blue-900"
-      :domain -> "#{base} bg-green-100 dark:bg-green-900"
-      :asset -> "#{base} bg-yellow-100 dark:bg-yellow-900"
-      _ -> "#{base} bg-gray-100 dark:bg-gray-700"
+      :person -> "#{base} bg-purple-500/10"
+      :company -> "#{base} bg-blue-500/10"
+      :domain -> "#{base} bg-green-500/10"
+      :asset -> "#{base} bg-yellow-500/10"
+      _ -> "#{base} bg-white/5"
     end
   end
 
@@ -554,22 +554,22 @@ defmodule PrismaticWeb.DD.GraphLive do
   end
 
   @rel_type_colors %{
-    owns: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-    owned_by: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-    director_of: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
-    has_director: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
-    shareholder_of: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-    has_shareholder: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-    partner_with: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
-    employee_of: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-    employs: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-    invested_in: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300",
-    has_investor: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300",
-    founded: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
-    founded_by: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
-    family_of: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300",
-    related_to: "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
-    associated_with: "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300"
+    owns: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300",
+    owned_by: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300",
+    director_of: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300",
+    has_director: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300",
+    shareholder_of: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+    has_shareholder: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+    partner_with: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300",
+    employee_of: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+    employs: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+    invested_in: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300",
+    has_investor: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300",
+    founded: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+    founded_by: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
+    family_of: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300",
+    related_to: "bg-gray-200 text-gray-200 bg-white/5 text-gray-300",
+    associated_with: "bg-teal-100 text-teal-800 bg-teal-900 text-teal-300"
   }
 
   defp rel_type_badge_class(rel_type, filter_rel_types) do
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.DD.GraphLive do
       Map.get(
         @rel_type_colors,
         rel_type,
-        "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "bg-gray-200 text-gray-200 bg-white/5 text-gray-300"
       )
 
     active = filter_rel_types == [] or rel_type in filter_rel_types
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.DD.GraphLive do
     if active do
       classes <> " ring-2 ring-offset-1 ring-offset-gray-900"
     else
-      "bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600"
+      "bg-gray-100 text-gray-400 bg-white/[0.03] text-gray-500"
     end
   end
 end

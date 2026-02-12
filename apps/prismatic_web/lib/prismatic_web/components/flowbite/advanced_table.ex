@@ -75,7 +75,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
       <!-- Search and Controls Bar -->
       <div
         :if={@searchable or @exportable}
-        class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700"
+        class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4 bg-gray-950 border-b border-white/5"
       >
         <!-- Search Input -->
         <div :if={@searchable} class="w-full md:w-1/2">
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             <div class="relative w-full">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg
-                  class="w-5 h-5 text-gray-500 dark:text-gray-400"
+                  class="w-5 h-5 text-gray-400"
                   aria-hidden="true"
                   fill="currentColor"
                   viewBox="0 0 20 20"
@@ -101,7 +101,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                 type="text"
                 id={"#{@id}-search"}
                 name="query"
-                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="Search..."
               />
             </div>
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               id={"#{@id}-export-dropdown-button"}
               phx-click={toggle_dropdown("#{@id}-export-dropdown")}
               type="button"
-              class="flex items-center justify-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-indigo-600 dark:hover:bg-indigo-700 focus:outline-none dark:focus:ring-indigo-800"
+              class="flex items-center justify-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-indigo-800"
             >
               <svg class="h-3.5 w-3.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
@@ -134,14 +134,14 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
             </button>
             <div
               id={"#{@id}-export-dropdown"}
-              class="hidden absolute right-0 z-10 mt-2 w-44 bg-white rounded-lg shadow-lg dark:bg-gray-700"
+              class="hidden absolute right-0 z-10 mt-2 w-44 bg-white/[0.03] rounded-lg shadow-lg bg-white/5"
             >
-              <ul class="py-1 text-sm text-gray-700 dark:text-gray-200">
+              <ul class="py-1 text-sm text-gray-200">
                 <li>
                   <button
                     phx-click="export"
                     phx-value-format="csv"
-                    class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                    class="w-full text-left block px-4 py-2 hover:bg-white/5 hover:text-white"
                   >
                     Export CSV
                   </button>
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                   <button
                     phx-click="export"
                     phx-value-format="json"
-                    class="w-full text-left block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                    class="w-full text-left block px-4 py-2 hover:bg-white/5 hover:text-white"
                   >
                     Export JSON
                   </button>
@@ -165,15 +165,15 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
       <div class="overflow-x-auto">
         <!-- Loading Skeleton -->
         <div :if={@loading} class="animate-pulse">
-          <div class="h-12 bg-gray-200 dark:bg-gray-700 mb-2"></div>
-          <div class="h-12 bg-gray-100 dark:bg-gray-800 mb-2"></div>
-          <div class="h-12 bg-gray-100 dark:bg-gray-800 mb-2"></div>
-          <div class="h-12 bg-gray-100 dark:bg-gray-800 mb-2"></div>
+          <div class="h-12 bg-white/10 mb-2"></div>
+          <div class="h-12 bg-white/[0.03] mb-2"></div>
+          <div class="h-12 bg-white/[0.03] mb-2"></div>
+          <div class="h-12 bg-white/[0.03] mb-2"></div>
         </div>
         
     <!-- Actual Table -->
-        <table :if={!@loading} class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table :if={!@loading} class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <!-- Selection Checkbox -->
               <th :if={@selectable} scope="col" class="p-4">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     id={"#{@id}-checkbox-all"}
                     type="checkbox"
                     phx-click="toggle_all_rows"
-                    class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 dark:focus:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                   />
                   <label for={"#{@id}-checkbox-all"} class="sr-only">Select all</label>
                 </div>
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               <th
                 :for={col <- @col}
                 scope="col"
-                class={"px-6 py-3 #{Map.get(col, :class, "")} #{if Map.get(col, :sortable), do: "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600", else: ""}"}
+                class={"px-6 py-3 #{Map.get(col, :class, "")} #{if Map.get(col, :sortable), do: "cursor-pointer hover:bg-white/5", else: ""}"}
                 phx-click={if Map.get(col, :sortable), do: "sort_table", else: nil}
                 phx-value-field={Map.get(col, :field)}
               >
@@ -223,11 +223,11 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
 
           <tbody>
             <!-- Empty State -->
-            <tr :if={@rows == []} class="bg-white dark:bg-gray-800">
+            <tr :if={@rows == []} class="bg-white/[0.03]">
               <td :if={@selectable} class="p-4"></td>
               <td
                 colspan={length(@col)}
-                class="px-6 py-8 text-center text-gray-500 dark:text-gray-400"
+                class="px-6 py-8 text-center text-gray-400"
               >
                 {@empty_message}
               </td>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     <!-- Data Rows -->
             <tr
               :for={row <- @rows}
-              class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5"
             >
               <!-- Selection Checkbox -->
               <td :if={@selectable} class="w-4 p-4">
@@ -247,7 +247,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
                     type="checkbox"
                     phx-click="toggle_row"
                     phx-value-id={row.id}
-                    class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 dark:focus:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                   />
                   <label for={"#{@id}-checkbox-#{row.id}"} class="sr-only">Select row</label>
                 </div>
@@ -274,19 +274,19 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
     <!-- Pagination -->
       <nav
         :if={!@loading && @total_count > @per_page}
-        class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
+        class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4 bg-gray-950 border-t border-white/5"
         aria-label="Table navigation"
       >
-        <span class="text-sm font-normal text-gray-500 dark:text-gray-400">
+        <span class="text-sm font-normal text-gray-400">
           Showing
-          <span class="font-semibold text-gray-900 dark:text-white">
+          <span class="font-semibold text-white">
             {(@page - 1) * @per_page + 1}
           </span>
           to
-          <span class="font-semibold text-gray-900 dark:text-white">
+          <span class="font-semibold text-white">
             {min(@page * @per_page, @total_count)}
           </span>
-          of <span class="font-semibold text-gray-900 dark:text-white">{@total_count}</span>
+          of <span class="font-semibold text-white">{@total_count}</span>
         </span>
 
         <ul class="inline-flex items-stretch -space-x-px">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               phx-click="change_page"
               phx-value-page={@page - 1}
               disabled={@page == 1}
-              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white rounded-l-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center justify-center h-full py-1.5 px-3 ml-0 text-gray-500 bg-white/[0.03] rounded-l-lg border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="sr-only">Previous</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               <button
                 phx-click="change_page"
                 phx-value-page={page_num}
-                class={"flex items-center justify-center text-sm py-2 px-3 leading-tight #{if page_num == @page, do: "text-indigo-600 bg-indigo-50 border border-indigo-300 hover:bg-indigo-100 hover:text-indigo-700 dark:border-gray-700 dark:bg-gray-700 dark:text-white", else: "text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"}"}
+                class={"flex items-center justify-center text-sm py-2 px-3 leading-tight #{if page_num == @page, do: "text-indigo-600 bg-indigo-50 border border-indigo-300 hover:bg-indigo-100 hover:text-indigo-700 border-white/5 bg-white/5 text-white", else: "text-gray-500 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white"}"}
               >
                 {page_num}
               </button>
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Components.Flowbite.AdvancedTable do
               phx-click="change_page"
               phx-value-page={@page + 1}
               disabled={@page * @per_page >= @total_count}
-              class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white rounded-r-lg border border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex items-center justify-center h-full py-1.5 px-3 leading-tight text-gray-500 bg-white/[0.03] rounded-r-lg border border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span class="sr-only">Next</span>
               <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">

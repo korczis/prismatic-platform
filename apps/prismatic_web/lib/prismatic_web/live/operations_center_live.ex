@@ -118,30 +118,30 @@ defmodule PrismaticWeb.OperationsCenterLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <.icon name="hero-command-line" class="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+              <.icon name="hero-command-line" class="h-8 w-8 text-indigo-400" />
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   Operations Command Center
                 </h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   90 Operations | {get_category_display(@category)}
                 </p>
               </div>
             </div>
 
             <div class="flex items-center space-x-4">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 <.icon name="hero-check-circle" class="h-4 w-4 mr-1" /> System Ready
               </span>
               <div class="text-right">
-                <p class="text-sm font-medium text-gray-900 dark:text-white">{@current_user.name}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">{@current_user.email}</p>
+                <p class="text-sm font-medium text-white">{@current_user.name}</p>
+                <p class="text-xs text-gray-400">{@current_user.email}</p>
               </div>
             </div>
           </div>
@@ -158,12 +158,12 @@ defmodule PrismaticWeb.OperationsCenterLive do
           
     <!-- Operations Grid -->
           <div class="col-span-12 lg:col-span-9">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
               <div class="mb-6">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 class="text-xl font-semibold text-white">
                   {get_category_display(@category)}
                 </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   {length(@operations)} operations available
                 </p>
               </div>
@@ -195,8 +195,8 @@ defmodule PrismaticWeb.OperationsCenterLive do
   # Component: Category Navigation
   defp category_nav(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
-      <h3 class="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
+      <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">
         Categories
       </h3>
 
@@ -207,14 +207,14 @@ defmodule PrismaticWeb.OperationsCenterLive do
             class={[
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
               if(@current_category == category.id,
-                do: "bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300",
-                else: "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                do: "bg-indigo-50 bg-indigo-500/10/50 text-indigo-300",
+                else: "text-gray-300 hover:bg-white/5"
               )
             ]}
           >
             <.icon name={category.icon} class="h-5 w-5 flex-shrink-0" />
             <span class="flex-1">{category.name}</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white/5">
               {category.count}
             </span>
           </.link>
@@ -228,10 +228,10 @@ defmodule PrismaticWeb.OperationsCenterLive do
   defp operation_card(assigns) do
     ~H"""
     <div class={[
-      "bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 rounded-lg border p-4 transition-all",
+      "bg-gradient-to-br from-white to-gray-50 from-gray-700 to-gray-900 rounded-lg border p-4 transition-all",
       if(@selected,
         do: "border-indigo-500 shadow-lg ring-2 ring-indigo-500/20",
-        else: "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md"
+        else: "border-white/5 hover:border-white/10 hover:border-gray-500 hover:shadow-md"
       )
     ]}>
       <!-- Header -->
@@ -244,37 +244,37 @@ defmodule PrismaticWeb.OperationsCenterLive do
             <.icon name={@operation.icon} class="h-5 w-5 text-white" />
           </div>
           <div>
-            <h3 class="font-semibold text-sm text-gray-900 dark:text-white">
+            <h3 class="font-semibold text-sm text-white">
               {@operation.name}
             </h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               {@operation.id}
             </p>
           </div>
         </div>
 
         <%= if Map.get(@operation, :requires_approval) do %>
-          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
             <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Restricted
           </span>
         <% end %>
       </div>
       
     <!-- Description -->
-      <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+      <p class="text-sm text-gray-300 mb-4">
         {@operation.description}
       </p>
       
     <!-- Execution Result -->
       <%= if @execution_result do %>
-        <div class="mb-3 p-3 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg">
+        <div class="mb-3 p-3 bg-green-50 bg-green-500/10/30 border border-green-200 border-green-700 rounded-lg">
           <div class="flex items-center space-x-2 mb-1">
             <.icon name="hero-check-circle" class="h-4 w-4 text-green-600" />
-            <span class="text-xs font-medium text-green-800 dark:text-green-200">
+            <span class="text-xs font-medium text-green-800 text-green-300">
               Completed
             </span>
           </div>
-          <div class="text-xs text-green-700 dark:text-green-300">
+          <div class="text-xs text-green-300">
             Duration: {Map.get(@execution_result, :duration_ms, 0)}ms
           </div>
         </div>
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.OperationsCenterLive do
         class={[
           "w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md transition-colors",
           if(Map.get(@operation, :requires_approval),
-            do: "text-red-700 bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800",
+            do: "text-red-700 bg-red-100 hover:bg-red-200 bg-red-500/10 text-red-300 hover:bg-red-800",
             else: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500"
           ),
           if(@executing, do: "opacity-50 cursor-not-allowed", else: "")
@@ -309,17 +309,17 @@ defmodule PrismaticWeb.OperationsCenterLive do
   defp execution_modal(assigns) do
     ~H"""
     <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-xl max-w-2xl w-full p-6">
         <div class="flex items-start justify-between mb-4">
           <div class="flex items-center space-x-3">
-            <div class="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
+            <div class="p-2 bg-green-500/10 rounded-lg">
               <.icon name="hero-check-circle" class="h-6 w-6 text-green-600" />
             </div>
             <div>
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 class="text-lg font-semibold text-white">
                 Execution Complete
               </h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Operation: {Map.get(@result, :operation_type, "unknown")}
               </p>
             </div>
@@ -327,14 +327,14 @@ defmodule PrismaticWeb.OperationsCenterLive do
 
           <button
             phx-click="clear_result"
-            class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+            class="text-gray-400 hover:text-gray-500 hover:text-gray-300"
           >
             <.icon name="hero-x-mark" class="h-6 w-6" />
           </button>
         </div>
 
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-          <pre class="text-xs text-gray-700 dark:text-gray-300 overflow-auto max-h-96"><%= Jason.encode!(@result, pretty: true) %></pre>
+        <div class="bg-white/[0.03] rounded-lg p-4">
+          <pre class="text-xs text-gray-300 overflow-auto max-h-96"><%= Jason.encode!(@result, pretty: true) %></pre>
         </div>
 
         <div class="mt-4 flex justify-end">

@@ -89,7 +89,7 @@ defmodule PrismaticWeb.AgentDetailLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -104,19 +104,19 @@ defmodule PrismaticWeb.AgentDetailLive do
       
     <!-- Agent Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-start justify-between">
             <div class="flex items-center space-x-4">
-              <div class="h-16 w-16 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
-                <span class="text-2xl font-bold text-blue-600 dark:text-blue-300">
+              <div class="h-16 w-16 rounded-full bg-blue-500/10 flex items-center justify-center">
+                <span class="text-2xl font-bold text-blue-600 text-blue-300">
                   {String.first(@agent.name)}
                 </span>
               </div>
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   {@agent.name}
                 </h1>
-                <p class="text-lg text-gray-600 dark:text-gray-300 mt-1">
+                <p class="text-lg text-gray-300 mt-1">
                   {@agent.specialization}
                 </p>
                 <div class="flex items-center space-x-4 mt-2">
@@ -126,11 +126,11 @@ defmodule PrismaticWeb.AgentDetailLive do
                   ]}>
                     {@agent.status}
                   </span>
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                     {@agent.classification}
                   </span>
                   <%= if @agent.tier do %>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
                       Tier {@agent.tier}
                     </span>
                   <% end %>
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.AgentDetailLive do
               </div>
             </div>
             <div class="flex space-x-3">
-              <button class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+              <button class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
                 <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-2" /> Configure
               </button>
               <button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.AgentDetailLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="border-b border-gray-200 dark:border-gray-700">
+        <div class="border-b border-white/5">
           <nav class="-mb-px flex space-x-8">
             <button
               phx-click="switch_tab"
@@ -159,9 +159,9 @@ defmodule PrismaticWeb.AgentDetailLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "overview",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -173,9 +173,9 @@ defmodule PrismaticWeb.AgentDetailLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "chat",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -187,9 +187,9 @@ defmodule PrismaticWeb.AgentDetailLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "performance",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -201,9 +201,9 @@ defmodule PrismaticWeb.AgentDetailLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@active_tab == "history",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -239,25 +239,25 @@ defmodule PrismaticWeb.AgentDetailLive do
       <div class="lg:col-span-2 space-y-6">
         <!-- Mission Statement -->
         <%= if @agent.mission_statement do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               Mission Statement
             </h3>
-            <p class="text-gray-600 dark:text-gray-300 italic">"{@agent.mission_statement}"</p>
+            <p class="text-gray-300 italic">"{@agent.mission_statement}"</p>
           </div>
         <% end %>
         
     <!-- Capabilities -->
         <%= if @agent.capabilities && @agent.capabilities != [] do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               Core Capabilities
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <%= for capability <- @agent.capabilities do %>
                 <div class="flex items-center space-x-2">
                   <.icon name="hero-check-circle" class="w-5 h-5 text-green-500" />
-                  <span class="text-sm text-gray-600 dark:text-gray-300">{capability}</span>
+                  <span class="text-sm text-gray-300">{capability}</span>
                 </div>
               <% end %>
             </div>
@@ -266,13 +266,13 @@ defmodule PrismaticWeb.AgentDetailLive do
         
     <!-- Primary Sources -->
         <%= if @agent.primary_sources && @agent.primary_sources != [] do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Primary Sources</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Primary Sources</h3>
             <div class="space-y-2">
               <%= for source <- @agent.primary_sources do %>
                 <div class="flex items-center space-x-2">
                   <.icon name="hero-link" class="w-4 h-4 text-blue-500" />
-                  <span class="text-sm text-gray-600 dark:text-gray-300">{source}</span>
+                  <span class="text-sm text-gray-300">{source}</span>
                 </div>
               <% end %>
             </div>
@@ -283,31 +283,31 @@ defmodule PrismaticWeb.AgentDetailLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Agent Details -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Agent Details</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Agent Details</h3>
           <dl class="space-y-3">
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Agent ID</dt>
-              <dd class="text-sm text-gray-900 dark:text-white font-mono">{@agent.id}</dd>
+              <dt class="text-sm font-medium text-gray-400">Agent ID</dt>
+              <dd class="text-sm text-white font-mono">{@agent.id}</dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Authority Level</dt>
-              <dd class="text-sm text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-400">Authority Level</dt>
+              <dd class="text-sm text-white">
                 {@agent.authority_level || @agent.clearance_level || "Standard"}
               </dd>
             </div>
             <%= if @agent.languages && @agent.languages != [] do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Languages</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Languages</dt>
+                <dd class="text-sm text-white">
                   {Enum.join(@agent.languages, ", ")}
                 </dd>
               </div>
             <% end %>
             <%= if @agent.last_updated do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Updated</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">{@agent.last_updated}</dd>
+                <dt class="text-sm font-medium text-gray-400">Last Updated</dt>
+                <dd class="text-sm text-white">{@agent.last_updated}</dd>
               </div>
             <% end %>
           </dl>
@@ -315,13 +315,13 @@ defmodule PrismaticWeb.AgentDetailLive do
         
     <!-- Success Metrics -->
         <%= if @agent.success_metrics && @agent.success_metrics != [] do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Success Metrics</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Success Metrics</h3>
             <div class="space-y-2">
               <%= for metric <- @agent.success_metrics do %>
                 <div class="flex items-center space-x-2">
                   <.icon name="hero-chart-bar" class="w-4 h-4 text-purple-500" />
-                  <span class="text-sm text-gray-600 dark:text-gray-300">{metric}</span>
+                  <span class="text-sm text-gray-300">{metric}</span>
                 </div>
               <% end %>
             </div>
@@ -334,13 +334,13 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp chat_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 h-96 flex flex-col">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 h-96 flex flex-col">
       <!-- Chat Header -->
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Chat with {@agent.name}</h3>
+      <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-white">Chat with {@agent.name}</h3>
         <button
           phx-click="clear_chat"
-          class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+          class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-300"
         >
           Clear Chat
         </button>
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.AgentDetailLive do
     <!-- Messages -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
         <%= if @messages == [] do %>
-          <div class="text-center text-gray-500 dark:text-gray-400">
+          <div class="text-center text-gray-400">
             <.icon name="hero-chat-bubble-left-right" class="w-12 h-12 mx-auto mb-2 opacity-50" />
             <p>Start a conversation with {@agent.name}</p>
           </div>
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.AgentDetailLive do
                 "max-w-xs lg:max-w-md px-4 py-2 rounded-lg",
                 if(message.type == "user",
                   do: "bg-blue-600 text-white",
-                  else: "bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white"
+                  else: "bg-white/5 text-white"
                 )
               ]}>
                 <p class="text-sm">{message.content}</p>
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.AgentDetailLive do
                   "text-xs mt-1",
                   if(message.type == "user",
                     do: "text-blue-100",
-                    else: "text-gray-500 dark:text-gray-400"
+                    else: "text-gray-400"
                   )
                 ]}>
                   {Calendar.strftime(message.timestamp, "%H:%M")}
@@ -383,14 +383,14 @@ defmodule PrismaticWeb.AgentDetailLive do
       </div>
       
     <!-- Input -->
-      <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-t border-white/5">
         <form phx-submit="send_message" class="flex space-x-3">
           <input
             type="text"
             name="message"
             value={@input_value}
             placeholder="Type your message..."
-            class="flex-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class="flex-1 rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
           />
           <button
             type="submit"
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.AgentDetailLive do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <%= for metric <- @metrics do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
               <div class={[
@@ -420,10 +420,10 @@ defmodule PrismaticWeb.AgentDetailLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   {metric.name}
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {metric.value}
                 </dd>
               </dl>
@@ -433,9 +433,9 @@ defmodule PrismaticWeb.AgentDetailLive do
       <% end %>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Performance Overview</h3>
-      <div class="text-center py-12 text-gray-500 dark:text-gray-400">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Performance Overview</h3>
+      <div class="text-center py-12 text-gray-400">
         <.icon name="hero-chart-bar" class="w-12 h-12 mx-auto mb-2 opacity-50" />
         <p>Performance charts and detailed metrics would be displayed here</p>
         <p class="text-sm">Integration with monitoring systems required</p>
@@ -446,11 +446,11 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp history_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Interaction History</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">Interaction History</h3>
       </div>
-      <div class="divide-y divide-gray-200 dark:divide-gray-700">
+      <div class="divide-y divide-white/5">
         <%= for interaction <- @history do %>
           <div class="px-6 py-4">
             <div class="flex items-center justify-between">
@@ -466,15 +466,15 @@ defmodule PrismaticWeb.AgentDetailLive do
                 ]}>
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-white">
                     {interaction.action}
                   </p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     {interaction.description}
                   </p>
                 </div>
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 {interaction.timestamp}
               </div>
             </div>
@@ -487,13 +487,13 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   # Helper functions
 
-  defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp status_badge_class("PENDING_CREATION"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp generate_mock_response(message, agent) do
     responses = [

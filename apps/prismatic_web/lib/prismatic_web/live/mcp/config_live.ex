@@ -58,13 +58,13 @@ defmodule PrismaticWeb.Mcp.ConfigLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-6">
+          <h1 class="text-2xl font-bold text-white mb-4">
             MCP Server Configuration
           </h1>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             Configuration management coming soon. For now, edit .claude/mcp-servers.json directly.
           </p>
 

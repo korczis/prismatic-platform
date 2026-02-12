@@ -200,11 +200,11 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-6">
         <div class="flex items-center justify-between mb-2">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Orchestrator Dashboard
           </h1>
           <div class="flex items-center gap-3">
@@ -231,30 +231,30 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
         
     <!-- Metrics Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Active Jobs</div>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="text-sm text-gray-400">Active Jobs</div>
+            <div class="text-2xl font-bold text-blue-400 mt-1">
               {@metrics.active_jobs}
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Completed Today</div>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="text-sm text-gray-400">Completed Today</div>
+            <div class="text-2xl font-bold text-green-400 mt-1">
               {@metrics.completed_today}
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Avg Completion</div>
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="text-sm text-gray-400">Avg Completion</div>
+            <div class="text-2xl font-bold text-purple-400 mt-1">
               {format_duration(@metrics.avg_completion_ms)}
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
-            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <div class="text-sm text-gray-400">Success Rate</div>
+            <div class="text-2xl font-bold text-emerald-600 text-emerald-400 mt-1">
               {@metrics.success_rate}%
             </div>
           </div>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-8" aria-label="Tabs">
           <button
             phx-click="switch_tab"
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <%= case @current_tab do %>
           <% "jobs" -> %>
             <.live_component
@@ -308,19 +308,19 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             />
           <% "workflows" -> %>
             <div class="text-center py-12">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 class="text-lg font-semibold text-white mb-2">
                 Workflow Builder
               </h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 Interactive workflow builder coming soon
               </p>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                 <%= for workflow <- @workflows do %>
-                  <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">
+                  <div class="bg-white/[0.03] rounded-lg p-4">
+                    <h4 class="font-semibold text-white mb-2">
                       {workflow.name}
                     </h4>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    <p class="text-sm text-gray-400 mb-3">
                       {workflow.description}
                     </p>
                     <button
@@ -336,10 +336,10 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
             </div>
           <% "agents" -> %>
             <div class="text-center py-12">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 class="text-lg font-semibold text-white mb-2">
                 Agent Registry
               </h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 {length(@agents)} agents registered
               </p>
               <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
@@ -351,64 +351,64 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           <% "health" -> %>
             <div class="space-y-6">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg p-6">
-                  <div class="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-2">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg p-6">
+                  <div class="text-sm font-semibold text-blue-300 mb-2">
                     CPU Usage
                   </div>
-                  <div class="text-3xl font-bold text-blue-900 dark:text-blue-100">
+                  <div class="text-3xl font-bold text-blue-900 text-blue-300">
                     {@system_health.cpu_percent}%
                   </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg p-6">
-                  <div class="text-sm font-semibold text-green-700 dark:text-green-300 mb-2">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 from-green-900 to-green-800 rounded-lg p-6">
+                  <div class="text-sm font-semibold text-green-300 mb-2">
                     Memory Usage
                   </div>
-                  <div class="text-3xl font-bold text-green-900 dark:text-green-100">
+                  <div class="text-3xl font-bold text-green-900 text-green-300">
                     {@system_health.memory_percent}%
                   </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-6">
-                  <div class="text-sm font-semibold text-purple-700 dark:text-purple-300 mb-2">
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 from-purple-900 to-purple-800 rounded-lg p-6">
+                  <div class="text-sm font-semibold text-purple-300 mb-2">
                     Network I/O
                   </div>
-                  <div class="text-3xl font-bold text-purple-900 dark:text-purple-100">
+                  <div class="text-3xl font-bold text-purple-900 text-purple-300">
                     {format_bytes(@system_health.network_bytes_per_sec)}/s
                   </div>
                 </div>
               </div>
 
-              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                <h4 class="font-semibold text-gray-900 dark:text-white mb-2">System Status</h4>
+              <div class="bg-white/[0.03] rounded-lg p-4">
+                <h4 class="font-semibold text-white mb-2">System Status</h4>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div>
-                    <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
-                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Uptime:</span>
+                    <span class="ml-2 font-medium text-white">
                       {format_uptime(@system_health.uptime_seconds)}
                     </span>
                   </div>
                   <div>
-                    <span class="text-gray-600 dark:text-gray-400">Processes:</span>
-                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Processes:</span>
+                    <span class="ml-2 font-medium text-white">
                       {@system_health.process_count}
                     </span>
                   </div>
                   <div>
-                    <span class="text-gray-600 dark:text-gray-400">Load Avg:</span>
-                    <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                    <span class="text-gray-400">Load Avg:</span>
+                    <span class="ml-2 font-medium text-white">
                       {@system_health.load_average}
                     </span>
                   </div>
                   <div>
-                    <span class="text-gray-600 dark:text-gray-400">Health:</span>
+                    <span class="text-gray-400">Health:</span>
                     <OrchestratorComponents.job_status_badge status={@system_health.status} />
                   </div>
                 </div>
               </div>
             </div>
           <% _ -> %>
-            <div class="text-center py-12 text-gray-600 dark:text-gray-400">
+            <div class="text-center py-12 text-gray-400">
               Unknown tab
             </div>
         <% end %>
@@ -421,14 +421,14 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
           phx-click="close_job_modal"
         >
           <div
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4"
+            class="bg-white/[0.03] rounded-lg shadow-xl p-6 max-w-2xl w-full mx-4"
             phx-click-away="close_job_modal"
           >
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+              <h3 class="text-xl font-bold text-white">
                 Job Details
               </h3>
-              <button phx-click="close_job_modal" class="text-gray-500 hover:text-gray-700">
+              <button phx-click="close_job_modal" class="text-gray-500 hover:text-gray-300">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -443,21 +443,21 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
 
             <div class="space-y-4">
               <div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">Job ID:</span>
-                <span class="ml-2 font-mono text-sm text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Job ID:</span>
+                <span class="ml-2 font-mono text-sm text-white">
                   {@selected_job.id}
                 </span>
               </div>
 
               <div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">Status:</span>
+                <span class="text-sm text-gray-400">Status:</span>
                 <span class="ml-2">
                   <OrchestratorComponents.job_status_badge status={@selected_job.status} />
                 </span>
               </div>
 
               <div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">Progress:</span>
+                <span class="text-sm text-gray-400">Progress:</span>
                 <div class="mt-2">
                   <OrchestratorComponents.job_progress_bar
                     progress={@selected_job.progress_percentage}
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
                 </div>
               </div>
 
-              <div class="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div class="flex gap-2 pt-4 border-t border-white/5">
                 <%= if @selected_job.status == :running do %>
                   <button
                     phx-click="pause_job"
@@ -507,11 +507,11 @@ defmodule PrismaticWeb.OrchestratorDashboardLive do
   # Private helper functions
 
   defp tab_class(true) do
-    "border-b-2 border-blue-500 py-4 px-1 text-sm font-medium text-blue-600 dark:text-blue-400"
+    "border-b-2 border-blue-500 py-4 px-1 text-sm font-medium text-blue-400"
   end
 
   defp tab_class(false) do
-    "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+    "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
   end
 
   defp list_active_jobs do

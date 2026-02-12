@@ -105,12 +105,12 @@ defmodule PrismaticWeb.DD.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
-            <.link navigate={~p"/"} class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400">
+            <.link navigate={~p"/"} class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-blue-600 text-gray-400 hover:text-blue-400">
               <svg class="w-3 h-3 mr-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
               Home
             </.link>
@@ -118,61 +118,61 @@ defmodule PrismaticWeb.DD.DashboardLive do
           <li>
             <div class="flex items-center">
               <svg class="w-3 h-3 mx-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-              <span class="ml-1 text-sm font-medium text-gray-700 dark:text-gray-200">Due Diligence</span>
+              <span class="ml-1 text-sm font-medium text-gray-200">Due Diligence</span>
             </div>
           </li>
         </ol>
       </nav>
       <!-- Header with navigation tabs -->
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Due Diligence Platform
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-gray-400">
           Entity-centric investigations with relationship graph exploration
         </p>
       </div>
       <!-- Section Navigation Tabs -->
-      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-1 overflow-x-auto" aria-label="DD Navigation">
           <.link
             navigate={~p"/dd"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-blue-600 border-b-2 border-blue-600 text-blue-400 border-blue-400 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
             Dashboard
           </.link>
           <.link
             navigate={~p"/dd/cases"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
             Cases
           </.link>
           <.link
             navigate={~p"/dd/entities"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             Entities
           </.link>
           <.link
             navigate={~p"/dd/graph"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
             Graph
           </.link>
           <.link
             navigate={~p"/perimeter"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
             Perimeter
           </.link>
           <.link
             navigate={~p"/corporate-dd"}
-            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 whitespace-nowrap"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-b-2 hover:border-white/10 text-gray-400 hover:text-gray-200 whitespace-nowrap"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
             Corporate DD
@@ -184,10 +184,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
         <.link
           navigate={~p"/dd/cases"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Cases</div>
+            <div class="text-sm text-gray-400">Cases</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
               fill="none"
@@ -197,14 +197,14 @@ defmodule PrismaticWeb.DD.DashboardLive do
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </div>
-          <div class="text-2xl font-bold text-gray-900 dark:text-white">{@stats.total_cases}</div>
+          <div class="text-2xl font-bold text-white">{@stats.total_cases}</div>
         </.link>
         <.link
           navigate={~p"/dd/cases?status=active"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Active</div>
+            <div class="text-sm text-gray-400">Active</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors"
               fill="none"
@@ -218,10 +218,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
         <.link
           navigate={~p"/dd/entities"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Entities</div>
+            <div class="text-sm text-gray-400">Entities</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors"
               fill="none"
@@ -235,10 +235,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
         <.link
           navigate={~p"/dd/entities?type=person"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Persons</div>
+            <div class="text-sm text-gray-400">Persons</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-purple-500 transition-colors"
               fill="none"
@@ -252,10 +252,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
         <.link
           navigate={~p"/dd/entities?type=company"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Companies</div>
+            <div class="text-sm text-gray-400">Companies</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-orange-500 transition-colors"
               fill="none"
@@ -269,10 +269,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
         <.link
           navigate={~p"/dd/graph"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg transition-shadow cursor-pointer group block"
         >
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Relationships</div>
+            <div class="text-sm text-gray-400">Relationships</div>
             <svg
               class="w-4 h-4 text-gray-400 group-hover:text-cyan-500 transition-colors"
               fill="none"
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
       <div class="flex items-center gap-3 mb-6">
         <.link
           navigate={~p"/dd/cases/new"}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 border border-blue-600 dark:border-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-400 border border-blue-600 border-blue-400 rounded-lg hover:bg-blue-50 hover:bg-blue-900/30 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </.link>
         <.link
           navigate={~p"/dd/entities/new"}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-purple-600 dark:text-purple-400 border border-purple-600 dark:border-purple-400 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-900/30 transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-purple-400 border border-purple-600 border-purple-400 rounded-lg hover:bg-purple-50 hover:bg-purple-900/30 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -311,10 +311,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
     <!-- Charts Row -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <!-- Entity Type Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Entity Types</h3>
-            <.link navigate={~p"/dd/entities"} class="text-xs text-blue-600 hover:underline dark:text-blue-400">View All</.link>
+            <h3 class="text-sm font-medium text-gray-400">Entity Types</h3>
+            <.link navigate={~p"/dd/entities"} class="text-xs text-blue-600 hover:underline text-blue-400">View All</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -367,10 +367,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Case Risk Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Risk Levels</h3>
-            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline dark:text-blue-400">View Cases</.link>
+            <h3 class="text-sm font-medium text-gray-400">Risk Levels</h3>
+            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -419,10 +419,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
         </div>
         
     <!-- Case Status Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Case Status</h3>
-            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline dark:text-blue-400">View Cases</.link>
+            <h3 class="text-sm font-medium text-gray-400">Case Status</h3>
+            <.link navigate={~p"/dd/cases"} class="text-xs text-blue-600 hover:underline text-blue-400">View Cases</.link>
           </div>
           <div style="height: 200px;">
             <canvas
@@ -476,11 +476,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <.link
           navigate={~p"/dd/cases"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+          class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
-            <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-              <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-blue-500/10 rounded-lg">
+              <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -490,20 +490,20 @@ defmodule PrismaticWeb.DD.DashboardLive do
               </svg>
             </div>
             <div>
-              <h3 class="font-semibold text-gray-900 dark:text-white">Cases</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Manage investigations</p>
+              <h3 class="font-semibold text-white">Cases</h3>
+              <p class="text-sm text-gray-400">Manage investigations</p>
             </div>
           </div>
         </.link>
 
         <.link
           navigate={~p"/dd/entities"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+          class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
-            <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
+            <div class="p-3 bg-purple-500/10 rounded-lg">
               <svg
-                class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                class="w-6 h-6 text-purple-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -517,19 +517,19 @@ defmodule PrismaticWeb.DD.DashboardLive do
               </svg>
             </div>
             <div>
-              <h3 class="font-semibold text-gray-900 dark:text-white">Entities</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Browse persons & companies</p>
+              <h3 class="font-semibold text-white">Entities</h3>
+              <p class="text-sm text-gray-400">Browse persons & companies</p>
             </div>
           </div>
         </.link>
 
         <.link
           navigate={~p"/dd/graph"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+          class="bg-white/[0.03] rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
         >
           <div class="flex items-center gap-4">
-            <div class="p-3 bg-cyan-100 dark:bg-cyan-900 rounded-lg">
-              <svg class="w-6 h-6 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-cyan-500/10 rounded-lg">
+              <svg class="w-6 h-6 text-cyan-600 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -539,8 +539,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
               </svg>
             </div>
             <div>
-              <h3 class="font-semibold text-gray-900 dark:text-white">Graph Explorer</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Visualize relationships</p>
+              <h3 class="font-semibold text-white">Graph Explorer</h3>
+              <p class="text-sm text-gray-400">Visualize relationships</p>
             </div>
           </div>
         </.link>
@@ -550,100 +550,100 @@ defmodule PrismaticWeb.DD.DashboardLive do
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <.link
           navigate={~p"/dashboard"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-blue-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-blue-100 dark:bg-blue-900/50 rounded-full group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-blue-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
               </svg>
             </div>
             <div>
-              <h4 class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Dashboard</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">System overview</p>
+              <h4 class="text-sm font-semibold text-white group-hover:text-blue-600 group-hover:text-blue-400 transition-colors">Dashboard</h4>
+              <p class="text-xs text-gray-400">System overview</p>
             </div>
           </div>
         </.link>
         <.link
           navigate={~p"/perimeter"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-green-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-green-100 dark:bg-green-900/50 rounded-full group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-green-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
             <div>
-              <h4 class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">Perimeter</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">Attack surface</p>
+              <h4 class="text-sm font-semibold text-white group-hover:text-green-600 group-hover:text-green-400 transition-colors">Perimeter</h4>
+              <p class="text-xs text-gray-400">Attack surface</p>
             </div>
           </div>
         </.link>
         <.link
           navigate={~p"/investigations"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-amber-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-amber-100 dark:bg-amber-900/50 rounded-full group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-amber-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-amber-600 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
             <div>
-              <h4 class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Investigations</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">IR/PVM reports</p>
+              <h4 class="text-sm font-semibold text-white group-hover:text-amber-600 group-hover:text-amber-400 transition-colors">Investigations</h4>
+              <p class="text-xs text-gray-400">IR/PVM reports</p>
             </div>
           </div>
         </.link>
         <.link
           navigate={~p"/health"}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
+          class="bg-white/[0.03] rounded-lg shadow p-4 hover:shadow-lg hover:ring-2 hover:ring-red-500/50 transition-all group block"
         >
           <div class="flex flex-col items-center text-center gap-2">
-            <div class="p-3 bg-red-100 dark:bg-red-900/50 rounded-full group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="p-3 bg-red-500/10/50 rounded-full group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
             </div>
             <div>
-              <h4 class="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">Health</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">System health</p>
+              <h4 class="text-sm font-semibold text-white group-hover:text-red-600 group-hover:text-red-400 transition-colors">Health</h4>
+              <p class="text-xs text-gray-400">System health</p>
             </div>
           </div>
         </.link>
       </div>
 
     <!-- Recent Activity Feed -->
-      <div class="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Activity</h2>
+      <div class="mb-8 bg-white/[0.03] rounded-lg shadow">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 class="text-lg font-semibold text-white">Recent Activity</h2>
         </div>
         <%= if Enum.empty?(@recent_activity) do %>
-          <div class="p-6 text-center text-gray-500 dark:text-gray-400 text-sm">No recent activity</div>
+          <div class="p-6 text-center text-gray-400 text-sm">No recent activity</div>
         <% else %>
-          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          <ul class="divide-y divide-white/5">
             <%= for activity <- Enum.take(@recent_activity, 8) do %>
-              <li class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <li class="hover:bg-white/5 transition-colors">
                 <%= if activity.type == :case do %>
                   <.link navigate={~p"/dd/cases/#{activity.item.id}"} class="flex items-center gap-3 p-3">
-                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
-                      <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-500/10/50 flex items-center justify-center">
+                      <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                      <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{activity.item.name}</p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">Case updated</p>
+                      <p class="text-sm font-medium text-white truncate">{activity.item.name}</p>
+                      <p class="text-xs text-gray-400">Case updated</p>
                     </div>
                     <span class={status_badge_class(activity.item.status)}>{activity.item.status}</span>
                   </.link>
                 <% else %>
                   <.link navigate={~p"/dd/entities/#{activity.item.id}"} class="flex items-center gap-3 p-3">
-                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
-                      <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-500/10/50 flex items-center justify-center">
+                      <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                      <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{activity.item.name}</p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">Entity updated</p>
+                      <p class="text-sm font-medium text-white truncate">{activity.item.name}</p>
+                      <p class="text-xs text-gray-400">Entity updated</p>
                     </div>
                     <span class={entity_type_badge_class(activity.item.type)}>{activity.item.type}</span>
                   </.link>
@@ -655,14 +655,14 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
 
     <!-- Recent Cases -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Cases</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 class="text-lg font-semibold text-white">Recent Cases</h2>
           <div class="flex items-center gap-3">
-            <.link navigate={~p"/dd/cases"} class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+            <.link navigate={~p"/dd/cases"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
               View All
             </.link>
-            <.link navigate={~p"/dd/cases/new"} class="text-sm text-blue-600 hover:underline dark:text-blue-400">
+            <.link navigate={~p"/dd/cases/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
               + New Case
             </.link>
           </div>
@@ -677,8 +677,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No investigation cases yet</h3>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+            <h3 class="mt-4 text-lg font-medium text-white">No investigation cases yet</h3>
+            <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
               Start your first due diligence investigation by creating a case. Cases help you organize entities, relationships, and evidence.
             </p>
             <.link
@@ -692,16 +692,16 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </.link>
           </div>
         <% else %>
-          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          <ul class="divide-y divide-white/5">
             <%= for case_data <- Enum.take(@cases, 5) do %>
-              <li class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <li class="hover:bg-white/5 transition-colors">
                 <.link navigate={~p"/dd/cases/#{case_data.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
                     <div class="min-w-0 flex-1">
-                      <h3 class="font-medium text-gray-900 dark:text-white truncate">
+                      <h3 class="font-medium text-white truncate">
                         {case_data.name}
                       </h3>
-                      <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                      <div class="mt-1 flex items-center gap-3 text-xs text-gray-400">
                         <span class="inline-flex items-center gap-1">
                           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
@@ -735,14 +735,14 @@ defmodule PrismaticWeb.DD.DashboardLive do
       </div>
       
     <!-- Recent Entities -->
-      <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Entities</h2>
+      <div class="mt-6 bg-white/[0.03] rounded-lg shadow">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+          <h2 class="text-lg font-semibold text-white">Recent Entities</h2>
           <div class="flex items-center gap-3">
-            <.link navigate={~p"/dd/entities"} class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+            <.link navigate={~p"/dd/entities"} class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200">
               View All
             </.link>
-            <.link navigate={~p"/dd/entities/new"} class="text-sm text-blue-600 hover:underline dark:text-blue-400">
+            <.link navigate={~p"/dd/entities/new"} class="text-sm text-blue-600 hover:underline text-blue-400">
               + New Entity
             </.link>
           </div>
@@ -757,8 +757,8 @@ defmodule PrismaticWeb.DD.DashboardLive do
                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
               />
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities created</h3>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+            <h3 class="mt-4 text-lg font-medium text-white">No entities created</h3>
+            <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
               Entities represent persons, companies, domains, and assets in your investigations. Create your first entity to begin mapping relationships.
             </p>
             <.link
@@ -772,9 +772,9 @@ defmodule PrismaticWeb.DD.DashboardLive do
             </.link>
           </div>
         <% else %>
-          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+          <ul class="divide-y divide-white/5">
             <%= for entity <- Enum.take(@entities, 5) do %>
-              <li class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <li class="hover:bg-white/5 transition-colors">
                 <.link navigate={~p"/dd/entities/#{entity.id}"} class="block p-4">
                   <div class="flex justify-between items-start">
                     <div class="flex items-center gap-3 min-w-0">
@@ -783,14 +783,14 @@ defmodule PrismaticWeb.DD.DashboardLive do
                       </span>
                       <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                          <h3 class="font-medium text-gray-900 dark:text-white truncate">
+                          <h3 class="font-medium text-white truncate">
                             {entity.name}
                           </h3>
                           <span class={entity_type_badge_class(entity.type)}>
                             {entity.type}
                           </span>
                         </div>
-                        <div class="mt-1 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <div class="mt-1 flex items-center gap-3 text-xs text-gray-400">
                           <span class="inline-flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path
@@ -831,11 +831,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case status do
-      :active -> "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      :draft -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-      :review -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      :closed -> "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      :active -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      :draft -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :review -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      :closed -> "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 
@@ -843,11 +843,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case risk do
-      :low -> "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      :medium -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      :high -> "#{base} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-      :critical -> "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      :low -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      :medium -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      :high -> "#{base} bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+      :critical -> "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 
@@ -855,11 +855,11 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "px-2 py-0.5 text-xs font-medium rounded-full"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-      :company -> "#{base} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-      :domain -> "#{base} bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
-      :asset -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      :person -> "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+      :company -> "#{base} bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+      :domain -> "#{base} bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
+      :asset -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 
@@ -867,10 +867,10 @@ defmodule PrismaticWeb.DD.DashboardLive do
     base = "p-2 rounded-lg"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-600 dark:bg-purple-900 dark:text-purple-400"
-      :company -> "#{base} bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400"
-      :domain -> "#{base} bg-green-100 text-green-600 dark:bg-green-900 dark:text-green-400"
-      _ -> "#{base} bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+      :person -> "#{base} bg-purple-100 text-purple-600 bg-purple-500/10 text-purple-400"
+      :company -> "#{base} bg-blue-100 text-blue-600 bg-blue-500/10 text-blue-400"
+      :domain -> "#{base} bg-green-100 text-green-600 bg-green-500/10 text-green-400"
+      _ -> "#{base} bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
     end
   end
 

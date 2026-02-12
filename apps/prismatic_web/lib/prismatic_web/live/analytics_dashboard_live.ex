@@ -441,16 +441,16 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="analytics-dashboard min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="analytics-dashboard min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Analytics Dashboard
               </h1>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 ML-powered platform intelligence and real-time monitoring
               </p>
             </div>
@@ -460,7 +460,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
               <select
                 phx-change="change_time_range"
                 name="range"
-                class="rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="rounded-lg border-white/10 bg-white/[0.03] text-white"
               >
                 <option value="last_1h" selected={@time_range == :last_1h}>Last Hour</option>
                 <option value="last_24h" selected={@time_range == :last_24h}>Last 24 Hours</option>
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="flex items-center justify-center">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <span class="ml-3 text-gray-600 dark:text-gray-400">Loading analytics...</span>
+            <span class="ml-3 text-gray-400">Loading analytics...</span>
           </div>
         </div>
       <% end %>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <!-- Error State -->
       <%= if @error do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4">
+          <div class="bg-red-50 bg-red-500/10 border border-red-200 border-red-700 rounded-lg p-4">
             <div class="flex">
               <svg
                 class="h-5 w-5 text-red-400"
@@ -517,10 +517,10 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                 />
               </svg>
               <div class="ml-3">
-                <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+                <h3 class="text-sm font-medium text-red-800 text-red-300">
                   Error Loading Dashboard
                 </h3>
-                <p class="mt-1 text-sm text-red-700 dark:text-red-300">{@error}</p>
+                <p class="mt-1 text-sm text-red-300">{@error}</p>
               </div>
             </div>
           </div>
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <%= if not @loading and not @error do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div class="border-b border-gray-200 dark:border-gray-700">
+          <div class="border-b border-white/5">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
               <%= for {tab_id, tab_name} <- [
                 {"overview", "Overview"},
@@ -547,9 +547,9 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
                   class={[
                     "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                     if(@active_tab == tab_id,
-                      do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                      do: "border-blue-500 text-blue-400",
                       else:
-                        "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                        "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                     )
                   ]}
                 >
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             <% "insights" -> %>
               {render_insights_tab(assigns)}
             <% _ -> %>
-              <div class="text-center text-gray-500 dark:text-gray-400">
+              <div class="text-center text-gray-400">
                 Invalid tab
               </div>
           <% end %>
@@ -590,16 +590,16 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Platform Health Card -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Platform Health</h2>
+          <h2 class="text-xl font-semibold text-white">Platform Health</h2>
           <span class={[
             "px-3 py-1 rounded-full text-sm font-medium",
             case health_status_color(@platform_health.score) do
-              "green" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-              "yellow" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-              "orange" -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-              "red" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+              "green" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              "yellow" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+              "orange" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+              "red" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
             end
           ]}>
             {health_status_text(@platform_health.status)}
@@ -609,54 +609,54 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           <!-- Health Score -->
           <div class="text-center">
-            <div class="text-4xl font-bold text-gray-900 dark:text-white">
+            <div class="text-4xl font-bold text-white">
               {@platform_health.score}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Health Score</div>
+            <div class="text-sm text-gray-400">Health Score</div>
           </div>
           
     <!-- Active Sessions -->
           <div class="text-center">
-            <div class="text-4xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-4xl font-bold text-blue-400">
               {@platform_health.active_sessions}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Active Sessions</div>
+            <div class="text-sm text-gray-400">Active Sessions</div>
           </div>
           
     <!-- Quality Debt -->
           <div class="text-center">
-            <div class="text-4xl font-bold text-orange-600 dark:text-orange-400">
+            <div class="text-4xl font-bold text-orange-600 text-orange-400">
               {@platform_health.quality_debt_points}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Quality Debt Points</div>
+            <div class="text-sm text-gray-400">Quality Debt Points</div>
           </div>
           
     <!-- Agent Utilization -->
           <div class="text-center">
-            <div class="text-4xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-4xl font-bold text-green-400">
               {Float.round(@platform_health.agent_utilization * 100, 1)}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Agent Utilization</div>
+            <div class="text-sm text-gray-400">Agent Utilization</div>
           </div>
         </div>
       </div>
       
     <!-- Resource Usage -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Resource Usage</h2>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Resource Usage</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <%= for {resource, value} <- @platform_health.resource_usage do %>
             <div>
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 capitalize">
+                <span class="text-sm font-medium text-gray-300 capitalize">
                   {resource}
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {Float.round(value, 1)}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class={[
                     "h-2 rounded-full",
@@ -674,23 +674,23 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     <!-- Quick Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Session Stats -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sessions</div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">Total Sessions</div>
+          <div class="mt-2 text-3xl font-bold text-white">
             {@sessions.total_sessions}
           </div>
-          <div class="mt-2 text-sm text-green-600 dark:text-green-400">
+          <div class="mt-2 text-sm text-green-400">
             {format_percentage(@sessions.success_rate)} success rate
           </div>
         </div>
         
     <!-- Agent Performance -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Agents</div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">Active Agents</div>
+          <div class="mt-2 text-3xl font-bold text-white">
             {length(@agents)}
           </div>
-          <div class="mt-2 text-sm text-blue-600 dark:text-blue-400">
+          <div class="mt-2 text-sm text-blue-400">
             Avg performance: {if(@agents != [],
               do: Float.round(Enum.reduce(@agents, 0, fn a, acc -> acc + a.performance_score end) / length(@agents), 1),
               else: 0
@@ -699,23 +699,23 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         </div>
         
     <!-- Quality Debt Velocity -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Debt Velocity</div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">Debt Velocity</div>
+          <div class="mt-2 text-3xl font-bold text-white">
             {@quality_debt.velocity_daily}
           </div>
-          <div class="mt-2 text-sm text-orange-600 dark:text-orange-400">
+          <div class="mt-2 text-sm text-orange-600 text-orange-400">
             points/day
           </div>
         </div>
         
     <!-- Anomalies -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-500 dark:text-gray-400">Anomalies</div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">Anomalies</div>
+          <div class="mt-2 text-3xl font-bold text-white">
             {length(@anomalies)}
           </div>
-          <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+          <div class="mt-2 text-sm text-red-400">
             {if(@anomalies != [], do: "Action required", else: "All clear")}
           </div>
         </div>
@@ -727,13 +727,13 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_sessions_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Session Analytics</h2>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-6">Session Analytics</h2>
         
     <!-- Session Charts Implementation (PLAT-STEROID5-022) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Session Completion Trend</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Session Completion Trend</h3>
             <div class="relative h-64">
               <canvas
                 id="session-completion-chart"
@@ -759,8 +759,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Session Duration Distribution</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Session Duration Distribution</h3>
             <div class="relative h-64">
               <canvas
                 id="session-duration-chart"
@@ -785,7 +785,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
         </div>
-        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+        <div class="text-center text-gray-400 py-12">
           Session charts will be rendered here
         </div>
       </div>
@@ -796,50 +796,50 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_agents_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Agent Performance</h2>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-6">Agent Performance</h2>
         
     <!-- Agent Performance Table -->
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-gray-950">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Agent
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Invocations
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Success Rate
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Avg Duration
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Performance
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for agent <- @agents do %>
                 <tr>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                     {agent.agent_id}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {agent.invocations}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_percentage(agent.success_rate)}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_duration(agent.avg_duration_ms)}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     <div class="flex items-center">
                       <span class="mr-2">{agent.performance_score}</span>
-                      <div class="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="w-24 bg-white/10 rounded-full h-2">
                         <div
                           class="bg-blue-600 h-2 rounded-full"
                           style={"width: #{agent.performance_score}%"}
@@ -861,13 +861,13 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_quality_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Quality Debt Tracking</h2>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-6">Quality Debt Tracking</h2>
         
     <!-- Quality Debt Charts Implementation (PLAT-STEROID5-023) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quality Score Trend</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Quality Score Trend</h3>
             <div class="relative h-64">
               <canvas
                 id="quality-score-trend-chart"
@@ -894,8 +894,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Violation Types</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Violation Types</h3>
             <div class="relative h-64">
               <canvas
                 id="violation-types-chart"
@@ -915,8 +915,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Debt Velocity</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Debt Velocity</h3>
             <div class="relative h-64">
               <canvas
                 id="debt-velocity-chart"
@@ -938,7 +938,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
         </div>
-        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+        <div class="text-center text-gray-400 py-12">
           Quality debt charts will be rendered here
         </div>
       </div>
@@ -949,15 +949,15 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_forecasts_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-6">
           Predictive Forecasts
         </h2>
         
     <!-- Forecast Charts Implementation (PLAT-STEROID5-024) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Performance Forecast</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Performance Forecast</h3>
             <div class="relative h-80">
               <canvas
                 id="performance-forecast-chart"
@@ -986,8 +986,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quality Score Prediction</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Quality Score Prediction</h3>
             <div class="relative h-80">
               <canvas
                 id="quality-forecast-chart"
@@ -1018,7 +1018,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
         </div>
-        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+        <div class="text-center text-gray-400 py-12">
           Forecast charts will be rendered here
         </div>
       </div>
@@ -1029,15 +1029,15 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   defp render_insights_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold text-white mb-6">
           Intelligence Insights
         </h2>
         
     <!-- Insights Visualization Implementation (PLAT-STEROID5-025) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Agent Performance Ranking</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Agent Performance Ranking</h3>
             <div class="relative h-64">
               <canvas
                 id="agent-ranking-chart"
@@ -1063,8 +1063,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Anomaly Detection</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Anomaly Detection</h3>
             <div class="relative h-64">
               <canvas
                 id="anomaly-detection-chart"
@@ -1089,8 +1089,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Success Rate Distribution</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Success Rate Distribution</h3>
             <div class="relative h-64">
               <canvas
                 id="success-distribution-chart"
@@ -1110,7 +1110,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
             </div>
           </div>
         </div>
-        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+        <div class="text-center text-gray-400 py-12">
           Intelligence insights will be rendered here
         </div>
       </div>

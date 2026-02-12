@@ -69,12 +69,12 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
       <!-- Header -->
       <div class="flex justify-between items-center">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">OSINT Analytics</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">OSINT Analytics</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Real-time operational metrics for OSINT investigation systems
           </p>
         </div>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-gray-400">
           Last updated: {format_timestamp(@last_updated)}
         </div>
       </div>
@@ -82,9 +82,9 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
     <!-- System Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <!-- Investigation Performance -->
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigations</h3>
+            <h3 class="text-lg font-semibold text-white">Investigations</h3>
             <svg
               class="w-8 h-8 text-blue-500"
               fill="none"
@@ -102,35 +102,35 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
           <div class="space-y-2">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Active:</span>
+              <span class="text-sm text-gray-400">Active:</span>
               <span class="text-xl font-bold text-blue-600">
                 {@investigation_stats.active_count}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Avg Duration:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Avg Duration:</span>
+              <span class="text-sm font-medium text-white">
                 {format_duration(@investigation_stats.avg_duration_ms)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Success Rate:</span>
+              <span class="text-sm text-gray-400">Success Rate:</span>
               <span class="text-sm font-medium text-green-600">
                 {format_percent(@investigation_stats.success_rate)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Per Hour:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Per Hour:</span>
+              <span class="text-sm font-medium text-white">
                 {@investigation_stats.investigations_per_hour}
               </span>
             </div>
           </div>
         </div>
         <!-- Signal Processing -->
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Signal Processing</h3>
+            <h3 class="text-lg font-semibold text-white">Signal Processing</h3>
             <svg
               class="w-8 h-8 text-green-500"
               fill="none"
@@ -148,35 +148,35 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
           <div class="space-y-2">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Signals/min:</span>
+              <span class="text-sm text-gray-400">Signals/min:</span>
               <span class="text-xl font-bold text-green-600">
                 {@signal_processing_stats.signals_per_minute}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Avg Latency:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Avg Latency:</span>
+              <span class="text-sm font-medium text-white">
                 {@signal_processing_stats.avg_latency_ms}ms
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Batch Success:</span>
+              <span class="text-sm text-gray-400">Batch Success:</span>
               <span class="text-sm font-medium text-green-600">
                 {format_percent(@signal_processing_stats.batch_success_rate)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Total Processed:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Total Processed:</span>
+              <span class="text-sm font-medium text-white">
                 {format_number(@signal_processing_stats.total_signals_processed)}
               </span>
             </div>
           </div>
         </div>
         <!-- Detection Engine -->
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Detection Engine</h3>
+            <h3 class="text-lg font-semibold text-white">Detection Engine</h3>
             <svg
               class="w-8 h-8 text-purple-500"
               fill="none"
@@ -194,35 +194,35 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
           <div class="space-y-2">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Detections/hour:</span>
+              <span class="text-sm text-gray-400">Detections/hour:</span>
               <span class="text-xl font-bold text-purple-600">
                 {@detection_stats.detections_per_hour}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">High Confidence:</span>
+              <span class="text-sm text-gray-400">High Confidence:</span>
               <span class="text-sm font-medium text-green-600">
                 {@detection_stats.high_confidence_count}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Avg Confidence:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Avg Confidence:</span>
+              <span class="text-sm font-medium text-white">
                 {format_percent(@detection_stats.avg_confidence)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Total:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Total:</span>
+              <span class="text-sm font-medium text-white">
                 {format_number(@detection_stats.total_detections)}
               </span>
             </div>
           </div>
         </div>
         <!-- Coordination -->
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Coordination</h3>
+            <h3 class="text-lg font-semibold text-white">Coordination</h3>
             <svg
               class="w-8 h-8 text-orange-500"
               fill="none"
@@ -240,26 +240,26 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
           </div>
           <div class="space-y-2">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Signals Propagated:</span>
+              <span class="text-sm text-gray-400">Signals Propagated:</span>
               <span class="text-xl font-bold text-orange-600">
                 {@coordination_stats.signals_propagated}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Active Sessions:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Active Sessions:</span>
+              <span class="text-sm font-medium text-white">
                 {@coordination_stats.active_coordination_sessions}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Avg Latency:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Avg Latency:</span>
+              <span class="text-sm font-medium text-white">
                 {@coordination_stats.avg_propagation_latency_ms}ms
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Per Hour:</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Per Hour:</span>
+              <span class="text-sm font-medium text-white">
                 {@coordination_stats.propagations_per_hour}
               </span>
             </div>
@@ -267,15 +267,15 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
         </div>
       </div>
       <!-- Recent Investigations Feed -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h2 class="text-xl font-semibold text-white">
             Recent Investigations
           </h2>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+        <div class="divide-y divide-white/5 max-h-96 overflow-y-auto">
           <%= if Enum.empty?(@recent_investigations) do %>
-            <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+            <div class="p-8 text-center text-gray-400">
               <svg
                 class="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -294,11 +294,11 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
             </div>
           <% else %>
             <%= for investigation <- @recent_investigations do %>
-              <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+              <div class="p-4 hover:bg-white/5 transition">
                 <div class="flex justify-between items-start">
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center space-x-3">
-                      <span class="font-medium text-gray-900 dark:text-white truncate">
+                      <span class="font-medium text-white truncate">
                         {investigation.target}
                       </span>
                       <span class={[
@@ -309,10 +309,10 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
                       </span>
                     </div>
                     <%= if investigation.signal_count > 0 do %>
-                      <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div class="mt-2 text-sm text-gray-400">
                         <span>{investigation.signal_count} signals</span>
                         <%= if investigation.detections_count > 0 do %>
-                          <span class="ml-3 text-green-600 dark:text-green-400">
+                          <span class="ml-3 text-green-400">
                             {investigation.detections_count} detections
                           </span>
                         <% end %>
@@ -326,11 +326,11 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
                     ]}>
                       {format_status(investigation.status)}
                     </div>
-                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    <div class="mt-2 text-xs text-gray-400">
                       {time_ago(investigation.updated_at)}
                     </div>
                     <%= if investigation.duration_ms > 0 do %>
-                      <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      <div class="mt-1 text-xs text-gray-400">
                         {format_duration(investigation.duration_ms)}
                       </div>
                     <% end %>
@@ -416,21 +416,21 @@ defmodule PrismaticWeb.OsintAnalyticsLive do
   defp format_status(:failed), do: "Failed"
   defp format_status(status), do: status |> to_string() |> String.capitalize()
 
-  defp status_badge_class(:initialized), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp status_badge_class(:initialized), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
-  defp investigation_type_class(:email), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+  defp investigation_type_class(:email), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp investigation_type_class(:domain), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp investigation_type_class(:domain), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp investigation_type_class(:ip), do: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
+  defp investigation_type_class(:ip), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
 
-  defp investigation_type_class(:phone), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp investigation_type_class(:phone), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp investigation_type_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp investigation_type_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 end

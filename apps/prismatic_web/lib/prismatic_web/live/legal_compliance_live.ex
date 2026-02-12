@@ -35,17 +35,17 @@ defmodule PrismaticWeb.LegalComplianceLive do
     <div class="p-6">
       <!-- Compliance Overview Cards -->
       <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Total Requirements
               </p>
-              <p class="text-lg font-semibold text-gray-700 dark:text-gray-200">
+              <p class="text-lg font-semibold text-gray-200">
                 {length(@compliance_items)}
               </p>
             </div>
-            <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-400 dark:bg-blue-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full text-blue-400 bg-blue-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -57,17 +57,17 @@ defmodule PrismaticWeb.LegalComplianceLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Compliant
               </p>
-              <p class="text-lg font-semibold text-green-700 dark:text-green-400">
+              <p class="text-lg font-semibold text-green-700 text-green-400">
                 {@compliance_items |> Enum.count(&(&1.status == "compliant"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-400 dark:bg-green-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full text-green-400 bg-green-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -79,17 +79,17 @@ defmodule PrismaticWeb.LegalComplianceLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Requires Action
               </p>
-              <p class="text-lg font-semibold text-yellow-700 dark:text-yellow-400">
+              <p class="text-lg font-semibold text-yellow-700 text-yellow-400">
                 {@compliance_items |> Enum.count(&(&1.status == "action_required"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-yellow-500 bg-yellow-100 rounded-full dark:text-yellow-400 dark:bg-yellow-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-yellow-500 bg-yellow-100 rounded-full text-yellow-400 bg-yellow-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -101,17 +101,17 @@ defmodule PrismaticWeb.LegalComplianceLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Non-Compliant
               </p>
-              <p class="text-lg font-semibold text-red-700 dark:text-red-400">
+              <p class="text-lg font-semibold text-red-700 text-red-400">
                 {@compliance_items |> Enum.count(&(&1.status == "non_compliant"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-red-500 bg-red-100 rounded-full dark:text-red-400 dark:bg-red-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-red-500 bg-red-100 rounded-full text-red-400 bg-red-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -125,18 +125,18 @@ defmodule PrismaticWeb.LegalComplianceLive do
       </div>
       
     <!-- Filters Section -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
         <div class="flex flex-wrap gap-4">
           <div>
             <label
               for="status-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Status
             </label>
             <select
               id="status-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_status"
             >
               <option value="all">All Status</option>
@@ -148,13 +148,13 @@ defmodule PrismaticWeb.LegalComplianceLive do
           <div>
             <label
               for="category-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Category
             </label>
             <select
               id="category-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_category"
             >
               <option value="all">All Categories</option>
@@ -169,10 +169,10 @@ defmodule PrismaticWeb.LegalComplianceLive do
       </div>
       
     <!-- Compliance Items Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Requirement</th>
                 <th scope="col" class="px-6 py-3">Category</th>
@@ -184,12 +184,12 @@ defmodule PrismaticWeb.LegalComplianceLive do
             </thead>
             <tbody>
               <%= for item <- @compliance_items do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <td class="px-6 py-4 font-medium text-white">
                     {item.title}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
                       {format_category(item.category)}
                     </span>
                   </td>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.LegalComplianceLive do
                   <td class="px-6 py-4">
                     <button
                       type="button"
-                      class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm"
+                      class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300 font-medium text-sm"
                       phx-click="view_details"
                       phx-value-id={item.id}
                     >
@@ -311,13 +311,13 @@ defmodule PrismaticWeb.LegalComplianceLive do
     Enum.filter(items, &(&1.status == status and &1.category == category))
   end
 
-  defp status_color("compliant"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("compliant"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_color("action_required"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_color("action_required"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("non_compliant"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_color("non_compliant"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp format_status("compliant"), do: "Compliant"
   defp format_status("action_required"), do: "Action Required"

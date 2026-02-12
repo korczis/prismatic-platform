@@ -1,6 +1,6 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+<div class="min-h-screen bg-gray-950 flex flex-col">
   <!-- 1. BREADCRUMBS & HEADER BAR -->
-  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="bg-white/[0.03] border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
       <.auto_breadcrumb
         current_page={:osint}
@@ -8,24 +8,24 @@
         page_title="OSINT Intelligence Graph"
       />
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 border-t border-gray-100 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 border-t border-white/5">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-xl font-bold text-gray-900 dark:text-white">🕸️ Intelligence Graph</h1>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-xl font-bold text-white">🕸️ Intelligence Graph</h1>
+          <p class="text-sm text-gray-400">
             Interactive entity relationship visualization
           </p>
         </div>
-        <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
+        <div class="flex items-center space-x-2 text-xs text-gray-400">
           <span>
             Layout:
-            <span class="font-medium text-gray-900 dark:text-white">
+            <span class="font-medium text-white">
               {String.capitalize(@graph_layout)}
             </span>
           </span>
           <span>•</span>
           <span>
-            Nodes: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
+            Nodes: <span class="font-medium text-white">{length(@graph_nodes)}</span>
           </span>
         </div>
       </div>
@@ -39,9 +39,9 @@
       :if={@loading_state.visible}
       class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center"
     >
-      <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-xl flex items-center space-x-3">
+      <div class="bg-white/[0.03] rounded-lg p-6 shadow-xl flex items-center space-x-3">
         <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-        <span class="text-gray-900 dark:text-white font-medium">{@loading_state.message}</span>
+        <span class="text-white font-medium">{@loading_state.message}</span>
       </div>
     </div>
     
@@ -51,20 +51,20 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#layout-panel")}
-          class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Layout Options (Ctrl+L)"
         >
-          <.icon name="hero-squares-2x2" class="w-5 h-5 text-gray-600 dark:text-gray-300" />
+          <.icon name="hero-squares-2x2" class="w-5 h-5 text-gray-300" />
         </button>
 
         <div
           id="layout-panel"
           class={[
-            "absolute top-12 left-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-3 w-48 z-50",
+            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-48 z-50",
             unless(@toolbar_state.layout_panel_open, do: "hidden")
           ]}
         >
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Layout Algorithm</h3>
+          <h3 class="text-sm font-medium text-white mb-2">Layout Algorithm</h3>
           <div class="space-y-2">
             <%= for layout <- ["cola", "cose", "dagre", "circle", "grid", "random"] do %>
               <button
@@ -73,8 +73,8 @@
                 class={[
                   "block w-full text-left px-3 py-2 text-sm rounded-md transition-colors",
                   if(@graph_layout == layout,
-                    do: "bg-blue-100 dark:bg-blue-900 text-blue-900 dark:text-blue-100",
-                    else: "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    do: "bg-blue-500/10 text-blue-900 text-blue-300",
+                    else: "hover:bg-white/5 text-gray-300"
                   )
                 ]}
               >
@@ -89,42 +89,42 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#search-panel")}
-          class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Search Entities (Ctrl+F)"
         >
-          <.icon name="hero-magnifying-glass" class="w-5 h-5 text-gray-600 dark:text-gray-300" />
+          <.icon name="hero-magnifying-glass" class="w-5 h-5 text-gray-300" />
         </button>
 
         <div
           id="search-panel"
           class={[
-            "absolute top-12 left-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-3 w-64 z-50",
+            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
             unless(@toolbar_state.search_panel_open, do: "hidden")
           ]}
         >
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Search Entities</h3>
+          <h3 class="text-sm font-medium text-white mb-2">Search Entities</h3>
           <input
             type="text"
             placeholder="Search by label, type, or property..."
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full px-3 py-2 border border-white/10 rounded-md text-sm bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
           <div class="mt-2 space-y-1">
             <label class="flex items-center">
               <input
                 type="checkbox"
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                class="rounded border-white/10 text-blue-600 focus:ring-blue-500"
                 checked
               />
-              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+              <span class="ml-2 text-sm text-gray-300">
                 Include connected entities
               </span>
             </label>
             <label class="flex items-center">
               <input
                 type="checkbox"
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                class="rounded border-white/10 text-blue-600 focus:ring-blue-500"
               />
-              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Case sensitive</span>
+              <span class="ml-2 text-sm text-gray-300">Case sensitive</span>
             </label>
           </div>
         </div>
@@ -134,23 +134,23 @@
       <div class="relative">
         <button
           phx-click={JS.toggle(to: "#filter-panel")}
-          class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2 shadow-sm transition-colors"
+          class="bg-white/[0.03] hover:bg-white/5 border border-white/10 rounded-lg p-2 shadow-sm transition-colors"
           title="Filter Entities"
         >
-          <.icon name="hero-funnel" class="w-5 h-5 text-gray-600 dark:text-gray-300" />
+          <.icon name="hero-funnel" class="w-5 h-5 text-gray-300" />
         </button>
 
         <div
           id="filter-panel"
           class={[
-            "absolute top-12 left-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-3 w-64 z-50",
+            "absolute top-12 left-0 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-3 w-64 z-50",
             unless(@toolbar_state.filter_panel_open, do: "hidden")
           ]}
         >
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Entity Filters</h3>
+          <h3 class="text-sm font-medium text-white mb-2">Entity Filters</h3>
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-xs font-medium text-gray-300 mb-1">
                 Entity Types
               </label>
               <div class="space-y-1">
@@ -158,10 +158,10 @@
                   <label class="flex items-center">
                     <input
                       type="checkbox"
-                      class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      class="rounded border-white/10 text-blue-600 focus:ring-blue-500"
                       checked
                     />
-                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300 capitalize">
+                    <span class="ml-2 text-sm text-gray-300 capitalize">
                       {entity_type}
                     </span>
                   </label>
@@ -170,7 +170,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-xs font-medium text-gray-300 mb-1">
                 Confidence Range
               </label>
               <input
@@ -178,9 +178,9 @@
                 min="0"
                 max="100"
                 value="70"
-                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
               />
-              <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <div class="flex justify-between text-xs text-gray-400 mt-1">
                 <span>0%</span>
                 <span>100%</span>
               </div>
@@ -190,14 +190,14 @@
       </div>
       
 <!-- View Controls -->
-      <div class="flex items-center space-x-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg p-1 shadow-sm">
+      <div class="flex items-center space-x-1 bg-white/[0.03] border border-white/10 rounded-lg p-1 shadow-sm">
         <button
           phx-click="toggle_minimap"
           class={[
-            "p-1.5 rounded-md transition-colors text-gray-600 dark:text-gray-300",
+            "p-1.5 rounded-md transition-colors text-gray-300",
             if(@minimap_visible,
-              do: "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300",
-              else: "hover:bg-gray-100 dark:hover:bg-gray-700"
+              do: "bg-blue-500/10 text-blue-600 text-blue-300",
+              else: "hover:bg-white/5"
             )
           ]}
           title="Toggle Minimap (Ctrl+M)"
@@ -208,10 +208,10 @@
         <button
           phx-click="toggle_lasso"
           class={[
-            "p-1.5 rounded-md transition-colors text-gray-600 dark:text-gray-300",
+            "p-1.5 rounded-md transition-colors text-gray-300",
             if(@lasso_active,
-              do: "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300",
-              else: "hover:bg-gray-100 dark:hover:bg-gray-700"
+              do: "bg-blue-500/10 text-blue-600 text-blue-300",
+              else: "hover:bg-white/5"
             )
           ]}
           title="Lasso Selection"
@@ -222,10 +222,10 @@
         <button
           phx-click="toggle_performance_mode"
           class={[
-            "p-1.5 rounded-md transition-colors text-gray-600 dark:text-gray-300",
+            "p-1.5 rounded-md transition-colors text-gray-300",
             if(@performance_mode,
-              do: "bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-300",
-              else: "hover:bg-gray-100 dark:hover:bg-gray-700"
+              do: "bg-green-500/10 text-green-600 text-green-300",
+              else: "hover:bg-white/5"
             )
           ]}
           title="Performance Mode"
@@ -237,23 +237,23 @@
     
 <!-- Graph Stats -->
     <div class="absolute top-4 right-4 z-40">
-      <div class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg p-3 shadow-sm">
-        <div class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+      <div class="bg-white/[0.03] border border-white/10 rounded-lg p-3 shadow-sm">
+        <div class="text-xs text-gray-400 space-y-1">
           <div>
-            Nodes: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_nodes)}</span>
+            Nodes: <span class="font-medium text-white">{length(@graph_nodes)}</span>
           </div>
           <div>
-            Edges: <span class="font-medium text-gray-900 dark:text-white">{length(@graph_edges)}</span>
+            Edges: <span class="font-medium text-white">{length(@graph_edges)}</span>
           </div>
           <div>
             Selected:
-            <span class="font-medium text-gray-900 dark:text-white">
+            <span class="font-medium text-white">
               {length(@selected_nodes)}
             </span>
           </div>
           <div>
             Zoom:
-            <span class="font-medium text-gray-900 dark:text-white">
+            <span class="font-medium text-white">
               {Float.round(@graph_zoom, 2)}x
             </span>
           </div>
@@ -316,7 +316,7 @@
               fill="rgba(59, 130, 246, 0.2)"
               stroke="rgba(59, 130, 246, 0.5)"
               stroke-width="1"
-              class="hover:fill-blue-300 dark:hover:fill-blue-600 cursor-pointer transition-colors"
+              class="hover:fill-blue-300 hover:fill-blue-600 cursor-pointer transition-colors"
               phx-click="donut_action"
               phx-value-ring="metric"
               phx-value-action={item.id}
@@ -330,7 +330,7 @@
               width="16"
               height="16"
             >
-              <.icon name={"hero-#{item.icon}"} class="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <.icon name={"hero-#{item.icon}"} class="w-4 h-4 text-blue-400" />
             </foreignObject>
           <% end %>
         </svg>
@@ -364,7 +364,7 @@
               fill="rgba(16, 185, 129, 0.2)"
               stroke="rgba(16, 185, 129, 0.5)"
               stroke-width="1"
-              class="hover:fill-green-300 dark:hover:fill-green-600 cursor-pointer transition-colors"
+              class="hover:fill-green-300 hover:fill-green-600 cursor-pointer transition-colors"
               phx-click="donut_action"
               phx-value-ring="topology"
               phx-value-action={item.id}
@@ -380,7 +380,7 @@
             >
               <.icon
                 name={"hero-#{item.icon}"}
-                class="w-4 h-4 text-green-600 dark:text-green-400"
+                class="w-4 h-4 text-green-400"
               />
             </foreignObject>
           <% end %>
@@ -415,7 +415,7 @@
               fill="rgba(168, 85, 247, 0.2)"
               stroke="rgba(168, 85, 247, 0.5)"
               stroke-width="1"
-              class="hover:fill-purple-300 dark:hover:fill-purple-600 cursor-pointer transition-colors"
+              class="hover:fill-purple-300 hover:fill-purple-600 cursor-pointer transition-colors"
               phx-click="donut_action"
               phx-value-ring="action"
               phx-value-action={item.id}
@@ -431,7 +431,7 @@
             >
               <.icon
                 name={"hero-#{item.icon}"}
-                class="w-4 h-4 text-purple-600 dark:text-purple-400"
+                class="w-4 h-4 text-purple-400"
               />
             </foreignObject>
           <% end %>
@@ -440,7 +440,7 @@
       
 <!-- Donut Labels -->
       <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
-        <div class="bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-xs px-2 py-1 rounded whitespace-nowrap">
+        <div class="bg-gray-900 bg-gray-100 text-white text-white text-xs px-2 py-1 rounded whitespace-nowrap">
           Entity: {@donut_target.id}
         </div>
       </div>
@@ -449,18 +449,18 @@
 <!-- Minimap -->
     <div
       :if={@minimap_visible}
-      class="absolute bottom-4 right-4 w-48 h-32 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg overflow-hidden z-40"
+      class="absolute bottom-4 right-4 w-48 h-32 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg overflow-hidden z-40"
     >
-      <div class="h-6 bg-gray-100 dark:bg-gray-700 border-b border-gray-300 dark:border-gray-600 flex items-center justify-between px-2">
-        <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Overview</span>
+      <div class="h-6 bg-white/5 border-b border-white/10 flex items-center justify-between px-2">
+        <span class="text-xs font-medium text-gray-300">Overview</span>
         <button
           phx-click="toggle_minimap"
-          class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+          class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
         >
           <.icon name="hero-x-mark" class="w-3 h-3" />
         </button>
       </div>
-      <div id="minimap-container" class="w-full h-full bg-gray-50 dark:bg-gray-900">
+      <div id="minimap-container" class="w-full h-full bg-gray-950">
         <!-- Minimap will be rendered here -->
       </div>
     </div>
@@ -472,17 +472,17 @@
       phx-click="close_keyboard_shortcuts"
     >
       <div
-        class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto"
+        class="bg-white/[0.03] rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto"
         phx-click="stop_propagation"
       >
         <div class="p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Keyboard Shortcuts
             </h2>
             <button
               phx-click="close_keyboard_shortcuts"
-              class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
             >
               <.icon name="hero-x-mark" class="w-6 h-6" />
             </button>
@@ -490,41 +490,41 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-3">Navigation</h3>
+              <h3 class="font-medium text-white mb-3">Navigation</h3>
               <div class="space-y-2">
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Pan</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">
+                  <span class="text-sm text-gray-300">Pan</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">
                     Mouse Drag
                   </kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Zoom</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">
+                  <span class="text-sm text-gray-300">Zoom</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">
                     Mouse Wheel
                   </kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Fit Graph</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">F</kbd>
+                  <span class="text-sm text-gray-300">Fit Graph</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">F</kbd>
                 </div>
               </div>
             </div>
 
             <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-3">Selection</h3>
+              <h3 class="font-medium text-white mb-3">Selection</h3>
               <div class="space-y-2">
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Select All</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">Ctrl+A</kbd>
+                  <span class="text-sm text-gray-300">Select All</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">Ctrl+A</kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Deselect All</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">Esc</kbd>
+                  <span class="text-sm text-gray-300">Deselect All</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">Esc</kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Multi-select</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">
+                  <span class="text-sm text-gray-300">Multi-select</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">
                     Ctrl+Click
                   </kbd>
                 </div>
@@ -532,29 +532,29 @@
             </div>
 
             <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-3">Panels</h3>
+              <h3 class="font-medium text-white mb-3">Panels</h3>
               <div class="space-y-2">
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Layout Panel</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">Ctrl+L</kbd>
+                  <span class="text-sm text-gray-300">Layout Panel</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">Ctrl+L</kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Search Panel</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">Ctrl+F</kbd>
+                  <span class="text-sm text-gray-300">Search Panel</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">Ctrl+F</kbd>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Toggle Minimap</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">Ctrl+M</kbd>
+                  <span class="text-sm text-gray-300">Toggle Minimap</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">Ctrl+M</kbd>
                 </div>
               </div>
             </div>
 
             <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-3">Help</h3>
+              <h3 class="font-medium text-white mb-3">Help</h3>
               <div class="space-y-2">
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-300">Show Shortcuts</span>
-                  <kbd class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">?</kbd>
+                  <span class="text-sm text-gray-300">Show Shortcuts</span>
+                  <kbd class="bg-white/5 px-2 py-1 rounded text-xs">?</kbd>
                 </div>
               </div>
             </div>
@@ -566,9 +566,9 @@
 <!-- Selection Info Panel -->
     <div
       :if={length(@selected_nodes) > 0}
-      class="absolute bottom-4 left-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-4 max-w-sm z-40"
+      class="absolute bottom-4 left-4 bg-white/[0.03] border border-white/10 rounded-lg shadow-lg p-4 max-w-sm z-40"
     >
-      <h3 class="font-medium text-gray-900 dark:text-white mb-2">
+      <h3 class="font-medium text-white mb-2">
         Selected Entities ({length(@selected_nodes)})
       </h3>
       <div class="space-y-2 max-h-32 overflow-y-auto">
@@ -577,13 +577,13 @@
           <div :if={node} class="flex items-center justify-between text-sm">
             <div class="flex items-center space-x-2">
               <div class={"w-2 h-2 rounded-full #{entity_type_color(node.type)}"}></div>
-              <span class="text-gray-900 dark:text-white font-medium">{node.label}</span>
-              <span class="text-gray-500 dark:text-gray-400">({node.type})</span>
+              <span class="text-white font-medium">{node.label}</span>
+              <span class="text-gray-400">({node.type})</span>
             </div>
             <button
               phx-click="node_deselected"
               phx-value-node_id={node_id}
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+              class="text-gray-400 hover:text-gray-600 hover:text-gray-200"
             >
               <.icon name="hero-x-mark" class="w-3 h-3" />
             </button>
@@ -591,7 +591,7 @@
         <% end %>
       </div>
 
-      <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <div class="mt-3 pt-3 border-t border-white/5">
         <div class="flex space-x-2">
           <button
             phx-click="remove_entities"

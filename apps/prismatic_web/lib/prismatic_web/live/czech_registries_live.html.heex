@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- Page Header -->
-  <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+  <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Czech Registry Search
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Direct access to ARES, Justice.cz, ČÚZK, and unified registry search
           </p>
         </div>
@@ -17,7 +17,7 @@
   
 <!-- Tab Navigation -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-    <div class="border-b border-gray-200 dark:border-gray-700">
+    <div class="border-b border-white/5">
       <nav class="-mb-px flex space-x-8" aria-label="Registry Tabs">
         <button
           phx-click="switch_tab"
@@ -25,9 +25,9 @@
           class={[
             "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
             if(@active_tab == "ares",
-              do: "border-blue-500 text-blue-600 dark:text-blue-400",
+              do: "border-blue-500 text-blue-400",
               else:
-                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
             )
           ]}
         >
@@ -40,9 +40,9 @@
           class={[
             "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
             if(@active_tab == "justice",
-              do: "border-blue-500 text-blue-600 dark:text-blue-400",
+              do: "border-blue-500 text-blue-400",
               else:
-                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
             )
           ]}
         >
@@ -55,9 +55,9 @@
           class={[
             "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
             if(@active_tab == "cuzk",
-              do: "border-blue-500 text-blue-600 dark:text-blue-400",
+              do: "border-blue-500 text-blue-400",
               else:
-                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
             )
           ]}
         >
@@ -70,9 +70,9 @@
           class={[
             "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
             if(@active_tab == "unified",
-              do: "border-blue-500 text-blue-600 dark:text-blue-400",
+              do: "border-blue-500 text-blue-400",
               else:
-                "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
             )
           ]}
         >
@@ -84,12 +84,12 @@
   
 <!-- Search Form -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <form phx-submit="search" class="space-y-4">
         <div>
           <label
             for="search-query"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             <%= case @active_tab do %>
               <% "ares" -> %>
@@ -116,7 +116,7 @@
                   "unified" -> "e.g., Martin Pavlik"
                 end
               }
-              class="flex-1 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="flex-1 rounded-lg border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
             />
             <button
               type="submit"
@@ -160,7 +160,7 @@
 <!-- Error Display -->
   <%= if @error do %>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-      <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+      <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
         <div class="flex">
           <div class="flex-shrink-0">
             <svg
@@ -177,7 +177,7 @@
             </svg>
           </div>
           <div class="ml-3">
-            <p class="text-sm font-medium text-red-800 dark:text-red-200">
+            <p class="text-sm font-medium text-red-800 text-red-300">
               {@error}
             </p>
           </div>

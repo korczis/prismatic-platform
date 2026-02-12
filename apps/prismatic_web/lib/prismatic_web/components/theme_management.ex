@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     ~H"""
     <div class={["flex items-center gap-2", @class]}>
       <%= if @show_label do %>
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Theme</span>
+        <span class="text-sm font-medium text-gray-300">Theme</span>
       <% end %>
 
       <button
@@ -71,9 +71,9 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         type="button"
         class={[
           "relative inline-flex items-center justify-center transition-all duration-200 rounded-lg",
-          "text-gray-500 dark:text-gray-400",
-          "hover:bg-gray-100 dark:hover:bg-gray-700",
-          "focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700",
+          "text-gray-400",
+          "hover:bg-white/5",
+          "focus:outline-none focus:ring-4 focus:ring-gray-200 focus:ring-white/10",
           "group",
           @size_classes
         ]}
@@ -152,13 +152,13 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   def theme_settings_panel(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-6",
+      "bg-gray-950 rounded-xl shadow-xl border border-white/5 p-6",
       @class
     ]}>
       <div class="flex items-center justify-between mb-6">
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Theme Settings</h3>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Customize your interface appearance</p>
+          <h3 class="text-lg font-semibold text-white">Theme Settings</h3>
+          <p class="text-sm text-gray-400">Customize your interface appearance</p>
         </div>
         <div class="flex items-center space-x-2">
           <.advanced_theme_toggle id="settings-theme-toggle" size={:sm} />
@@ -167,7 +167,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       
     <!-- Theme Mode Selection -->
       <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <label class="block text-sm font-medium text-gray-300 mb-3">
           Theme Mode
         </label>
         <div class="grid grid-cols-3 gap-3">
@@ -201,7 +201,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       
     <!-- Color Scheme Preferences -->
       <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <label class="block text-sm font-medium text-gray-300 mb-3">
           Accent Color
         </label>
         <div class="flex flex-wrap gap-3">
@@ -216,7 +216,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       
     <!-- Accessibility Options -->
       <div class="mb-6">
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <label class="block text-sm font-medium text-gray-300 mb-3">
           Accessibility
         </label>
         <div class="space-y-3">
@@ -240,8 +240,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
 
       <%= if @show_advanced do %>
         <!-- Advanced Options -->
-        <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <div class="border-t border-white/5 pt-6">
+          <label class="block text-sm font-medium text-gray-300 mb-3">
             Advanced Options
           </label>
           <div class="space-y-4">
@@ -272,18 +272,18 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         </div>
         
     <!-- Theme Export/Import -->
-        <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
+        <div class="border-t border-white/5 pt-6 mt-6">
           <div class="flex items-center justify-between">
             <div>
-              <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">Custom Themes</h4>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
+              <h4 class="text-sm font-medium text-gray-300">Custom Themes</h4>
+              <p class="text-xs text-gray-400">
                 Export or import theme configurations
               </p>
             </div>
             <div class="flex space-x-2">
               <button
                 type="button"
-                class="px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors duration-200"
+                class="px-3 py-1.5 text-xs font-medium text-gray-300 bg-white/5 hover:bg-white/10 rounded-lg transition-colors duration-200"
               >
                 Export
               </button>
@@ -299,10 +299,10 @@ defmodule PrismaticWeb.Components.ThemeManagement do
       <% end %>
       
     <!-- Reset to Defaults -->
-      <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-6">
+      <div class="border-t border-white/5 pt-6 mt-6">
         <button
           type="button"
-          class="w-full px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors duration-200"
+          class="w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 hover:bg-white/10 rounded-lg transition-colors duration-200"
         >
           Reset to Defaults
         </button>
@@ -332,10 +332,10 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         checked={@checked}
         class="sr-only peer"
       />
-      <div class="flex flex-col items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg transition-all duration-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 dark:peer-checked:bg-indigo-900/30 hover:border-gray-300 dark:hover:border-gray-600">
+      <div class="flex flex-col items-center p-4 border-2 border-white/5 rounded-lg transition-all duration-200 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:bg-indigo-900/30 hover:border-white/10">
         <.theme_icon icon={@icon} class="w-6 h-6 mb-2 text-gray-400 peer-checked:text-indigo-500" />
-        <span class="text-sm font-medium text-gray-900 dark:text-white">{@label}</span>
-        <span class="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">{@description}</span>
+        <span class="text-sm font-medium text-white">{@label}</span>
+        <span class="text-xs text-gray-400 text-center mt-1">{@description}</span>
       </div>
     </label>
     """
@@ -397,11 +397,11 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     <button
       type="button"
       class={[
-        "w-8 h-8 rounded-full transition-all duration-200 ring-2 ring-offset-2 dark:ring-offset-gray-900",
+        "w-8 h-8 rounded-full transition-all duration-200 ring-2 ring-offset-2 ring-offset-gray-900",
         @color_classes,
         if(@selected,
-          do: "ring-gray-400 dark:ring-gray-500 scale-110",
-          else: "ring-transparent hover:ring-gray-300 dark:hover:ring-gray-600"
+          do: "ring-gray-400 ring-gray-500 scale-110",
+          else: "ring-transparent hover:ring-gray-300 hover:ring-gray-600"
         )
       ]}
       aria-label={"Select #{@color} color scheme"}
@@ -432,11 +432,11 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         type="checkbox"
         id={@id}
         checked={@checked}
-        class="mt-0.5 w-4 h-4 text-indigo-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 focus:ring-2"
+        class="mt-0.5 w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 focus:ring-2"
       />
       <div class="flex-1">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</span>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{@description}</p>
+        <span class="text-sm font-medium text-gray-300">{@label}</span>
+        <p class="text-xs text-gray-400">{@description}</p>
       </div>
     </label>
     """
@@ -454,8 +454,8 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     ~H"""
     <div class="space-y-2">
       <div class="flex items-center justify-between">
-        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</label>
-        <span class="text-sm text-gray-500 dark:text-gray-400">{@value}{@unit}</span>
+        <label class="text-sm font-medium text-gray-300">{@label}</label>
+        <span class="text-sm text-gray-400">{@value}{@unit}</span>
       </div>
       <input
         type="range"
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         max={@max}
         step={@step}
         value={@value}
-        class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+        class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer slider"
       />
     </div>
     """
@@ -497,7 +497,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         id={"#{@id}-button"}
         data-dropdown-toggle={@id}
         data-dropdown-placement={@placement}
-        class="flex items-center p-2.5 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg transition-all duration-200"
+        class="flex items-center p-2.5 text-gray-400 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-gray-200 focus:ring-white/10 rounded-lg transition-all duration-200"
         aria-label="Theme options"
       >
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -513,18 +513,18 @@ defmodule PrismaticWeb.Components.ThemeManagement do
     <!-- Dropdown menu -->
       <div
         id={@id}
-        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-48 dark:bg-gray-800 dark:divide-gray-600 border border-gray-200 dark:border-gray-600"
+        class="z-20 hidden bg-white divide-y divide-gray-100 rounded-xl shadow-xl w-48 bg-white/[0.03] divide-white/5 border border-white/5"
         data-popper-placement={@placement}
       >
         <div class="px-4 py-3">
-          <span class="block text-sm font-semibold text-gray-900 dark:text-white">Theme</span>
+          <span class="block text-sm font-semibold text-white">Theme</span>
         </div>
-        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+        <ul class="py-2 text-sm text-gray-200">
           <li>
             <button
               type="button"
               data-theme="light"
-              class="flex items-center w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200"
+              class="flex items-center w-full px-4 py-2 hover:bg-white/5 transition-colors duration-200"
             >
               <svg class="w-4 h-4 mr-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             <button
               type="button"
               data-theme="dark"
-              class="flex items-center w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200"
+              class="flex items-center w-full px-4 py-2 hover:bg-white/5 transition-colors duration-200"
             >
               <svg class="w-4 h-4 mr-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
             <button
               type="button"
               data-theme="system"
-              class="flex items-center w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200"
+              class="flex items-center w-full px-4 py-2 hover:bg-white/5 transition-colors duration-200"
             >
               <svg
                 class="w-4 h-4 mr-3 text-gray-500"
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         <div class="py-1">
           <button
             type="button"
-            class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
+            class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:bg-white/5 transition-colors duration-200"
           >
             <svg class="w-4 h-4 mr-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -615,16 +615,16 @@ defmodule PrismaticWeb.Components.ThemeManagement do
   def theme_preview(assigns) do
     theme_classes =
       case assigns.theme do
-        "light" -> "bg-white border-gray-200"
+        "light" -> "bg-white/[0.03] border-white/5"
         "dark" -> "bg-gray-900 border-gray-700"
         "system" -> "bg-gradient-to-br from-white to-gray-900 border-gray-400"
       end
 
     text_classes =
       case assigns.theme do
-        "light" -> "text-gray-900"
+        "light" -> "text-white"
         "dark" -> "text-white"
-        "system" -> "text-gray-700"
+        "system" -> "text-gray-300"
       end
 
     assigns = assign(assigns, theme_classes: theme_classes, text_classes: text_classes)
@@ -682,7 +682,7 @@ defmodule PrismaticWeb.Components.ThemeManagement do
         <div class="absolute top-2 right-2">
           <div class={[
             "w-3 h-3 rounded-full border-2",
-            if(@theme == "dark", do: "border-gray-600", else: "border-gray-300")
+            if(@theme == "dark", do: "border-gray-600", else: "border-white/10")
           ]}>
           </div>
         </div>

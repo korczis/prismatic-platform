@@ -271,7 +271,7 @@ defmodule PrismaticWeb.OSINTComponents do
     ~H"""
     <div class="flex items-center space-x-2">
       <div class={["w-2 h-2 rounded-full", health_dot_color(@status)]}></div>
-      <span :if={@show_text} class="text-sm text-gray-600 dark:text-gray-400">
+      <span :if={@show_text} class="text-sm text-gray-400">
         {@status}
       </span>
     </div>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.OSINTComponents do
   @spec category_chip(term()) :: term()
   def category_chip(assigns) do
     ~H"""
-    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
       {@category}
     </span>
     """
@@ -311,9 +311,9 @@ defmodule PrismaticWeb.OSINTComponents do
   @spec test_panel(term()) :: term()
   def test_panel(assigns) do
     ~H"""
-    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4" {@rest}>
-      <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Test Panel</h4>
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+    <div class="bg-white/[0.03] rounded-lg p-4" {@rest}>
+      <h4 class="text-sm font-medium text-white mb-2">Test Panel</h4>
+      <p class="text-sm text-gray-400">
         Testing provider: {Map.get(@provider, :name) || "Unknown"}
       </p>
     </div>

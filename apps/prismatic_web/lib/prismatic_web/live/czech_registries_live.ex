@@ -244,29 +244,29 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
     ~H"""
     <div class="space-y-4">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h2 class="text-xl font-semibold text-white mb-4">
         ARES Results ({length(@normalized)} found)
       </h2>
       <%= for company <- @normalized do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-start justify-between">
             <div class="flex-1">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 {Map.get(company, :name) || Map.get(company, "name", "N/A")}
               </h3>
               <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                 <%= if Map.get(company, :ico) || Map.get(company, "ico") do %>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">IČO</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {Map.get(company, :ico) || Map.get(company, "ico")}
                     </dd>
                   </div>
                 <% end %>
                 <%= if Map.get(company, :dic) || Map.get(company, "dic") do %>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">DIČ</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">DIČ</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {Map.get(company, :dic) || Map.get(company, "dic")}
                     </dd>
                   </div>
@@ -288,19 +288,19 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
     ~H"""
     <div class="space-y-4">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h2 class="text-xl font-semibold text-white mb-4">
         Justice.cz Results ({length(@normalized)} found)
       </h2>
       <%= for entry <- @normalized do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-medium text-white">
             {Map.get(entry, :name) || Map.get(entry, "name", "N/A")}
           </h3>
           <dl class="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <%= if Map.get(entry, :ico) || Map.get(entry, "ico") do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IČO</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">IČO</dt>
+                <dd class="mt-1 text-sm text-white">
                   {Map.get(entry, :ico) || Map.get(entry, "ico")}
                 </dd>
               </div>
@@ -320,24 +320,24 @@ defmodule PrismaticWeb.CzechRegistriesLive do
 
     ~H"""
     <div class="space-y-4">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h2 class="text-xl font-semibold text-white mb-4">
         ČÚZK Property Results ({length(@normalized)} found)
       </h2>
       <%= for property <- @normalized do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <%= if Map.get(property, :address) || Map.get(property, "address") do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Address</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Address</dt>
+                <dd class="mt-1 text-sm text-white">
                   {Map.get(property, :address) || Map.get(property, "address")}
                 </dd>
               </div>
             <% end %>
             <%= if Map.get(property, :owner) || Map.get(property, "owner") do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Owner</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Owner</dt>
+                <dd class="mt-1 text-sm text-white">
                   {Map.get(property, :owner) || Map.get(property, "owner")}
                 </dd>
               </div>
@@ -355,23 +355,23 @@ defmodule PrismaticWeb.CzechRegistriesLive do
   def unified_results(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Unified Search Results</h2>
+      <h2 class="text-xl font-semibold text-white">Unified Search Results</h2>
       <%= if Map.get(@results, :summary) || Map.get(@results, "summary") do %>
         <% summary = Map.get(@results, :summary) || Map.get(@results, "summary") %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Summary</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Summary</h3>
           <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              <dt class="text-sm font-medium text-gray-400">
                 Registries Searched
               </dt>
-              <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+              <dd class="mt-1 text-2xl font-semibold text-white">
                 {Map.get(summary, :registries_searched) || Map.get(summary, "registries_searched", 0)}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Matches</dt>
-              <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-400">Total Matches</dt>
+              <dd class="mt-1 text-2xl font-semibold text-white">
                 {Map.get(summary, :total_matches) || Map.get(summary, "total_matches", 0)}
               </dd>
             </div>

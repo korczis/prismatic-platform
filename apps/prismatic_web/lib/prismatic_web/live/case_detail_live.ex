@@ -310,34 +310,34 @@ defmodule PrismaticWeb.CaseDetailLive do
   defp format_priority(priority), do: priority |> to_string() |> String.capitalize()
 
   @spec status_badge_class(atom()) :: String.t()
-  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   @spec priority_badge_class(atom()) :: String.t()
-  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   @spec run_status_badge_class(atom()) :: String.t()
-  defp run_status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp run_status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp run_status_badge_class(:osint_collection),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+    do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp run_status_badge_class(:ir_analysis), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-  defp run_status_badge_class(:quality_validation), do: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
-  defp run_status_badge_class(:report_synthesis), do: "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300"
-  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp run_status_badge_class(:ir_analysis), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp run_status_badge_class(:quality_validation), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
+  defp run_status_badge_class(:report_synthesis), do: "bg-teal-100 text-teal-800 bg-teal-900 text-teal-300"
+  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   @spec format_duration(integer() | nil) :: String.t()
   defp format_duration(nil), do: "—"

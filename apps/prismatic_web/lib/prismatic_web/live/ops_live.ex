@@ -48,23 +48,23 @@ defmodule PrismaticWeb.OpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 OPS Panel
               </h1>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 MR-first operational automation
               </p>
             </div>
 
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5"
             >
               <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -83,13 +83,13 @@ defmodule PrismaticWeb.OpsLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Intel Snapshot -->
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Intel Snapshot
           </h2>
 
           <div :if={@loading} class="text-center py-12">
             <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p class="mt-4 text-gray-500 dark:text-gray-400">Loading metrics...</p>
+            <p class="mt-4 text-gray-400">Loading metrics...</p>
           </div>
 
           <div :if={!@loading} class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -128,43 +128,43 @@ defmodule PrismaticWeb.OpsLive do
     <!-- Playbook Runs -->
         <section class="mb-8">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Recent Playbook Runs
             </h2>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               Last 10 runs
             </span>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+          <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Playbook
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Status
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Duration
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Started
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Details
                   </th>
-                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <PlaybookRunRow.playbook_run_row :for={run <- @playbook_runs} run={run} />
 
                 <tr :if={Enum.empty?(@playbook_runs)}>
-                  <td colspan="6" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                  <td colspan="6" class="px-6 py-12 text-center text-gray-400">
                     No playbook runs yet
                   </td>
                 </tr>
@@ -176,22 +176,22 @@ defmodule PrismaticWeb.OpsLive do
     <!-- Pending MRs -->
         <section>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Pending Merge Requests
             </h2>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               {@pending_mrs |> length()} draft MRs
             </span>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg divide-y divide-gray-200 dark:divide-gray-700">
-            <div :for={mr <- @pending_mrs} class="p-6 hover:bg-gray-50 dark:hover:bg-gray-700">
+          <div class="bg-white/[0.03] shadow rounded-lg divide-y divide-white/5">
+            <div :for={mr <- @pending_mrs} class="p-6 hover:bg-white/5">
               <div class="flex items-center justify-between">
                 <div class="flex-1">
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-medium text-white">
                     {mr["title"]}
                   </h3>
-                  <div class="mt-2 flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                  <div class="mt-2 flex items-center space-x-4 text-sm text-gray-400">
                     <span class="inline-flex items-center">
                       <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                         <path
@@ -209,7 +209,7 @@ defmodule PrismaticWeb.OpsLive do
                 </div>
 
                 <div class="ml-4 flex-shrink-0">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                     {mr["status"]}
                   </span>
                 </div>
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.OpsLive do
 
             <div
               :if={Enum.empty?(@pending_mrs)}
-              class="p-12 text-center text-gray-500 dark:text-gray-400"
+              class="p-12 text-center text-gray-400"
             >
               No pending MRs
             </div>
@@ -226,21 +226,21 @@ defmodule PrismaticWeb.OpsLive do
         </section>
         
     <!-- Run Locally Panel -->
-        <div class="mt-8 bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-6">
-          <h3 class="text-lg font-medium text-blue-900 dark:text-blue-100 mb-2">
+        <div class="mt-8 bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-6">
+          <h3 class="text-lg font-medium text-blue-900 text-blue-300 mb-2">
             Run Playbooks Locally
           </h3>
-          <p class="text-sm text-blue-700 dark:text-blue-200 mb-4">
+          <p class="text-sm text-blue-700 text-blue-300 mb-4">
             Execute playbooks safely with dry-run mode:
           </p>
-          <div class="bg-white dark:bg-gray-800 rounded p-4 font-mono text-sm space-y-2">
-            <div class="text-gray-800 dark:text-gray-200">
+          <div class="bg-white/[0.03] rounded p-4 font-mono text-sm space-y-2">
+            <div class="text-gray-200">
               <code>mix ops.run lint_sweep --dry-run</code>
             </div>
-            <div class="text-gray-800 dark:text-gray-200">
+            <div class="text-gray-200">
               <code>mix ops.run doc_sync --dry-run</code>
             </div>
-            <div class="text-gray-800 dark:text-gray-200">
+            <div class="text-gray-200">
               <code>mix ops.mr package</code>
             </div>
           </div>

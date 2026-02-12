@@ -283,9 +283,9 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -300,10 +300,10 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 </svg>
               </div>
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   HAWKEYE Analytics
                 </h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Real-time visitor behavior intelligence
                 </p>
               </div>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
               <select
                 phx-change="change_time_range"
                 name="range"
-                class="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
+                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="1h" selected={@time_range == "1h"}>Last Hour</option>
                 <option value="6h" selected={@time_range == "6h"}>Last 6 Hours</option>
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 <button
                   type="button"
                   phx-click={JS.toggle(to: "#export-menu")}
-                  class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
                 >
                   <span class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -344,19 +344,19 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 </button>
                 <div
                   id="export-menu"
-                  class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50"
+                  class="hidden absolute right-0 mt-2 w-48 bg-white/[0.03] rounded-lg shadow-lg border border-white/5 z-50"
                 >
                   <button
                     phx-click="export_analytics"
                     phx-value-format="json"
-                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    class="block w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-white/5"
                   >
                     Export as JSON
                   </button>
                   <button
                     phx-click="export_analytics"
                     phx-value-format="csv"
-                    class="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    class="block w-full px-4 py-2 text-left text-sm text-gray-200 hover:bg-white/5"
                   >
                     Export as CSV
                   </button>
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Tab Navigation -->
-        <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="mb-6 border-b border-white/5">
           <nav class="-mb-px flex space-x-8">
             <.tab_button
               label="Overview"
@@ -433,9 +433,9 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       class={[
         "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
         if(@selected == @tab,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"
+            "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
     >
@@ -486,8 +486,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Intent Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Intent Distribution
           </h3>
           <div class="space-y-4">
@@ -514,8 +514,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
         </div>
         
     <!-- Device Breakdown -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Device Breakdown
           </h3>
           <div class="space-y-4">
@@ -528,42 +528,42 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
               />
             <% end %>
             <%= if @summary.device_breakdown == %{} do %>
-              <p class="text-gray-500 dark:text-gray-400 text-center py-4">No data available</p>
+              <p class="text-gray-400 text-center py-4">No data available</p>
             <% end %>
           </div>
         </div>
       </div>
       
     <!-- Top Pages -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Top Pages
         </h3>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+          <table class="min-w-full divide-y divide-white/5">
             <thead>
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Page
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Views
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                   % of Total
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y divide-white/5">
               <%= for {page, views} <- Enum.take(Enum.sort_by(@summary.top_pages, fn {_, v} -> v end, :desc), 10) do %>
                 <tr>
-                  <td class="px-4 py-3 text-sm text-gray-900 dark:text-white font-mono">
+                  <td class="px-4 py-3 text-sm text-white font-mono">
                     {page}
                   </td>
-                  <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 text-right">
+                  <td class="px-4 py-3 text-sm text-gray-300 text-right">
                     {views}
                   </td>
-                  <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 text-right">
+                  <td class="px-4 py-3 text-sm text-gray-300 text-right">
                     {if @summary.total_sessions > 0,
                       do: "#{Float.round(views / @summary.total_sessions * 100, 1)}%",
                       else: "0%"}
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
               <% end %>
               <%= if @summary.top_pages == %{} do %>
                 <tr>
-                  <td colspan="3" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                  <td colspan="3" class="px-4 py-8 text-center text-gray-400">
                     No page data available
                   </td>
                 </tr>
@@ -617,8 +617,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Engagement Distribution -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Engagement Level Distribution
         </h3>
         <div class="space-y-4">
@@ -634,8 +634,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Page View Distribution -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Page Views per Session
         </h3>
         <div class="space-y-4">
@@ -684,32 +684,32 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Intent by Traffic Source -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Intent Score by Traffic Source
         </h3>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+          <table class="min-w-full divide-y divide-white/5">
             <thead>
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Source
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Avg Intent Score
                 </th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-center text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Quality
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y divide-white/5">
               <%= for {source, score} <- @distribution.intent_by_source do %>
                 <tr>
-                  <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                  <td class="px-4 py-3 text-sm text-white">
                     {source}
                   </td>
-                  <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 text-right">
+                  <td class="px-4 py-3 text-sm text-gray-300 text-right">
                     {Float.round(score * 100, 1)}%
                   </td>
                   <td class="px-4 py-3 text-center">
@@ -737,41 +737,41 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <div class="space-y-6">
       <!-- Peak Times -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-2">
             Peak Hour
           </h3>
           <%= if @patterns.peak_hour do %>
-            <p class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+            <p class="text-3xl font-bold text-indigo-400">
               {@patterns.peak_hour.hour}
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               {@patterns.peak_hour.session_count} sessions
             </p>
           <% else %>
-            <p class="text-gray-500 dark:text-gray-400">No data</p>
+            <p class="text-gray-400">No data</p>
           <% end %>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-2">
             Peak Day
           </h3>
           <%= if @patterns.peak_day do %>
-            <p class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+            <p class="text-3xl font-bold text-indigo-400">
               {@patterns.peak_day.day}
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               {@patterns.peak_day.session_count} sessions
             </p>
           <% else %>
-            <p class="text-gray-500 dark:text-gray-400">No data</p>
+            <p class="text-gray-400">No data</p>
           <% end %>
         </div>
       </div>
       
     <!-- Day of Week Distribution -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Activity by Day of Week
         </h3>
         <div class="space-y-4">
@@ -797,34 +797,34 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     <div class="space-y-6">
       <!-- Entry/Exit Pages -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Entry Pages
           </h3>
           <div class="space-y-3">
             <%= for {page, count} <- Enum.take(Enum.sort_by(@flow.entry_pages, fn {_, v} -> v end, :desc), 5) do %>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700 dark:text-gray-300 font-mono truncate max-w-xs">
+                <span class="text-sm text-gray-300 font-mono truncate max-w-xs">
                   {page}
                 </span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {count}
                 </span>
               </div>
             <% end %>
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Exit Pages
           </h3>
           <div class="space-y-3">
             <%= for {page, count} <- Enum.take(Enum.sort_by(@flow.exit_pages, fn {_, v} -> v end, :desc), 5) do %>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700 dark:text-gray-300 font-mono truncate max-w-xs">
+                <span class="text-sm text-gray-300 font-mono truncate max-w-xs">
                   {page}
                 </span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {count}
                 </span>
               </div>
@@ -834,40 +834,40 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
       </div>
       
     <!-- Page Transitions -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Top Page Transitions
         </h3>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+          <table class="min-w-full divide-y divide-white/5">
             <thead>
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   From
                 </th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-center text-xs font-medium text-gray-400 uppercase tracking-wider">
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   To
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Count
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y divide-white/5">
               <%= for {{from, to}, count} <- Enum.take(Enum.sort_by(@flow.top_transitions, fn {_, v} -> v end, :desc), 10) do %>
                 <tr>
-                  <td class="px-4 py-3 text-sm text-gray-900 dark:text-white font-mono truncate max-w-xs">
+                  <td class="px-4 py-3 text-sm text-white font-mono truncate max-w-xs">
                     {from}
                   </td>
                   <td class="px-4 py-3 text-center text-gray-400">
                     ->
                   </td>
-                  <td class="px-4 py-3 text-sm text-gray-900 dark:text-white font-mono truncate max-w-xs">
+                  <td class="px-4 py-3 text-sm text-white font-mono truncate max-w-xs">
                     {to}
                   </td>
-                  <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 text-right">
+                  <td class="px-4 py-3 text-sm text-gray-300 text-right">
                     {count}
                   </td>
                 </tr>
@@ -888,7 +888,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div class={["p-2 rounded-lg", bg_color(@color)]}>
           <.metric_icon icon={@icon} />
@@ -897,8 +897,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
           <span class={[
             "text-xs font-medium px-2 py-1 rounded-full",
             if(String.starts_with?(@change, "+"),
-              do: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-              else: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+              do: "bg-green-500/10/30 text-green-300",
+              else: "bg-red-500/10/30 text-red-300"
             )
           ]}>
             {@change}
@@ -906,8 +906,8 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
         <% end %>
       </div>
       <div class="mt-3">
-        <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
+        <p class="text-2xl font-bold text-white">{@value}</p>
+        <p class="text-sm text-gray-400">{@title}</p>
       </div>
     </div>
     """
@@ -986,10 +986,10 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     ~H"""
     <div>
       <div class="flex items-center justify-between text-sm mb-1">
-        <span class="text-gray-600 dark:text-gray-400">{@label}</span>
-        <span class="font-medium text-gray-900 dark:text-white">{@value}</span>
+        <span class="text-gray-400">{@label}</span>
+        <span class="font-medium text-white">{@value}</span>
       </div>
-      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+      <div class="w-full bg-white/10 rounded-full h-2">
         <div class={["rounded-full h-2 transition-all duration-500", bar_color(@color)]} style={"width: #{@percentage}%"}>
         </div>
       </div>
@@ -997,12 +997,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
     """
   end
 
-  defp bg_color("blue"), do: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-  defp bg_color("red"), do: "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400"
-  defp bg_color("green"), do: "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
-  defp bg_color("purple"), do: "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400"
-  defp bg_color("orange"), do: "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
-  defp bg_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+  defp bg_color("blue"), do: "bg-blue-500/10/30 text-blue-400"
+  defp bg_color("red"), do: "bg-red-500/10/30 text-red-400"
+  defp bg_color("green"), do: "bg-green-500/10/30 text-green-400"
+  defp bg_color("purple"), do: "bg-purple-500/10/30 text-purple-400"
+  defp bg_color("orange"), do: "bg-orange-500/10/30 text-orange-600 text-orange-400"
+  defp bg_color(_), do: "bg-white/5 text-gray-400"
 
   defp bar_color("blue"), do: "bg-blue-500"
   defp bar_color("red"), do: "bg-red-500"
@@ -1019,12 +1019,12 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   defp engagement_color(_), do: "gray"
 
   defp intent_quality_color(score) when score >= 0.7,
-    do: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+    do: "bg-green-500/10/30 text-green-300"
 
   defp intent_quality_color(score) when score >= 0.4,
-    do: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
+    do: "bg-yellow-500/10/30 text-yellow-300"
 
-  defp intent_quality_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp intent_quality_color(_), do: "bg-white/5 text-gray-300"
 
   defp intent_quality_label(score) when score >= 0.7, do: "High Quality"
   defp intent_quality_label(score) when score >= 0.4, do: "Medium"

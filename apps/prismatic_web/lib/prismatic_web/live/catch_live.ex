@@ -530,7 +530,7 @@ defmodule PrismaticWeb.CatchLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+    <div class="min-h-screen bg-gradient-to-b from-gray-50 to-white from-gray-950 to-gray-900">
       <!-- Breadcrumb -->
       <PrismaticWeb.Components.Navigation.auto_breadcrumb
         current_page={:catch}
@@ -542,15 +542,15 @@ defmodule PrismaticWeb.CatchLive do
       <div class="relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
           <div class="text-center">
-            <h1 class="text-5xl md:text-7xl font-bold text-gray-900 dark:text-white mb-6">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6">
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
                 Prismatic Catch
               </span>
             </h1>
-            <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-4">
+            <p class="text-xl md:text-2xl text-gray-300 mb-4">
               Digital Due Diligence & Relationship Insights
             </p>
-            <p class="text-lg text-gray-500 dark:text-gray-400 mb-8">
+            <p class="text-lg text-gray-400 mb-8">
               Epistemická analýza konzistence výpovědí.
             </p>
           </div>
@@ -558,13 +558,13 @@ defmodule PrismaticWeb.CatchLive do
       </div>
       
     <!-- Trust Score Demo Section -->
-      <div class="py-16 bg-white dark:bg-gray-800">
+      <div class="py-16 bg-white/[0.03]">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
               Živá ukázka Trust Score
             </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-300">
+            <p class="text-lg text-gray-300">
               Sledujte, jak se důvěryhodnost mění v čase
             </p>
           </div>
@@ -585,20 +585,20 @@ defmodule PrismaticWeb.CatchLive do
     <!-- Demo Stats -->
             <div class="flex-1 space-y-4">
               <div
-                class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
+                class="p-4 bg-gray-950 rounded-lg"
                 role="region"
                 aria-label="Statistiky simulace"
               >
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Dnů sledování</p>
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p class="text-sm text-gray-400">Dnů sledování</p>
+                    <p class="text-2xl font-bold text-white">
                       {@demo_days}
                     </p>
                   </div>
                   <div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Nalezené rozpory</p>
-                    <p class="text-2xl font-bold text-red-600 dark:text-red-500">
+                    <p class="text-sm text-gray-400">Nalezené rozpory</p>
+                    <p class="text-2xl font-bold text-red-600 text-red-500">
                       {@demo_contradictions}
                     </p>
                   </div>
@@ -628,25 +628,25 @@ defmodule PrismaticWeb.CatchLive do
       </div>
       
     <!-- AI Assistant Chat -->
-      <div id="demo" class="py-24 bg-gray-50 dark:bg-gray-900">
+      <div id="demo" class="py-24 bg-gray-950">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
-            <h2 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-4xl font-bold text-white mb-4">
               AI Asistent - Real LLM Integration
             </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-300">
+            <p class="text-xl text-gray-300">
               Zeptejte se na cokoliv o Prismatic Catch
             </p>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div class="bg-white/[0.03] rounded-2xl shadow-2xl border border-white/5 overflow-hidden">
             <!-- Chat Header -->
             <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6">
               <div class="flex items-center justify-between">
                 <div class="flex items-center">
                   <button
                     phx-click="open_settings"
-                    class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-4 hover:bg-gray-50 hover:scale-105 transition-all duration-200 cursor-pointer group"
+                    class="w-12 h-12 bg-white/[0.03] rounded-full flex items-center justify-center mr-4 hover:bg-white/5 hover:scale-105 transition-all duration-200 cursor-pointer group"
                     title="Click to configure AI Assistant settings"
                     aria-label="Open AI Assistant settings"
                   >
@@ -688,7 +688,7 @@ defmodule PrismaticWeb.CatchLive do
             
     <!-- Chat Messages -->
             <div
-              class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-50 dark:bg-gray-900 scroll-smooth"
+              class="h-96 overflow-y-auto p-6 space-y-4 bg-gray-950 scroll-smooth"
               id="chat-messages"
               role="log"
               aria-live="polite"
@@ -708,12 +708,12 @@ defmodule PrismaticWeb.CatchLive do
                     if message.role == :user do
                       "bg-blue-600 text-white"
                     else
-                      "bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700"
+                      "bg-white/[0.03] text-white border border-white/5"
                     end}>
                     <%= if message.role == :assistant do %>
                       <div class="flex items-center gap-2 mb-2">
-                        <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 dark:text-blue-500" />
-                        <span class="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 text-blue-400" />
+                        <span class="text-xs font-medium text-gray-400">
                           AI Asistent
                         </span>
                       </div>
@@ -732,9 +732,9 @@ defmodule PrismaticWeb.CatchLive do
 
               <%= if @chat_loading do %>
                 <div class="flex justify-start" role="status" aria-label="AI asistent přemýšlí">
-                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm">
+                  <div class="max-w-3xl rounded-lg px-4 py-3 bg-white/[0.03] border border-white/5 shadow-sm">
                     <div class="flex items-center gap-3">
-                      <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 dark:text-blue-500" />
+                      <.icon name="hero-cpu-chip" class="w-4 h-4 text-blue-600 text-blue-400" />
                       <div class="flex space-x-2" aria-hidden="true">
                         <div class="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
                         <div
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.CatchLive do
                         >
                         </div>
                       </div>
-                      <span class="text-xs text-gray-600 dark:text-gray-400">Přemýšlím...</span>
+                      <span class="text-xs text-gray-400">Přemýšlím...</span>
                     </div>
                   </div>
                 </div>
@@ -756,7 +756,7 @@ defmodule PrismaticWeb.CatchLive do
             </div>
             
     <!-- Chat Input -->
-            <div class="border-t border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800">
+            <div class="border-t border-white/5 p-4 bg-white/[0.03]">
               <form
                 phx-submit="send_message"
                 class="flex gap-2"
@@ -769,7 +769,7 @@ defmodule PrismaticWeb.CatchLive do
                   name="message"
                   value={@chat_input}
                   placeholder="Zeptejte se na cokoliv..."
-                  class="flex-1 block w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500 text-sm px-4 py-2.5 transition-colors"
+                  class="flex-1 block w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-blue-500 focus:border-blue-500 text-sm px-4 py-2.5 transition-colors"
                   disabled={@chat_loading}
                   aria-label="Zadejte zprávu pro AI asistenta"
                   aria-describedby="chat-disclaimer"
@@ -791,7 +791,7 @@ defmodule PrismaticWeb.CatchLive do
               </form>
               <p
                 id="chat-disclaimer"
-                class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center"
+                class="text-xs text-gray-400 mt-2 text-center"
                 role="note"
               >
                 AI může dělat chyby. Ověřte si důležité informace.
@@ -808,7 +808,7 @@ defmodule PrismaticWeb.CatchLive do
           phx-click="close_settings"
         >
           <div
-            class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
+            class="bg-white/[0.03] rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
             phx-click-away="close_settings"
             onclick="event.stopPropagation()"
           >
@@ -816,11 +816,11 @@ defmodule PrismaticWeb.CatchLive do
             <div class="flex items-center justify-between mb-6">
               <div class="flex items-center">
                 <.icon name="hero-cpu-chip" class="w-6 h-6 text-blue-600 mr-3" />
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">AI Assistant Settings</h3>
+                <h3 class="text-xl font-bold text-white">AI Assistant Settings</h3>
               </div>
               <button
                 phx-click="close_settings"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors"
                 aria-label="Close settings"
               >
                 <.icon name="hero-x-mark" class="w-6 h-6" />
@@ -831,24 +831,24 @@ defmodule PrismaticWeb.CatchLive do
             <div class="space-y-6">
               <!-- LLM Provider Selection -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label class="block text-sm font-medium text-gray-300 mb-3">
                   LLM Provider
                 </label>
                 <%= if @loading_providers do %>
                   <div class="grid grid-cols-2 gap-3">
                     <%= for _ <- 1..4 do %>
-                      <div class="p-3 rounded-lg border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 animate-pulse">
-                        <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded mb-2"></div>
-                        <div class="h-3 bg-gray-200 dark:bg-gray-500 rounded w-3/4"></div>
+                      <div class="p-3 rounded-lg border-2 border-white/5 bg-white/[0.03] animate-pulse">
+                        <div class="h-4 bg-white/10 rounded mb-2"></div>
+                        <div class="h-3 bg-gray-200 bg-gray-500 rounded w-3/4"></div>
                       </div>
                     <% end %>
                   </div>
                 <% else %>
                   <%= if @provider_error do %>
-                    <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                    <div class="p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg">
                       <div class="flex items-center">
                         <.icon name="hero-exclamation-triangle" class="w-5 h-5 text-red-500 mr-2" />
-                        <span class="text-red-700 dark:text-red-300 text-sm">{@provider_error}</span>
+                        <span class="text-red-300 text-sm">{@provider_error}</span>
                       </div>
                     </div>
                   <% else %>
@@ -860,9 +860,9 @@ defmodule PrismaticWeb.CatchLive do
                           class={[
                             "p-3 rounded-lg border-2 transition-all text-left relative",
                             if @current_llm_provider == provider_key do
-                              "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300"
+                              "border-blue-500 bg-blue-50 bg-blue-500/10/20 text-blue-300"
                             else
-                              "border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:border-blue-300 dark:hover:border-blue-400"
+                              "border-white/5 bg-white/[0.03] text-gray-300 hover:border-blue-300 hover:border-blue-400"
                             end
                           ]}
                         >
@@ -892,13 +892,13 @@ defmodule PrismaticWeb.CatchLive do
               
     <!-- Model Selection -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label class="block text-sm font-medium text-gray-300 mb-3">
                   Model
                 </label>
                 <select
                   phx-change="change_model"
                   name="model"
-                  class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  class="w-full p-3 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <%= if @current_llm_provider && @available_providers[@current_llm_provider] do %>
                     <%= for model <- @available_providers[@current_llm_provider].models do %>
@@ -913,9 +913,9 @@ defmodule PrismaticWeb.CatchLive do
               </div>
               
     <!-- Current Configuration Display -->
-              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Current Configuration</h4>
-                <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+              <div class="bg-white/[0.03] rounded-lg p-4">
+                <h4 class="font-medium text-white mb-2">Current Configuration</h4>
+                <div class="text-sm text-gray-400 space-y-1">
                   <div>
                     <strong>Provider:</strong> {if @current_llm_provider &&
                                                      @available_providers[@current_llm_provider],
@@ -925,7 +925,7 @@ defmodule PrismaticWeb.CatchLive do
                   <div><strong>Model:</strong> {@current_llm_model}</div>
                   <div class="flex items-center mt-2">
                     <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
-                    <span class="text-green-600 dark:text-green-400 text-xs">
+                    <span class="text-green-400 text-xs">
                       Configuration Valid
                     </span>
                   </div>
@@ -934,10 +934,10 @@ defmodule PrismaticWeb.CatchLive do
             </div>
             
     <!-- Modal Footer -->
-            <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+            <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-white/5">
               <button
                 phx-click="close_settings"
-                class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors"
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 rounded-lg hover:bg-gray-200 hover:bg-gray-500 transition-colors"
               >
                 Cancel
               </button>

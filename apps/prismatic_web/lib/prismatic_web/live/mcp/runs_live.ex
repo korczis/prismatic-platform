@@ -94,14 +94,14 @@ defmodule PrismaticWeb.Mcp.RunsLive do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">MCP Execution History</h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">MCP Execution History</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Tool execution history and results
           </p>
         </div>
 
         <div class="flex items-center space-x-3">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
             {length(@runs)} executions
           </span>
         </div>
@@ -111,13 +111,13 @@ defmodule PrismaticWeb.Mcp.RunsLive do
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Status Filter -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Filter by Status
           </label>
           <select
             phx-change="filter_status"
             name="status"
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="success">Success</option>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
         
     <!-- Search -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Search Executions
           </label>
           <input
@@ -138,59 +138,59 @@ defmodule PrismaticWeb.Mcp.RunsLive do
             name="search"
             value={@search}
             placeholder="Search by tool name or execution ID..."
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
       
     <!-- Execution History Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
+        <table class="min-w-full divide-y divide-white/5">
+          <thead class="bg-white/[0.03]">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Execution ID
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Tool
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Status
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Timestamp
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Duration
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="bg-white/[0.03] divide-y divide-white/5">
             <%= for run <- @filtered_runs do %>
-              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-gray-100">
+              <tr class="hover:bg-white/5">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
                   {run.id}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {run.tool}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   {render_status_badge(run.status)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {format_timestamp(run.timestamp)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {run.duration}ms
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <button
                     phx-click="view_details"
                     phx-value-run_id={run.id}
-                    class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                   >
                     View Details
                   </button>
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Mcp.RunsLive do
 
       <%= if Enum.empty?(@filtered_runs) do %>
         <div class="text-center py-12">
-          <p class="text-gray-500 dark:text-gray-400">No execution history found</p>
+          <p class="text-gray-400">No execution history found</p>
         </div>
       <% end %>
     </div>
@@ -278,16 +278,16 @@ defmodule PrismaticWeb.Mcp.RunsLive do
     {badge_class, status_text} =
       case status do
         :success ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Success"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Success"}
 
         :error ->
-          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "Error"}
+          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Error"}
 
         :pending ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "Pending"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Pending"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200", "Unknown"}
+          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Unknown"}
       end
 
     Phoenix.HTML.raw("""

@@ -184,30 +184,30 @@ defmodule PrismaticWeb.Investigation.CasesLive do
   defp maybe_add_param(params, _key, ""), do: params
   defp maybe_add_param(params, key, value), do: ["#{key}=#{value}" | params]
 
-  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             {@page_title}
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Manage investigation cases with real-time status updates
           </p>
         </div>
@@ -231,14 +231,14 @@ defmodule PrismaticWeb.Investigation.CasesLive do
     <!-- Filters -->
       <div class="mb-6 flex flex-wrap gap-4">
         <div>
-          <label for="status-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="status-filter" class="block text-sm font-medium text-gray-300 mb-1">
             Status
           </label>
           <select
             id="status-filter"
             phx-change="filter_status"
             name="status"
-            class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="block w-full rounded-md border-white/10 bg-white/[0.03] shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           >
             <option value="">All Statuses</option>
             <option value="pending" selected={@filter_status == "pending"}>Pending</option>
@@ -249,14 +249,14 @@ defmodule PrismaticWeb.Investigation.CasesLive do
         </div>
 
         <div>
-          <label for="priority-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="priority-filter" class="block text-sm font-medium text-gray-300 mb-1">
             Priority
           </label>
           <select
             id="priority-filter"
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="block w-full rounded-md border-white/10 bg-white/[0.03] shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           >
             <option value="">All Priorities</option>
             <option value="low" selected={@filter_priority == "low"}>Low</option>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           <div class="self-end">
             <button
               phx-click="clear_filters"
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               Clear Filters
             </button>
@@ -282,12 +282,12 @@ defmodule PrismaticWeb.Investigation.CasesLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading cases...</span>
+          <span class="ml-3 text-gray-400">Loading cases...</span>
         </div>
       <% else %>
         <!-- Cases Table -->
         <%= if Enum.empty?(@cases) do %>
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-12 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -301,8 +301,8 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No cases found</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No cases found</h3>
+            <p class="mt-1 text-sm text-gray-400">
               Get started by creating a new investigation case.
             </p>
             <div class="mt-6">
@@ -319,57 +319,57 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           </div>
         <% else %>
           <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg">
-            <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-800">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Identifier
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Type
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Priority
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Created
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-800">
+              <tbody class="bg-gray-950 divide-y divide-white/5 divide-gray-800">
                 <%= for case_record <- @cases do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
+                  <tr class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {case_record.identifier}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                         {case_record.identifier_type}
                       </span>
                     </td>
@@ -383,13 +383,13 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                         {case_record.priority}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {Calendar.strftime(case_record.inserted_at, "%Y-%m-%d %H:%M")}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <.link
                         navigate={~p"/investigations/cases/#{case_record.id}"}
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                        class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                       >
                         View Details
                       </.link>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
           
     <!-- Pagination -->
           <div class="mt-4 flex items-center justify-between">
-            <div class="text-sm text-gray-700 dark:text-gray-300">
+            <div class="text-sm text-gray-300">
               Showing <span class="font-medium">{(@page - 1) * @page_size + 1}</span>
               to <span class="font-medium">{min(@page * @page_size, @total_cases)}</span>
               of <span class="font-medium">{@total_cases}</span>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                 phx-click="paginate"
                 phx-value-page={@page - 1}
                 disabled={@page == 1}
-                class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Previous
               </button>
@@ -423,7 +423,7 @@ defmodule PrismaticWeb.Investigation.CasesLive do
                 phx-click="paginate"
                 phx-value-page={@page + 1}
                 disabled={@page * @page_size >= @total_cases}
-                class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
               </button>

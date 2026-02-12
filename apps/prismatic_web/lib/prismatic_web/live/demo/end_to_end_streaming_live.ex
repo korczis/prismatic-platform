@@ -488,7 +488,7 @@ defmodule PrismaticWeb.Demo.EndToEndStreamingLive do
 
   defp task_status_class(:started), do: "bg-yellow-100 text-yellow-800 border-yellow-200"
   defp task_status_class(:completed), do: "bg-green-100 text-green-800 border-green-200"
-  defp task_status_class(_), do: "bg-gray-100 text-gray-800 border-gray-200"
+  defp task_status_class(_), do: "bg-gray-100 text-gray-200 border-white/5"
 
   defp quality_score_class(score) when score >= 0.8, do: "text-green-600"
   defp quality_score_class(score) when score >= 0.6, do: "text-yellow-600"

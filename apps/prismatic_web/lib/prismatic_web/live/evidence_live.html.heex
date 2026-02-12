@@ -1,11 +1,11 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- Page Header -->
-  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="bg-white/[0.03] border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Evidence Vault</h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">Evidence Vault</h1>
+          <p class="mt-2 text-sm text-gray-400">
             Cryptographically-secured evidence management with chain integrity
           </p>
         </div>
@@ -15,7 +15,7 @@
               phx-click="verify_chain"
               phx-value-vault_id={@vault_id}
               disabled={@verification_in_progress}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-800 focus:ring-4 focus:ring-green-300 dark:focus:ring-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-800 focus:ring-4 focus:ring-green-300 focus:ring-green-800 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <%= if @verification_in_progress do %>
                 <svg
@@ -55,7 +55,7 @@
             <button
               phx-click="create_snapshot"
               phx-value-vault_id={@vault_id}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-700 rounded-lg hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-purple-700 rounded-lg hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 focus:ring-purple-800"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -79,23 +79,23 @@
       <div class={[
         "flex items-center p-4 rounded-lg border",
         case @chain_status.status do
-          :valid -> "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-          :invalid -> "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
-          _ -> "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
+          :valid -> "bg-green-50 bg-green-500/10/20 border-green-500/20"
+          :invalid -> "bg-red-50 bg-red-500/10/20 border-red-500/20"
+          _ -> "bg-yellow-50 bg-yellow-500/10/20 border-yellow-500/20"
         end
       ]}>
         <div class={[
           "flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full",
           case @chain_status.status do
-            :valid -> "bg-green-100 dark:bg-green-900"
-            :invalid -> "bg-red-100 dark:bg-red-900"
-            _ -> "bg-yellow-100 dark:bg-yellow-900"
+            :valid -> "bg-green-500/10"
+            :invalid -> "bg-red-500/10"
+            _ -> "bg-yellow-500/10"
           end
         ]}>
           <%= case @chain_status.status do %>
             <% :valid -> %>
               <svg
-                class="w-6 h-6 text-green-600 dark:text-green-400"
+                class="w-6 h-6 text-green-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -109,7 +109,7 @@
               </svg>
             <% :invalid -> %>
               <svg
-                class="w-6 h-6 text-red-600 dark:text-red-400"
+                class="w-6 h-6 text-red-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -123,7 +123,7 @@
               </svg>
             <% _ -> %>
               <svg
-                class="w-6 h-6 text-yellow-600 dark:text-yellow-400"
+                class="w-6 h-6 text-yellow-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -141,15 +141,15 @@
           <h3 class={[
             "text-sm font-medium",
             case @chain_status.status do
-              :valid -> "text-green-800 dark:text-green-200"
-              :invalid -> "text-red-800 dark:text-red-200"
-              _ -> "text-yellow-800 dark:text-yellow-200"
+              :valid -> "text-green-800 text-green-300"
+              :invalid -> "text-red-800 text-red-300"
+              _ -> "text-yellow-300"
             end
           ]}>
             Chain Integrity: {String.upcase(to_string(@chain_status.status))}
           </h3>
           <%= if @chain_status.verified_at do %>
-            <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-xs text-gray-400">
               Last verified: {Calendar.strftime(@chain_status.verified_at, "%Y-%m-%d %H:%M:%S")}
             </p>
           <% end %>
@@ -162,11 +162,11 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- Evidence Upload Section -->
     <%= if @investigation_id do %>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Upload Evidence</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 mb-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Upload Evidence</h3>
         <form phx-submit="save_evidence" phx-change="validate_upload">
           <div
-            class="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500 transition-colors"
+            class="flex justify-center px-6 pt-5 pb-6 border-2 border-white/10 border-dashed rounded-lg border-white/5 hover:border-blue-400 hover:border-blue-500 transition-colors"
             phx-drop-target={@uploads.evidence_file.ref}
           >
             <div class="space-y-1 text-center">
@@ -183,24 +183,24 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <div class="flex text-sm text-gray-600 dark:text-gray-400">
+              <div class="flex text-sm text-gray-400">
                 <label
                   for={@uploads.evidence_file.ref}
-                  class="relative cursor-pointer rounded-md font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500 focus-within:outline-none"
+                  class="relative cursor-pointer rounded-md font-medium text-blue-400 hover:text-blue-500 focus-within:outline-none"
                 >
                   <span>Upload files</span>
                   <.live_file_input upload={@uploads.evidence_file} class="sr-only" />
                 </label>
                 <p class="pl-1">or drag and drop</p>
               </div>
-              <p class="text-xs text-gray-500 dark:text-gray-400">
+              <p class="text-xs text-gray-400">
                 PDF, DOC, TXT, JSON, XML, CSV, Images up to 10MB
               </p>
             </div>
           </div>
 
           <%= for entry <- @uploads.evidence_file.entries do %>
-            <div class="mt-4 flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div class="mt-4 flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
               <div class="flex items-center flex-1">
                 <svg
                   class="h-8 w-8 text-gray-400"
@@ -216,10 +216,10 @@
                   />
                 </svg>
                 <div class="ml-3 flex-1">
-                  <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-white">
                     {entry.client_name}
                   </p>
-                  <div class="mt-1 w-full bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+                  <div class="mt-1 w-full bg-white/10 rounded-full h-2 bg-white/5">
                     <div
                       class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{entry.progress}%"}
@@ -232,7 +232,7 @@
                 type="button"
                 phx-click="cancel_upload"
                 phx-value-ref={entry.ref}
-                class="ml-3 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
+                class="ml-3 text-red-400 hover:text-red-800 hover:text-red-300"
               >
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -246,7 +246,7 @@
             </div>
 
             <%= for err <- upload_errors(@uploads.evidence_file, entry) do %>
-              <p class="mt-2 text-sm text-red-600 dark:text-red-400">
+              <p class="mt-2 text-sm text-red-400">
                 {error_to_string(err)}
               </p>
             <% end %>
@@ -256,7 +256,7 @@
             <div class="mt-4">
               <button
                 type="submit"
-                class="w-full inline-flex justify-center items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800"
+                class="w-full inline-flex justify-center items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-500/30"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -275,7 +275,7 @@
     <% end %>
     
 <!-- Filters and Search -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 mb-6">
       <div class="flex flex-col md:flex-row gap-4">
         <div class="flex-1">
           <form phx-submit="search_evidence">
@@ -284,7 +284,7 @@
               name="query"
               value={@search_query}
               placeholder="Search evidence by filename or type..."
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </form>
         </div>
@@ -292,7 +292,7 @@
           <select
             phx-change="filter_type"
             name="type"
-            class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all" selected={@filter_type == "all"}>All Types</option>
             <option value="document" selected={@filter_type == "document"}>Documents</option>
@@ -303,7 +303,7 @@
           <select
             phx-change="filter_source"
             name="source"
-            class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all" selected={@filter_source == "all"}>All Sources</option>
             <option value="user_upload" selected={@filter_source == "user_upload"}>
@@ -322,7 +322,7 @@
     </div>
     
 <!-- Evidence Table -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
       <div class="overflow-x-auto">
         <%= if Enum.empty?(@evidence_entries) do %>
           <div class="px-6 py-12 text-center">
@@ -339,22 +339,22 @@
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-2 text-sm font-medium text-white">
               No evidence entries
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Upload evidence files to get started.
             </p>
           </div>
         <% else %>
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-gray-950">
               <tr>
                 <th scope="col" class="px-6 py-3 text-left">
                   <button
                     phx-click="sort_evidence"
                     phx-value-by="timestamp"
-                    class="flex items-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-200"
+                    class="flex items-center text-xs font-medium text-gray-400 uppercase tracking-wider hover:text-gray-300 hover:text-gray-200"
                   >
                     Timestamp
                     <%= if @sort_by == "timestamp" do %>
@@ -394,14 +394,14 @@
                   <button
                     phx-click="sort_evidence"
                     phx-value-by="type"
-                    class="flex items-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-200"
+                    class="flex items-center text-xs font-medium text-gray-400 uppercase tracking-wider hover:text-gray-300 hover:text-gray-200"
                   >
                     Type
                   </button>
                 </th>
                 <th
                   scope="col"
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                 >
                   Filename
                 </th>
@@ -409,29 +409,29 @@
                   <button
                     phx-click="sort_evidence"
                     phx-value-by="source"
-                    class="flex items-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-200"
+                    class="flex items-center text-xs font-medium text-gray-400 uppercase tracking-wider hover:text-gray-300 hover:text-gray-200"
                   >
                     Source
                   </button>
                 </th>
                 <th
                   scope="col"
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                 >
                   Hash
                 </th>
                 <th
                   scope="col"
-                  class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider"
                 >
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for entry <- @evidence_entries do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <tr class="hover:bg-white/5 transition-colors">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     <%= if entry.timestamp do %>
                       {Calendar.strftime(entry.timestamp, "%Y-%m-%d %H:%M")}
                     <% else %>
@@ -439,17 +439,17 @@
                     <% end %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400">
                       {entry.type}
                     </span>
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-900 dark:text-white max-w-xs truncate">
+                  <td class="px-6 py-4 text-sm text-white max-w-xs truncate">
                     {entry.filename || "Unnamed"}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {entry.source}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 font-mono">
+                  <td class="px-6 py-4 text-sm text-gray-400 font-mono">
                     <%= if entry.hash do %>
                       {String.slice(entry.hash, 0..15)}...
                     <% else %>
@@ -460,14 +460,14 @@
                     <button
                       phx-click="select_entry"
                       phx-value-entry_id={entry.id}
-                      class="text-blue-600 dark:text-blue-400 hover:underline"
+                      class="text-blue-400 hover:underline"
                     >
                       View
                     </button>
                     <button
                       phx-click="download_evidence"
                       phx-value-entry_id={entry.id}
-                      class="text-green-600 dark:text-green-400 hover:underline"
+                      class="text-green-400 hover:underline"
                     >
                       Download
                     </button>

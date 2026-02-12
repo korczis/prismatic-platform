@@ -508,10 +508,10 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             LLM Orchestration Dashboard
           </h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Real-time monitoring and management of multi-provider LLM infrastructure
           </p>
         </div>
@@ -519,14 +519,14 @@ defmodule PrismaticWeb.LLM.DashboardLive do
         <div class="flex items-center gap-3">
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
 
           <button
             phx-click="export_metrics"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 bg-blue-600 hover:bg-blue-700"
           >
             <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
           </button>
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp render_tabs(assigns) do
     ~H"""
-    <div class="border-b border-gray-200 dark:border-gray-700">
+    <div class="border-b border-white/5">
       <nav class="flex space-x-8" aria-label="Tabs">
         <.tab_button
           tab={:overview}
@@ -615,9 +615,9 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       class={[
         "flex items-center px-3 py-2 text-sm font-medium border-b-2",
         if(@tab == @active_tab,
-          do: "border-blue-500 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+          do: "border-blue-500 text-blue-600 border-blue-400 text-blue-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -670,8 +670,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       </div>
       
     <!-- Provider Health Grid -->
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Provider Health Status
         </h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -682,8 +682,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       </div>
       
     <!-- Performance Metrics -->
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Performance Metrics
         </h2>
         <div class="space-y-4">
@@ -708,8 +708,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp render_providers_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Registered Providers
         </h2>
 
@@ -727,15 +727,15 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Comparison Input -->
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Multi-Provider Comparison
         </h2>
 
         <div class="space-y-4">
           <!-- Prompt Input -->
           <div>
-            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label class="block mb-2 text-sm font-medium text-white">
               Prompt
             </label>
             <textarea
@@ -743,28 +743,28 @@ defmodule PrismaticWeb.LLM.DashboardLive do
               phx-change="update_prompt"
               value={@prompt}
               rows="4"
-              class="block w-full p-2.5 text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              class="block w-full p-2.5 text-sm text-white bg-white/[0.03] rounded-lg border border-white/10 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white"
               placeholder="Enter your prompt here..."
             />
           </div>
           
     <!-- Provider Selection -->
           <div>
-            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label class="block mb-2 text-sm font-medium text-white">
               Select Providers
             </label>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <%= for {provider, health} <- @provider_health do %>
-                <label class="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600">
+                <label class="flex items-center p-3 bg-white/[0.03] rounded-lg border border-white/5 cursor-pointer hover:bg-white/5 border-white/5 hover:bg-white/5">
                   <input
                     type="checkbox"
                     phx-click="toggle_provider"
                     phx-value-provider={provider}
                     checked={provider in @selected_providers}
                     disabled={health.status != :healthy}
-                    class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500"
+                    class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500 bg-white/5 border-white/10"
                   />
-                  <span class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                  <span class="ml-2 text-sm font-medium text-white text-gray-300">
                     {provider_display_name(provider)}
                   </span>
                 </label>
@@ -776,7 +776,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <button
             phx-click="compare"
             disabled={@comparing}
-            class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 disabled:bg-gray-400 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 disabled:bg-gray-400 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <%= if @comparing do %>
               <.icon name="hero-arrow-path" class="w-5 h-5 mr-2 animate-spin" /> Comparing...
@@ -806,21 +806,21 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp render_routing_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Routing Strategy Configuration
         </h2>
 
         <div class="space-y-4">
           <!-- Strategy Selector -->
           <div>
-            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label class="block mb-2 text-sm font-medium text-white">
               Active Strategy
             </label>
             <select
               phx-change="change_routing_strategy"
               name="strategy"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             >
               <option value="cost_optimized" selected={@routing_strategy == :cost_optimized}>
                 Cost Optimized
@@ -839,8 +839,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           </div>
           
     <!-- Strategy Description -->
-          <div class="p-4 bg-blue-50 border-l-4 border-blue-400 dark:bg-blue-900/20 dark:border-blue-600">
-            <p class="text-sm text-blue-800 dark:text-blue-300">
+          <div class="p-4 bg-blue-50 border-l-4 border-blue-400 bg-blue-500/10/20 border-blue-600">
+            <p class="text-sm text-blue-300">
               {routing_strategy_description(@routing_strategy)}
             </p>
           </div>
@@ -865,8 +865,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp render_costs_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Cost Analysis & Tracking
         </h2>
 
@@ -896,8 +896,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp render_cache_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           LLM Response Cache Performance
         </h2>
 
@@ -917,35 +917,35 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       </div>
       
     <!-- Cache Performance Indicator -->
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h3 class="mb-4 text-md font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h3 class="mb-4 text-md font-semibold text-white">
           Performance Target
         </h3>
         <div class="space-y-2">
           <div class="flex items-center justify-between text-sm">
-            <span class="text-gray-600 dark:text-gray-400">Target Hit Rate:</span>
-            <span class="font-medium text-gray-900 dark:text-white">80%</span>
+            <span class="text-gray-400">Target Hit Rate:</span>
+            <span class="font-medium text-white">80%</span>
           </div>
           <div class="flex items-center justify-between text-sm">
-            <span class="text-gray-600 dark:text-gray-400">Current Hit Rate:</span>
+            <span class="text-gray-400">Current Hit Rate:</span>
             <span class={[
               "font-medium",
               if(Map.get(@cache_metrics, :hit_rate, 0.0) >= 0.8,
-                do: "text-green-600 dark:text-green-400",
-                else: "text-yellow-600 dark:text-yellow-400"
+                do: "text-green-400",
+                else: "text-yellow-400"
               )
             ]}>
               {format_percentage(Map.get(@cache_metrics, :hit_rate, 0.0))}
             </span>
           </div>
           <!-- Progress Bar -->
-          <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+          <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
             <div
               class={[
                 "h-2.5 rounded-full",
                 if(Map.get(@cache_metrics, :hit_rate, 0.0) >= 0.8,
-                  do: "bg-green-600 dark:bg-green-400",
-                  else: "bg-yellow-600 dark:bg-yellow-400"
+                  do: "bg-green-600 bg-green-400",
+                  else: "bg-yellow-600 bg-yellow-400"
                 )
               ]}
               style={"width: #{min(Map.get(@cache_metrics, :hit_rate, 0.0) * 100, 100)}%"}
@@ -956,16 +956,16 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       </div>
       
     <!-- Cache Benefits -->
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h3 class="mb-4 text-md font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h3 class="mb-4 text-md font-semibold text-white">
           Cache Benefits
         </h3>
-        <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+        <div class="space-y-3 text-sm text-gray-400">
           <div class="flex items-start">
             <.icon name="hero-bolt" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0" />
             <span>
               Cache hits respond in
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="font-medium text-white">
                 &lt;5ms
               </span>
               (200-2000× faster than API calls)
@@ -975,7 +975,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <.icon name="hero-currency-dollar" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0" />
             <span>
               Estimated savings of
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="font-medium text-white">
                 $#{format_cost(Map.get(@cache_metrics, :estimated_savings_usd, 0.0))}
               </span>
               from reduced API calls
@@ -985,7 +985,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
             <.icon name="hero-clock" class="w-5 h-5 mr-2 text-purple-500 flex-shrink-0" />
             <span>
               Responses cached for
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="font-medium text-white">
                 24 hours
               </span>
               with automatic invalidation
@@ -1000,8 +1000,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
   defp render_society_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-        <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
+        <h2 class="mb-4 text-lg font-semibold text-white">
           Society Integration Status
         </h2>
 
@@ -1029,15 +1029,15 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp llm_stat_card(assigns) do
     ~H"""
-    <div class="p-5 bg-white rounded-lg shadow dark:bg-gray-800">
+    <div class="p-5 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
       <div class="flex items-center">
-        <div class={"flex items-center justify-center w-12 h-12 rounded-full bg-#{@color}-100 dark:bg-#{@color}-900/20"}>
-          <.icon name={@icon} class={"w-6 h-6 text-#{@color}-600 dark:text-#{@color}-400"} />
+        <div class={"flex items-center justify-center w-12 h-12 rounded-full bg-#{@color}-100 bg-#{@color}-900/20"}>
+          <.icon name={@icon} class={"w-6 h-6 text-#{@color}-600 text-#{@color}-400"} />
         </div>
         <div class="ml-4">
-          <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@value}</p>
-          <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
-          <p class="text-xs text-gray-400 dark:text-gray-500">{@subtitle}</p>
+          <p class="text-2xl font-semibold text-white">{@value}</p>
+          <p class="text-sm text-gray-400">{@title}</p>
+          <p class="text-xs text-gray-500">{@subtitle}</p>
         </div>
       </div>
     </div>
@@ -1046,14 +1046,14 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp provider_health_card(assigns) do
     ~H"""
-    <div class="p-4 border rounded-lg border-gray-200 dark:border-gray-700">
+    <div class="p-4 border rounded-lg border-white/5">
       <div class="flex items-center justify-between mb-2">
-        <span class="font-medium text-gray-900 dark:text-white">
+        <span class="font-medium text-white">
           {provider_display_name(@health.provider)}
         </span>
         <.health_badge status={@health.status} />
       </div>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-gray-400">
         Last check: {format_timestamp(@health.last_check)}
       </p>
     </div>
@@ -1062,18 +1062,18 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp provider_detail_card(assigns) do
     ~H"""
-    <div class="p-4 border rounded-lg border-gray-200 dark:border-gray-700">
+    <div class="p-4 border rounded-lg border-white/5">
       <div class="flex items-center justify-between">
         <div class="flex-1">
-          <h3 class="font-semibold text-gray-900 dark:text-white">{Map.get(@provider_info, :name)}</h3>
+          <h3 class="font-semibold text-white">{Map.get(@provider_info, :name)}</h3>
           <div class="mt-2 space-y-1">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Type: <span class="font-medium">{Map.get(@provider_info, :type)}</span>
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Cost Tier: <span class="font-medium">{Map.get(@provider_info, :cost_tier)}</span>
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Default Model: <span class="font-medium">{Map.get(@provider_info, :default_model)}</span>
             </p>
           </div>
@@ -1086,9 +1086,9 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp comparison_result_card(assigns) do
     ~H"""
-    <div class="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
+    <div class="p-6 bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           {provider_display_name(@provider)}
         </h3>
         <.llm_status_badge status={@response.status} />
@@ -1097,22 +1097,22 @@ defmodule PrismaticWeb.LLM.DashboardLive do
       <%= if @response.status == :success do %>
         <div class="space-y-3">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
+            <p class="text-sm text-gray-400 whitespace-pre-wrap">
               {@response.text}
             </p>
           </div>
           <%= if @metrics do %>
-            <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div class="pt-3 border-t border-white/5">
               <div class="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <span class="text-gray-500 dark:text-gray-400">Duration:</span>
-                  <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                  <span class="text-gray-400">Duration:</span>
+                  <span class="ml-2 font-medium text-white">
                     {format_duration(@metrics.duration_ms)}
                   </span>
                 </div>
                 <div>
-                  <span class="text-gray-500 dark:text-gray-400">Length:</span>
-                  <span class="ml-2 font-medium text-gray-900 dark:text-white">
+                  <span class="text-gray-400">Length:</span>
+                  <span class="ml-2 font-medium text-white">
                     {@metrics.response_length} chars
                   </span>
                 </div>
@@ -1121,7 +1121,7 @@ defmodule PrismaticWeb.LLM.DashboardLive do
           <% end %>
         </div>
       <% else %>
-        <div class="p-4 text-sm text-red-800 bg-red-50 rounded-lg dark:bg-red-900/20 dark:text-red-400">
+        <div class="p-4 text-sm text-red-800 bg-red-50 rounded-lg bg-red-500/10/20 text-red-400">
           {@response.error}
         </div>
       <% end %>
@@ -1131,9 +1131,9 @@ defmodule PrismaticWeb.LLM.DashboardLive do
 
   defp metric_row(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-700">
-      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</span>
-      <span class="text-sm font-semibold text-gray-900 dark:text-white">{@value}</span>
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg bg-white/5">
+      <span class="text-sm font-medium text-gray-300">{@label}</span>
+      <span class="text-sm font-semibold text-white">{@value}</span>
     </div>
     """
   end
@@ -1143,10 +1143,10 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-        :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-        :not_configured -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-        _ -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        :not_configured -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+        _ -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
       end
     ]}>
       {status_display_name(@status)}
@@ -1159,8 +1159,8 @@ defmodule PrismaticWeb.LLM.DashboardLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       if(@status == :success,
-        do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-        else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+        do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+        else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
       )
     ]}>
       <%= if @status == :success do %>

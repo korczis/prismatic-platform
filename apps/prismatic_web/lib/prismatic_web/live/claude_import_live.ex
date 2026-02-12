@@ -171,21 +171,21 @@ defmodule PrismaticWeb.ClaudeImportLive do
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+      <h1 class="text-3xl font-bold text-white mb-6">
         Claude Import & Diff
       </h1>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Canon Input -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Canon (BASE) - Read Only
           </h2>
           <form phx-submit="load_canon" class="space-y-4">
             <div>
               <label
                 for="canon"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 YAML or JSON
               </label>
@@ -193,13 +193,13 @@ defmodule PrismaticWeb.ClaudeImportLive do
                 id="canon"
                 name="canon"
                 rows="12"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
+                class="block w-full rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
                 placeholder='{"agent": {"name": "example", "version": 1}}'
               ><%= @canon %></textarea>
             </div>
             <button
               type="submit"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               Load Canon
             </button>
@@ -207,15 +207,15 @@ defmodule PrismaticWeb.ClaudeImportLive do
         </div>
         
     <!-- Plan Input -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Mendel/Mycelium Plan (PATCH)
           </h2>
           <form phx-submit="load_plan" class="space-y-4">
             <div>
               <label
                 for="plan"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 YAML or JSON
               </label>
@@ -223,13 +223,13 @@ defmodule PrismaticWeb.ClaudeImportLive do
                 id="plan"
                 name="plan"
                 rows="12"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
+                class="block w-full rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
                 placeholder='{"agent": {"name": "example", "version": 2, "new_field": "value"}}'
               ><%= @plan_input %></textarea>
             </div>
             <button
               type="submit"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               Load Plan
             </button>
@@ -238,15 +238,15 @@ defmodule PrismaticWeb.ClaudeImportLive do
       </div>
       
     <!-- Diff Preview/Apply Section -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Diff Preview & Apply
         </h2>
 
         <div class="flex gap-4 mb-4">
           <button
             phx-click="preview_diff"
-            class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-purple-600 dark:hover:bg-purple-700 dark:focus:ring-purple-800"
+            class="text-white bg-purple-700 hover:bg-purple-800 focus:ring-4 focus:ring-purple-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-purple-600 hover:bg-purple-700 focus:ring-purple-800"
           >
             Preview Diff
           </button>
@@ -254,14 +254,14 @@ defmodule PrismaticWeb.ClaudeImportLive do
           <button
             phx-click="apply_diff"
             disabled={@conflicts != [] or is_nil(@merged)}
-            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800"
+            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-green-600 hover:bg-green-700 focus:ring-green-800"
           >
             Apply (no-conflict)
           </button>
         </div>
 
         <%= if @conflicts != [] do %>
-          <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400">
+          <div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400">
             <span class="font-medium">Conflicts detected:</span>
             <ul class="mt-2 list-disc list-inside">
               <%= for path <- @conflicts do %>
@@ -272,29 +272,29 @@ defmodule PrismaticWeb.ClaudeImportLive do
         <% end %>
 
         <%= if @diff_preview do %>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 overflow-x-auto">
-            <pre class="text-sm text-gray-800 dark:text-gray-200"><%= @diff_preview %></pre>
+          <div class="bg-gray-950 rounded-lg p-4 overflow-x-auto">
+            <pre class="text-sm text-gray-200"><%= @diff_preview %></pre>
           </div>
         <% end %>
       </div>
       
     <!-- Launch Buttons -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Launch A/B Testing
         </h2>
 
         <div class="flex gap-4">
           <button
             phx-click="launch_ab_dry"
-            class="text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:focus:ring-yellow-900"
+            class="text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:ring-yellow-900"
           >
             Launch A/B (Dry Run)
           </button>
 
           <button
             phx-click="launch_ab_real"
-            class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900"
+            class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:ring-red-900"
           >
             Launch A/B (Real)
           </button>

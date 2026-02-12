@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
   def render(assigns) do
     ~H"""
     <!-- Development Console Container -->
-    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen bg-gray-950">
       <!-- Left Sidebar - Controls -->
       <.render_control_sidebar {assigns} />
       
@@ -329,13 +329,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
 
   defp render_control_sidebar(assigns) do
     ~H"""
-    <div class="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+    <div class="w-80 bg-white/[0.03] border-r border-white/5 overflow-y-auto">
       <!-- Header -->
-      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-        <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+      <div class="p-6 border-b border-white/5">
+        <h1 class="text-xl font-bold text-white">
           Code Console
         </h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p class="text-sm text-gray-400 mt-1">
           Claude Code-style interface
         </p>
       </div>
@@ -343,13 +343,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     <!-- Provider Selection -->
       <div class="p-6 space-y-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Provider
           </label>
           <select
             phx-change="change_provider"
             name="provider"
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           >
             <%= for provider <- @providers do %>
               <option value={provider.name} selected={provider.name == @selected_provider}>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
         
     <!-- Model Selection -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Model
           </label>
           <input
@@ -370,13 +370,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             name="model"
             value={@selected_model}
             placeholder="Model name"
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           />
         </div>
         
     <!-- Temperature -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Temperature: {Float.round(@temperature, 2)}
           </label>
           <input
@@ -387,13 +387,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             phx-change="change_temperature"
             name="temperature"
             value={@temperature}
-            class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 slider"
+            class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5 slider"
           />
         </div>
         
     <!-- Max Tokens -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Max Tokens
           </label>
           <input
@@ -403,13 +403,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             value={@max_tokens}
             min="1"
             max="8000"
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           />
         </div>
         
     <!-- System Prompt -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             System Prompt
           </label>
           <textarea
@@ -418,13 +418,13 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             value={@system_prompt}
             rows="3"
             placeholder="Optional system prompt..."
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500"
           ></textarea>
         </div>
         
     <!-- File Context -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             File Context
           </label>
           <textarea
@@ -433,14 +433,14 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
             value={@file_context}
             rows="6"
             placeholder="Paste code or file content here..."
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500 font-mono text-sm"
+            class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 font-mono text-sm"
           ></textarea>
         </div>
         
     <!-- Clear Chat Button -->
         <button
           phx-click="clear_chat"
-          class="w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-gray-600 dark:text-gray-200 dark:border-gray-500 dark:hover:bg-gray-500"
+          class="w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/5 border border-white/10 rounded-lg hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/5 text-gray-200 border-white/10 hover:bg-gray-500"
         >
           Clear Chat
         </button>
@@ -453,18 +453,18 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     ~H"""
     <div class="flex-1 flex flex-col">
       <!-- Chat Header -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+      <div class="bg-white/[0.03] border-b border-white/5 px-6 py-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-white">
               {@selected_provider |> String.capitalize()} / {@selected_model}
             </h2>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Temperature: {Float.round(@temperature, 2)} • Max tokens: {@max_tokens}
             </p>
           </div>
           <%= if @streaming do %>
-            <div class="flex items-center text-green-600 dark:text-green-400">
+            <div class="flex items-center text-green-400">
               <svg class="w-4 h-4 mr-2 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
                 <circle cx="10" cy="10" r="3" />
               </svg>
@@ -499,19 +499,19 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
     <!-- Current Streaming Response -->
         <%= if @streaming and @current_response != "" do %>
           <div class="flex items-start space-x-3">
-            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
-              <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+            <div class="w-8 h-8 bg-blue-500/10 rounded-full flex items-center justify-center">
+              <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
               </svg>
             </div>
-            <div class="flex-1 bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+            <div class="flex-1 bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center mb-2">
-                <span class="font-medium text-gray-900 dark:text-white">Assistant</span>
-                <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">
+                <span class="font-medium text-white">Assistant</span>
+                <span class="ml-2 text-xs text-gray-400">
                   {@selected_provider} • streaming...
                 </span>
               </div>
-              <div class="prose prose-sm dark:prose-invert max-w-none">
+              <div class="prose prose-sm prose-invert max-w-none">
                 {@current_response}
                 <span class="animate-pulse">▊</span>
               </div>
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
       </div>
       
     <!-- Message Input -->
-      <div class="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6">
+      <div class="border-t border-white/5 bg-white/[0.03] p-6">
         <form phx-submit="send_message" class="space-y-4">
           <div class="flex space-x-4">
             <div class="flex-1">
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
                 placeholder="Type your message... (Cmd+Enter to send)"
                 rows="3"
                 disabled={@streaming}
-                class={"w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:border-blue-500 focus:ring-blue-500 #{if @streaming, do: "opacity-50 cursor-not-allowed", else: ""}"}
+                class={"w-full rounded-lg border-white/10 bg-white/5 text-white focus:border-blue-500 focus:ring-blue-500 #{if @streaming, do: "opacity-50 cursor-not-allowed", else: ""}"}
                 phx-hook="SubmitOnCmdEnter"
               ></textarea>
             </div>
@@ -567,31 +567,31 @@ defmodule PrismaticWeb.Dev.ConsoleLive do
   defp render_message(assigns) do
     ~H"""
     <div class="flex items-start space-x-3">
-      <div class={"w-8 h-8 rounded-full flex items-center justify-center #{if @message.role == :user, do: "bg-gray-100 dark:bg-gray-700", else: "bg-blue-100 dark:bg-blue-900"}"}>
+      <div class={"w-8 h-8 rounded-full flex items-center justify-center #{if @message.role == :user, do: "bg-white/5", else: "bg-blue-500/10"}"}>
         <%= if @message.role == :user do %>
-          <svg class="w-4 h-4 text-gray-600 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+          <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
           </svg>
         <% else %>
-          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+          <svg class="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
             <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
           </svg>
         <% end %>
       </div>
       <div class="flex-1">
         <div class="flex items-center mb-2">
-          <span class="font-medium text-gray-900 dark:text-white">
+          <span class="font-medium text-white">
             {if @message.role == :user, do: "You", else: "Assistant"}
           </span>
-          <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">
+          <span class="ml-2 text-xs text-gray-400">
             {format_timestamp(@message.timestamp)}
             <%= if @message.role == :assistant do %>
               • {@message.provider} • {@message.model}
             <% end %>
           </span>
         </div>
-        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-gray-50 dark:bg-gray-800", else: "bg-blue-50 dark:bg-blue-900/20"}"}>
-          <div class="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+        <div class={"rounded-lg p-4 #{if @message.role == :user, do: "bg-white/[0.03]", else: "bg-blue-50 bg-blue-500/10/20"}"}>
+          <div class="prose prose-sm prose-invert max-w-none whitespace-pre-wrap">
             {@message.content}
           </div>
         </div>

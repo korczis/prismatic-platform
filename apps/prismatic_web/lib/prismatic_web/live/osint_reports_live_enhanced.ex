@@ -335,24 +335,24 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header Section -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="py-6">
             <div class="md:flex md:items-center md:justify-between">
               <div class="min-w-0 flex-1">
-                <h1 class="text-2xl font-bold leading-7 text-gray-900 dark:text-white sm:truncate sm:text-3xl sm:tracking-tight">
+                <h1 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
                   OSINT Reports
                 </h1>
                 <div class="mt-1 flex flex-col sm:mt-0 sm:flex-row sm:flex-wrap sm:space-x-6">
-                  <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <div class="mt-2 flex items-center text-sm text-gray-400">
                     {@statistics.total_reports} total reports
                   </div>
-                  <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <div class="mt-2 flex items-center text-sm text-gray-400">
                     {@statistics.recent_activity} recent updates
                   </div>
-                  <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <div class="mt-2 flex items-center text-sm text-gray-400">
                     {Float.round(@statistics.average_completion, 1)}% avg completion
                   </div>
                 </div>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                 <button
                   type="button"
                   phx-click="refresh"
-                  class="inline-flex items-center rounded-md bg-white dark:bg-gray-700 px-3 py-2 text-sm font-semibold text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600"
+                  class="inline-flex items-center rounded-md bg-white/[0.03] px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-white/10 hover:bg-white/5"
                 >
                   <svg class="w-4 h-4 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -387,14 +387,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       
     <!-- Search and Filters Section -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <form phx-submit="search" phx-change="search" class="space-y-4">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <!-- Search Query -->
               <div>
                 <label
                   for="search-query"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Search
                 </label>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   id="search-query"
                   value={@search_query}
                   placeholder="Search reports..."
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
               
@@ -412,14 +412,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               <div>
                 <label
                   for="filter-status"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Status
                 </label>
                 <select
                   name="search[status]"
                   id="filter-status"
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="">All Statuses</option>
                   <option value="draft" selected={@filters["status"] == "draft"}>Draft</option>
@@ -437,7 +437,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               <div>
                 <label
                   for="filter-analyst"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Analyst
                 </label>
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   id="filter-analyst"
                   value={@filters["analyst"] || ""}
                   placeholder="Filter by analyst..."
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
               
@@ -455,14 +455,14 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               <div>
                 <label
                   for="filter-priority"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Priority
                 </label>
                 <select
                   name="search[priority]"
                   id="filter-priority"
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="">All Priorities</option>
                   <option value="critical" selected={@filters["priority"] == "critical"}>
@@ -497,9 +497,9 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     <!-- Bulk Actions -->
       <%= if @selected_reports != [] do %>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-4">
-          <div class="bg-indigo-50 dark:bg-indigo-900 border border-indigo-200 dark:border-indigo-700 rounded-lg p-4">
+          <div class="bg-indigo-50 bg-indigo-500/10 border border-indigo-200 border-indigo-700 rounded-lg p-4">
             <div class="flex items-center justify-between">
-              <div class="text-sm text-indigo-700 dark:text-indigo-300">
+              <div class="text-sm text-indigo-300">
                 {length(@selected_reports)} report(s) selected
               </div>
               <div class="flex space-x-2">
@@ -535,10 +535,10 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       
     <!-- Reports Table -->
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+        <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
           <div class="min-w-full overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
                   <th scope="col" class="px-6 py-3 text-left">
                     <input
@@ -550,12 +550,12 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                           else: "true"
                       }
                       checked={length(@selected_reports) == length(@reports) and @reports != []}
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                      class="h-4 w-4 rounded border-white/10 text-indigo-600 focus:ring-indigo-600"
                     />
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer"
                     phx-click="sort"
                     phx-value-field="title"
                   >
@@ -563,7 +563,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer"
                     phx-click="sort"
                     phx-value-field="analyst"
                   >
@@ -571,7 +571,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer"
                     phx-click="sort"
                     phx-value-field="status"
                   >
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer"
                     phx-click="sort"
                     phx-value-field="priority"
                   >
@@ -587,7 +587,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer"
                     phx-click="sort"
                     phx-value-field="created_at"
                   >
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Completion
                   </th>
@@ -604,9 +604,9 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for report <- @reports do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap">
                       <input
                         type="checkbox"
@@ -614,24 +614,24 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                         phx-value-report_id={report.id}
                         phx-value-selected={if report.id in @selected_reports, do: "false", else: "true"}
                         checked={report.id in @selected_reports}
-                        class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                        class="h-4 w-4 rounded border-white/10 text-indigo-600 focus:ring-indigo-600"
                       />
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div
-                        class="text-sm font-medium text-gray-900 dark:text-white cursor-pointer"
+                        class="text-sm font-medium text-white cursor-pointer"
                         phx-click="show_report"
                         phx-value-report_id={report.id}
                       >
                         {report.metadata.title}
                       </div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         {String.slice(report.metadata.summary, 0..80)}{if String.length(report.metadata.summary) > 80,
                           do: "..."}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-900 dark:text-white">
+                      <div class="text-sm text-white">
                         {report.metadata.analyst}
                       </div>
                     </td>
@@ -641,18 +641,18 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                     <td class="px-6 py-4 whitespace-nowrap">
                       {render_priority_badge(report.metadata.priority)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {format_datetime(report.created_at)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="w-full bg-white/10 rounded-full h-2">
                         <div
                           class="bg-indigo-600 h-2 rounded-full"
                           style={"width: #{report.status.completion_percentage}%"}
                         >
                         </div>
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <div class="text-xs text-gray-400 mt-1">
                         {Float.round(report.status.completion_percentage, 1)}%
                       </div>
                     </td>
@@ -662,7 +662,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                           type="button"
                           phx-click="show_report"
                           phx-value-report_id={report.id}
-                          class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                          class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                         >
                           View
                         </button>
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                           type="button"
                           phx-click="edit_report"
                           phx-value-report_id={report.id}
-                          class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                          class="text-green-600 hover:text-green-900 text-green-400 hover:text-green-300"
                         >
                           Edit
                         </button>
@@ -679,7 +679,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                           phx-click="delete_report"
                           phx-value-report_id={report.id}
                           data-confirm="Are you sure you want to archive this report?"
-                          class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                          class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300"
                         >
                           Archive
                         </button>
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           
     <!-- Pagination -->
           <%= if @total_reports > @per_page do %>
-            <div class="bg-white dark:bg-gray-800 px-4 py-3 border-t border-gray-200 dark:border-gray-700 sm:px-6">
+            <div class="bg-white/[0.03] px-4 py-3 border-t border-white/5 sm:px-6">
               {render_pagination(@page, @per_page, @total_reports)}
             </div>
           <% end %>
@@ -920,19 +920,19 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {color, text} =
       case status do
         :draft ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Draft"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Draft"}
 
         :in_review ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "In Review"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300", "In Review"}
 
         :active ->
-          {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Active"}
+          {"bg-green-100 text-green-800 bg-green-700 text-green-300", "Active"}
 
         :archived ->
-          {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Archived"}
+          {"bg-red-100 text-red-800 bg-red-700 text-red-300", "Archived"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Unknown"}
       end
 
     assigns = %{color: color, text: text}
@@ -948,19 +948,19 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
     {color, text} =
       case priority do
         :critical ->
-          {"bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300", "Critical"}
+          {"bg-red-100 text-red-800 bg-red-700 text-red-300", "Critical"}
 
         :high ->
-          {"bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300", "High"}
+          {"bg-orange-100 text-orange-800 bg-orange-700 text-orange-300", "High"}
 
         :medium ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300", "Medium"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300", "Medium"}
 
         :low ->
-          {"bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300", "Low"}
+          {"bg-green-100 text-green-800 bg-green-700 text-green-300", "Low"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "Unknown"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "Unknown"}
       end
 
     assigns = %{color: color, text: text}
@@ -1010,7 +1010,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           <button
             phx-click="paginate"
             phx-value-page={@page - 1}
-            class="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            class="relative inline-flex items-center rounded-md border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5"
           >
             Previous
           </button>
@@ -1019,7 +1019,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
           <button
             phx-click="paginate"
             phx-value-page={@page + 1}
-            class="relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            class="relative ml-3 inline-flex items-center rounded-md border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5"
           >
             Next
           </button>
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
       </div>
       <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
         <div>
-          <p class="text-sm text-gray-700 dark:text-gray-300">
+          <p class="text-sm text-gray-300">
             Showing <span class="font-medium">{@start_item}</span>
             to <span class="font-medium">{@end_item}</span>
             of <span class="font-medium">{@total}</span>
@@ -1040,7 +1040,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               <button
                 phx-click="paginate"
                 phx-value-page={@page - 1}
-                class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0"
               >
                 Previous
               </button>
@@ -1055,7 +1055,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
                 <button
                   phx-click="paginate"
                   phx-value-page={p}
-                  class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                  class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-white ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0"
                 >
                   {p}
                 </button>
@@ -1066,7 +1066,7 @@ defmodule PrismaticWeb.OsintReportsLiveEnhanced do
               <button
                 phx-click="paginate"
                 phx-value-page={@page + 1}
-                class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0"
+                class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-white/5 focus:z-20 focus:outline-offset-0"
               >
                 Next
               </button>

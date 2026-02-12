@@ -43,26 +43,26 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
 
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700",
+      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5",
       @class
     ]}>
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-white">
               Candidate Shortlist
             </h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-sm text-gray-400 mt-1">
               Hypothetical matches based on behavioral similarity
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs text-gray-400">
               Top {length(@sorted_candidates)} matches
             </span>
             <div class="relative group">
               <svg
-                class="w-5 h-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help"
+                class="w-5 h-5 text-gray-400 hover:text-gray-600 hover:text-gray-300 cursor-help"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                   clip-rule="evenodd"
                 />
               </svg>
-              <div class="absolute right-0 top-6 w-96 p-3 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+              <div class="absolute right-0 top-6 w-96 p-3 bg-gray-900 bg-white/5 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                 <p class="font-semibold mb-2">⚠️ HYPOTHETICAL MATCHES</p>
                 <p class="mb-2">
                   These are potential candidate profiles that might exhibit similar behavioral patterns. NOT confirmed visitor identifications.
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 <p>
                   Match scores indicate behavioral similarity, not actual visitor identity. Use for prioritization only.
                 </p>
-                <div class="absolute top-[-6px] right-2 border-4 border-transparent border-b-gray-900 dark:border-b-gray-700">
+                <div class="absolute top-[-6px] right-2 border-4 border-transparent border-b-gray-900 border-b-gray-700">
                 </div>
               </div>
             </div>
@@ -90,10 +90,10 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
       
     <!-- Prominent Disclaimer -->
       <div class="px-4 pt-4">
-        <div class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700 rounded-lg">
+        <div class="p-3 bg-amber-50 bg-amber-500/10/20 border border-amber-300 border-amber-700 rounded-lg">
           <div class="flex">
             <svg
-              class="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 mr-2 flex-shrink-0"
+              class="w-5 h-5 text-amber-600 text-amber-400 mt-0.5 mr-2 flex-shrink-0"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -104,10 +104,10 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
               />
             </svg>
             <div>
-              <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">
+              <p class="text-sm font-semibold text-amber-800 text-amber-300">
                 ⚠️ PROBABILISTIC INFERENCE (not confirmed visitor)
               </p>
-              <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+              <p class="text-xs text-amber-700 text-amber-300 mt-1">
                 These profiles represent hypothetical matches based on behavioral patterns.
                 Cannot identify actual visitors. Use for outreach prioritization only.
               </p>
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
         <%= if @sorted_candidates == [] do %>
           <div class="text-center py-8">
             <svg
-              class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+              class="w-12 h-12 mx-auto text-gray-300 text-gray-500 mb-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -132,10 +132,10 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
               />
             </svg>
-            <p class="text-gray-500 dark:text-gray-400">
+            <p class="text-gray-400">
               No candidate matches available
             </p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-2">
+            <p class="text-sm text-gray-500 mt-2">
               Insufficient data for behavioral matching
             </p>
           </div>
@@ -150,10 +150,10 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
           </div>
           
     <!-- Accuracy Notice -->
-          <div class="mt-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+          <div class="mt-4 p-3 bg-white/[0.03]/50 rounded-lg">
             <div class="flex items-start">
               <svg
-                class="w-4 h-4 text-gray-500 dark:text-gray-400 mt-0.5 mr-2 flex-shrink-0"
+                class="w-4 h-4 text-gray-400 mt-0.5 mr-2 flex-shrink-0"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 />
               </svg>
               <div>
-                <p class="text-xs text-gray-600 dark:text-gray-300">
+                <p class="text-xs text-gray-300">
                   <span class="font-medium">Match Accuracy:</span> These scores represent behavioral similarity patterns,
                   not identity confirmation. Actual match rates vary 5-15% depending on data quality.
                 </p>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
       |> assign(:score_color, score_color)
 
     ~H"""
-    <div class="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600 hover:shadow-md transition-shadow">
+    <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5 hover:shadow-md transition-shadow">
       <div class="flex items-start justify-between">
         <div class="flex items-start gap-3 flex-1">
           <!-- Rank Badge -->
@@ -208,14 +208,14 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
           <div class="flex-1">
             <div class="flex items-start justify-between">
               <div>
-                <h4 class="font-medium text-gray-900 dark:text-white">
+                <h4 class="font-medium text-white">
                   {Map.get(@candidate, :name, "Anonymous Profile")}
                 </h4>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
+                <p class="text-sm text-gray-300 mt-0.5">
                   {Map.get(@candidate, :title, "Role not specified")}
                 </p>
                 <%= if Map.get(@candidate, :company) do %>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p class="text-xs text-gray-400 mt-0.5">
                     {Map.get(@candidate, :company)}
                   </p>
                 <% end %>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                 ]}>
                   {@match_percentage}%
                 </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
+                <p class="text-xs text-gray-400">
                   match score
                 </p>
               </div>
@@ -239,12 +239,12 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
             <% match_reasons = Map.get(@candidate, :match_reasons, []) %>
             <%= if match_reasons != [] do %>
               <div class="mt-3">
-                <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <p class="text-xs font-medium text-gray-400 mb-1">
                   Match indicators:
                 </p>
                 <div class="flex flex-wrap gap-1">
                   <%= for reason <- Enum.take(match_reasons, 3) do %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-500/10/30 text-blue-300">
                       {reason}
                     </span>
                   <% end %>
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
                   View LinkedIn
                 </a>
               <% else %>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 text-xs font-medium rounded-lg cursor-not-allowed">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 text-gray-400 text-xs font-medium rounded-lg cursor-not-allowed">
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                     <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
             
     <!-- Confidence Warning for Low Scores -->
             <%= if @match_score < 0.5 do %>
-              <div class="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs text-yellow-700 dark:text-yellow-300">
+              <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/10/20 rounded text-xs text-yellow-300">
                 ⚠️ Low confidence match - behavioral patterns weakly correlate
               </div>
             <% end %>
@@ -306,33 +306,33 @@ defmodule PrismaticWeb.Components.CandidateShortlistPanel do
 
   defp get_score_color(score) when score >= 0.7 do
     %{
-      text: "text-green-600 dark:text-green-400",
-      badge: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
+      text: "text-green-400",
+      badge: "bg-green-500/10/30 text-green-300"
     }
   end
 
   defp get_score_color(score) when score >= 0.5 do
     %{
-      text: "text-blue-600 dark:text-blue-400",
-      badge: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+      text: "text-blue-400",
+      badge: "bg-blue-500/10/30 text-blue-300"
     }
   end
 
   defp get_score_color(_) do
     %{
-      text: "text-orange-600 dark:text-orange-400",
-      badge: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
+      text: "text-orange-600 text-orange-400",
+      badge: "bg-orange-500/10/30 text-orange-300"
     }
   end
 
   defp rank_badge_color(1), do: "bg-gradient-to-br from-yellow-400 to-yellow-600 text-white"
   defp rank_badge_color(2), do: "bg-gradient-to-br from-gray-300 to-gray-500 text-white"
   defp rank_badge_color(3), do: "bg-gradient-to-br from-orange-400 to-orange-600 text-white"
-  defp rank_badge_color(_), do: "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300"
+  defp rank_badge_color(_), do: "bg-white/10 text-gray-300"
 
-  defp status_badge_color("active"), do: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-  defp status_badge_color("engaged"), do: "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
-  defp status_badge_color("qualified"), do: "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300"
-  defp status_badge_color("contacted"), do: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
-  defp status_badge_color(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp status_badge_color("active"), do: "bg-green-500/10/30 text-green-300"
+  defp status_badge_color("engaged"), do: "bg-blue-500/10/30 text-blue-300"
+  defp status_badge_color("qualified"), do: "bg-purple-500/10/30 text-purple-300"
+  defp status_badge_color("contacted"), do: "bg-yellow-500/10/30 text-yellow-300"
+  defp status_badge_color(_), do: "bg-white/5 text-gray-300"
 end

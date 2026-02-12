@@ -136,15 +136,15 @@ defmodule PrismaticWeb.Labs.ShowLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900" data-test="labs-show-live">
+    <div class="min-h-screen bg-gray-950" data-test="labs-show-live">
       <!-- Lab Header -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
               <.link
                 navigate="/labs"
-                class="mr-4 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                class="mr-4 p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded-lg hover:bg-white/5 transition-colors"
               >
                 <.icon name="hero-arrow-left" class="w-5 h-5" />
               </.link>
@@ -153,14 +153,14 @@ defmodule PrismaticWeb.Labs.ShowLive do
                   <.icon name="hero-beaker" class="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 class="text-2xl font-bold text-white">
                     {@lab_data.name}
                   </h1>
                   <div class="flex items-center mt-1 space-x-3">
-                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                    <span class="text-sm text-gray-400">
                       {@lab_data.domain}
                     </span>
-                    <span class="text-gray-300 dark:text-gray-600">|</span>
+                    <span class="text-gray-300 text-gray-500">|</span>
                     <.lab_status_indicator status={@lab_data.status} />
                   </div>
                 </div>
@@ -169,13 +169,13 @@ defmodule PrismaticWeb.Labs.ShowLive do
             <div class="flex items-center space-x-3">
               <button
                 phx-click="refresh_data"
-                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700 inline-flex items-center"
+                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-4 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
               <.link
                 navigate={~p"/labs/#{@lab_id}/sessions"}
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 inline-flex items-center"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center"
               >
                 <.icon name="hero-play" class="w-4 h-4 mr-2" /> Sessions
               </.link>
@@ -218,8 +218,8 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
           
     <!-- Resource Utilization -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-white mb-6">
               Resource Utilization
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -230,26 +230,26 @@ defmodule PrismaticWeb.Labs.ShowLive do
           </div>
           
     <!-- Running Experiments -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">
                 Running Experiments
               </h3>
-              <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+              <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
                 {length(@running_experiments)} active
               </span>
             </div>
             <div class="p-6">
               <%= if Enum.empty?(@running_experiments) do %>
                 <div class="text-center py-12">
-                  <.icon name="hero-beaker" class="w-12 h-12 mx-auto text-gray-400 dark:text-gray-500" />
-                  <p class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No running experiments</p>
-                  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  <.icon name="hero-beaker" class="w-12 h-12 mx-auto text-gray-500" />
+                  <p class="mt-4 text-lg font-medium text-white">No running experiments</p>
+                  <p class="mt-2 text-sm text-gray-400">
                     Start a new experiment to begin cognitive model development
                   </p>
                   <.link
                     navigate={~p"/labs/#{@lab_id}/sessions"}
-                    class="mt-6 inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                    class="mt-6 inline-flex items-center text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                   >
                     <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Experiment
                   </.link>
@@ -287,32 +287,32 @@ defmodule PrismaticWeb.Labs.ShowLive do
   end
 
   defp status_classes(:active),
-    do: {"bg-green-100 dark:bg-green-900/30", "text-green-800 dark:text-green-300", "bg-green-500"}
+    do: {"bg-green-500/10/30", "text-green-300", "bg-green-500"}
 
   defp status_classes(:draft),
-    do: {"bg-yellow-100 dark:bg-yellow-900/30", "text-yellow-800 dark:text-yellow-300", "bg-yellow-500"}
+    do: {"bg-yellow-500/10/30", "text-yellow-300", "bg-yellow-500"}
 
   defp status_classes(:deprecated),
-    do: {"bg-red-100 dark:bg-red-900/30", "text-red-800 dark:text-red-300", "bg-red-500"}
+    do: {"bg-red-500/10/30", "text-red-300", "bg-red-500"}
 
-  defp status_classes(_), do: {"bg-gray-100 dark:bg-gray-700", "text-gray-800 dark:text-gray-300", "bg-gray-500"}
+  defp status_classes(_), do: {"bg-white/5", "text-gray-300", "bg-gray-500"}
 
   defp lab_metric_card(assigns) do
     color_classes = %{
-      "blue" => "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30",
-      "green" => "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30",
-      "purple" => "text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30",
-      "amber" => "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+      "blue" => "text-blue-400 bg-blue-500/10/30",
+      "green" => "text-green-400 bg-green-500/10/30",
+      "purple" => "text-purple-400 bg-purple-500/10/30",
+      "amber" => "text-amber-600 text-amber-400 bg-amber-500/10/30"
     }
 
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-5 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5 hover:shadow-lg transition-shadow duration-200">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
-          <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
+          <p class="mt-2 text-2xl font-bold text-white">{@value}</p>
         </div>
         <div class={["p-3 rounded-xl", @color_class]}>
           <.icon name={@icon} class="w-6 h-6" />
@@ -324,9 +324,9 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   defp resource_gauge(assigns) do
     color_classes = %{
-      "blue" => "bg-blue-600 dark:bg-blue-500",
-      "green" => "bg-green-600 dark:bg-green-500",
-      "purple" => "bg-purple-600 dark:bg-purple-500"
+      "blue" => "bg-blue-600 bg-blue-500",
+      "green" => "bg-green-600 bg-green-500",
+      "purple" => "bg-purple-600 bg-purple-500"
     }
 
     assigns = assign(assigns, :bar_class, Map.get(color_classes, assigns.color, "bg-blue-600"))
@@ -334,10 +334,10 @@ defmodule PrismaticWeb.Labs.ShowLive do
     ~H"""
     <div>
       <div class="flex items-center justify-between mb-2">
-        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">{@label}</span>
-        <span class="text-lg font-bold text-gray-900 dark:text-white">{@value}%</span>
+        <span class="text-sm font-medium text-gray-400">{@label}</span>
+        <span class="text-lg font-bold text-white">{@value}%</span>
       </div>
-      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+      <div class="w-full bg-white/10 rounded-full h-3">
         <div class={[@bar_class, "h-3 rounded-full transition-all duration-500"]} style={"width: #{@value}%"}></div>
       </div>
     </div>
@@ -346,17 +346,17 @@ defmodule PrismaticWeb.Labs.ShowLive do
 
   defp experiment_card(assigns) do
     ~H"""
-    <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+    <div class="bg-gray-950/50 rounded-xl border border-white/5 p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h4 class="text-base font-semibold text-gray-900 dark:text-white">
+          <h4 class="text-base font-semibold text-white">
             {@experiment.name}
           </h4>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             Type: {@experiment.type}
           </p>
         </div>
-        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full dark:bg-blue-900 dark:text-blue-300 uppercase">
+        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 uppercase">
           {@experiment.status |> to_string()}
         </span>
       </div>
@@ -364,10 +364,10 @@ defmodule PrismaticWeb.Labs.ShowLive do
     <!-- Progress Bar -->
       <div class="mb-3">
         <div class="flex items-center justify-between text-sm mb-1.5">
-          <span class="text-gray-600 dark:text-gray-400">Progress</span>
-          <span class="font-semibold text-gray-900 dark:text-white">{@experiment.progress}%</span>
+          <span class="text-gray-400">Progress</span>
+          <span class="font-semibold text-white">{@experiment.progress}%</span>
         </div>
-        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+        <div class="w-full bg-white/10 rounded-full h-2.5">
           <div
             class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500"
             style={"width: #{@experiment.progress}%"}
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Labs.ShowLive do
       </div>
       
     <!-- Meta Info -->
-      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex items-center justify-between text-xs text-gray-400">
         <span>Started: {format_time(@experiment.started_at)}</span>
         <span>ETA: {format_eta(@experiment.estimated_duration, @experiment.progress)}</span>
       </div>
@@ -391,50 +391,50 @@ defmodule PrismaticWeb.Labs.ShowLive do
       <!-- Stats Grid Skeleton -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <%= for _i <- 1..4 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-5">
+          <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-5">
             <div class="flex items-center justify-between">
               <div class="space-y-3">
-                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-                <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
+                <div class="h-4 bg-white/10 rounded w-20"></div>
+                <div class="h-8 bg-white/10 rounded w-16"></div>
               </div>
-              <div class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+              <div class="w-12 h-12 bg-white/10 rounded-xl"></div>
             </div>
           </div>
         <% end %>
       </div>
       
     <!-- Resource Card Skeleton -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6">
-        <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-6"></div>
+      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6">
+        <div class="h-6 bg-white/10 rounded w-48 mb-6"></div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <%= for _i <- 1..3 do %>
             <div class="space-y-2">
               <div class="flex justify-between">
-                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
-                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-12"></div>
+                <div class="h-4 bg-white/10 rounded w-24"></div>
+                <div class="h-4 bg-white/10 rounded w-12"></div>
               </div>
-              <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+              <div class="h-3 bg-white/10 rounded-full"></div>
             </div>
           <% end %>
         </div>
       </div>
       
     <!-- Experiments Card Skeleton -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
+      <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <div class="h-6 bg-white/10 rounded w-48"></div>
         </div>
         <div class="p-6 space-y-4">
           <%= for _i <- 1..2 do %>
-            <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+            <div class="bg-gray-950/50 rounded-xl border border-white/5 p-5">
               <div class="flex justify-between mb-4">
                 <div class="space-y-2">
-                  <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
-                  <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
+                  <div class="h-5 bg-white/10 rounded w-48"></div>
+                  <div class="h-4 bg-white/10 rounded w-32"></div>
                 </div>
-                <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded-full w-16"></div>
+                <div class="h-6 bg-white/10 rounded-full w-16"></div>
               </div>
-              <div class="h-2.5 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+              <div class="h-2.5 bg-white/10 rounded-full"></div>
             </div>
           <% end %>
         </div>

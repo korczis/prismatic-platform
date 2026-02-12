@@ -61,49 +61,49 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@page_title}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Real-time system monitoring and command execution
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-blue-400">
             CPU Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
             {@system_health.cpu_usage}%
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Memory Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@system_health.memory_usage}%
           </div>
         </div>
 
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-yellow-400">
             Disk Usage
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
             {@system_health.disk_usage}%
           </div>
         </div>
 
-        <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-purple-600 dark:text-purple-400">
+        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-purple-400">
             Active Processes
           </div>
-          <div class="mt-2 text-3xl font-bold text-purple-900 dark:text-purple-100">
+          <div class="mt-2 text-3xl font-bold text-purple-900 text-purple-300">
             {@active_processes}
           </div>
         </div>
@@ -111,25 +111,25 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       
     <!-- System Alerts Section -->
       <%= if length(@active_alerts) > 0 do %>
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-4">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Active System Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @active_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-red-100 dark:bg-red-800/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-red-500/10/30 rounded">
                 <div class="flex items-center">
-                  <span class="text-red-600 dark:text-red-400 font-medium">
+                  <span class="text-red-400 font-medium">
                     {alert.severity}:
                   </span>
-                  <span class="ml-2 text-red-900 dark:text-red-100">
+                  <span class="ml-2 text-red-900 text-red-300">
                     {alert.message}
                   </span>
                 </div>
                 <button
                   phx-click="acknowledge_alert"
                   phx-value-id={alert.id}
-                  class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200"
+                  class="text-red-600 hover:text-red-400 hover:text-red-200"
                 >
                   Acknowledge
                 </button>
@@ -142,8 +142,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     <!-- Command Execution Section -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Commands -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Quick System Commands
           </h2>
           <div class="grid grid-cols-2 gap-3">
@@ -187,24 +187,24 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </div>
         
     <!-- Running Services -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Running Services
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for service <- @running_services do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
                     if(service.status == "running", do: "bg-green-500", else: "bg-red-500")
                   ]}>
                   </div>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {service.name}
                   </span>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   {service.uptime}
                 </div>
               </div>
@@ -216,8 +216,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
     <!-- Real-time Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- CPU Usage Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">CPU Usage</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">CPU Usage</h3>
           <div class="relative h-64">
             <canvas
               id="cpu-usage-chart"
@@ -242,8 +242,8 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
         </div>
         
     <!-- Memory Usage Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Usage</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Memory Usage</h3>
           <div class="relative h-64">
             <canvas
               id="memory-usage-chart"
@@ -269,24 +269,24 @@ defmodule PrismaticWeb.SystemCommandCenterLive do
       </div>
       
     <!-- Recent Command History -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Recent Command History
         </h2>
         <div class="space-y-2 max-h-48 overflow-y-auto">
           <%= for command <- @recent_commands do %>
-            <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+            <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
               <div class="flex items-center">
                 <div class={[
                   "w-2 h-2 rounded-full mr-3",
                   if(command.status == "success", do: "bg-green-500", else: "bg-red-500")
                 ]}>
                 </div>
-                <span class="text-sm font-mono text-gray-900 dark:text-white">
+                <span class="text-sm font-mono text-white">
                   {command.command}
                 </span>
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 {command.executed_at}
               </div>
             </div>

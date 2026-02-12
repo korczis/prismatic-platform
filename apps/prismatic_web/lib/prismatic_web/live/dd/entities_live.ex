@@ -622,33 +622,33 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(%{view: :new} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <nav class="mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline dark:text-blue-400">Entities</.link>
+            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
           </li>
           <li class="text-gray-500">/</li>
-          <li class="text-gray-700 dark:text-gray-300">New</li>
+          <li class="text-gray-300">New</li>
         </ol>
       </nav>
 
       <div class="max-w-2xl">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Create New Entity</h1>
+        <h1 class="text-2xl font-bold text-white mb-6">Create New Entity</h1>
 
-        <form phx-submit="create_entity" class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
+        <form phx-submit="create_entity" class="bg-white/[0.03] rounded-lg shadow p-6 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Entity Type *
             </label>
             <select
               name="type"
               required
-              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
             >
               <option value="person">👤 Person</option>
               <option value="company">🏢 Company</option>
@@ -659,7 +659,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Name *
             </label>
             <input
@@ -667,26 +667,26 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               name="name"
               required
               placeholder="e.g., REDACTED, ONE BOND Group"
-              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-sm font-medium text-gray-300 mb-1">
               Identifiers (one per line, format: key: value)
             </label>
             <textarea
               name="identifiers"
               rows="4"
               placeholder="ico: 12345678&#10;email: info@example.com&#10;linkedin: username"
-              class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono text-sm"
+              class="w-full rounded-lg border-white/10 bg-white/5 text-white font-mono text-sm"
             ></textarea>
           </div>
 
           <div class="flex justify-end gap-3 pt-4">
             <.link
               navigate={~p"/dd/entities"}
-              class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+              class="px-4 py-2 text-gray-300 hover:bg-white/5 rounded-lg"
             >
               Cancel
             </.link>
@@ -703,24 +703,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(%{view: :detail} = assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline dark:text-blue-400">Entities</.link>
+            <.link navigate={~p"/dd/entities"} class="text-blue-600 hover:underline text-blue-400">Entities</.link>
           </li>
           <li class="text-gray-500">/</li>
-          <li class="text-gray-700 dark:text-gray-300">{@entity.name}</li>
+          <li class="text-gray-300">{@entity.name}</li>
         </ol>
       </nav>
       
     <!-- Header Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <div class="flex items-start justify-between">
           <div class="flex items-center gap-4">
             <span class={entity_icon_class(@entity.type) <> " text-3xl"}>{entity_icon(@entity.type)}</span>
@@ -732,7 +732,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                     name="name"
                     value={@edit_name}
                     autofocus
-                    class="text-2xl font-bold rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="text-2xl font-bold rounded-lg border-white/10 bg-white/5 text-white"
                   />
                   <button
                     type="submit"
@@ -743,25 +743,25 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   <button
                     type="button"
                     phx-click="cancel_edit"
-                    class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900"
+                    class="px-3 py-1.5 text-sm text-gray-400 hover:text-white"
                   >
                     Cancel
                   </button>
                 </form>
               <% else %>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@entity.name}</h1>
+                <h1 class="text-3xl font-bold text-white">{@entity.name}</h1>
               <% end %>
               <div class="mt-2 flex items-center gap-3 flex-wrap">
                 <span class={type_badge_class(@entity.type)}>
                   {String.capitalize(to_string(@entity.type))}
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {length(@relationships)} relationships
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {map_size(@entity.identifiers)} identifiers
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {length(@entity.documents)} documents
                 </span>
               </div>
@@ -770,7 +770,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <div class="flex items-center gap-2">
             <button
               phx-click="start_edit"
-              class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+              class="px-4 py-2 text-sm text-gray-300 border border-white/10 rounded-lg hover:bg-white/5"
             >
               Edit
             </button>
@@ -783,7 +783,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             <button
               phx-click="delete_entity_detail"
               data-confirm={"Delete entity '#{@entity.name}'? This cannot be undone."}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/40"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-400 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -799,32 +799,32 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         
     <!-- Stats Row -->
-        <div class="mt-5 grid grid-cols-2 md:grid-cols-5 gap-4 pt-5 border-t border-gray-200 dark:border-gray-700">
+        <div class="mt-5 grid grid-cols-2 md:grid-cols-5 gap-4 pt-5 border-t border-white/5">
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.identifiers)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Identifiers</div>
+            <div class="text-2xl font-bold text-white">{map_size(@entity.identifiers)}</div>
+            <div class="text-xs text-gray-400">Identifiers</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.attributes)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Attributes</div>
+            <div class="text-2xl font-bold text-white">{map_size(@entity.attributes)}</div>
+            <div class="text-xs text-gray-400">Attributes</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@relationships)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Relationships</div>
+            <div class="text-2xl font-bold text-white">{length(@relationships)}</div>
+            <div class="text-xs text-gray-400">Relationships</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{length(@entity.documents)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Documents</div>
+            <div class="text-2xl font-bold text-white">{length(@entity.documents)}</div>
+            <div class="text-xs text-gray-400">Documents</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{map_size(@entity.analysis)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Analyses</div>
+            <div class="text-2xl font-bold text-white">{map_size(@entity.analysis)}</div>
+            <div class="text-xs text-gray-400">Analyses</div>
           </div>
         </div>
       </div>
       
     <!-- Tabs -->
-      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-8">
           <button phx-click="switch_tab" phx-value-tab="overview" class={tab_class(@active_tab, :overview)}>
             Overview
@@ -842,7 +842,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       </div>
       
     <!-- Tab Content -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <%= case @active_tab do %>
           <% :overview -> %>
             <.entity_overview
@@ -874,20 +874,20 @@ defmodule PrismaticWeb.DD.EntitiesLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div>
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
               <li>
-                <.link navigate={~p"/dd"} class="text-blue-600 hover:underline dark:text-blue-400">DD</.link>
+                <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
               </li>
               <li class="text-gray-500">/</li>
-              <li class="text-gray-700 dark:text-gray-300">Entities</li>
+              <li class="text-gray-300">Entities</li>
             </ol>
           </nav>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Entities</h1>
+          <h1 class="text-3xl font-bold text-white">Entities</h1>
         </div>
         <.link
           navigate={~p"/dd/entities/new"}
@@ -916,7 +916,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             value={@search_query}
             phx-debounce="300"
             placeholder="Search entities by name..."
-            class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
+            class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
       </form>
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <select
           phx-change="filter_type"
           name="type"
-          class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm"
+          class="rounded-lg border-white/10 bg-white/5 text-white text-sm"
         >
           <option value="">All Types</option>
           <option value="person" selected={@filter_type == :person}>Person</option>
@@ -938,7 +938,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       
     <!-- Entities Grid -->
       <%= if Enum.empty?(@entities) do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+        <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
           <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -947,8 +947,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
             />
           </svg>
-          <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No entities</h3>
-          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          <h3 class="mt-4 text-lg font-medium text-white">No entities</h3>
+          <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
             Create persons, companies, or other entities to start your investigations.
           </p>
           <.link
@@ -965,12 +965,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <% total = length(@entities) %>
         <% total_pages = max(ceil(total / @per_page), 1) %>
         <% page_entities = @entities |> Enum.drop((@page - 1) * @per_page) |> Enum.take(@per_page) %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
+        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-gray-950">
               <tr>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
                   phx-click="sort_entities"
                   phx-value-field="name"
                 >
@@ -988,7 +988,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
                   phx-click="sort_entities"
                   phx-value-field="type"
                 >
@@ -1005,11 +1005,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                   Identifiers
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
                   phx-click="sort_entities"
                   phx-value-field="relationships"
                 >
@@ -1027,7 +1027,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase cursor-pointer hover:text-gray-700 dark:hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
                   phx-click="sort_entities"
                   phx-value-field="updated_at"
                 >
@@ -1044,18 +1044,18 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                     <% end %>
                   </span>
                 </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y divide-white/5">
               <%= for entity <- page_entities do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <tr class="hover:bg-white/5">
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-3">
                       <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm"}>{entity_icon(entity.type)}</span>
                       <.link
                         navigate={~p"/dd/entities/#{entity.id}"}
-                        class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                        class="font-medium text-blue-600 hover:underline text-blue-400"
                       >
                         {entity.name}
                       </.link>
@@ -1068,22 +1068,22 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   </td>
                   <td class="px-6 py-4">
                     <%= if map_size(entity.identifiers) > 0 do %>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
+                      <div class="text-xs text-gray-400 space-y-0.5">
                         <%= for {k, v} <- Enum.take(entity.identifiers, 2) do %>
                           <div><span class="font-medium">{k}:</span> {v}</div>
                         <% end %>
                         <%= if map_size(entity.identifiers) > 2 do %>
-                          <div class="text-gray-400 dark:text-gray-500">+{map_size(entity.identifiers) - 2} more</div>
+                          <div class="text-gray-500">+{map_size(entity.identifiers) - 2} more</div>
                         <% end %>
                       </div>
                     <% else %>
-                      <span class="text-xs text-gray-400 dark:text-gray-500">--</span>
+                      <span class="text-xs text-gray-500">--</span>
                     <% end %>
                   </td>
-                  <td class="px-6 py-4 text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 text-white">
                     {Map.get(@rel_counts, entity.id, 0)}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 text-sm text-gray-400">
                     {format_date(entity.updated_at)}
                   </td>
                   <td class="px-6 py-4 text-right">
@@ -1091,7 +1091,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                       phx-click="delete_entity"
                       phx-value-id={entity.id}
                       data-confirm="Delete this entity and all its relationships?"
-                      class="text-red-600 hover:text-red-800 dark:text-red-400 text-sm"
+                      class="text-red-600 hover:text-red-400 text-sm"
                     >
                       Delete
                     </button>
@@ -1104,24 +1104,24 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         <!-- Pagination -->
         <%= if total_pages > 1 do %>
           <div class="flex items-center justify-between mt-6">
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, total)} of {total} results
             </p>
             <div class="flex gap-2">
               <button
                 phx-click="prev_page"
                 disabled={@page == 1}
-                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == 1, do: "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed", else: "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}"}
+                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == 1, do: "border-white/5 text-gray-400 text-gray-500 cursor-not-allowed", else: "border-white/10 text-gray-300 hover:bg-white/5"}"}
               >
                 Previous
               </button>
-              <span class="px-3 py-1.5 text-sm text-gray-700 dark:text-gray-300">
+              <span class="px-3 py-1.5 text-sm text-gray-300">
                 Page {@page} of {total_pages}
               </span>
               <button
                 phx-click="next_page"
                 disabled={@page == total_pages}
-                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == total_pages, do: "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 cursor-not-allowed", else: "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}"}
+                class={"px-3 py-1.5 text-sm font-medium rounded-lg border #{if @page == total_pages, do: "border-white/5 text-gray-400 text-gray-500 cursor-not-allowed", else: "border-white/10 text-gray-300 hover:bg-white/5"}"}
               >
                 Next
               </button>
@@ -1150,9 +1150,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
       <!-- Left Column: Main Content -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Identifiers Table -->
-        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
-          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div class="border border-white/5 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-white/5">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -1174,27 +1174,27 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_identifier_form do %>
             <form
               phx-submit="add_identifier"
-              class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800"
+              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
             >
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Key *</label>
                   <input
                     type="text"
                     name="key"
                     required
                     placeholder="e.g., ico, email, linkedin"
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Value *</label>
                   <input
                     type="text"
                     name="value"
                     required
                     placeholder="e.g., 12345678"
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
                   />
                 </div>
               </div>
@@ -1202,7 +1202,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <button
                   type="button"
                   phx-click="toggle_identifier_form"
-                  class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400"
+                  class="px-3 py-1.5 text-xs text-gray-400"
                 >
                   Cancel
                 </button>
@@ -1216,7 +1216,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if map_size(@entity.identifiers) == 0 do %>
             <div class="p-8 text-center">
               <svg
-                class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600"
+                class="mx-auto h-8 w-8 text-gray-300 text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -1228,36 +1228,36 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0"
                 />
               </svg>
-              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No identifiers added yet.</p>
+              <p class="mt-2 text-sm text-gray-500">No identifiers added yet.</p>
             </div>
           <% else %>
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-900">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-gray-950">
                 <tr>
-                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Type</th>
-                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
+                  <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-400 uppercase">
                     Value
                   </th>
-                  <th class="px-4 py-2.5 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
+                  <th class="px-4 py-2.5 text-right text-xs font-medium text-gray-400 uppercase">
                     Action
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="divide-y divide-white/5">
                 <%= for {k, v} <- @entity.identifiers do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                  <tr class="hover:bg-white/5 hover:bg-gray-900/50">
                     <td class="px-4 py-3">
                       <span class={identifier_badge_class(k)}>
                         {k}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{v}</td>
+                    <td class="px-4 py-3 text-sm font-medium text-white">{v}</td>
                     <td class="px-4 py-3 text-right">
                       <button
                         phx-click="remove_identifier"
                         phx-value-key={k}
                         data-confirm={"Remove identifier '#{k}'?"}
-                        class="text-gray-400 hover:text-red-600 dark:hover:text-red-400 text-xs"
+                        class="text-gray-400 hover:text-red-600 hover:text-red-400 text-xs"
                       >
                         Remove
                       </button>
@@ -1270,9 +1270,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         
     <!-- Attributes -->
-        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
-          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div class="border border-white/5 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-white/5">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -1294,27 +1294,27 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_attr_form do %>
             <form
               phx-submit="add_attribute"
-              class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800"
+              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
             >
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Key *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Key *</label>
                   <input
                     type="text"
                     name="key"
                     required
                     placeholder="e.g., risk_level, industry"
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Value *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Value *</label>
                   <input
                     type="text"
                     name="value"
                     required
                     placeholder="e.g., high, technology"
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
                   />
                 </div>
               </div>
@@ -1322,7 +1322,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <button
                   type="button"
                   phx-click="toggle_attr_form"
-                  class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400"
+                  class="px-3 py-1.5 text-xs text-gray-400"
                 >
                   Cancel
                 </button>
@@ -1336,7 +1336,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if map_size(@entity.attributes) == 0 do %>
             <div class="p-8 text-center">
               <svg
-                class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600"
+                class="mx-auto h-8 w-8 text-gray-300 text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -1348,14 +1348,14 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                 />
               </svg>
-              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No attributes defined yet.</p>
+              <p class="mt-2 text-sm text-gray-500">No attributes defined yet.</p>
             </div>
           <% else %>
             <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
               <%= for {k, v} <- @entity.attributes do %>
-                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                <div class="bg-gray-950 rounded-lg p-3 border border-white/5">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{k}</span>
+                    <span class="text-xs font-medium text-gray-400 uppercase">{k}</span>
                     <button
                       phx-click="remove_attribute"
                       phx-value-key={k}
@@ -1365,7 +1365,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                       Remove
                     </button>
                   </div>
-                  <div class="text-sm font-medium text-gray-900 dark:text-white break-words">{inspect(v)}</div>
+                  <div class="text-sm font-medium text-white break-words">{inspect(v)}</div>
                 </div>
               <% end %>
             </div>
@@ -1373,9 +1373,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         
     <!-- Analysis Results -->
-        <div class="border border-gray-200 dark:border-gray-700 rounded-lg">
-          <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div class="border border-white/5 rounded-lg">
+          <div class="flex items-center justify-between p-4 border-b border-white/5">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -1397,27 +1397,27 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if @show_analysis_form do %>
             <form
               phx-submit="add_analysis"
-              class="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800"
+              class="p-4 bg-blue-50 bg-blue-500/10/20 border-b border-blue-500/20"
             >
               <div class="space-y-3">
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Category *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Category *</label>
                   <input
                     type="text"
                     name="category"
                     required
                     placeholder="e.g., risk_assessment, financial_review"
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Results (JSON) *</label>
+                  <label class="block text-xs text-gray-400 mb-1">Results (JSON) *</label>
                   <textarea
                     name="results"
                     rows="6"
                     required
                     placeholder={"{\n  \"score\": 85,\n  \"findings\": [\"clean record\"]\n}"}
-                    class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"
+                    class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white font-mono"
                   ></textarea>
                 </div>
               </div>
@@ -1425,7 +1425,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                 <button
                   type="button"
                   phx-click="toggle_analysis_form"
-                  class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400"
+                  class="px-3 py-1.5 text-xs text-gray-400"
                 >
                   Cancel
                 </button>
@@ -1439,23 +1439,23 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <%= if map_size(@entity.analysis) > 0 do %>
             <div class="p-4 space-y-4">
               <%= for {category, data} <- @entity.analysis do %>
-                <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                <div class="bg-gray-950 rounded-lg p-4 border border-white/5">
                   <div class="flex items-center gap-2 mb-3">
-                    <span class="px-2 py-1 text-xs font-medium bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-300 rounded">
+                    <span class="px-2 py-1 text-xs font-medium bg-cyan-500/10 text-cyan-300 rounded">
                       {category}
                     </span>
                     <%= if is_map(data) and Map.has_key?(data, :analyzed_at) do %>
-                      <span class="text-xs text-gray-400 dark:text-gray-500">{format_date(data.analyzed_at)}</span>
+                      <span class="text-xs text-gray-500">{format_date(data.analyzed_at)}</span>
                     <% end %>
                   </div>
-                  <pre class="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded p-3 overflow-x-auto">{Jason.encode!(data, pretty: true)}</pre>
+                  <pre class="text-xs text-gray-400 bg-white/[0.03] rounded p-3 overflow-x-auto">{Jason.encode!(data, pretty: true)}</pre>
                 </div>
               <% end %>
             </div>
           <% else %>
             <div class="p-8 text-center">
               <svg
-                class="mx-auto h-8 w-8 text-gray-300 dark:text-gray-600"
+                class="mx-auto h-8 w-8 text-gray-300 text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -1467,7 +1467,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
                   d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                 />
               </svg>
-              <p class="mt-2 text-sm text-gray-400 dark:text-gray-500">No analysis results yet.</p>
+              <p class="mt-2 text-sm text-gray-500">No analysis results yet.</p>
             </div>
           <% end %>
         </div>
@@ -1476,57 +1476,57 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <!-- Right Column: Sidebar -->
       <div class="space-y-6">
         <!-- Entity Metadata -->
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Entity Details</h3>
+        <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-4">Entity Details</h3>
           <dl class="space-y-3">
             <div>
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Type</dt>
+              <dt class="text-xs text-gray-400">Type</dt>
               <dd class="mt-0.5">
                 <span class={type_badge_class(@entity.type)}>{String.capitalize(to_string(@entity.type))}</span>
               </dd>
             </div>
             <div>
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Entity ID</dt>
-              <dd class="text-xs font-mono text-gray-700 dark:text-gray-300 mt-0.5 break-all">{@entity.id}</dd>
+              <dt class="text-xs text-gray-400">Entity ID</dt>
+              <dd class="text-xs font-mono text-gray-300 mt-0.5 break-all">{@entity.id}</dd>
             </div>
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Created</dt>
-              <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{format_date(@entity.created_at)}</dd>
+            <div class="border-t border-white/5 pt-3">
+              <dt class="text-xs text-gray-400">Created</dt>
+              <dd class="text-sm text-white mt-0.5">{format_date(@entity.created_at)}</dd>
             </div>
             <div>
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Last Updated</dt>
-              <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{format_date(@entity.updated_at)}</dd>
+              <dt class="text-xs text-gray-400">Last Updated</dt>
+              <dd class="text-sm text-white mt-0.5">{format_date(@entity.updated_at)}</dd>
             </div>
           </dl>
         </div>
         
     <!-- Connections Summary -->
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Connections</h3>
+        <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-4">Connections</h3>
           <%= if length(@relationships) > 0 do %>
             <div class="space-y-3">
               <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Outgoing</span>
-                <span class="font-medium text-green-600 dark:text-green-400">{length(@outgoing_rels)}</span>
+                <span class="text-gray-400">Outgoing</span>
+                <span class="font-medium text-green-400">{length(@outgoing_rels)}</span>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Incoming</span>
-                <span class="font-medium text-orange-600 dark:text-orange-400">{length(@incoming_rels)}</span>
+                <span class="text-gray-400">Incoming</span>
+                <span class="font-medium text-orange-600 text-orange-400">{length(@incoming_rels)}</span>
               </div>
-              <div class="border-t border-gray-200 dark:border-gray-700 pt-3">
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">Connected Entities</div>
+              <div class="border-t border-white/5 pt-3">
+                <div class="text-xs text-gray-400 mb-2">Connected Entities</div>
                 <div class="space-y-1.5">
                   <%= for {_id, related} <- Enum.take(@related_entity_map, 5) do %>
                     <.link
                       navigate={~p"/dd/entities/#{related.id}"}
-                      class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      class="flex items-center gap-2 p-1.5 rounded hover:bg-white/5 transition-colors"
                     >
                       <span class={entity_icon_class(related.type) <> " !p-1 !text-xs"}>{entity_icon(related.type)}</span>
-                      <span class="text-xs text-gray-700 dark:text-gray-300 truncate">{related.name}</span>
+                      <span class="text-xs text-gray-300 truncate">{related.name}</span>
                     </.link>
                   <% end %>
                   <%= if map_size(@related_entity_map) > 5 do %>
-                    <p class="text-xs text-gray-400 dark:text-gray-500 pl-2">
+                    <p class="text-xs text-gray-500 pl-2">
                       +{map_size(@related_entity_map) - 5} more
                     </p>
                   <% end %>
@@ -1535,43 +1535,43 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </div>
           <% else %>
             <div class="text-center py-4">
-              <p class="text-xs text-gray-400 dark:text-gray-500">No connections yet.</p>
+              <p class="text-xs text-gray-500">No connections yet.</p>
             </div>
           <% end %>
         </div>
         
     <!-- Documents Summary -->
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Documents ({length(@entity.documents)})</h3>
+        <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-3">Documents ({length(@entity.documents)})</h3>
           <%= if length(@entity.documents) > 0 do %>
             <div class="space-y-2">
               <%= for doc <- Enum.take(@entity.documents, 4) do %>
                 <div class="flex items-center gap-2 text-sm">
                   <span class="text-gray-400">&#128196;</span>
-                  <span class="text-gray-700 dark:text-gray-300 truncate">{doc.name}</span>
+                  <span class="text-gray-300 truncate">{doc.name}</span>
                   <span class={doc_type_badge_class(doc.type) <> " ml-auto flex-shrink-0"}>{doc.type}</span>
                 </div>
               <% end %>
               <%= if length(@entity.documents) > 4 do %>
-                <p class="text-xs text-gray-400 dark:text-gray-500">
+                <p class="text-xs text-gray-500">
                   +{length(@entity.documents) - 4} more
                 </p>
               <% end %>
             </div>
           <% else %>
-            <p class="text-xs text-gray-400 dark:text-gray-500">No documents attached.</p>
+            <p class="text-xs text-gray-500">No documents attached.</p>
           <% end %>
         </div>
         
     <!-- Entity Metadata Map -->
         <%= if map_size(@entity.metadata) > 0 do %>
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-5 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Metadata</h3>
+          <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
+            <h3 class="text-sm font-semibold text-white mb-3">Metadata</h3>
             <dl class="space-y-2">
               <%= for {key, value} <- @entity.metadata do %>
                 <div>
-                  <dt class="text-xs text-gray-500 dark:text-gray-400 uppercase">{key}</dt>
-                  <dd class="text-sm text-gray-900 dark:text-white mt-0.5">{inspect(value)}</dd>
+                  <dt class="text-xs text-gray-400 uppercase">{key}</dt>
+                  <dd class="text-sm text-white mt-0.5">{inspect(value)}</dd>
                 </div>
               <% end %>
             </dl>
@@ -1591,7 +1591,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     ~H"""
     <!-- Add Relationship Button -->
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <h3 class="text-lg font-semibold text-white">
         Relationships ({length(@relationships)})
       </h3>
       <button
@@ -1610,26 +1610,26 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <%= if @show_rel_form do %>
       <form
         phx-submit="create_relationship"
-        class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+        class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20"
       >
-        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">New Relationship</h4>
+        <h4 class="text-sm font-medium text-white mb-3">New Relationship</h4>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Direction</label>
+            <label class="block text-xs text-gray-400 mb-1">Direction</label>
             <select
               name="direction"
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             >
               <option value="outgoing">{@entity.name} → Target</option>
               <option value="incoming">Target → {@entity.name}</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Target Entity</label>
+            <label class="block text-xs text-gray-400 mb-1">Target Entity</label>
             <select
               name="target_id"
               required
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             >
               <option value="">Select entity...</option>
               <%= for e <- @filtered_entities do %>
@@ -1638,11 +1638,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </select>
           </div>
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Relationship Type</label>
+            <label class="block text-xs text-gray-400 mb-1">Relationship Type</label>
             <select
               name="type"
               required
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             >
               <option value="owns">Owns</option>
               <option value="owned_by">Owned by</option>
@@ -1667,7 +1667,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <button
             type="button"
             phx-click="toggle_rel_form"
-            class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            class="px-3 py-1.5 text-sm text-gray-400 hover:text-white"
           >
             Cancel
           </button>
@@ -1689,8 +1689,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
           />
         </svg>
-        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No relationships</h3>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+        <h3 class="mt-4 text-lg font-medium text-white">No relationships</h3>
+        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
           This entity has no connections to other entities yet. Use the button above to create relationships.
         </p>
       </div>
@@ -1700,17 +1700,17 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <% is_outgoing = rel.from_id == @entity.id %>
           <% other_id = if is_outgoing, do: rel.to_id, else: rel.from_id %>
           <% other = Map.get(@related_entity_map, other_id) %>
-          <div class="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+          <div class="flex items-center gap-4 p-3 bg-gray-950 rounded-lg">
             <div class="flex-1">
               <div class="flex items-center gap-2">
                 <%= if is_outgoing do %>
-                  <span class="text-green-600 dark:text-green-400">→</span>
-                  <span class="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
+                  <span class="text-green-400">→</span>
+                  <span class="px-2 py-1 text-xs bg-blue-500/10 text-blue-300 rounded">
                     {PrismaticDd.Graph.Relationship.label(rel.type)}
                   </span>
                 <% else %>
-                  <span class="text-orange-600 dark:text-orange-400">←</span>
-                  <span class="px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300 rounded">
+                  <span class="text-orange-600 text-orange-400">←</span>
+                  <span class="px-2 py-1 text-xs bg-purple-500/10 text-purple-300 rounded">
                     {PrismaticDd.Graph.Relationship.label(PrismaticDd.Graph.Relationship.inverse_type(rel.type))}
                   </span>
                 <% end %>
@@ -1721,7 +1721,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               <%= if other do %>
                 <.link
                   navigate={~p"/dd/entities/#{other.id}"}
-                  class="font-medium text-gray-900 dark:text-white hover:text-blue-600"
+                  class="font-medium text-white hover:text-blue-600"
                 >
                   {other.name}
                 </.link>
@@ -1759,8 +1759,8 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No network discovered</h3>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+        <h3 class="mt-4 text-lg font-medium text-white">No network discovered</h3>
+        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
           Build the entity network by adding relationships. The graph will visualize all connections from this entity.
         </p>
         <.link
@@ -1781,7 +1781,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <% else %>
       <div id="entity-network-graph" phx-hook="DDEntityGraph" data-graph-data={@graph_json} phx-update="ignore">
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Layout:</span>
+          <span class="text-xs font-medium text-gray-400">Layout:</span>
           <button
             phx-click="change_layout"
             phx-value-layout="fcose"
@@ -1811,7 +1811,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             Circle
           </button>
           <div class="flex-1"></div>
-          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex items-center gap-3 text-xs text-gray-400">
             <span class="flex items-center gap-1">
               <span class="w-3 h-3 rounded-full bg-purple-500 inline-block"></span> Person
             </span>
@@ -1825,7 +1825,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
         </div>
         <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950" style="height: 500px;"></div>
         <details class="mt-4">
-          <summary class="text-sm font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-300">
+          <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
             Entity list ({length(@exploration.related)} related)
           </summary>
           <div class="mt-2 space-y-4">
@@ -1833,19 +1833,19 @@ defmodule PrismaticWeb.DD.EntitiesLive do
               <% level_entities = Enum.filter(@exploration.related, &(&1.level == level)) %>
               <%= if length(level_entities) > 0 do %>
                 <div>
-                  <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                  <h3 class="text-sm font-medium text-gray-400 mb-2">
                     Level {level} ({length(level_entities)} entities)
                   </h3>
                   <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <%= for %{entity: entity} <- level_entities do %>
                       <.link
                         navigate={~p"/dd/entities/#{entity.id}"}
-                        class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                        class="flex items-center gap-2 p-2 bg-gray-950 rounded-lg hover:bg-white/5"
                       >
                         <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                         <div class="min-w-0">
-                          <div class="font-medium text-gray-900 dark:text-white truncate">{entity.name}</div>
-                          <div class="text-xs text-gray-500 dark:text-gray-400">{entity.type}</div>
+                          <div class="font-medium text-white truncate">{entity.name}</div>
+                          <div class="text-xs text-gray-400">{entity.type}</div>
                         </div>
                       </.link>
                     <% end %>
@@ -1864,7 +1864,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     ~H"""
     <!-- Add Document Button -->
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <h3 class="text-lg font-semibold text-white">
         Documents ({length(@entity.documents)})
       </h3>
       <button
@@ -1879,25 +1879,25 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     <%= if @show_doc_form do %>
       <form
         phx-submit="add_document"
-        class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+        class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20"
       >
-        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Attach Document</h4>
+        <h4 class="text-sm font-medium text-white mb-3">Attach Document</h4>
         <div class="space-y-3">
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Document Name *</label>
+            <label class="block text-xs text-gray-400 mb-1">Document Name *</label>
             <input
               type="text"
               name="name"
               required
               placeholder="e.g., Annual Report 2025"
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             />
           </div>
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Document Type</label>
+            <label class="block text-xs text-gray-400 mb-1">Document Type</label>
             <select
               name="type"
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             >
               <option value="report">Report</option>
               <option value="evidence">Evidence</option>
@@ -1908,12 +1908,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             </select>
           </div>
           <div>
-            <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Content / Notes</label>
+            <label class="block text-xs text-gray-400 mb-1">Content / Notes</label>
             <textarea
               name="content"
               rows="4"
               placeholder="Document content or notes..."
-              class="w-full text-sm rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              class="w-full text-sm rounded-lg border-white/10 bg-white/5 text-white"
             ></textarea>
           </div>
         </div>
@@ -1921,7 +1921,7 @@ defmodule PrismaticWeb.DD.EntitiesLive do
           <button
             type="button"
             phx-click="toggle_doc_form"
-            class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            class="px-3 py-1.5 text-sm text-gray-400 hover:text-white"
           >
             Cancel
           </button>
@@ -1943,19 +1943,19 @@ defmodule PrismaticWeb.DD.EntitiesLive do
             d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
           />
         </svg>
-        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No documents attached</h3>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+        <h3 class="mt-4 text-lg font-medium text-white">No documents attached</h3>
+        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
           Attach evidence documents, reports, and files to build a comprehensive entity profile.
         </p>
       </div>
     <% else %>
       <div class="space-y-3">
         <%= for {doc, index} <- Enum.with_index(@entity.documents) do %>
-          <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+          <div class="flex items-center justify-between p-3 bg-gray-950 rounded-lg">
             <div class="flex items-center gap-3">
               <span class="text-2xl">📄</span>
               <div>
-                <div class="font-medium text-gray-900 dark:text-white">{doc.name}</div>
+                <div class="font-medium text-white">{doc.name}</div>
                 <div class="flex items-center gap-2 mt-0.5">
                   <span class={doc_type_badge_class(doc.type)}>{doc.type}</span>
                   <span class="text-xs text-gray-400">{format_date(doc.created_at)}</span>
@@ -1983,25 +1983,25 @@ defmodule PrismaticWeb.DD.EntitiesLive do
 
     cond do
       key_lower in ~w(email e-mail mail) ->
-        "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+        "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
       key_lower in ~w(ico ic company_id business_id din) ->
-        "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+        "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
       key_lower in ~w(phone tel mobile) ->
-        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
       key_lower in ~w(linkedin twitter facebook github social) ->
-        "#{base} bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300"
+        "#{base} bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
 
       key_lower in ~w(domain url website web) ->
-        "#{base} bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+        "#{base} bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300"
 
       key_lower in ~w(address city country location) ->
-        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
       true ->
-        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 
@@ -2009,12 +2009,12 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     base = "px-2 py-0.5 text-xs font-medium rounded"
 
     case to_string(type) do
-      "report" -> "#{base} bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300"
-      "evidence" -> "#{base} bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300"
-      "contract" -> "#{base} bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-300"
-      "correspondence" -> "#{base} bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-300"
-      "analysis" -> "#{base} bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-300"
-      _ -> "#{base} bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+      "report" -> "#{base} bg-blue-500/10 text-blue-300"
+      "evidence" -> "#{base} bg-green-500/10 text-green-300"
+      "contract" -> "#{base} bg-purple-500/10 text-purple-300"
+      "correspondence" -> "#{base} bg-yellow-500/10 text-yellow-300"
+      "analysis" -> "#{base} bg-cyan-500/10 text-cyan-300"
+      _ -> "#{base} bg-white/5 text-gray-300"
     end
   end
 
@@ -2024,9 +2024,9 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     base = "py-4 px-1 border-b-2 font-medium text-sm"
 
     if active == tab do
-      "#{base} border-blue-500 text-blue-600 dark:text-blue-400"
+      "#{base} border-blue-500 text-blue-400"
     else
-      "#{base} border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700"
+      "#{base} border-transparent text-gray-400 hover:text-gray-300"
     end
   end
 
@@ -2034,11 +2034,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     base = "p-2 rounded-lg text-lg"
 
     case type do
-      :person -> "#{base} bg-purple-100 dark:bg-purple-900"
-      :company -> "#{base} bg-blue-100 dark:bg-blue-900"
-      :domain -> "#{base} bg-green-100 dark:bg-green-900"
-      :asset -> "#{base} bg-yellow-100 dark:bg-yellow-900"
-      _ -> "#{base} bg-gray-100 dark:bg-gray-700"
+      :person -> "#{base} bg-purple-500/10"
+      :company -> "#{base} bg-blue-500/10"
+      :domain -> "#{base} bg-green-500/10"
+      :asset -> "#{base} bg-yellow-500/10"
+      _ -> "#{base} bg-white/5"
     end
   end
 
@@ -2046,11 +2046,11 @@ defmodule PrismaticWeb.DD.EntitiesLive do
     base = "px-2 py-1 text-xs font-medium rounded"
 
     case type do
-      :person -> "#{base} bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-      :company -> "#{base} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      :domain -> "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      :asset -> "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      _ -> "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      :person -> "#{base} bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+      :company -> "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      :domain -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      :asset -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 

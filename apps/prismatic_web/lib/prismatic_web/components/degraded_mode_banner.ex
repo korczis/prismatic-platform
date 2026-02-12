@@ -54,7 +54,7 @@ defmodule PrismaticWeb.Components.DegradedModeBanner do
             </div>
           </div>
         <% else %>
-          <div class="bg-yellow-500 text-gray-900 px-4 py-3">
+          <div class="bg-yellow-500 text-white px-4 py-3">
             <div class="container mx-auto flex items-center gap-3">
               <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path

@@ -24,14 +24,14 @@ defmodule PrismaticWeb.Academy.CasesLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/academy"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-300 hover:text-blue-400"
             >
               <svg
                 class="w-3 h-3 mr-2.5"
@@ -60,17 +60,17 @@ defmodule PrismaticWeb.Academy.CasesLive do
                   d="M9 5l7 7-7 7"
                 />
               </svg>
-              <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Cases</span>
+              <span class="text-sm font-medium text-gray-400">Cases</span>
             </div>
           </li>
         </ol>
       </nav>
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Academy Cases
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-gray-400">
           Browse and start interactive learning cases
         </p>
       </div>
@@ -79,22 +79,22 @@ defmodule PrismaticWeb.Academy.CasesLive do
         <%= for academy_case <- @cases do %>
           <.link
             navigate={~p"/academy/cases/#{academy_case.slug}"}
-            class="block bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow p-6"
+            class="block bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow p-6"
           >
             <div class="flex items-start justify-between">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 mb-2">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-semibold text-white">
                     {academy_case.title}
                   </h3>
                   <span class={difficulty_badge_class(academy_case.difficulty)}>
                     {academy_case.difficulty}
                   </span>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p class="text-sm text-gray-400 mb-3">
                   {academy_case.description}
                 </p>
-                <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <div class="flex items-center gap-4 text-sm text-gray-400">
                   <span class="inline-flex items-center gap-1">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -120,7 +120,7 @@ defmodule PrismaticWeb.Academy.CasesLive do
                 </div>
                 <div class="flex flex-wrap gap-1.5 mt-3">
                   <%= for tag <- academy_case.tags do %>
-                    <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                    <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/10/30 text-blue-300">
                       {tag}
                     </span>
                   <% end %>
@@ -161,16 +161,16 @@ defmodule PrismaticWeb.Academy.CasesLive do
 
     case difficulty do
       :beginner ->
-        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
       :intermediate ->
-        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
       :advanced ->
-        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+        "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 end

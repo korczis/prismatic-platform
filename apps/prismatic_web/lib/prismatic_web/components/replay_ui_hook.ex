@@ -51,13 +51,13 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
 
   def replay_ui_hook(assigns) do
     ~H"""
-    <div class="replay-ui-hook bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-4">
+    <div class="replay-ui-hook bg-white/[0.03] border border-white/5 rounded-lg shadow-sm p-4 mb-4">
       <!-- Replay Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center space-x-3">
           <.icon name="hero-play-circle" class="h-6 w-6 text-blue-600" />
           <div>
-            <h3 class="text-lg font-semibold text-gray-900">
+            <h3 class="text-lg font-semibold text-white">
               IR/PVM Replay Session
             </h3>
             <p class="text-sm text-gray-500">
@@ -70,7 +70,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         <div class="flex items-center space-x-2">
           <button
             type="button"
-            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5"
             phx-click={@on_replay_action.({:step})}
             disabled={@replay_session.status != :paused}
           >
@@ -99,7 +99,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
 
           <button
             type="button"
-            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5"
             phx-click={@on_replay_action.({:reset})}
             disabled={@replay_session.status == :playing}
           >
@@ -130,9 +130,9 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
     <!-- External Effects List -->
       <%= if @external_effects != [] do %>
         <div class="space-y-3">
-          <h4 class="text-sm font-medium text-gray-900 flex items-center">
+          <h4 class="text-sm font-medium text-white flex items-center">
             <.icon name="hero-arrow-top-right-on-square" class="h-4 w-4 mr-2" /> External Side Effects
-            <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">
+            <span class="ml-2 inline-flex items-center px-2 py-1 text-xs font-medium bg-gray-100 text-gray-200 rounded-full">
               {length(@external_effects)}
             </span>
           </h4>
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
       <% end %>
       
     <!-- Replay Progress -->
-      <div class="mt-4 pt-4 border-t border-gray-200">
+      <div class="mt-4 pt-4 border-t border-white/5">
         <div class="flex items-center justify-between text-sm text-gray-600">
           <span>Progress: {@replay_session.current_step}/{@replay_session.total_steps}</span>
           <span>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
           </span>
         </div>
         <div class="mt-2">
-          <div class="w-full bg-gray-200 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class="bg-blue-600 h-2 rounded-full transition-all duration-300"
               style={"width: #{calculate_progress(@replay_session)}%"}
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
 
   def external_effect(assigns) do
     ~H"""
-    <div class="border border-gray-200 rounded-md p-3 bg-gray-50">
+    <div class="border border-white/5 rounded-md p-3 bg-gray-50">
       <div class="flex items-start justify-between">
         <div class="flex items-start space-x-3 flex-1">
           <!-- Effect Type Icon -->
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
     <!-- Effect Details -->
           <div class="flex-1 min-w-0">
             <div class="flex items-center space-x-2">
-              <h5 class="text-sm font-medium text-gray-900">
+              <h5 class="text-sm font-medium text-white">
                 {format_effect_title(@effect)}
               </h5>
               <.idempotent_badge idempotent={@effect.idempotent} />
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Components.ReplayUIHook do
         :skipped -> "bg-blue-100 text-blue-800"
         :pending -> "bg-yellow-100 text-yellow-800"
         :failed -> "bg-red-100 text-red-800"
-        _ -> "bg-gray-100 text-gray-800"
+        _ -> "bg-gray-100 text-gray-200"
       end
     ]}>
       <%= case @status do %>

@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
       <div class="bg-gradient-to-r from-indigo-600 to-blue-600 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -468,8 +468,8 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow-lg p-4">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 Strategic Operations
               </h2>
 
@@ -482,23 +482,23 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                       "w-full text-left p-3 rounded-lg transition-all",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do: "bg-indigo-50 dark:bg-indigo-900 border-2 border-indigo-500 dark:border-indigo-400",
-                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-indigo-50 bg-indigo-500/10 border-2 border-indigo-500 border-indigo-400",
+                        else: "hover:bg-white/5 border border-white/5"
                       )
                     ]}
                   >
-                    <div class={"p-2 rounded-lg bg-#{operation.color}-100 dark:bg-#{operation.color}-900"}>
+                    <div class={"p-2 rounded-lg bg-#{operation.color}-100 bg-#{operation.color}-900"}>
                       <.icon
                         name={operation.icon}
-                        class={"h-5 w-5 text-#{operation.color}-600 dark:text-#{operation.color}-400"}
+                        class={"h-5 w-5 text-#{operation.color}-600 text-#{operation.color}-400"}
                       />
                     </div>
 
                     <div class="flex-1">
-                      <div class="font-medium text-gray-900 dark:text-white">
+                      <div class="font-medium text-white">
                         {operation.name}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 space-y-0.5">
+                      <div class="text-xs text-gray-400 mt-1 space-y-0.5">
                         <div>Duration: {operation.duration_weeks} weeks</div>
                         <div class="flex items-center space-x-1">
                           <span>Complexity:</span>
@@ -520,27 +520,27 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     <!-- Operation Planning -->
           <div class="lg:col-span-2 space-y-6">
             <%= if @selected_operation do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg">
                 <!-- Operation Header -->
-                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <div class="px-6 py-4 border-b border-white/5 bg-gradient-to-r from-indigo-50 to-blue-50 from-indigo-900/20 to-blue-900/20">
+                  <h3 class="text-lg font-semibold text-white">
                     {@selected_operation.name}
                   </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  <p class="text-sm text-gray-300 mt-1">
                     {@selected_operation.description}
                   </p>
 
                   <div class="mt-3 flex items-center space-x-6 text-xs">
                     <div class="flex items-center space-x-2">
                       <.icon name="hero-clock" class="h-4 w-4 text-gray-500" />
-                      <span class="text-gray-600 dark:text-gray-400">
+                      <span class="text-gray-400">
                         {@selected_operation.duration_weeks} weeks duration
                       </span>
                     </div>
 
                     <div class="flex items-center space-x-2">
                       <.icon name="hero-chart-bar" class="h-4 w-4 text-gray-500" />
-                      <span class="text-gray-600 dark:text-gray-400">
+                      <span class="text-gray-400">
                         {complexity_text(@selected_operation.complexity)} complexity
                       </span>
                     </div>
@@ -549,14 +549,14 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                 
     <!-- Parameters -->
                 <div class="px-6 py-4">
-                  <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
+                  <h4 class="text-sm font-medium text-gray-300 mb-4">
                     Strategic Parameters
                   </h4>
 
                   <form phx-change="update_params" class="space-y-4">
                     <%= for param <- @selected_operation.parameters do %>
                       <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">
                           {param.name}
                           <%= if param.required do %>
                             <span class="text-red-500">*</span>
@@ -565,7 +565,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
 
                         {render_param_input(param, @form_params)}
 
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <p class="mt-1 text-xs text-gray-400">
                           {param.description}
                         </p>
                       </div>
@@ -576,7 +576,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                   <div class="mt-6 flex space-x-3">
                     <button
                       phx-click="generate_plan"
-                      class="flex-1 px-4 py-2 rounded-lg font-medium bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-200 dark:hover:bg-indigo-800 flex items-center justify-center space-x-2"
+                      class="flex-1 px-4 py-2 rounded-lg font-medium bg-indigo-100 text-indigo-700 hover:bg-indigo-200 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-800 flex items-center justify-center space-x-2"
                     >
                       <.icon name="hero-document-text" class="h-5 w-5" />
                       <span>Generate Strategic Plan</span>
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                         "flex-1 px-4 py-2 rounded-lg font-medium transition-all",
                         "flex items-center justify-center space-x-2",
                         if(@executing,
-                          do: "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-700",
+                          do: "bg-gray-300 text-gray-500 cursor-not-allowed bg-white/5",
                           else:
                             "bg-gradient-to-r from-indigo-600 to-blue-600 text-white hover:from-indigo-700 hover:to-blue-700 shadow-lg"
                         )
@@ -608,28 +608,28 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                 
     <!-- Planning Phases -->
                 <%= if @planning_phases != [] do %>
-                  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
-                    <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
+                  <div class="px-6 py-4 border-t border-white/5 bg-gray-950">
+                    <h4 class="text-sm font-medium text-gray-300 mb-4">
                       Strategic Plan Phases
                     </h4>
 
                     <div class="space-y-3">
                       <%= for {phase, index} <- Enum.with_index(@planning_phases) do %>
-                        <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                        <div class="bg-white/[0.03] rounded-lg p-4 border border-white/5">
                           <div class="flex items-start justify-between">
                             <div class="flex-1">
                               <div class="flex items-center space-x-2">
-                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
+                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold">
                                   {index + 1}
                                 </span>
-                                <h5 class="font-medium text-gray-900 dark:text-white">
+                                <h5 class="font-medium text-white">
                                   {phase.name}
                                 </h5>
                               </div>
-                              <p class="text-sm text-gray-600 dark:text-gray-400 mt-2 ml-8">
+                              <p class="text-sm text-gray-400 mt-2 ml-8">
                                 {phase.description}
                               </p>
-                              <div class="flex items-center space-x-4 mt-2 ml-8 text-xs text-gray-500 dark:text-gray-400">
+                              <div class="flex items-center space-x-4 mt-2 ml-8 text-xs text-gray-400">
                                 <span>Duration: {phase.duration}</span>
                                 <span>Resources: {phase.resources}</span>
                               </div>
@@ -643,21 +643,21 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
                 
     <!-- Execution Results -->
                 <%= if @execution_result do %>
-                  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+                  <div class="px-6 py-4 border-t border-white/5">
                     <div class="flex items-center justify-between mb-4">
-                      <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <h4 class="text-sm font-medium text-gray-300">
                         Campaign Results
                       </h4>
 
                       <button
                         phx-click="clear_results"
-                        class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                        class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200"
                       >
                         Clear
                       </button>
                     </div>
 
-                    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                    <div class="bg-gray-950 rounded-lg p-4">
                       {render_execution_result(@execution_result)}
                     </div>
                   </div>
@@ -665,12 +665,12 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
               </div>
             <% else %>
               <!-- No Operation Selected -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-12 text-center">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg p-12 text-center">
                 <.icon name="hero-map" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                <h3 class="text-lg font-medium text-white mb-2">
                   Select Strategic Operation
                 </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Choose an operation to begin strategic planning
                 </p>
               </div>
@@ -773,7 +773,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       type="text"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
     />
     """
   end
@@ -786,7 +786,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       type="number"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
     />
     """
   end
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     <textarea
       name={"params[#{@param.name}]"}
       rows="4"
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
     >{@value}</textarea>
     """
   end
@@ -813,9 +813,9 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
         name={"params[#{@param.name}]"}
         value="true"
         checked={@value}
-        class="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 focus:ring-2 focus:ring-indigo-500"
+        class="rounded border-white/10 bg-white/5 focus:ring-2 focus:ring-indigo-500"
       />
-      <span class="text-sm text-gray-700 dark:text-gray-300">Enable</span>
+      <span class="text-sm text-gray-300">Enable</span>
     </label>
     """
   end
@@ -826,7 +826,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     ~H"""
     <select
       name={"params[#{@param.name}]"}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
     >
       <%= for option <- @options do %>
         <option value={option} selected={option == @value}>
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
       name={"params[#{@param.name}]"}
       value={@value}
       placeholder="Comma-separated values"
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-2 focus:ring-indigo-500"
     />
     """
   end
@@ -859,14 +859,14 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     assigns = %{result: result}
 
     ~H"""
-    <div class="bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 dark:border-green-700 rounded-lg p-4">
+    <div class="bg-green-50 bg-green-500/10/20 border-l-4 border-green-500 border-green-700 rounded-lg p-4">
       <div class="flex items-start space-x-3">
-        <.icon name="hero-check-circle" class="h-6 w-6 text-green-600 dark:text-green-400 mt-0.5" />
+        <.icon name="hero-check-circle" class="h-6 w-6 text-green-400 mt-0.5" />
         <div class="flex-1">
-          <h5 class="text-sm font-bold text-green-800 dark:text-green-200">
+          <h5 class="text-sm font-bold text-green-800 text-green-300">
             Campaign Launched Successfully
           </h5>
-          <pre class="text-xs text-green-700 dark:text-green-300 mt-2 overflow-x-auto">{inspect(@result, pretty: true)}</pre>
+          <pre class="text-xs text-green-300 mt-2 overflow-x-auto">{inspect(@result, pretty: true)}</pre>
         </div>
       </div>
     </div>
@@ -877,14 +877,14 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     assigns = %{reason: reason}
 
     ~H"""
-    <div class="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 dark:border-red-700 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/10/20 border-l-4 border-red-500 border-red-700 rounded-lg p-4">
       <div class="flex items-start space-x-3">
-        <.icon name="hero-x-circle" class="h-6 w-6 text-red-600 dark:text-red-400 mt-0.5" />
+        <.icon name="hero-x-circle" class="h-6 w-6 text-red-400 mt-0.5" />
         <div>
-          <h5 class="text-sm font-bold text-red-800 dark:text-red-200">
+          <h5 class="text-sm font-bold text-red-800 text-red-300">
             Campaign Failed to Launch
           </h5>
-          <p class="text-sm text-red-700 dark:text-red-300 mt-1">
+          <p class="text-sm text-red-300 mt-1">
             {inspect(@reason)}
           </p>
         </div>
@@ -893,13 +893,13 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
     """
   end
 
-  defp planner_status_badge(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp planner_status_badge(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp planner_status_badge(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp planner_status_badge(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp planner_status_badge(:offline), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp planner_status_badge(:offline), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp planner_status_badge(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp planner_status_badge(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
 
   defp planner_status_text(:healthy), do: "Operational"
   defp planner_status_text(:degraded), do: "Degraded"
@@ -907,11 +907,11 @@ defmodule PrismaticWeb.Ops.StrategicOpsLive do
   defp planner_status_text(:checking), do: "Checking..."
   defp planner_status_text(_), do: "Unknown"
 
-  defp complexity_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp complexity_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp complexity_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp complexity_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp complexity_class(:high), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp complexity_class(:high), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp complexity_text(:low), do: "Low"
   defp complexity_text(:medium), do: "Medium"

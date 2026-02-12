@@ -388,17 +388,17 @@ defmodule PrismaticWeb.AgentBuilderLive do
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Agent Builder
           </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-gray-400">
             Create and configure custom agents for your workflow
           </p>
         </div>
 
         <.link
           navigate={~p"/agents"}
-          class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+          class="px-4 py-2 bg-white/5 text-gray-300 rounded-lg hover:bg-white/10 transition-colors"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4 mr-2 inline" /> Back to Agents
         </.link>
@@ -413,24 +413,24 @@ defmodule PrismaticWeb.AgentBuilderLive do
           :for={template <- @templates}
           phx-click="select_template"
           phx-value-template_id={template.id}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer hover:shadow-md transition-shadow border-2 border-transparent hover:border-blue-500 dark:hover:border-blue-400"
+          class="bg-white/[0.03] rounded-lg shadow-sm p-6 cursor-pointer hover:shadow-md transition-shadow border-2 border-transparent hover:border-blue-500 hover:border-blue-400"
         >
           <div class="flex items-start">
             <.icon
               name={template.icon}
-              class="h-8 w-8 text-blue-600 dark:text-blue-400 mr-3 flex-shrink-0"
+              class="h-8 w-8 text-blue-400 mr-3 flex-shrink-0"
             />
             <div class="flex-1">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 class="text-lg font-semibold text-white">
                 {template.name}
               </h3>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 {template.description}
               </p>
               <div class="mt-3 flex flex-wrap gap-2">
                 <span
                   :for={capability <- template.capabilities}
-                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
                 >
                   {capability}
                 </span>
@@ -443,14 +443,14 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Configuration Editor (if template selected) -->
       <div :if={@selected_template != nil} class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Configuration Form -->
-        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Configure {get_in(@selected_template, [:name])}
             </h2>
             <button
               phx-click="reset_config"
-              class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              class="text-sm text-gray-400 hover:text-white"
             >
               Reset to Defaults
             </button>
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
 
           <form phx-change="update_config" class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-sm font-medium text-gray-300 mb-1">
                 Agent Name <span class="text-red-500">*</span>
               </label>
               <input
@@ -471,31 +471,31 @@ defmodule PrismaticWeb.AgentBuilderLive do
                 type="text"
                 name="value"
                 value={Map.get(@agent_config, "name", "")}
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
                 placeholder="Enter agent name"
               />
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-sm font-medium text-gray-300 mb-1">
                 Description
               </label>
               <textarea
                 name="value"
                 rows="3"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
                 placeholder="Describe what this agent does"
               >{Map.get(@agent_config, "description", "")}</textarea>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Priority
                 </label>
                 <select
                   name="value"
-                  class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
                 >
                   <option value="low">Low</option>
                   <option value="normal" selected>Normal</option>
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Timeout (seconds)
                 </label>
                 <input
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
                   value={Map.get(@agent_config, "timeout_seconds", 30)}
                   min="1"
                   max="300"
-                  class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
                 />
               </div>
             </div>
@@ -524,9 +524,9 @@ defmodule PrismaticWeb.AgentBuilderLive do
                 type="checkbox"
                 name="value"
                 checked={Map.get(@agent_config, "enabled", true)}
-                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+              <label class="ml-2 block text-sm text-gray-300">
                 Enable agent immediately after deployment
               </label>
             </div>
@@ -535,12 +535,12 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Validation Errors -->
           <div
             :if={@validation_errors != []}
-            class="mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
+            class="mt-4 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg"
           >
-            <h3 class="text-sm font-medium text-red-800 dark:text-red-200 mb-2">
+            <h3 class="text-sm font-medium text-red-800 text-red-300 mb-2">
               Validation Errors:
             </h3>
-            <ul class="list-disc list-inside text-sm text-red-700 dark:text-red-300">
+            <ul class="list-disc list-inside text-sm text-red-300">
               <li :for={error <- @validation_errors}>{error}</li>
             </ul>
           </div>
@@ -548,9 +548,9 @@ defmodule PrismaticWeb.AgentBuilderLive do
     <!-- Test Results -->
           <div
             :if={@test_results != nil}
-            class="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg"
+            class="mt-4 p-4 bg-green-50 bg-green-500/10/20 border border-green-500/20 rounded-lg"
           >
-            <h3 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+            <h3 class="text-sm font-medium text-green-800 text-green-300 mb-2">
               Test Results: {get_in(@test_results, [:tests_passed])}/{get_in(@test_results, [
                 :tests_run
               ])} passed ({get_in(@test_results, [:duration_ms])}ms)
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
             <div class="mt-2 space-y-1">
               <p
                 :for={log <- get_in(@test_results, [:logs]) || []}
-                class="text-xs text-green-700 dark:text-green-300 font-mono"
+                class="text-xs text-green-300 font-mono"
               >
                 {log}
               </p>
@@ -594,32 +594,32 @@ defmodule PrismaticWeb.AgentBuilderLive do
         </div>
         
     <!-- Template Info -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Template Information
           </h3>
 
           <div class="space-y-4">
             <div>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Name</p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm font-medium text-gray-300">Name</p>
+              <p class="text-sm text-gray-400">
                 {get_in(@selected_template, [:name])}
               </p>
             </div>
 
             <div>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Description</p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm font-medium text-gray-300">Description</p>
+              <p class="text-sm text-gray-400">
                 {get_in(@selected_template, [:description])}
               </p>
             </div>
 
             <div>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Capabilities</p>
+              <p class="text-sm font-medium text-gray-300 mb-2">Capabilities</p>
               <div class="flex flex-wrap gap-2">
                 <span
                   :for={capability <- get_in(@selected_template, [:capabilities]) || []}
-                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                  class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
                 >
                   {capability}
                 </span>
@@ -627,8 +627,8 @@ defmodule PrismaticWeb.AgentBuilderLive do
             </div>
 
             <div>
-              <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Required Fields</p>
-              <ul class="list-disc list-inside text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm font-medium text-gray-300 mb-2">Required Fields</p>
+              <ul class="list-disc list-inside text-sm text-gray-400">
                 <li :for={field <- get_in(@selected_template, [:required_fields]) || []}>{field}</li>
               </ul>
             </div>
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.AgentBuilderLive do
 
           <button
             phx-click={JS.push("select_template", value: %{"template_id" => ""})}
-            class="mt-6 w-full px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+            class="mt-6 w-full px-4 py-2 bg-white/5 text-gray-300 rounded-lg hover:bg-white/10 transition-colors"
           >
             Choose Different Template
           </button>

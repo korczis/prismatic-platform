@@ -154,21 +154,21 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-debt-live">
+    <div class="p-6 bg-gray-950 min-h-screen" data-test="intelligence-debt-live">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Architecture Debt Monitor
             </h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Track, prioritize, and eliminate architecture debt across the platform
             </p>
           </div>
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
             aria-label="Refresh debt data"
           >
             Refresh
@@ -178,34 +178,34 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       
     <!-- Summary Cards -->
       <div class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Total Debt Items</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.total_items}</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Total Debt Items</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.total_items}</div>
           <div class={"text-xs mt-1 #{velocity_color(@summary.velocity)}"}>
             {velocity_label(@summary.velocity)} velocity
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Critical Items</div>
-          <div class="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">{@summary.critical_count}</div>
-          <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Critical Items</div>
+          <div class="text-3xl font-bold text-red-400 mt-1">{@summary.critical_count}</div>
+          <div class="text-xs text-gray-400 mt-1">
             Require immediate attention
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Debt Score</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Debt Score</div>
           <div class={"text-3xl font-bold mt-1 #{debt_score_color(@summary.debt_score)}"}>{@summary.debt_score}</div>
-          <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <div class="text-xs text-gray-400 mt-1">
             Lower is better (0 = debt-free)
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Payoff ETA</div>
-          <div class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{@summary.payoff_eta}</div>
-          <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400">Payoff ETA</div>
+          <div class="text-3xl font-bold text-white mt-1">{@summary.payoff_eta}</div>
+          <div class="text-xs text-gray-400 mt-1">
             At current payoff rate
           </div>
         </div>
@@ -213,8 +213,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       
     <!-- Velocity Chart -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Debt Velocity Trend
           </h2>
           <div class="h-64">
@@ -234,15 +234,15 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
     <!-- Category Breakdown + App Impact -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Category Breakdown -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Debt by Category
           </h2>
           <div class="space-y-3">
             <button
               phx-click="filter_category"
               phx-value-category="all"
-              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_category == nil, do: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300", else: "hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"}"}
+              class={"w-full text-left px-3 py-2 rounded-lg text-sm #{if @selected_category == nil, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
               aria-label="Show all categories"
             >
               All Categories ({@summary.total_items})
@@ -251,11 +251,11 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               <button
                 phx-click="filter_category"
                 phx-value-category={category}
-                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_category == category, do: "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300", else: "hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"}"}
+                class={"w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between #{if @selected_category == category, do: "bg-blue-50 bg-blue-500/10/20 text-blue-300", else: "hover:bg-white/5 text-gray-300"}"}
                 aria-label={"Filter by #{category}"}
               >
                 <span class="capitalize">{format_category(category)}</span>
-                <span class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full">
+                <span class="text-xs bg-white/5 px-2 py-0.5 rounded-full">
                   {count_by_category(category, @debt_items)}
                 </span>
               </button>
@@ -264,16 +264,16 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
         </div>
         
     <!-- App Impact -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Impact by Application
           </h2>
           <div class="space-y-3">
             <%= for app <- @app_impact do %>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-700 dark:text-gray-300">{app.name}</span>
+                <span class="text-sm text-gray-300">{app.name}</span>
                 <div class="flex items-center gap-2">
-                  <div class="w-32 bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                  <div class="w-32 bg-white/10 rounded-full h-2 bg-white/5">
                     <div
                       class={"h-2 rounded-full #{impact_bar_color(app.impact_score)}"}
                       style={"width: #{min(100, app.impact_score)}%"}
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
                     >
                     </div>
                   </div>
-                  <span class="text-xs text-gray-500 dark:text-gray-400 w-8 text-right">
+                  <span class="text-xs text-gray-400 w-8 text-right">
                     {app.debt_count}
                   </span>
                 </div>
@@ -296,18 +296,18 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       
     <!-- Debt Items Table -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Debt Items
             <%= if @selected_category do %>
-              <span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+              <span class="text-sm font-normal text-gray-400 ml-2">
                 (filtered: {format_category(@selected_category)})
               </span>
             <% end %>
           </h2>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400" role="table">
-              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <table class="w-full text-sm text-left text-gray-400" role="table">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                 <tr>
                   <th
                     scope="col"
@@ -342,14 +342,14 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               </thead>
               <tbody>
                 <%= for item <- filtered_debt_items(@debt_items, @selected_category) do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
                     <td class="px-6 py-4 capitalize">{format_category(item.category)}</td>
                     <td class="px-6 py-4">
                       <span class={"px-2 py-1 rounded text-xs font-medium #{severity_class(item.severity)}"}>
                         {item.severity}
                       </span>
                     </td>
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 font-medium text-white">
                       {item.description}
                     </td>
                     <td class="px-6 py-4">{item.application}</td>
@@ -370,28 +370,28 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/quality"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Quality Predictions</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Quality Predictions</h3>
+          <p class="text-sm text-gray-400">
             ML-powered quality score forecasting
           </p>
         </.link>
         <.link
           navigate="/intelligence/integration"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Integration Health</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Integration Health</h3>
+          <p class="text-sm text-gray-400">
             Cross-application integration health map
           </p>
         </.link>
         <.link
           navigate="/intelligence/healing"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Self-Healing</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Self-Healing</h3>
+          <p class="text-sm text-gray-400">
             Autonomous healing operations status
           </p>
         </.link>
@@ -588,31 +588,31 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
   defp format_category(category) when is_atom(category), do: to_string(category)
   defp format_category(category) when is_binary(category), do: category
 
-  defp velocity_color(:decreasing), do: "text-green-600 dark:text-green-400"
-  defp velocity_color(:stable), do: "text-blue-600 dark:text-blue-400"
-  defp velocity_color(:increasing), do: "text-red-600 dark:text-red-400"
+  defp velocity_color(:decreasing), do: "text-green-400"
+  defp velocity_color(:stable), do: "text-blue-400"
+  defp velocity_color(:increasing), do: "text-red-400"
 
   defp velocity_label(:decreasing), do: "Decreasing"
   defp velocity_label(:stable), do: "Stable"
   defp velocity_label(:increasing), do: "Increasing"
 
-  defp debt_score_color(score) when score <= 10, do: "text-green-600 dark:text-green-400"
-  defp debt_score_color(score) when score <= 30, do: "text-yellow-600 dark:text-yellow-400"
-  defp debt_score_color(_), do: "text-red-600 dark:text-red-400"
+  defp debt_score_color(score) when score <= 10, do: "text-green-400"
+  defp debt_score_color(score) when score <= 30, do: "text-yellow-400"
+  defp debt_score_color(_), do: "text-red-400"
 
-  defp severity_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp severity_class("high"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp severity_class("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
-  defp severity_class("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_class("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp severity_class("low"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp severity_class("low"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp severity_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp impact_color(impact) when impact >= 8, do: "text-red-600 dark:text-red-400"
-  defp impact_color(impact) when impact >= 5, do: "text-yellow-600 dark:text-yellow-400"
-  defp impact_color(_), do: "text-green-600 dark:text-green-400"
+  defp impact_color(impact) when impact >= 8, do: "text-red-400"
+  defp impact_color(impact) when impact >= 5, do: "text-yellow-400"
+  defp impact_color(_), do: "text-green-400"
 
   defp impact_bar_color(score) when score >= 70, do: "bg-red-600"
   defp impact_bar_color(score) when score >= 40, do: "bg-yellow-500"

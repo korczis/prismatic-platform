@@ -49,19 +49,19 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
       <!-- Connection Status Indicator -->
       <div class="relative flex items-center gap-1.5">
         <.connection_indicator status={@connection_status} />
-        <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
+        <span class="text-xs font-medium text-gray-300">
           {@connection_status.label}
         </span>
       </div>
       
     <!-- Last Heartbeat Timestamp -->
-      <div class="text-xs text-gray-500 dark:text-gray-400">
+      <div class="text-xs text-gray-400">
         Last sync: {@connection_status.time_ago}
       </div>
       
     <!-- Connection Quality Badge (if degraded) -->
       <%= if @connection_status.quality == :degraded do %>
-        <span class="px-2 py-0.5 text-xs font-medium rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+        <span class="px-2 py-0.5 text-xs font-medium rounded bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
           Slow Connection
         </span>
       <% end %>
@@ -85,7 +85,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
       
     <!-- Pulse Animation (when connected) -->
       <%= if @status.quality == :healthy do %>
-        <span class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 dark:bg-green-500 opacity-75 animate-ping">
+        <span class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 bg-green-500 opacity-75 animate-ping">
         </span>
       <% end %>
     </div>
@@ -133,11 +133,11 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
     end
   end
 
-  defp connection_dot_class(:healthy), do: "bg-green-500 dark:bg-green-400"
+  defp connection_dot_class(:healthy), do: "bg-green-500 bg-green-400"
 
-  defp connection_dot_class(:degraded), do: "bg-yellow-500 dark:bg-yellow-400"
+  defp connection_dot_class(:degraded), do: "bg-yellow-500 bg-yellow-400"
 
-  defp connection_dot_class(:disconnected), do: "bg-red-500 dark:bg-red-400"
+  defp connection_dot_class(:disconnected), do: "bg-red-500 bg-red-400"
 
   defp format_time_ago(seconds) when seconds < 1, do: "just now"
   defp format_time_ago(seconds) when seconds < 60, do: "#{seconds}s ago"

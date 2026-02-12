@@ -393,8 +393,8 @@ defmodule PrismaticWeb.Admin.OpsLive do
     ~H"""
     <div class="p-6">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Operations Dashboard</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 class="text-3xl font-bold text-white">Operations Dashboard</h1>
+        <p class="mt-2 text-gray-400">
           Real-time platform monitoring and management
         </p>
       </div>
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="mb-6 border-b border-white/5">
         <nav class="flex space-x-4">
           <.tab_button
             active={@active_tab == "overview"}
@@ -470,10 +470,10 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp health_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{@title}</p>
+          <p class="text-sm text-gray-400">{@title}</p>
           <p class="text-2xl font-bold mt-1">
             <span class={status_color(@status)}>
               {status_text(@status)}
@@ -490,11 +490,11 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">{@title}</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-1">{@value}</p>
+          <p class="text-sm text-gray-400">{@title}</p>
+          <p class="text-2xl font-bold text-white mt-1">{@value}</p>
         </div>
         <div class="text-blue-500">
           <.icon name={@icon} class="w-8 h-8" />
@@ -510,8 +510,8 @@ defmodule PrismaticWeb.Admin.OpsLive do
       class={[
         "px-4 py-2 font-medium text-sm rounded-t-lg",
         if(@active,
-          do: "text-blue-600 border-b-2 border-blue-600 dark:text-blue-400 dark:border-blue-400",
-          else: "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+          do: "text-blue-600 border-b-2 border-blue-600 text-blue-400 border-blue-400",
+          else: "text-gray-600 hover:text-white text-gray-400 hover:text-white"
         )
       ]}
       {@rest}
@@ -524,9 +524,9 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp overview_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold mb-4">System Overview</h3>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           Operational dashboard showing real-time platform metrics and health status.
         </p>
       </div>
@@ -536,25 +536,25 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp processes_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+    <div class="bg-white/[0.03] rounded-lg shadow">
       <table class="w-full">
-        <thead class="bg-gray-50 dark:bg-gray-700">
+        <thead class="bg-white/[0.03]">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
               Process
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
               Status
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
               Uptime
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="divide-y divide-white/5">
           <%= for process <- @processes do %>
             <tr>
-              <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">
+              <td class="px-6 py-4 text-sm font-medium text-white">
                 {process.name}
               </td>
               <td class="px-6 py-4 text-sm">
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.Admin.OpsLive do
                   {process.status}
                 </span>
               </td>
-              <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">
+              <td class="px-6 py-4 text-sm text-gray-400">
                 {process.uptime}
               </td>
             </tr>
@@ -576,16 +576,16 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp resources_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <h3 class="text-lg font-semibold mb-4">Resource Utilization</h3>
         <div class="space-y-4">
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Processes: {@resource_usage.processes.count} / {@resource_usage.processes.limit}
             </p>
           </div>
           <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Schedulers: {@resource_usage.cpu.schedulers_online} / {@resource_usage.cpu.schedulers}
             </p>
           </div>
@@ -597,14 +597,14 @@ defmodule PrismaticWeb.Admin.OpsLive do
 
   defp alerts_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <h3 class="text-lg font-semibold mb-4">Active Alerts</h3>
       <%= if Enum.empty?(@alerts) do %>
-        <p class="text-gray-600 dark:text-gray-400">No active alerts</p>
+        <p class="text-gray-400">No active alerts</p>
       <% else %>
         <ul class="space-y-2">
           <%= for alert <- @alerts do %>
-            <li class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+            <li class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
               {alert.message}
             </li>
           <% end %>
@@ -614,10 +614,10 @@ defmodule PrismaticWeb.Admin.OpsLive do
     """
   end
 
-  defp status_color(:healthy), do: "text-green-600 dark:text-green-400"
-  defp status_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
-  defp status_color(:unhealthy), do: "text-red-600 dark:text-red-400"
-  defp status_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp status_color(:healthy), do: "text-green-400"
+  defp status_color(:degraded), do: "text-yellow-400"
+  defp status_color(:unhealthy), do: "text-red-400"
+  defp status_color(_), do: "text-gray-400"
 
   defp status_text(:healthy), do: "Healthy"
   defp status_text(:degraded), do: "Degraded"
@@ -626,10 +626,10 @@ defmodule PrismaticWeb.Admin.OpsLive do
   defp status_text(_), do: "Unknown"
 
   defp status_badge_class(:running) do
-    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+    "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 bg-green-500/10/30 text-green-400"
   end
 
   defp status_badge_class(_) do
-    "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-400"
+    "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-200 bg-white/5 text-gray-400"
   end
 end

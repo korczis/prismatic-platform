@@ -68,19 +68,19 @@ defmodule PrismaticWeb.Components.DataTables do
   def data_table(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700",
+      "bg-white/[0.03] rounded-xl shadow-lg border border-white/5",
       @class
     ]}>
       <!-- Table Header -->
       <%= if @title || @description || @searchable || @actions != [] do %>
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="p-6 border-b border-white/5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div>
               <%= if @title do %>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
+                <h3 class="text-lg font-semibold text-white">{@title}</h3>
               <% end %>
               <%= if @description do %>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+                <p class="mt-1 text-sm text-gray-400">{@description}</p>
               <% end %>
             </div>
 
@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Components.DataTables do
                     placeholder="Search..."
                     phx-hook="TableSearch"
                     data-table-id={@id}
-                    class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   />
                 </div>
               <% end %>
@@ -128,9 +128,9 @@ defmodule PrismaticWeb.Components.DataTables do
       
     <!-- Table Container -->
       <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
           <!-- Table Head -->
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <%= if @selectable do %>
                 <th scope="col" class="p-4">
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Components.DataTables do
                       type="checkbox"
                       phx-hook="TableSelectAll"
                       data-table-id={@id}
-                      class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <label for={"#{@id}-select-all"} class="sr-only">Select all</label>
                   </div>
@@ -155,7 +155,7 @@ defmodule PrismaticWeb.Components.DataTables do
                       phx-hook="TableSort"
                       data-table-id={@id}
                       data-column={column.key}
-                      class="flex items-center space-x-1 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
+                      class="flex items-center space-x-1 hover:text-white transition-colors duration-200"
                     >
                       <span>{column.label}</span>
                       <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -181,9 +181,9 @@ defmodule PrismaticWeb.Components.DataTables do
           </thead>
           
     <!-- Table Body -->
-          <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
+          <tbody class="bg-white divide-y divide-white/5 bg-white/[0.03] divide-white/5">
             <%= for {row, index} <- Enum.with_index(@data) do %>
-              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+              <tr class="hover:bg-white/5 transition-colors duration-200">
                 <%= if @selectable do %>
                   <td class="w-4 p-4">
                     <div class="flex items-center">
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.Components.DataTables do
                         phx-hook="TableRowSelect"
                         data-table-id={@id}
                         data-row-index={index}
-                        class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                        class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                       />
                       <label for={"#{@id}-checkbox-#{index}"} class="sr-only">Select row</label>
                     </div>
@@ -243,18 +243,18 @@ defmodule PrismaticWeb.Components.DataTables do
   def simple_table(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden",
+      "bg-white/[0.03] rounded-xl shadow-md border border-white/5 overflow-hidden",
       @class
     ]}>
       <%= if @title do %>
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">{@title}</h3>
         </div>
       <% end %>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <%= for column <- @columns do %>
                 <th scope="col" class="px-6 py-3">
@@ -263,9 +263,9 @@ defmodule PrismaticWeb.Components.DataTables do
               <% end %>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
+          <tbody class="bg-white divide-y divide-white/5 bg-white/[0.03] divide-white/5">
             <%= for row <- @data do %>
-              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+              <tr class="hover:bg-white/5 transition-colors duration-200">
                 <%= for column <- @columns do %>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <%!-- Security: Access map directly without atom conversion (prevents atom exhaustion) --%>
@@ -290,14 +290,14 @@ defmodule PrismaticWeb.Components.DataTables do
   @spec stats_table(term()) :: term()
   def stats_table(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">{@title}</h3>
       </div>
 
-      <div class="divide-y divide-gray-200 dark:divide-gray-700">
+      <div class="divide-y divide-white/5">
         <%= for stat <- @stats do %>
-          <div class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+          <div class="px-6 py-4 flex items-center justify-between hover:bg-white/5 transition-colors duration-200">
             <div class="flex items-center space-x-3">
               <%= if Map.has_key?(stat, :icon) do %>
                 <div class={[
@@ -308,11 +308,11 @@ defmodule PrismaticWeb.Components.DataTables do
                 </div>
               <% end %>
               <div>
-                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                <p class="text-sm font-medium text-white">
                   {stat.label}
                 </p>
                 <%= if Map.has_key?(stat, :description) do %>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <p class="text-xs text-gray-400">
                     {stat.description}
                   </p>
                 <% end %>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Components.DataTables do
             </div>
 
             <div class="flex items-center space-x-2">
-              <span class="text-lg font-bold text-gray-900 dark:text-white">
+              <span class="text-lg font-bold text-white">
                 {stat.value}
               </span>
               <%= if Map.has_key?(stat, :change) do %>
@@ -353,27 +353,27 @@ defmodule PrismaticWeb.Components.DataTables do
               {String.first(to_string(@value)) |> String.upcase()}
             </span>
           </div>
-          <span class="font-medium text-gray-900 dark:text-white">{@value}</span>
+          <span class="font-medium text-white">{@value}</span>
         </div>
         """
 
       "date" ->
         ~H"""
-        <span class="text-gray-900 dark:text-white">
+        <span class="text-white">
           {format_date(@value)}
         </span>
         """
 
       "currency" ->
         ~H"""
-        <span class="font-medium text-gray-900 dark:text-white">
+        <span class="font-medium text-white">
           {format_currency(@value)}
         </span>
         """
 
       "percentage" ->
         ~H"""
-        <span class="font-medium text-gray-900 dark:text-white">
+        <span class="font-medium text-white">
           {format_percentage(@value)}
         </span>
         """
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Components.DataTables do
         ~H"""
         <a
           href={Map.get(@column, :href, "#")}
-          class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-medium"
+          class="text-indigo-400 hover:text-indigo-500 hover:text-indigo-300 font-medium"
         >
           {@value}
         </a>
@@ -390,7 +390,7 @@ defmodule PrismaticWeb.Components.DataTables do
 
       _ ->
         ~H"""
-        <span class="text-gray-900 dark:text-white">{@value}</span>
+        <span class="text-white">{@value}</span>
         """
     end
   end
@@ -400,13 +400,13 @@ defmodule PrismaticWeb.Components.DataTables do
     <span class={[
       "inline-flex px-2 py-1 text-xs font-medium rounded-full",
       case String.downcase(to_string(@status)) do
-        "active" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "inactive" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-        "pending" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        "error" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        "success" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        _ -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+        "active" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "inactive" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+        "pending" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "error" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "success" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        _ -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -419,9 +419,9 @@ defmodule PrismaticWeb.Components.DataTables do
     <div class={[
       "flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium",
       case @trend do
-        "up" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "down" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "up" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "down" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
       end
     ]}>
       <%= case @trend do %>
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.Components.DataTables do
       <button
         id={"#{@table_id}-export-dropdown"}
         data-dropdown-toggle={"#{@table_id}-export-menu"}
-        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 transition-colors duration-200"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
         type="button"
       >
         <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -483,16 +483,16 @@ defmodule PrismaticWeb.Components.DataTables do
 
       <div
         id={"#{@table_id}-export-menu"}
-        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 bg-white/5"
       >
-        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+        <ul class="py-2 text-sm text-gray-200">
           <li>
             <button
               id={"#{@table_id}-export-csv"}
               phx-hook="TableExport"
               data-table-id={@table_id}
               data-format="csv"
-              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
             >
               Export as CSV
             </button>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Components.DataTables do
               phx-hook="TableExport"
               data-table-id={@table_id}
               data-format="excel"
-              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
             >
               Export as Excel
             </button>
@@ -514,7 +514,7 @@ defmodule PrismaticWeb.Components.DataTables do
               phx-hook="TableExport"
               data-table-id={@table_id}
               data-format="pdf"
-              class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+              class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
             >
               Export as PDF
             </button>
@@ -531,7 +531,7 @@ defmodule PrismaticWeb.Components.DataTables do
       <button
         id={"#{@table_id}-bulk-actions"}
         data-dropdown-toggle={"#{@table_id}-bulk-menu"}
-        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 transition-colors duration-200"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
         type="button"
       >
         Actions
@@ -542,9 +542,9 @@ defmodule PrismaticWeb.Components.DataTables do
 
       <div
         id={"#{@table_id}-bulk-menu"}
-        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 bg-white/5"
       >
-        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+        <ul class="py-2 text-sm text-gray-200">
           <%= for action <- @actions do %>
             <li>
               <button
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.Components.DataTables do
                 phx-hook="BulkAction"
                 data-table-id={@table_id}
                 data-action={action.key}
-                class="block w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                class="block w-full text-left px-4 py-2 hover:bg-white/5 hover:text-white"
               >
                 {action.label}
               </button>
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.Components.DataTables do
       <button
         id={"row-actions-#{@index}"}
         data-dropdown-toggle={"row-menu-#{@index}"}
-        class="inline-flex items-center p-1 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100"
+        class="inline-flex items-center p-1 text-sm font-medium text-center text-gray-500 hover:text-gray-200 rounded-lg focus:outline-none text-gray-400 hover:text-gray-100"
         type="button"
       >
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -580,13 +580,13 @@ defmodule PrismaticWeb.Components.DataTables do
 
       <div
         id={"row-menu-#{@index}"}
-        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+        class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 bg-white/5"
       >
-        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+        <ul class="py-2 text-sm text-gray-200">
           <li>
             <a
               href="#"
-              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+              class="block px-4 py-2 hover:bg-white/5 hover:text-white"
             >
               View Details
             </a>
@@ -594,7 +594,7 @@ defmodule PrismaticWeb.Components.DataTables do
           <li>
             <a
               href="#"
-              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+              class="block px-4 py-2 hover:bg-white/5 hover:text-white"
             >
               Edit
             </a>
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.Components.DataTables do
           <li>
             <a
               href="#"
-              class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white text-red-600 dark:text-red-400"
+              class="block px-4 py-2 hover:bg-white/5 hover:text-white text-red-400"
             >
               Delete
             </a>
@@ -623,11 +623,11 @@ defmodule PrismaticWeb.Components.DataTables do
     assigns = assign(assigns, :current_page, current_page)
 
     ~H"""
-    <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+    <div class="px-6 py-4 border-t border-white/5">
       <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <div class="flex items-center space-x-2 text-sm text-gray-400">
           <span>Showing</span>
-          <select class="px-2 py-1 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+          <select class="px-2 py-1 border border-white/10 rounded text-sm bg-white/[0.03] text-white">
             <option value="10">10</option>
             <option value="25">25</option>
             <option value="50">50</option>
@@ -637,24 +637,24 @@ defmodule PrismaticWeb.Components.DataTables do
         </div>
 
         <nav class="flex items-center space-x-1">
-          <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+          <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-l-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white">
             Previous
           </button>
 
           <%= for page <- 1..min(@total_pages, 5) do %>
             <button class={[
-              "px-3 py-2 text-sm font-medium border border-gray-300 dark:border-gray-700",
+              "px-3 py-2 text-sm font-medium border border-white/10",
               if page == @current_page do
-                "text-indigo-600 bg-indigo-50 border-indigo-300 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-600"
+                "text-indigo-600 bg-indigo-50 border-indigo-300 bg-indigo-500/10 text-indigo-400 border-indigo-600"
               else
-                "text-gray-500 bg-white hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                "text-gray-500 bg-white hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] text-gray-400 hover:bg-white/5 hover:text-white"
               end
             ]}>
               {page}
             </button>
           <% end %>
 
-          <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white">
+          <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-r-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5 hover:text-white">
             Next
           </button>
         </nav>

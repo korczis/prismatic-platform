@@ -111,19 +111,19 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
         <div class="flex items-center justify-between">
           <.link
             navigate="/kernel/llm"
-            class="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+            class="inline-flex items-center text-sm text-gray-600 hover:text-white text-gray-400 hover:text-white"
           >
             <.icon name="arrow-left" class="w-4 h-4 mr-2" /> Back to LLM Backends
           </.link>
         </div>
         <!-- Backend Header -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 {@backend_display_name}
               </h1>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-gray-400 mt-1">
                 Backend: {@backend_name}
               </p>
             </div>
@@ -163,86 +163,86 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
           </div>
 
           <div :if={@backend_info} class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</div>
+            <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="text-sm text-gray-400 mb-1">Status</div>
               <.backend_status_badge status={@backend_info.status} />
             </div>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Configuration</div>
+            <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="text-sm text-gray-400 mb-1">Configuration</div>
               <.backend_config_badge config={@backend_info.config_status} />
             </div>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Response Time</div>
-              <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="text-sm text-gray-400 mb-1">Response Time</div>
+              <div class="text-lg font-semibold text-white">
                 {if @backend_info.response_time_ms,
                   do: "#{@backend_info.response_time_ms}ms",
                   else: "N/A"}
               </div>
             </div>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-              <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Success Rate</div>
-              <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg p-4">
+              <div class="text-sm text-gray-400 mb-1">Success Rate</div>
+              <div class="text-lg font-semibold text-white">
                 {if @backend_info.success_rate, do: "#{@backend_info.success_rate}%", else: "N/A"}
               </div>
             </div>
           </div>
         </div>
         <!-- Configuration Details -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Configuration
           </h2>
           <div :if={@config} class="space-y-3">
             <div :for={{key, value} <- @config} class="flex items-start">
-              <dt class="w-1/3 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <dt class="w-1/3 text-sm font-medium text-gray-400">
                 {key |> to_string() |> String.replace("_", " ") |> String.capitalize()}
               </dt>
-              <dd class="w-2/3 text-sm text-gray-900 dark:text-white font-mono">
+              <dd class="w-2/3 text-sm text-white font-mono">
                 {format_config_value(key, value)}
               </dd>
             </div>
           </div>
           <div :if={!@config} class="text-center py-8">
-            <p class="text-gray-500 dark:text-gray-400">No configuration available</p>
+            <p class="text-gray-400">No configuration available</p>
           </div>
         </div>
         <!-- Performance Metrics -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Performance Metrics
           </h2>
           <div :if={@backend_info} class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="text-center">
-              <div class="text-3xl font-bold text-gray-900 dark:text-white">
+              <div class="text-3xl font-bold text-white">
                 {Number.Delimit.number_to_delimited(@backend_info.requests_total)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Requests</div>
+              <div class="text-sm text-gray-400 mt-1">Total Requests</div>
             </div>
             <div class="text-center">
-              <div class="text-3xl font-bold text-red-600 dark:text-red-400">
+              <div class="text-3xl font-bold text-red-400">
                 {Number.Delimit.number_to_delimited(@backend_info.error_count)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Errors</div>
+              <div class="text-sm text-gray-400 mt-1">Total Errors</div>
             </div>
             <div class="text-center">
-              <div class="text-3xl font-bold text-gray-900 dark:text-white">
+              <div class="text-3xl font-bold text-white">
                 {if @backend_info.response_time_ms,
                   do: "#{@backend_info.response_time_ms}ms",
                   else: "N/A"}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Avg Response Time</div>
+              <div class="text-sm text-gray-400 mt-1">Avg Response Time</div>
             </div>
           </div>
         </div>
         <!-- Test Playground -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-white">
               Test Playground
             </h2>
             <button
               phx-click="toggle_test_mode"
-              class="inline-flex items-center px-3 py-1.5 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-3 py-1.5 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               {if @test_mode, do: "Hide", else: "Show"} Playground
             </button>
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
               <div>
                 <label
                   for="test-prompt"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  class="block text-sm font-medium text-gray-300 mb-2"
                 >
                   Test Prompt
                 </label>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
                   id="test-prompt"
                   name="prompt"
                   rows="4"
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                  class="block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   placeholder="Enter a test prompt to send to the LLM backend..."
                 >
                 </textarea>
@@ -276,31 +276,31 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
               </div>
             </form>
 
-            <div :if={@test_result} class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-md">
-              <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Result:</h3>
-              <pre class="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+            <div :if={@test_result} class="mt-4 p-4 bg-white/[0.03] rounded-md">
+              <h3 class="text-sm font-medium text-white mb-2">Result:</h3>
+              <pre class="text-xs text-gray-300 whitespace-pre-wrap">
                 {@test_result}
               </pre>
             </div>
           </div>
 
-          <div :if={!@test_mode} class="text-center py-8 text-gray-500 dark:text-gray-400">
+          <div :if={!@test_mode} class="text-center py-8 text-gray-400">
             Click "Show Playground" to test this backend
           </div>
         </div>
         <!-- Error Log -->
         <div
           :if={@backend_info && @backend_info.last_error}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6"
+          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6"
         >
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Last Error
           </h2>
-          <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md p-4">
-            <p class="text-sm text-red-800 dark:text-red-300 font-mono">
+          <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-md p-4">
+            <p class="text-sm text-red-300 font-mono">
               {@backend_info.last_error}
             </p>
-            <p class="text-xs text-red-600 dark:text-red-400 mt-2">
+            <p class="text-xs text-red-400 mt-2">
               Last checked: {Calendar.strftime(@backend_info.last_check, "%Y-%m-%d %H:%M:%S")}
             </p>
           </div>
@@ -372,19 +372,19 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
     {color_class, text, icon} =
       case assigns.status do
         :healthy ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Healthy", "check-circle"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Healthy", "check-circle"}
 
         :degraded ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Degraded", "exclamation-triangle"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Degraded", "exclamation-triangle"}
 
         :unhealthy ->
-          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Unhealthy", "x-circle"}
+          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Unhealthy", "x-circle"}
 
         :offline ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Offline", "minus-circle"}
+          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Offline", "minus-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
+          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)
@@ -403,16 +403,16 @@ defmodule PrismaticWeb.KernelLlmDetailLive do
     {color_class, text, icon} =
       case assigns.config do
         :configured ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "Configured", "check-circle"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Configured", "check-circle"}
 
         :missing ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "Missing", "exclamation-triangle"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Missing", "exclamation-triangle"}
 
         :invalid ->
-          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "Invalid", "x-circle"}
+          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Invalid", "x-circle"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300", "Unknown", "question-mark-circle"}
+          {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-300", "Unknown", "question-mark-circle"}
       end
 
     assigns = assign(assigns, :color_class, color_class)

@@ -35,33 +35,33 @@ defmodule PrismaticWeb.SettingsSystemLive do
     <div class="p-6">
       <!-- Settings Navigation Tabs -->
       <div class="mb-6">
-        <div class="border-b border-gray-200 dark:border-gray-700">
+        <div class="border-b border-white/5">
           <nav class="-mb-px flex space-x-8" aria-label="Tabs">
             <button
               phx-click="switch_tab"
               phx-value-tab="general"
-              class={"border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "general", do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"}"}
+              class={"border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "general", do: "border-blue-500 text-blue-400 border-blue-400", else: "text-gray-500 hover:text-gray-400 hover:text-gray-300"}"}
             >
               General
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="storage"
-              class={"border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "storage", do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"}"}
+              class={"border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "storage", do: "border-blue-500 text-blue-400 border-blue-400", else: "text-gray-500 hover:text-gray-400 hover:text-gray-300"}"}
             >
               Storage
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="performance"
-              class={"border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "performance", do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"}"}
+              class={"border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "performance", do: "border-blue-500 text-blue-400 border-blue-400", else: "text-gray-500 hover:text-gray-400 hover:text-gray-300"}"}
             >
               Performance
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="logging"
-              class={"border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "logging", do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400", else: "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"}"}
+              class={"border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm #{if @active_tab == "logging", do: "border-blue-500 text-blue-400 border-blue-400", else: "text-gray-500 hover:text-gray-400 hover:text-gray-300"}"}
             >
               Logging
             </button>
@@ -72,14 +72,14 @@ defmodule PrismaticWeb.SettingsSystemLive do
     <!-- Settings Content -->
       <%= case @active_tab do %>
         <% "general" -> %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">General Settings</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">General Settings</h3>
 
             <form phx-submit="save_general_settings" class="space-y-6">
               <div>
                 <label
                   for="system_name"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   System Name
                 </label>
@@ -88,14 +88,14 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   id="system_name"
                   name="system_name"
                   value={@settings.general.system_name}
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
               <div>
                 <label
                   for="admin_email"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Administrator Email
                 </label>
@@ -104,21 +104,21 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   id="admin_email"
                   name="admin_email"
                   value={@settings.general.admin_email}
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
               <div>
                 <label
                   for="timezone"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Default Timezone
                 </label>
                 <select
                   id="timezone"
                   name="timezone"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 >
                   <option value="UTC" selected={@settings.general.timezone == "UTC"}>UTC</option>
                   <option
@@ -154,11 +154,11 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   name="maintenance_mode"
                   type="checkbox"
                   checked={@settings.general.maintenance_mode}
-                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                 />
                 <label
                   for="maintenance_mode"
-                  class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  class="ml-2 block text-sm text-white text-gray-300"
                 >
                   Maintenance Mode
                 </label>
@@ -173,21 +173,21 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "storage" -> %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Storage Settings</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">Storage Settings</h3>
 
             <form phx-submit="save_storage_settings" class="space-y-6">
               <div>
                 <label
                   for="default_adapter"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Default Storage Adapter
                 </label>
                 <select
                   id="default_adapter"
                   name="default_adapter"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 >
                   <option value="ets" selected={@settings.storage.default_adapter == "ets"}>
                     ETS Cache
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
               <div>
                 <label
                   for="backup_retention"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Backup Retention (days)
                 </label>
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   value={@settings.storage.backup_retention_days}
                   min="1"
                   max="365"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
@@ -234,9 +234,9 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   name="auto_backup"
                   type="checkbox"
                   checked={@settings.storage.auto_backup_enabled}
-                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                 />
-                <label for="auto_backup" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                <label for="auto_backup" class="ml-2 block text-sm text-white text-gray-300">
                   Enable Automatic Backups
                 </label>
               </div>
@@ -250,8 +250,8 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "performance" -> %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Performance Settings
             </h3>
 
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
               <div>
                 <label
                   for="cache_size"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Cache Size (MB)
                 </label>
@@ -270,14 +270,14 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   value={@settings.performance.cache_size_mb}
                   min="64"
                   max="8192"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
               <div>
                 <label
                   for="connection_pool_size"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Connection Pool Size
                 </label>
@@ -288,14 +288,14 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   value={@settings.performance.connection_pool_size}
                   min="5"
                   max="100"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
               <div>
                 <label
                   for="query_timeout"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Query Timeout (seconds)
                 </label>
@@ -306,7 +306,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   value={@settings.performance.query_timeout_seconds}
                   min="1"
                   max="300"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
@@ -319,21 +319,21 @@ defmodule PrismaticWeb.SettingsSystemLive do
             </form>
           </div>
         <% "logging" -> %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Logging Settings</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">Logging Settings</h3>
 
             <form phx-submit="save_logging_settings" class="space-y-6">
               <div>
                 <label
                   for="log_level"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Log Level
                 </label>
                 <select
                   id="log_level"
                   name="log_level"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 >
                   <option value="debug" selected={@settings.logging.log_level == "debug"}>
                     Debug
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
               <div>
                 <label
                   for="log_retention"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  class="block text-sm font-medium text-gray-300"
                 >
                   Log Retention (days)
                 </label>
@@ -362,7 +362,7 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   value={@settings.logging.log_retention_days}
                   min="1"
                   max="90"
-                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="mt-1 block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 />
               </div>
 
@@ -372,11 +372,11 @@ defmodule PrismaticWeb.SettingsSystemLive do
                   name="enable_audit_log"
                   type="checkbox"
                   checked={@settings.logging.audit_log_enabled}
-                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                 />
                 <label
                   for="enable_audit_log"
-                  class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                  class="ml-2 block text-sm text-white text-gray-300"
                 >
                   Enable Audit Logging
                 </label>

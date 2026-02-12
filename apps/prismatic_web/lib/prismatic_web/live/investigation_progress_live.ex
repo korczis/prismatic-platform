@@ -216,23 +216,23 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="max-w-6xl mx-auto p-6 bg-white dark:bg-gray-900 min-h-screen">
+    <div class="max-w-6xl mx-auto p-6 bg-gray-950 min-h-screen">
       <!-- Header with case info -->
       <div class="mb-8">
         <%= if @loading do %>
           <div class="animate-pulse">
-            <div class="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/3 mb-2"></div>
-            <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
+            <div class="h-8 bg-white/10 rounded w-1/3 mb-2"></div>
+            <div class="h-4 bg-white/10 rounded w-1/4"></div>
           </div>
         <% else %>
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 Investigation: {if @run.case, do: @run.case.identifier, else: "Unknown"}
               </h1>
-              <p class="text-gray-500 dark:text-gray-400 mt-1">
+              <p class="text-gray-400 mt-1">
                 <%= if @run.case do %>
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 mr-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 mr-2">
                     {format_identifier_type(@run.case.identifier_type)}
                   </span>
                 <% end %>
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       </div>
 
       <%= if @error do %>
-        <div class="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div class="mb-6 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex">
             <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -258,8 +258,8 @@ defmodule PrismaticWeb.InvestigationProgressLive do
               />
             </svg>
             <div class="ml-3">
-              <h3 class="text-sm font-medium text-red-800 dark:text-red-200">Error</h3>
-              <p class="mt-1 text-sm text-red-700 dark:text-red-300">{@error}</p>
+              <h3 class="text-sm font-medium text-red-800 text-red-300">Error</h3>
+              <p class="mt-1 text-sm text-red-300">{@error}</p>
             </div>
           </div>
         </div>
@@ -268,26 +268,26 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <%= unless @loading do %>
         <!-- Phase Stepper -->
         <div class="mb-8">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Investigation Phases</h2>
+          <h2 class="text-lg font-semibold text-white mb-4">Investigation Phases</h2>
           {render_phase_stepper(assigns)}
         </div>
         
     <!-- Progress Bar -->
-        <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Progress</span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <span class="text-sm font-medium text-gray-300">Overall Progress</span>
+            <span class="text-sm font-medium text-white">
               {get_completion_pct(@run)}%
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+          <div class="w-full bg-white/10 rounded-full h-3">
             <div
               class="bg-blue-600 h-3 rounded-full transition-all duration-500 ease-out"
               style={"width: #{get_completion_pct(@run)}%"}
             >
             </div>
           </div>
-          <div class="mt-2 flex justify-between text-xs text-gray-500 dark:text-gray-400">
+          <div class="mt-2 flex justify-between text-xs text-gray-400">
             <span>Started: {format_datetime(@run.started_at || @run.inserted_at)}</span>
             <%= if @run.completed_at do %>
               <span>Completed: {format_datetime(@run.completed_at)}</span>
@@ -300,8 +300,8 @@ defmodule PrismaticWeb.InvestigationProgressLive do
     <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <!-- Active Agents -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -316,8 +316,8 @@ defmodule PrismaticWeb.InvestigationProgressLive do
           </div>
           
     <!-- Artifacts Collected -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
               <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -333,9 +333,9 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         </div>
         
     <!-- Activity Feed -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+            <h3 class="text-lg font-semibold text-white flex items-center">
               <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
             </h3>
             <button
               phx-click="refresh"
-              class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+              class="text-sm text-blue-600 hover:text-blue-400 hover:text-blue-300"
             >
               Refresh
             </button>
@@ -358,11 +358,11 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         
     <!-- Error Display (if run failed) -->
         <%= if @run.status == :failed && @run.error_message do %>
-          <div class="mt-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-            <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">
+          <div class="mt-6 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-red-800 text-red-300 mb-2">
               Investigation Failed
             </h3>
-            <p class="text-red-700 dark:text-red-300">{@run.error_message}</p>
+            <p class="text-red-300">{@run.error_message}</p>
             <div class="mt-4">
               <button
                 phx-click="retry_run"
@@ -425,7 +425,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
         <button
           phx-click="cancel_run"
           data-confirm="Are you sure you want to cancel this investigation?"
-          class="inline-flex items-center px-4 py-2 border border-red-300 dark:border-red-600 text-sm font-medium rounded-md text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+          class="inline-flex items-center px-4 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-700 text-red-400 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
         >
           <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
     ~H"""
     <div class="relative">
       <!-- Progress line -->
-      <div class="absolute top-5 left-0 w-full h-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true">
+      <div class="absolute top-5 left-0 w-full h-0.5 bg-white/10" aria-hidden="true">
         <div
           class="h-full bg-blue-600 transition-all duration-500"
           style={"width: #{calculate_phase_progress(@run)}%"}
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
 
       :pending ->
         Phoenix.HTML.raw("""
-        <span class="h-2.5 w-2.5 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-white/10"></span>
         """)
     end
   end
@@ -511,21 +511,21 @@ defmodule PrismaticWeb.InvestigationProgressLive do
       <%= if active_agents = get_active_agents(@run) do %>
         <%= if active_agents != [] do %>
           <%= for agent <- active_agents do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
               <div class="flex items-center">
                 <span class="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">{agent}</span>
+                <span class="text-sm font-medium text-white">{agent}</span>
               </div>
-              <span class="text-xs text-green-600 dark:text-green-400">Active</span>
+              <span class="text-xs text-green-400">Active</span>
             </div>
           <% end %>
         <% else %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+          <p class="text-sm text-gray-400 text-center py-4">
             No active agents
           </p>
         <% end %>
       <% else %>
-        <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+        <p class="text-sm text-gray-400 text-center py-4">
           Waiting for agents to start...
         </p>
       <% end %>
@@ -533,10 +533,10 @@ defmodule PrismaticWeb.InvestigationProgressLive do
     <!-- Completed agents -->
       <%= if completed_agents = get_completed_agents(@run) do %>
         <%= if completed_agents != [] do %>
-          <div class="border-t border-gray-200 dark:border-gray-600 pt-3 mt-3">
-            <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Completed</h4>
+          <div class="border-t border-white/5 pt-3 mt-3">
+            <h4 class="text-xs font-medium text-gray-400 uppercase mb-2">Completed</h4>
             <%= for agent <- completed_agents do %>
-              <div class="flex items-center justify-between p-2 bg-green-50 dark:bg-green-900/20 rounded-lg mb-2">
+              <div class="flex items-center justify-between p-2 bg-green-50 bg-green-500/10/20 rounded-lg mb-2">
                 <div class="flex items-center">
                   <svg class="w-4 h-4 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
                       clip-rule="evenodd"
                     />
                   </svg>
-                  <span class="text-sm text-gray-700 dark:text-gray-300">{agent}</span>
+                  <span class="text-sm text-gray-300">{agent}</span>
                 </div>
               </div>
             <% end %>
@@ -559,38 +559,38 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   defp render_artifacts_counter(assigns) do
     ~H"""
     <div class="text-center">
-      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-purple-100 dark:bg-purple-900/30 mb-4">
-        <span class="text-4xl font-bold text-purple-600 dark:text-purple-400">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-purple-500/10/30 mb-4">
+        <span class="text-4xl font-bold text-purple-400">
           {get_artifacts_count(@run)}
         </span>
       </div>
-      <p class="text-sm text-gray-600 dark:text-gray-400">Total Artifacts</p>
+      <p class="text-sm text-gray-400">Total Artifacts</p>
       
     <!-- Artifact type breakdown -->
       <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
-        <div class="p-2 bg-gray-50 dark:bg-gray-700 rounded">
-          <span class="block text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="p-2 bg-white/[0.03] rounded">
+          <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :osint_data)}
           </span>
-          <span class="text-gray-500 dark:text-gray-400">OSINT Data</span>
+          <span class="text-gray-400">OSINT Data</span>
         </div>
-        <div class="p-2 bg-gray-50 dark:bg-gray-700 rounded">
-          <span class="block text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="p-2 bg-white/[0.03] rounded">
+          <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :analysis)}
           </span>
-          <span class="text-gray-500 dark:text-gray-400">Analysis</span>
+          <span class="text-gray-400">Analysis</span>
         </div>
-        <div class="p-2 bg-gray-50 dark:bg-gray-700 rounded">
-          <span class="block text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="p-2 bg-white/[0.03] rounded">
+          <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :evidence)}
           </span>
-          <span class="text-gray-500 dark:text-gray-400">Evidence</span>
+          <span class="text-gray-400">Evidence</span>
         </div>
-        <div class="p-2 bg-gray-50 dark:bg-gray-700 rounded">
-          <span class="block text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="p-2 bg-white/[0.03] rounded">
+          <span class="block text-lg font-semibold text-white">
             {get_artifact_type_count(@run, :metadata)}
           </span>
-          <span class="text-gray-500 dark:text-gray-400">Metadata</span>
+          <span class="text-gray-400">Metadata</span>
         </div>
       </div>
     </div>
@@ -599,16 +599,16 @@ defmodule PrismaticWeb.InvestigationProgressLive do
 
   defp render_activity_feed(assigns) do
     ~H"""
-    <div class="border border-gray-200 dark:border-gray-700 rounded-lg max-h-64 overflow-y-auto">
+    <div class="border border-white/5 rounded-lg max-h-64 overflow-y-auto">
       <%= if @activity_feed != [] do %>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="divide-y divide-white/5">
           <%= for event <- @activity_feed do %>
-            <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+            <div class="p-3 hover:bg-white/5/50 transition-colors">
               <div class="flex items-start">
                 <div class="flex-shrink-0">
-                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10/30">
                     <svg
-                      class="h-4 w-4 text-blue-600 dark:text-blue-400"
+                      class="h-4 w-4 text-blue-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -623,8 +623,8 @@ defmodule PrismaticWeb.InvestigationProgressLive do
                   </span>
                 </div>
                 <div class="ml-3 flex-1 min-w-0">
-                  <p class="text-sm text-gray-900 dark:text-white">{event.message}</p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-white">{event.message}</p>
+                  <p class="text-xs text-gray-400 mt-1">
                     {format_relative_time(event.timestamp)}
                   </p>
                 </div>
@@ -642,7 +642,7 @@ defmodule PrismaticWeb.InvestigationProgressLive do
               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
             />
           </svg>
-          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             No activity yet. Events will appear here as the investigation progresses.
           </p>
         </div>
@@ -691,25 +691,25 @@ defmodule PrismaticWeb.InvestigationProgressLive do
   end
 
   # Status helpers
-  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
+  defp status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
 
-  defp status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300"
+  defp status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp format_status(:pending), do: "Pending"
   defp format_status(:initializing), do: "Initializing"
@@ -789,13 +789,13 @@ defmodule PrismaticWeb.InvestigationProgressLive do
 
   defp phase_circle_class(:completed), do: "bg-blue-600 border-blue-600 text-white"
 
-  defp phase_circle_class(:current), do: "bg-white dark:bg-gray-800 border-blue-600"
+  defp phase_circle_class(:current), do: "bg-white/[0.03] border-blue-600"
 
-  defp phase_circle_class(:pending), do: "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+  defp phase_circle_class(:pending), do: "bg-white/[0.03] border-white/10"
 
-  defp phase_label_class(:completed), do: "text-blue-600 dark:text-blue-400"
-  defp phase_label_class(:current), do: "text-blue-600 dark:text-blue-400 font-semibold"
-  defp phase_label_class(:pending), do: "text-gray-500 dark:text-gray-400"
+  defp phase_label_class(:completed), do: "text-blue-400"
+  defp phase_label_class(:current), do: "text-blue-400 font-semibold"
+  defp phase_label_class(:pending), do: "text-gray-400"
 
   # Data extraction helpers
   defp get_completion_pct(run) do

@@ -282,13 +282,13 @@ defmodule PrismaticWeb.Components.Accessibility do
   @spec keyboard_hint(map()) :: Rendered.t()
   def keyboard_hint(assigns) do
     ~H"""
-    <div class={["text-sm text-gray-500 dark:text-gray-400", @class]}>
+    <div class={["text-sm text-gray-400", @class]}>
       <div class="flex flex-wrap gap-2 mb-1">
         <kbd
           :for={key <- @keys}
-          class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100
-                 border border-gray-200 rounded-lg dark:bg-gray-700
-                 dark:text-gray-100 dark:border-gray-600"
+          class="px-2 py-1 text-xs font-semibold text-gray-200 bg-gray-100
+                 border border-white/5 rounded-lg bg-white/5
+                 text-white border-white/5"
         >
           {key}
         </kbd>
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.Components.Accessibility do
       tabindex="0"
       class={["overflow-x-auto focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg", @class]}
     >
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+      <table class="min-w-full divide-y divide-white/5">
         <caption class="sr-only">{@caption}</caption>
         {render_slot(@inner_block)}
       </table>

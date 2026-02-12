@@ -345,9 +345,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -362,10 +362,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 </svg>
               </div>
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   Visitor Intelligence
                 </h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   B2B visitor analytics and behavioral signals
                 </p>
               </div>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search visitors..."
-                  class="w-64 pl-10 pr-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
                 <svg
                   class="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               <div class="relative" data-dropdown-toggle="export-dropdown">
                 <button
                   type="button"
-                  class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  class="px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <span class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -459,10 +459,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Main Content -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Visitor List -->
-          <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="lg:col-span-2 bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+            <div class="p-4 border-b border-white/5">
               <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h2 class="text-lg font-semibold text-white">
                   Active Visitors
                 </h2>
                 <div class="flex items-center space-x-2">
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               </div>
             </div>
 
-            <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-[600px] overflow-y-auto">
+            <div class="divide-y divide-white/5 max-h-[600px] overflow-y-auto">
               <%= if Enum.empty?(@sessions) do %>
                 <div class="p-8 text-center">
                   <svg
@@ -504,10 +504,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                       d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                     />
                   </svg>
-                  <p class="mt-4 text-gray-500 dark:text-gray-400">
+                  <p class="mt-4 text-gray-400">
                     No active visitors at this time
                   </p>
-                  <p class="text-sm text-gray-400 dark:text-gray-500">
+                  <p class="text-sm text-gray-500">
                     Install the tracking pixel to start collecting visitor data
                   </p>
                 </div>
@@ -540,22 +540,22 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             <% end %>
             
     <!-- High Intent Visitors -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+              <div class="p-4 border-b border-white/5">
                 <div class="flex items-center space-x-2">
                   <span class="flex h-2 w-2 relative">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75">
                     </span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
                   </span>
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-semibold text-white">
                     High Intent Visitors
                   </h3>
                 </div>
               </div>
               <div class="p-4 space-y-3">
                 <%= if Enum.empty?(@high_intent_visitors) do %>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+                  <p class="text-sm text-gray-400 text-center py-4">
                     No high-intent visitors detected
                   </p>
                 <% else %>
@@ -567,9 +567,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
             
     <!-- Intent Distribution -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+              <div class="p-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">
                   Intent Distribution
                 </h3>
               </div>
@@ -579,9 +579,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             </div>
             
     <!-- Device Breakdown -->
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5">
+              <div class="p-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">
                   Device Breakdown
                 </h3>
               </div>
@@ -613,35 +613,35 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
   defp visitor_stat_card(assigns) do
     color_classes =
       case assigns.color do
-        "blue" -> "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400"
-        "green" -> "bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400"
-        "orange" -> "bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400"
-        "purple" -> "bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400"
-        _ -> "bg-gray-50 dark:bg-gray-900/20 text-gray-600 dark:text-gray-400"
+        "blue" -> "bg-blue-50 bg-blue-500/10/20 text-blue-400"
+        "green" -> "bg-green-50 bg-green-500/10/20 text-green-400"
+        "orange" -> "bg-orange-50 bg-orange-500/10/20 text-orange-600 text-orange-400"
+        "purple" -> "bg-purple-50 bg-purple-500/10/20 text-purple-400"
+        _ -> "bg-gray-950/20 text-gray-400"
       end
 
     assigns = assign(assigns, :color_classes, color_classes)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 group relative">
+    <div class="bg-white/[0.03] rounded-xl shadow-sm border border-white/5 p-4 group relative">
       <div class="flex items-center justify-between">
         <div class={["p-2 rounded-lg", @color_classes]}>
           <.stat_icon icon={@icon} />
         </div>
         <%= if @trend do %>
-          <span class="text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">
+          <span class="text-xs font-medium text-green-400 bg-green-50 bg-green-500/10/20 px-2 py-1 rounded-full">
             {@trend}
           </span>
         <% end %>
       </div>
       <div class="mt-3">
-        <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+        <p class="text-2xl font-bold text-white">{@value}</p>
         <div class="flex items-center gap-1.5">
-          <p class="text-sm text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="text-sm text-gray-400">{@title}</p>
           <%= if @tooltip do %>
             <div class="relative inline-flex items-center group/tooltip">
               <svg
-                class="w-4 h-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help"
+                class="w-4 h-4 text-gray-400 hover:text-gray-600 hover:text-gray-300 cursor-help"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -651,9 +651,9 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 whitespace-nowrap max-w-xs z-50 pointer-events-none">
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 bg-white/5 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 whitespace-nowrap max-w-xs z-50 pointer-events-none">
                 {@tooltip}
-                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700">
+                <div class="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900 border-t-gray-700">
                 </div>
               </div>
             </div>
@@ -747,7 +747,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-blue-600 text-white",
-          else: "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+          else: "text-gray-400 hover:bg-white/5"
         )
       ]}
       {@rest}
@@ -775,8 +775,8 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     ~H"""
     <div
       class={[
-        "p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors",
-        if(@selected, do: "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500", else: "")
+        "p-4 hover:bg-white/5/50 cursor-pointer transition-colors",
+        if(@selected, do: "bg-blue-50 bg-blue-500/10/20 border-l-4 border-blue-500", else: "")
       ]}
       phx-click="select_session"
       phx-value-session-id={@session.session_id}
@@ -791,16 +791,16 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
           </div>
           <div>
             <div class="flex items-center space-x-2">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-white">
                 {truncate_fingerprint(@fingerprint)}
               </p>
               <%= if @is_bot do %>
-                <span class="px-2 py-0.5 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 rounded-full">
+                <span class="px-2 py-0.5 text-xs font-medium bg-yellow-500/10/20 text-yellow-700 text-yellow-400 rounded-full">
                   Bot
                 </span>
               <% end %>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               {@session.ip_address} - {@device_type}
             </p>
           </div>
@@ -809,26 +809,26 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         <div class="flex items-center space-x-4">
           <!-- Intent Score -->
           <div class="text-right">
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">
+            <p class="text-sm font-semibold text-white">
               {format_score(@session.intent_score)}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Intent</p>
+            <p class="text-xs text-gray-400">Intent</p>
           </div>
           
     <!-- Engagement Score -->
           <div class="text-right">
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">
+            <p class="text-sm font-semibold text-white">
               {format_score(@session.engagement_score)}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Engagement</p>
+            <p class="text-xs text-gray-400">Engagement</p>
           </div>
           
     <!-- Page Views -->
           <div class="text-right">
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">
+            <p class="text-sm font-semibold text-white">
               {@session.page_views}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Pages</p>
+            <p class="text-xs text-gray-400">Pages</p>
           </div>
         </div>
       </div>
@@ -844,23 +844,23 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     assigns = assign(assigns, :fingerprint, fingerprint)
 
     ~H"""
-    <div class="p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+    <div class="p-3 bg-orange-50 bg-orange-500/10/20 rounded-lg border border-orange-200 border-orange-800">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
             {get_initials(@visitor)}
           </div>
           <div>
-            <p class="text-sm font-medium text-gray-900 dark:text-white">
+            <p class="text-sm font-medium text-white">
               {truncate_fingerprint(@fingerprint)}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               {format_score(@visitor.intent_score)} intent
             </p>
           </div>
         </div>
         <div class="text-right">
-          <p class="text-xs font-medium text-orange-600 dark:text-orange-400">
+          <p class="text-xs font-medium text-orange-600 text-orange-400">
             {@visitor.page_views} pages
           </p>
         </div>
@@ -880,10 +880,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
       <%= for {level, count} <- @distribution do %>
         <div>
           <div class="flex items-center justify-between text-sm mb-1">
-            <span class="text-gray-600 dark:text-gray-400 capitalize">{level}</span>
-            <span class="font-medium text-gray-900 dark:text-white">{count}</span>
+            <span class="text-gray-400 capitalize">{level}</span>
+            <span class="font-medium text-white">{count}</span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class={["rounded-full h-2", intent_bar_color(level)]}
               style={"width: #{count / @total * 100}%"}
@@ -893,7 +893,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         </div>
       <% end %>
       <%= if @distribution == %{} do %>
-        <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+        <p class="text-sm text-gray-400 text-center py-4">
           No data available
         </p>
       <% end %>
@@ -913,18 +913,18 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2">
             <.device_icon device={device} />
-            <span class="text-sm text-gray-600 dark:text-gray-400 capitalize">{device}</span>
+            <span class="text-sm text-gray-400 capitalize">{device}</span>
           </div>
           <div class="flex items-center space-x-2">
-            <span class="text-sm font-medium text-gray-900 dark:text-white">{count}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-sm font-medium text-white">{count}</span>
+            <span class="text-xs text-gray-400">
               ({Float.round(count / @total * 100, 1)}%)
             </span>
           </div>
         </div>
       <% end %>
       <%= if @breakdown == %{} do %>
-        <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
+        <p class="text-sm text-gray-400 text-center py-4">
           No data available
         </p>
       <% end %>
@@ -997,7 +997,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- Background overlay -->
         <div
-          class="fixed inset-0 bg-gray-500 dark:bg-gray-900 bg-opacity-75 dark:bg-opacity-75 transition-opacity"
+          class="fixed inset-0 bg-gray-500 bg-gray-950 bg-opacity-75 bg-opacity-75 transition-opacity"
           phx-click="close_session_detail"
         >
         </div>
@@ -1007,15 +1007,15 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
         </span>
         
     <!-- Modal panel -->
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-6">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white" id="modal-title">
+              <h3 class="text-xl font-bold text-white" id="modal-title">
                 Visitor Intelligence
               </h3>
               <button
                 type="button"
-                class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                class="text-gray-400 hover:text-gray-500 hover:text-gray-300"
                 phx-click="close_session_detail"
               >
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1033,15 +1033,15 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
             <div class="space-y-6">
               <!-- Basic Info -->
               <div class="grid grid-cols-2 gap-4">
-                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <p class="text-sm text-gray-500 dark:text-gray-400">Session ID</p>
-                  <p class="text-sm font-mono text-gray-900 dark:text-white">
+                <div class="p-4 bg-white/[0.03] rounded-lg">
+                  <p class="text-sm text-gray-400">Session ID</p>
+                  <p class="text-sm font-mono text-white">
                     {@session.session_id}
                   </p>
                 </div>
-                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <p class="text-sm text-gray-500 dark:text-gray-400">IP Address</p>
-                  <p class="text-sm font-mono text-gray-900 dark:text-white">
+                <div class="p-4 bg-white/[0.03] rounded-lg">
+                  <p class="text-sm text-gray-400">IP Address</p>
+                  <p class="text-sm font-mono text-white">
                     {@session.visitor.ip_address}
                   </p>
                 </div>
@@ -1049,21 +1049,21 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
               
     <!-- Scores -->
               <div class="grid grid-cols-2 gap-4">
-                <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <p class="text-sm text-blue-600 dark:text-blue-400">Intent Score</p>
-                  <p class="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                  <p class="text-sm text-blue-400">Intent Score</p>
+                  <p class="text-2xl font-bold text-blue-300">
                     {format_score(@session.intent_score)}
                   </p>
-                  <p class="text-xs text-blue-500 dark:text-blue-400">
+                  <p class="text-xs text-blue-500 text-blue-400">
                     {@session.intent_classification}
                   </p>
                 </div>
-                <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <p class="text-sm text-green-600 dark:text-green-400">Engagement Score</p>
-                  <p class="text-2xl font-bold text-green-700 dark:text-green-300">
+                <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+                  <p class="text-sm text-green-400">Engagement Score</p>
+                  <p class="text-2xl font-bold text-green-300">
                     {format_score(@session.engagement_score)}
                   </p>
-                  <p class="text-xs text-green-500 dark:text-green-400">
+                  <p class="text-xs text-green-500 text-green-400">
                     {@session.visitor.page_views} page views
                   </p>
                 </div>
@@ -1075,29 +1075,29 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                 company_confidence = Map.get(@session.company, :confidence, 0.5)
                 formatted_company = EpistemicGuard.format_company_safe(@session.company.name, company_confidence) %>
                 <%= if formatted_company do %>
-                  <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-600">
+                  <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg border-l-4 border-purple-600">
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
                           {String.first(formatted_company.raw_name || "?")}
                         </div>
                         <div>
-                          <p class="font-semibold text-gray-900 dark:text-white">
+                          <p class="font-semibold text-white">
                             {formatted_company.display_name}
                           </p>
-                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <p class="text-sm text-gray-400">
                             {@session.company.industry || "Unknown industry"}
                           </p>
                         </div>
                       </div>
                       <div class="text-right">
-                        <p class="text-xs font-medium text-purple-600 dark:text-purple-400">
+                        <p class="text-xs font-medium text-purple-400">
                           Signal: {round(company_confidence * 100)}%
                         </p>
                       </div>
                     </div>
                     <%= if formatted_company.warning do %>
-                      <div class="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs text-yellow-800 dark:text-yellow-200">
+                      <div class="mt-2 p-2 bg-yellow-50 bg-yellow-500/10/20 rounded text-xs text-yellow-300">
                         ⚠️ {formatted_company.warning}
                       </div>
                     <% end %>
@@ -1108,12 +1108,12 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Recommended Actions -->
               <%= if @session.recommended_actions && not Enum.empty?(@session.recommended_actions) do %>
                 <div>
-                  <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  <h4 class="text-sm font-semibold text-white mb-3">
                     Recommended Actions
                   </h4>
                   <div class="space-y-2">
                     <%= for action <- @session.recommended_actions do %>
-                      <div class="flex items-center space-x-2 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div class="flex items-center space-x-2 p-2 bg-white/[0.03] rounded-lg">
                         <svg
                           class="w-4 h-4 text-blue-500"
                           fill="none"
@@ -1127,7 +1127,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                             d="M9 5l7 7-7 7"
                           />
                         </svg>
-                        <span class="text-sm text-gray-700 dark:text-gray-300">{action}</span>
+                        <span class="text-sm text-gray-300">{action}</span>
                       </div>
                     <% end %>
                   </div>
@@ -1137,10 +1137,10 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
     <!-- Enrichment Data -->
               <%= if @session.enrichment && map_size(@session.enrichment) > 0 do %>
                 <div>
-                  <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                  <h4 class="text-sm font-semibold text-white mb-3">
                     Enrichment Data
                   </h4>
-                  <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                  <div class="bg-white/[0.03] rounded-lg p-4">
                     <%= if @session.geo do %>
                       <div class="flex items-center space-x-2 mb-2">
                         <svg
@@ -1162,7 +1162,7 @@ defmodule PrismaticWeb.VisitorIntelligenceLive do
                             d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                           />
                         </svg>
-                        <span class="text-sm text-gray-600 dark:text-gray-400">
+                        <span class="text-sm text-gray-400">
                           {Map.get(@session.geo, :city)}, {Map.get(@session.geo, :country)}
                         </span>
                       </div>

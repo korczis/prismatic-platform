@@ -300,12 +300,12 @@ defmodule PrismaticWeb.OsintTimelineLive do
 
   defp event_type_badge(type) do
     case type do
-      "political" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "business" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      "legal" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      "media" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "property" -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      "political" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "business" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      "legal" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      "media" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      "property" -> "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
     end
   end
 

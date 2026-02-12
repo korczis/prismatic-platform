@@ -1,10 +1,10 @@
 <Layouts.app flash={@flash} current_scope={assigns[:current_scope]}>
   <div class="space-y-6">
     <!-- Health Summary -->
-    <div class="bg-white shadow rounded-lg">
+    <div class="bg-white/[0.03] rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg leading-6 font-medium text-gray-900">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Documentation Health Summary
           </h3>
           <div class="flex space-x-2">
@@ -23,7 +23,7 @@
               <select
                 phx-change="export_report"
                 name="format"
-                class="bg-white border border-gray-300 rounded-md px-3 py-2 text-sm"
+                class="bg-white/[0.03] border border-white/10 rounded-md px-3 py-2 text-sm"
               >
                 <option value="">Export As...</option>
                 <option value="csv">CSV</option>
@@ -86,15 +86,15 @@
           </div>
 
           <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-gray-50 p-3 rounded">
+            <div class="bg-white/[0.03] p-3 rounded">
               <p class="text-sm text-gray-600">Link Success Rate</p>
-              <p class="text-lg font-semibold text-gray-900">
+              <p class="text-lg font-semibold text-white">
                 {@health_report.summary.link_success_rate}%
               </p>
             </div>
-            <div class="bg-gray-50 p-3 rounded">
+            <div class="bg-white/[0.03] p-3 rounded">
               <p class="text-sm text-gray-600">Last Updated</p>
-              <p class="text-lg font-semibold text-gray-900">
+              <p class="text-lg font-semibold text-white">
                 {Calendar.strftime(@health_report.generated_at, "%Y-%m-%d %H:%M:%S UTC")}
               </p>
             </div>
@@ -119,7 +119,7 @@
 
     <%= if @health_report do %>
       <!-- Filters and Controls -->
-      <div class="bg-white shadow rounded-lg">
+      <div class="bg-white/[0.03] rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
             <div class="flex space-x-2">
@@ -129,7 +129,7 @@
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
                   (@filter == "all" && "bg-blue-100 text-blue-700") ||
-                    "text-gray-500 hover:text-gray-700"
+                    "text-gray-500 hover:text-gray-300"
                 ]}
               >
                 All ({@health_report.summary.total_documents})
@@ -140,7 +140,7 @@
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
                   (@filter == "valid" && "bg-green-100 text-green-700") ||
-                    "text-gray-500 hover:text-gray-700"
+                    "text-gray-500 hover:text-gray-300"
                 ]}
               >
                 Valid ({@health_report.summary.valid_documents})
@@ -151,7 +151,7 @@
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
                   (@filter == "broken" && "bg-red-100 text-red-700") ||
-                    "text-gray-500 hover:text-gray-700"
+                    "text-gray-500 hover:text-gray-300"
                 ]}
               >
                 Broken ({@health_report.summary.broken_documents})
@@ -162,7 +162,7 @@
                 class={[
                   "px-3 py-2 rounded-md text-sm font-medium",
                   (@filter == "orphan" && "bg-yellow-100 text-yellow-700") ||
-                    "text-gray-500 hover:text-gray-700"
+                    "text-gray-500 hover:text-gray-300"
                 ]}
               >
                 Orphaned ({@health_report.summary.orphaned_files})
@@ -173,10 +173,10 @@
       </div>
       
 <!-- Documentation Table -->
-      <div class="bg-white shadow rounded-lg">
+      <div class="bg-white/[0.03] rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="min-w-full divide-y divide-white/5">
               <thead class="bg-gray-50">
                 <tr>
                   <th
@@ -254,13 +254,13 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-gray-200">
+              <tbody class="bg-white divide-y divide-white/5">
                 <%= for doc <- filtered_docs(@health_report, @filter) |> sorted_docs(@sort_by, @sort_order) do %>
                   <tr
                     data-test={"doc-row-#{doc.path |> String.replace("/", "-")}"}
-                    class="hover:bg-gray-50"
+                    class="hover:bg-white/5"
                   >
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       <div class="flex items-center">
                         <.icon name="hero-document-text" class="h-4 w-4 text-gray-400 mr-2" />
                         <span class="truncate max-w-xs" title={doc.path}>
@@ -269,7 +269,7 @@
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-200">
                         {String.capitalize(to_string(doc.type))}
                       </span>
                     </td>
@@ -342,8 +342,8 @@
       
 <!-- Link Validation Details -->
       <%= if @health_report.validation_summary do %>
-        <div class="border-t border-gray-200 px-4 py-5 sm:p-6">
-          <h4 class="text-md font-medium text-gray-900 mb-3">Link Validation Details</h4>
+        <div class="border-t border-white/5 px-4 py-5 sm:p-6">
+          <h4 class="text-md font-medium text-white mb-3">Link Validation Details</h4>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
               <p class="text-gray-500">Internal Links</p>

@@ -23,27 +23,27 @@ defmodule PrismaticWeb.Components.OpsComponents do
   def operation_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all duration-200",
+      "bg-white/[0.03] rounded-lg shadow-sm border border-white/5 hover:shadow-md transition-all duration-200",
       @class
     ]}>
       <!-- Card Header -->
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-start justify-between">
           <div class="flex-1">
             <div class="flex items-center space-x-2 mb-2">
               <.taxonomy_badge taxonomy={@operation.taxonomy} />
               <.classification_badge classification={@operation.classification_level} />
             </div>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+            <h3 class="text-lg font-semibold text-white mb-1">
               <.link
                 navigate={~p"/ops/#{@operation.id}"}
-                class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                class="hover:text-indigo-600 hover:text-indigo-400 transition-colors"
               >
                 {@operation.name}
               </.link>
             </h3>
             <%= if @operation.description do %>
-              <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+              <p class="text-sm text-gray-400 line-clamp-2">
                 {@operation.description}
               </p>
             <% end %>
@@ -57,13 +57,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
       
     <!-- Card Body -->
       <div class="p-4">
-        <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+        <div class="flex items-center justify-between text-sm text-gray-400">
           <div class="flex items-center space-x-4">
             <span>Created: {format_date(@operation.inserted_at)}</span>
             <%= if @operation.assigned_to do %>
               <span>Assigned</span>
             <% else %>
-              <span class="text-yellow-600 dark:text-yellow-400">Unassigned</span>
+              <span class="text-yellow-400">Unassigned</span>
             <% end %>
           </div>
           <%= if @operation.estimated_duration_minutes do %>
@@ -75,12 +75,12 @@ defmodule PrismaticWeb.Components.OpsComponents do
         <%= if @operation.tags && @operation.tags != [] do %>
           <div class="flex flex-wrap gap-1 mt-3">
             <%= for tag <- Enum.take(@operation.tags, 3) do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 {tag}
               </span>
             <% end %>
             <%= if length(@operation.tags) > 3 do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 +{length(@operation.tags) - 3}
               </span>
             <% end %>
@@ -89,18 +89,18 @@ defmodule PrismaticWeb.Components.OpsComponents do
       </div>
       
     <!-- Card Footer -->
-      <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 rounded-b-lg">
+      <div class="px-4 py-3 bg-white/[0.03]/50 rounded-b-lg">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-3">
             <%= if @operation.status == :in_progress do %>
-              <div class="flex items-center text-xs text-blue-600 dark:text-blue-400">
+              <div class="flex items-center text-xs text-blue-400">
                 <.icon name="hero-arrow-path" class="w-3 h-3 mr-1 animate-spin" /> In Progress
               </div>
             <% end %>
           </div>
           <.link
             navigate={~p"/ops/#{@operation.id}"}
-            class="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+            class="text-sm font-medium text-indigo-600 hover:text-indigo-500 text-indigo-400 hover:text-indigo-300"
           >
             View Details →
           </.link>
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   @spec ops_stat_card(term()) :: term()
   def ops_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center">
         <div class={[
           "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center",
@@ -247,10 +247,10 @@ defmodule PrismaticWeb.Components.OpsComponents do
           <.icon name={@icon} class={stat_icon_classes(@color)} />
         </div>
         <div class="ml-3">
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-2xl font-bold text-white">
             {@value}
           </p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             {@label}
           </p>
         </div>
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
           phx-value-query={@search_query}
           value={@search_query}
           placeholder="Search operations..."
-          class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
       
@@ -292,13 +292,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Taxonomy Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Taxonomy
           </label>
           <select
             phx-change="filter_taxonomy"
             phx-value-taxonomy={@selected_taxonomy}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Categories</option>
             <%= for taxonomy <- @user_permissions.accessible_taxonomies do %>
@@ -311,13 +311,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
         
     <!-- Status Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Status
           </label>
           <select
             phx-change="filter_status"
             phx-value-status={@selected_status}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="pending" selected={@selected_status == :pending}>Pending</option>
@@ -333,13 +333,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
         
     <!-- Priority Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Priority
           </label>
           <select
             phx-change="filter_priority"
             phx-value-priority={@selected_priority}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="low" selected={@selected_priority == :low}>Low</option>
@@ -352,13 +352,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
         
     <!-- Classification Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Classification
           </label>
           <select
             phx-change="filter_classification"
             phx-value-classification={@selected_classification}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
@@ -399,23 +399,23 @@ defmodule PrismaticWeb.Components.OpsComponents do
   @spec operations_table(term()) :: term()
   def operations_table(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-        <thead class="bg-gray-50 dark:bg-gray-700">
+    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5 overflow-hidden">
+      <table class="min-w-full divide-y divide-white/5">
+        <thead class="bg-white/[0.03]">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Operation
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Taxonomy
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Status
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Priority
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Created
             </th>
             <th class="relative px-6 py-3">
@@ -423,22 +423,22 @@ defmodule PrismaticWeb.Components.OpsComponents do
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="bg-white/[0.03] divide-y divide-white/5">
           <%= for operation <- @operations do %>
-            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+            <tr class="hover:bg-white/5">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center">
                   <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       <.link
                         navigate={~p"/ops/#{operation.id}"}
-                        class="hover:text-indigo-600 dark:hover:text-indigo-400"
+                        class="hover:text-indigo-600 hover:text-indigo-400"
                       >
                         {operation.name}
                       </.link>
                     </div>
                     <%= if operation.description do %>
-                      <div class="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">
+                      <div class="text-sm text-gray-400 truncate max-w-xs">
                         {operation.description}
                       </div>
                     <% end %>
@@ -454,13 +454,13 @@ defmodule PrismaticWeb.Components.OpsComponents do
               <td class="px-6 py-4 whitespace-nowrap">
                 <.priority_badge priority={operation.priority} />
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 {format_date(operation.inserted_at)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <.link
                   navigate={~p"/ops/#{operation.id}"}
-                  class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                  class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                 >
                   View
                 </.link>
@@ -485,14 +485,14 @@ defmodule PrismaticWeb.Components.OpsComponents do
     ~H"""
     <div class="text-center py-12">
       <.icon name="hero-shield-exclamation" class="mx-auto h-12 w-12 text-gray-400" />
-      <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+      <h3 class="mt-2 text-sm font-medium text-white">
         <%= if @search_query != "" or @has_filters do %>
           No operations found
         <% else %>
           No operations yet
         <% end %>
       </h3>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <p class="mt-1 text-sm text-gray-400">
         <%= if @search_query != "" or @has_filters do %>
           Try adjusting your search or filters to find operations.
         <% else %>
@@ -515,56 +515,56 @@ defmodule PrismaticWeb.Components.OpsComponents do
 
   # Private helper functions
 
-  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300"
-  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
-  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
+  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 bg-slate-700 text-slate-300"
+  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
+  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
   defp taxonomy_badge_classes(:psychological),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-700 dark:text-purple-300"
+    do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
 
-  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-700 dark:text-indigo-300"
-  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
+  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
+  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 
   defp classification_badge_classes(:public),
-    do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
+    do: "bg-green-50 text-green-700 border-green-200 bg-green-500/10/20 text-green-300 border-green-500/20"
 
   defp classification_badge_classes(:internal),
-    do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
+    do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/10/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes(:confidential),
     do:
-      "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
+      "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes(:secret),
     do:
-      "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
+      "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes(:top_secret),
-    do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
+    do: "bg-red-50 text-red-700 border-red-200 bg-red-500/10/20 text-red-300 border-red-500/20"
 
-  defp status_badge_classes(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
-  defp status_badge_classes(:completed), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
-  defp status_badge_classes(:failed), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
-  defp status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300"
+  defp status_badge_classes(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp status_badge_classes(:completed), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
+  defp status_badge_classes(:failed), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
 
-  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
-  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300"
-  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
-  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
+  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
+  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 
-  defp stat_icon_bg_classes("gray"), do: "bg-gray-100 dark:bg-gray-700"
-  defp stat_icon_bg_classes("blue"), do: "bg-blue-100 dark:bg-blue-700"
-  defp stat_icon_bg_classes("green"), do: "bg-green-100 dark:bg-green-700"
-  defp stat_icon_bg_classes("red"), do: "bg-red-100 dark:bg-red-700"
+  defp stat_icon_bg_classes("gray"), do: "bg-white/5"
+  defp stat_icon_bg_classes("blue"), do: "bg-blue-100 bg-blue-700"
+  defp stat_icon_bg_classes("green"), do: "bg-green-100 bg-green-700"
+  defp stat_icon_bg_classes("red"), do: "bg-red-100 bg-red-700"
 
-  defp stat_icon_classes("gray"), do: "w-5 h-5 text-gray-600 dark:text-gray-300"
-  defp stat_icon_classes("blue"), do: "w-5 h-5 text-blue-600 dark:text-blue-300"
-  defp stat_icon_classes("green"), do: "w-5 h-5 text-green-600 dark:text-green-300"
-  defp stat_icon_classes("red"), do: "w-5 h-5 text-red-600 dark:text-red-300"
+  defp stat_icon_classes("gray"), do: "w-5 h-5 text-gray-300"
+  defp stat_icon_classes("blue"), do: "w-5 h-5 text-blue-600 text-blue-300"
+  defp stat_icon_classes("green"), do: "w-5 h-5 text-green-600 text-green-300"
+  defp stat_icon_classes("red"), do: "w-5 h-5 text-red-600 text-red-300"
 
   # Icon functions
   defp taxonomy_icon(:white), do: "⚪"

@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <h4 class="text-sm font-semibold mb-3">Tokens Deleted by Type</h4>
           <div class="grid grid-cols-3 gap-4">
             <%= for {type, count} <- @cleanup.deleted_by_type do %>
-              <div class="text-center p-3 bg-gray-50 rounded">
+              <div class="text-center p-3 bg-white/[0.03] rounded">
                 <div class="text-lg font-semibold">{count}</div>
                 <div class="text-xs text-gray-600">{format_token_type(type)}</div>
               </div>
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
           <p class="text-gray-600 text-sm">No blocked IPs</p>
         <% else %>
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="min-w-full divide-y divide-white/5">
               <thead class="bg-gray-50">
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-gray-200">
+              <tbody class="bg-white divide-y divide-white/5">
                 <%= for {ip_prefix, count} <- @rate_limit.top_blocked_ips do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">
@@ -424,7 +424,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp custom_card(assigns) do
     ~H"""
-    <div class="bg-white shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] rounded-lg p-6">
       <h3 class="text-lg font-semibold mb-4">{@title}</h3>
       {render_slot(@inner_block)}
     </div>
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp stat_card(assigns) do
     ~H"""
-    <div class="bg-white shadow rounded-lg p-4">
+    <div class="bg-white/[0.03] rounded-lg p-4">
       <div class="text-sm text-gray-600">{@title}</div>
       <div class="text-2xl font-bold mt-1">{@value}</div>
       <%= if Map.get(assigns, :subtitle) do %>
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.Telemetry.AuthSecurityPage do
 
   defp progress_bar(assigns) do
     ~H"""
-    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+    <div class="w-full bg-white/10 rounded-full h-2 mt-2">
       <div
         class="bg-blue-600 h-2 rounded-full"
         style={"width: #{@percent}%"}

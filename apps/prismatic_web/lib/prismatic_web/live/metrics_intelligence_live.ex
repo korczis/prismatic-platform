@@ -212,13 +212,13 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       <header class={[
         "sticky top-0 z-50 border-b",
         @dark_mode && "bg-gray-800 border-gray-700",
-        !@dark_mode && "bg-white border-gray-200"
+        !@dark_mode && "bg-white/[0.03] border-white/5"
       ]}>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <span class={["text-2xl font-bold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+                <span class={["text-2xl font-bold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
                   Metrics Intelligence
                 </span>
               </div>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 class={[
                   "p-2 rounded-lg transition-colors",
                   @dark_mode && "hover:bg-gray-700 text-gray-300",
-                  !@dark_mode && "hover:bg-gray-100 text-gray-600"
+                  !@dark_mode && "hover:bg-white/5 text-gray-600"
                 ]}
                 disabled={@loading}
               >
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                 class={[
                   "p-2 rounded-lg transition-colors",
                   @dark_mode && "hover:bg-gray-700 text-yellow-400",
-                  !@dark_mode && "hover:bg-gray-100 text-gray-600"
+                  !@dark_mode && "hover:bg-white/5 text-gray-600"
                 ]}
               >
                 <%= if @dark_mode do %>
@@ -359,8 +359,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp query_interface(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 mb-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
-      <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+    <div class={["rounded-xl p-6 mb-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+      <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         AI-Powered Metric Query
       </h2>
 
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               class={[
                 "w-full px-4 py-3 rounded-lg border transition-colors focus:ring-2 focus:ring-blue-500 focus:border-transparent",
                 @dark_mode && "bg-gray-700 border-gray-600 text-white placeholder-gray-400",
-                !@dark_mode && "bg-gray-50 border-gray-300 text-gray-900 placeholder-gray-500"
+                !@dark_mode && "bg-white/[0.03] border-white/10 text-white placeholder-gray-500"
               ]}
             />
             
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <div class={[
                 "absolute z-10 w-full mt-1 rounded-lg border max-h-60 overflow-auto",
                 @dark_mode && "bg-gray-700 border-gray-600",
-                !@dark_mode && "bg-white border-gray-200 shadow-lg"
+                !@dark_mode && "bg-white/[0.03] border-white/5 shadow-lg"
               ]}>
                 <%= for suggestion <- @suggestions do %>
                   <button
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
                     class={[
                       "w-full px-4 py-2 text-left transition-colors",
                       @dark_mode && "hover:bg-gray-600 text-gray-200",
-                      !@dark_mode && "hover:bg-gray-100 text-gray-700"
+                      !@dark_mode && "hover:bg-white/5 text-gray-300"
                     ]}
                   >
                     {suggestion}
@@ -452,7 +452,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               </svg>
             </div>
             <div class="flex-1">
-              <p class={["text-sm", @dark_mode && "text-gray-200", !@dark_mode && "text-gray-700"]}>
+              <p class={["text-sm", @dark_mode && "text-gray-200", !@dark_mode && "text-gray-300"]}>
                 {@query_result.answer}
               </p>
               <div class="mt-2 flex items-center gap-4">
@@ -501,8 +501,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp metric_selector(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
-      <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+      <h2 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         Select Metric for Analysis
       </h2>
 
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               "px-4 py-2 rounded-lg font-medium transition-all",
               @selected_metric == metric && "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg",
               @selected_metric != metric && @dark_mode && "bg-gray-700 text-gray-300 hover:bg-gray-600",
-              @selected_metric != metric && !@dark_mode && "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              @selected_metric != metric && !@dark_mode && "bg-gray-100 text-gray-300 hover:bg-gray-200"
             ]}
           >
             {humanize_metric(metric)}
@@ -538,9 +538,9 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp three_nl_panel(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
       <div class="flex items-center justify-between mb-4">
-        <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+        <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
           3NL Intelligence
         </h3>
         <span class={[
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
                 <div class="w-3 h-3 rounded-full bg-blue-500"></div>
-                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>L1 Logic</span>
+                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-white"]}>L1 Logic</span>
                 <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                   Pattern Matching
                 </span>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
                 <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>L2 Neural</span>
+                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-white"]}>L2 Neural</span>
                 <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                   ML Analysis
                 </span>
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <div class={["p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
               <div class="flex items-center gap-2 mb-2">
                 <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
                   L3 Linguistic
                 </span>
                 <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
               <span class={["text-sm", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
                 Overall Confidence
               </span>
-              <span class={["font-mono font-bold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+              <span class={["font-mono font-bold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
                 {Float.round((@three_nl_state.overall_confidence || 0) * 100, 1)}%
               </span>
             </div>
@@ -645,9 +645,9 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp nabla_panel(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
+    <div class={["rounded-xl p-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
       <div class="flex items-center justify-between mb-4">
-        <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+        <h3 class={["text-lg font-semibold", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
           NABLA Epistemic Status
         </h3>
         <span class={[
@@ -668,7 +668,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
             <div class="flex items-center gap-3">
               <.epistemic_icon state={@nabla_state.epistemic_state} />
               <div>
-                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+                <span class={["font-medium", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
                   {format_epistemic_state(@nabla_state.epistemic_state)}
                 </span>
                 <p class={["text-xs mt-1", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-600"]}>
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           
     <!-- Uncertainty Breakdown -->
           <div class="space-y-3">
-            <h4 class={["text-sm font-medium", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
+            <h4 class={["text-sm font-medium", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-300"]}>
               Uncertainty Breakdown
             </h4>
 
@@ -709,7 +709,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     <!-- Gradient Direction -->
           <%= if @nabla_state.gradient do %>
             <div class={["mt-4 p-4 rounded-lg", @dark_mode && "bg-gray-700", !@dark_mode && "bg-gray-50"]}>
-              <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
+              <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-300"]}>
                 Improvement Gradient
               </h4>
               <div class="flex items-center gap-2">
@@ -724,7 +724,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     <!-- Axiom Compliance -->
           <%= if @nabla_state.axiom_compliance do %>
             <div class="mt-4 pt-4 border-t border-gray-600">
-              <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
+              <h4 class={["text-sm font-medium mb-2", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-300"]}>
                 Axiom Compliance
               </h4>
               <div class="flex flex-wrap gap-2">
@@ -755,8 +755,8 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp analysis_details(assigns) do
     ~H"""
-    <div class={["rounded-xl p-6 mt-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
-      <h3 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+    <div class={["rounded-xl p-6 mt-6 transition-colors", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
+      <h3 class={["text-lg font-semibold mb-4", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         Detailed Analysis
       </h3>
 
@@ -788,7 +788,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
     <!-- Recommendations -->
       <%= if @analysis.recommendations && @analysis.recommendations != [] do %>
         <div class="mt-6">
-          <h4 class={["text-sm font-medium mb-3", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-700"]}>
+          <h4 class={["text-sm font-medium mb-3", @dark_mode && "text-gray-300", !@dark_mode && "text-gray-300"]}>
             Recommendations
           </h4>
           <ul class="space-y-2">
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
 
   defp empty_state(assigns) do
     ~H"""
-    <div class={["rounded-xl p-12 text-center mt-8", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white shadow-lg"]}>
+    <div class={["rounded-xl p-12 text-center mt-8", @dark_mode && "bg-gray-800", !@dark_mode && "bg-white/[0.03]-lg"]}>
       <svg
         class={["w-16 h-16 mx-auto mb-4", @dark_mode && "text-gray-600", !@dark_mode && "text-gray-300"]}
         fill="none"
@@ -831,7 +831,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
           d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
         />
       </svg>
-      <h3 class={["text-lg font-medium mb-2", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+      <h3 class={["text-lg font-medium mb-2", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         Select a Metric to Begin
       </h3>
       <p class={["text-sm", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
@@ -921,7 +921,7 @@ defmodule PrismaticWeb.MetricsIntelligenceLive do
       <span class={["text-xs", @dark_mode && "text-gray-400", !@dark_mode && "text-gray-500"]}>
         {@label}
       </span>
-      <p class={["text-xl font-bold mt-1", @dark_mode && "text-white", !@dark_mode && "text-gray-900"]}>
+      <p class={["text-xl font-bold mt-1", @dark_mode && "text-white", !@dark_mode && "text-white"]}>
         {@value}
       </p>
       <%= if @ci_lower && @ci_upper do %>

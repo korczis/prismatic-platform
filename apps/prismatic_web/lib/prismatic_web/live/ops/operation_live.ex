@@ -250,7 +250,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
         <.operation_tabs active_tab={@active_tab} operation={@operation} />
         
     <!-- Tab Content -->
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
           <%= case @active_tab do %>
             <% :overview -> %>
               <.overview_tab
@@ -426,7 +426,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   # Component functions
   defp operation_header(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
       <div class="px-6 py-4">
         <div class="flex items-start justify-between">
           <div class="flex-1">
@@ -436,15 +436,15 @@ defmodule PrismaticWeb.Ops.OperationLive do
               <.ops_status_badge status={@operation.status} />
               <.ops_priority_badge priority={@operation.priority} />
             </div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            <h1 class="text-3xl font-bold text-white mb-2">
               {@operation.name}
             </h1>
             <%= if @operation.description do %>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 {@operation.description}
               </p>
             <% end %>
-            <div class="flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
+            <div class="flex items-center space-x-6 text-sm text-gray-400">
               <span>Created: {format_datetime(@operation.inserted_at)}</span>
               <%= if @operation.started_at do %>
                 <span>Started: {format_datetime(@operation.started_at)}</span>
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
           </div>
           <div class="flex items-center space-x-3">
             <%= if @executing_playbook do %>
-              <div class="flex items-center text-sm text-blue-600 dark:text-blue-400">
+              <div class="flex items-center text-sm text-blue-400">
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Executing...
               </div>
             <% end %>
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
 
   defp operation_tabs(assigns) do
     ~H"""
-    <div class="border-b border-gray-200 dark:border-gray-700">
+    <div class="border-b border-white/5">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
         <.tab_link tab={:overview} active_tab={@active_tab} operation={@operation}>
           <.icon name="hero-eye" class="w-5 h-5 mr-2" /> Overview
@@ -499,9 +499,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
       class={[
         "flex items-center py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@active_tab == @tab,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -606,40 +606,40 @@ defmodule PrismaticWeb.Ops.OperationLive do
   end
 
   # Badge styling functions
-  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300"
-  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
-  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
+  defp taxonomy_badge_classes(:white), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp taxonomy_badge_classes(:gray), do: "bg-slate-100 text-slate-800 bg-slate-700 text-slate-300"
+  defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
+  defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
   defp taxonomy_badge_classes(:psychological),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-700 dark:text-purple-300"
+    do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
 
-  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-700 dark:text-indigo-300"
-  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
+  defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
+  defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 
-  defp classification_badge_classes(:public), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
-  defp classification_badge_classes(:internal), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
+  defp classification_badge_classes(:public), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
+  defp classification_badge_classes(:internal), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
   defp classification_badge_classes(:confidential),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
 
   defp classification_badge_classes(:secret),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300"
+    do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
 
-  defp classification_badge_classes(:top_secret), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
+  defp classification_badge_classes(:top_secret), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 
-  defp ops_status_badge_classes(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp ops_status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
-  defp ops_status_badge_classes(:completed), do: "bg-green-100 text-green-800 dark:bg-green-700 dark:text-green-300"
-  defp ops_status_badge_classes(:failed), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
-  defp ops_status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp ops_status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-700 dark:text-yellow-300"
+  defp ops_status_badge_classes(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp ops_status_badge_classes(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp ops_status_badge_classes(:completed), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
+  defp ops_status_badge_classes(:failed), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp ops_status_badge_classes(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp ops_status_badge_classes(:on_hold), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
 
-  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 dark:bg-blue-700 dark:text-blue-300"
-  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-700 dark:text-orange-300"
-  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
-  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 dark:bg-red-700 dark:text-red-300"
+  defp priority_badge_classes(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp priority_badge_classes(:medium), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
+  defp priority_badge_classes(:high), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
+  defp priority_badge_classes(:critical), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
+  defp priority_badge_classes(:emergency), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 
   # Icon functions
   defp taxonomy_icon(:white), do: "⚪"

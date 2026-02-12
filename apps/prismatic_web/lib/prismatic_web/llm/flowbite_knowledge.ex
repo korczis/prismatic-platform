@@ -252,10 +252,10 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
     ## 3. Component Structure Pattern
     ```html
     <!-- Outer container with spacing -->
-    <div class="p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+    <div class="p-4 bg-white/[0.03] rounded-lg shadow-sm">
       <!-- Content with proper typography -->
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Title</h3>
-      <p class="text-sm text-gray-600 dark:text-gray-400">Description</p>
+      <h3 class="text-lg font-semibold text-white">Title</h3>
+      <p class="text-sm text-gray-400">Description</p>
     </div>
     ```
 
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.LLM.FlowbiteKnowledge do
     - Headings: text-xl to text-3xl, font-bold or font-semibold
     - Body: text-sm to text-base
     - Labels: text-sm font-medium
-    - Muted text: text-gray-600 dark:text-gray-400
+    - Muted text: text-gray-400
 
     ## 8. Forms
     - Always wrap inputs in proper form structure

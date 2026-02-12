@@ -223,10 +223,10 @@ defmodule PrismaticWeb.Perimeter.ComplianceLive do
     }
   end
 
-  defp status_badge_class(:compliant), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:partial), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp status_badge_class(:non_compliant), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_badge_class(:compliant), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:partial), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:non_compliant), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp progress_color(score) when score >= 85, do: "bg-green-500"
   defp progress_color(score) when score >= 70, do: "bg-blue-500"

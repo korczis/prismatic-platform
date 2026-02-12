@@ -119,9 +119,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex h-16 items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                     />
                   </svg>
                 </div>
-                <h1 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <h1 class="text-xl font-semibold text-white">
                   Blackboard Documentation & Testing
                 </h1>
               </div>
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <% end %>
 
               <%= if @last_test_run do %>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   Last run: {Timex.from_now(@last_test_run)}
                 </span>
               <% end %>
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <.tab_button
@@ -260,9 +260,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       class={[
         "flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200",
         if(@current_tab == @tab,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -312,8 +312,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <.action_button
             label="Run All Tests"
@@ -354,8 +354,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- Recent Activity -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Recent Activity</h3>
         <div class="space-y-3">
           <%= for activity <- recent_activity() do %>
             <div class="flex items-center space-x-3 text-sm">
@@ -364,10 +364,10 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                 activity_color(activity.type)
               ]}>
               </div>
-              <span class="text-gray-600 dark:text-gray-300">
+              <span class="text-gray-300">
                 {activity.message}
               </span>
-              <span class="text-gray-400 dark:text-gray-500">
+              <span class="text-gray-500">
                 {Timex.from_now(activity.timestamp)}
               </span>
             </div>
@@ -383,9 +383,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Documentation Status -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Generated Documentation</h3>
+          <h3 class="text-lg font-semibold text-white">Generated Documentation</h3>
           <button
             phx-click="generate_docs"
             class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200"
@@ -395,44 +395,44 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+            <div class="text-2xl font-bold text-indigo-400">
               {@documentation_status.total_modules}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-300">Total Modules</div>
+            <div class="text-sm text-gray-300">Total Modules</div>
           </div>
-          <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+            <div class="text-2xl font-bold text-green-400">
               {@documentation_status.documented_modules}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-300">Documented</div>
+            <div class="text-sm text-gray-300">Documented</div>
           </div>
-          <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+            <div class="text-2xl font-bold text-blue-400">
               {@documentation_status.completion_percentage}%
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-300">Coverage</div>
+            <div class="text-sm text-gray-300">Coverage</div>
           </div>
         </div>
       </div>
       
     <!-- Module Documentation List -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-lg font-medium text-gray-900 dark:text-white">Module Documentation</h4>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-lg font-medium text-white">Module Documentation</h4>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="divide-y divide-white/5">
           <%= for module <- @module_docs do %>
-            <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+            <div class="px-6 py-4 hover:bg-white/5 transition-colors duration-150">
               <div class="flex items-center justify-between">
                 <div class="flex-1">
-                  <h5 class="text-sm font-medium text-gray-900 dark:text-white">
+                  <h5 class="text-sm font-medium text-white">
                     {module.name}
                   </h5>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  <p class="text-sm text-gray-300 mt-1">
                     {module.description}
                   </p>
-                  <div class="flex items-center mt-2 space-x-4 text-xs text-gray-500 dark:text-gray-400">
+                  <div class="flex items-center mt-2 space-x-4 text-xs text-gray-400">
                     <span>Functions: {module.function_count}</span>
                     <span>Types: {module.type_count}</span>
                     <span>Examples: {module.example_count}</span>
@@ -448,7 +448,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                   <a
                     href={"/docs/#{module.name}"}
                     target="_blank"
-                    class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    class="text-indigo-600 hover:text-indigo-500 text-indigo-400 hover:text-indigo-300"
                   >
                     <.icon name="external-link" class="h-4 w-4" />
                   </a>
@@ -467,15 +467,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Test Suite Controls -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Test Execution</h3>
+          <h3 class="text-lg font-semibold text-white">Test Execution</h3>
           <div class="flex space-x-2">
             <button
               phx-click="run_tests"
               phx-value-suite="unit"
               disabled={@test_running}
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
             >
               Unit Tests
             </button>
@@ -483,7 +483,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               phx-click="run_tests"
               phx-value-suite="integration"
               disabled={@test_running}
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-2 border border-white/10 text-sm leading-4 font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 disabled:opacity-50 transition-colors duration-200"
             >
               Integration
             </button>
@@ -525,41 +525,41 @@ defmodule PrismaticWeb.BlackboardDocsLive do
         
     <!-- Test Results Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+            <div class="text-2xl font-bold text-green-400">
               {@test_results.passed}
             </div>
-            <div class="text-sm text-green-600 dark:text-green-400">Passed</div>
+            <div class="text-sm text-green-400">Passed</div>
           </div>
-          <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-            <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+          <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg border border-red-500/20">
+            <div class="text-2xl font-bold text-red-400">
               {@test_results.failed}
             </div>
-            <div class="text-sm text-red-600 dark:text-red-400">Failed</div>
+            <div class="text-sm text-red-400">Failed</div>
           </div>
-          <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-            <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+          <div class="text-center p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg border border-yellow-500/20">
+            <div class="text-2xl font-bold text-yellow-400">
               {@test_results.skipped}
             </div>
-            <div class="text-sm text-yellow-600 dark:text-yellow-400">Skipped</div>
+            <div class="text-sm text-yellow-400">Skipped</div>
           </div>
-          <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+            <div class="text-2xl font-bold text-blue-400">
               {@test_results.duration}ms
             </div>
-            <div class="text-sm text-blue-600 dark:text-blue-400">Duration</div>
+            <div class="text-sm text-blue-400">Duration</div>
           </div>
         </div>
       </div>
       
     <!-- Detailed Test Results -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-lg font-medium text-gray-900 dark:text-white">Test Details</h4>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-lg font-medium text-white">Test Details</h4>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+        <div class="divide-y divide-white/5 max-h-96 overflow-y-auto">
           <%= for test <- @test_results.details do %>
-            <div class="px-6 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+            <div class="px-6 py-3 hover:bg-white/5 transition-colors duration-150">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <div class={[
@@ -567,11 +567,11 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                     test_result_color(test.status)
                   ]}>
                   </div>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {test.name}
                   </span>
                 </div>
-                <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                <div class="flex items-center space-x-2 text-sm text-gray-400">
                   <span>{test.duration}ms</span>
                   <span class={[
                     "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               </div>
               <%= if test.status == :failed and test.error do %>
                 <div class="mt-2 ml-5">
-                  <pre class="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-2 rounded overflow-x-auto">
+                  <pre class="text-xs text-red-400 bg-red-50 bg-red-500/10/20 p-2 rounded overflow-x-auto">
     <%= test.error %></pre>
                 </div>
               <% end %>
@@ -600,8 +600,8 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Coverage Overview -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Code Coverage Overview
         </h3>
 
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                   stroke="currentColor"
                   stroke-width="6"
                   fill="none"
-                  class="text-gray-300 dark:text-gray-600"
+                  class="text-gray-300 text-gray-500"
                 />
                 <circle
                   cx="50"
@@ -632,23 +632,23 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                 />
               </svg>
               <div class="absolute inset-0 flex items-center justify-center">
-                <span class="text-2xl font-bold text-gray-900 dark:text-white">
+                <span class="text-2xl font-bold text-white">
                   {@coverage_report.total_coverage}%
                 </span>
               </div>
             </div>
-            <h4 class="text-lg font-medium text-gray-900 dark:text-white">Total Coverage</h4>
+            <h4 class="text-lg font-medium text-white">Total Coverage</h4>
           </div>
 
           <div class="space-y-4">
             <div>
               <div class="flex justify-between text-sm">
-                <span class="text-gray-600 dark:text-gray-300">Line Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium">
+                <span class="text-gray-300">Line Coverage</span>
+                <span class="text-white font-medium">
                   {@coverage_report.line_coverage}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
+              <div class="w-full bg-white/10 rounded-full h-2 mt-1">
                 <div
                   class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.line_coverage}%"}
@@ -659,12 +659,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
             <div>
               <div class="flex justify-between text-sm">
-                <span class="text-gray-600 dark:text-gray-300">Function Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium">
+                <span class="text-gray-300">Function Coverage</span>
+                <span class="text-white font-medium">
                   {@coverage_report.function_coverage}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
+              <div class="w-full bg-white/10 rounded-full h-2 mt-1">
                 <div
                   class="bg-green-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.function_coverage}%"}
@@ -675,12 +675,12 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
             <div>
               <div class="flex justify-between text-sm">
-                <span class="text-gray-600 dark:text-gray-300">Branch Coverage</span>
-                <span class="text-gray-900 dark:text-white font-medium">
+                <span class="text-gray-300">Branch Coverage</span>
+                <span class="text-white font-medium">
                   {@coverage_report.branch_coverage}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
+              <div class="w-full bg-white/10 rounded-full h-2 mt-1">
                 <div
                   class="bg-purple-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{@coverage_report.branch_coverage}%"}
@@ -691,42 +691,42 @@ defmodule PrismaticWeb.BlackboardDocsLive do
           </div>
 
           <div class="space-y-3">
-            <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+              <div class="text-lg font-bold text-white">
                 {@coverage_report.lines_covered}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300">Lines Covered</div>
+              <div class="text-sm text-gray-300">Lines Covered</div>
             </div>
-            <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+              <div class="text-lg font-bold text-white">
                 {@coverage_report.total_lines}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300">Total Lines</div>
+              <div class="text-sm text-gray-300">Total Lines</div>
             </div>
           </div>
         </div>
       </div>
       
     <!-- File Coverage Details -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-lg font-medium text-gray-900 dark:text-white">File Coverage</h4>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-lg font-medium text-white">File Coverage</h4>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+        <div class="divide-y divide-white/5 max-h-96 overflow-y-auto">
           <%= for file <- @coverage_report.files do %>
-            <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+            <div class="px-6 py-4 hover:bg-white/5 transition-colors duration-150">
               <div class="flex items-center justify-between">
                 <div class="flex-1">
-                  <h5 class="text-sm font-medium text-gray-900 dark:text-white">
+                  <h5 class="text-sm font-medium text-white">
                     {file.name}
                   </h5>
-                  <div class="flex items-center mt-1 space-x-4 text-xs text-gray-500 dark:text-gray-400">
+                  <div class="flex items-center mt-1 space-x-4 text-xs text-gray-400">
                     <span>Lines: {file.covered_lines}/{file.total_lines}</span>
                     <span>Functions: {file.covered_functions}/{file.total_functions}</span>
                   </div>
                 </div>
                 <div class="flex items-center space-x-3">
-                  <div class="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div class="w-24 bg-white/10 rounded-full h-2">
                     <div
                       class={[
                         "h-2 rounded-full transition-all duration-300",
@@ -736,7 +736,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                     >
                     </div>
                   </div>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white w-12 text-right">
+                  <span class="text-sm font-medium text-white w-12 text-right">
                     {file.coverage}%
                   </span>
                 </div>
@@ -754,9 +754,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Benchmark Controls -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Performance Benchmarks</h3>
+          <h3 class="text-lg font-semibold text-white">Performance Benchmarks</h3>
           <button
             phx-click="run_benchmarks"
             disabled={@loading}
@@ -790,14 +790,14 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Benchmark Results Summary -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <%= for benchmark <- @performance_benchmarks.summary do %>
-            <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+              <div class="text-2xl font-bold text-indigo-400">
                 {benchmark.score}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300">
+              <div class="text-sm text-gray-300">
                 {benchmark.name}
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <div class="text-xs text-gray-400 mt-1">
                 {benchmark.unit}
               </div>
             </div>
@@ -808,9 +808,9 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     <!-- Detailed Benchmark Results -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <%= for category <- @performance_benchmarks.categories do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h4 class="text-lg font-medium text-white">
                 {category.name}
               </h4>
             </div>
@@ -818,15 +818,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
               <%= for benchmark <- category.benchmarks do %>
                 <div class="flex items-center justify-between">
                   <div class="flex-1">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {benchmark.name}
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       {benchmark.description}
                     </div>
                   </div>
                   <div class="text-right">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {benchmark.result} {benchmark.unit}
                     </div>
                     <div class={[
@@ -851,41 +851,41 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     ~H"""
     <div class="space-y-6">
       <!-- API Overview -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Blackboard API Documentation
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+            <div class="text-2xl font-bold text-blue-400">
               {api_endpoint_count()}
             </div>
-            <div class="text-sm text-blue-600 dark:text-blue-400">API Endpoints</div>
+            <div class="text-sm text-blue-400">API Endpoints</div>
           </div>
-          <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+            <div class="text-2xl font-bold text-green-400">
               {websocket_event_count()}
             </div>
-            <div class="text-sm text-green-600 dark:text-green-400">WebSocket Events</div>
+            <div class="text-sm text-green-400">WebSocket Events</div>
           </div>
-          <div class="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+          <div class="text-center p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg border border-purple-500/20">
+            <div class="text-2xl font-bold text-purple-400">
               {schema_count()}
             </div>
-            <div class="text-sm text-purple-600 dark:text-purple-400">Data Schemas</div>
+            <div class="text-sm text-purple-400">Data Schemas</div>
           </div>
         </div>
       </div>
       
     <!-- API Endpoints -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-lg font-medium text-gray-900 dark:text-white">REST API Endpoints</h4>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-lg font-medium text-white">REST API Endpoints</h4>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="divide-y divide-white/5">
           <%= for endpoint <- api_endpoints() do %>
-            <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+            <div class="px-6 py-4 hover:bg-white/5 transition-colors duration-150">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="flex items-center space-x-3">
@@ -895,15 +895,15 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                     ]}>
                       {endpoint.method}
                     </span>
-                    <span class="text-sm font-mono text-gray-900 dark:text-white">
+                    <span class="text-sm font-mono text-white">
                       {endpoint.path}
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  <p class="text-sm text-gray-300 mt-1">
                     {endpoint.description}
                   </p>
                   <%= if endpoint.parameters do %>
-                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    <div class="mt-2 text-xs text-gray-400">
                       Parameters: {Enum.join(endpoint.parameters, ", ")}
                     </div>
                   <% end %>
@@ -912,7 +912,7 @@ defmodule PrismaticWeb.BlackboardDocsLive do
                   <a
                     href={"/docs/api#{endpoint.path}"}
                     target="_blank"
-                    class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm"
+                    class="text-indigo-600 hover:text-indigo-500 text-indigo-400 hover:text-indigo-300 text-sm"
                   >
                     View Docs
                   </a>
@@ -924,32 +924,32 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       </div>
       
     <!-- WebSocket Events -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-lg font-medium text-gray-900 dark:text-white">WebSocket Events</h4>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-lg font-medium text-white">WebSocket Events</h4>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="divide-y divide-white/5">
           <%= for event <- websocket_events() do %>
-            <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+            <div class="px-6 py-4 hover:bg-white/5 transition-colors duration-150">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="flex items-center space-x-3">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10/20 text-green-400">
                       EVENT
                     </span>
-                    <span class="text-sm font-mono text-gray-900 dark:text-white">
+                    <span class="text-sm font-mono text-white">
                       {event.name}
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  <p class="text-sm text-gray-300 mt-1">
                     {event.description}
                   </p>
-                  <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                  <div class="mt-2 text-xs text-gray-400">
                     Topic: {event.topic}
                   </div>
                 </div>
                 <div class="text-right">
-                  <button class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm">
+                  <button class="text-indigo-600 hover:text-indigo-500 text-indigo-400 hover:text-indigo-300 text-sm">
                     View Schema
                   </button>
                 </div>
@@ -972,18 +972,18 @@ defmodule PrismaticWeb.BlackboardDocsLive do
 
   defp status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@title}</p>
-          <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
+          <p class="text-2xl font-semibold text-white">
             <%= if @total do %>
               {@value}/{@total}
             <% else %>
               {@value}{@unit}
             <% end %>
           </p>
-          <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+          <p class="text-sm text-gray-400">{@description}</p>
         </div>
         <div class={[
           "flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center",
@@ -1009,17 +1009,17 @@ defmodule PrismaticWeb.BlackboardDocsLive do
       phx-click={@action}
       {Map.to_list(@params)}
       disabled={@disabled}
-      class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 text-left"
+      class="p-4 border border-white/5 rounded-lg hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 text-left"
     >
       <div class="flex items-center space-x-3">
         <div class="flex-shrink-0">
-          <.icon name={@icon} class="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+          <.icon name={@icon} class="h-6 w-6 text-indigo-400" />
         </div>
         <div>
-          <div class="text-sm font-medium text-gray-900 dark:text-white">
+          <div class="text-sm font-medium text-white">
             {@label}
           </div>
-          <div class="text-xs text-gray-500 dark:text-gray-400">
+          <div class="text-xs text-gray-400">
             {@description}
           </div>
         </div>
@@ -1230,13 +1230,13 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp performance_status(score) when score >= 5.0, do: :fair
   defp performance_status(_), do: :poor
 
-  defp status_indicator_class(:excellent), do: "bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400"
+  defp status_indicator_class(:excellent), do: "bg-green-100 text-green-600 bg-green-500/10/20 text-green-400"
 
-  defp status_indicator_class(:good), do: "bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+  defp status_indicator_class(:good), do: "bg-blue-100 text-blue-600 bg-blue-500/10/20 text-blue-400"
 
-  defp status_indicator_class(:fair), do: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400"
+  defp status_indicator_class(:fair), do: "bg-yellow-100 text-yellow-600 bg-yellow-500/10/20 text-yellow-400"
 
-  defp status_indicator_class(:poor), do: "bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400"
+  defp status_indicator_class(:poor), do: "bg-red-100 text-red-600 bg-red-500/10/20 text-red-400"
 
   defp status_icon(:excellent), do: "check-circle"
   defp status_icon(:good), do: "check"
@@ -1273,21 +1273,21 @@ defmodule PrismaticWeb.BlackboardDocsLive do
   defp activity_color(:benchmark), do: "bg-purple-500"
   defp activity_color(:coverage), do: "bg-yellow-500"
 
-  defp doc_status_class(:complete), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+  defp doc_status_class(:complete), do: "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
 
-  defp doc_status_class(:partial), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+  defp doc_status_class(:partial), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
 
-  defp doc_status_class(:missing), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+  defp doc_status_class(:missing), do: "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
 
   defp test_result_color(:passed), do: "bg-green-500"
   defp test_result_color(:failed), do: "bg-red-500"
   defp test_result_color(:skipped), do: "bg-yellow-500"
 
-  defp test_status_class(:passed), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+  defp test_status_class(:passed), do: "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
 
-  defp test_status_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+  defp test_status_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
 
-  defp test_status_class(:skipped), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+  defp test_status_class(:skipped), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
 
   defp coverage_color(coverage) when coverage >= 90, do: "text-green-600"
   defp coverage_color(coverage) when coverage >= 80, do: "text-blue-600"
@@ -1305,17 +1305,17 @@ defmodule PrismaticWeb.BlackboardDocsLive do
     circumference() * (1 - percentage / 100)
   end
 
-  defp performance_trend_color(:up), do: "text-green-600 dark:text-green-400"
-  defp performance_trend_color(:down), do: "text-red-600 dark:text-red-400"
-  defp performance_trend_color(:stable), do: "text-gray-600 dark:text-gray-400"
+  defp performance_trend_color(:up), do: "text-green-400"
+  defp performance_trend_color(:down), do: "text-red-400"
+  defp performance_trend_color(:stable), do: "text-gray-400"
 
-  defp http_method_class("GET"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400"
+  defp http_method_class("GET"), do: "bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400"
 
-  defp http_method_class("POST"), do: "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+  defp http_method_class("POST"), do: "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
 
-  defp http_method_class("PUT"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
+  defp http_method_class("PUT"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
 
-  defp http_method_class("DELETE"), do: "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+  defp http_method_class("DELETE"), do: "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
 
   # Mock API Data
   defp api_endpoint_count, do: 12

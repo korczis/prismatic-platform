@@ -472,25 +472,25 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
                 navigate="/ops"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center space-x-2">
+                <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
                   <.icon name="hero-shield-check" class="h-6 w-6 text-green-600" />
                   <span>Defensive Operations</span>
                 </h1>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                <p class="text-sm text-gray-300 mt-1">
                   Security hardening and threat mitigation operations
                 </p>
               </div>
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                 System: {system_status_text(@system_status)}
               </span>
 
-              <div class="text-sm text-gray-500 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 Operations: {@execution_history |> length()}
               </div>
             </div>
@@ -517,8 +517,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Operations List -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 Available Operations
               </h2>
 
@@ -531,23 +531,23 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                       "w-full text-left p-3 rounded-lg transition-colors",
                       "flex items-start space-x-3",
                       if(@selected_operation && @selected_operation.id == operation.id,
-                        do: "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700",
-                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-green-50 bg-green-500/10/20 border border-green-200 border-green-700",
+                        else: "hover:bg-white/5 border border-white/5"
                       )
                     ]}
                   >
-                    <div class={"p-2 rounded-lg bg-#{operation.color}-100 dark:bg-#{operation.color}-900/30"}>
+                    <div class={"p-2 rounded-lg bg-#{operation.color}-100 bg-#{operation.color}-900/30"}>
                       <.icon
                         name={operation.icon}
-                        class={"h-5 w-5 text-#{operation.color}-600 dark:text-#{operation.color}-400"}
+                        class={"h-5 w-5 text-#{operation.color}-600 text-#{operation.color}-400"}
                       />
                     </div>
 
                     <div class="flex-1 min-w-0">
-                      <div class="font-medium text-gray-900 dark:text-white text-sm">
+                      <div class="font-medium text-white text-sm">
                         {operation.name}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <div class="text-xs text-gray-400 mt-1">
                         {operation.description}
                       </div>
                       <div class="flex items-center space-x-2 mt-2">
@@ -571,15 +571,15 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     <!-- Operation Details and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_operation do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+              <div class="bg-white/[0.03] rounded-lg shadow">
                 <!-- Operation Header -->
-                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-white/5">
                   <div class="flex items-start justify-between">
                     <div>
-                      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                      <h3 class="text-lg font-semibold text-white">
                         {@selected_operation.name}
                       </h3>
-                      <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                      <p class="text-sm text-gray-300 mt-1">
                         {@selected_operation.description}
                       </p>
                       <div class="flex items-center space-x-3 mt-3">
@@ -589,7 +589,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                         ]}>
                           Risk: {String.capitalize(@selected_operation.risk_level)}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           Duration: {@selected_operation.estimated_duration}
                         </span>
                       </div>
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                 
     <!-- Operation Parameters -->
                 <div class="px-6 py-4">
-                  <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
+                  <h4 class="text-sm font-medium text-gray-300 mb-4">
                     Operation Parameters
                   </h4>
 
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                     <div class="space-y-4">
                       <%= for param <- @selected_operation.parameters do %>
                         <div>
-                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                          <label class="block text-sm font-medium text-gray-300 mb-1">
                             {param.name}
                             <%= if param.required do %>
                               <span class="text-red-500">*</span>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
                           {render_param_input(param, @form_params)}
 
-                          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          <p class="mt-1 text-xs text-gray-400">
                             {param.description}
                           </p>
                         </div>
@@ -651,21 +651,21 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                 
     <!-- Execution Results -->
                 <%= if @execution_result do %>
-                  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+                  <div class="px-6 py-4 border-t border-white/5">
                     <div class="flex items-center justify-between mb-4">
-                      <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <h4 class="text-sm font-medium text-gray-300">
                         Operation Results
                       </h4>
 
                       <button
                         phx-click="clear_results"
-                        class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                        class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200"
                       >
                         Clear
                       </button>
                     </div>
 
-                    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                    <div class="bg-gray-950 rounded-lg p-4">
                       {render_execution_result(@execution_result)}
                     </div>
                   </div>
@@ -673,12 +673,12 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
               </div>
             <% else %>
               <!-- No Operation Selected -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
                 <.icon name="hero-cursor-arrow-rays" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                <h3 class="text-lg font-medium text-white mb-2">
                   Select an Operation
                 </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Choose an operation from the list to configure and execute
                 </p>
               </div>
@@ -1044,7 +1044,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       type="text"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-green-500 focus:border-green-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-green-500 focus:border-green-500"
     />
     """
   end
@@ -1056,7 +1056,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     ~H"""
     <select
       name={"params[#{@param.name}]"}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-green-500 focus:border-green-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-green-500 focus:border-green-500"
     >
       <%= for option <- @param.options do %>
         <option value={option} selected={option == @value}>
@@ -1075,7 +1075,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     <select
       multiple
       name={"params[#{@param.name}][]"}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-green-500 focus:border-green-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-green-500 focus:border-green-500"
     >
       <%= for option <- @param.options do %>
         <option value={option} selected={option in @value}>
@@ -1095,7 +1095,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       type="checkbox"
       name={"params[#{@param.name}]"}
       checked={@value}
-      class="rounded border-gray-300 text-green-600 focus:ring-green-500"
+      class="rounded border-white/10 text-green-600 focus:ring-green-500"
     />
     """
   end
@@ -1108,7 +1108,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     <textarea
       name={"params[#{@param.name}]"}
       rows="3"
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-green-500 focus:border-green-500"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-green-500 focus:border-green-500"
     >{@value}</textarea>
     """
   end
@@ -1124,54 +1124,54 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     ~H"""
     <div class="space-y-4">
       <div>
-        <h5 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+        <h5 class="text-sm font-semibold text-white mb-2">
           Scan Complete: {@result.target}
         </h5>
-        <p class="text-xs text-gray-600 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           Scan ID: {@result.scan_id}
         </p>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div class="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
-          <div class="text-xs text-red-600 dark:text-red-400">Critical</div>
-          <div class="text-2xl font-bold text-red-700 dark:text-red-300">
+        <div class="bg-red-50 bg-red-500/10/20 p-3 rounded-lg">
+          <div class="text-xs text-red-400">Critical</div>
+          <div class="text-2xl font-bold text-red-300">
             {@result.summary.critical}
           </div>
         </div>
-        <div class="bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg">
-          <div class="text-xs text-orange-600 dark:text-orange-400">High</div>
-          <div class="text-2xl font-bold text-orange-700 dark:text-orange-300">
+        <div class="bg-orange-50 bg-orange-500/10/20 p-3 rounded-lg">
+          <div class="text-xs text-orange-600 text-orange-400">High</div>
+          <div class="text-2xl font-bold text-orange-300">
             {@result.summary.high}
           </div>
         </div>
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-lg">
-          <div class="text-xs text-yellow-600 dark:text-yellow-400">Medium</div>
-          <div class="text-2xl font-bold text-yellow-700 dark:text-yellow-300">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 p-3 rounded-lg">
+          <div class="text-xs text-yellow-400">Medium</div>
+          <div class="text-2xl font-bold text-yellow-300">
             {@result.summary.medium}
           </div>
         </div>
-        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
-          <div class="text-xs text-blue-600 dark:text-blue-400">Low</div>
-          <div class="text-2xl font-bold text-blue-700 dark:text-blue-300">
+        <div class="bg-blue-50 bg-blue-500/10/20 p-3 rounded-lg">
+          <div class="text-xs text-blue-400">Low</div>
+          <div class="text-2xl font-bold text-blue-300">
             {@result.summary.low}
           </div>
         </div>
-        <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg">
-          <div class="text-xs text-gray-600 dark:text-gray-400">Info</div>
-          <div class="text-2xl font-bold text-gray-700 dark:text-gray-300">
+        <div class="bg-white/[0.03] p-3 rounded-lg">
+          <div class="text-xs text-gray-400">Info</div>
+          <div class="text-2xl font-bold text-gray-300">
             {@result.summary.informational}
           </div>
         </div>
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Top Findings
         </h6>
         <div class="space-y-2">
           <%= for finding <- @result.findings do %>
-            <div class="bg-white dark:bg-gray-800 p-3 rounded-lg">
+            <div class="bg-white/[0.03] p-3 rounded-lg">
               <div class="flex items-start justify-between mb-2">
                 <div class="flex-1">
                   <span class={[
@@ -1180,7 +1180,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                   ]}>
                     {String.capitalize(finding.severity)}
                   </span>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {finding.title}
                   </span>
                 </div>
@@ -1188,7 +1188,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                   CVSS: {finding.cvss_score}
                 </span>
               </div>
-              <p class="text-xs text-gray-600 dark:text-gray-400">
+              <p class="text-xs text-gray-400">
                 {finding.cve} - {finding.description}
               </p>
             </div>
@@ -1204,46 +1204,46 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
     ~H"""
     <div class="space-y-4">
-      <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+      <div class="bg-green-50 bg-green-500/10/20 border border-green-500/20 rounded-lg p-4">
         <div class="flex items-center space-x-2 mb-2">
-          <.icon name="hero-check-circle" class="h-5 w-5 text-green-600 dark:text-green-400" />
-          <h5 class="text-sm font-semibold text-green-900 dark:text-green-200">
+          <.icon name="hero-check-circle" class="h-5 w-5 text-green-400" />
+          <h5 class="text-sm font-semibold text-green-900 text-green-300">
             Threat Contained
           </h5>
         </div>
-        <p class="text-sm text-green-800 dark:text-green-300">
+        <p class="text-sm text-green-300">
           {String.capitalize(@result.threat_type)} threat successfully mitigated
         </p>
       </div>
 
       <div class="grid grid-cols-3 gap-4">
-        <div class="bg-white dark:bg-gray-800 p-3 rounded-lg">
-          <div class="text-xs text-gray-500 dark:text-gray-400">Threats</div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] p-3 rounded-lg">
+          <div class="text-xs text-gray-400">Threats</div>
+          <div class="text-lg font-bold text-white">
             {@result.threats_neutralized}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 p-3 rounded-lg">
-          <div class="text-xs text-gray-500 dark:text-gray-400">Systems</div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] p-3 rounded-lg">
+          <div class="text-xs text-gray-400">Systems</div>
+          <div class="text-lg font-bold text-white">
             {@result.systems_affected}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 p-3 rounded-lg">
-          <div class="text-xs text-gray-500 dark:text-gray-400">Response</div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white capitalize">
+        <div class="bg-white/[0.03] p-3 rounded-lg">
+          <div class="text-xs text-gray-400">Response</div>
+          <div class="text-lg font-bold text-white capitalize">
             {@result.response_level}
           </div>
         </div>
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Actions Taken
         </h6>
         <ul class="space-y-1">
           <%= for action <- @result.actions_taken do %>
-            <li class="flex items-start text-sm text-gray-700 dark:text-gray-300">
+            <li class="flex items-start text-sm text-gray-300">
               <.icon name="hero-check" class="h-4 w-4 mr-2 text-green-500 flex-shrink-0 mt-0.5" />
               <span>{action}</span>
             </li>
@@ -1252,12 +1252,12 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Recommendations
         </h6>
         <ul class="space-y-1">
           <%= for rec <- @result.recommendations do %>
-            <li class="flex items-start text-sm text-gray-700 dark:text-gray-300">
+            <li class="flex items-start text-sm text-gray-300">
               <.icon name="hero-light-bulb" class="h-4 w-4 mr-2 text-yellow-500 flex-shrink-0 mt-0.5" />
               <span>{rec}</span>
             </li>
@@ -1275,7 +1275,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     <div class="space-y-4">
       <div>
         <div class="flex items-center justify-between mb-3">
-          <h5 class="text-sm font-semibold text-gray-900 dark:text-white">
+          <h5 class="text-sm font-semibold text-white">
             Security Posture Score
           </h5>
           <span class={[
@@ -1288,12 +1288,12 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
         <div class="relative pt-1">
           <div class="flex mb-2 items-center justify-between">
             <div>
-              <span class="text-3xl font-bold text-gray-900 dark:text-white">
+              <span class="text-3xl font-bold text-white">
                 {@result.overall_score}/100
               </span>
             </div>
           </div>
-          <div class="overflow-hidden h-4 text-xs flex rounded bg-gray-200 dark:bg-gray-700">
+          <div class="overflow-hidden h-4 text-xs flex rounded bg-white/10">
             <div
               style={"width: #{@result.overall_score}%"}
               class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-gradient-to-r from-green-500 to-blue-500"
@@ -1303,47 +1303,47 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div class="grid grid-cols-5 gap-2">
-        <div class="bg-red-50 dark:bg-red-900/20 p-2 rounded text-center">
-          <div class="text-xs text-red-600 dark:text-red-400">Critical</div>
-          <div class="text-lg font-bold text-red-700 dark:text-red-300">
+        <div class="bg-red-50 bg-red-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-red-400">Critical</div>
+          <div class="text-lg font-bold text-red-300">
             {@result.vulnerabilities.critical}
           </div>
         </div>
-        <div class="bg-orange-50 dark:bg-orange-900/20 p-2 rounded text-center">
-          <div class="text-xs text-orange-600 dark:text-orange-400">High</div>
-          <div class="text-lg font-bold text-orange-700 dark:text-orange-300">
+        <div class="bg-orange-50 bg-orange-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-orange-600 text-orange-400">High</div>
+          <div class="text-lg font-bold text-orange-300">
             {@result.vulnerabilities.high}
           </div>
         </div>
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded text-center">
-          <div class="text-xs text-yellow-600 dark:text-yellow-400">Medium</div>
-          <div class="text-lg font-bold text-yellow-700 dark:text-yellow-300">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-yellow-400">Medium</div>
+          <div class="text-lg font-bold text-yellow-300">
             {@result.vulnerabilities.medium}
           </div>
         </div>
-        <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded text-center">
-          <div class="text-xs text-blue-600 dark:text-blue-400">Low</div>
-          <div class="text-lg font-bold text-blue-700 dark:text-blue-300">
+        <div class="bg-blue-50 bg-blue-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-blue-400">Low</div>
+          <div class="text-lg font-bold text-blue-300">
             {@result.vulnerabilities.low}
           </div>
         </div>
-        <div class="bg-gray-50 dark:bg-gray-800 p-2 rounded text-center">
-          <div class="text-xs text-gray-600 dark:text-gray-400">Total</div>
-          <div class="text-lg font-bold text-gray-700 dark:text-gray-300">
+        <div class="bg-white/[0.03] p-2 rounded text-center">
+          <div class="text-xs text-gray-400">Total</div>
+          <div class="text-lg font-bold text-gray-300">
             {@result.vulnerabilities.total}
           </div>
         </div>
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Top Risks
         </h6>
         <div class="space-y-2">
           <%= for risk <- @result.top_risks do %>
-            <div class="bg-white dark:bg-gray-800 p-2 rounded">
+            <div class="bg-white/[0.03] p-2 rounded">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {risk.risk}
                 </span>
                 <span class={[
@@ -1353,7 +1353,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                   {String.capitalize(risk.severity)}
                 </span>
               </div>
-              <div class="flex items-center space-x-4 text-xs text-gray-600 dark:text-gray-400">
+              <div class="flex items-center space-x-4 text-xs text-gray-400">
                 <span>Likelihood: {risk.likelihood}</span>
                 <span>Impact: {risk.impact}</span>
               </div>
@@ -1371,7 +1371,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     ~H"""
     <div class="space-y-4">
       <div>
-        <h5 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+        <h5 class="text-sm font-semibold text-white mb-2">
           Incident: {@result.incident_type}
         </h5>
         <div class="flex items-center space-x-2">
@@ -1381,42 +1381,42 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
           ]}>
             {String.capitalize(@result.severity)} Severity
           </span>
-          <span class="text-xs px-2 py-1 rounded font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+          <span class="text-xs px-2 py-1 rounded font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
             {@result.status}
           </span>
         </div>
       </div>
 
-      <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
-        <h6 class="text-sm font-medium text-blue-900 dark:text-blue-200 mb-2">
+      <div class="bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-3">
+        <h6 class="text-sm font-medium text-blue-900 text-blue-300 mb-2">
           Impact Summary
         </h6>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="text-blue-700 dark:text-blue-300">
+          <div class="text-blue-300">
             Systems: <span class="font-semibold">{@result.impact.systems_affected}</span>
           </div>
-          <div class="text-blue-700 dark:text-blue-300">
+          <div class="text-blue-300">
             Downtime: <span class="font-semibold">{@result.impact.downtime_minutes}min</span>
           </div>
-          <div class="text-blue-700 dark:text-blue-300">
+          <div class="text-blue-300">
             Users: <span class="font-semibold">{@result.impact.users_impacted}</span>
           </div>
-          <div class="text-blue-700 dark:text-blue-300">
+          <div class="text-blue-300">
             Cost: <span class="font-semibold">{@result.impact.estimated_cost}</span>
           </div>
         </div>
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Response Actions
         </h6>
         <div class="space-y-1">
           <%= for action <- @result.actions_completed do %>
-            <div class="flex items-center justify-between bg-white dark:bg-gray-800 p-2 rounded">
+            <div class="flex items-center justify-between bg-white/[0.03] p-2 rounded">
               <div class="flex items-center space-x-2">
                 <.icon name="hero-check-circle" class="h-4 w-4 text-green-500" />
-                <span class="text-sm text-gray-700 dark:text-gray-300">
+                <span class="text-sm text-gray-300">
                   {action.action}
                 </span>
               </div>
@@ -1429,12 +1429,12 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Lessons Learned
         </h6>
         <ul class="space-y-1">
           <%= for lesson <- @result.lessons_learned do %>
-            <li class="flex items-start text-sm text-gray-700 dark:text-gray-300">
+            <li class="flex items-start text-sm text-gray-300">
               <.icon name="hero-light-bulb" class="h-4 w-4 mr-2 text-yellow-500 flex-shrink-0 mt-0.5" />
               <span>{lesson}</span>
             </li>
@@ -1450,35 +1450,35 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
     ~H"""
     <div class="space-y-4">
-      <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
-        <h5 class="text-sm font-semibold text-green-900 dark:text-green-200 mb-2">
+      <div class="bg-green-50 bg-green-500/10/20 border border-green-500/20 rounded-lg p-4">
+        <h5 class="text-sm font-semibold text-green-900 text-green-300 mb-2">
           Hardening Complete
         </h5>
-        <p class="text-sm text-green-800 dark:text-green-300">
+        <p class="text-sm text-green-300">
           Applied {@result.changes_applied} security improvements to {@result.target}
         </p>
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <h6 class="text-sm font-medium text-gray-300 mb-3">
           Security Score Improvement
         </h6>
         <div class="grid grid-cols-2 gap-4">
-          <div class="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
-            <div class="text-xs text-red-600 dark:text-red-400 mb-1">Before</div>
-            <div class="text-2xl font-bold text-red-700 dark:text-red-300">
+          <div class="bg-red-50 bg-red-500/10/20 p-3 rounded-lg">
+            <div class="text-xs text-red-400 mb-1">Before</div>
+            <div class="text-2xl font-bold text-red-300">
               {@result.before_after.security_score_before}
             </div>
-            <div class="text-xs text-red-600 dark:text-red-400 mt-1">
+            <div class="text-xs text-red-400 mt-1">
               {@result.before_after.vulnerabilities_before} vulnerabilities
             </div>
           </div>
-          <div class="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
-            <div class="text-xs text-green-600 dark:text-green-400 mb-1">After</div>
-            <div class="text-2xl font-bold text-green-700 dark:text-green-300">
+          <div class="bg-green-50 bg-green-500/10/20 p-3 rounded-lg">
+            <div class="text-xs text-green-400 mb-1">After</div>
+            <div class="text-2xl font-bold text-green-300">
               {@result.before_after.security_score_after}
             </div>
-            <div class="text-xs text-green-600 dark:text-green-400 mt-1">
+            <div class="text-xs text-green-400 mt-1">
               {@result.before_after.vulnerabilities_after} vulnerabilities
             </div>
           </div>
@@ -1486,12 +1486,12 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Areas Hardened
         </h6>
         <div class="flex flex-wrap gap-2">
           <%= for area <- @result.areas_hardened do %>
-            <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-sm">
+            <span class="px-3 py-1 bg-blue-500/10/30 text-blue-300 rounded-lg text-sm">
               {area |> to_string() |> String.replace("_", " ") |> String.capitalize()}
             </span>
           <% end %>
@@ -1499,21 +1499,21 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Key Improvements
         </h6>
         <div class="space-y-2">
           <%= for {area, improvement} <- @result.security_improvements do %>
-            <div class="flex items-start bg-white dark:bg-gray-800 p-2 rounded">
+            <div class="flex items-start bg-white/[0.03] p-2 rounded">
               <.icon
                 name="hero-check-circle"
                 class="h-4 w-4 mr-2 text-green-500 flex-shrink-0 mt-0.5"
               />
               <div class="flex-1">
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {area |> to_string() |> String.replace("_", " ") |> String.capitalize()}:
                 </span>
-                <span class="text-sm text-gray-600 dark:text-gray-400 ml-1">
+                <span class="text-sm text-gray-400 ml-1">
                   {improvement}
                 </span>
               </div>
@@ -1531,56 +1531,56 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     ~H"""
     <div class="space-y-4">
       <div>
-        <h5 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+        <h5 class="text-sm font-semibold text-white mb-2">
           Penetration Test: {String.capitalize(@result.test_type)}
         </h5>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           {@result.executive_summary}
         </p>
       </div>
 
       <div class="grid grid-cols-5 gap-2">
-        <div class="bg-red-50 dark:bg-red-900/20 p-2 rounded text-center">
-          <div class="text-xs text-red-600 dark:text-red-400">Critical</div>
-          <div class="text-lg font-bold text-red-700 dark:text-red-300">
+        <div class="bg-red-50 bg-red-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-red-400">Critical</div>
+          <div class="text-lg font-bold text-red-300">
             {@result.findings.critical}
           </div>
         </div>
-        <div class="bg-orange-50 dark:bg-orange-900/20 p-2 rounded text-center">
-          <div class="text-xs text-orange-600 dark:text-orange-400">High</div>
-          <div class="text-lg font-bold text-orange-700 dark:text-orange-300">
+        <div class="bg-orange-50 bg-orange-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-orange-600 text-orange-400">High</div>
+          <div class="text-lg font-bold text-orange-300">
             {@result.findings.high}
           </div>
         </div>
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded text-center">
-          <div class="text-xs text-yellow-600 dark:text-yellow-400">Medium</div>
-          <div class="text-lg font-bold text-yellow-700 dark:text-yellow-300">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-yellow-400">Medium</div>
+          <div class="text-lg font-bold text-yellow-300">
             {@result.findings.medium}
           </div>
         </div>
-        <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded text-center">
-          <div class="text-xs text-blue-600 dark:text-blue-400">Low</div>
-          <div class="text-lg font-bold text-blue-700 dark:text-blue-300">
+        <div class="bg-blue-50 bg-blue-500/10/20 p-2 rounded text-center">
+          <div class="text-xs text-blue-400">Low</div>
+          <div class="text-lg font-bold text-blue-300">
             {@result.findings.low}
           </div>
         </div>
-        <div class="bg-gray-50 dark:bg-gray-800 p-2 rounded text-center">
-          <div class="text-xs text-gray-600 dark:text-gray-400">Info</div>
-          <div class="text-lg font-bold text-gray-700 dark:text-gray-300">
+        <div class="bg-white/[0.03] p-2 rounded text-center">
+          <div class="text-xs text-gray-400">Info</div>
+          <div class="text-lg font-bold text-gray-300">
             {@result.findings.informational}
           </div>
         </div>
       </div>
 
-      <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-        <h6 class="text-sm font-medium text-red-900 dark:text-red-200 mb-2">
+      <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-3">
+        <h6 class="text-sm font-medium text-red-900 text-red-300 mb-2">
           Exploited Vulnerabilities
         </h6>
         <div class="space-y-2">
           <%= for vuln <- @result.exploited_vulnerabilities do %>
-            <div class="bg-white dark:bg-gray-800 p-2 rounded">
+            <div class="bg-white/[0.03] p-2 rounded">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {vuln.name}
                 </span>
                 <span class={[
@@ -1590,7 +1590,7 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
                   {String.capitalize(vuln.severity)}
                 </span>
               </div>
-              <p class="text-xs text-gray-600 dark:text-gray-400">
+              <p class="text-xs text-gray-400">
                 {vuln.impact}
               </p>
             </div>
@@ -1599,19 +1599,19 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
       </div>
 
       <div>
-        <h6 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <h6 class="text-sm font-medium text-gray-300 mb-2">
           Top Recommendations
         </h6>
         <div class="space-y-2">
           <%= for rec <- @result.recommendations do %>
-            <div class="flex items-start bg-white dark:bg-gray-800 p-2 rounded">
+            <div class="flex items-start bg-white/[0.03] p-2 rounded">
               <span class={[
                 "text-xs px-2 py-0.5 rounded mr-2 flex-shrink-0",
                 priority_badge_class(rec.priority)
               ]}>
                 {String.capitalize(rec.priority)}
               </span>
-              <span class="text-sm text-gray-700 dark:text-gray-300">
+              <span class="text-sm text-gray-300">
                 {rec.recommendation}
               </span>
             </div>
@@ -1626,8 +1626,8 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     assigns = %{result: result}
 
     ~H"""
-    <div class="text-sm text-gray-700 dark:text-gray-300">
-      <pre class="bg-gray-100 dark:bg-gray-800 p-3 rounded overflow-x-auto">
+    <div class="text-sm text-gray-300">
+      <pre class="bg-white/[0.03] p-3 rounded overflow-x-auto">
         <code>{Jason.encode!(@result, pretty: true)}</code>
       </pre>
     </div>
@@ -1638,14 +1638,14 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
     assigns = %{reason: reason}
 
     ~H"""
-    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
       <div class="flex items-start space-x-3">
-        <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
+        <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-400 mt-0.5" />
         <div>
-          <h5 class="text-sm font-medium text-red-800 dark:text-red-200">
+          <h5 class="text-sm font-medium text-red-800 text-red-300">
             Operation Failed
           </h5>
-          <p class="text-sm text-red-700 dark:text-red-300 mt-1">
+          <p class="text-sm text-red-300 mt-1">
             {inspect(@reason)}
           </p>
         </div>
@@ -1656,13 +1656,13 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
 
   # Helper functions
 
-  defp system_status_class(:operational), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp system_status_class(:operational), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp system_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp system_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp system_status_class(:offline), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp system_status_class(:offline), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp system_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp system_status_class(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
 
   defp system_status_text(:operational), do: "Operational"
   defp system_status_text(:degraded), do: "Degraded"
@@ -1670,39 +1670,39 @@ defmodule PrismaticWeb.Ops.DefensiveOpsLive do
   defp system_status_text(:checking), do: "Checking..."
   defp system_status_text(_), do: "Unknown"
 
-  defp risk_level_class("low"), do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+  defp risk_level_class("low"), do: "bg-green-100 text-green-700 bg-green-500/10/30 text-green-400"
 
-  defp risk_level_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+  defp risk_level_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/10/30 text-yellow-400"
 
-  defp risk_level_class("high"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+  defp risk_level_class("high"), do: "bg-red-100 text-red-700 bg-red-500/10/30 text-red-400"
 
-  defp risk_level_class(_), do: "bg-gray-100 text-gray-700"
+  defp risk_level_class(_), do: "bg-gray-100 text-gray-300"
 
-  defp risk_badge_class("low"), do: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+  defp risk_badge_class("low"), do: "bg-green-100 text-green-700 bg-green-500/10/30 text-green-300"
 
-  defp risk_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp risk_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/10/30 text-yellow-300"
 
-  defp risk_badge_class("high"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp risk_badge_class("high"), do: "bg-red-100 text-red-700 bg-red-500/10/30 text-red-300"
 
-  defp risk_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp risk_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/10/30 text-red-300"
 
-  defp risk_badge_class(_), do: "bg-gray-100 text-gray-700"
+  defp risk_badge_class(_), do: "bg-gray-100 text-gray-300"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp severity_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/10/30 text-red-300"
 
-  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-700 bg-orange-500/10/30 text-orange-300"
 
-  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/10/30 text-yellow-300"
 
-  defp severity_badge_class("low"), do: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+  defp severity_badge_class("low"), do: "bg-blue-100 text-blue-700 bg-blue-500/10/30 text-blue-300"
 
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-700"
+  defp severity_badge_class(_), do: "bg-gray-100 text-gray-300"
 
-  defp priority_badge_class("critical"), do: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+  defp priority_badge_class("critical"), do: "bg-red-100 text-red-700 bg-red-500/10/30 text-red-300"
 
-  defp priority_badge_class("high"), do: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+  defp priority_badge_class("high"), do: "bg-orange-100 text-orange-700 bg-orange-500/10/30 text-orange-300"
 
-  defp priority_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300"
+  defp priority_badge_class("medium"), do: "bg-yellow-100 text-yellow-700 bg-yellow-500/10/30 text-yellow-300"
 
   defp priority_badge_class(_), do: "bg-blue-100 text-blue-700"
 end

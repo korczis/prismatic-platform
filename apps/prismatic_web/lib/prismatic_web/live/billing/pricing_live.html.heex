@@ -1,11 +1,11 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
+<div class="min-h-screen bg-gray-950 py-12">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Header -->
     <div class="text-center mb-12">
-      <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+      <h1 class="text-4xl font-bold text-white mb-4">
         Simple, Transparent Pricing
       </h1>
-      <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+      <p class="text-xl text-gray-400 max-w-2xl mx-auto">
         Start with a <span class="font-semibold text-blue-600">14-day free trial</span>.
         No credit card required. Cancel anytime.
       </p>
@@ -13,21 +13,21 @@
     
 <!-- Billing Toggle -->
     <div class="flex justify-center mb-12">
-      <div class="bg-white dark:bg-gray-800 rounded-lg p-1 flex gap-1 shadow-sm">
+      <div class="bg-white/[0.03] rounded-lg p-1 flex gap-1 shadow-sm">
         <button
           phx-click="toggle_interval"
           phx-value-interval="monthly"
-          class={"px-6 py-2 rounded-lg font-medium transition-colors #{if @selected_interval == "monthly", do: "bg-blue-600 text-white shadow-sm", else: "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"}"}
+          class={"px-6 py-2 rounded-lg font-medium transition-colors #{if @selected_interval == "monthly", do: "bg-blue-600 text-white shadow-sm", else: "text-gray-600 hover:text-white text-gray-400 hover:text-gray-200"}"}
         >
           Monthly
         </button>
         <button
           phx-click="toggle_interval"
           phx-value-interval="annual"
-          class={"px-6 py-2 rounded-lg font-medium transition-colors #{if @selected_interval == "annual", do: "bg-blue-600 text-white shadow-sm", else: "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"}"}
+          class={"px-6 py-2 rounded-lg font-medium transition-colors #{if @selected_interval == "annual", do: "bg-blue-600 text-white shadow-sm", else: "text-gray-600 hover:text-white text-gray-400 hover:text-gray-200"}"}
         >
           Annual
-          <span class="ml-2 text-sm text-green-600 dark:text-green-400 font-semibold">
+          <span class="ml-2 text-sm text-green-400 font-semibold">
             Save 17%
           </span>
         </button>
@@ -37,7 +37,7 @@
 <!-- Pricing Cards -->
     <div class="grid md:grid-cols-3 gap-8 mb-16">
       <%= for tier <- @pricing_tiers do %>
-        <div class={"relative bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 transition-transform hover:scale-105 #{if tier[:popular], do: "ring-2 ring-blue-600"}"}>
+        <div class={"relative bg-white/[0.03] rounded-lg shadow-lg p-8 transition-transform hover:scale-105 #{if tier[:popular], do: "ring-2 ring-blue-600"}"}>
           <!-- Popular Badge -->
           <%= if tier[:badge] do %>
             <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -48,7 +48,7 @@
           <% end %>
           
 <!-- Tier Name -->
-          <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 mt-2">
+          <h3 class="text-2xl font-bold text-white mb-4 mt-2">
             {tier.name}
           </h3>
           
@@ -56,24 +56,24 @@
           <div class="mb-6">
             <%= if tier.price_annual == "Custom" && @selected_interval == "annual" do %>
               <div>
-                <span class="text-4xl font-bold text-gray-900 dark:text-white">Custom</span>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                <span class="text-4xl font-bold text-white">Custom</span>
+                <p class="text-sm text-gray-400 mt-2">
                   Contact us for pricing
                 </p>
               </div>
             <% else %>
               <div class="flex items-baseline">
-                <span class="text-4xl font-bold text-gray-900 dark:text-white">
+                <span class="text-4xl font-bold text-white">
                   €{if @selected_interval == "monthly",
                     do: tier.price_monthly,
                     else: tier.price_annual}
                 </span>
-                <span class="text-gray-600 dark:text-gray-400 ml-2">
+                <span class="text-gray-400 ml-2">
                   /{if @selected_interval == "monthly", do: "month", else: "year"}
                 </span>
               </div>
               <%= if @selected_interval == "annual" && tier.price_annual != "Custom" do %>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   €{Float.round(tier.price_annual / 12, 2)}/month billed annually
                 </p>
               <% end %>
@@ -95,7 +95,7 @@
                     clip-rule="evenodd"
                   />
                 </svg>
-                <span class="text-gray-600 dark:text-gray-300">{feature}</span>
+                <span class="text-gray-300">{feature}</span>
               </li>
             <% end %>
           </ul>
@@ -105,13 +105,13 @@
             phx-click="select_plan"
             phx-value-tier={tier.id}
             phx-value-interval={@selected_interval}
-            class={"w-full py-3 rounded-lg font-semibold transition-colors shadow-md #{if tier[:popular], do: "bg-blue-600 hover:bg-blue-700 text-white", else: "bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white"}"}
+            class={"w-full py-3 rounded-lg font-semibold transition-colors shadow-md #{if tier[:popular], do: "bg-blue-600 hover:bg-blue-700 text-white", else: "bg-gray-100 hover:bg-white/10 hover:bg-white/5 text-white"}"}
           >
             {if tier[:contact_sales], do: "Contact Sales", else: "Start Free Trial"}
           </button>
 
           <%= if not tier[:contact_sales] do %>
-            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+            <p class="text-xs text-gray-400 text-center mt-3">
               14-day free trial • No credit card required
             </p>
           <% end %>
@@ -120,44 +120,44 @@
     </div>
     
 <!-- Features Comparison Section -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-12">
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg p-8 mb-12">
+      <h2 class="text-3xl font-bold text-white mb-8 text-center">
         Compare All Features
       </h2>
 
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
-            <tr class="border-b border-gray-200 dark:border-gray-700">
-              <th class="text-left py-4 px-6 text-gray-900 dark:text-white font-semibold">
+            <tr class="border-b border-white/5">
+              <th class="text-left py-4 px-6 text-white font-semibold">
                 Feature
               </th>
-              <th class="text-center py-4 px-6 text-gray-900 dark:text-white font-semibold">
+              <th class="text-center py-4 px-6 text-white font-semibold">
                 Starter
               </th>
-              <th class="text-center py-4 px-6 text-gray-900 dark:text-white font-semibold">
+              <th class="text-center py-4 px-6 text-white font-semibold">
                 Professional
               </th>
-              <th class="text-center py-4 px-6 text-gray-900 dark:text-white font-semibold">
+              <th class="text-center py-4 px-6 text-white font-semibold">
                 Enterprise
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="divide-y divide-white/5">
             <tr>
-              <td class="py-4 px-6 text-gray-700 dark:text-gray-300">Users</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">1</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">5</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">20+</td>
+              <td class="py-4 px-6 text-gray-300">Users</td>
+              <td class="py-4 px-6 text-center text-gray-400">1</td>
+              <td class="py-4 px-6 text-center text-gray-400">5</td>
+              <td class="py-4 px-6 text-center text-gray-400">20+</td>
             </tr>
             <tr>
-              <td class="py-4 px-6 text-gray-700 dark:text-gray-300">Investigations/Month</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">50</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">500</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">Unlimited</td>
+              <td class="py-4 px-6 text-gray-300">Investigations/Month</td>
+              <td class="py-4 px-6 text-center text-gray-400">50</td>
+              <td class="py-4 px-6 text-center text-gray-400">500</td>
+              <td class="py-4 px-6 text-center text-gray-400">Unlimited</td>
             </tr>
             <tr>
-              <td class="py-4 px-6 text-gray-700 dark:text-gray-300">API Access</td>
+              <td class="py-4 px-6 text-gray-300">API Access</td>
               <td class="py-4 px-6 text-center">
                 <svg class="w-5 h-5 text-red-500 mx-auto" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -195,20 +195,20 @@
               </td>
             </tr>
             <tr>
-              <td class="py-4 px-6 text-gray-700 dark:text-gray-300">Support</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">Email (48h)</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">
+              <td class="py-4 px-6 text-gray-300">Support</td>
+              <td class="py-4 px-6 text-center text-gray-400">Email (48h)</td>
+              <td class="py-4 px-6 text-center text-gray-400">
                 Email + Chat (24h)
               </td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">
+              <td class="py-4 px-6 text-center text-gray-400">
                 Dedicated CSM
               </td>
             </tr>
             <tr>
-              <td class="py-4 px-6 text-gray-700 dark:text-gray-300">Audit Trail</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">7 days</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">1 year</td>
-              <td class="py-4 px-6 text-center text-gray-600 dark:text-gray-400">Unlimited</td>
+              <td class="py-4 px-6 text-gray-300">Audit Trail</td>
+              <td class="py-4 px-6 text-center text-gray-400">7 days</td>
+              <td class="py-4 px-6 text-center text-gray-400">1 year</td>
+              <td class="py-4 px-6 text-center text-gray-400">Unlimited</td>
             </tr>
           </tbody>
         </table>
@@ -216,47 +216,47 @@
     </div>
     
 <!-- FAQ Section -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg p-8">
+      <h2 class="text-3xl font-bold text-white mb-8 text-center">
         Frequently Asked Questions
       </h2>
 
       <div class="space-y-6 max-w-3xl mx-auto">
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-white mb-2">
             What happens after the 14-day trial?
           </h3>
-          <p class="text-gray-600 dark:text-gray-300">
+          <p class="text-gray-300">
             Your trial will automatically convert to a paid subscription unless you cancel before the trial ends.
             You can cancel anytime during the trial with no charges.
           </p>
         </div>
 
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-white mb-2">
             Can I change my plan later?
           </h3>
-          <p class="text-gray-600 dark:text-gray-300">
+          <p class="text-gray-300">
             Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately,
             and we'll prorate the charges.
           </p>
         </div>
 
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-white mb-2">
             What payment methods do you accept?
           </h3>
-          <p class="text-gray-600 dark:text-gray-300">
+          <p class="text-gray-300">
             We accept all major credit cards (Visa, Mastercard, American Express) and SEPA direct debit
             for European customers.
           </p>
         </div>
 
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-white mb-2">
             Is my data secure?
           </h3>
-          <p class="text-gray-600 dark:text-gray-300">
+          <p class="text-gray-300">
             Absolutely. We use bank-level encryption (AES-256), and all payment processing is handled
             by Stripe, a PCI-DSS Level 1 certified payment processor.
           </p>

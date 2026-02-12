@@ -188,16 +188,16 @@ defmodule PrismaticWeb.RunProgressLive do
     end
   end
 
-  defp run_status_badge_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp run_status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp run_status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-  defp run_status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp run_status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300"
-  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp run_status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp run_status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp run_status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp run_status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp run_status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
+  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp phase_status(run, target_phase) do
     current_phase = get_current_phase(run)
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.RunProgressLive do
     case status do
       :completed -> "bg-green-500 text-white"
       :current -> "bg-blue-500 text-white animate-pulse"
-      :pending -> "bg-gray-300 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+      :pending -> "bg-gray-300 text-gray-600 bg-white/5 text-gray-400"
     end
   end
 
@@ -234,14 +234,14 @@ defmodule PrismaticWeb.RunProgressLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Breadcrumb -->
       <nav class="mb-6 flex" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/investigations/cases"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               Cases
             </.link>
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.RunProgressLive do
                 </svg>
                 <.link
                   navigate={~p"/investigations/cases/#{@case.id}"}
-                  class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                  class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
                 >
                   {@case.identifier}
                 </.link>
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.RunProgressLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
                 {@page_title}
               </span>
             </div>
@@ -285,15 +285,15 @@ defmodule PrismaticWeb.RunProgressLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading run details...</span>
+          <span class="ml-3 text-gray-400">Loading run details...</span>
         </div>
       <% else %>
         <!-- Run Header -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
               <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   Run #{String.slice(@run.id, 0, 8)}
                 </h1>
                 <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{run_status_badge_class(@run.status)}"}>
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.RunProgressLive do
                 </span>
               </div>
 
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Started {Calendar.strftime(@run.inserted_at, "%Y-%m-%d %H:%M:%S")}
               </p>
             </div>
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.RunProgressLive do
                   phx-click="cancel_run"
                   disabled={@cancelling}
                   data-confirm="Are you sure you want to cancel this run?"
-                  class="inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-red-400 dark:hover:bg-red-900"
+                  class="inline-flex items-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed bg-white/[0.03] text-red-400 hover:bg-red-900"
                 >
                   <%= if @cancelling do %>
                     <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -373,8 +373,8 @@ defmodule PrismaticWeb.RunProgressLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <!-- Progress Chart -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Progress
               </h3>
 
@@ -389,10 +389,10 @@ defmodule PrismaticWeb.RunProgressLive do
 
                   <div class="absolute inset-0 flex items-center justify-center">
                     <div class="text-center">
-                      <div class="text-4xl font-bold text-gray-900 dark:text-white">
+                      <div class="text-4xl font-bold text-white">
                         {(@run.progress && Map.get(@run.progress, "completion_pct", 0)) || 0}%
                       </div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                      <div class="text-sm text-gray-400 mt-1">
                         Complete
                       </div>
                     </div>
@@ -404,8 +404,8 @@ defmodule PrismaticWeb.RunProgressLive do
           
     <!-- Phase Pipeline -->
           <div class="lg:col-span-2">
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Pipeline Phases
               </h3>
 
@@ -430,13 +430,13 @@ defmodule PrismaticWeb.RunProgressLive do
                         </svg>
                       <% else %>
                         <%= if status == :current do %>
-                          <div class="w-3 h-3 bg-white rounded-full" />
+                          <div class="w-3 h-3 bg-white/[0.03] rounded-full" />
                         <% else %>
                           <div class="w-3 h-3 bg-current rounded-full opacity-50" />
                         <% end %>
                       <% end %>
                     </div>
-                    <span class="mt-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+                    <span class="mt-2 text-xs font-medium text-gray-300">
                       {label}
                     </span>
                   </div>
@@ -449,40 +449,40 @@ defmodule PrismaticWeb.RunProgressLive do
     <!-- Agent Activity & Results -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Agent Activity -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Agent Activity
             </h3>
 
             <%= if @run.progress && Map.get(@run.progress, "agents_active") do %>
-              <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+              <ul class="divide-y divide-white/5">
                 <%= for agent_id <- Map.get(@run.progress, "agents_active", []) do %>
                   <li class="py-3 flex items-center justify-between">
                     <div class="flex items-center">
                       <div class="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse" />
-                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      <span class="text-sm font-medium text-white">
                         {agent_id}
                       </span>
                     </div>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       Active
                     </span>
                   </li>
                 <% end %>
               </ul>
             <% else %>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 No active agents
               </p>
             <% end %>
 
             <%= if @run.progress && Map.get(@run.progress, "artifacts_collected") do %>
-              <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div class="mt-4 pt-4 border-t border-white/5">
                 <div class="flex items-center justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     Artifacts Collected
                   </span>
-                  <span class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <span class="text-lg font-semibold text-white">
                     {Map.get(@run.progress, "artifacts_collected", 0)}
                   </span>
                 </div>
@@ -491,32 +491,32 @@ defmodule PrismaticWeb.RunProgressLive do
           </div>
           
     <!-- IR Results Feed -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Results Feed
             </h3>
 
             <%= if Enum.empty?(@ir_results) do %>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 No results yet. Agents will produce results during execution.
               </p>
             <% else %>
               <div class="space-y-3 max-h-96 overflow-y-auto">
                 <%= for result <- Enum.take(@ir_results, 10) do %>
-                  <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                  <div class="bg-white/[0.03] rounded-lg p-3">
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                        <p class="text-sm font-medium text-white">
                           {result.agent_id}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        <p class="text-xs text-gray-400 mt-1">
                           {result.artifact_type}
                           <%= if result.confidence do %>
                             · Confidence: {Float.round(result.confidence * 100, 1)}%
                           <% end %>
                         </p>
                       </div>
-                      <span class="text-xs text-gray-400 dark:text-gray-500">
+                      <span class="text-xs text-gray-500">
                         {Calendar.strftime(result.inserted_at, "%H:%M:%S")}
                       </span>
                     </div>

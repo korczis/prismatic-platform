@@ -217,12 +217,12 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
       highlight_input_error: fn input_id ->
         "border-red-500 ring-red-200"
         |> JS.add_class(to: "##{input_id}")
-        |> JS.remove_class("border-gray-300", to: "##{input_id}")
+        |> JS.remove_class("border-white/10", to: "##{input_id}")
       end,
       clear_input_error: fn input_id ->
         "border-red-500 ring-red-200"
         |> JS.remove_class(to: "##{input_id}")
-        |> JS.add_class("border-gray-300", to: "##{input_id}")
+        |> JS.add_class("border-white/10", to: "##{input_id}")
       end
     }
   end
@@ -257,12 +257,12 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
       
     <!-- Modal -->
       <div class="flex min-h-full items-center justify-center p-4">
-        <div class="relative bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        <div class="relative bg-white/[0.03] rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
           
     <!-- Header with loading state -->
-          <div class="px-6 py-4 border-b border-gray-200">
+          <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
-              <h3 class="text-lg font-semibold text-gray-900">
+              <h3 class="text-lg font-semibold text-white">
                 Vetting Case Details
                 <%= if @vetting_loading do %>
                   <span class="ml-2 inline-flex items-center">
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
           </div>
           
     <!-- Footer with actions -->
-          <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+          <div class="px-6 py-4 border-t border-white/5 bg-gray-50">
             <div class="flex items-center justify-between">
               <div class="text-sm text-gray-500">
                 <%= if @selected_vetting do %>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
         <% end %>
       </div>
 
-      <h4 class="text-lg font-semibold text-gray-900 mb-2">
+      <h4 class="text-lg font-semibold text-white mb-2">
         {@error_info.title}
       </h4>
 
@@ -469,18 +469,18 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
             <h4 class="font-semibold text-blue-900 mb-2">Company Information</h4>
             <div class="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span class="font-medium text-gray-700">Company Name:</span>
-                <span class="ml-2 text-gray-900">{@vetting.company_name || "N/A"}</span>
+                <span class="font-medium text-gray-300">Company Name:</span>
+                <span class="ml-2 text-white">{@vetting.company_name || "N/A"}</span>
               </div>
               <div>
-                <span class="font-medium text-gray-700">Status:</span>
+                <span class="font-medium text-gray-300">Status:</span>
                 <span class={[
                   "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                   case @vetting.status do
                     "completed" -> "bg-green-100 text-green-800"
                     "processing" -> "bg-yellow-100 text-yellow-800"
                     "failed" -> "bg-red-100 text-red-800"
-                    _ -> "bg-gray-100 text-gray-800"
+                    _ -> "bg-gray-100 text-gray-200"
                   end
                 ]}>
                   {String.capitalize(@vetting.status || "unknown")}
@@ -492,12 +492,12 @@ defmodule PrismaticWeb.Cer.EnhancedCerUX do
     <!-- Beneficial Owners -->
           <%= if @vetting.beneficial_owners && @vetting.beneficial_owners != [] do %>
             <div>
-              <h4 class="font-semibold text-gray-900 mb-3">Beneficial Owners</h4>
+              <h4 class="font-semibold text-white mb-3">Beneficial Owners</h4>
               <div class="space-y-2">
                 <%= for owner <- @vetting.beneficial_owners do %>
-                  <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                  <div class="flex items-center justify-between bg-white/[0.03] rounded-lg p-3">
                     <div>
-                      <div class="font-medium text-gray-900">{owner.name}</div>
+                      <div class="font-medium text-white">{owner.name}</div>
                     </div>
                     <div class="text-right">
                       <div class="font-semibold text-blue-600">{owner.percentage}%</div>

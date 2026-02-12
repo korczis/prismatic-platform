@@ -149,21 +149,21 @@ defmodule PrismaticWeb.SocietyChatLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen bg-gray-950">
       <%= if @view == :society_list do %>
         <div class="flex-1 p-6">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">Agent Societies</h1>
+          <h1 class="text-3xl font-bold text-white mb-6">Agent Societies</h1>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for society <- @societies do %>
               <.link navigate={~p"/societies/#{society.id}/chat"} class="block">
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 hover:shadow-md transition">
-                  <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 hover:shadow-md transition">
+                  <h3 class="text-xl font-semibold text-white">
                     #{society.name}
                   </h3>
-                  <p class="text-gray-600 dark:text-gray-400 mt-2">
+                  <p class="text-gray-400 mt-2">
                     {society.description}
                   </p>
-                  <div class="mt-4 flex items-center text-sm text-gray-500 dark:text-gray-400">
+                  <div class="mt-4 flex items-center text-sm text-gray-400">
                     <span class="flex items-center">
                       <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
@@ -191,24 +191,24 @@ defmodule PrismaticWeb.SocietyChatLive do
   defp render_society_chat(assigns) do
     ~H"""
     <!-- Member Sidebar -->
-    <div class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="w-64 bg-white/[0.03] border-r border-white/5">
+      <div class="p-4 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">
           #{@society.name}
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        <p class="text-sm text-gray-400 mt-1">
           {length(@members)} agents
         </p>
       </div>
       <div class="p-4">
-        <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2">
+        <h3 class="text-xs font-semibold text-gray-400 uppercase mb-2">
           Members
         </h3>
         <div class="space-y-2">
           <%= for member <- @members do %>
             <div class="flex items-center space-x-2">
               <div class={"w-2 h-2 rounded-full #{status_color(member.status)}"} />
-              <span class="text-sm text-gray-700 dark:text-gray-300">{member.id}</span>
+              <span class="text-sm text-gray-300">{member.id}</span>
               <%= if Map.get(member.modalities, :focus) do %>
                 <span class="text-xs text-gray-500" title="Focus">
                   🎯 {Float.round(member.modalities.focus, 2)}
@@ -230,7 +230,7 @@ defmodule PrismaticWeb.SocietyChatLive do
       </div>
       
     <!-- Message Input -->
-      <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+      <div class="border-t border-white/5 p-4">
         <form phx-submit="send_message" class="flex space-x-2">
           <input
             type="text"
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.SocietyChatLive do
             value={@message_input}
             phx-change="update_message"
             placeholder="Type a message... (#society, @agent, !command)"
-            class="flex-1 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            class="flex-1 rounded-lg border-white/10 bg-white/5 text-white"
             autocomplete="off"
           />
           <button
@@ -257,8 +257,8 @@ defmodule PrismaticWeb.SocietyChatLive do
     ~H"""
     <div class="flex-1 flex flex-col">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] border-b border-white/5 p-4">
+        <h2 class="text-lg font-semibold text-white">
           Direct Message with @{@other_agent_id}
         </h2>
       </div>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.SocietyChatLive do
       </div>
       
     <!-- Message Input -->
-      <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+      <div class="border-t border-white/5 p-4">
         <form phx-submit="send_message" class="flex space-x-2">
           <input
             type="text"
@@ -279,7 +279,7 @@ defmodule PrismaticWeb.SocietyChatLive do
             value={@message_input}
             phx-change="update_message"
             placeholder="Type a message..."
-            class="flex-1 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            class="flex-1 rounded-lg border-white/10 bg-white/5 text-white"
             autocomplete="off"
           />
           <button
@@ -297,16 +297,16 @@ defmodule PrismaticWeb.SocietyChatLive do
   defp render_message(assigns) do
     ~H"""
     <div class="flex items-start space-x-2">
-      <span class="text-xs text-gray-500 dark:text-gray-400 w-16">
+      <span class="text-xs text-gray-400 w-16">
         {format_timestamp(@message.timestamp)}
       </span>
       <div class="flex-1">
-        <span class="font-semibold text-gray-900 dark:text-white">{@message.from}</span>
-        <span class="text-gray-700 dark:text-gray-300 ml-2">{format_content(@message.content)}</span>
+        <span class="font-semibold text-white">{@message.from}</span>
+        <span class="text-gray-300 ml-2">{format_content(@message.content)}</span>
         <%= if @message.attachments do %>
           <div class="mt-1 flex flex-wrap gap-2">
             <%= for attachment <- @message.attachments do %>
-              <div class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+              <div class="text-xs bg-white/5 px-2 py-1 rounded">
                 📎 {attachment.type}
               </div>
             <% end %>

@@ -7,12 +7,12 @@
 >
   
 <!-- Pane Header -->
-  <div class="flex items-center justify-between p-2 text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+  <div class="flex items-center justify-between p-2 text-xs text-gray-400 border-b border-white/5">
     <span>Browser #{String.replace(@pane_id, "browser-", "")}</span>
     <div class="flex space-x-1">
       <button
         type="button"
-        class="hover:text-gray-700 dark:hover:text-gray-200"
+        class="hover:text-gray-300 hover:text-gray-200"
         phx-click="node:refresh"
         phx-value-node_id="root"
         phx-target={@myself}
@@ -30,7 +30,7 @@
       <%= if @pane_id != "browser-1" do %>
         <button
           type="button"
-          class="hover:text-gray-700 dark:hover:text-gray-200"
+          class="hover:text-gray-300 hover:text-gray-200"
           phx-click="pane:close"
           phx-value-pane_id={@pane_id}
           title="Close pane"
@@ -91,7 +91,7 @@
   <div class="tree-node">
     <!-- Node Row -->
     <div
-      class={"flex items-center py-1 px-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 #{if is_selected, do: "bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300", else: "text-gray-700 dark:text-gray-300"} #{indent_class}"}
+      class={"flex items-center py-1 px-2 text-sm cursor-pointer hover:bg-white/5 #{if is_selected, do: "bg-blue-50 bg-blue-500/10 text-blue-300", else: "text-gray-300"} #{indent_class}"}
       phx-click="node:select"
       phx-value-node_id={assigns.node.id}
       phx-value-node_type={assigns.node.type}
@@ -103,7 +103,7 @@
       <%= if Map.get(assigns.node, :has_children, false) or not Enum.empty?(Map.get(assigns.node, :children, [])) do %>
         <button
           type="button"
-          class="mr-1 hover:text-gray-900 dark:hover:text-gray-100"
+          class="mr-1 hover:text-white hover:text-gray-100"
           phx-click={if is_expanded, do: "node:collapse", else: "node:expand"}
           phx-value-node_id={assigns.node.id}
           phx-target={assigns.myself}
@@ -148,11 +148,11 @@
 <!-- Node Metadata -->
       <%= case assigns.node.type do %>
         <% "agent" -> %>
-          <span class="ml-2 px-1 text-xs text-gray-500 bg-gray-200 rounded dark:bg-gray-600 dark:text-gray-400">
+          <span class="ml-2 px-1 text-xs text-gray-500 bg-white/10 rounded bg-white/5 text-gray-400">
             {Map.get(assigns.node, :provider, "unknown")}
           </span>
         <% "conversation" -> %>
-          <span class={"ml-2 px-1 text-xs rounded #{if Map.get(assigns.node, :status) == "active", do: "text-green-700 bg-green-100 dark:bg-green-900 dark:text-green-300", else: "text-gray-500 bg-gray-200 dark:bg-gray-600 dark:text-gray-400"}"}>
+          <span class={"ml-2 px-1 text-xs rounded #{if Map.get(assigns.node, :status) == "active", do: "text-green-700 bg-green-500/10 text-green-300", else: "text-gray-500 bg-white/10 text-gray-400"}"}>
             {Map.get(assigns.node, :status, "unknown")}
           </span>
         <% "thread" -> %>
@@ -164,7 +164,7 @@
             {Map.get(assigns.node, :timestamp, "")}
           </span>
         <% "prompt_version" -> %>
-          <span class="ml-2 px-1 text-xs text-blue-700 bg-blue-100 rounded dark:bg-blue-900 dark:text-blue-300">
+          <span class="ml-2 px-1 text-xs text-blue-700 bg-blue-100 rounded bg-blue-500/10 text-blue-300">
             {Map.get(assigns.node, :semver, "")}
           </span>
         <% _ -> %>

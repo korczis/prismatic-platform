@@ -96,25 +96,25 @@ defmodule PrismaticWeb.Ops.DashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
                 navigate="/ops"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center space-x-2">
+                <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
                   <.icon name="hero-chart-bar" class="h-6 w-6" />
                   <span>Operations Dashboard</span>
                 </h1>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                <p class="text-sm text-gray-300 mt-1">
                   Real-time operational monitoring and analytics
                 </p>
               </div>
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Ops.DashboardLive do
             <div class="flex items-center space-x-4">
               <div class="flex items-center space-x-2">
                 <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">Live</span>
+                <span class="text-sm text-gray-400">Live</span>
               </div>
             </div>
           </div>
@@ -134,70 +134,70 @@ defmodule PrismaticWeb.Ops.DashboardLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Key Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-300">Total Operations</p>
-                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                <p class="text-sm text-gray-300">Total Operations</p>
+                <p class="text-3xl font-bold text-white mt-2">
                   {format_number(@metrics.total_operations)}
                 </p>
               </div>
-              <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <.icon name="hero-chart-bar" class="h-8 w-8 text-blue-600 dark:text-blue-400" />
+              <div class="p-3 bg-blue-500/10 rounded-lg">
+                <.icon name="hero-chart-bar" class="h-8 w-8 text-blue-400" />
               </div>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">
+            <p class="text-xs text-gray-400 mt-4">
               {format_change(@metrics.operations_change)}% vs last period
             </p>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-300">Success Rate</p>
-                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                <p class="text-sm text-gray-300">Success Rate</p>
+                <p class="text-3xl font-bold text-white mt-2">
                   {@metrics.success_rate}%
                 </p>
               </div>
-              <div class="p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-                <.icon name="hero-check-circle" class="h-8 w-8 text-green-600 dark:text-green-400" />
+              <div class="p-3 bg-green-500/10 rounded-lg">
+                <.icon name="hero-check-circle" class="h-8 w-8 text-green-400" />
               </div>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">
+            <p class="text-xs text-gray-400 mt-4">
               {format_change(@metrics.success_rate_change)}% vs last period
             </p>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-300">Active Operations</p>
-                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                <p class="text-sm text-gray-300">Active Operations</p>
+                <p class="text-3xl font-bold text-white mt-2">
                   {length(@active_operations)}
                 </p>
               </div>
-              <div class="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
-                <.icon name="hero-arrow-path" class="h-8 w-8 text-yellow-600 dark:text-yellow-400" />
+              <div class="p-3 bg-yellow-500/10 rounded-lg">
+                <.icon name="hero-arrow-path" class="h-8 w-8 text-yellow-400" />
               </div>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">
+            <p class="text-xs text-gray-400 mt-4">
               Currently executing
             </p>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-300">Avg Duration</p>
-                <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+                <p class="text-sm text-gray-300">Avg Duration</p>
+                <p class="text-3xl font-bold text-white mt-2">
                   {format_duration(@metrics.avg_duration)}
                 </p>
               </div>
-              <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
-                <.icon name="hero-clock" class="h-8 w-8 text-purple-600 dark:text-purple-400" />
+              <div class="p-3 bg-purple-500/10 rounded-lg">
+                <.icon name="hero-clock" class="h-8 w-8 text-purple-400" />
               </div>
             </div>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-4">
+            <p class="text-xs text-gray-400 mt-4">
               {format_change(@metrics.duration_change)}% vs last period
             </p>
           </div>
@@ -205,9 +205,9 @@ defmodule PrismaticWeb.Ops.DashboardLive do
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Operation Stats by Category -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">
                 Operations by Category
               </h3>
             </div>
@@ -216,14 +216,14 @@ defmodule PrismaticWeb.Ops.DashboardLive do
                 <%= for stat <- @operation_stats do %>
                   <div>
                     <div class="flex items-center justify-between mb-2">
-                      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <span class="text-sm font-medium text-gray-300">
                         {stat.category}
                       </span>
-                      <span class="text-sm text-gray-500 dark:text-gray-400">
+                      <span class="text-sm text-gray-400">
                         {stat.count} ops ({stat.percentage}%)
                       </span>
                     </div>
-                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="w-full bg-white/10 rounded-full h-2">
                       <div
                         class={"bg-#{stat.color}-600 h-2 rounded-full"}
                         style={"width: #{stat.percentage}%"}
@@ -237,9 +237,9 @@ defmodule PrismaticWeb.Ops.DashboardLive do
           </div>
           
     <!-- Active Operations -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">
                 Active Operations
               </h3>
             </div>
@@ -247,23 +247,23 @@ defmodule PrismaticWeb.Ops.DashboardLive do
               <%= if @active_operations == [] do %>
                 <div class="text-center py-8">
                   <.icon name="hero-check-circle" class="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     No active operations
                   </p>
                 </div>
               <% else %>
                 <div class="space-y-4">
                   <%= for operation <- @active_operations do %>
-                    <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="p-3 bg-white/[0.03] rounded-lg">
                       <div class="flex items-center justify-between mb-2">
-                        <span class="text-sm font-medium text-gray-900 dark:text-white">
+                        <span class="text-sm font-medium text-white">
                           {operation.name}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           {format_elapsed(operation.started_at)}
                         </span>
                       </div>
-                      <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1">
+                      <div class="w-full bg-white/10 rounded-full h-1">
                         <div class="bg-blue-600 h-1 rounded-full animate-pulse w-1/2"></div>
                       </div>
                     </div>
@@ -275,14 +275,14 @@ defmodule PrismaticWeb.Ops.DashboardLive do
         </div>
         
     <!-- Recent Operations -->
-        <div class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="mt-8 bg-white/[0.03] rounded-lg shadow">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
               Recent Operations
             </h3>
           </div>
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
               <thead>
                 <tr>
                   <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -302,13 +302,13 @@ defmodule PrismaticWeb.Ops.DashboardLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="divide-y divide-white/5">
                 <%= for operation <- @recent_operations do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                  <tr class="hover:bg-white/5">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       {operation.name}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {operation.category}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -316,10 +316,10 @@ defmodule PrismaticWeb.Ops.DashboardLive do
                         {operation.status}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {format_duration(operation.duration)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {format_timestamp(operation.completed_at)}
                     </td>
                   </tr>
@@ -409,13 +409,13 @@ defmodule PrismaticWeb.Ops.DashboardLive do
 
   defp status_badge_class("success"),
     do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp status_badge_class("failure"),
     do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp status_badge_class(_),
     do:
-      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+      "px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 end

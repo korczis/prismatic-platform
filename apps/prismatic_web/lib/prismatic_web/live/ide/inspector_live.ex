@@ -965,10 +965,10 @@ defmodule PrismaticWeb.IdeLive.Inspector do
   @spec render(map()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="h-full border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+    <div class="h-full border-l border-white/5 bg-white/[0.03]">
       <div class="p-4">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Inspector</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">Properties, memory, and telemetry</p>
+        <h3 class="text-lg font-semibold text-white">Inspector</h3>
+        <p class="text-sm text-gray-400">Properties, memory, and telemetry</p>
         <!-- TODO: Implement tabbed inspector interface -->
         <div class="mt-4 text-sm text-gray-500">
           Inspector component coming soon...

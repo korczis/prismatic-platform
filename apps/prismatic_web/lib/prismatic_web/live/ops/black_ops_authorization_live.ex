@@ -145,50 +145,50 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@page_title}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Multi-signature authorization workflow for sensitive operations
         </p>
       </div>
       
     <!-- Authorization Status Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-yellow-400">
             Pending Authorizations
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
             {@pending_operations}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Approved Operations
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@approved_operations}
           </div>
         </div>
 
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-red-600 dark:text-red-400">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-red-400">
             Rejected Operations
           </div>
-          <div class="mt-2 text-3xl font-bold text-red-900 dark:text-red-100">
+          <div class="mt-2 text-3xl font-bold text-red-900 text-red-300">
             {@rejected_operations}
           </div>
         </div>
 
-        <div class="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-orange-600 dark:text-orange-400">
+        <div class="bg-orange-50 bg-orange-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-orange-600 text-orange-400">
             Emergency Authorizations
           </div>
-          <div class="mt-2 text-3xl font-bold text-orange-900 dark:text-orange-100">
+          <div class="mt-2 text-3xl font-bold text-orange-900 text-orange-300">
             {@emergency_authorizations}
           </div>
         </div>
@@ -196,22 +196,22 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       
     <!-- Security Alerts -->
       <%= if length(@security_alerts) > 0 do %>
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-4">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Security Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @security_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-red-100 dark:bg-red-800/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-red-500/10/30 rounded">
                 <div class="flex items-center">
-                  <span class="text-red-600 dark:text-red-400 font-medium">
+                  <span class="text-red-400 font-medium">
                     {alert.severity}:
                   </span>
-                  <span class="ml-2 text-red-900 dark:text-red-100">
+                  <span class="ml-2 text-red-900 text-red-300">
                     {alert.message}
                   </span>
                 </div>
-                <div class="text-xs text-red-600 dark:text-red-400">
+                <div class="text-xs text-red-400">
                   {alert.timestamp}
                 </div>
               </div>
@@ -223,46 +223,46 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
     <!-- Authorization Queue and Controls -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <!-- Authorization Queue -->
-        <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Authorization Queue
           </h2>
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for auth <- @authorization_queue do %>
-              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div class="border border-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
                   <div>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="font-medium text-white">
                       {auth.operation_name}
                     </span>
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case auth.classification do
-                        "TOP_SECRET" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                        "SECRET" -> "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                        "TOP_SECRET" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                        "SECRET" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
+                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                        _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                       end
                     ]}>
                       {auth.classification}
                     </span>
                   </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     ID: {auth.id}
                   </div>
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <div class="text-sm text-gray-400 mb-3">
                   {auth.description}
                 </div>
                 
     <!-- Approval Progress -->
                 <div class="mb-3">
-                  <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  <div class="flex items-center justify-between text-xs text-gray-400 mb-1">
                     <span>Approval Progress</span>
                     <span>{auth.signatures_collected}/{auth.signatures_required}</span>
                   </div>
-                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div class="w-full bg-white/10 rounded-full h-2">
                     <div
                       class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{(auth.signatures_collected / auth.signatures_required) * 100}%"}
@@ -311,7 +311,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                 
     <!-- Time Remaining -->
                 <%= if auth.expires_at do %>
-                  <div class="mt-2 text-xs text-red-600 dark:text-red-400">
+                  <div class="mt-2 text-xs text-red-400">
                     Expires: {auth.expires_at}
                   </div>
                 <% end %>
@@ -321,8 +321,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
         </div>
         
     <!-- Authorization Controls -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Quick Actions
           </h2>
           <div class="space-y-3">
@@ -342,20 +342,20 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
           
     <!-- Clearance Levels -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 class="text-sm font-semibold text-white mb-2">
               Active Clearance Levels
             </h3>
             <div class="space-y-1">
               <%= for level <- @clearance_levels do %>
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-gray-600 dark:text-gray-400">{level.name}</span>
+                  <span class="text-gray-400">{level.name}</span>
                   <span class={[
                     "px-2 py-1 rounded-full font-medium",
                     case level.status do
-                      "active" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                      "suspended" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                      "pending" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                      "active" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                      "suspended" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                      "pending" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                      _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                     end
                   ]}>
                     {level.status}
@@ -370,8 +370,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
     <!-- Authorization Metrics and Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Authorization Metrics Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Authorization Metrics</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Authorization Metrics</h3>
           <div class="relative h-64">
             <canvas
               id="authorization-metrics-chart"
@@ -395,13 +395,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
         </div>
         
     <!-- Recent Approvals -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Recent Approvals
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for approval <- @recent_approvals do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -414,15 +414,15 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                   ]}>
                   </div>
                   <div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {approval.operation_name}
                     </span>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       by {approval.approver_role}
                     </div>
                   </div>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   {approval.approved_at}
                 </div>
               </div>
@@ -432,18 +432,18 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
       </div>
       
     <!-- Approval Chain Visualization -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Approval Chain Status
         </h2>
         <div class="space-y-4">
           <%= for chain <- @approval_chain do %>
-            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+            <div class="border border-white/5 rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="font-medium text-white">
                   {chain.chain_name}
                 </span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {chain.step}/{chain.total_steps} steps
                 </span>
               </div>
@@ -453,21 +453,21 @@ defmodule PrismaticWeb.Ops.BlackOpsAuthorizationLive do
                   <div class={[
                     "flex items-center justify-center w-8 h-8 rounded-full text-xs font-medium",
                     case step.status do
-                      "completed" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                      "current" -> "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-                      "pending" -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
-                      _ -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                      "completed" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                      "current" -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
+                      "pending" -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
+                      _ -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
                     end
                   ]}>
                     {step.order}
                   </div>
                   <%= if step.order < length(chain.steps) do %>
-                    <div class="w-4 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="w-4 h-0.5 bg-white/10"></div>
                   <% end %>
                 <% end %>
               </div>
 
-              <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <div class="mt-2 text-xs text-gray-400">
                 Current: {chain.current_approver_role}
               </div>
             </div>

@@ -201,7 +201,7 @@ defmodule PrismaticWeb.SystemHealthLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.SystemHealthLive do
           <div class="flex space-x-4">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.SystemHealthLive do
         
     <!-- Current Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div class={"bg-white rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
+          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 #{get_bg_color(Map.get(@metrics, :current_usage, 0))} p-6"}>
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Current Usage</p>
@@ -279,31 +279,31 @@ defmodule PrismaticWeb.SystemHealthLive do
           </div>
 
           <%= if @system_type == "cpu" do %>
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Load Average</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :load_average, "0.0")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :load_average, "0.0")}</p>
                 </div>
                 <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-500" />
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Active Cores</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :cores_active, 0)}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cores_active, 0)}</p>
                 </div>
                 <.icon name="hero-server-stack" class="w-8 h-8 text-green-500" />
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Temperature</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :temperature, 0)}°C</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :temperature, 0)}°C</p>
                 </div>
                 <.icon name="hero-fire" class="w-8 h-8 text-orange-500" />
               </div>
@@ -311,21 +311,21 @@ defmodule PrismaticWeb.SystemHealthLive do
           <% end %>
 
           <%= if @system_type == "memory" do %>
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Used Memory</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :used_memory, "0 GB")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :used_memory, "0 GB")}</p>
                 </div>
                 <.icon name="hero-circle-stack" class="w-8 h-8 text-indigo-500" />
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Available</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {Map.get(@metrics, :available_memory, "0 GB")}
                   </p>
                 </div>
@@ -333,11 +333,11 @@ defmodule PrismaticWeb.SystemHealthLive do
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Cache Usage</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :cache_usage, 0)}%</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :cache_usage, 0)}%</p>
                 </div>
                 <.icon name="hero-squares-2x2" class="w-8 h-8 text-purple-500" />
               </div>
@@ -345,31 +345,31 @@ defmodule PrismaticWeb.SystemHealthLive do
           <% end %>
 
           <%= if @system_type == "storage" do %>
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Read Speed</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :read_speed, "0 MB/s")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :read_speed, "0 MB/s")}</p>
                 </div>
                 <.icon name="hero-arrow-down" class="w-8 h-8 text-green-500" />
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">Write Speed</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :write_speed, "0 MB/s")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :write_speed, "0 MB/s")}</p>
                 </div>
                 <.icon name="hero-arrow-up" class="w-8 h-8 text-blue-500" />
               </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
                   <p class="text-sm font-medium text-gray-600">IOPS</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :iops, "0")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :iops, "0")}</p>
                 </div>
                 <.icon name="hero-bolt" class="w-8 h-8 text-yellow-500" />
               </div>
@@ -378,9 +378,9 @@ defmodule PrismaticWeb.SystemHealthLive do
         </div>
         
     <!-- Real-time Chart -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900">Real-time Usage Trend</h3>
+            <h3 class="text-lg font-semibold text-white">Real-time Usage Trend</h3>
             <div class="flex items-center space-x-2">
               <div class="flex h-2 w-2 items-center">
                 <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
@@ -395,9 +395,9 @@ defmodule PrismaticWeb.SystemHealthLive do
         </div>
         
     <!-- Detailed Metrics Table -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200">
-          <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-900">Detailed Metrics</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Detailed Metrics</h3>
           </div>
 
           <div class="p-6">
@@ -406,19 +406,19 @@ defmodule PrismaticWeb.SystemHealthLive do
                 <div class="space-y-4">
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Average Usage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :avg_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :avg_usage, 0)}%</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Peak Usage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :peak_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :peak_usage, 0)}%</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Total Processes</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :processes, 0)}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :processes, 0)}</span>
                   </div>
                   <div class="flex justify-between items-center py-2">
                     <span class="text-sm font-medium text-gray-600">Total Threads</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :threads, 0)}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :threads, 0)}</span>
                   </div>
                 </div>
               <% end %>
@@ -427,19 +427,19 @@ defmodule PrismaticWeb.SystemHealthLive do
                 <div class="space-y-4">
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Total Memory</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :total_memory, "0 GB")}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :total_memory, "0 GB")}</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Swap Usage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :swap_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :swap_usage, 0)}%</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Buffer Usage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :buffer_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :buffer_usage, 0)}%</span>
                   </div>
                   <div class="flex justify-between items-center py-2">
                     <span class="text-sm font-medium text-gray-600">Active Processes</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :active_processes, 0)}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :active_processes, 0)}</span>
                   </div>
                 </div>
               <% end %>
@@ -448,21 +448,21 @@ defmodule PrismaticWeb.SystemHealthLive do
                 <div class="space-y-4">
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Total Storage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :total_storage, "0 TB")}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :total_storage, "0 TB")}</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Used Storage</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :used_storage, "0 TB")}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :used_storage, "0 TB")}</span>
                   </div>
                   <div class="flex justify-between items-center py-2 border-b border-gray-100">
                     <span class="text-sm font-medium text-gray-600">Available Storage</span>
-                    <span class="text-sm text-gray-900">
+                    <span class="text-sm text-white">
                       {Map.get(@metrics, :available_storage, "0 TB")}
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
                     <span class="text-sm font-medium text-gray-600">Queue Depth</span>
-                    <span class="text-sm text-gray-900">{Map.get(@metrics, :queue_depth, 0)}</span>
+                    <span class="text-sm text-white">{Map.get(@metrics, :queue_depth, 0)}</span>
                   </div>
                 </div>
               <% end %>

@@ -20,34 +20,34 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
-      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+    <div class="p-6 bg-gray-950 min-h-screen">
+      <h1 class="text-3xl font-bold text-white mb-6">
         Customer Discovery Dashboard
       </h1>
 
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <p class="text-sm text-gray-600 dark:text-gray-400">Total Prospects</p>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.total}</p>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <p class="text-sm text-gray-400">Total Prospects</p>
+          <p class="text-3xl font-bold text-white">{@stats.total}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <p class="text-sm text-gray-600 dark:text-gray-400">Contacted</p>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.contacted}</p>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <p class="text-sm text-gray-400">Contacted</p>
+          <p class="text-3xl font-bold text-white">{@stats.contacted}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <p class="text-sm text-gray-600 dark:text-gray-400">Responded</p>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.responded}</p>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <p class="text-sm text-gray-400">Responded</p>
+          <p class="text-3xl font-bold text-white">{@stats.responded}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <p class="text-sm text-gray-600 dark:text-gray-400">Interviews</p>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.interviews}</p>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <p class="text-sm text-gray-400">Interviews</p>
+          <p class="text-3xl font-bold text-white">{@stats.interviews}</p>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Prospect Pipeline</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Prospect Pipeline</h2>
         <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700">
+          <thead class="text-xs uppercase bg-white/[0.03]">
             <tr>
               <th class="px-6 py-3">Company</th>
               <th class="px-6 py-3">Contact</th>
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.CustomerDiscoveryLive do
           </thead>
           <tbody>
             <%= for prospect <- @prospects do %>
-              <tr class="border-b dark:border-gray-700">
+              <tr class="border-b border-white/5">
                 <td class="px-6 py-4">{prospect.company}</td>
                 <td class="px-6 py-4">{prospect.contact_name}</td>
                 <td class="px-6 py-4">{prospect.segment}</td>

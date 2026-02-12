@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
       >
         <!-- Identifier Input -->
         <div>
-          <label for="case_identifier" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label for="case_identifier" class="block mb-2 text-sm font-medium text-white">
             Investigation Target
           </label>
           <.input
@@ -79,16 +79,16 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             type="text"
             placeholder="email@example.com, https://example.com, 12345678, etc."
             required
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
           />
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Enter email, URL, IČO, domain, phone, IP address, or person name
           </p>
         </div>
         
     <!-- Identifier Type Selection -->
         <div>
-          <label for="case_identifier_type" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label for="case_identifier_type" class="block mb-2 text-sm font-medium text-white">
             Target Type
           </label>
           <.input
@@ -105,13 +105,13 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               {"IP Address", :ip}
             ]}
             required
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
         
     <!-- Priority Selection -->
         <div>
-          <label for="case_priority" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label for="case_priority" class="block mb-2 text-sm font-medium text-white">
             Priority
           </label>
           <.input
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               {"High", :high},
               {"Critical", :critical}
             ]}
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           />
         </div>
         
@@ -133,30 +133,30 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
             type="button"
             phx-click="toggle_advanced"
             phx-target={@myself}
-            class="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-500 dark:hover:text-blue-400"
+            class="text-sm font-medium text-blue-600 hover:text-blue-700 text-blue-400 hover:text-blue-400"
           >
             {if @show_advanced, do: "Hide", else: "Show"} Advanced Options
           </button>
         </div>
         
     <!-- Advanced Options (Collapsible) -->
-        <div :if={@show_advanced} class="space-y-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div :if={@show_advanced} class="space-y-4 p-4 bg-white/[0.03] rounded-lg">
           <!-- Title -->
           <div>
-            <label for="case_title" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label for="case_title" class="block mb-2 text-sm font-medium text-white">
               Case Title (Optional)
             </label>
             <.input
               field={@changeset[:title]}
               type="text"
               placeholder="Descriptive title for this investigation"
-              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
           
     <!-- Description -->
           <div>
-            <label for="case_description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label for="case_description" class="block mb-2 text-sm font-medium text-white">
               Description (Optional)
             </label>
             <.input
@@ -164,22 +164,22 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
               type="textarea"
               placeholder="Additional context or notes about this investigation"
               rows="3"
-              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
           </div>
           
     <!-- Tags -->
           <div>
-            <label for="case_tags" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label for="case_tags" class="block mb-2 text-sm font-medium text-white">
               Tags (Optional)
             </label>
             <.input
               field={@changeset[:tags]}
               type="text"
               placeholder="comma, separated, tags"
-              class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-xs text-gray-400">
               Comma-separated list of tags for categorization
             </p>
           </div>
@@ -190,14 +190,14 @@ defmodule PrismaticWeb.Components.OsintInvestigationForm do
           <button
             type="button"
             phx-click="close"
-            class="text-gray-700 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-800"
+            class="text-gray-300 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-white/5 text-white hover:bg-white/5 focus:ring-white/10"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!@changeset.valid?}
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:bg-gray-400 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             Create Investigation
           </button>

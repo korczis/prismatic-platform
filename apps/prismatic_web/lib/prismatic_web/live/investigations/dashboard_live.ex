@@ -98,7 +98,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900">{@investigation.template.name}</h1>
+            <h1 class="text-2xl font-bold text-white">{@investigation.template.name}</h1>
             <p class="text-sm text-gray-500">
               Investigation ID: {String.slice(@investigation.id, 0..7)}
             </p>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       
     <!-- Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Status</div>
           <div class="text-2xl font-bold">
             <span class={status_color(@investigation.status)}>
@@ -137,10 +137,10 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Progress</div>
           <div class="text-2xl font-bold">{@investigation.progress_percentage}%</div>
-          <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+          <div class="w-full bg-white/10 rounded-full h-2 mt-2">
             <div
               class="bg-blue-600 h-2 rounded-full"
               style={"width: #{@investigation.progress_percentage}%"}
@@ -149,12 +149,12 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
           </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Current Stage</div>
           <div class="text-lg font-semibold">{@investigation.current_stage || "Pending"}</div>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-sm text-gray-500">Due Date</div>
           <div class="text-lg font-semibold">
             <%= if @investigation.due_at do %>
@@ -167,24 +167,24 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       </div>
       
     <!-- Target Information -->
-      <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Target Information</h2>
         <dl class="grid grid-cols-2 gap-4">
           <%= for {key, value} <- @investigation.target_data do %>
             <div>
               <dt class="text-sm text-gray-500">{humanize_key(key)}</dt>
-              <dd class="text-sm font-medium text-gray-900">{value}</dd>
+              <dd class="text-sm font-medium text-white">{value}</dd>
             </div>
           <% end %>
         </dl>
       </div>
       
     <!-- Data Sources Status -->
-      <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-lg font-semibold mb-4">Data Sources</h2>
         <div class="space-y-3">
           <%= for source <- @data_sources do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
               <div class="flex items-center gap-3">
                 <div class={[
                   "w-3 h-3 rounded-full",
@@ -218,12 +218,12 @@ defmodule PrismaticWeb.Investigations.DashboardLive do
       
     <!-- Findings Summary -->
       <%= if map_size(@investigation.findings) > 0 do %>
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <h2 class="text-lg font-semibold mb-4">Key Findings</h2>
           <div class="space-y-4">
             <%= for {section_id, findings} <- @investigation.findings do %>
               <div>
-                <h3 class="font-medium text-gray-900 mb-2">{humanize_key(section_id)}</h3>
+                <h3 class="font-medium text-white mb-2">{humanize_key(section_id)}</h3>
                 <ul class="list-disc list-inside space-y-1 text-sm text-gray-600">
                   <%= for finding <- findings do %>
                     <li>{inspect(finding)}</li>

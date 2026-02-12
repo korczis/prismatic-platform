@@ -104,22 +104,22 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {# Header #}
         <div class="mb-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 📊 Real-Time System Telemetry
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-gray-400">
                 Comprehensive monitoring of all platform systems
               </p>
             </div>
             <div class="text-right">
-              <div class="text-sm text-gray-500 dark:text-gray-400">Last Update</div>
-              <div class="text-lg font-semibold text-gray-900 dark:text-white">
+              <div class="text-sm text-gray-400">Last Update</div>
+              <div class="text-lg font-semibold text-white">
                 {Calendar.strftime(@last_update, "%H:%M:%S")}
               </div>
             </div>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
         {# System Health Section #}
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
             <span class="mr-2">💚</span> System Health
           </h2>
 
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
         {# MCP Status Section #}
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
             <span class="mr-2">🔌</span> MCP Instance Health
           </h2>
 
@@ -196,28 +196,28 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
         {# Storage Adapters Section #}
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
             <span class="mr-2">💾</span> Storage Adapters
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <div
               :for={adapter <- @storage_adapters}
-              class="bg-white dark:bg-gray-800 rounded-lg shadow p-4"
+              class="bg-white/[0.03] rounded-lg shadow p-4"
             >
               <div class="flex items-center justify-between mb-2">
                 <div class={["w-3 h-3 rounded-full", adapter_dot_class(adapter.status)]} />
-                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                <span class="text-xs font-medium text-gray-400">
                   {adapter_badge(adapter.status)}
                 </span>
               </div>
-              <div class="font-semibold text-gray-900 dark:text-white">{adapter.name}</div>
-              <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <div class="font-semibold text-white">{adapter.name}</div>
+              <div class="text-sm text-gray-400 mt-1">
                 {adapter.type}
               </div>
               <div
                 :if={adapter.fallback_count > 0}
-                class="text-xs text-orange-600 dark:text-orange-400 mt-2"
+                class="text-xs text-orange-600 text-orange-400 mt-2"
               >
                 Fallbacks: {adapter.fallback_count}
               </div>
@@ -227,7 +227,7 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
         {# Crawler Pipeline Section #}
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
             <span class="mr-2">🕷️</span> Crawler Ingestion Pipeline
           </h2>
 
@@ -256,18 +256,18 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             />
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4">
+            <h3 class="text-sm font-medium text-gray-300 mb-3">
               Recent Completions
             </h3>
             <div class="space-y-2">
               <div
                 :for={job <- @crawler_pipeline.recent_jobs}
-                class="flex items-center justify-between text-sm py-2 border-b border-gray-200 dark:border-gray-700 last:border-0"
+                class="flex items-center justify-between text-sm py-2 border-b border-white/5 last:border-0"
               >
                 <div class="flex items-center space-x-2">
                   <div class={["w-2 h-2 rounded-full", job_status_dot(job.status)]} />
-                  <span class="text-gray-600 dark:text-gray-300 truncate max-w-md">{job.url}</span>
+                  <span class="text-gray-300 truncate max-w-md">{job.url}</span>
                 </div>
                 <span class="text-xs text-gray-400">{format_duration(job.duration_ms)}ms</span>
               </div>
@@ -283,14 +283,14 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
 
         {# Real-time Charts Section #}
         <section class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+          <h2 class="text-xl font-semibold text-white mb-4 flex items-center">
             <span class="mr-2">📈</span> Real-Time Metrics
           </h2>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {# System Health Timeline #}
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 System Health Timeline
               </h3>
               <div class="h-64">
@@ -304,8 +304,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Memory Usage #}
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Memory Usage
               </h3>
               <div class="h-64">
@@ -319,8 +319,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Adapter Availability #}
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Storage Adapter Availability
               </h3>
               <div class="h-64">
@@ -334,8 +334,8 @@ defmodule PrismaticWeb.TelemetryDashboardLive do
             </div>
 
             {# Crawler Throughput #}
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Crawler Throughput
               </h3>
               <div class="h-64">

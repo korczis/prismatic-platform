@@ -324,13 +324,13 @@ defmodule PrismaticWeb.KernelDashboardLive do
   defp get_status_bg(:warning), do: "bg-yellow-50 border-yellow-200"
   defp get_status_bg(:critical), do: "bg-orange-50 border-orange-200"
   defp get_status_bg(:error), do: "bg-red-50 border-red-200"
-  defp get_status_bg(_), do: "bg-gray-50 border-gray-200"
+  defp get_status_bg(_), do: "bg-white/[0.03] border-white/5"
 
   defp get_alert_color("success"), do: "bg-green-50 border-green-200 text-green-800"
   defp get_alert_color("warning"), do: "bg-yellow-50 border-yellow-200 text-yellow-800"
   defp get_alert_color("error"), do: "bg-red-50 border-red-200 text-red-800"
   defp get_alert_color("critical"), do: "bg-red-100 border-red-300 text-red-900"
-  defp get_alert_color(_), do: "bg-gray-50 border-gray-200 text-gray-800"
+  defp get_alert_color(_), do: "bg-white/[0.03] border-white/5 text-gray-200"
 
   defp format_timestamp(timestamp) do
     timestamp
@@ -343,7 +343,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- Status Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- System Health -->
-          <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
+          <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(Map.get(@health_status, :status))}"}>
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">System Health</p>
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- Current Mode -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Operational Mode</p>
@@ -433,7 +433,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- Active Operations -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">Active Operations</p>
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
           </div>
           
     <!-- System Uptime -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-gray-600">System Uptime</p>
@@ -466,8 +466,8 @@ defmodule PrismaticWeb.KernelDashboardLive do
         </div>
         
     <!-- Quick Actions -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
+          <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <button
               phx-click="heal_system"
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
 
             <button
               phx-click="run_diagnostics"
-              class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-magnifying-glass" class="w-4 h-4 mr-2" /> Run Diagnostics
             </button>
@@ -487,7 +487,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
               <select
                 phx-change="change_mode"
                 name="mode"
-                class="block w-full px-3 py-3 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-full px-3 py-3 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               >
                 <option value="auto" selected={@current_mode == :auto}>AUTO Mode</option>
                 <option value="assist" selected={@current_mode == :assist}>ASSIST Mode</option>
@@ -507,67 +507,67 @@ defmodule PrismaticWeb.KernelDashboardLive do
     <!-- System Metrics and Recent Operations -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- System Metrics -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-              <h3 class="text-lg font-semibold text-gray-900">System Metrics</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">System Metrics</h3>
             </div>
             <div class="p-6">
               <div class="space-y-4">
                 <div class="flex justify-between items-center">
                   <span class="text-sm font-medium text-gray-600">CPU Usage</span>
                   <div class="flex items-center space-x-2">
-                    <div class="w-24 bg-gray-200 rounded-full h-2">
+                    <div class="w-24 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-blue-600 h-2 rounded-full"
                         style={"width: #{Map.get(@system_metrics, :cpu_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :cpu_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@system_metrics, :cpu_usage, 0)}%</span>
                   </div>
                 </div>
 
                 <div class="flex justify-between items-center">
                   <span class="text-sm font-medium text-gray-600">Memory Usage</span>
                   <div class="flex items-center space-x-2">
-                    <div class="w-24 bg-gray-200 rounded-full h-2">
+                    <div class="w-24 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-green-600 h-2 rounded-full"
                         style={"width: #{Map.get(@system_metrics, :memory_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :memory_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@system_metrics, :memory_usage, 0)}%</span>
                   </div>
                 </div>
 
                 <div class="flex justify-between items-center">
                   <span class="text-sm font-medium text-gray-600">Disk Usage</span>
                   <div class="flex items-center space-x-2">
-                    <div class="w-24 bg-gray-200 rounded-full h-2">
+                    <div class="w-24 bg-white/10 rounded-full h-2">
                       <div
                         class="bg-yellow-600 h-2 rounded-full"
                         style={"width: #{Map.get(@system_metrics, :disk_usage, 0)}%"}
                       >
                       </div>
                     </div>
-                    <span class="text-sm text-gray-900">{Map.get(@system_metrics, :disk_usage, 0)}%</span>
+                    <span class="text-sm text-white">{Map.get(@system_metrics, :disk_usage, 0)}%</span>
                   </div>
                 </div>
 
                 <div class="flex justify-between items-center pt-2 border-t border-gray-100">
                   <span class="text-sm font-medium text-gray-600">Active Processes</span>
-                  <span class="text-sm text-gray-900">{Map.get(@system_metrics, :active_processes, 0)}</span>
+                  <span class="text-sm text-white">{Map.get(@system_metrics, :active_processes, 0)}</span>
                 </div>
               </div>
             </div>
           </div>
           
     <!-- Recent Operations -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Recent Operations</h3>
+                <h3 class="text-lg font-semibold text-white">Recent Operations</h3>
                 <.link
                   navigate="/kernel/operations"
                   class="text-sm text-indigo-600 hover:text-indigo-500"
@@ -584,7 +584,7 @@ defmodule PrismaticWeb.KernelDashboardLive do
                       <div class="flex items-center space-x-3">
                         <div class={"w-2 h-2 rounded-full #{get_migration_status_color(operation.status)}"}></div>
                         <div>
-                          <p class="text-sm font-medium text-gray-900">
+                          <p class="text-sm font-medium text-white">
                             {String.capitalize(operation.operation_type || "unknown")}
                           </p>
                           <p class="text-xs text-gray-500">

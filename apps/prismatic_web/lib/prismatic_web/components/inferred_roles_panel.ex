@@ -36,22 +36,22 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
 
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700",
+      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5",
       @class
     ]}>
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-white">
               Inferred Roles
             </h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-sm text-gray-400 mt-1">
               Probabilistic role inference based on behavioral patterns
             </p>
           </div>
           <div class="relative group">
             <svg
-              class="w-5 h-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-help"
+              class="w-5 h-5 text-gray-400 hover:text-gray-600 hover:text-gray-300 cursor-help"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -61,12 +61,12 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
                 clip-rule="evenodd"
               />
             </svg>
-            <div class="absolute right-0 top-6 w-80 p-3 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <div class="absolute right-0 top-6 w-80 p-3 bg-gray-900 bg-white/5 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
               <p class="font-semibold mb-2">⚠️ PROBABILISTIC INFERENCE</p>
               <p>
                 These are behavioral hypotheses, not confirmed identifications. Cannot identify individuals or verify actual job titles.
               </p>
-              <div class="absolute top-[-6px] right-2 border-4 border-transparent border-b-gray-900 dark:border-b-gray-700">
+              <div class="absolute top-[-6px] right-2 border-4 border-transparent border-b-gray-900 border-b-gray-700">
               </div>
             </div>
           </div>
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
         <%= if @sorted_roles == [] do %>
           <div class="text-center py-8">
             <svg
-              class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+              class="w-12 h-12 mx-auto text-gray-300 text-gray-500 mb-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -89,10 +89,10 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
               />
             </svg>
-            <p class="text-gray-500 dark:text-gray-400">
+            <p class="text-gray-400">
               No role inference available
             </p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-2">
+            <p class="text-sm text-gray-500 mt-2">
               Insufficient behavioral data for role hypothesis
             </p>
           </div>
@@ -108,10 +108,10 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
             <% end %>
             
     <!-- Probabilistic Disclaimer -->
-            <div class="mt-6 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+            <div class="mt-6 p-3 bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg">
               <div class="flex">
                 <svg
-                  class="w-5 h-5 text-yellow-600 dark:text-yellow-400 mt-0.5 mr-2 flex-shrink-0"
+                  class="w-5 h-5 text-yellow-400 mt-0.5 mr-2 flex-shrink-0"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -122,10 +122,10 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
                   />
                 </svg>
                 <div>
-                  <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                  <p class="text-sm font-medium text-yellow-300">
                     Probabilistic Inference Notice
                   </p>
-                  <p class="text-xs text-yellow-700 dark:text-yellow-300 mt-1">
+                  <p class="text-xs text-yellow-300 mt-1">
                     These are behavioral pattern hypotheses, not confirmed visitor identifications.
                     Cannot identify specific individuals or verify actual job titles.
                   </p>
@@ -157,10 +157,10 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       |> assign(:bar_width, bar_width)
 
     ~H"""
-    <div class="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-200 dark:border-gray-600">
+    <div class="p-4 bg-white/[0.03]/50 rounded-lg border border-white/5">
       <div class="flex items-start justify-between mb-3">
         <div>
-          <h4 class="font-medium text-gray-900 dark:text-white">
+          <h4 class="font-medium text-white">
             {@role_name}
           </h4>
           <div class="flex items-center gap-2 mt-1">
@@ -170,7 +170,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
             ]}>
               {@confidence_percentage}% confidence
             </span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs text-gray-400">
               ({confidence_label(@confidence)})
             </span>
           </div>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
       
     <!-- Confidence Bar -->
       <div class="mb-3">
-        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+        <div class="w-full bg-white/10 rounded-full h-2">
           <div
             class={["h-2 rounded-full transition-all duration-500", @confidence_color.bar]}
             style={"width: #{@bar_width}"}
@@ -196,12 +196,12 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
     <!-- Evidence Section -->
       <%= if @evidence != [] do %>
         <div class="mb-3">
-          <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+          <p class="text-xs font-medium text-gray-400 mb-2">
             Evidence:
           </p>
           <div class="flex flex-wrap gap-2">
             <%= for evidence_item <- @evidence do %>
-              <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white dark:bg-gray-600 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-500">
+              <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white bg-white/5 text-gray-200 border border-white/10">
                 {format_evidence(evidence_item)}
               </span>
             <% end %>
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
     <!-- Behavioral Indicators -->
       <%= if @indicators != [] do %>
         <div>
-          <p class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+          <p class="text-xs font-medium text-gray-400 mb-2">
             Behavioral Indicators:
           </p>
           <ul class="space-y-1">
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
                     clip-rule="evenodd"
                   />
                 </svg>
-                <span class="text-xs text-gray-600 dark:text-gray-300">
+                <span class="text-xs text-gray-300">
                   {indicator}
                 </span>
               </li>
@@ -300,24 +300,24 @@ defmodule PrismaticWeb.Components.InferredRolesPanel do
 
   defp get_confidence_color(confidence) when confidence >= 0.7 do
     %{
-      text: "text-green-600 dark:text-green-400",
-      badge: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
+      text: "text-green-400",
+      badge: "bg-green-500/10/30 text-green-300",
       bar: "bg-gradient-to-r from-green-500 to-green-600"
     }
   end
 
   defp get_confidence_color(confidence) when confidence >= 0.5 do
     %{
-      text: "text-yellow-600 dark:text-yellow-400",
-      badge: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300",
+      text: "text-yellow-400",
+      badge: "bg-yellow-500/10/30 text-yellow-300",
       bar: "bg-gradient-to-r from-yellow-500 to-yellow-600"
     }
   end
 
   defp get_confidence_color(_) do
     %{
-      text: "text-orange-600 dark:text-orange-400",
-      badge: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
+      text: "text-orange-600 text-orange-400",
+      badge: "bg-orange-500/10/30 text-orange-300",
       bar: "bg-gradient-to-r from-orange-500 to-orange-600"
     }
   end

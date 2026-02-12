@@ -316,13 +316,13 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Header -->
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Case Detail
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Real-time case processing with event timeline and agent coordination
         </p>
       </div>
@@ -352,57 +352,57 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading case data...</span>
+          <span class="ml-3 text-gray-400">Loading case data...</span>
         </div>
       <% else %>
         <!-- Case Header -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Case ID</div>
-            <div class="text-lg font-mono text-gray-900 dark:text-white">{@case_id}</div>
+          <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="text-sm font-medium text-gray-400 mb-2">Case ID</div>
+            <div class="text-lg font-mono text-white">{@case_id}</div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Entities</div>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{@entity_count}</div>
+          <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="text-sm font-medium text-gray-400 mb-2">Entities</div>
+            <div class="text-2xl font-bold text-blue-400">{@entity_count}</div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Relations</div>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">{@relation_count}</div>
+          <div class="bg-white/[0.03] rounded-lg p-6">
+            <div class="text-sm font-medium text-gray-400 mb-2">Relations</div>
+            <div class="text-2xl font-bold text-green-400">{@relation_count}</div>
           </div>
         </div>
         
     <!-- Agent Status Grid -->
         <div class="mb-8">
-          <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Agent Status</h2>
+          <h2 class="text-lg font-medium text-white mb-4">Agent Status</h2>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <%= for {agent, status} <- @agent_status do %>
-              <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div class="bg-white/[0.03] border border-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                  <h3 class="text-sm font-medium text-white">
                     {format_agent_name(agent)}
                   </h3>
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                     case status.status do
                       :completed ->
-                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                       :running ->
-                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
                       :error ->
-                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                       _ ->
-                        "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                     end
                   ]}>
                     {status.status}
                   </span>
                 </div>
-                <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                <div class="mt-2 text-sm text-gray-400">
                   {status.event_count} events
                 </div>
                 <%= if status.status == :error do %>
@@ -421,18 +421,18 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
         
     <!-- Event Timeline -->
         <div class="mb-8">
-          <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <h2 class="text-lg font-medium text-white mb-4">
             Event Timeline ({length(@timeline_events)} events)
           </h2>
 
           <%= case @timeline_events do %>
             <% [] -> %>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-8 text-center">
-                <div class="text-gray-500 dark:text-gray-400">No events recorded for this case</div>
+              <div class="bg-white/[0.03] rounded-lg p-8 text-center">
+                <div class="text-gray-400">No events recorded for this case</div>
               </div>
             <% [_ | _] -> %>
-              <div class="bg-white dark:bg-gray-800 shadow overflow-hidden rounded-md">
-                <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+              <div class="bg-white/[0.03] shadow overflow-hidden rounded-md">
+                <ul class="divide-y divide-white/5">
                   <%= for event <- @timeline_events do %>
                     <li class="px-6 py-4">
                       <div class="flex items-center space-x-4">
@@ -449,10 +449,10 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
                         
     <!-- Event content -->
                         <div class="flex-1 min-w-0">
-                          <p class="text-sm font-medium text-gray-900 dark:text-white">
+                          <p class="text-sm font-medium text-white">
                             {event.description}
                           </p>
-                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <p class="text-sm text-gray-400">
                             {format_agent_name(event.agent)} • {Calendar.strftime(
                               event.ts,
                               "%Y-%m-%d %H:%M:%S UTC"
@@ -470,18 +470,18 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
     <!-- Case IR Data (if available) -->
         <%= if @case_ir do %>
           <div class="mb-8">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Case Data</h2>
+            <h2 class="text-lg font-medium text-white mb-4">Case Data</h2>
 
             <%= if Map.get(@case_ir, :entities) != [] and Map.get(@case_ir, :entities) != nil do %>
               <div class="mb-6">
-                <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Entities</h3>
+                <h3 class="text-sm font-medium text-gray-300 mb-3">Entities</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <%= for entity <- Map.get(@case_ir, :entities, []) do %>
-                    <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
-                      <div class="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
+                    <div class="bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-3">
+                      <div class="text-xs font-medium text-blue-400 uppercase">
                         {Map.get(entity, :type)}
                       </div>
-                      <div class="mt-1 text-sm text-gray-900 dark:text-white font-mono">
+                      <div class="mt-1 text-sm text-white font-mono">
                         {Map.get(entity, :value)}
                       </div>
                     </div>
@@ -492,15 +492,15 @@ defmodule PrismaticWeb.InvestigationCaseDetailLive do
 
             <%= if Map.get(@case_ir, :relations) != [] and Map.get(@case_ir, :relations) != nil do %>
               <div>
-                <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Relations</h3>
+                <h3 class="text-sm font-medium text-gray-300 mb-3">Relations</h3>
                 <div class="space-y-2">
                   <%= for relation <- Map.get(@case_ir, :relations, []) do %>
-                    <div class="bg-green-50 dark:bg-green-900 border border-green-200 dark:border-green-700 rounded-lg p-3">
-                      <div class="text-sm text-gray-900 dark:text-white">
+                    <div class="bg-green-50 bg-green-500/10 border border-green-200 border-green-700 rounded-lg p-3">
+                      <div class="text-sm text-white">
                         <span class="font-mono">{Map.get(relation, :from)}</span>
                         <span class="mx-2 text-gray-500">→</span>
                         <span class="font-mono">{Map.get(relation, :to)}</span>
-                        <span class="ml-2 text-xs text-green-600 dark:text-green-400 uppercase">
+                        <span class="ml-2 text-xs text-green-400 uppercase">
                           {Map.get(relation, :type)}
                         </span>
                       </div>

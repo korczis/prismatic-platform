@@ -254,20 +254,20 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="px-6 py-8">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-4">
-              <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-                <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+              <div class="p-3 bg-indigo-500/10 rounded-lg">
+                <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-400" />
               </div>
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   Real-time Intelligence Dashboard
                 </h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   Live system intelligence broadcasting every 3 seconds
                 </p>
               </div>
@@ -275,14 +275,14 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
 
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors duration-200 focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-800"
+              class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors duration-200 focus:ring-4 focus:ring-indigo-300 focus:ring-indigo-800"
             >
               <.icon name="hero-arrow-path" class="w-5 h-5 mr-2" /> Refresh
             </button>
           </div>
           
     <!-- Last Update Indicator -->
-          <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+          <div class="flex items-center space-x-2 text-sm text-gray-400">
             <div class="flex items-center space-x-2">
               <span class="relative flex h-3 w-3">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
               </span>
               <span>Live</span>
             </div>
-            <span class="text-gray-300 dark:text-gray-600">•</span>
+            <span class="text-gray-300 text-gray-500">•</span>
             <span>
               Last update: {Calendar.strftime(@last_update, "%H:%M:%S")}
             </span>
@@ -337,15 +337,15 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: System Health Card
   defp system_health_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-emerald-100 dark:bg-emerald-900 rounded-lg">
-            <.icon name="hero-heart" class="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+          <div class="p-2 bg-emerald-100 bg-emerald-500/10 rounded-lg">
+            <.icon name="hero-heart" class="w-6 h-6 text-emerald-600 text-emerald-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">System Health</h2>
+          <h2 class="text-xl font-semibold text-white">System Health</h2>
         </div>
-        <div class="px-3 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm font-medium rounded-full">
+        <div class="px-3 py-1 bg-emerald-100 bg-emerald-500/10 text-emerald-800 text-emerald-300 text-sm font-medium rounded-full">
           {@health.health_percentage}%
         </div>
       </div>
@@ -354,12 +354,12 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         <!-- Health Percentage Progress -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Health</span>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm font-medium text-gray-300">Overall Health</span>
+            <span class="text-sm text-gray-400">
               {@health.healthy}/{@health.total_applications} healthy
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+          <div class="w-full bg-white/10 rounded-full h-3">
             <div
               class="bg-emerald-500 h-3 rounded-full transition-all duration-500"
               style={"width: #{@health.health_percentage}%"}
@@ -370,23 +370,23 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         
     <!-- Health Breakdown -->
         <div class="grid grid-cols-3 gap-4">
-          <div class="text-center p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
-            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div class="text-center p-4 bg-emerald-50 bg-emerald-500/10/20 rounded-lg">
+            <div class="text-2xl font-bold text-emerald-600 text-emerald-400">
               {@health.healthy}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Healthy</div>
+            <div class="text-xs text-gray-400 mt-1">Healthy</div>
           </div>
-          <div class="text-center p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-            <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">
+          <div class="text-center p-4 bg-amber-50 bg-amber-500/10/20 rounded-lg">
+            <div class="text-2xl font-bold text-amber-600 text-amber-400">
               {@health.degraded}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Degraded</div>
+            <div class="text-xs text-gray-400 mt-1">Degraded</div>
           </div>
-          <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-            <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+          <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+            <div class="text-2xl font-bold text-red-400">
               {@health.unhealthy}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Unhealthy</div>
+            <div class="text-xs text-gray-400 mt-1">Unhealthy</div>
           </div>
         </div>
       </div>
@@ -397,26 +397,26 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Application Registry Card
   defp application_registry_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-indigo-100 dark:bg-indigo-900 rounded-lg">
-            <.icon name="hero-squares-2x2" class="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+          <div class="p-2 bg-indigo-500/10 rounded-lg">
+            <.icon name="hero-squares-2x2" class="w-6 h-6 text-indigo-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Application Registry</h2>
+          <h2 class="text-xl font-semibold text-white">Application Registry</h2>
         </div>
-        <div class="px-3 py-1 bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 text-sm font-medium rounded-full">
+        <div class="px-3 py-1 bg-indigo-500/10 text-indigo-800 text-indigo-300 text-sm font-medium rounded-full">
           {@registry.total_registered}
         </div>
       </div>
 
       <div class="space-y-4">
         <!-- Total Registered -->
-        <div class="text-center p-6 bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20 rounded-lg">
-          <div class="text-4xl font-bold text-indigo-600 dark:text-indigo-400">
+        <div class="text-center p-6 bg-gradient-to-br from-indigo-50 to-indigo-100 from-indigo-900/20 to-indigo-800/20 rounded-lg">
+          <div class="text-4xl font-bold text-indigo-400">
             {@registry.total_registered}
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+          <div class="text-sm text-gray-400 mt-2">
             Total Applications Registered
           </div>
         </div>
@@ -424,16 +424,16 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
     <!-- Recent Applications -->
         <%= if @registry.applications != [] do %>
           <div>
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h3 class="text-sm font-medium text-gray-300 mb-3">
               Recent Applications
             </h3>
             <div class="space-y-2">
               <%= for app <- @registry.applications do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                  <span class="text-sm text-gray-700 dark:text-gray-300 font-mono">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03]/50 rounded-lg">
+                  <span class="text-sm text-gray-300 font-mono">
                     {app}
                   </span>
-                  <span class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-xs rounded-full">
+                  <span class="px-2 py-1 bg-emerald-100 bg-emerald-500/10 text-emerald-800 text-emerald-300 text-xs rounded-full">
                     Active
                   </span>
                 </div>
@@ -449,24 +449,24 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Telemetry Metrics Card
   defp telemetry_metrics_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
-            <.icon name="hero-chart-bar-square" class="w-6 h-6 text-purple-600 dark:text-purple-400" />
+          <div class="p-2 bg-purple-500/10 rounded-lg">
+            <.icon name="hero-chart-bar-square" class="w-6 h-6 text-purple-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Telemetry Metrics</h2>
+          <h2 class="text-xl font-semibold text-white">Telemetry Metrics</h2>
         </div>
       </div>
 
       <div class="space-y-6">
         <!-- Throughput -->
-        <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 rounded-lg">
-          <div class="text-4xl font-bold text-purple-600 dark:text-purple-400">
+        <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 from-purple-900/20 to-purple-800/20 rounded-lg">
+          <div class="text-4xl font-bold text-purple-400">
             {@metrics.throughput_per_second}
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">Events per Second</div>
-          <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+          <div class="text-sm text-gray-400 mt-2">Events per Second</div>
+          <div class="text-xs text-gray-500 text-gray-500 mt-1">
             {@metrics.measurement_window}
           </div>
         </div>
@@ -474,10 +474,10 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
     <!-- System Load -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">System Load</span>
-            <span class="text-sm text-gray-500 dark:text-gray-400">{@metrics.system_load}%</span>
+            <span class="text-sm font-medium text-gray-300">System Load</span>
+            <span class="text-sm text-gray-400">{@metrics.system_load}%</span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+          <div class="w-full bg-white/10 rounded-full h-3">
             <div
               class={"#{load_color_class(@metrics.system_load)} h-3 rounded-full transition-all duration-500"}
               style={"width: #{@metrics.system_load}%"}
@@ -493,44 +493,44 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Blackboard Activity Card
   defp blackboard_activity_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+          <div class="p-2 bg-blue-500/10 rounded-lg">
             <.icon
               name="hero-clipboard-document-list"
-              class="w-6 h-6 text-blue-600 dark:text-blue-400"
+              class="w-6 h-6 text-blue-400"
             />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Blackboard Activity</h2>
+          <h2 class="text-xl font-semibold text-white">Blackboard Activity</h2>
         </div>
-        <div class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-sm font-medium rounded-full">
+        <div class="px-3 py-1 bg-blue-500/10 text-blue-800 text-blue-300 text-sm font-medium rounded-full">
           {@activity.total_frames}
         </div>
       </div>
 
       <div class="space-y-4">
         <!-- Total Frames -->
-        <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-lg">
-          <div class="text-4xl font-bold text-blue-600 dark:text-blue-400">
+        <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900/20 to-blue-800/20 rounded-lg">
+          <div class="text-4xl font-bold text-blue-400">
             {@activity.total_frames}
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">Total Intelligence Frames</div>
+          <div class="text-sm text-gray-400 mt-2">Total Intelligence Frames</div>
         </div>
         
     <!-- Frame Types -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="text-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-            <div class="text-xl font-bold text-gray-900 dark:text-white">
+          <div class="text-center p-4 bg-white/[0.03]/50 rounded-lg">
+            <div class="text-xl font-bold text-white">
               {@activity.knowledge_sources}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Sources</div>
+            <div class="text-xs text-gray-400 mt-1">Sources</div>
           </div>
-          <div class="text-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-            <div class="text-xl font-bold text-gray-900 dark:text-white">
+          <div class="text-center p-4 bg-white/[0.03]/50 rounded-lg">
+            <div class="text-xl font-bold text-white">
               {map_size(@activity.frame_types)}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Frame Types</div>
+            <div class="text-xs text-gray-400 mt-1">Frame Types</div>
           </div>
         </div>
       </div>
@@ -541,20 +541,20 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: MCP Status Card
   defp mcp_status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-cyan-100 dark:bg-cyan-900 rounded-lg">
-            <.icon name="hero-server-stack" class="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
+          <div class="p-2 bg-cyan-500/10 rounded-lg">
+            <.icon name="hero-server-stack" class="w-6 h-6 text-cyan-600 text-cyan-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">MCP Server</h2>
+          <h2 class="text-xl font-semibold text-white">MCP Server</h2>
         </div>
         <%= if @status.server_running do %>
-          <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-sm font-medium rounded-full">
+          <span class="px-3 py-1 bg-emerald-100 bg-emerald-500/10 text-emerald-800 text-emerald-300 text-sm font-medium rounded-full">
             Operational
           </span>
         <% else %>
-          <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-sm font-medium rounded-full">
+          <span class="px-3 py-1 bg-white/5 text-gray-200 text-sm font-medium rounded-full">
             Offline
           </span>
         <% end %>
@@ -562,17 +562,17 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
 
       <div class="space-y-4">
         <!-- Server Status -->
-        <div class="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+        <div class="p-4 bg-white/[0.03]/50 rounded-lg">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Status</span>
-            <span class={"text-sm font-medium #{if @status.server_running, do: "text-emerald-600 dark:text-emerald-400", else: "text-gray-500 dark:text-gray-400"}"}>
+            <span class="text-sm font-medium text-gray-300">Status</span>
+            <span class={"text-sm font-medium #{if @status.server_running, do: "text-emerald-600 text-emerald-400", else: "text-gray-400"}"}>
               {if @status.server_running, do: "Running", else: "Stopped"}
             </span>
           </div>
           <%= if @status.server_running do %>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Uptime</span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm font-medium text-gray-300">Uptime</span>
+              <span class="text-sm text-gray-400">
                 {format_uptime(@status.uptime_seconds)}
               </span>
             </div>
@@ -581,9 +581,9 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
         
     <!-- PID Information -->
         <%= if @status.pid do %>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-            <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Process ID</div>
-            <div class="text-sm font-mono text-gray-700 dark:text-gray-300">{@status.pid}</div>
+          <div class="p-4 bg-white/[0.03]/50 rounded-lg">
+            <div class="text-xs text-gray-400 mb-1">Process ID</div>
+            <div class="text-sm font-mono text-gray-300">{@status.pid}</div>
           </div>
         <% end %>
       </div>
@@ -594,15 +594,15 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Agent Coordination Card
   defp agent_coordination_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
-            <.icon name="hero-users" class="w-6 h-6 text-orange-600 dark:text-orange-400" />
+          <div class="p-2 bg-orange-500/10 rounded-lg">
+            <.icon name="hero-users" class="w-6 h-6 text-orange-600 text-orange-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Agent Coordination</h2>
+          <h2 class="text-xl font-semibold text-white">Agent Coordination</h2>
         </div>
-        <span class="px-3 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 text-sm font-medium rounded-full">
+        <span class="px-3 py-1 bg-orange-500/10 text-orange-800 text-orange-300 text-sm font-medium rounded-full">
           {String.capitalize(@coordination.coordination_status)}
         </span>
       </div>
@@ -610,17 +610,17 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       <div class="space-y-4">
         <!-- Coordination Stats -->
         <div class="grid grid-cols-2 gap-4">
-          <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg">
-            <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">
+          <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 from-orange-900/20 to-orange-800/20 rounded-lg">
+            <div class="text-3xl font-bold text-orange-600 text-orange-400">
               {@coordination.registered_agents}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-2">Registered Agents</div>
+            <div class="text-xs text-gray-400 mt-2">Registered Agents</div>
           </div>
-          <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg">
-            <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">
+          <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-orange-100 from-orange-900/20 to-orange-800/20 rounded-lg">
+            <div class="text-3xl font-bold text-orange-600 text-orange-400">
               {@coordination.active_sessions}
             </div>
-            <div class="text-xs text-gray-600 dark:text-gray-400 mt-2">Active Sessions</div>
+            <div class="text-xs text-gray-400 mt-2">Active Sessions</div>
           </div>
         </div>
       </div>
@@ -631,15 +631,15 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
   # Component: Recent Events Card
   defp recent_events_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
-            <.icon name="hero-bell-alert" class="w-6 h-6 text-gray-600 dark:text-gray-400" />
+          <div class="p-2 bg-white/5 rounded-lg">
+            <.icon name="hero-bell-alert" class="w-6 h-6 text-gray-400" />
           </div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Recent Events</h2>
+          <h2 class="text-xl font-semibold text-white">Recent Events</h2>
         </div>
-        <span class="text-sm text-gray-500 dark:text-gray-400">
+        <span class="text-sm text-gray-400">
           Last {min(length(@events), 20)} events
         </span>
       </div>
@@ -647,26 +647,26 @@ defmodule PrismaticWeb.IntelligenceDashboardLive do
       <%= if @events != [] do %>
         <div class="space-y-2 max-h-96 overflow-y-auto">
           <%= for event <- @events do %>
-            <div class="flex items-start space-x-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+            <div class="flex items-start space-x-3 p-4 bg-white/[0.03]/50 rounded-lg hover:bg-white/5 transition-colors">
               <div class={"flex-shrink-0 mt-1 w-2 h-2 rounded-full #{severity_color(event.severity)}"}></div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {event.category}
                   </span>
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     {Calendar.strftime(event.timestamp, "%H:%M:%S")}
                   </span>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">{event.message}</p>
+                <p class="text-sm text-gray-400 mt-1">{event.message}</p>
               </div>
             </div>
           <% end %>
         </div>
       <% else %>
         <div class="text-center py-12">
-          <.icon name="hero-inbox" class="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-          <p class="text-gray-500 dark:text-gray-400">No events yet. Waiting for intelligence...</p>
+          <.icon name="hero-inbox" class="w-16 h-16 text-gray-300 text-gray-500 mx-auto mb-4" />
+          <p class="text-gray-400">No events yet. Waiting for intelligence...</p>
         </div>
       <% end %>
     </div>

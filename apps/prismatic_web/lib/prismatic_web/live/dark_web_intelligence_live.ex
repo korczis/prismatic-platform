@@ -789,7 +789,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumb Navigation -->
       <PrismaticWeb.Components.Navigation.auto_breadcrumb
         current_page={:osint}
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       />
       
     <!-- Sub-navigation Tabs -->
-      <div class="bg-white shadow-sm border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+      <div class="bg-white/[0.03]-sm border-b border-white/5 bg-white/[0.03] border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Dark Web Intelligence Navigation">
             <.nav_tab
@@ -912,9 +912,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       class={[
         "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@active,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -961,9 +961,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Monitoring Performance -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Real-time Threat Timeline Chart -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Threat Timeline (24h)</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Threat Timeline (24h)</h3>
           </div>
           <div class="p-6">
             <div
@@ -977,14 +977,14 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Source Health Status -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Source Health</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Source Health</h3>
           </div>
           <div class="p-6">
             <div class="space-y-3">
               <%= for source <- Map.get(@monitoring_data, :source_health, []) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div class="flex items-center space-x-3">
                     <div class={[
                       "w-3 h-3 rounded-full",
@@ -993,9 +993,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                       source.status == :offline && "bg-red-500"
                     ]}>
                     </div>
-                    <span class="font-medium text-gray-900 dark:text-white">{source.source}</span>
+                    <span class="font-medium text-white">{source.source}</span>
                   </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                  <div class="text-sm text-gray-400">
                     {Float.round(source.uptime, 1)}% uptime
                   </div>
                 </div>
@@ -1006,31 +1006,31 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Recent Alerts -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Threat Alerts</h3>
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">Recent Threat Alerts</h3>
         </div>
         <div class="p-6">
           <div class="space-y-4">
             <%= for alert <- Map.get(@monitoring_data, :recent_alerts, []) do %>
-              <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+              <div class="flex items-center justify-between p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center space-x-4">
                   <div class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     alert.severity == :critical &&
-                      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                     alert.severity == :high &&
-                      "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+                      "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
                     alert.severity == :medium &&
-                      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                     alert.severity == :low &&
-                      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
                   ]}>
                     {String.upcase(to_string(alert.severity))}
                   </div>
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{alert.message}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{alert.message}</p>
+                    <p class="text-sm text-gray-400">
                       {alert.source} • {Calendar.strftime(alert.timestamp, "%H:%M")}
                     </p>
                   </div>
@@ -1077,75 +1077,75 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Threat Actor Profiles -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             High-Priority Threat Actors
           </h3>
         </div>
         <div class="p-6">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actor
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Threat Level
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Campaigns
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Last Activity
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Attribution
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for actor <- Map.get(@threat_actors, :actor_profiles, []) do %>
                   <tr>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {actor.alias}
                       </div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">{actor.id}</div>
+                      <div class="text-sm text-gray-400">{actor.id}</div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span class={[
                         "px-2 py-1 rounded-full text-xs font-medium",
                         actor.threat_level == :critical &&
-                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                         actor.threat_level == :high &&
-                          "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+                          "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
                         actor.threat_level == :medium &&
-                          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                         actor.threat_level == :low &&
-                          "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                          "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
                       ]}>
                         {String.upcase(to_string(actor.threat_level))}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {actor.active_campaigns}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {Calendar.strftime(actor.last_activity, "%m/%d %H:%M")}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {actor.attribution_confidence}%
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                      <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400">
+                      <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400">
                         View Profile
                       </button>
-                      <button class="text-green-600 hover:text-green-900 dark:text-green-400">
+                      <button class="text-green-600 hover:text-green-900 text-green-400">
                         Track
                       </button>
                     </td>
@@ -1158,31 +1158,31 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Campaign Analysis -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Active Campaign Analysis
           </h3>
         </div>
         <div class="p-6">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for campaign <- @threat_actors.campaign_analysis do %>
-              <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+              <div class="p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center justify-between mb-2">
-                  <h4 class="font-medium text-gray-900 dark:text-white">{campaign.campaign}</h4>
+                  <h4 class="font-medium text-white">{campaign.campaign}</h4>
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     campaign.status == :active &&
-                      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                     campaign.status == :dormant &&
-                      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                     campaign.status == :concluded &&
-                      "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
                   ]}>
                     {String.upcase(to_string(campaign.status))}
                   </span>
                 </div>
-                <div class="space-y-1 text-sm text-gray-500 dark:text-gray-400">
+                <div class="space-y-1 text-sm text-gray-400">
                   <p>Targets: {campaign.targets}</p>
                   <p>Success Rate: {campaign.success_rate}%</p>
                   <p>Started: {Calendar.strftime(campaign.start_date, "%m/%d/%Y")}</p>
@@ -1233,9 +1233,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Price Trends and Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Category Breakdown Chart -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Category Breakdown</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Category Breakdown</h3>
           </div>
           <div class="p-6">
             <div
@@ -1249,17 +1249,17 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Price Trends -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Price Trends</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Price Trends</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for trend <- Map.get(@marketplace_intelligence, :price_trends, []) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{trend.category}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Avg: ${trend.avg_price}</p>
+                    <p class="font-medium text-white">{trend.category}</p>
+                    <p class="text-sm text-gray-400">Avg: ${trend.avg_price}</p>
                   </div>
                   <div class="text-right">
                     <div class={[
@@ -1269,7 +1269,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                     ]}>
                       {if trend.trend >= 0, do: "+", else: ""}{trend.trend}%
                     </div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Vol: {trend.volume}</p>
+                    <p class="text-sm text-gray-400">Vol: {trend.volume}</p>
                   </div>
                 </div>
               <% end %>
@@ -1279,44 +1279,44 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Vendor Activity -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Vendor Activity Analysis
           </h3>
         </div>
         <div class="p-6">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Vendor
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Reputation
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Listings
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Activity Score
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Risk Level
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for vendor <- Map.get(@marketplace_intelligence, :vendor_activity, []) do %>
                   <tr>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       {vendor.vendor}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       <div class="flex items-center">
                         <%= for _i <- 1..vendor.reputation do %>
                           <span class="text-yellow-400">⭐</span>
@@ -1324,32 +1324,32 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                         <span class="ml-2">{vendor.reputation}/10</span>
                       </div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {vendor.listings}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {vendor.activity_score}%
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span class={[
                         "px-2 py-1 rounded-full text-xs font-medium",
                         vendor.risk_level == :critical &&
-                          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                          "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                         vendor.risk_level == :high &&
-                          "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+                          "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
                         vendor.risk_level == :medium &&
-                          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                         vendor.risk_level == :low &&
-                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
                       ]}>
                         {String.upcase(to_string(vendor.risk_level))}
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                      <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400">
+                      <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400">
                         Monitor
                       </button>
-                      <button class="text-red-600 hover:text-red-900 dark:text-red-400">Flag</button>
+                      <button class="text-red-600 hover:text-red-900 text-red-400">Flag</button>
                     </td>
                   </tr>
                 <% end %>
@@ -1396,9 +1396,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Leak Timeline and Domain Impact -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Leak Timeline Chart -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
               Leak Timeline (30 days)
             </h3>
           </div>
@@ -1414,9 +1414,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Credential Types Breakdown -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Credential Types</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Credential Types</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
@@ -1424,18 +1424,18 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                 <div class="flex items-center justify-between">
                   <div class="flex items-center space-x-3">
                     <div class="w-4 h-4 bg-indigo-500 rounded"></div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">{type.type}</span>
+                    <span class="text-sm font-medium text-white">{type.type}</span>
                   </div>
                   <div class="text-right">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {type.percentage}%
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       {Number.Delimit.number_to_delimited(type.count)}
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-gray-200 rounded-full h-1.5 dark:bg-gray-600">
+                <div class="w-full bg-white/10 rounded-full h-1.5 bg-white/5">
                   <div class="bg-indigo-600 h-1.5 rounded-full" style={"width: #{type.percentage}%"}></div>
                 </div>
               <% end %>
@@ -1445,33 +1445,33 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Recent Breaches -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Recent Credential Breaches
           </h3>
         </div>
         <div class="p-6">
           <div class="space-y-4">
             <%= for breach <- Map.get(@credential_leaks, :recent_breaches, []) do %>
-              <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+              <div class="flex items-center justify-between p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center space-x-4">
                   <div class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     breach.severity == :critical &&
-                      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                      "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                     breach.severity == :high &&
-                      "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+                      "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
                     breach.severity == :medium &&
-                      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                     breach.severity == :low &&
-                      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                      "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
                   ]}>
                     {String.upcase(to_string(breach.severity))}
                   </div>
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{breach.source}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{breach.source}</p>
+                    <p class="text-sm text-gray-400">
                       {Number.Delimit.number_to_delimited(breach.accounts)} accounts • {Calendar.strftime(
                         breach.date,
                         "%m/%d/%Y"
@@ -1479,7 +1479,7 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                     </p>
                     <div class="flex flex-wrap gap-1 mt-1">
                       <%= for data_type <- breach.data_types do %>
-                        <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-600 text-xs text-gray-600 dark:text-gray-300 rounded">
+                        <span class="px-2 py-0.5 bg-white/5 text-xs text-gray-300 rounded">
                           {data_type}
                         </span>
                       <% end %>
@@ -1501,52 +1501,52 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Domain Impact Analysis -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Domain Impact Analysis</h3>
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">Domain Impact Analysis</h3>
         </div>
         <div class="p-6">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-600">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Domain
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Leaked Accounts
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Breach Count
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Last Breach
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-600">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for domain <- Map.get(@credential_leaks, :domain_impact, []) do %>
                   <tr>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       {domain.domain}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {Number.Delimit.number_to_delimited(domain.leaked_accounts)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       {domain.breach_count}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {Calendar.strftime(domain.last_breach, "%m/%d/%Y")}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-                      <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400">
+                      <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400">
                         Monitor
                       </button>
-                      <button class="text-green-600 hover:text-green-900 dark:text-green-400">
+                      <button class="text-green-600 hover:text-green-900 text-green-400">
                         Report
                       </button>
                     </td>
@@ -1595,34 +1595,34 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Forum Activity and Trending Topics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Forum Activity -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Forum Activity</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Forum Activity</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for forum <- Map.get(@forum_intelligence, :forum_activity, []) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{forum.forum}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{forum.forum}</p>
+                    <p class="text-sm text-gray-400">
                       {forum.posts_24h} posts • {forum.threat_mentions} threats
                     </p>
                   </div>
                   <div class="text-right">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {forum.activity_score}%
                     </div>
                     <span class={[
                       "px-2 py-1 rounded-full text-xs font-medium",
                       forum.risk_level == :critical &&
-                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                       forum.risk_level == :high &&
-                        "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+                        "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300",
                       forum.risk_level == :medium &&
-                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+                        "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
                       forum.risk_level == :low &&
-                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
                     ]}>
                       {String.upcase(to_string(forum.risk_level))}
                     </span>
@@ -1634,17 +1634,17 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Trending Topics -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Trending Topics</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Trending Topics</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for topic <- Map.get(@forum_intelligence, :trending_topics, []) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{topic.topic}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{topic.topic}</p>
+                    <p class="text-sm text-gray-400">
                       {topic.mentions} mentions
                     </p>
                   </div>
@@ -1659,11 +1659,11 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
                     <div class={[
                       "text-xs px-2 py-1 rounded-full",
                       topic.sentiment == :positive &&
-                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
                       topic.sentiment == :negative &&
-                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
                       topic.sentiment == :neutral &&
-                        "bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-200"
+                        "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
                     ]}>
                       {String.upcase(to_string(topic.sentiment))}
                     </div>
@@ -1678,9 +1678,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Sentiment Analysis -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Sentiment Distribution -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Sentiment Analysis</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Sentiment Analysis</h3>
           </div>
           <div class="p-6">
             <div
@@ -1694,25 +1694,25 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Key Forum Actors -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Key Forum Actors</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Key Forum Actors</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <%= for actor <- Map.get(@forum_intelligence, :key_actors, []) do %>
-                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                   <div>
-                    <p class="font-medium text-gray-900 dark:text-white">{actor.actor}</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="font-medium text-white">{actor.actor}</p>
+                    <p class="text-sm text-gray-400">
                       {actor.posts} posts • Rep: {actor.reputation}/10
                     </p>
-                    <p class="text-xs text-gray-400 dark:text-gray-500">
+                    <p class="text-xs text-gray-500">
                       Last active: {Calendar.strftime(actor.last_activity, "%m/%d %H:%M")}
                     </p>
                   </div>
                   <div class="text-right">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       Threat Score: {actor.threat_score}%
                     </div>
                     <button class="mt-1 px-2 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700 transition-colors">
@@ -1761,9 +1761,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Export Controls -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Export Threat Intelligence Reports
           </h3>
         </div>
@@ -1799,19 +1799,19 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
     <!-- Analytics Metrics and Case Outcomes -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Analytics Performance -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Analytics Performance</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Analytics Performance</h3>
           </div>
           <div class="p-6">
             <div class="space-y-4">
               <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Report Accuracy</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Report Accuracy</span>
+                <span class="font-medium text-white">
                   {Float.round(@threat_analytics.analytics_metrics.report_accuracy, 1)}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+              <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                 <div
                   class="bg-green-600 h-2 rounded-full"
                   style={"width: #{@threat_analytics.analytics_metrics.report_accuracy}%"}
@@ -1820,21 +1820,21 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
               </div>
 
               <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   Investigation Speed (hrs)
                 </span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="font-medium text-white">
                   {@threat_analytics.analytics_metrics.investigation_speed}
                 </span>
               </div>
 
               <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Correlation Rate</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Correlation Rate</span>
+                <span class="font-medium text-white">
                   {Float.round(@threat_analytics.analytics_metrics.correlation_rate, 1)}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+              <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                 <div
                   class="bg-blue-600 h-2 rounded-full"
                   style={"width: #{@threat_analytics.analytics_metrics.correlation_rate}%"}
@@ -1843,12 +1843,12 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
               </div>
 
               <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Automation Level</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Automation Level</span>
+                <span class="font-medium text-white">
                   {@threat_analytics.analytics_metrics.automation_level}%
                 </span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+              <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                 <div
                   class="bg-purple-600 h-2 rounded-full"
                   style={"width: #{@threat_analytics.analytics_metrics.automation_level}%"}
@@ -1860,9 +1860,9 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
         </div>
         
     <!-- Case Outcomes -->
-        <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Case Outcomes</h3>
+        <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">Case Outcomes</h3>
           </div>
           <div class="p-6">
             <div
@@ -1877,26 +1877,26 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Investigation Pipeline -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Pipeline</h3>
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">Investigation Pipeline</h3>
         </div>
         <div class="p-6">
           <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
             <%= for stage <- @threat_analytics.investigation_pipeline do %>
-              <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <h4 class="font-medium text-gray-900 dark:text-white">{stage.stage}</h4>
+              <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+                <h4 class="font-medium text-white">{stage.stage}</h4>
                 <div class="mt-2">
-                  <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                  <div class="text-2xl font-bold text-indigo-400">
                     {stage.active_cases}
                   </div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Active Cases</div>
+                  <div class="text-sm text-gray-400">Active Cases</div>
                 </div>
                 <div class="mt-2 text-sm">
-                  <div class="text-gray-600 dark:text-gray-300">
+                  <div class="text-gray-300">
                     Avg: {stage.avg_duration}h
                   </div>
-                  <div class="text-green-600 dark:text-green-400">
+                  <div class="text-green-400">
                     {stage.success_rate}% success
                   </div>
                 </div>
@@ -1907,40 +1907,40 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
       </div>
       
     <!-- Threat Correlation Analysis -->
-      <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Threat Correlation Analysis
           </h3>
         </div>
         <div class="p-6">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
-              <div class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+              <div class="text-3xl font-bold text-indigo-400">
                 {@threat_analytics.threat_correlation.correlated_threats}
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">Correlated Threats</div>
+              <div class="text-sm text-gray-400">Correlated Threats</div>
             </div>
 
             <div class="text-center">
-              <div class="text-3xl font-bold text-green-600 dark:text-green-400">
+              <div class="text-3xl font-bold text-green-400">
                 {@threat_analytics.threat_correlation.correlation_accuracy}%
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">Accuracy</div>
+              <div class="text-sm text-gray-400">Accuracy</div>
             </div>
 
             <div class="text-center">
-              <div class="text-3xl font-bold text-red-600 dark:text-red-400">
+              <div class="text-3xl font-bold text-red-400">
                 {@threat_analytics.threat_correlation.false_correlations}
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">False Positives</div>
+              <div class="text-sm text-gray-400">False Positives</div>
             </div>
 
             <div class="text-center">
-              <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-3xl font-bold text-blue-400">
                 {@threat_analytics.threat_correlation.correlation_speed}ms
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">Avg Speed</div>
+              <div class="text-sm text-gray-400">Avg Speed</div>
             </div>
           </div>
         </div>
@@ -1952,12 +1952,12 @@ defmodule PrismaticWeb.DarkWebIntelligenceLive do
   # Reusable metric card component
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white shadow-lg rounded-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+    <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 bg-white/[0.03] border-white/5">
       <div class="p-6">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+            <p class="text-sm font-medium text-gray-400">{@title}</p>
+            <p class="text-2xl font-bold text-white">{@value}</p>
             <%= if Map.get(assigns, :trend) do %>
               <div class={[
                 "flex items-center text-sm",

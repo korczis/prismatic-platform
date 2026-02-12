@@ -65,7 +65,7 @@ defmodule PrismaticWeb.LandingLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-white dark:bg-gray-950">
+    <div class="min-h-screen bg-white bg-gray-950">
       <!-- Modern Hero Section -->
       <.hero_section />
       
@@ -181,7 +181,7 @@ defmodule PrismaticWeb.LandingLive do
 
           <.link
             navigate="/osint"
-            class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white/90 hover:bg-white rounded-2xl shadow-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
+            class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white/90 hover:bg-white/[0.03] rounded-2xl shadow-2xl backdrop-blur-md transform hover:scale-105 transition-all duration-300"
           >
             <svg
               class="w-6 h-6 mr-3 group-hover:scale-110 transition-transform"
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.LandingLive do
           viewBox="0 0 1440 120"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          class="w-full h-auto text-white dark:text-gray-950"
+          class="w-full h-auto text-white text-gray-950"
         >
           <path
             d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"
@@ -251,14 +251,14 @@ defmodule PrismaticWeb.LandingLive do
 
   defp capabilities_section(assigns) do
     ~H"""
-    <section class="py-24 bg-white dark:bg-gray-950">
+    <section class="py-24 bg-white bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="text-center mb-20">
-          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Complete Intelligence <span class="block text-indigo-600 dark:text-indigo-400">Ecosystem</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Complete Intelligence <span class="block text-indigo-400">Ecosystem</span>
           </h2>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-3xl mx-auto">
             From storage infrastructure to intelligence gathering, enterprise analytics to legal performance -
             everything you need in one unified platform.
           </p>
@@ -290,12 +290,12 @@ defmodule PrismaticWeb.LandingLive do
       </div>
       
     <!-- Feature Title -->
-      <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+      <h3 class="text-2xl font-bold text-white mb-4">
         {@feature.title}
       </h3>
       
     <!-- Feature Description -->
-      <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+      <p class="text-gray-300 mb-6 leading-relaxed">
         {@feature.description}
       </p>
       
@@ -464,14 +464,14 @@ defmodule PrismaticWeb.LandingLive do
 
   defp stats_section(assigns) do
     ~H"""
-    <section class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900">
+    <section class="py-24 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 from-gray-950 via-slate-800 to-indigo-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="text-center mb-20">
-          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Enterprise-Grade <span class="block text-indigo-600 dark:text-indigo-400">Performance</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Enterprise-Grade <span class="block text-indigo-400">Performance</span>
           </h2>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-3xl mx-auto">
             Proven at scale with production-ready reliability, security, and performance metrics.
           </p>
         </div>
@@ -542,14 +542,14 @@ defmodule PrismaticWeb.LandingLive do
 
   defp benefits_section(assigns) do
     ~H"""
-    <section class="py-24 bg-white dark:bg-gray-950">
+    <section class="py-24 bg-white bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="text-center mb-20">
-          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Enterprise <span class="block text-indigo-600 dark:text-indigo-400">Advantages</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Enterprise <span class="block text-indigo-400">Advantages</span>
           </h2>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-3xl mx-auto">
             Built for organizations that demand the highest standards of security, compliance, and performance.
           </p>
         </div>
@@ -571,14 +571,14 @@ defmodule PrismaticWeb.LandingLive do
 
   defp technology_section(assigns) do
     ~H"""
-    <section class="py-24 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-800">
+    <section class="py-24 bg-gradient-to-br from-indigo-50 to-purple-50 from-gray-950 to-gray-900">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="text-center mb-20">
-          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
-            Modern Technology <span class="block text-indigo-600 dark:text-indigo-400">Stack</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Modern Technology <span class="block text-indigo-400">Stack</span>
           </h2>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-3xl mx-auto">
             Built with cutting-edge technologies for maximum performance, scalability, and developer experience.
           </p>
         </div>
@@ -605,15 +605,15 @@ defmodule PrismaticWeb.LandingLive do
 
   defp pricing_section(assigns) do
     ~H"""
-    <section class="py-24 bg-white dark:bg-gray-950">
+    <section class="py-24 bg-white bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
         <div class="text-center mb-16">
-          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
+          <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
             <span class="block">Intelligence Packages</span>
-            <span class="block text-indigo-600 dark:text-indigo-400">For Every Scale</span>
+            <span class="block text-indigo-400">For Every Scale</span>
           </h2>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-3xl mx-auto">
             From individuals to Fortune 500 companies - transparent pricing with professional results at every tier.
           </p>
         </div>
@@ -621,7 +621,7 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <!-- I. Ember - $15 -->
-          <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 border-2 border-slate-300 dark:border-slate-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+          <div class="bg-gradient-to-br from-slate-50 to-slate-100 from-gray-900 to-gray-950 rounded-3xl p-6 border-2 border-slate-300 border-slate-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
             <div class="inline-block bg-slate-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               I. EMBER
@@ -630,9 +630,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
-                <span class="text-4xl font-black text-gray-900 dark:text-white">$15</span>
+                <span class="text-4xl font-black text-white">$15</span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+              <div class="text-sm text-gray-300 text-center font-medium">
                 Solo Spark
               </div>
             </div>
@@ -641,7 +641,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-orange-500 text-orange-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -653,11 +653,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">1-page summary</span>
+                <span class="text-xs text-gray-300">1-page summary</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-orange-500 text-orange-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -669,11 +669,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">3 core findings</span>
+                <span class="text-xs text-gray-300">3 core findings</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-orange-500 text-orange-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -685,11 +685,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Automated OSINT</span>
+                <span class="text-xs text-gray-300">Automated OSINT</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-orange-500 dark:text-orange-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-orange-500 text-orange-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Lightweight risk note</span>
+                <span class="text-xs text-gray-300">Lightweight risk note</span>
               </div>
             </div>
             
@@ -714,13 +714,13 @@ defmodule PrismaticWeb.LandingLive do
             </.link>
             
     <!-- Note -->
-            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+            <p class="text-xs text-gray-400 text-center mt-3">
               Instant overview
             </p>
           </div>
           
     <!-- II. Alloy - $150 -->
-          <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-3xl p-6 border-2 border-gray-300 dark:border-gray-700 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-900 to-gray-950 rounded-3xl p-6 border-2 border-white/10 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
             <div class="inline-block bg-gray-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               II. ALLOY
@@ -729,9 +729,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
-                <span class="text-4xl font-black text-gray-900 dark:text-white">$150</span>
+                <span class="text-4xl font-black text-white">$150</span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+              <div class="text-sm text-gray-300 text-center font-medium">
                 Operational Insight
               </div>
             </div>
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-blue-500 text-blue-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -752,11 +752,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">5-page brief</span>
+                <span class="text-xs text-gray-300">5-page brief</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-blue-500 text-blue-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -768,11 +768,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">1000+ OSINT sources</span>
+                <span class="text-xs text-gray-300">1000+ OSINT sources</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-blue-500 text-blue-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -784,11 +784,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Network graph</span>
+                <span class="text-xs text-gray-300">Network graph</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-blue-500 text-blue-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -800,7 +800,7 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Risk radar</span>
+                <span class="text-xs text-gray-300">Risk radar</span>
               </div>
             </div>
             
@@ -813,13 +813,13 @@ defmodule PrismaticWeb.LandingLive do
             </.link>
             
     <!-- Note -->
-            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+            <p class="text-xs text-gray-400 text-center mt-3">
               Verified vhled
             </p>
           </div>
           
     <!-- III. Prism - $1,500 (Featured) -->
-          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900 dark:to-purple-900 rounded-3xl p-6 border-4 border-indigo-500 dark:border-indigo-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
+          <div class="bg-gradient-to-br from-indigo-50 to-purple-50 from-indigo-900 to-purple-900 rounded-3xl p-6 border-4 border-indigo-500 border-indigo-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
             <!-- Popular Badge -->
             <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
               <span class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
@@ -835,9 +835,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
-                <span class="text-4xl font-black text-gray-900 dark:text-white">$1,500</span>
+                <span class="text-4xl font-black text-white">$1,500</span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+              <div class="text-sm text-gray-300 text-center font-medium">
                 Corporate Deep Scan
               </div>
             </div>
@@ -846,7 +846,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-indigo-500 text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -858,11 +858,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">25-page report</span>
+                <span class="text-xs text-gray-300">25-page report</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-indigo-500 text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -874,11 +874,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Agent-verified</span>
+                <span class="text-xs text-gray-300">Agent-verified</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-indigo-500 text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -890,11 +890,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Entity graph</span>
+                <span class="text-xs text-gray-300">Entity graph</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-indigo-500 text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -906,11 +906,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Timeline analysis</span>
+                <span class="text-xs text-gray-300">Timeline analysis</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-indigo-500 dark:text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-indigo-500 text-indigo-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -922,7 +922,7 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Compliance check</span>
+                <span class="text-xs text-gray-300">Compliance check</span>
               </div>
             </div>
             
@@ -935,13 +935,13 @@ defmodule PrismaticWeb.LandingLive do
             </.link>
             
     <!-- Note -->
-            <p class="text-xs text-gray-600 dark:text-gray-300 text-center mt-3 font-medium">
+            <p class="text-xs text-gray-300 text-center mt-3 font-medium">
               Analytical jistota
             </p>
           </div>
           
     <!-- IV. Dominion - $15,000 -->
-          <div class="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900 dark:to-orange-900 rounded-3xl p-6 border-2 border-yellow-400 dark:border-yellow-600 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
+          <div class="bg-gradient-to-br from-yellow-50 to-orange-50 from-yellow-900 to-orange-900 rounded-3xl p-6 border-2 border-yellow-400 border-yellow-600 shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition-all duration-300">
             <!-- Badge -->
             <div class="inline-block bg-gradient-to-r from-yellow-600 to-orange-600 text-white text-xs font-semibold px-3 py-1 rounded-full mb-4">
               IV. DOMINION
@@ -950,9 +950,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
-                <span class="text-4xl font-black text-gray-900 dark:text-white">$15k</span>
+                <span class="text-4xl font-black text-white">$15k</span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+              <div class="text-sm text-gray-300 text-center font-medium">
                 Strategic Intelligence Suite
               </div>
             </div>
@@ -961,7 +961,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-yellow-500 text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -973,11 +973,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">100-page report</span>
+                <span class="text-xs text-gray-300">100-page report</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-yellow-500 text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -989,13 +989,13 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">
+                <span class="text-xs text-gray-300">
                   Multi-agent orchestration
                 </span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-yellow-500 text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1007,11 +1007,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Live BI dashboard</span>
+                <span class="text-xs text-gray-300">Live BI dashboard</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-yellow-500 text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1023,11 +1023,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Predictive modeling</span>
+                <span class="text-xs text-gray-300">Predictive modeling</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-yellow-500 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-yellow-500 text-yellow-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1039,7 +1039,7 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">30-day monitoring</span>
+                <span class="text-xs text-gray-300">30-day monitoring</span>
               </div>
             </div>
             
@@ -1052,13 +1052,13 @@ defmodule PrismaticWeb.LandingLive do
             </.link>
             
     <!-- Note -->
-            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+            <p class="text-xs text-gray-400 text-center mt-3">
               Strategic kontrola
             </p>
           </div>
           
     <!-- V. Singularity - $150,000 -->
-          <div class="bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-900 dark:to-rose-900 rounded-3xl p-6 border-4 border-pink-500 dark:border-pink-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
+          <div class="bg-gradient-to-br from-pink-50 to-rose-50 from-pink-900 to-rose-900 rounded-3xl p-6 border-4 border-pink-500 border-pink-600 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 relative">
             <!-- Singularity Badge -->
             <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
               <span class="bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">
@@ -1074,9 +1074,9 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Pricing -->
             <div class="mb-6">
               <div class="flex items-baseline justify-center mb-2">
-                <span class="text-4xl font-black text-gray-900 dark:text-white">$150k</span>
+                <span class="text-4xl font-black text-white">$150k</span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-300 text-center font-medium">
+              <div class="text-sm text-gray-300 text-center font-medium">
                 Total Spectrum Intelligence
               </div>
             </div>
@@ -1085,7 +1085,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="space-y-2 mb-6 min-h-[180px]">
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-pink-500 text-pink-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1097,11 +1097,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Dedicated instance</span>
+                <span class="text-xs text-gray-300">Dedicated instance</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-pink-500 text-pink-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1113,11 +1113,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Continuous ingestion</span>
+                <span class="text-xs text-gray-300">Continuous ingestion</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-pink-500 text-pink-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1129,11 +1129,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Cognitive analysis</span>
+                <span class="text-xs text-gray-300">Cognitive analysis</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-pink-500 text-pink-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1145,11 +1145,11 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">90-day oversight</span>
+                <span class="text-xs text-gray-300">90-day oversight</span>
               </div>
               <div class="flex items-start">
                 <svg
-                  class="w-4 h-4 text-pink-500 dark:text-pink-400 mr-2 flex-shrink-0 mt-0.5"
+                  class="w-4 h-4 text-pink-500 text-pink-400 mr-2 flex-shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1161,7 +1161,7 @@ defmodule PrismaticWeb.LandingLive do
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <span class="text-xs text-gray-700 dark:text-gray-300">Executive workshops</span>
+                <span class="text-xs text-gray-300">Executive workshops</span>
               </div>
             </div>
             
@@ -1174,20 +1174,20 @@ defmodule PrismaticWeb.LandingLive do
             </.link>
             
     <!-- Note -->
-            <p class="text-xs text-gray-600 dark:text-gray-300 text-center mt-3 font-medium">
+            <p class="text-xs text-gray-300 text-center mt-3 font-medium">
               ⚡ Total převaha
             </p>
           </div>
         </div>
         
     <!-- Bottom Note -->
-        <p class="text-center text-gray-600 dark:text-gray-400 mt-12 text-lg">
+        <p class="text-center text-gray-400 mt-12 text-lg">
           All packages include professional reporting, data export, and 30-day support period.
         </p>
         
     <!-- Comparison Cards Section -->
         <div class="mt-20">
-          <h3 class="text-3xl font-bold text-gray-900 dark:text-white text-center mb-12">
+          <h3 class="text-3xl font-bold text-white text-center mb-12">
             Compare Intelligence Tiers
           </h3>
 
@@ -1290,22 +1290,22 @@ defmodule PrismaticWeb.LandingLive do
 
   defp comparison_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition-all duration-300">
+    <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden hover:shadow-2xl transition-all duration-300">
       <!-- Card Header -->
-      <div class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h4 class="text-lg font-bold text-gray-900 dark:text-white text-center">
+      <div class="bg-gradient-to-r from-gray-50 to-gray-100 from-gray-950 to-gray-900 px-6 py-4 border-b border-white/5">
+        <h4 class="text-lg font-bold text-white text-center">
           {@title}
         </h4>
       </div>
       
     <!-- Tier Comparison Header -->
-      <div class="grid grid-cols-2 gap-4 p-6 bg-gray-50 dark:bg-gray-900">
+      <div class="grid grid-cols-2 gap-4 p-6 bg-gray-950">
         <!-- Tier 1 -->
         <div class={"text-center p-4 rounded-xl #{if @highlight1, do: "ring-2 ring-indigo-500 scale-105", else: ""}"}>
           <div class={"inline-block bg-gradient-to-r #{@gradient1} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
             {@tier1}
           </div>
-          <div class="text-2xl font-black text-gray-900 dark:text-white">{@price1}</div>
+          <div class="text-2xl font-black text-white">{@price1}</div>
         </div>
         
     <!-- Tier 2 -->
@@ -1313,26 +1313,26 @@ defmodule PrismaticWeb.LandingLive do
           <div class={"inline-block bg-gradient-to-r #{@gradient2} text-white text-xs font-bold px-3 py-1 rounded-full mb-2"}>
             {@tier2}
           </div>
-          <div class="text-2xl font-black text-gray-900 dark:text-white">{@price2}</div>
+          <div class="text-2xl font-black text-white">{@price2}</div>
         </div>
       </div>
       
     <!-- Differences Table -->
-      <div class="divide-y divide-gray-200 dark:divide-gray-700">
+      <div class="divide-y divide-white/5">
         <%= for diff <- @differences do %>
-          <div class="grid grid-cols-2 gap-4 px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+          <div class="grid grid-cols-2 gap-4 px-6 py-4 hover:bg-white/5 transition-colors">
             <!-- Feature Label -->
-            <div class="col-span-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <div class="col-span-2 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
               {diff.feature}
             </div>
             
     <!-- Tier 1 Value -->
-            <div class="text-sm text-gray-700 dark:text-gray-300 pl-4 border-l-2 border-gray-300 dark:border-gray-600">
+            <div class="text-sm text-gray-300 pl-4 border-l-2 border-white/10">
               {diff.tier1}
             </div>
             
     <!-- Tier 2 Value -->
-            <div class="text-sm font-semibold text-gray-900 dark:text-white pl-4 border-l-2 border-indigo-500">
+            <div class="text-sm font-semibold text-white pl-4 border-l-2 border-indigo-500">
               {diff.tier2}
             </div>
           </div>
@@ -1340,9 +1340,9 @@ defmodule PrismaticWeb.LandingLive do
       </div>
       
     <!-- Upgrade Arrow -->
-      <div class="flex items-center justify-center py-4 bg-gradient-to-r from-gray-50 to-indigo-50 dark:from-gray-900 dark:to-indigo-900">
+      <div class="flex items-center justify-center py-4 bg-gradient-to-r from-gray-50 to-indigo-50 from-gray-950 to-indigo-900">
         <svg
-          class="w-6 h-6 text-indigo-600 dark:text-indigo-400"
+          class="w-6 h-6 text-indigo-400"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -1354,7 +1354,7 @@ defmodule PrismaticWeb.LandingLive do
             d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
           />
         </svg>
-        <span class="ml-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+        <span class="ml-2 text-sm font-semibold text-indigo-400">
           Upgrade for enhanced capabilities
         </span>
       </div>
@@ -1368,7 +1368,7 @@ defmodule PrismaticWeb.LandingLive do
 
   defp cta_section(assigns) do
     ~H"""
-    <section class="py-24 bg-white dark:bg-gray-950">
+    <section class="py-24 bg-white bg-gray-950">
       <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
         <div class="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 rounded-3xl p-12 shadow-2xl relative overflow-hidden">
           <!-- Background Pattern -->
@@ -1391,7 +1391,7 @@ defmodule PrismaticWeb.LandingLive do
             <div class="flex flex-col sm:flex-row gap-6 justify-center">
               <.link
                 navigate="/dashboard"
-                class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white hover:bg-gray-50 rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300"
+                class="group inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-indigo-600 bg-white hover:bg-white/[0.03] rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-300"
               >
                 <svg
                   class="w-6 h-6 mr-3 group-hover:rotate-12 transition-transform"
@@ -1460,7 +1460,7 @@ defmodule PrismaticWeb.LandingLive do
       <div class={"text-5xl sm:text-6xl font-black mb-2 #{get_color_class(@color, "text")}"}>
         {@number}
       </div>
-      <div class="text-gray-600 dark:text-gray-300 font-medium">{@label}</div>
+      <div class="text-gray-300 font-medium">{@label}</div>
     </div>
     """
   end
@@ -1472,14 +1472,14 @@ defmodule PrismaticWeb.LandingLive do
 
   defp benefit_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 shadow-lg">
+    <div class="bg-white/[0.03] rounded-2xl p-8 border border-white/5 shadow-lg">
       <div class={"w-12 h-12 rounded-xl flex items-center justify-center mb-6 #{get_color_class(@color, "bg")}"}>
         {raw(get_icon(@icon, "w-6 h-6 text-white"))}
       </div>
-      <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
+      <h3 class="text-xl font-bold text-white mb-4">
         {@title}
       </h3>
-      <p class="text-gray-600 dark:text-gray-300">
+      <p class="text-gray-300">
         {@description}
       </p>
     </div>
@@ -1497,12 +1497,12 @@ defmodule PrismaticWeb.LandingLive do
       </div>
       
     <!-- Title -->
-      <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+      <h3 class="text-2xl font-semibold text-white mb-4">
         {@benefit.title}
       </h3>
       
     <!-- Description -->
-      <p class="text-gray-700 dark:text-gray-300 mb-6">
+      <p class="text-gray-300 mb-6">
         {@benefit.description}
       </p>
       
@@ -1523,7 +1523,7 @@ defmodule PrismaticWeb.LandingLive do
                 d="M5 13l4 4L19 7"
               />
             </svg>
-            <span class="text-gray-700 dark:text-gray-300">{feature}</span>
+            <span class="text-gray-300">{feature}</span>
           </li>
         <% end %>
       </ul>
@@ -1536,11 +1536,11 @@ defmodule PrismaticWeb.LandingLive do
 
   defp tech_badge(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all duration-200 text-center">
-      <div class="text-lg font-bold text-gray-900 dark:text-white mb-1">
+    <div class="bg-white/[0.03] rounded-xl p-4 border border-white/5 shadow-sm hover:shadow-lg transition-all duration-200 text-center">
+      <div class="text-lg font-bold text-white mb-1">
         {@name}
       </div>
-      <div class="text-xs text-gray-600 dark:text-gray-400">
+      <div class="text-xs text-gray-400">
         {@description}
       </div>
     </div>
@@ -1566,12 +1566,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "OSINT Intelligence Hub",
         description:
           "Advanced intelligence gathering with 27k+ European sources, comprehensive analysis tools, and real-time monitoring.",
-        bg_class: "bg-gradient-to-br from-green-50 to-teal-50 dark:from-gray-800 dark:to-green-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-green-50 to-teal-50 from-gray-900 to-green-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-green-600 to-teal-600",
         icon_svg: get_icon("shield-check", "w-8 h-8 text-white"),
-        link_class: "text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-800",
-        cta_class: "text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300",
+        link_class: "text-green-300 hover:bg-green-100 hover:bg-green-800",
+        cta_class: "text-green-400 hover:text-green-800 hover:text-green-300",
         cta_text: "Explore All OSINT Features",
         main_path: "/osint",
         links: [
@@ -1605,12 +1605,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "Storage Ecosystem",
         description:
           "Unified abstraction layer supporting 6+ storage backends with seamless migration and type-safe APIs.",
-        bg_class: "bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-indigo-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-indigo-50 to-purple-50 from-gray-900 to-indigo-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-indigo-600 to-purple-600",
         icon_svg: get_icon("database", "w-8 h-8 text-white"),
-        link_class: "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-800",
-        cta_class: "text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300",
+        link_class: "text-indigo-300 hover:bg-indigo-100 hover:bg-indigo-800",
+        cta_class: "text-indigo-400 hover:text-indigo-800 hover:text-indigo-300",
         cta_text: "Explore Adapters",
         main_path: "/adapters",
         links: [
@@ -1634,12 +1634,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "Enterprise Suite",
         description:
           "Comprehensive business intelligence, financial analysis, risk management, and enterprise consolidation tools.",
-        bg_class: "bg-gradient-to-br from-orange-50 to-red-50 dark:from-gray-800 dark:to-orange-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-orange-50 to-red-50 from-gray-900 to-orange-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-orange-600 to-red-600",
         icon_svg: get_icon("chart-bar", "w-8 h-8 text-white"),
-        link_class: "text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-800",
-        cta_class: "text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300",
+        link_class: "text-orange-300 hover:bg-orange-100 hover:bg-orange-800",
+        cta_class: "text-orange-600 text-orange-400 hover:text-orange-800 hover:text-orange-300",
         cta_text: "View Analytics",
         main_path: "/enterprise",
         links: [
@@ -1668,12 +1668,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "Legal Performance",
         description:
           "Advanced case management, compliance monitoring, document analysis, and legal workflow automation.",
-        bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-purple-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 from-gray-900 to-purple-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-purple-600 to-pink-600",
         icon_svg: get_icon("scale", "w-8 h-8 text-white"),
-        link_class: "text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-800",
-        cta_class: "text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300",
+        link_class: "text-purple-300 hover:bg-purple-100 hover:bg-purple-800",
+        cta_class: "text-purple-400 hover:text-purple-800 hover:text-purple-300",
         cta_text: "Legal Dashboard",
         main_path: "/legal/performance",
         links: [
@@ -1697,12 +1697,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "AI Agent Hub",
         description:
           "180+ specialized AI agents for LLM management, OSINT operations, tactical coordination, and intelligent automation workflows.",
-        bg_class: "bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-gray-800 dark:to-cyan-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-cyan-50 to-blue-50 from-gray-900 to-cyan-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-cyan-600 to-blue-600",
         icon_svg: get_icon("users", "w-8 h-8 text-white"),
-        link_class: "text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-800",
-        cta_class: "text-cyan-600 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300",
+        link_class: "text-cyan-700 text-cyan-300 hover:bg-cyan-100 hover:bg-cyan-800",
+        cta_class: "text-cyan-600 text-cyan-400 hover:text-cyan-800 hover:text-cyan-300",
         cta_text: "LLM Hub",
         main_path: "/llm",
         links: [
@@ -1716,12 +1716,12 @@ defmodule PrismaticWeb.LandingLive do
         title: "Analytics & Monitoring",
         description:
           "100 comprehensive features with real-time dashboards, Chart.js integration, system health monitoring, interactive Livebooks, and CLI tools.",
-        bg_class: "bg-gradient-to-br from-teal-50 to-green-50 dark:from-gray-800 dark:to-teal-900",
-        border_class: "border-gray-200 dark:border-gray-700",
+        bg_class: "bg-gradient-to-br from-teal-50 to-green-50 from-gray-900 to-teal-900",
+        border_class: "border-white/5",
         icon_bg: "bg-gradient-to-br from-teal-600 to-green-600",
         icon_svg: get_icon("chart-pie", "w-8 h-8 text-white"),
-        link_class: "text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-800",
-        cta_class: "text-teal-600 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300",
+        link_class: "text-teal-700 text-teal-300 hover:bg-teal-100 hover:bg-teal-800",
+        cta_class: "text-teal-600 text-teal-400 hover:text-teal-800 hover:text-teal-300",
         cta_text: "View Analytics",
         main_path: "/analytics/operations",
         links: [
@@ -1749,11 +1749,11 @@ defmodule PrismaticWeb.LandingLive do
       %{
         title: "Intelligence & Insights",
         description: "Advanced OSINT capabilities with 27k+ sources, real-time analysis, and comprehensive reporting.",
-        bg_class: "bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-blue-900",
-        border_class: "border-blue-200 dark:border-blue-900",
-        icon_bg: "bg-blue-500 dark:bg-blue-600",
+        bg_class: "bg-gradient-to-br from-blue-50 to-indigo-50 from-gray-900 to-blue-900",
+        border_class: "border-blue-200 border-blue-900",
+        icon_bg: "bg-blue-500 bg-blue-600",
         icon_svg: get_icon("search", "w-6 h-6 text-white"),
-        check_color: "text-blue-500 dark:text-blue-400",
+        check_color: "text-blue-500 text-blue-400",
         features: [
           "27,000+ intelligence sources across Europe",
           "Real-time monitoring and alerts",
@@ -1765,11 +1765,11 @@ defmodule PrismaticWeb.LandingLive do
         title: "Scalability & Performance",
         description:
           "Built for enterprise scale with distributed architecture, intelligent caching, and optimized queries.",
-        bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-purple-900",
-        border_class: "border-purple-200 dark:border-purple-900",
-        icon_bg: "bg-purple-500 dark:bg-purple-600",
+        bg_class: "bg-gradient-to-br from-purple-50 to-pink-50 from-gray-900 to-purple-900",
+        border_class: "border-purple-200 border-purple-900",
+        icon_bg: "bg-purple-500 bg-purple-600",
         icon_svg: get_icon("bolt", "w-6 h-6 text-white"),
-        check_color: "text-purple-500 dark:text-purple-400",
+        check_color: "text-purple-500 text-purple-400",
         features: [
           "Horizontal scaling for growing workloads",
           "Multi-tier caching strategy",
@@ -1780,11 +1780,11 @@ defmodule PrismaticWeb.LandingLive do
       %{
         title: "Security & Compliance",
         description: "Enterprise security with encryption, audit logs, GDPR compliance, and role-based access control.",
-        bg_class: "bg-gradient-to-br from-green-50 to-teal-50 dark:from-gray-800 dark:to-green-900",
-        border_class: "border-green-200 dark:border-green-900",
-        icon_bg: "bg-green-500 dark:bg-green-600",
+        bg_class: "bg-gradient-to-br from-green-50 to-teal-50 from-gray-900 to-green-900",
+        border_class: "border-green-200 border-green-900",
+        icon_bg: "bg-green-500 bg-green-600",
         icon_svg: get_icon("shield-check", "w-6 h-6 text-white"),
-        check_color: "text-green-500 dark:text-green-400",
+        check_color: "text-green-500 text-green-400",
         features: [
           "End-to-end encryption at rest and in transit",
           "Comprehensive audit logging",
@@ -1795,11 +1795,11 @@ defmodule PrismaticWeb.LandingLive do
       %{
         title: "Integration & Extensibility",
         description: "Seamless integration with existing systems through REST APIs, webhooks, and custom adapters.",
-        bg_class: "bg-gradient-to-br from-orange-50 to-red-50 dark:from-gray-800 dark:to-orange-900",
-        border_class: "border-orange-200 dark:border-orange-900",
-        icon_bg: "bg-orange-500 dark:bg-orange-600",
+        bg_class: "bg-gradient-to-br from-orange-50 to-red-50 from-gray-900 to-orange-900",
+        border_class: "border-orange-200 border-orange-900",
+        icon_bg: "bg-orange-500 bg-orange-600",
         icon_svg: get_icon("puzzle", "w-6 h-6 text-white"),
-        check_color: "text-orange-500 dark:text-orange-400",
+        check_color: "text-orange-500 text-orange-400",
         features: [
           "RESTful API for all operations",
           "Webhook integrations for real-time events",
@@ -1919,13 +1919,13 @@ defmodule PrismaticWeb.LandingLive do
   end
 
   defp get_color_class("indigo", "bg"), do: "bg-gradient-to-br from-indigo-600 to-purple-600"
-  defp get_color_class("indigo", "text"), do: "text-indigo-600 dark:text-indigo-400"
+  defp get_color_class("indigo", "text"), do: "text-indigo-400"
   defp get_color_class("green", "bg"), do: "bg-gradient-to-br from-green-600 to-teal-600"
-  defp get_color_class("green", "text"), do: "text-green-600 dark:text-green-400"
+  defp get_color_class("green", "text"), do: "text-green-400"
   defp get_color_class("orange", "bg"), do: "bg-gradient-to-br from-orange-600 to-red-600"
-  defp get_color_class("orange", "text"), do: "text-orange-600 dark:text-orange-400"
+  defp get_color_class("orange", "text"), do: "text-orange-600 text-orange-400"
   defp get_color_class("purple", "bg"), do: "bg-gradient-to-br from-purple-600 to-pink-600"
-  defp get_color_class("purple", "text"), do: "text-purple-600 dark:text-purple-400"
+  defp get_color_class("purple", "text"), do: "text-purple-400"
 
   # ====================================================================
   # Nine Core Principles Data for Carousel
@@ -2305,10 +2305,10 @@ defmodule PrismaticWeb.LandingLive do
     <!-- Navigation Hint -->
         <div class="mt-8 text-center">
           <p class="text-sm text-white/60">
-            <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
+            <kbd class="px-2 py-1 text-xs font-semibold text-gray-200 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
               ←
             </kbd>
-            <kbd class="px-2 py-1 text-xs font-semibold text-gray-800 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
+            <kbd class="px-2 py-1 text-xs font-semibold text-gray-200 bg-white/20 border border-white/30 rounded-lg backdrop-blur-sm">
               →
             </kbd>
             Navigate through operational categories

@@ -227,18 +227,18 @@ defmodule PrismaticWeb.MendelDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="px-6 py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 🧬 Mendel Intelligence Dashboard
               </h1>
               <div class="flex items-center space-x-2">
                 <div class={"w-3 h-3 rounded-full #{health_indicator_color(@health_data)}"}></div>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {health_status_text(@health_data)}
                 </span>
               </div>
@@ -251,15 +251,15 @@ defmodule PrismaticWeb.MendelDashboardLive do
                   type="checkbox"
                   checked={@auto_refresh}
                   phx-click="toggle_auto_refresh"
-                  class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 />
-                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Auto-refresh</span>
+                <span class="ml-2 text-sm text-gray-300">Auto-refresh</span>
               </label>
               
     <!-- Refresh interval selector -->
               <select
                 phx-change="set_refresh_interval"
-                class="rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm"
+                class="rounded-md border-white/10 bg-white/[0.03] text-sm"
               >
                 <option value="1000" selected={@refresh_interval == 1000}>1s</option>
                 <option value="2000" selected={@refresh_interval == 2000}>2s</option>
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Manual refresh button -->
               <button
                 phx-click="force_refresh"
-                class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+                class="inline-flex items-center px-3 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
               >
                 <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -288,7 +288,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
               <button
                 phx-click="trigger_emergency"
                 data-confirm="Are you sure you want to trigger emergency protocols?"
-                class="inline-flex items-center px-3 py-2 border border-red-300 dark:border-red-600 text-sm font-medium rounded-md text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900 hover:bg-red-100 dark:hover:bg-red-800"
+                class="inline-flex items-center px-3 py-2 border border-red-300 border-red-600 text-sm font-medium rounded-md text-red-300 bg-red-50 bg-red-500/10 hover:bg-red-100 hover:bg-red-800"
               >
                 🚨 Emergency
               </button>
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
           </div>
           
     <!-- Last update timestamp -->
-          <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          <div class="mt-2 text-xs text-gray-400">
             Last updated: {Calendar.strftime(@last_update, "%Y-%m-%d %H:%M:%S UTC")}
           </div>
         </div>
@@ -339,9 +339,9 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_health_overview(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">🌵 Kaktus Health</h3>
+        <h3 class="text-lg font-semibold text-white">🌵 Kaktus Health</h3>
         <div class={"text-2xl font-bold #{health_score_color(@health_data.overall_score)}"}>
           {@health_data.overall_score}%
         </div>
@@ -350,7 +350,7 @@ defmodule PrismaticWeb.MendelDashboardLive do
       <div class="space-y-3">
         <!-- Health Level -->
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Status</span>
+          <span class="text-sm text-gray-400">Status</span>
           <span class={"text-sm font-medium #{health_level_color(@health_data.level)}"}>
             {format_health_level(@health_data.level)}
           </span>
@@ -359,12 +359,12 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Resource Usage -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">CPU</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">CPU</span>
+            <span class="text-sm text-white">
               {Float.round(@health_data.system_health.cpu_usage_percent, 1)}%
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class={"bg-blue-600 h-2 rounded-full #{cpu_bar_color(@health_data.system_health.cpu_usage_percent)}"}
               style={"width: #{@health_data.system_health.cpu_usage_percent}%"}
@@ -375,12 +375,12 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Memory</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Memory</span>
+            <span class="text-sm text-white">
               {Float.round(@health_data.system_health.memory_usage_percent, 1)}%
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class={"bg-green-600 h-2 rounded-full #{memory_bar_color(@health_data.system_health.memory_usage_percent)}"}
               style={"width: #{@health_data.system_health.memory_usage_percent}%"}
@@ -391,8 +391,8 @@ defmodule PrismaticWeb.MendelDashboardLive do
         
     <!-- Recommendations -->
         <%= if @health_data.recommendations != [] do %>
-          <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900 rounded-md">
-            <div class="text-sm text-yellow-800 dark:text-yellow-200">
+          <div class="mt-4 p-3 bg-yellow-50 bg-yellow-500/10 rounded-md">
+            <div class="text-sm text-yellow-300">
               <div class="font-medium">Recommendations:</div>
               <ul class="mt-1 list-disc list-inside space-y-1">
                 <%= for recommendation <- @health_data.recommendations do %>
@@ -409,35 +409,35 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_performance_metrics(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">⚡ Performance</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">⚡ Performance</h3>
 
       <div class="space-y-4">
         <!-- Telemetry Stats -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {@telemetry_data.metric_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Active Metrics</div>
+            <div class="text-sm text-gray-400">Active Metrics</div>
           </div>
           <div>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {@telemetry_data.events_stored}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Events Stored</div>
+            <div class="text-sm text-gray-400">Events Stored</div>
           </div>
         </div>
         
     <!-- Buffer Status -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Buffer</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Buffer</span>
+            <span class="text-sm text-white">
               {@telemetry_data.buffer_size}/{@telemetry_data.max_buffer_size}
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class="bg-purple-600 h-2 rounded-full"
               style={"width: #{(@telemetry_data.buffer_size / @telemetry_data.max_buffer_size) * 100}%"}
@@ -448,8 +448,8 @@ defmodule PrismaticWeb.MendelDashboardLive do
         
     <!-- Uptime -->
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Uptime</span>
-          <span class="text-sm text-gray-900 dark:text-white">
+          <span class="text-sm text-gray-400">Uptime</span>
+          <span class="text-sm text-white">
             {format_uptime(@telemetry_data.uptime_seconds)}
           </span>
         </div>
@@ -460,24 +460,24 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_active_processes(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🔄 Active Processes</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🔄 Active Processes</h3>
 
       <div class="space-y-3">
         <%= for {subsystem, health} <- @health_data.subsystem_health do %>
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
               <div class={"w-3 h-3 rounded-full #{subsystem_status_color(health.status)}"}></div>
-              <span class="text-sm text-gray-900 dark:text-white">
+              <span class="text-sm text-white">
                 {format_subsystem_name(subsystem)}
               </span>
             </div>
             <div class="text-right">
-              <div class="text-sm text-gray-600 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 {health.response_time_ms}ms
               </div>
               <%= if health.last_check do %>
-                <div class="text-xs text-gray-500 dark:text-gray-500">
+                <div class="text-xs text-gray-500 text-gray-500">
                   {format_relative_time(health.last_check)}
                 </div>
               <% end %>
@@ -491,27 +491,27 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_circuit_breakers(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🛡️ Circuit Breakers</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🛡️ Circuit Breakers</h3>
 
       <div class="space-y-3">
         <%= for {component, breaker} <- @health_data.circuit_breakers do %>
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
               <div class={"w-3 h-3 rounded-full #{circuit_breaker_color(breaker.state)}"}></div>
-              <span class="text-sm text-gray-900 dark:text-white">
+              <span class="text-sm text-white">
                 {component}
               </span>
             </div>
             <div class="flex items-center space-x-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 {format_circuit_breaker_state(breaker.state)}
               </span>
               <%= if breaker.state != :closed do %>
                 <button
                   phx-click="reset_circuit_breaker"
                   phx-value-component={component}
-                  class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded"
+                  class="text-xs px-2 py-1 bg-blue-500/10 text-blue-300 rounded"
                 >
                   Reset
                 </button>
@@ -526,35 +526,35 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_task_queue(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">📋 Task Queue</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">📋 Task Queue</h3>
 
       <div class="space-y-4">
         <!-- Queue Status -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+            <div class="text-2xl font-bold text-orange-600 text-orange-400">
               {@mendel_data.queue_size}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Queued Tasks</div>
+            <div class="text-sm text-gray-400">Queued Tasks</div>
           </div>
           <div>
-            <div class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div class="text-2xl font-bold text-indigo-400">
               {@mendel_data.active_executions}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Active</div>
+            <div class="text-sm text-gray-400">Active</div>
           </div>
         </div>
         
     <!-- Worker Pool Status -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Worker Pool</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Worker Pool</span>
+            <span class="text-sm text-white">
               {@mendel_data.worker_pool_status.active_workers}/{@mendel_data.worker_pool_status.max_workers}
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class="bg-indigo-600 h-2 rounded-full"
               style={"width: #{@mendel_data.worker_pool_status.utilization * 100}%"}
@@ -566,14 +566,14 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Execution Stats -->
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <span class="text-gray-600 dark:text-gray-400">Success Rate</span>
-            <div class="font-medium text-green-600 dark:text-green-400">
+            <span class="text-gray-400">Success Rate</span>
+            <div class="font-medium text-green-400">
               {calculate_success_rate(@mendel_data.statistics)}%
             </div>
           </div>
           <div>
-            <span class="text-gray-600 dark:text-gray-400">Avg Duration</span>
-            <div class="font-medium text-blue-600 dark:text-blue-400">
+            <span class="text-gray-400">Avg Duration</span>
+            <div class="font-medium text-blue-400">
               {Float.round(@mendel_data.statistics.avg_execution_time_ms, 1)}ms
             </div>
           </div>
@@ -585,51 +585,51 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_assignment_metrics(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🎯 Assignment Engine</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🎯 Assignment Engine</h3>
 
       <div class="space-y-4">
         <!-- Assignment Stats -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <div class="text-2xl font-bold text-cyan-600 dark:text-cyan-400">
+            <div class="text-2xl font-bold text-cyan-600 text-cyan-400">
               {@mendel_data.statistics.total_executions}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Assigned</div>
+            <div class="text-sm text-gray-400">Total Assigned</div>
           </div>
           <div>
-            <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div class="text-2xl font-bold text-emerald-600 text-emerald-400">
               {@mendel_data.statistics.successful_executions}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Successful</div>
+            <div class="text-sm text-gray-400">Successful</div>
           </div>
         </div>
         
     <!-- Executor Types -->
         <div class="space-y-2">
-          <div class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div class="text-sm font-medium text-gray-300">
             Executor Distribution
           </div>
           <div class="grid grid-cols-3 gap-2 text-xs">
-            <div class="bg-blue-100 dark:bg-blue-900 rounded px-2 py-1 text-center">
-              <div class="font-medium text-blue-700 dark:text-blue-300">MCP</div>
-              <div class="text-blue-600 dark:text-blue-400">{@network_data.mcp_tools_count}</div>
+            <div class="bg-blue-500/10 rounded px-2 py-1 text-center">
+              <div class="font-medium text-blue-300">MCP</div>
+              <div class="text-blue-400">{@network_data.mcp_tools_count}</div>
             </div>
-            <div class="bg-green-100 dark:bg-green-900 rounded px-2 py-1 text-center">
-              <div class="font-medium text-green-700 dark:text-green-300">LLM</div>
-              <div class="text-green-600 dark:text-green-400">{@network_data.llm_adapters_count}</div>
+            <div class="bg-green-500/10 rounded px-2 py-1 text-center">
+              <div class="font-medium text-green-300">LLM</div>
+              <div class="text-green-400">{@network_data.llm_adapters_count}</div>
             </div>
-            <div class="bg-purple-100 dark:bg-purple-900 rounded px-2 py-1 text-center">
-              <div class="font-medium text-purple-700 dark:text-purple-300">Custom</div>
-              <div class="text-purple-600 dark:text-purple-400">2</div>
+            <div class="bg-purple-500/10 rounded px-2 py-1 text-center">
+              <div class="font-medium text-purple-300">Custom</div>
+              <div class="text-purple-400">2</div>
             </div>
           </div>
         </div>
         
     <!-- Health Score -->
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Assignment Accuracy</span>
-          <span class="text-sm font-medium text-green-600 dark:text-green-400">
+          <span class="text-sm text-gray-400">Assignment Accuracy</span>
+          <span class="text-sm font-medium text-green-400">
             98.5%
           </span>
         </div>
@@ -640,31 +640,31 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_learning_progress(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🧠 Learning Progress</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🧠 Learning Progress</h3>
 
       <div class="space-y-4">
         <!-- Evolution Stats -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <div class="text-2xl font-bold text-pink-600 dark:text-pink-400">
+            <div class="text-2xl font-bold text-pink-600 text-pink-400">
               {@mendel_data.learning_engine.bandit_arms}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Bandit Arms</div>
+            <div class="text-sm text-gray-400">Bandit Arms</div>
           </div>
           <div>
-            <div class="text-2xl font-bold text-violet-600 dark:text-violet-400">
+            <div class="text-2xl font-bold text-violet-600 text-violet-400">
               {@mendel_data.learning_engine.genetic_generation}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Generations</div>
+            <div class="text-sm text-gray-400">Generations</div>
           </div>
         </div>
         
     <!-- Last Evolution -->
         <%= if @mendel_data.learning_engine.last_evolution do %>
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Last Evolution</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Last Evolution</span>
+            <span class="text-sm text-white">
               {format_relative_time(@mendel_data.learning_engine.last_evolution)}
             </span>
           </div>
@@ -673,20 +673,20 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Learning Metrics -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Exploration Rate</span>
-            <span class="text-sm text-gray-900 dark:text-white">15%</span>
+            <span class="text-sm text-gray-400">Exploration Rate</span>
+            <span class="text-sm text-white">15%</span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div class="bg-pink-600 h-2 rounded-full" style="width: 15%"></div>
           </div>
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Adaptation Score</span>
-            <span class="text-sm text-gray-900 dark:text-white">87%</span>
+            <span class="text-sm text-gray-400">Adaptation Score</span>
+            <span class="text-sm text-white">87%</span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div class="bg-violet-600 h-2 rounded-full" style="width: 87%"></div>
           </div>
         </div>
@@ -697,39 +697,39 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_mcp_tools(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🔧 MCP Tools Network</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🔧 MCP Tools Network</h3>
 
       <div class="space-y-4">
         <!-- Tool Summary -->
         <div class="grid grid-cols-3 gap-4">
           <div>
-            <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-xl font-bold text-blue-400">
               {@network_data.mcp_tools_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Tools</div>
+            <div class="text-sm text-gray-400">Total Tools</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-xl font-bold text-green-400">
               {@network_data.mcp_healthy_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Healthy</div>
+            <div class="text-sm text-gray-400">Healthy</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-xl font-bold text-purple-400">
               {@network_data.mcp_categories_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Categories</div>
+            <div class="text-sm text-gray-400">Categories</div>
           </div>
         </div>
         
     <!-- Tool Categories -->
         <div class="space-y-2">
-          <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Top Categories</div>
+          <div class="text-sm font-medium text-gray-300">Top Categories</div>
           <%= for {category, count} <- @network_data.mcp_top_categories do %>
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">{category}</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{count}</span>
+              <span class="text-sm text-gray-400">{category}</span>
+              <span class="text-sm font-medium text-white">{count}</span>
             </div>
           <% end %>
         </div>
@@ -737,8 +737,8 @@ defmodule PrismaticWeb.MendelDashboardLive do
     <!-- Recent Activity -->
         <%= if @network_data.mcp_last_discovery do %>
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Last Discovery</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Last Discovery</span>
+            <span class="text-sm text-white">
               {format_relative_time(@network_data.mcp_last_discovery)}
             </span>
           </div>
@@ -750,42 +750,42 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_llm_adapters(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🤖 LLM Adapters</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🤖 LLM Adapters</h3>
 
       <div class="space-y-4">
         <!-- Adapter Summary -->
         <div class="grid grid-cols-3 gap-4">
           <div>
-            <div class="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            <div class="text-xl font-bold text-indigo-400">
               {@network_data.llm_adapters_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Adapters</div>
+            <div class="text-sm text-gray-400">Adapters</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div class="text-xl font-bold text-emerald-600 text-emerald-400">
               {@network_data.llm_healthy_count}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Available</div>
+            <div class="text-sm text-gray-400">Available</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-orange-600 dark:text-orange-400">
+            <div class="text-xl font-bold text-orange-600 text-orange-400">
               {@network_data.llm_avg_latency_ms}ms
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</div>
+            <div class="text-sm text-gray-400">Avg Latency</div>
           </div>
         </div>
         
     <!-- Adapter List -->
         <div class="space-y-2">
-          <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Runtime Status</div>
+          <div class="text-sm font-medium text-gray-300">Runtime Status</div>
           <%= for {runtime, status} <- @network_data.llm_runtimes do %>
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-2">
                 <div class={"w-3 h-3 rounded-full #{runtime_status_color(status.health)}"}></div>
-                <span class="text-sm text-gray-900 dark:text-white">{runtime}</span>
+                <span class="text-sm text-white">{runtime}</span>
               </div>
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 {status.latency_ms}ms
               </span>
             </div>
@@ -798,35 +798,35 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_telemetry_overview(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">📊 Telemetry Overview</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">📊 Telemetry Overview</h3>
 
       <div class="space-y-4">
         <!-- Sampling Status -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <div class="text-xl font-bold text-cyan-600 dark:text-cyan-400">
+            <div class="text-xl font-bold text-cyan-600 text-cyan-400">
               {@telemetry_data.events_received}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Events Received</div>
+            <div class="text-sm text-gray-400">Events Received</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-teal-600 dark:text-teal-400">
+            <div class="text-xl font-bold text-teal-600 text-teal-400">
               {@telemetry_data.events_sampled}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Events Sampled</div>
+            <div class="text-sm text-gray-400">Events Sampled</div>
           </div>
         </div>
         
     <!-- Sampling Rate -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Sampling Rate</span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-gray-400">Sampling Rate</span>
+            <span class="text-sm text-white">
               {calculate_sampling_rate(@telemetry_data)}%
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="w-full bg-white/10 rounded-full h-2">
             <div
               class="bg-cyan-600 h-2 rounded-full"
               style={"width: #{calculate_sampling_rate(@telemetry_data)}%"}
@@ -837,15 +837,15 @@ defmodule PrismaticWeb.MendelDashboardLive do
         
     <!-- Dashboard Status -->
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Active Dashboards</span>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
+          <span class="text-sm text-gray-400">Active Dashboards</span>
+          <span class="text-sm font-medium text-white">
             {@telemetry_data.dashboards}
           </span>
         </div>
 
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Sampling Rules</span>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
+          <span class="text-sm text-gray-400">Sampling Rules</span>
+          <span class="text-sm font-medium text-white">
             {@telemetry_data.sampling_rates}
           </span>
         </div>
@@ -856,45 +856,45 @@ defmodule PrismaticWeb.MendelDashboardLive do
 
   defp render_active_alerts(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">🚨 Active Alerts</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">🚨 Active Alerts</h3>
 
       <div class="space-y-4">
         <!-- Alert Summary -->
         <div class="grid grid-cols-3 gap-4">
           <div>
-            <div class="text-xl font-bold text-red-600 dark:text-red-400">
+            <div class="text-xl font-bold text-red-400">
               {count_alerts_by_severity(@telemetry_data.active_alerts, :critical)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Critical</div>
+            <div class="text-sm text-gray-400">Critical</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-yellow-600 dark:text-yellow-400">
+            <div class="text-xl font-bold text-yellow-400">
               {count_alerts_by_severity(@telemetry_data.active_alerts, :warning)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Warning</div>
+            <div class="text-sm text-gray-400">Warning</div>
           </div>
           <div>
-            <div class="text-xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-xl font-bold text-blue-400">
               {count_alerts_by_severity(@telemetry_data.active_alerts, :info)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Info</div>
+            <div class="text-sm text-gray-400">Info</div>
           </div>
         </div>
         
     <!-- Recent Alerts -->
         <%= if @telemetry_data.active_alerts != [] do %>
           <div class="space-y-2">
-            <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Recent Alerts</div>
+            <div class="text-sm font-medium text-gray-300">Recent Alerts</div>
             <%= for alert <- Enum.take(@telemetry_data.active_alerts, 3) do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center space-x-2">
                   <div class={"w-2 h-2 rounded-full #{alert_severity_color(alert.severity)}"}></div>
-                  <span class="text-sm text-gray-900 dark:text-white">
+                  <span class="text-sm text-white">
                     {alert.rule_name}
                   </span>
                 </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {format_relative_time(alert.triggered_at)}
                 </span>
               </div>
@@ -902,10 +902,10 @@ defmodule PrismaticWeb.MendelDashboardLive do
           </div>
         <% else %>
           <div class="text-center py-4">
-            <div class="text-gray-400 dark:text-gray-500">
+            <div class="text-gray-500">
               ✅ No active alerts
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-sm text-gray-400 mt-1">
               All systems operating normally
             </div>
           </div>
@@ -913,8 +913,8 @@ defmodule PrismaticWeb.MendelDashboardLive do
         
     <!-- Alert Rules -->
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Alert Rules</span>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
+          <span class="text-sm text-gray-400">Alert Rules</span>
+          <span class="text-sm font-medium text-white">
             {@telemetry_data.alert_rules}
           </span>
         </div>
@@ -1130,16 +1130,16 @@ defmodule PrismaticWeb.MendelDashboardLive do
     end
   end
 
-  defp health_score_color(score) when score >= 90, do: "text-green-600 dark:text-green-400"
-  defp health_score_color(score) when score >= 70, do: "text-yellow-600 dark:text-yellow-400"
-  defp health_score_color(score) when score >= 40, do: "text-orange-600 dark:text-orange-400"
-  defp health_score_color(_score), do: "text-red-600 dark:text-red-400"
+  defp health_score_color(score) when score >= 90, do: "text-green-400"
+  defp health_score_color(score) when score >= 70, do: "text-yellow-400"
+  defp health_score_color(score) when score >= 40, do: "text-orange-600 text-orange-400"
+  defp health_score_color(_score), do: "text-red-400"
 
-  defp health_level_color(:healthy), do: "text-green-600 dark:text-green-400"
-  defp health_level_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
-  defp health_level_color(:unhealthy), do: "text-orange-600 dark:text-orange-400"
-  defp health_level_color(:critical), do: "text-red-600 dark:text-red-400"
-  defp health_level_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp health_level_color(:healthy), do: "text-green-400"
+  defp health_level_color(:degraded), do: "text-yellow-400"
+  defp health_level_color(:unhealthy), do: "text-orange-600 text-orange-400"
+  defp health_level_color(:critical), do: "text-red-400"
+  defp health_level_color(_), do: "text-gray-400"
 
   defp format_health_level(:healthy), do: "🟢 Healthy"
   defp format_health_level(:degraded), do: "🟡 Degraded"

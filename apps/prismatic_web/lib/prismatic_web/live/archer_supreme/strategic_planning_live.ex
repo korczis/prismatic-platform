@@ -132,23 +132,23 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-8">
-      <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">
+    <div class="min-h-screen bg-gray-950 p-8">
+      <h1 class="text-3xl font-bold mb-8 text-white">
         Strategic Planning Dashboard
       </h1>
       
     <!-- Strategic Assessment -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Overall Confidence</h3>
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold mb-2 text-white">Overall Confidence</h3>
           <p class="text-3xl font-bold text-blue-600">{trunc(@strategic_assessment.overall_confidence * 100)}%</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Risk Level</h3>
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold mb-2 text-white">Risk Level</h3>
           <p class="text-3xl font-bold text-green-600">{String.upcase(to_string(@strategic_assessment.risk_level))}</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-          <h3 class="text-lg font-semibold mb-2 text-gray-900 dark:text-white">Success Probability</h3>
+        <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold mb-2 text-white">Success Probability</h3>
           <p class="text-3xl font-bold text-purple-600">{trunc(@strategic_assessment.success_probability * 100)}%</p>
         </div>
       </div>
@@ -156,30 +156,30 @@ defmodule PrismaticWeb.ArcherSupreme.StrategicPlanningLive do
     <!-- Tactical Plan Phases -->
       <div class="space-y-6">
         <%= for {phase_key, phase} <- [phase_1: @tactical_plan.phase_1, phase_2: @tactical_plan.phase_2, phase_3: @tactical_plan.phase_3] do %>
-          <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">{phase.name}</h3>
+          <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+            <h3 class="text-xl font-semibold mb-4 text-white">{phase.name}</h3>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Operations</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">{phase.operations}</p>
+                <p class="text-sm text-gray-400">Operations</p>
+                <p class="text-2xl font-bold text-white">{phase.operations}</p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Duration</p>
-                <p class="text-base font-semibold text-gray-900 dark:text-white">{phase.duration_estimate}</p>
+                <p class="text-sm text-gray-400">Duration</p>
+                <p class="text-base font-semibold text-white">{phase.duration_estimate}</p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Confidence</p>
+                <p class="text-sm text-gray-400">Confidence</p>
                 <p class="text-2xl font-bold text-blue-600">{trunc(phase.confidence * 100)}%</p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                <span class={"px-3 py-1 rounded-full text-sm font-medium #{if phase.status == :in_progress, do: "bg-blue-100 text-blue-800", else: "bg-gray-100 text-gray-800"}"}>
+                <p class="text-sm text-gray-400">Status</p>
+                <span class={"px-3 py-1 rounded-full text-sm font-medium #{if phase.status == :in_progress, do: "bg-blue-100 text-blue-800", else: "bg-gray-100 text-gray-200"}"}>
                   {String.upcase(to_string(phase.status))}
                 </span>
               </div>
             </div>
             <div class="mt-4">
-              <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div class="bg-blue-600 h-2 rounded-full" style={"width: #{phase.progress}%"}></div>
               </div>
             </div>

@@ -65,25 +65,25 @@ defmodule PrismaticWeb.SystemMirrorLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🪞 System Mirror
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-300">
+              <p class="mt-2 text-gray-300">
                 Introspective view of Prismatic Platform consciousness
               </p>
             </div>
             <div class="flex items-center space-x-4">
               <div class="text-center">
-                <div class="text-2xl font-bold text-gray-900 dark:text-white">
+                <div class="text-2xl font-bold text-white">
                   {Float.round(@coherence_index * 100, 1)}%
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   Coherence
                 </div>
               </div>
@@ -93,8 +93,8 @@ defmodule PrismaticWeb.SystemMirrorLive do
                 class={[
                   "px-3 py-2 text-sm font-medium rounded-lg transition-colors",
                   if(@auto_refresh,
-                    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                    else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                   )
                 ]}
               >
@@ -106,27 +106,27 @@ defmodule PrismaticWeb.SystemMirrorLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <button
               phx-click="switch_tab"
               phx-value-tab="overview"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "overview", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "overview", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Overview
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="processes"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "processes", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "processes", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Processes ({length(@system_processes)})
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="cognition"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "cognition", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "cognition", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Cognition
             </button>
@@ -153,29 +153,29 @@ defmodule PrismaticWeb.SystemMirrorLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <!-- Coherence Metrics -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           System Coherence
         </h2>
         <div class="text-center">
-          <div class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+          <div class="text-4xl font-bold text-white mb-2">
             {Float.round(@assigns.coherence_index * 100, 1)}%
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             Current coherence index
           </div>
         </div>
       </div>
       
     <!-- Subsystem Health -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Subsystem Health
         </h2>
         <div class="space-y-3">
           <%= for {subsystem, status} <- @assigns.subsystem_health do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <span class="font-medium text-gray-900 dark:text-white">
+            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <span class="font-medium text-white">
                 {String.capitalize(to_string(subsystem))}
               </span>
               <span class="text-sm font-medium text-green-600">
@@ -191,11 +191,11 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   defp processes_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
         System Processes
       </h2>
-      <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+      <div class="text-center text-gray-400 py-8">
         <div class="text-4xl mb-4">⚙️</div>
         <h3 class="text-lg font-medium mb-2">Process Monitor</h3>
         <p>Real-time process monitoring will be implemented in next iteration</p>
@@ -209,35 +209,35 @@ defmodule PrismaticWeb.SystemMirrorLive do
 
   defp cognition_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
         Cognitive State
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
+        <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
           <div class="text-2xl mb-2">🧠</div>
-          <div class="text-sm font-medium text-blue-900 dark:text-blue-100">
+          <div class="text-sm font-medium text-blue-900 text-blue-300">
             Epistemic Layers
           </div>
-          <div class="text-xs text-blue-800 dark:text-blue-200 mt-1">
+          <div class="text-xs text-blue-800 text-blue-300 mt-1">
             12/12 Active
           </div>
         </div>
-        <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
+        <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center">
           <div class="text-2xl mb-2">⚡</div>
-          <div class="text-sm font-medium text-green-900 dark:text-green-100">
+          <div class="text-sm font-medium text-green-900 text-green-300">
             Cognitive Alignment
           </div>
-          <div class="text-xs text-green-800 dark:text-green-200 mt-1">
+          <div class="text-xs text-green-800 text-green-300 mt-1">
             Synchronized
           </div>
         </div>
-        <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-center">
+        <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center">
           <div class="text-2xl mb-2">🌌</div>
-          <div class="text-sm font-medium text-purple-900 dark:text-purple-100">
+          <div class="text-sm font-medium text-purple-900 text-purple-300">
             Singularity Status
           </div>
-          <div class="text-xs text-purple-800 dark:text-purple-200 mt-1">
+          <div class="text-xs text-purple-800 text-purple-300 mt-1">
             {if @assigns.singularity_active, do: "Active", else: "Approaching"}
           </div>
         </div>

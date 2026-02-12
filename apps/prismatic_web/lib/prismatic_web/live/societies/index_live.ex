@@ -291,7 +291,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <%!-- Breadcrumbs --%>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -305,17 +305,17 @@ defmodule PrismaticWeb.Societies.IndexLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="min-w-0 flex-1">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               🤝 Agent Societies
             </h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-gray-400">
               Coordinate multi-agent operations and collaborative intelligence workflows
             </p>
           </div>
           <div class="mt-4 flex md:ml-4 md:mt-0 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -332,7 +332,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
     <!-- Statistics Cards -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -340,10 +340,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Total Societies
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {Map.get(@stats, :total_societies, 0)}
                     </dd>
                   </dl>
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -360,10 +360,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Active Societies
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {Map.get(@stats, :active_societies, 0)}
                     </dd>
                   </dl>
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -380,10 +380,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Total Tasks
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {get_in(@stats, [:task_stats, :total]) || 0}
                     </dd>
                   </dl>
@@ -392,7 +392,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -400,10 +400,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Total Members
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {get_in(@stats, [:member_stats, :total]) || 0}
                     </dd>
                   </dl>
@@ -416,13 +416,13 @@ defmodule PrismaticWeb.Societies.IndexLive do
       
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Search -->
             <div>
               <label
                 for="search"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Search Societies
               </label>
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                   type="text"
                   placeholder="Search by name or description..."
                   value={@search_query}
-                  class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
                 />
               </form>
             </div>
@@ -441,14 +441,14 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <div>
               <label
                 for="status-filter"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Status
               </label>
               <select
                 id="status-filter"
                 phx-change="filter_status"
-                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
               >
                 <option value="all" selected={@status_filter == "all"}>All Status</option>
                 <option value="active" selected={@status_filter == "active"}>Active</option>
@@ -462,14 +462,14 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <div>
               <label
                 for="type-filter"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Type
               </label>
               <select
                 id="type-filter"
                 phx-change="filter_type"
-                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
               >
                 <option value="all" selected={@type_filter == "all"}>All Types</option>
                 <option value="osint" selected={@type_filter == "osint"}>OSINT</option>
@@ -487,8 +487,8 @@ defmodule PrismaticWeb.Societies.IndexLive do
         <%= if Enum.empty?(@filtered_societies) do %>
           <div class="text-center py-12">
             <.icon name="hero-user-group" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No societies found</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No societies found</h3>
+            <p class="mt-1 text-sm text-gray-400">
               <%= if @search_query != "" or @status_filter != "all" or @type_filter != "all" do %>
                 Try adjusting your filters or search query.
               <% else %>
@@ -522,15 +522,15 @@ defmodule PrismaticWeb.Societies.IndexLive do
           phx-click="hide_create_modal"
         >
           <div
-            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800"
+            class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white/[0.03]"
             phx-click-away="hide_create_modal"
           >
             <div class="mt-3">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Create New Society</h3>
+                <h3 class="text-lg font-medium text-white">Create New Society</h3>
                 <button
                   phx-click="hide_create_modal"
-                  class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
                 >
                   <.icon name="hero-x-mark" class="w-6 h-6" />
                 </button>
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
                   <button
                     type="button"
                     phx-click="hide_create_modal"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                   >
                     Cancel
                   </button>
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
 
   defp society_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
       <div class="p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center">
@@ -617,10 +617,10 @@ defmodule PrismaticWeb.Societies.IndexLive do
               <span class="text-lg">{society_type_icon(@society.type)}</span>
             </div>
             <div class="ml-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 {@society.name}
               </h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 {String.capitalize(to_string(@society.type))} Society
               </p>
             </div>
@@ -629,7 +629,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
         </div>
 
         <%= if @society.description do %>
-          <p class="text-sm text-gray-600 dark:text-gray-300 mb-4 line-clamp-2">
+          <p class="text-sm text-gray-300 mb-4 line-clamp-2">
             {@society.description}
           </p>
         <% end %>
@@ -637,22 +637,22 @@ defmodule PrismaticWeb.Societies.IndexLive do
     <!-- Metrics -->
         <div class="grid grid-cols-3 gap-4 mb-4">
           <div class="text-center">
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {@society.total_tasks}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Tasks</div>
+            <div class="text-xs text-gray-400">Tasks</div>
           </div>
           <div class="text-center">
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {get_member_count(@society)}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Members</div>
+            <div class="text-xs text-gray-400">Members</div>
           </div>
           <div class="text-center">
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {@society.completed_tasks}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Completed</div>
+            <div class="text-xs text-gray-400">Completed</div>
           </div>
         </div>
         
@@ -660,7 +660,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
         <div class="flex space-x-2">
           <.link
             navigate={~p"/societies/#{@society.id}"}
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
           >
             <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
@@ -669,7 +669,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <button
               phx-click="stop_runtime"
               phx-value-society-id={@society.id}
-              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-red-900 dark:text-red-300 dark:border-red-700 dark:hover:bg-red-800"
+              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
             >
               <.icon name="hero-stop" class="w-4 h-4 mr-1" /> Stop
             </button>
@@ -677,7 +677,7 @@ defmodule PrismaticWeb.Societies.IndexLive do
             <button
               phx-click="start_runtime"
               phx-value-society-id={@society.id}
-              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:bg-green-900 dark:text-green-300 dark:border-green-700 dark:hover:bg-green-800"
+              class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-green-300 shadow-sm text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 bg-green-500/10 text-green-300 border-green-700 hover:bg-green-800"
             >
               <.icon name="hero-play" class="w-4 h-4 mr-1" /> Start
             </button>
@@ -810,11 +810,11 @@ defmodule PrismaticWeb.Societies.IndexLive do
   defp society_type_icon(:custom), do: "⚙️"
   defp society_type_icon(_), do: "🤝"
 
-  defp society_type_bg_class(:osint), do: "bg-blue-100 dark:bg-blue-900"
-  defp society_type_bg_class(:threat), do: "bg-red-100 dark:bg-red-900"
-  defp society_type_bg_class(:compliance), do: "bg-green-100 dark:bg-green-900"
-  defp society_type_bg_class(:custom), do: "bg-purple-100 dark:bg-purple-900"
-  defp society_type_bg_class(_), do: "bg-gray-100 dark:bg-gray-700"
+  defp society_type_bg_class(:osint), do: "bg-blue-500/10"
+  defp society_type_bg_class(:threat), do: "bg-red-500/10"
+  defp society_type_bg_class(:compliance), do: "bg-green-500/10"
+  defp society_type_bg_class(:custom), do: "bg-purple-500/10"
+  defp society_type_bg_class(_), do: "bg-white/5"
 
   defp society_status_badge(assigns) do
     ~H"""
@@ -832,12 +832,12 @@ defmodule PrismaticWeb.Societies.IndexLive do
     """
   end
 
-  defp status_badge_class(:active), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp status_badge_class(:idle), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp status_badge_class(:created), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-  defp status_badge_class(:paused), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_badge_class(:archived), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(:active), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:idle), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:created), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:paused), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:archived), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp status_dot_class(:active), do: "bg-green-400"
   defp status_dot_class(:idle), do: "bg-yellow-400"

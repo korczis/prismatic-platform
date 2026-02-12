@@ -57,7 +57,7 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -78,9 +78,9 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Channel Overview -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h2 class="text-2xl font-bold text-white">
               Channel Analysis: {@channel_data.name}
             </h2>
             <button
@@ -100,27 +100,27 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
           
     <!-- Channel Metrics Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-              <h3 class="text-sm font-medium text-blue-600 dark:text-blue-400">Total Revenue</h3>
-              <p class="text-2xl font-bold text-blue-900 dark:text-blue-100">
+            <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+              <h3 class="text-sm font-medium text-blue-400">Total Revenue</h3>
+              <p class="text-2xl font-bold text-blue-900 text-blue-300">
                 ${@channel_data.total_revenue |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
-            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-              <h3 class="text-sm font-medium text-green-600 dark:text-green-400">Conversion Rate</h3>
-              <p class="text-2xl font-bold text-green-900 dark:text-green-100">
+            <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+              <h3 class="text-sm font-medium text-green-400">Conversion Rate</h3>
+              <p class="text-2xl font-bold text-green-900 text-green-300">
                 {@conversion_funnel.overall_conversion}%
               </p>
             </div>
-            <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-              <h3 class="text-sm font-medium text-yellow-600 dark:text-yellow-400">Avg CAC</h3>
-              <p class="text-2xl font-bold text-yellow-900 dark:text-yellow-100">
+            <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+              <h3 class="text-sm font-medium text-yellow-400">Avg CAC</h3>
+              <p class="text-2xl font-bold text-yellow-900 text-yellow-300">
                 ${@acquisition_analysis.avg_cac |> :erlang.float_to_binary(decimals: 0)}
               </p>
             </div>
-            <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-              <h3 class="text-sm font-medium text-purple-600 dark:text-purple-400">ROI</h3>
-              <p class="text-2xl font-bold text-purple-900 dark:text-purple-100">
+            <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+              <h3 class="text-sm font-medium text-purple-400">ROI</h3>
+              <p class="text-2xl font-bold text-purple-900 text-purple-300">
                 {@performance_metrics.roi}%
               </p>
             </div>
@@ -128,29 +128,29 @@ defmodule PrismaticWeb.EnterpriseRevenueChannelLive do
           
     <!-- Conversion Funnel Chart -->
           <div class="mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg font-semibold text-white mb-4">
               Conversion Funnel
             </h3>
-            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 h-64 flex items-center justify-center">
-              <p class="text-gray-500 dark:text-gray-400">Conversion Funnel Chart Placeholder</p>
+            <div class="bg-white/5 rounded-lg p-4 h-64 flex items-center justify-center">
+              <p class="text-gray-400">Conversion Funnel Chart Placeholder</p>
             </div>
           </div>
           
     <!-- Optimization Recommendations -->
           <div class="mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg font-semibold text-white mb-4">
               Optimization Recommendations
             </h3>
             <div class="space-y-4">
               <%= for recommendation <- @optimization_recommendations do %>
-                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
-                  <h4 class="font-medium text-yellow-800 dark:text-yellow-200">
+                <div class="bg-yellow-50 bg-yellow-500/10/20 border border-yellow-200 border-yellow-700 rounded-lg p-4">
+                  <h4 class="font-medium text-yellow-300">
                     {recommendation.title}
                   </h4>
-                  <p class="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
+                  <p class="text-sm text-yellow-300 mt-1">
                     {recommendation.description}
                   </p>
-                  <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200 mt-2">
+                  <p class="text-sm font-medium text-yellow-300 mt-2">
                     Expected Impact: {recommendation.expected_impact}
                   </p>
                 </div>

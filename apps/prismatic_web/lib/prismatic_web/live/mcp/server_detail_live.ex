@@ -93,7 +93,7 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
           >
             ← Back to Servers
           </.link>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@server_name}</h1>
+          <h1 class="text-3xl font-bold text-white">{@server_name}</h1>
         </div>
         <button
           phx-click="reload_server"
@@ -103,12 +103,12 @@ defmodule PrismaticWeb.Mcp.ServerDetailLive do
         </button>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border">
+      <div class="bg-white/[0.03] p-6 rounded-lg border">
         <h2 class="text-xl font-semibold mb-4">Configuration</h2>
-        <pre class="bg-gray-100 dark:bg-gray-900 p-4 rounded overflow-auto"><%= Jason.encode!(@server_config, pretty: true) %></pre>
+        <pre class="bg-gray-100 bg-gray-950 p-4 rounded overflow-auto"><%= Jason.encode!(@server_config, pretty: true) %></pre>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border">
+      <div class="bg-white/[0.03] p-6 rounded-lg border">
         <h2 class="text-xl font-semibold mb-4">Health Status</h2>
         <p class="text-lg">{inspect(@server_health)}</p>
       </div>

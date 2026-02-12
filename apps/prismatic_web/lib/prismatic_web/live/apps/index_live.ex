@@ -22,14 +22,14 @@ defmodule PrismaticWeb.Apps.IndexLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="min-w-0 flex-1">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               📱 Concept Apps
             </h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-gray-400">
               Production cognitive applications built from lab concepts
             </p>
           </div>
@@ -38,7 +38,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -46,10 +46,10 @@ defmodule PrismaticWeb.Apps.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Total Apps
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {Map.get(@stats, :total_apps, 0)}
                     </dd>
                   </dl>
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -66,10 +66,10 @@ defmodule PrismaticWeb.Apps.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Running Apps
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {Map.get(@stats, :running_apps, 0)}
                     </dd>
                   </dl>
@@ -78,7 +78,7 @@ defmodule PrismaticWeb.Apps.IndexLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -86,10 +86,10 @@ defmodule PrismaticWeb.Apps.IndexLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Deployments
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {Map.get(@stats, :deployments, 0)}
                     </dd>
                   </dl>
@@ -113,18 +113,18 @@ defmodule PrismaticWeb.Apps.IndexLive do
 
   defp app_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg hover:shadow-lg transition-shadow duration-200">
       <div class="p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center">
-            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900 flex items-center justify-center">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
               <span class="text-lg">📱</span>
             </div>
             <div class="ml-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 {@app.name}
               </h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Version {@app.version}
               </p>
             </div>
@@ -132,14 +132,14 @@ defmodule PrismaticWeb.Apps.IndexLive do
           <.app_status_badge status={@app.status} />
         </div>
 
-        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+        <p class="text-sm text-gray-300 mb-4">
           {@app.description}
         </p>
 
         <div class="flex space-x-2">
           <.link
             navigate={~p"/apps/#{@app.id}"}
-            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            class="flex-1 inline-flex justify-center items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5"
           >
             <.icon name="hero-eye" class="w-4 h-4 mr-1" /> View
           </.link>
@@ -193,5 +193,5 @@ defmodule PrismaticWeb.Apps.IndexLive do
   defp app_status_class(:prod), do: "bg-green-100 text-green-800"
   defp app_status_class(:beta), do: "bg-yellow-100 text-yellow-800"
   defp app_status_class(:dev), do: "bg-blue-100 text-blue-800"
-  defp app_status_class(_), do: "bg-gray-100 text-gray-800"
+  defp app_status_class(_), do: "bg-gray-100 text-gray-200"
 end

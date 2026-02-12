@@ -107,20 +107,20 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex h-16 justify-between items-center">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <.icon name="hero-shield-check" class="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <.icon name="hero-shield-check" class="h-8 w-8 text-blue-400" />
               </div>
               <div class="ml-4">
-                <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                <h1 class="text-xl font-semibold text-white">
                   Manipulation Detection
                 </h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Defensive Shield - Real-time Detection
                 </p>
               </div>
@@ -134,14 +134,14 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                   if(@system_health == :healthy, do: "bg-green-400", else: "bg-red-400")
                 ]}>
                 </div>
-                <span class="text-sm text-gray-600 dark:text-gray-300">
+                <span class="text-sm text-gray-300">
                   {String.capitalize(to_string(@system_health))}
                 </span>
               </div>
 
               <div class="flex items-center">
                 <.icon name="hero-bolt" class="h-5 w-5 text-gray-400 mr-2" />
-                <span class="text-sm text-gray-600 dark:text-gray-300">
+                <span class="text-sm text-gray-300">
                   {@detection_count} Detections
                 </span>
               </div>
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               <%= if length(@recent_alerts) > 0 do %>
                 <div class="flex items-center">
                   <div class="h-2 w-2 bg-red-400 rounded-full animate-pulse mr-2"></div>
-                  <span class="text-sm text-red-600 dark:text-red-400">
+                  <span class="text-sm text-red-400">
                     {length(@recent_alerts)} Active Alerts
                   </span>
                 </div>
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <%= for {tab, label, icon} <- [
@@ -176,9 +176,9 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
                 class={[
                   "flex items-center py-4 px-1 border-b-2 font-medium text-sm",
                   if(@active_tab == tab,
-                    do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                    do: "border-blue-500 text-blue-400",
                     else:
-                      "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                      "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                   )
                 ]}
               >
@@ -242,8 +242,8 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       </div>
       
     <!-- Quick Detection Tool -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Quick Detection
         </h3>
         <form phx-submit="run_detection">
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
               name="content"
               rows="4"
               placeholder="Enter content to analyze for manipulation patterns..."
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-gray-100"
+              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
             ></textarea>
             <button
               type="submit"
@@ -264,23 +264,23 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         </form>
 
         <%= if @last_detection do %>
-          <div class="mt-4 p-4 rounded-md bg-gray-50 dark:bg-gray-700">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+          <div class="mt-4 p-4 rounded-md bg-white/[0.03]">
+            <h4 class="text-sm font-medium text-white mb-2">
               Detection Result
             </h4>
             <div class="space-y-2">
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 <span class="font-medium">Detected:</span>
                 <span class={if(@last_detection.detected, do: "text-red-600", else: "text-green-600")}>
                   {@last_detection.detected}
                 </span>
               </p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 <span class="font-medium">Confidence:</span>
                 {Float.round(@last_detection.confidence * 100, 1)}%
               </p>
               <%= if @last_detection.detected and @last_detection.primary_technique do %>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   <span class="font-medium">Primary Technique:</span>
                   {@last_detection.primary_technique.name}
                 </p>
@@ -291,25 +291,25 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       </div>
       
     <!-- Recent Alerts Preview -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+      <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center">
+          <h3 class="text-lg font-medium text-white">
             Recent Alerts
           </h3>
           <button
             phx-click="switch_tab"
             phx-value-tab="alerts"
-            class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400"
+            class="text-sm text-blue-600 hover:text-blue-400"
           >
             View All
           </button>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+        <div class="divide-y divide-white/5">
           <%= if Enum.empty?(@recent_alerts) do %>
             <div class="px-6 py-12 text-center">
               <.icon name="hero-shield-check" class="h-12 w-12 text-green-400 mx-auto mb-4" />
-              <p class="text-gray-500 dark:text-gray-400">No active alerts</p>
-              <p class="text-sm text-gray-400 dark:text-gray-500 mt-2">
+              <p class="text-gray-400">No active alerts</p>
+              <p class="text-sm text-gray-500 mt-2">
                 The system is running normally
               </p>
             </div>
@@ -329,13 +329,13 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <div class="flex justify-between items-center">
-        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+        <h2 class="text-lg font-medium text-white">
           Active Alerts ({length(@recent_alerts)})
         </h2>
         <%= if length(@recent_alerts) > 0 do %>
           <button
             phx-click="clear_alerts"
-            class="text-sm text-red-600 hover:text-red-800 dark:text-red-400"
+            class="text-sm text-red-600 hover:text-red-400"
             data-confirm="Are you sure you want to clear all alerts?"
           >
             Clear All
@@ -343,11 +343,11 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         <% end %>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow divide-y divide-gray-200 dark:divide-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow divide-y divide-white/5">
         <%= if Enum.empty?(@recent_alerts) do %>
           <div class="px-6 py-12 text-center">
             <.icon name="hero-shield-check" class="h-12 w-12 text-green-400 mx-auto mb-4" />
-            <p class="text-gray-500 dark:text-gray-400">No active alerts</p>
+            <p class="text-gray-400">No active alerts</p>
           </div>
         <% else %>
           <%= for alert <- @recent_alerts do %>
@@ -364,31 +364,31 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Techniques List -->
-      <div class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+      <div class="lg:col-span-1 bg-white/[0.03] rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-medium text-white">
             Technique Taxonomy
           </h3>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-[600px] overflow-y-auto">
+        <div class="divide-y divide-white/5 max-h-[600px] overflow-y-auto">
           <%= for technique <- @techniques do %>
             <button
               phx-click="select_technique"
               phx-value-technique_id={technique.id}
               class={[
-                "w-full px-6 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700",
+                "w-full px-6 py-4 text-left hover:bg-white/5",
                 if(@selected_technique && @selected_technique.id == technique.id,
-                  do: "bg-blue-50 dark:bg-blue-900/20",
+                  do: "bg-blue-50 bg-blue-500/10/20",
                   else: ""
                 )
               ]}
             >
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  <p class="text-sm font-medium text-white">
                     {technique.name}
                   </p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <p class="text-xs text-gray-400">
                     {technique.category |> Atom.to_string() |> String.capitalize()}
                   </p>
                 </div>
@@ -400,15 +400,15 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       </div>
       
     <!-- Technique Details -->
-      <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow p-6">
         <%= if @selected_technique do %>
           <div class="space-y-6">
             <div>
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100">
+              <h3 class="text-xl font-semibold text-white">
                 {@selected_technique.name}
               </h3>
               <div class="flex items-center space-x-4 mt-2">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                   {@selected_technique.category |> Atom.to_string() |> String.capitalize()}
                 </span>
                 <.severity_badge severity={@selected_technique.severity} />
@@ -416,19 +416,19 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
             </div>
 
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+              <h4 class="text-sm font-medium text-white mb-2">
                 Description
               </h4>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 {@selected_technique.description}
               </p>
             </div>
 
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+              <h4 class="text-sm font-medium text-white mb-2">
                 Detection Indicators
               </h4>
-              <ul class="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
+              <ul class="list-disc list-inside text-sm text-gray-400 space-y-1">
                 <%= for indicator <- @selected_technique.indicators || [] do %>
                   <li>{indicator}</li>
                 <% end %>
@@ -436,10 +436,10 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
             </div>
 
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
+              <h4 class="text-sm font-medium text-white mb-2">
                 Countermeasures
               </h4>
-              <ul class="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
+              <ul class="list-disc list-inside text-sm text-gray-400 space-y-1">
                 <%= for cm <- get_countermeasures(@selected_technique) do %>
                   <li>{cm.name}</li>
                 <% end %>
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
         <% else %>
           <div class="text-center py-12">
             <.icon name="hero-book-open" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <p class="text-gray-500 dark:text-gray-400">
+            <p class="text-gray-400">
               Select a technique to view details
             </p>
           </div>
@@ -464,17 +464,17 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Category Distribution -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Detection by Category
         </h3>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
           <%= for {category, count} <- @category_stats do %>
-            <div class="text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            <div class="text-center p-4 bg-white/[0.03] rounded-lg">
+              <p class="text-2xl font-bold text-white">
                 {count}
               </p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 {category |> Atom.to_string() |> String.capitalize()}
               </p>
             </div>
@@ -484,27 +484,27 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
       
     <!-- Performance Metrics -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             Avg Detection Time
           </h4>
-          <p class="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-2">
+          <p class="text-3xl font-bold text-white mt-2">
             {@avg_detection_time}ms
           </p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             Detection Accuracy
           </h4>
-          <p class="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-2">
+          <p class="text-3xl font-bold text-white mt-2">
             {@detection_accuracy}%
           </p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             System Uptime
           </h4>
-          <p class="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-2">
+          <p class="text-3xl font-bold text-white mt-2">
             {format_uptime(@system_uptime)}
           </p>
         </div>
@@ -517,63 +517,63 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
   defp render_settings_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Detection Settings
         </h3>
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <label class="text-sm font-medium text-gray-900 dark:text-gray-100">
+              <label class="text-sm font-medium text-white">
                 Real-time Detection
               </label>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Enable continuous monitoring for manipulation patterns
               </p>
             </div>
             <div class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-blue-600 transition-colors duration-200 ease-in-out">
-              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5">
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/[0.03] ring-0 transition duration-200 ease-in-out translate-x-5">
               </span>
             </div>
           </div>
 
           <div class="flex items-center justify-between">
             <div>
-              <label class="text-sm font-medium text-gray-900 dark:text-gray-100">
+              <label class="text-sm font-medium text-white">
                 Alert Notifications
               </label>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Receive alerts when manipulation is detected
               </p>
             </div>
             <div class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-blue-600 transition-colors duration-200 ease-in-out">
-              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5">
+              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/[0.03] ring-0 transition duration-200 ease-in-out translate-x-5">
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           System Information
         </h3>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
           <div>
-            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Version</dt>
-            <dd class="text-sm text-gray-900 dark:text-gray-100">1.0.0</dd>
+            <dt class="text-sm font-medium text-gray-400">Version</dt>
+            <dd class="text-sm text-white">1.0.0</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Variant</dt>
-            <dd class="text-sm text-gray-900 dark:text-gray-100">WHITE (Defensive)</dd>
+            <dt class="text-sm font-medium text-gray-400">Variant</dt>
+            <dd class="text-sm text-white">WHITE (Defensive)</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Techniques Loaded</dt>
-            <dd class="text-sm text-gray-900 dark:text-gray-100">{length(@techniques)}</dd>
+            <dt class="text-sm font-medium text-gray-400">Techniques Loaded</dt>
+            <dd class="text-sm text-white">{length(@techniques)}</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Safety Gates</dt>
-            <dd class="text-sm text-gray-900 dark:text-gray-100">6 Layers Active</dd>
+            <dt class="text-sm font-medium text-gray-400">Safety Gates</dt>
+            <dd class="text-sm text-white">6 Layers Active</dd>
           </div>
         </dl>
       </div>
@@ -585,34 +585,34 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
 
   defp manipulation_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center">
         <div class={[
           "rounded-md p-3",
           case @color do
-            "blue" -> "bg-blue-100 dark:bg-blue-900"
-            "green" -> "bg-green-100 dark:bg-green-900"
-            "red" -> "bg-red-100 dark:bg-red-900"
-            "purple" -> "bg-purple-100 dark:bg-purple-900"
-            _ -> "bg-gray-100 dark:bg-gray-700"
+            "blue" -> "bg-blue-500/10"
+            "green" -> "bg-green-500/10"
+            "red" -> "bg-red-500/10"
+            "purple" -> "bg-purple-500/10"
+            _ -> "bg-white/5"
           end
         ]}>
           <.icon
             name={@icon}
             class={"h-6 w-6 " <> case @color do
-              "blue" -> "text-blue-600 dark:text-blue-400"
-              "green" -> "text-green-600 dark:text-green-400"
-              "red" -> "text-red-600 dark:text-red-400"
-              "purple" -> "text-purple-600 dark:text-purple-400"
-              _ -> "text-gray-600 dark:text-gray-400"
+              "blue" -> "text-blue-400"
+              "green" -> "text-green-400"
+              "red" -> "text-red-400"
+              "purple" -> "text-purple-400"
+              _ -> "text-gray-400"
             end}
           />
         </div>
         <div class="ml-4">
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <p class="text-sm font-medium text-gray-400">
             {@title}
           </p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <p class="text-2xl font-bold text-white">
             {@value}
           </p>
         </div>
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     assigns = assign_new(assigns, :show_dismiss, fn -> false end)
 
     ~H"""
-    <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700">
+    <div class="px-6 py-4 hover:bg-white/5">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-4">
           <div class={[
@@ -639,23 +639,23 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
           ]}>
           </div>
           <div>
-            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+            <p class="text-sm font-medium text-white">
               {@alert.type |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()}
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Confidence: {Float.round(@alert.detection.confidence * 100, 1)}%
             </p>
           </div>
         </div>
         <div class="flex items-center space-x-4">
-          <span class="text-sm text-gray-500 dark:text-gray-400">
+          <span class="text-sm text-gray-400">
             {format_timestamp(@alert.timestamp)}
           </span>
           <%= if @show_dismiss do %>
             <button
               phx-click="dismiss_alert"
               phx-value-alert_id={@alert.id}
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
             >
               <.icon name="hero-x-mark" class="h-5 w-5" />
             </button>
@@ -671,11 +671,11 @@ defmodule PrismaticWeb.Manipulation.DashboardLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
       case @severity do
-        :critical -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        :high -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        :medium -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        :low -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+        :medium -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :low -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
       end
     ]}>
       {@severity |> Atom.to_string() |> String.capitalize()}

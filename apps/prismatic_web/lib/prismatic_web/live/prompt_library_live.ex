@@ -251,8 +251,8 @@ defmodule PrismaticWeb.PromptLibraryLive do
       <!-- Header -->
       <div class="flex justify-between items-center mb-8">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Prompt Library</h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">Prompt Library</h1>
+          <p class="mt-2 text-gray-400">
             Browse and execute prompts from .claude/prompts/
           </p>
         </div>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
         <!-- Left Column: Prompt List -->
         <div class="lg:col-span-1">
           <!-- Search and Filter -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-4">
             <input
               type="text"
               phx-keyup="search"
@@ -278,18 +278,18 @@ defmodule PrismaticWeb.PromptLibraryLive do
               name="query"
               value={@search_query}
               placeholder="Search prompts..."
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
             />
             
     <!-- Category Filter -->
             <div class="mt-4">
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Category
               </label>
               <select
                 phx-change="filter_category"
                 name="category"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
               >
                 <option value="all">All Categories</option>
                 <%= for category <- categories(@prompts) do %>
@@ -302,10 +302,10 @@ defmodule PrismaticWeb.PromptLibraryLive do
           </div>
           
     <!-- Prompt List -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="divide-y divide-white/5">
               <%= if @filtered_prompts == [] do %>
-                <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+                <div class="p-8 text-center text-gray-400">
                   <.icon name="hero-document-text" class="w-12 h-12 mx-auto mb-2" />
                   <p>No prompts found</p>
                 </div>
@@ -314,20 +314,20 @@ defmodule PrismaticWeb.PromptLibraryLive do
                   <button
                     phx-click="select_prompt"
                     phx-value-name={prompt.name}
-                    class={"w-full text-left p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors #{if @selected_prompt && @selected_prompt.name == prompt.name, do: "bg-blue-50 dark:bg-blue-900/20"}"}
+                    class={"w-full text-left p-4 hover:bg-white/5 transition-colors #{if @selected_prompt && @selected_prompt.name == prompt.name, do: "bg-blue-50 bg-blue-500/10/20"}"}
                   >
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
-                        <h3 class="font-medium text-gray-900 dark:text-white">
+                        <h3 class="font-medium text-white">
                           {prompt.name}
                         </h3>
                         <%= if prompt.description do %>
-                          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                          <p class="mt-1 text-sm text-gray-400 line-clamp-2">
                             {prompt.description}
                           </p>
                         <% end %>
                         <%= if prompt.category do %>
-                          <span class="mt-2 inline-block px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                          <span class="mt-2 inline-block px-2 py-1 text-xs font-medium bg-blue-500/10 text-blue-800 text-blue-300 rounded">
                             {prompt.category}
                           </span>
                         <% end %>
@@ -347,27 +347,27 @@ defmodule PrismaticWeb.PromptLibraryLive do
         <div class="lg:col-span-2">
           <%= if @selected_prompt do %>
             <!-- Prompt Details -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+              <h2 class="text-2xl font-bold text-white mb-4">
                 {@selected_prompt.name}
               </h2>
 
               <%= if @selected_prompt.description do %>
-                <p class="text-gray-600 dark:text-gray-400 mb-4">
+                <p class="text-gray-400 mb-4">
                   {@selected_prompt.description}
                 </p>
               <% end %>
 
               <div class="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Category:</span>
-                  <span class="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm font-medium text-gray-300">Category:</span>
+                  <span class="ml-2 text-sm text-gray-400">
                     {@selected_prompt.category || "general"}
                   </span>
                 </div>
                 <div>
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">File:</span>
-                  <span class="ml-2 text-sm text-gray-600 dark:text-gray-400 font-mono text-xs">
+                  <span class="text-sm font-medium text-gray-300">File:</span>
+                  <span class="ml-2 text-sm text-gray-400 font-mono text-xs">
                     {Path.basename(@selected_prompt.file_path)}
                   </span>
                 </div>
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
               <%= if @selected_prompt.tags != [] do %>
                 <div class="flex gap-2 flex-wrap">
                   <%= for tag <- @selected_prompt.tags do %>
-                    <span class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
+                    <span class="px-2 py-1 text-xs bg-white/5 text-gray-300 rounded">
                       #{tag}
                     </span>
                   <% end %>
@@ -386,15 +386,15 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Parameters Form -->
             <%= if @selected_prompt.required_params != [] || @selected_prompt.optional_params != [] do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-white mb-4">
                   Parameters
                 </h3>
 
                 <div class="space-y-4">
                   <%= for param <- @selected_prompt.required_params do %>
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         {param} <span class="text-red-500">*</span>
                       </label>
                       <input
@@ -402,14 +402,14 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
 
                   <%= for param <- @selected_prompt.optional_params do %>
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         {param} <span class="text-gray-400">(optional)</span>
                       </label>
                       <input
@@ -417,7 +417,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
                         phx-blur="update_param"
                         phx-value-param={param}
                         value={Map.get(@params_form, param, "")}
-                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                        class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                   <% end %>
@@ -443,45 +443,45 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Execution Result -->
             <%= if @result do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+              <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
                 <div class="flex justify-between items-start mb-4">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-semibold text-white">
                     Result
                   </h3>
                   <button
                     phx-click="clear_result"
-                    class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                    class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
                   >
                     <.icon name="hero-x-mark" class="w-5 h-5" />
                   </button>
                 </div>
 
-                <div class="prose dark:prose-invert max-w-none">
-                  <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto"><%= @result.content %></pre>
+                <div class="prose prose-invert max-w-none">
+                  <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto"><%= @result.content %></pre>
                 </div>
 
-                <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 grid grid-cols-2 gap-4 text-sm">
+                <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span class="font-medium text-gray-700 dark:text-gray-300">Model:</span>
-                    <span class="ml-2 text-gray-600 dark:text-gray-400">
+                    <span class="font-medium text-gray-300">Model:</span>
+                    <span class="ml-2 text-gray-400">
                       {@result.metadata.model}
                     </span>
                   </div>
                   <div>
-                    <span class="font-medium text-gray-700 dark:text-gray-300">Execution Time:</span>
-                    <span class="ml-2 text-gray-600 dark:text-gray-400">
+                    <span class="font-medium text-gray-300">Execution Time:</span>
+                    <span class="ml-2 text-gray-400">
                       {@result.execution_time_ms}ms
                     </span>
                   </div>
                   <div>
-                    <span class="font-medium text-gray-700 dark:text-gray-300">Tokens:</span>
-                    <span class="ml-2 text-gray-600 dark:text-gray-400">
+                    <span class="font-medium text-gray-300">Tokens:</span>
+                    <span class="ml-2 text-gray-400">
                       {@result.metadata.tokens.total}
                     </span>
                   </div>
                   <div>
-                    <span class="font-medium text-gray-700 dark:text-gray-300">Timestamp:</span>
-                    <span class="ml-2 text-gray-600 dark:text-gray-400">
+                    <span class="font-medium text-gray-300">Timestamp:</span>
+                    <span class="ml-2 text-gray-400">
                       {Calendar.strftime(@result.timestamp, "%H:%M:%S")}
                     </span>
                   </div>
@@ -491,23 +491,23 @@ defmodule PrismaticWeb.PromptLibraryLive do
             
     <!-- Execution History -->
             <%= if @execution_history != [] do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">
                   Recent Executions
                 </h3>
 
                 <div class="space-y-3">
                   <%= for entry <- @execution_history do %>
-                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                    <div class="border border-white/5 rounded-lg p-3">
                       <div class="flex justify-between items-start mb-2">
-                        <span class="text-sm font-medium text-gray-900 dark:text-white">
+                        <span class="text-sm font-medium text-white">
                           {Calendar.strftime(entry.timestamp, "%Y-%m-%d %H:%M:%S")}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           {entry.result.execution_time_ms}ms
                         </span>
                       </div>
-                      <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                      <p class="text-sm text-gray-400 line-clamp-2">
                         {String.slice(entry.result.content, 0..150)}{if String.length(entry.result.content) > 150,
                           do: "..."}
                       </p>
@@ -517,12 +517,12 @@ defmodule PrismaticWeb.PromptLibraryLive do
               </div>
             <% end %>
           <% else %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+            <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
               <.icon name="hero-document-text" class="w-16 h-16 mx-auto mb-4 text-gray-400" />
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <h3 class="text-lg font-medium text-white mb-2">
                 Select a Prompt
               </h3>
-              <p class="text-gray-600 dark:text-gray-400">
+              <p class="text-gray-400">
                 Choose a prompt from the list to view details and execute
               </p>
             </div>

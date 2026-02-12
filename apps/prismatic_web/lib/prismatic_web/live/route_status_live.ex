@@ -113,16 +113,16 @@ defmodule PrismaticWeb.RouteStatusLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="min-h-screen bg-gray-950 py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 Route Status Check
               </h1>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Check the status of all LiveView routes in the application
               </p>
             </div>
@@ -135,7 +135,7 @@ defmodule PrismaticWeb.RouteStatusLive do
                 ]}>
                   {overall_status_text(@overall_status)}
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   Overall Status
                 </div>
               </div>
@@ -187,33 +187,33 @@ defmodule PrismaticWeb.RouteStatusLive do
         </div>
         
     <!-- Routes Table -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-white/[0.03]">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Route
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Name
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Description
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Result
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for route <- @routes do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                <tr class="hover:bg-white/5">
                   <td class="px-6 py-4 whitespace-nowrap">
                     <%= if result = @results[route.path] do %>
                       <span class={[
@@ -221,18 +221,18 @@ defmodule PrismaticWeb.RouteStatusLive do
                         status_dot_class(result.status)
                       ]} />
                     <% else %>
-                      <span class="inline-flex h-3 w-3 rounded-full bg-gray-300 dark:bg-gray-600" />
+                      <span class="inline-flex h-3 w-3 rounded-full bg-white/10" />
                     <% end %>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <code class="text-sm font-mono text-gray-900 dark:text-gray-100">
+                    <code class="text-sm font-mono text-white">
                       {route.path}
                     </code>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {route.name}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 text-sm text-gray-400">
                     {route.description}
                   </td>
                   <td class="px-6 py-4 text-sm">
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.RouteStatusLive do
                         {result.message}
                       </span>
                     <% else %>
-                      <span class="text-gray-400 dark:text-gray-500">
+                      <span class="text-gray-500">
                         Not checked
                       </span>
                     <% end %>
@@ -251,14 +251,14 @@ defmodule PrismaticWeb.RouteStatusLive do
                       <button
                         phx-click="check_route"
                         phx-value-path={route.path}
-                        class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                        class="text-blue-600 hover:text-blue-400 hover:text-blue-300"
                       >
                         Check
                       </button>
                       <a
                         href={route.path}
                         target="_blank"
-                        class="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
+                        class="text-gray-600 hover:text-gray-200 text-gray-400 hover:text-gray-300"
                       >
                         Visit →
                       </a>
@@ -271,26 +271,26 @@ defmodule PrismaticWeb.RouteStatusLive do
         </div>
         
     <!-- Legend -->
-        <div class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-4">
+        <div class="mt-8 bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-sm font-medium text-white mb-4">
             Status Legend
           </h3>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div class="flex items-center space-x-2">
               <span class="inline-flex h-3 w-3 rounded-full bg-green-500" />
-              <span class="text-gray-600 dark:text-gray-400">OK - Route works</span>
+              <span class="text-gray-400">OK - Route works</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="inline-flex h-3 w-3 rounded-full bg-yellow-500" />
-              <span class="text-gray-600 dark:text-gray-400">Redirect - Route redirects</span>
+              <span class="text-gray-400">Redirect - Route redirects</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="inline-flex h-3 w-3 rounded-full bg-red-500" />
-              <span class="text-gray-600 dark:text-gray-400">Error - Route has issues</span>
+              <span class="text-gray-400">Error - Route has issues</span>
             </div>
             <div class="flex items-center space-x-2">
               <span class="inline-flex h-3 w-3 rounded-full bg-gray-500" />
-              <span class="text-gray-600 dark:text-gray-400">Not Found - Route undefined</span>
+              <span class="text-gray-400">Not Found - Route undefined</span>
             </div>
           </div>
         </div>
@@ -305,16 +305,16 @@ defmodule PrismaticWeb.RouteStatusLive do
   defp status_dot_class(:not_found), do: "bg-gray-500"
   defp status_dot_class(_), do: "bg-gray-300"
 
-  defp status_text_class(:ok), do: "text-green-600 dark:text-green-400"
-  defp status_text_class(:redirect), do: "text-yellow-600 dark:text-yellow-400"
-  defp status_text_class(:error), do: "text-red-600 dark:text-red-400"
-  defp status_text_class(:not_found), do: "text-gray-600 dark:text-gray-400"
+  defp status_text_class(:ok), do: "text-green-400"
+  defp status_text_class(:redirect), do: "text-yellow-400"
+  defp status_text_class(:error), do: "text-red-400"
+  defp status_text_class(:not_found), do: "text-gray-400"
   defp status_text_class(_), do: "text-gray-400"
 
-  defp status_color_class(:healthy), do: "text-green-600 dark:text-green-400"
-  defp status_color_class(:mostly_healthy), do: "text-yellow-600 dark:text-yellow-400"
-  defp status_color_class(:degraded), do: "text-orange-600 dark:text-orange-400"
-  defp status_color_class(:critical), do: "text-red-600 dark:text-red-400"
+  defp status_color_class(:healthy), do: "text-green-400"
+  defp status_color_class(:mostly_healthy), do: "text-yellow-400"
+  defp status_color_class(:degraded), do: "text-orange-600 text-orange-400"
+  defp status_color_class(:critical), do: "text-red-400"
   defp status_color_class(_), do: "text-gray-400"
 
   defp overall_status_text(:healthy), do: "✓ Healthy"

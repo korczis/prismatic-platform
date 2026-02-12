@@ -292,7 +292,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   def render(assigns) do
     ~H"""
     <div
-      class="min-h-screen bg-gray-50 dark:bg-gray-900"
+      class="min-h-screen bg-gray-950"
       phx-hook="LiveTranscription"
       id="live-transcription-container"
     >
@@ -301,10 +301,10 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
         <div class="mb-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Live Transcription
               </h1>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Real-time speech-to-text with AI provider selection
               </p>
             </div>
@@ -314,20 +314,20 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
         <%!-- Error Alert --%>
         <%= if @error do %>
-          <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center justify-between">
+          <div class="mb-4 p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg flex items-center justify-between">
             <div class="flex items-center">
-              <svg class="w-5 h-5 text-red-600 dark:text-red-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <svg class="w-5 h-5 text-red-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
                   clip-rule="evenodd"
                 />
               </svg>
-              <span class="text-sm text-red-800 dark:text-red-200">{@error}</span>
+              <span class="text-sm text-red-800 text-red-300">{@error}</span>
             </div>
             <button
               phx-click={JS.push("clear_error")}
-              class="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200"
+              class="text-red-400 hover:text-red-800 hover:text-red-200"
             >
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -344,16 +344,16 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
           <%!-- Left Panel: Controls --%>
           <div class="lg:col-span-1 space-y-4">
             <%!-- Recording Control --%>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-              <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+              <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Recording
               </h2>
               <.recording_button recording={@recording} />
             </div>
 
             <%!-- Provider Selection --%>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-              <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+              <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Provider
               </h2>
               <div class="space-y-2">
@@ -366,9 +366,9 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                       if(@selected_provider == provider,
                         do:
-                          "bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 ring-1 ring-blue-300 dark:ring-blue-700",
+                          "bg-blue-500/10/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
                         else:
-                          "bg-gray-50 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          "bg-white/[0.03]/50 text-gray-300 hover:bg-white/5"
                       ),
                       if(@recording, do: "opacity-60 cursor-not-allowed", else: "cursor-pointer")
                     ]}
@@ -396,8 +396,8 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
             </div>
 
             <%!-- Language Selection --%>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-              <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-5">
+              <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
                 Language
               </h2>
               <select
@@ -405,7 +405,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                 name="language"
                 disabled={@recording}
                 class={[
-                  "w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-blue-500 focus:border-blue-500",
+                  "w-full rounded-lg border-white/10 bg-white/[0.03] text-white text-sm focus:ring-blue-500 focus:border-blue-500",
                   if(@recording, do: "opacity-60 cursor-not-allowed", else: "")
                 ]}
               >
@@ -419,8 +419,8 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
             <%!-- Audio Visualization --%>
             <%= if @recording do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-                <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow p-5">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Audio
                 </h2>
 
@@ -431,11 +431,11 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
                 <%!-- Level Meter --%>
                 <div class="space-y-2">
-                  <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                  <div class="flex items-center justify-between text-xs text-gray-400">
                     <span>Level</span>
                     <span>{round(@audio_level * 100)}%</span>
                   </div>
-                  <div class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
                     <div
                       class={[
                         "h-full transition-all duration-75 rounded-full",
@@ -453,11 +453,11 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                   <%!-- Speaking Indicator --%>
                   <div class="flex items-center justify-center pt-1">
                     <%= if @is_speaking do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10/40 text-green-300">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-green-500 rounded-full animate-pulse"></span> Speaking
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 bg-white/5 text-gray-400">
                         <span class="w-1.5 h-1.5 mr-1.5 bg-gray-400 rounded-full"></span> Listening
                       </span>
                     <% end %>
@@ -468,26 +468,26 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
             <%!-- Session Stats --%>
             <%= if @session_stats do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-5">
-                <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow p-5">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                   Session
                 </h2>
                 <dl class="space-y-2 text-sm">
                   <div class="flex justify-between">
-                    <dt class="text-gray-500 dark:text-gray-400">Uptime</dt>
-                    <dd class="font-medium text-gray-900 dark:text-white">
+                    <dt class="text-gray-400">Uptime</dt>
+                    <dd class="font-medium text-white">
                       {format_duration(Map.get(@session_stats, "uptime_ms"))}
                     </dd>
                   </div>
                   <div class="flex justify-between">
-                    <dt class="text-gray-500 dark:text-gray-400">Chunks</dt>
-                    <dd class="font-medium text-gray-900 dark:text-white">
+                    <dt class="text-gray-400">Chunks</dt>
+                    <dd class="font-medium text-white">
                       {Map.get(@session_stats, "total_chunks", 0)}
                     </dd>
                   </div>
                   <div class="flex justify-between">
-                    <dt class="text-gray-500 dark:text-gray-400">Buffer</dt>
-                    <dd class="font-medium text-gray-900 dark:text-white">
+                    <dt class="text-gray-400">Buffer</dt>
+                    <dd class="font-medium text-white">
                       {format_bytes(Map.get(@session_stats, "buffer_size", 0))}
                     </dd>
                   </div>
@@ -513,10 +513,10 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
             </div>
 
             <%!-- Transcript Panel --%>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <div class="bg-white/[0.03] rounded-lg shadow">
               <%!-- Panel Header --%>
-              <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
-                <h2 class="text-sm font-semibold text-gray-900 dark:text-white">
+              <div class="flex items-center justify-between px-5 py-3 border-b border-white/5">
+                <h2 class="text-sm font-semibold text-white">
                   Transcript
                   <%= if @transcriptions != [] do %>
                     <span class="ml-1 text-gray-400 font-normal">
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                   <%= if @transcriptions != [] do %>
                     <button
                       phx-click="export_transcript"
-                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-300 bg-white/5 rounded-md hover:bg-white/10 transition-colors"
                     >
                       <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -542,7 +542,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                     </button>
                     <button
                       phx-click="clear_transcriptions"
-                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/30 rounded-md hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
+                      class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-300 bg-red-50 bg-red-500/10/30 rounded-md hover:bg-red-100 hover:bg-red-900/50 transition-colors"
                     >
                       <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -570,7 +570,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                 <%= if @transcriptions == [] and @current_partial == nil do %>
                   <div class="text-center py-16">
                     <svg
-                      class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-4"
+                      class="w-12 h-12 mx-auto text-gray-300 text-gray-500 mb-4"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -582,15 +582,15 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                         d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
                       />
                     </svg>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                    <p class="text-sm text-gray-400">
                       Press the record button to begin transcription
                     </p>
                   </div>
                 <% else %>
                   <%!-- Current partial transcription --%>
                   <%= if @current_partial do %>
-                    <div class="mb-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg animate-pulse">
-                      <p class="text-sm text-blue-800 dark:text-blue-200 italic">
+                    <div class="mb-3 p-3 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg animate-pulse">
+                      <p class="text-sm text-blue-800 text-blue-300 italic">
                         {@current_partial}
                       </p>
                     </div>
@@ -621,10 +621,10 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
     <span class={[
       "inline-flex items-center px-3 py-1 rounded-full text-xs font-medium",
       case @state do
-        :connected -> "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
-        :connecting -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300"
-        :error -> "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"
-        _ -> "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+        :connected -> "bg-green-100 text-green-800 bg-green-500/10/40 text-green-300"
+        :connecting -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/40 text-yellow-300"
+        :error -> "bg-red-100 text-red-800 bg-red-500/10/40 text-red-300"
+        _ -> "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
       end
     ]}>
       <span class={[
@@ -678,11 +678,11 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
   defp audio_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow px-4 py-3">
-      <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
+    <div class="bg-white/[0.03] rounded-lg shadow px-4 py-3">
+      <dt class="text-xs font-medium text-gray-400 truncate">
         {@label}
       </dt>
-      <dd class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
+      <dd class="mt-1 text-lg font-semibold text-white">
         {@value}
       </dd>
     </div>
@@ -691,7 +691,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
   defp transcription_segment(assigns) do
     ~H"""
-    <div class="p-3 border border-gray-100 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+    <div class="p-3 border border-white/5 rounded-lg hover:bg-white/5/30 transition-colors">
       <div class="flex items-center justify-between mb-1.5">
         <div class="flex items-center space-x-2">
           <span class={[
@@ -700,16 +700,16 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
           ]}>
             {provider_display_name(@transcription.provider)}
           </span>
-          <span class="text-xs text-gray-400 dark:text-gray-500">
+          <span class="text-xs text-gray-500">
             {Calendar.strftime(@transcription.timestamp, "%H:%M:%S")}
           </span>
         </div>
-        <div class="flex items-center space-x-3 text-xs text-gray-400 dark:text-gray-500">
+        <div class="flex items-center space-x-3 text-xs text-gray-500">
           <span title="Confidence">{round(@transcription.confidence * 100)}%</span>
           <span title="Latency">{@transcription.latency_ms}ms</span>
         </div>
       </div>
-      <p class="text-sm text-gray-900 dark:text-white leading-relaxed">
+      <p class="text-sm text-white leading-relaxed">
         {@transcription.text}
       </p>
     </div>
@@ -801,14 +801,14 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
   defp provider_display_name(p) when is_binary(p), do: p
   defp provider_display_name(p), do: to_string(p)
 
-  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200"
+  defp provider_badge_class(:deepgram), do: "bg-blue-100 text-blue-800 bg-blue-500/10/40 text-blue-300"
 
-  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200"
+  defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/10/40 text-green-300"
 
   defp provider_badge_class(:whisper_local),
-    do: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
+    do: "bg-purple-100 text-purple-800 bg-purple-500/10/40 text-purple-300"
 
-  defp provider_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp provider_dot_class(provider, selected) when provider == selected, do: "bg-blue-500"
   defp provider_dot_class(:deepgram, _), do: "bg-blue-400"

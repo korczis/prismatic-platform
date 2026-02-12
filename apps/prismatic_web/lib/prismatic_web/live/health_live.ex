@@ -38,23 +38,23 @@ defmodule PrismaticWeb.HealthLive do
     ~H"""
     <div class="container mx-auto px-4 py-8">
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 class="text-3xl font-bold text-white mb-2">
           System Health Dashboard
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           Real-time monitoring of all platform components (refreshes every 2 seconds)
         </p>
       </div>
       
     <!-- Overall Status Card -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-1">
+              <h2 class="text-xl font-semibold text-white mb-1">
                 Overall Status
               </h2>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Last checked: {@health_result.checked_at}
               </p>
             </div>
@@ -66,15 +66,15 @@ defmodule PrismaticWeb.HealthLive do
       </div>
       
     <!-- Component Status Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Component Status
           </h3>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Component</th>
                 <th scope="col" class="px-6 py-3">Status</th>
@@ -84,10 +84,10 @@ defmodule PrismaticWeb.HealthLive do
             </thead>
             <tbody>
               <%= for component <- @health_result.components do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <th
                     scope="row"
-                    class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                    class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
                   >
                     {format_component_name(component.name)}
                   </th>
@@ -96,20 +96,20 @@ defmodule PrismaticWeb.HealthLive do
                   </td>
                   <td class="px-6 py-4">
                     <%= if component.latency_ms do %>
-                      <span class="text-gray-900 dark:text-white font-mono">
+                      <span class="text-white font-mono">
                         {component.latency_ms}ms
                       </span>
                     <% else %>
-                      <span class="text-gray-400 dark:text-gray-500">-</span>
+                      <span class="text-gray-500">-</span>
                     <% end %>
                   </td>
                   <td class="px-6 py-4">
                     <%= if component.error do %>
-                      <span class="text-xs text-red-600 dark:text-red-400 font-mono">
+                      <span class="text-xs text-red-400 font-mono">
                         {component.error}
                       </span>
                     <% else %>
-                      <span class="text-gray-400 dark:text-gray-500">-</span>
+                      <span class="text-gray-500">-</span>
                     <% end %>
                   </td>
                 </tr>
@@ -136,7 +136,7 @@ defmodule PrismaticWeb.HealthLive do
     assigns = assign(assigns, badge_color: badge_color, status_text: text)
 
     ~H"""
-    <span class={"inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-#{@badge_color}-100 text-#{@badge_color}-800 dark:bg-#{@badge_color}-900 dark:text-#{@badge_color}-300"}>
+    <span class={"inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-#{@badge_color}-100 text-#{@badge_color}-800 bg-#{@badge_color}-900 text-#{@badge_color}-300"}>
       <%= if @badge_color == "green" do %>
         <svg
           class="w-4 h-4 me-2"
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.HealthLive do
     assigns = assign(assigns, badge_color: badge_color, status: status)
 
     ~H"""
-    <span class={"inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full bg-#{@badge_color}-100 text-#{@badge_color}-800 dark:bg-#{@badge_color}-900 dark:text-#{@badge_color}-300"}>
+    <span class={"inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full bg-#{@badge_color}-100 text-#{@badge_color}-800 bg-#{@badge_color}-900 text-#{@badge_color}-300"}>
       {String.upcase(@status)}
     </span>
     """

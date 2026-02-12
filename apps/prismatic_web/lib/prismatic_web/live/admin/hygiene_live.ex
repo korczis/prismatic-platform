@@ -273,13 +273,13 @@ defmodule PrismaticWeb.Admin.HygieneLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Hygiene Scanner</h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <h1 class="text-3xl font-bold text-white">Hygiene Scanner</h1>
+            <p class="mt-2 text-sm text-gray-400">
               Code quality analysis and violation tracking
             </p>
           </div>
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
             <button
               phx-click="run_scan"
               disabled={@scanning}
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700"
             >
               <%= if @scanning do %>
                 <span class="mr-2">⏳</span> Scanning...
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
             </button>
             <button
               phx-click="download_report"
-              class="text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700"
+              class="text-white bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5"
             >
               <span class="mr-2">📥</span> Download Report
             </button>
@@ -307,29 +307,29 @@ defmodule PrismaticWeb.Admin.HygieneLive do
       
     <!-- Stats Cards -->
       <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Violations</div>
-          <div class="text-3xl font-bold text-red-600 dark:text-red-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Total Violations</div>
+          <div class="text-3xl font-bold text-red-400">
             {@stats.total_violations}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Fixed</div>
-          <div class="text-3xl font-bold text-green-600 dark:text-green-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Fixed</div>
+          <div class="text-3xl font-bold text-green-400">
             {@stats.total_fixed}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Quality Score</div>
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Quality Score</div>
+          <div class="text-3xl font-bold text-blue-400">
             {@stats.current_score} / {@stats.target_score}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Trend</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Trend</div>
           <div class={"text-3xl font-bold #{trend_color(@stats.trend)}"}>{@stats.trend}</div>
         </div>
       </div>
@@ -337,8 +337,8 @@ defmodule PrismaticWeb.Admin.HygieneLive do
     <!-- Charts -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Violations by Category -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Violations by Category
           </h2>
           <div class="h-64">
@@ -352,8 +352,8 @@ defmodule PrismaticWeb.Admin.HygieneLive do
         </div>
         
     <!-- Top Violations -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Top Violations</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">Top Violations</h2>
           <div class="h-64">
             <canvas
               id="violations-bar-chart"
@@ -366,16 +366,16 @@ defmodule PrismaticWeb.Admin.HygieneLive do
       </div>
       
     <!-- Filters -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow-sm p-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Type
             </label>
             <select
               phx-change="filter_type"
               name="type"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             >
               <option value="all" selected={@filter_type == :all}>All Types</option>
               <option value="process_sleep" selected={@filter_type == :process_sleep}>
@@ -391,13 +391,13 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Severity
             </label>
             <select
               phx-change="filter_severity"
               name="severity"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
             >
               <option value="all" selected={@filter_severity == :all}>All Severities</option>
               <option value="critical" selected={@filter_severity == :critical}>Critical</option>
@@ -408,7 +408,7 @@ defmodule PrismaticWeb.Admin.HygieneLive do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Search
             </label>
             <input
@@ -418,17 +418,17 @@ defmodule PrismaticWeb.Admin.HygieneLive do
               name="query"
               value={@search_query}
               placeholder="Search violations..."
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
             />
           </div>
         </div>
       </div>
       
     <!-- Violations Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Type</th>
                 <th scope="col" class="px-6 py-3">Description</th>
@@ -440,14 +440,14 @@ defmodule PrismaticWeb.Admin.HygieneLive do
             <tbody>
               <%= if Enum.empty?(@violations) do %>
                 <tr>
-                  <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                  <td colspan="5" class="px-6 py-8 text-center text-gray-400">
                     No violations found. Excellent work! 🎉
                   </td>
                 </tr>
               <% else %>
                 <%= for violation <- @violations do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                    <td class="px-6 py-4 font-medium text-white">
                       {format_violation_type(violation.type)}
                     </td>
                     <td class="px-6 py-4">{violation.description}</td>
@@ -471,13 +471,13 @@ defmodule PrismaticWeb.Admin.HygieneLive do
 
   ## Helper Functions
 
-  defp trend_color("IMPROVING"), do: "text-green-600 dark:text-green-400"
-  defp trend_color("STABLE"), do: "text-blue-600 dark:text-blue-400"
-  defp trend_color("DECLINING"), do: "text-red-600 dark:text-red-400"
-  defp trend_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp trend_color("IMPROVING"), do: "text-green-400"
+  defp trend_color("STABLE"), do: "text-blue-400"
+  defp trend_color("DECLINING"), do: "text-red-400"
+  defp trend_color(_), do: "text-gray-400"
 
-  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp severity_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp severity_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp severity_badge_class(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp severity_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 end

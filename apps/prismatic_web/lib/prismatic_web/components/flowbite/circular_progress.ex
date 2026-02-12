@@ -92,7 +92,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
             cy={@dimensions.center}
             r={@radius}
             stroke-width={@stroke}
-            class="fill-none stroke-gray-200 dark:stroke-gray-700"
+            class="fill-none stroke-gray-200 stroke-gray-700"
           />
           <!-- Progress circle -->
           <circle
@@ -116,7 +116,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
         <%= if @show_percentage do %>
           <div class="absolute inset-0 flex items-center justify-center">
             <span class={[
-              "font-bold text-gray-900 dark:text-white",
+              "font-bold text-white",
               @dimensions.text
             ]}>
               {@value}<span class="text-xs">%</span>
@@ -128,7 +128,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
     <!-- Optional label -->
       <%= if @label do %>
         <span class={[
-          "text-center font-medium text-gray-700 dark:text-gray-300",
+          "text-center font-medium text-gray-300",
           @dimensions.label
         ]}>
           {@label}
@@ -184,31 +184,31 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgress do
 
   defp get_colors("blue") do
     %{
-      stroke: "stroke-blue-600 dark:stroke-blue-500"
+      stroke: "stroke-blue-600 stroke-blue-500"
     }
   end
 
   defp get_colors("green") do
     %{
-      stroke: "stroke-green-600 dark:stroke-green-500"
+      stroke: "stroke-green-600 stroke-green-500"
     }
   end
 
   defp get_colors("red") do
     %{
-      stroke: "stroke-red-600 dark:stroke-red-500"
+      stroke: "stroke-red-600 stroke-red-500"
     }
   end
 
   defp get_colors("yellow") do
     %{
-      stroke: "stroke-yellow-600 dark:stroke-yellow-500"
+      stroke: "stroke-yellow-600 stroke-yellow-500"
     }
   end
 
   defp get_colors("purple") do
     %{
-      stroke: "stroke-purple-600 dark:stroke-purple-500"
+      stroke: "stroke-purple-600 stroke-purple-500"
     }
   end
 

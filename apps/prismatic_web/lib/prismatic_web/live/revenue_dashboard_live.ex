@@ -109,16 +109,16 @@ defmodule PrismaticWeb.RevenueDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Revenue Dashboard
               </h1>
-              <span class="ml-4 px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-300">
+              <span class="ml-4 px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
                 ARCHER SUPREME
               </span>
             </div>
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
               <div class="relative">
                 <button
                   id="export-menu-button"
-                  class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5"
                 >
                   <.icon name="hero-arrow-down-tray" class="w-4 h-4 mr-2" /> Export
                 </button>
@@ -143,7 +143,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <%= for {tab_name, tab_key} <- [{"Overview", :overview}, {"Conversion", :conversion},
@@ -155,9 +155,9 @@ defmodule PrismaticWeb.RevenueDashboardLive do
                 class={[
                   "whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm",
                   if @active_tab == tab_key do
-                    "border-blue-500 text-blue-600 dark:text-blue-400"
+                    "border-blue-500 text-blue-400"
                   else
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                   end
                 ]}
               >
@@ -226,14 +226,14 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       </div>
       
     <!-- Revenue Trend Chart -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Revenue Trend</h3>
+          <h3 class="text-lg font-medium text-white">Revenue Trend</h3>
           <div class="flex items-center space-x-2">
             <span class="text-sm text-gray-500">Last 12 months</span>
           </div>
         </div>
-        <div class="h-80 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg">
+        <div class="h-80 flex items-center justify-center border-2 border-dashed border-white/10 rounded-lg">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="w-12 h-12 text-gray-400 mx-auto mb-2" />
             <p class="text-gray-500">Revenue trend chart will be rendered here</p>
@@ -245,17 +245,17 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <!-- Quick Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Optimization Recommendations -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Top Recommendations</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Top Recommendations</h3>
           <div class="space-y-4">
             <%= for {recommendation, index} <- Enum.with_index(@optimization_recommendations |> Enum.take(3)) do %>
-              <div class="border-l-4 border-blue-400 bg-blue-50 dark:bg-blue-900/20 p-4">
+              <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/10/20 p-4">
                 <div class="flex">
                   <div class="ml-3">
-                    <p class="text-sm font-medium text-blue-800 dark:text-blue-300">
+                    <p class="text-sm font-medium text-blue-300">
                       {recommendation.title}
                     </p>
-                    <p class="text-sm text-blue-700 dark:text-blue-400 mt-1">
+                    <p class="text-sm text-blue-700 text-blue-400 mt-1">
                       {recommendation.estimated_impact} • {recommendation.estimated_revenue}
                     </p>
                   </div>
@@ -266,24 +266,24 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         </div>
         
     <!-- Customer Health Summary -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Customer Health</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Customer Health</h3>
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">High Value Customers</span>
+              <span class="text-sm font-medium text-gray-400">High Value Customers</span>
               <span class="text-sm font-bold text-green-600">34</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Growth Customers</span>
+              <span class="text-sm font-medium text-gray-400">Growth Customers</span>
               <span class="text-sm font-bold text-blue-600">78</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">At-Risk Customers</span>
+              <span class="text-sm font-medium text-gray-400">At-Risk Customers</span>
               <span class="text-sm font-bold text-red-600">12</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Average Health Score</span>
-              <span class="text-sm font-bold text-gray-900 dark:text-white">7.8/10</span>
+              <span class="text-sm font-medium text-gray-400">Average Health Score</span>
+              <span class="text-sm font-bold text-white">7.8/10</span>
             </div>
           </div>
         </div>
@@ -296,8 +296,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Conversion Funnel -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">Conversion Funnel</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-6">Conversion Funnel</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
           {render_funnel_stage(%{
             title: "Visitors",
@@ -328,38 +328,38 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Conversion Optimization Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Conversion Bottlenecks</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Conversion Bottlenecks</h3>
           <div class="space-y-4">
-            <div class="border-l-4 border-red-400 bg-red-50 dark:bg-red-900/20 p-4">
-              <p class="text-sm font-medium text-red-800 dark:text-red-300">
+            <div class="border-l-4 border-red-400 bg-red-50 bg-red-500/10/20 p-4">
+              <p class="text-sm font-medium text-red-300">
                 Trial to Paid Conversion
               </p>
-              <p class="text-sm text-red-700 dark:text-red-400">
+              <p class="text-sm text-red-700 text-red-400">
                 Current: 18.7% | Benchmark: 25.0% | Impact: €15K/month
               </p>
             </div>
-            <div class="border-l-4 border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 p-4">
-              <p class="text-sm font-medium text-yellow-800 dark:text-yellow-300">
+            <div class="border-l-4 border-yellow-400 bg-yellow-50 bg-yellow-500/10/20 p-4">
+              <p class="text-sm font-medium text-yellow-300">
                 Pricing Page Engagement
               </p>
-              <p class="text-sm text-yellow-700 dark:text-yellow-400">
+              <p class="text-sm text-yellow-700 text-yellow-400">
                 Current: 12.5% | Benchmark: 18.0% | Impact: €8.5K/month
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Top Sources</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Top Sources</h3>
           <div class="space-y-3">
             <%= for source <- @conversion_metrics.top_conversion_sources do %>
               <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <span class="text-sm font-medium text-gray-400">
                   {String.replace(source.source, "_", " ") |> String.upcase()}
                 </span>
                 <div class="text-right">
-                  <p class="text-sm font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-bold text-white">
                     {source.conversion_rate}%
                   </p>
                   <p class="text-xs text-gray-500">
@@ -406,11 +406,11 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     <!-- Customer Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- CLV Distribution -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">
             Customer Lifetime Value Distribution
           </h3>
-          <div class="h-64 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg">
+          <div class="h-64 flex items-center justify-center border-2 border-dashed border-white/10 rounded-lg">
             <div class="text-center">
               <.icon name="hero-chart-pie" class="w-12 h-12 text-gray-400 mx-auto mb-2" />
               <p class="text-gray-500">CLV distribution chart</p>
@@ -419,23 +419,23 @@ defmodule PrismaticWeb.RevenueDashboardLive do
         </div>
         
     <!-- Churn Prediction -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Churn Risk Analysis</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Churn Risk Analysis</h3>
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Next 30 Days</span>
-              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full dark:bg-red-900 dark:text-red-300">
+              <span class="text-sm font-medium text-gray-400">Next 30 Days</span>
+              <span class="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full bg-red-500/10 text-red-300">
                 High Risk: 5 customers
               </span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Next 60 Days</span>
-              <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full dark:bg-yellow-900 dark:text-yellow-300">
+              <span class="text-sm font-medium text-gray-400">Next 60 Days</span>
+              <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full bg-yellow-500/10 text-yellow-300">
                 Medium Risk: 8 customers
               </span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Potential ARR Loss</span>
+              <span class="text-sm font-medium text-gray-400">Potential ARR Loss</span>
               <span class="text-sm font-bold text-red-600">€156,000</span>
             </div>
           </div>
@@ -449,9 +449,9 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Forecast Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">12-Month Revenue Forecast</h3>
+          <h3 class="text-lg font-medium text-white">12-Month Revenue Forecast</h3>
           <div class="flex items-center space-x-4">
             <span class="text-sm text-gray-500">Confidence: 85%</span>
           </div>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             color: "green"
           })}
         </div>
-        <div class="h-80 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg">
+        <div class="h-80 flex items-center justify-center border-2 border-dashed border-white/10 rounded-lg">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="w-12 h-12 text-gray-400 mx-auto mb-2" />
             <p class="text-gray-500">Revenue forecast chart with scenarios</p>
@@ -486,9 +486,9 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Forecast Assumptions & Risks -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Key Assumptions</h3>
-          <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Key Assumptions</h3>
+          <ul class="space-y-2 text-sm text-gray-400">
             <li class="flex items-start">
               <.icon name="hero-check-circle" class="w-4 h-4 text-green-500 mt-0.5 mr-2 flex-shrink-0" />
               Customer acquisition cost remains stable
@@ -508,31 +508,31 @@ defmodule PrismaticWeb.RevenueDashboardLive do
           </ul>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Risk Factors</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Risk Factors</h3>
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Economic recession</span>
+              <span class="text-sm text-gray-400">Economic recession</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full dark:bg-yellow-900 dark:text-yellow-300">
+                <span class="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full bg-yellow-500/10 text-yellow-300">
                   15%
                 </span>
                 <span class="text-xs text-red-600">High Impact</span>
               </div>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">New competitor entry</span>
+              <span class="text-sm text-gray-400">New competitor entry</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full dark:bg-orange-900 dark:text-orange-300">
+                <span class="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-full bg-orange-500/10 text-orange-300">
                   25%
                 </span>
                 <span class="text-xs text-yellow-600">Medium Impact</span>
               </div>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Regulatory changes</span>
+              <span class="text-sm text-gray-400">Regulatory changes</span>
               <div class="flex items-center space-x-2">
-                <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-300">
+                <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
                   10%
                 </span>
                 <span class="text-xs text-yellow-600">Medium Impact</span>
@@ -549,8 +549,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Executive Summary -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Executive Summary</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Executive Summary</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
             <p class="text-3xl font-bold text-blue-600">€2.85M</p>
@@ -573,62 +573,62 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       
     <!-- Strategic Insights -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Strategic Insights</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Strategic Insights</h3>
           <div class="space-y-4">
-            <div class="border-l-4 border-blue-400 bg-blue-50 dark:bg-blue-900/20 p-4">
-              <p class="text-sm font-medium text-blue-800 dark:text-blue-300">
+            <div class="border-l-4 border-blue-400 bg-blue-50 bg-blue-500/10/20 p-4">
+              <p class="text-sm font-medium text-blue-300">
                 Market Opportunity
               </p>
-              <p class="text-sm text-blue-700 dark:text-blue-400">
+              <p class="text-sm text-blue-700 text-blue-400">
                 Market demand accelerating faster than supply, creating expansion opportunity
               </p>
             </div>
-            <div class="border-l-4 border-green-400 bg-green-50 dark:bg-green-900/20 p-4">
-              <p class="text-sm font-medium text-green-800 dark:text-green-300">
+            <div class="border-l-4 border-green-400 bg-green-50 bg-green-500/10/20 p-4">
+              <p class="text-sm font-medium text-green-300">
                 Enterprise Segment
               </p>
-              <p class="text-sm text-green-700 dark:text-green-400">
+              <p class="text-sm text-green-700 text-green-400">
                 Enterprise customers show 3x CLV but require dedicated sales investment
               </p>
             </div>
-            <div class="border-l-4 border-purple-400 bg-purple-50 dark:bg-purple-900/20 p-4">
-              <p class="text-sm font-medium text-purple-800 dark:text-purple-300">
+            <div class="border-l-4 border-purple-400 bg-purple-50 bg-purple-500/10/20 p-4">
+              <p class="text-sm font-medium text-purple-300">
                 Competitive Moat
               </p>
-              <p class="text-sm text-purple-700 dark:text-purple-400">
+              <p class="text-sm text-purple-700 text-purple-400">
                 Czech market expertise provides sustainable competitive advantage
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Investment Recommendations</h3>
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Investment Recommendations</h3>
           <div class="space-y-4">
             <div class="flex items-start justify-between">
               <div class="flex-1">
-                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                <p class="text-sm font-medium text-white">
                   Enterprise Sales Team
                 </p>
                 <p class="text-sm text-gray-500 mt-1">
                   €300K investment → €850K ARR
                 </p>
               </div>
-              <span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full dark:bg-green-900 dark:text-green-300">
+              <span class="px-3 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full bg-green-500/10 text-green-300">
                 2.8x ROI
               </span>
             </div>
             <div class="flex items-start justify-between">
               <div class="flex-1">
-                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                <p class="text-sm font-medium text-white">
                   AI Development Acceleration
                 </p>
                 <p class="text-sm text-gray-500 mt-1">
                   €200K investment → Competitive moat
                 </p>
               </div>
-              <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-300">
+              <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
                 Strategic
               </span>
             </div>
@@ -645,16 +645,16 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     assigns = %{metric: metric}
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <.icon name={@metric.icon} class="w-8 h-8 text-blue-600" />
         </div>
         <div class="ml-4 flex-1">
-          <p class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+          <p class="text-sm font-medium text-gray-400 truncate">
             {@metric.title}
           </p>
-          <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+          <p class="text-2xl font-semibold text-white">
             {@metric.value}
           </p>
         </div>
@@ -669,7 +669,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
             class="w-4 h-4 mr-1"
           />
           {@metric.change}
-          <span class="text-gray-500 dark:text-gray-400 ml-1">vs last month</span>
+          <span class="text-gray-400 ml-1">vs last month</span>
         </div>
       </div>
     </div>
@@ -687,7 +687,7 @@ defmodule PrismaticWeb.RevenueDashboardLive do
       ]}>
         {@stage.count}
       </div>
-      <h4 class="text-lg font-medium text-gray-900 dark:text-white">{@stage.title}</h4>
+      <h4 class="text-lg font-medium text-white">{@stage.title}</h4>
       <p class="text-sm text-gray-500">{@stage.rate} conversion</p>
     </div>
     """
@@ -697,33 +697,32 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     assigns = %{segment: segment}
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
-        <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+        <h4 class="text-lg font-medium text-white">
           {@segment.title}
         </h4>
         <span class={[
           "px-3 py-1 text-xs font-medium rounded-full",
-          "bg-#{@segment.color}-100 text-#{@segment.color}-800",
-          "dark:bg-#{@segment.color}-900 dark:text-#{@segment.color}-300"
+          "bg-#{@segment.color}-500/10 text-#{@segment.color}-300"
         ]}>
           {@segment.count} customers
         </span>
       </div>
       <div class="space-y-2">
         <div class="flex justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Avg Revenue</span>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">{@segment.avg_revenue}</span>
+          <span class="text-sm text-gray-400">Avg Revenue</span>
+          <span class="text-sm font-medium text-white">{@segment.avg_revenue}</span>
         </div>
         <%= if Map.has_key?(@segment, :clv) do %>
           <div class="flex justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">CLV</span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">{@segment.clv}</span>
+            <span class="text-sm text-gray-400">CLV</span>
+            <span class="text-sm font-medium text-white">{@segment.clv}</span>
           </div>
         <% end %>
         <%= if Map.has_key?(@segment, :churn_risk) do %>
           <div class="flex justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Churn Risk</span>
+            <span class="text-sm text-gray-400">Churn Risk</span>
             <span class="text-sm font-medium text-red-600">{@segment.churn_risk}</span>
           </div>
         <% end %>
@@ -736,8 +735,8 @@ defmodule PrismaticWeb.RevenueDashboardLive do
     assigns = %{scenario: scenario}
 
     ~H"""
-    <div class="text-center p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-      <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">{@scenario.title}</p>
+    <div class="text-center p-4 rounded-lg border border-white/5">
+      <p class="text-sm font-medium text-gray-400 mb-2">{@scenario.title}</p>
       <p class={[
         "text-2xl font-bold mb-1",
         "text-#{@scenario.color}-600"

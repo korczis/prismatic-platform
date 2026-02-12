@@ -42,11 +42,11 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               <p class="text-gray-400 text-xs">EU 2022/2555</p>
             </div>
             <%= if @compliance.nis2.compliant do %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 Compliant
               </span>
             <% else %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                 Non-Compliant
               </span>
             <% end %>
@@ -96,11 +96,11 @@ defmodule PrismaticWeb.Perimeter.Components.ComplianceStatusComponent do
               <p class="text-gray-400 text-xs">Czech Cybersecurity Act</p>
             </div>
             <%= if @compliance.zkb_264_2025.compliant do %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 Compliant
               </span>
             <% else %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                 Non-Compliant
               </span>
             <% end %>

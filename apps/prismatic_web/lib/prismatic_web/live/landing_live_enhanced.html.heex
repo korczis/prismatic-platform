@@ -1,5 +1,5 @@
 <!-- Enhanced Alpine-Mycelial Framework 2.0 Landing Page -->
-<div class="min-h-screen bg-white dark:bg-gray-950">
+<div class="min-h-screen bg-white bg-gray-950">
   <!-- Multi-Phase Loading Progress (Enhanced Component 4) -->
   <div
     :if={@completed_phases < @total_phases}
@@ -35,7 +35,7 @@
   
 <!-- Hero Carousel Section (Enhanced with All 4 Components) -->
   <section
-    class="relative bg-white dark:bg-gray-900 overflow-hidden"
+    class="relative bg-gray-950 overflow-hidden"
     style="min-height: 600px;"
   >
     <!-- Carousel Container -->
@@ -77,7 +77,7 @@
                   <button
                     phx-click="cta_click"
                     phx-value-action={item.cta_primary}
-                    class="px-8 py-4 bg-white text-indigo-600 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors shadow-xl"
+                    class="px-8 py-4 bg-white text-indigo-600 rounded-lg font-semibold text-lg hover:bg-white/5 transition-colors shadow-xl"
                   >
                     {item.cta_primary}
                   </button>
@@ -157,13 +157,13 @@
   </section>
   
 <!-- Platform Statistics Section -->
-  <section class="py-16 bg-gray-50 dark:bg-gray-900">
+  <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+        <h2 class="text-3xl font-bold text-white mb-4">
           Platform by the Numbers
         </h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400">
+        <p class="text-lg text-gray-400">
           Production-ready architecture with enterprise-grade capabilities
         </p>
       </div>
@@ -171,40 +171,40 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
         <!-- Stat: Agents -->
         <div class="text-center">
-          <div class="text-5xl font-bold text-indigo-600 dark:text-indigo-400 mb-2">
+          <div class="text-5xl font-bold text-indigo-400 mb-2">
             180+
           </div>
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <div class="text-sm font-medium text-gray-400">
             Specialized Agents
           </div>
         </div>
         
 <!-- Stat: Storage Adapters -->
         <div class="text-center">
-          <div class="text-5xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+          <div class="text-5xl font-bold text-emerald-600 text-emerald-400 mb-2">
             4+
           </div>
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <div class="text-sm font-medium text-gray-400">
             Storage Backends
           </div>
         </div>
         
 <!-- Stat: Intelligence Modules -->
         <div class="text-center">
-          <div class="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+          <div class="text-5xl font-bold text-blue-400 mb-2">
             10+
           </div>
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <div class="text-sm font-medium text-gray-400">
             Intelligence Modules
           </div>
         </div>
         
 <!-- Stat: Dashboard Views -->
         <div class="text-center">
-          <div class="text-5xl font-bold text-amber-600 dark:text-amber-400 mb-2">
+          <div class="text-5xl font-bold text-amber-600 text-amber-400 mb-2">
             50+
           </div>
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <div class="text-sm font-medium text-gray-400">
             LiveView Dashboards
           </div>
         </div>
@@ -213,113 +213,113 @@
   </section>
   
 <!-- Feature Highlights Grid -->
-  <section class="py-16 bg-white dark:bg-gray-950">
+  <section class="py-16 bg-white bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+        <h2 class="text-3xl font-bold text-white mb-4">
           Core Capabilities
         </h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400">
+        <p class="text-lg text-gray-400">
           Everything you need for modern intelligence operations
         </p>
       </div>
 
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         <!-- Feature: Storage -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center mb-4">
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-emerald-100 bg-emerald-500/10/30 rounded-lg flex items-center justify-center mb-4">
             <.icon
               name="hero-circle-stack"
-              class="w-6 h-6 text-emerald-600 dark:text-emerald-400"
+              class="w-6 h-6 text-emerald-600 text-emerald-400"
             />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Unified Storage
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             One API for ETS, PostgreSQL, Meilisearch, and KuzuDB with seamless migration support.
           </p>
-          <a href="#" class="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">
+          <a href="#" class="text-emerald-600 text-emerald-400 font-medium hover:underline">
             Learn more →
           </a>
         </div>
         
 <!-- Feature: Intelligence -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-4">
-            <.icon name="hero-eye" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-blue-500/10/30 rounded-lg flex items-center justify-center mb-4">
+            <.icon name="hero-eye" class="w-6 h-6 text-blue-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Intelligence Gathering
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             OSINT, legal compliance, financial analysis, and social media tracking in one platform.
           </p>
-          <a href="#" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">
+          <a href="#" class="text-blue-400 font-medium hover:underline">
             Explore modules →
           </a>
         </div>
         
 <!-- Feature: Agents -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 rounded-lg flex items-center justify-center mb-4">
-            <.icon name="hero-users" class="w-6 h-6 text-amber-600 dark:text-amber-400" />
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-amber-500/10/30 rounded-lg flex items-center justify-center mb-4">
+            <.icon name="hero-users" class="w-6 h-6 text-amber-600 text-amber-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Multi-Agent System
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             180+ specialized agents coordinated via Model Context Protocol for complex operations.
           </p>
-          <a href="#" class="text-amber-600 dark:text-amber-400 font-medium hover:underline">
+          <a href="#" class="text-amber-600 text-amber-400 font-medium hover:underline">
             View registry →
           </a>
         </div>
         
 <!-- Feature: Analytics -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mb-4">
-            <.icon name="hero-chart-bar" class="w-6 h-6 text-green-600 dark:text-green-400" />
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-green-500/10/30 rounded-lg flex items-center justify-center mb-4">
+            <.icon name="hero-chart-bar" class="w-6 h-6 text-green-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Real-Time Analytics
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             Phoenix LiveView dashboards with Chart.js integration for comprehensive observability.
           </p>
-          <a href="#" class="text-green-600 dark:text-green-400 font-medium hover:underline">
+          <a href="#" class="text-green-400 font-medium hover:underline">
             View dashboards →
           </a>
         </div>
         
 <!-- Feature: Enterprise -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-slate-100 dark:bg-slate-900/30 rounded-lg flex items-center justify-center mb-4">
-            <.icon name="hero-shield-check" class="w-6 h-6 text-slate-600 dark:text-slate-400" />
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-slate-100 bg-slate-900/30 rounded-lg flex items-center justify-center mb-4">
+            <.icon name="hero-shield-check" class="w-6 h-6 text-slate-600 text-slate-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Enterprise Ready
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             Zero-downtime deployments, hot code swapping, comprehensive testing, global edge network.
           </p>
-          <a href="#" class="text-slate-600 dark:text-slate-400 font-medium hover:underline">
+          <a href="#" class="text-slate-600 text-slate-400 font-medium hover:underline">
             Infrastructure →
           </a>
         </div>
         
 <!-- Feature: Alpine-Mycelial -->
-        <div class="bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mb-4">
-            <.icon name="hero-sparkles" class="w-6 h-6 text-purple-600 dark:text-purple-400" />
+        <div class="bg-gray-950 rounded-lg shadow-lg border border-white/5 p-6">
+          <div class="w-12 h-12 bg-purple-500/10/30 rounded-lg flex items-center justify-center mb-4">
+            <.icon name="hero-sparkles" class="w-6 h-6 text-purple-400" />
           </div>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-semibold text-white mb-2">
             Alpine-Mycelial 2.0
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             Enhanced framework with circuit breakers, agent coordination, mission intelligence, and multi-phase loading.
           </p>
-          <a href="#" class="text-purple-600 dark:text-purple-400 font-medium hover:underline">
+          <a href="#" class="text-purple-400 font-medium hover:underline">
             Framework docs →
           </a>
         </div>
@@ -328,50 +328,50 @@
   </section>
   
 <!-- Technology Stack -->
-  <section class="py-16 bg-gray-50 dark:bg-gray-900">
+  <section class="py-16 bg-gray-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+        <h2 class="text-3xl font-bold text-white mb-4">
           Built with Modern Technology
         </h2>
-        <p class="text-lg text-gray-600 dark:text-gray-400">
+        <p class="text-lg text-gray-400">
           Leveraging the best tools for performance, reliability, and developer experience
         </p>
       </div>
 
       <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-center shadow-sm">
-          <div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-2">
+        <div class="bg-white/[0.03] rounded-lg p-6 text-center shadow-sm">
+          <div class="text-2xl font-bold text-purple-400 mb-2">
             Elixir
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             Functional, concurrent, fault-tolerant
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-center shadow-sm">
-          <div class="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-2">
+        <div class="bg-white/[0.03] rounded-lg p-6 text-center shadow-sm">
+          <div class="text-2xl font-bold text-orange-600 text-orange-400 mb-2">
             Phoenix
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             Real-time web framework
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-center shadow-sm">
-          <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+        <div class="bg-white/[0.03] rounded-lg p-6 text-center shadow-sm">
+          <div class="text-2xl font-bold text-blue-400 mb-2">
             PostgreSQL
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             ACID-compliant database
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 text-center shadow-sm">
-          <div class="text-2xl font-bold text-teal-600 dark:text-teal-400 mb-2">
+        <div class="bg-white/[0.03] rounded-lg p-6 text-center shadow-sm">
+          <div class="text-2xl font-bold text-teal-600 text-teal-400 mb-2">
             TailwindCSS
           </div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             Utility-first CSS framework
           </div>
         </div>
@@ -392,7 +392,7 @@
         <button
           phx-click="cta_click"
           phx-value-action="get_started"
-          class="px-8 py-4 bg-white text-indigo-600 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors shadow-xl"
+          class="px-8 py-4 bg-white text-indigo-600 rounded-lg font-semibold text-lg hover:bg-white/5 transition-colors shadow-xl"
         >
           Get Started
         </button>

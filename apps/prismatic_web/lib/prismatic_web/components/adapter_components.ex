@@ -40,7 +40,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   def adapter_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all duration-200",
+      "bg-gray-950 rounded-lg shadow-sm border border-white/5 hover:shadow-md transition-all duration-200",
       if(@compact, do: "p-4", else: "p-6"),
       @class
     ]}>
@@ -50,13 +50,13 @@ defmodule PrismaticWeb.Components.AdapterComponents do
 
           <div class="flex-1 min-w-0">
             <div class="flex items-center space-x-2">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+              <h3 class="text-lg font-semibold text-white truncate">
                 {@adapter.name}
               </h3>
               <.adapter_status_badge status={@adapter.status} />
             </div>
 
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-sm text-gray-400 mt-1">
               {format_adapter_type(@adapter.type)} •
               Last updated {relative_time(@adapter.last_updated)}
             </p>
@@ -101,10 +101,10 @@ defmodule PrismaticWeb.Components.AdapterComponents do
 
     status_classes =
       case assigns.status do
-        :active -> "bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400"
-        :inactive -> "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500"
-        :error -> "bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400"
-        _ -> "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500"
+        :active -> "bg-green-500/10/50 text-green-400"
+        :inactive -> "bg-white/[0.03] text-gray-500"
+        :error -> "bg-red-500/10/50 text-red-400"
+        _ -> "bg-white/[0.03] text-gray-500"
       end
 
     assigns = assign(assigns, :icon_classes, icon_classes)
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       <% end %>
 
       <%= if @status == :active do %>
-        <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 border-2 border-white dark:border-gray-900 rounded-full animate-pulse">
+        <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 border-2 border-white border-gray-900 rounded-full animate-pulse">
         </div>
       <% end %>
     </div>
@@ -168,19 +168,19 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     {badge_text, badge_classes} =
       case assigns.status do
         :active ->
-          {"Active", "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-400"}
+          {"Active", "bg-green-100 text-green-800 bg-green-500/10/50 text-green-400"}
 
         :inactive ->
-          {"Inactive", "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400"}
+          {"Inactive", "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}
 
         :error ->
-          {"Error", "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-400"}
+          {"Error", "bg-red-100 text-red-800 bg-red-500/10/50 text-red-400"}
 
         :connecting ->
-          {"Connecting", "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400"}
+          {"Connecting", "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-400"}
 
         _ ->
-          {"Unknown", "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400"}
+          {"Unknown", "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}
       end
 
     size_classes =
@@ -216,9 +216,9 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     ~H"""
     <div class={["grid grid-cols-2 gap-4", @class]}>
       <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-blue-500/10/50 rounded-lg flex items-center justify-center">
           <svg
-            class="w-4 h-4 text-blue-600 dark:text-blue-400"
+            class="w-4 h-4 text-blue-400"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -226,17 +226,17 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           </svg>
         </div>
         <div>
-          <p class="text-sm font-medium text-gray-900 dark:text-white">
+          <p class="text-sm font-medium text-white">
             {format_number(@metrics.operations_per_sec || 0)}/sec
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-400">Operations</p>
+          <p class="text-xs text-gray-400">Operations</p>
         </div>
       </div>
 
       <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 bg-green-100 dark:bg-green-900/50 rounded-lg flex items-center justify-center">
+        <div class="w-8 h-8 bg-green-500/10/50 rounded-lg flex items-center justify-center">
           <svg
-            class="w-4 h-4 text-green-600 dark:text-green-400"
+            class="w-4 h-4 text-green-400"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -248,10 +248,10 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           </svg>
         </div>
         <div>
-          <p class="text-sm font-medium text-gray-900 dark:text-white">
+          <p class="text-sm font-medium text-white">
             {@metrics.avg_latency_ms || 0}ms
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-400">Latency</p>
+          <p class="text-xs text-gray-400">Latency</p>
         </div>
       </div>
     </div>
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
     <div class="flex items-center space-x-2">
       <.link
         navigate={~p"/adapters/#{@adapter.id}"}
-        class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
       >
         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
           <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
         type="button"
         phx-click="test_connection"
         phx-value-adapter_id={@adapter.id}
-        class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+        class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
       >
         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
       <%= if can_edit_adapter?(@current_user, @adapter) do %>
         <.link
           navigate={~p"/adapters/#{@adapter.id}/edit"}
-          class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+          class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
         >
           <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.Components.AdapterComponents do
         <%= case @result do %>
           <% {:ok, details} -> %>
             <svg
-              class="w-5 h-5 text-green-600 dark:text-green-400"
+              class="w-5 h-5 text-green-400"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -339,18 +339,18 @@ defmodule PrismaticWeb.Components.AdapterComponents do
               />
             </svg>
             <div>
-              <p class="text-sm font-medium text-green-800 dark:text-green-200">
+              <p class="text-sm font-medium text-green-800 text-green-300">
                 Connection successful
               </p>
               <%= if Map.get(details, :latency_ms) do %>
-                <p class="text-xs text-green-600 dark:text-green-300">
+                <p class="text-xs text-green-600 text-green-300">
                   Latency: {details.latency_ms}ms
                 </p>
               <% end %>
             </div>
           <% {:error, reason} -> %>
             <svg
-              class="w-5 h-5 text-red-600 dark:text-red-400"
+              class="w-5 h-5 text-red-400"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -361,8 +361,8 @@ defmodule PrismaticWeb.Components.AdapterComponents do
               />
             </svg>
             <div>
-              <p class="text-sm font-medium text-red-800 dark:text-red-200">Connection failed</p>
-              <p class="text-xs text-red-600 dark:text-red-300">{reason}</p>
+              <p class="text-sm font-medium text-red-800 text-red-300">Connection failed</p>
+              <p class="text-xs text-red-600 text-red-300">{reason}</p>
             </div>
         <% end %>
       </div>
@@ -380,12 +380,12 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   def health_alert(assigns) do
     ~H"""
     <div class={[
-      "p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg",
+      "p-3 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg",
       @class
     ]}>
       <div class="flex items-start space-x-2">
         <svg
-          class="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5"
+          class="w-5 h-5 text-red-400 mt-0.5"
           fill="currentColor"
           viewBox="0 0 20 20"
         >
@@ -396,8 +396,8 @@ defmodule PrismaticWeb.Components.AdapterComponents do
           />
         </svg>
         <div>
-          <h4 class="text-sm font-medium text-red-800 dark:text-red-200">Health Check Failed</h4>
-          <p class="text-xs text-red-600 dark:text-red-300 mt-1">
+          <h4 class="text-sm font-medium text-red-800 text-red-300">Health Check Failed</h4>
+          <p class="text-xs text-red-600 text-red-300 mt-1">
             Adapter {@adapter.name} is experiencing connectivity issues.
             Last successful check: {relative_time(@adapter.last_healthy_check || @adapter.last_updated)}
           </p>
@@ -440,11 +440,11 @@ defmodule PrismaticWeb.Components.AdapterComponents do
   defp relative_time(_), do: "unknown"
 
   defp result_classes({:ok, _}) do
-    "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
+    "bg-green-50 bg-green-500/10/20 border-green-500/20"
   end
 
   defp result_classes({:error, _}) do
-    "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+    "bg-red-50 bg-red-500/10/20 border-red-500/20"
   end
 
   # PLAT-326: Implement proper permission checking ✅

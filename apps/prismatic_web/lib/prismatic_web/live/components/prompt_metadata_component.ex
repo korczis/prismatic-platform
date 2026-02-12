@@ -71,7 +71,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
               phx-click="auto_generate_slug"
               phx-value-title={Ecto.Changeset.get_field(@changeset, :title, "")}
               phx-target={@target}
-              class="px-3 py-2 text-xs font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+              class="px-3 py-2 text-xs font-medium text-gray-300 bg-white/5 border border-white/10 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
               title="Auto-generate slug from title"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4" />
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
         
     <!-- Tag suggestions -->
         <div :if={@available_tags != []} class="mt-2">
-          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Suggested tags:</p>
+          <p class="text-xs text-gray-400 mb-2">Suggested tags:</p>
           <div class="flex flex-wrap gap-1">
             <button
               :for={tag <- Enum.take(@available_tags, 10)}
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
               phx-click="add_tag"
               phx-value-tag={tag}
               phx-target={@target}
-              class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded-full hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800"
+              class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded-full hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-blue-500/10 text-blue-300 hover:bg-blue-800"
             >
               <.icon name="hero-plus" class="w-3 h-3 mr-1" />
               {tag}
@@ -132,19 +132,19 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
         />
         
     <!-- Engine description -->
-        <div class="mt-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md">
-          <p class="text-xs text-blue-700 dark:text-blue-300">
+        <div class="mt-2 p-3 bg-blue-50 bg-blue-500/10/20 rounded-md">
+          <p class="text-xs text-blue-300">
             {get_engine_description(Ecto.Changeset.get_field(@changeset, :engine, "eex"))}
           </p>
         </div>
       </div>
       
     <!-- Status and Version Info -->
-      <div class="border-t border-gray-200 dark:border-gray-600 pt-4">
+      <div class="border-t border-white/5 pt-4">
         <div class="space-y-3">
           <!-- Draft status -->
           <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Status</span>
+            <span class="text-sm font-medium text-gray-300">Status</span>
             <span class={[
               "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
               status_class(@prompt)
@@ -156,14 +156,14 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
           
     <!-- Version info -->
           <div :if={@prompt.id} class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Version</span>
-            <span class="text-sm text-gray-600 dark:text-gray-400">
+            <span class="text-sm font-medium text-gray-300">Version</span>
+            <span class="text-sm text-gray-400">
               v{@prompt.version || 1}
             </span>
           </div>
           
     <!-- Created/Updated info -->
-          <div :if={@prompt.inserted_at} class="text-xs text-gray-500 dark:text-gray-400 space-y-1">
+          <div :if={@prompt.inserted_at} class="text-xs text-gray-400 space-y-1">
             <div class="flex justify-between">
               <span>Created:</span>
               <span>{format_datetime(@prompt.inserted_at)}</span>
@@ -223,9 +223,9 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent do
 
   defp status_class(prompt) do
     if prompt.draft do
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+      "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
     else
-      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
     end
   end
 

@@ -212,17 +212,17 @@ defmodule PrismaticWeb.OpsDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center space-x-3">
+              <h1 class="text-3xl font-bold text-white flex items-center space-x-3">
                 <.icon name="hero-rocket-launch" class="h-8 w-8" />
                 <span>Operations Command Center</span>
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+              <p class="mt-2 text-sm text-gray-300">
                 Central hub for all operational domains and societies
               </p>
             </div>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-l-lg",
                     if(@view_mode == "grid",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else: "bg-white text-gray-300 hover:bg-white/[0.03] text-gray-200"
                     )
                   ]}
                 >
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
                     "px-3 py-2 text-sm font-medium rounded-r-lg",
                     if(@view_mode == "list",
                       do: "bg-blue-600 text-white",
-                      else: "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-200"
+                      else: "bg-white text-gray-300 hover:bg-white/[0.03] text-gray-200"
                     )
                   ]}
                 >
@@ -264,11 +264,11 @@ defmodule PrismaticWeb.OpsDashboardLive do
       
     <!-- Filters and Search -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Search -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Search Operations
               </label>
               <form phx-change="search">
@@ -277,20 +277,20 @@ defmodule PrismaticWeb.OpsDashboardLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search by name or description..."
-                  class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                  class="w-full rounded-lg border-white/10 bg-white/5 text-white focus:ring-blue-500 focus:border-blue-500"
                 />
               </form>
             </div>
             
     <!-- Filter -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Filter by Status
               </label>
               <select
                 phx-change="filter"
                 name="filter"
-                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                class="w-full rounded-lg border-white/10 bg-white/5 text-white"
               >
                 <option value="all" selected={@selected_filter == "all"}>All Operations</option>
                 <option value="active" selected={@selected_filter == "active"}>Active Only</option>
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp ops_card(assigns) do
     ~H"""
     <div
-      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer group"
+      class="bg-white/[0.03] rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer group"
       phx-click="launch_ops"
       phx-value-ops_id={@ops.id}
     >
@@ -345,15 +345,15 @@ defmodule PrismaticWeb.OpsDashboardLive do
       </div>
 
       <div class="p-6">
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+        <h3 class="text-xl font-bold text-white mb-2">
           {@ops.name}
         </h3>
-        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+        <p class="text-sm text-gray-300 mb-4">
           {@ops.description}
         </p>
 
         <div class="flex items-center justify-between">
-          <div class="text-xs text-gray-500 dark:text-gray-400">
+          <div class="text-xs text-gray-400">
             <%= if @status do %>
               <span>Agents: {@status.agents_online || 0}</span>
             <% else %>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
             <% end %>
           </div>
 
-          <button class="text-blue-600 dark:text-blue-400 text-sm font-medium group-hover:underline">
+          <button class="text-blue-400 text-sm font-medium group-hover:underline">
             Enter →
           </button>
         </div>
@@ -374,7 +374,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp ops_list_item(assigns) do
     ~H"""
     <div
-      class="bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer"
+      class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer"
       phx-click="launch_ops"
       phx-value-ops_id={@ops.id}
     >
@@ -385,10 +385,10 @@ defmodule PrismaticWeb.OpsDashboardLive do
           </div>
 
           <div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-bold text-white">
               {@ops.name}
             </h3>
-            <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+            <p class="text-sm text-gray-300 mt-1">
               {@ops.description}
             </p>
           </div>
@@ -397,10 +397,10 @@ defmodule PrismaticWeb.OpsDashboardLive do
         <div class="flex items-center space-x-4">
           <div class="text-right">
             <%= if @status do %>
-              <div class="text-sm font-medium text-gray-900 dark:text-white">
+              <div class="text-sm font-medium text-white">
                 {@status.agents_online || 0} agents
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 {format_last_activity(@status.last_activity)}
               </div>
             <% end %>
@@ -514,19 +514,19 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp background_color(_), do: "bg-gray-600"
 
   defp status_badge_class(%{status: :healthy}),
-    do: "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    do: "px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp status_badge_class(%{status: :degraded}),
-    do: "px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class(%{status: :critical}),
-    do: "px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+    do: "px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp status_badge_class(%{status: :offline}),
-    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp status_badge_class(_),
-    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
 
   defp status_text(%{status: :healthy}), do: "Operational"
   defp status_text(%{status: :degraded}), do: "Degraded"

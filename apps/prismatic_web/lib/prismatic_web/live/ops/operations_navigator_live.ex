@@ -260,28 +260,28 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
-      <div class="min-h-screen bg-gradient-to-br from-indigo-50 to-white dark:from-gray-900 dark:to-indigo-900">
+      <div class="min-h-screen bg-gradient-to-br from-indigo-50 to-white from-gray-950 to-indigo-900">
         <!-- Header with Search -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
                 <.link
                   navigate="/ops"
-                  class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
                 >
                   <.icon name="hero-arrow-left" class="h-5 w-5" />
                 </.link>
                 <div class="flex items-center space-x-2">
                   <.icon
                     name="hero-command-line"
-                    class="h-8 w-8 text-indigo-600 dark:text-indigo-400"
+                    class="h-8 w-8 text-indigo-400"
                   />
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 class="text-2xl font-bold text-white">
                     Operations Navigator
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
                   90 Operations Available
                 </span>
               </div>
@@ -290,15 +290,15 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               <div class="flex items-center space-x-4">
                 <button
                   phx-click="toggle_command_palette"
-                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-gray-300 bg-gray-100 hover:bg-white/10 text-gray-300 hover:bg-white/5"
                 >
                   <.icon name="hero-magnifying-glass" class="h-4 w-4 mr-2" /> Quick Search
-                  <kbd class="ml-2 text-xs bg-gray-200 dark:bg-gray-600 px-1 py-0.5 rounded">⌘K</kbd>
+                  <kbd class="ml-2 text-xs bg-white/10 px-1 py-0.5 rounded">⌘K</kbd>
                 </button>
 
                 <button
                   phx-click="toggle_view_mode"
-                  class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                  class="p-2 text-gray-400 hover:text-gray-500 hover:text-gray-300"
                 >
                   <.icon
                     name={if @view_mode == :grid, do: "hero-list-bullet", else: "hero-squares-2x2"}
@@ -315,8 +315,8 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
           <div class="fixed inset-0 z-50 overflow-hidden">
             <div class="absolute inset-0 bg-black bg-opacity-50" phx-click="close_command_palette"></div>
             <div class="relative mx-auto mt-24 max-w-2xl">
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700">
-                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="bg-white/[0.03] rounded-lg shadow-xl border border-white/5">
+                <div class="p-4 border-b border-white/5">
                   <input
                     type="text"
                     value={@search_query}
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                     phx-hook="CommandPalette"
                     id="command-search"
                     placeholder="Search operations... (type at least 2 characters)"
-                    class="w-full px-4 py-3 text-lg border-0 focus:ring-0 bg-transparent placeholder-gray-500 dark:placeholder-gray-400 dark:text-white"
+                    class="w-full px-4 py-3 text-lg border-0 focus:ring-0 bg-transparent placeholder-gray-500 text-white"
                     autofocus
                   />
                 </div>
@@ -334,25 +334,25 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   <div class="max-h-96 overflow-y-auto">
                     <%= for {category, operations} <- group_operations_by_category(@search_results) do %>
                       <div class="p-2">
-                        <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase px-4 py-2">
+                        <h4 class="text-xs font-semibold text-gray-400 uppercase px-4 py-2">
                           {format_category_name(category)}
                         </h4>
                         <%= for operation <- operations do %>
                           <button
                             phx-click="execute_operation"
                             phx-value-operation_id={operation.id}
-                            class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-l-4 border-transparent hover:border-indigo-500"
+                            class="w-full text-left px-4 py-3 hover:bg-white/5 border-l-4 border-transparent hover:border-indigo-500"
                           >
                             <div class="flex items-start space-x-3">
                               <.icon
                                 name={operation.icon}
-                                class="h-5 w-5 text-indigo-600 dark:text-indigo-400 mt-0.5"
+                                class="h-5 w-5 text-indigo-400 mt-0.5"
                               />
                               <div class="flex-1 min-w-0">
-                                <div class="font-medium text-gray-900 dark:text-white text-sm">
+                                <div class="font-medium text-white text-sm">
                                   {operation.name}
                                 </div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                <div class="text-xs text-gray-400 mt-1">
                                   {operation.description}
                                 </div>
                               </div>
@@ -369,14 +369,14 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                         name="hero-magnifying-glass"
                         class="h-12 w-12 text-gray-400 mx-auto mb-4"
                       />
-                      <p class="text-gray-500 dark:text-gray-400">
+                      <p class="text-gray-400">
                         No operations found matching "{@search_query}"
                       </p>
                     </div>
                   <% else %>
                     <div class="p-8 text-center">
                       <.icon name="hero-command-line" class="h-12 w-12 text-indigo-400 mx-auto mb-4" />
-                      <p class="text-gray-500 dark:text-gray-400">
+                      <p class="text-gray-400">
                         Type to search through 90 operations
                       </p>
                     </div>
@@ -392,8 +392,8 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
             <!-- Left Sidebar - Categories & Favorites -->
             <div class="lg:col-span-1 space-y-6">
               <!-- Categories Filter -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Categories</h3>
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Categories</h3>
                 <div class="space-y-2">
                   <%= for {category, count} <- get_category_counts() do %>
                     <button
@@ -402,14 +402,14 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200",
                         if(@selected_category == category,
-                          do: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900 dark:text-indigo-100",
-                          else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          do: "bg-indigo-100 text-indigo-900 bg-indigo-500/10 text-indigo-300",
+                          else: "text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
                       <div class="flex items-center justify-between">
                         <span>{format_category_name(category)}</span>
-                        <span class="text-xs bg-gray-200 dark:bg-gray-600 px-2 py-0.5 rounded-full">
+                        <span class="text-xs bg-white/10 px-2 py-0.5 rounded-full">
                           {count}
                         </span>
                       </div>
@@ -419,10 +419,10 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               </div>
               
     <!-- Favorites Panel -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">
                   Quick Access
-                  <span class="text-sm text-gray-500 dark:text-gray-400 font-normal">
+                  <span class="text-sm text-gray-400 font-normal">
                     ({length(@favorite_operations)}/10)
                   </span>
                 </h3>
@@ -433,22 +433,22 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                       <% operation = get_operation_by_id(operation_id) %>
                       <%= if operation do %>
                         <div
-                          class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg group"
+                          class="flex items-center space-x-3 p-3 bg-white/[0.03] rounded-lg group"
                           data-operation-id={operation_id}
                           data-index={index}
                         >
-                          <kbd class="text-xs bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">
+                          <kbd class="text-xs bg-white/10 px-2 py-1 rounded">
                             {if index < 9, do: index + 1, else: ""}
                           </kbd>
                           <div class="flex-1 min-w-0">
-                            <div class="font-medium text-gray-900 dark:text-white text-sm truncate">
+                            <div class="font-medium text-white text-sm truncate">
                               {operation.name}
                             </div>
                           </div>
                           <button
                             phx-click="execute_operation"
                             phx-value-operation_id={operation_id}
-                            class="opacity-0 group-hover:opacity-100 p-1 text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                            class="opacity-0 group-hover:opacity-100 p-1 text-indigo-600 hover:text-indigo-700 text-indigo-400"
                             title="Execute"
                           >
                             <.icon name="hero-play" class="h-4 w-4" />
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                           <button
                             phx-click="remove_favorite"
                             phx-value-operation_id={operation_id}
-                            class="opacity-0 group-hover:opacity-100 p-1 text-red-600 hover:text-red-700 dark:text-red-400"
+                            class="opacity-0 group-hover:opacity-100 p-1 text-red-600 hover:text-red-700 text-red-400"
                             title="Remove"
                           >
                             <.icon name="hero-x-mark" class="h-4 w-4" />
@@ -469,10 +469,10 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   <div class="text-center py-8">
                     <.icon
                       name="hero-heart"
-                      class="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-2"
+                      class="h-12 w-12 text-gray-300 text-gray-500 mx-auto mb-2"
                     />
-                    <p class="text-sm text-gray-500 dark:text-gray-400">No favorites yet</p>
-                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                    <p class="text-sm text-gray-400">No favorites yet</p>
+                    <p class="text-xs text-gray-500 mt-1">
                       Star operations to add them here
                     </p>
                   </div>
@@ -480,22 +480,22 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
               </div>
               
     <!-- Recent Operations -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">
                   Recent Operations
                 </h3>
 
                 <%= if @recent_operations != [] do %>
                   <div class="space-y-3">
                     <%= for execution <- Enum.take(@recent_operations, 10) do %>
-                      <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                         <div class="flex items-center space-x-3 flex-1 min-w-0">
                           <.execution_status_badge status={execution.status} />
                           <div class="min-w-0">
-                            <div class="font-medium text-gray-900 dark:text-white text-sm truncate">
+                            <div class="font-medium text-white text-sm truncate">
                               {get_operation_name_by_id(execution.operation_id)}
                             </div>
-                            <div class="text-xs text-gray-500 dark:text-gray-400">
+                            <div class="text-xs text-gray-400">
                               {format_datetime(execution.inserted_at)}
                             </div>
                           </div>
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                         <button
                           phx-click="retry_operation"
                           phx-value-execution_id={execution.id}
-                          class="p-1 text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                          class="p-1 text-indigo-600 hover:text-indigo-700 text-indigo-400"
                           title="Retry"
                         >
                           <.icon name="hero-arrow-path" class="h-4 w-4" />
@@ -515,9 +515,9 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
                   <div class="text-center py-8">
                     <.icon
                       name="hero-clock"
-                      class="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-2"
+                      class="h-12 w-12 text-gray-300 text-gray-500 mx-auto mb-2"
                     />
-                    <p class="text-sm text-gray-500 dark:text-gray-400">No recent operations</p>
+                    <p class="text-sm text-gray-400">No recent operations</p>
                   </div>
                 <% end %>
               </div>
@@ -677,10 +677,10 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        :in_progress -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        :in_progress -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -690,9 +690,9 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   defp operations_grid(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="p-6 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">
           {if @view_mode == :grid, do: "Operations Grid", else: "Operations List"}
         </h2>
       </div>
@@ -714,7 +714,7 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
           <div class="space-y-2">
             <%= for {category, operations} <- @operations do %>
               <div class="mb-6">
-                <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
+                <h3 class="text-sm font-medium text-gray-400 uppercase tracking-wide mb-3">
                   {format_category_name(category)}
                 </h3>
                 <%= for operation <- operations do %>
@@ -735,9 +735,9 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   defp operation_card(assigns) do
     ~H"""
-    <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-500">
+    <div class="border border-white/5 rounded-lg p-4 hover:shadow-md transition-all duration-200 hover:border-indigo-300 hover:border-indigo-500">
       <div class="flex items-start justify-between mb-3">
-        <.icon name={@operation.icon} class="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+        <.icon name={@operation.icon} class="h-8 w-8 text-indigo-400" />
         <div class="flex items-center space-x-2">
           <button
             phx-click="add_favorite"
@@ -754,23 +754,23 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
             <.icon name={if @is_favorite, do: "hero-star", else: "hero-star"} class="h-4 w-4" />
           </button>
           <%= if Map.get(@operation, :requires_approval, false) do %>
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
               <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Auth Required
             </span>
           <% end %>
         </div>
       </div>
 
-      <h3 class="font-medium text-gray-900 dark:text-white text-sm mb-2">
+      <h3 class="font-medium text-white text-sm mb-2">
         {@operation.name}
       </h3>
 
-      <p class="text-xs text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+      <p class="text-xs text-gray-400 mb-4 line-clamp-2">
         {@operation.description}
       </p>
 
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
           {format_category_name(@operation.category)}
         </span>
 
@@ -788,21 +788,21 @@ defmodule PrismaticWeb.Ops.OperationsNavigatorLive do
 
   defp operation_list_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors">
+    <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-colors">
       <div class="flex items-center space-x-4 flex-1 min-w-0">
-        <.icon name={@operation.icon} class="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+        <.icon name={@operation.icon} class="h-6 w-6 text-indigo-400" />
         <div class="flex-1 min-w-0">
           <div class="flex items-center space-x-2">
-            <h3 class="font-medium text-gray-900 dark:text-white text-sm truncate">
+            <h3 class="font-medium text-white text-sm truncate">
               {@operation.name}
             </h3>
             <%= if Map.get(@operation, :requires_approval, false) do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                 <.icon name="hero-lock-closed" class="h-3 w-3 mr-1" /> Auth
               </span>
             <% end %>
           </div>
-          <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 truncate">
+          <p class="text-xs text-gray-400 mt-1 truncate">
             {@operation.description}
           </p>
         </div>

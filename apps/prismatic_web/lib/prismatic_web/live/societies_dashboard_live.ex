@@ -514,16 +514,16 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
   defp task_status_color(:running), do: "bg-blue-100 text-blue-800 border-blue-200"
   defp task_status_color(:completed), do: "bg-green-100 text-green-800 border-green-200"
   defp task_status_color(:failed), do: "bg-red-100 text-red-800 border-red-200"
-  defp task_status_color(:pending), do: "bg-gray-100 text-gray-800 border-gray-200"
+  defp task_status_color(:pending), do: "bg-gray-100 text-gray-200 border-white/5"
 
   defp priority_color(:critical), do: "bg-red-100 text-red-800 border-red-200"
   defp priority_color(:high), do: "bg-orange-100 text-orange-800 border-orange-200"
   defp priority_color(:normal), do: "bg-blue-100 text-blue-800 border-blue-200"
-  defp priority_color(:low), do: "bg-gray-100 text-gray-800 border-gray-200"
+  defp priority_color(:low), do: "bg-gray-100 text-gray-200 border-white/5"
 
-  defp health_status_color(:healthy), do: "text-green-600 dark:text-green-400"
-  defp health_status_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
-  defp health_status_color(:unhealthy), do: "text-red-600 dark:text-red-400"
+  defp health_status_color(:healthy), do: "text-green-400"
+  defp health_status_color(:degraded), do: "text-yellow-400"
+  defp health_status_color(:unhealthy), do: "text-red-400"
 
   defp format_duration(duration_ms) do
     cond do
@@ -545,19 +545,19 @@ defmodule PrismaticWeb.SocietiesDashboardLive do
     end
   end
 
-  defp quality_score_class(score) when score >= 0.8, do: "text-green-600 dark:text-green-400"
-  defp quality_score_class(score) when score >= 0.6, do: "text-yellow-600 dark:text-yellow-400"
-  defp quality_score_class(_score), do: "text-red-600 dark:text-red-400"
+  defp quality_score_class(score) when score >= 0.8, do: "text-green-400"
+  defp quality_score_class(score) when score >= 0.6, do: "text-yellow-400"
+  defp quality_score_class(_score), do: "text-red-400"
 
   defp load_percentage_class(load) when load >= 90, do: "bg-red-500"
   defp load_percentage_class(load) when load >= 70, do: "bg-yellow-500"
   defp load_percentage_class(_load), do: "bg-green-500"
 
   defp tab_class(tab, selected_tab) when tab == selected_tab do
-    "inline-flex items-center px-4 py-2 border-b-2 border-blue-500 text-sm font-medium text-blue-600 dark:text-blue-400"
+    "inline-flex items-center px-4 py-2 border-b-2 border-blue-500 text-sm font-medium text-blue-400"
   end
 
   defp tab_class(_tab, _selected_tab) do
-    "inline-flex items-center px-4 py-2 border-b-2 border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
+    "inline-flex items-center px-4 py-2 border-b-2 border-transparent text-sm font-medium text-gray-400 hover:text-gray-300 hover:border-white/10"
   end
 end

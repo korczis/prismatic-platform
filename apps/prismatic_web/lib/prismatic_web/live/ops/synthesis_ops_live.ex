@@ -134,50 +134,50 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@page_title}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Multi-source intelligence synthesis and correlation analysis
         </p>
       </div>
       
     <!-- Synthesis Metrics Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-purple-600 dark:text-purple-400">
+        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-purple-400">
             Active Synthesis
           </div>
-          <div class="mt-2 text-3xl font-bold text-purple-900 dark:text-purple-100">
+          <div class="mt-2 text-3xl font-bold text-purple-900 text-purple-300">
             {@active_synthesis}
           </div>
         </div>
 
-        <div class="bg-indigo-50 dark:bg-indigo-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+        <div class="bg-indigo-50 bg-indigo-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-indigo-400">
             Completed Today
           </div>
-          <div class="mt-2 text-3xl font-bold text-indigo-900 dark:text-indigo-100">
+          <div class="mt-2 text-3xl font-bold text-indigo-900 text-indigo-300">
             {@completed_synthesis}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Data Sources
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@data_sources}
           </div>
         </div>
 
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-blue-400">
             Pattern Matches
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
             {length(@pattern_matches)}
           </div>
         </div>
@@ -186,8 +186,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Synthesis Operations Control Panel -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Quick Synthesis Actions -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Synthesis Control
           </h2>
           <div class="grid grid-cols-2 gap-3">
@@ -227,13 +227,13 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Synthesis Queue Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Synthesis Queue
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for job <- @synthesis_queue do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -247,10 +247,10 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   ]}>
                   </div>
                   <div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {job.name}
                     </span>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       Sources: {Enum.join(job.sources, ", ")}
                     </div>
                   </div>
@@ -259,16 +259,16 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case job.priority do
-                      "critical" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                      "high" -> "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                      "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                      "low" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                      "critical" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                      "high" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
+                      "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                      "low" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                      _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                     end
                   ]}>
                     {job.priority}
                   </span>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     {job.progress}%
                   </div>
                 </div>
@@ -281,8 +281,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Correlation Matrix Visualization -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Correlation Heatmap -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Correlation Matrix</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Correlation Matrix</h3>
           <div class="relative h-64">
             <div
               id="correlation-heatmap"
@@ -301,8 +301,8 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Confidence Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confidence Distribution</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Confidence Distribution</h3>
           <div class="relative h-64">
             <canvas
               id="confidence-chart"
@@ -326,13 +326,13 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
     <!-- Pattern Matches and Cross-References -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Recent Pattern Matches -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Recent Pattern Matches
           </h2>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for pattern <- @pattern_matches do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -345,15 +345,15 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
                   ]}>
                   </div>
                   <div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {pattern.type}
                     </span>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       Confidence: {Float.round(pattern.confidence * 100, 1)}%
                     </div>
                   </div>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   {pattern.detected_at}
                 </div>
               </div>
@@ -362,29 +362,29 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
         </div>
         
     <!-- Cross-Reference Network -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Cross-Reference Network
           </h2>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for ref <- @cross_references do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {ref.source_type} ↔ {ref.target_type}
                   </span>
                 </div>
                 <div class="flex items-center space-x-2">
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     {ref.connection_count} links
                   </span>
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     case ref.strength do
-                      s when s >= 0.8 -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                      s when s >= 0.6 -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                      s when s >= 0.4 -> "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                      _ -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                      s when s >= 0.8 -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                      s when s >= 0.6 -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                      s when s >= 0.4 -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
+                      _ -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
                     end
                   ]}>
                     {Float.round(ref.strength * 100, 0)}%
@@ -397,32 +397,32 @@ defmodule PrismaticWeb.Ops.SynthesisOpsLive do
       </div>
       
     <!-- Performance Metrics -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Synthesis Performance Metrics
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {@synthesis_performance.avg_processing_time}ms
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Avg Processing Time
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {@synthesis_performance.success_rate}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Success Rate
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {@synthesis_performance.data_points_processed}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Data Points Processed
             </div>
           </div>

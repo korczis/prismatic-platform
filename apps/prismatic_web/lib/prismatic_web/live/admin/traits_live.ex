@@ -257,15 +257,15 @@ defmodule PrismaticWeb.Admin.TraitsLive do
     <div class="p-6">
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Traits Administration</h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <h1 class="text-3xl font-bold text-white">Traits Administration</h1>
+        <p class="mt-2 text-sm text-gray-400">
           Manage personality traits for social agent personas
         </p>
       </div>
       
     <!-- Stats Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -278,13 +278,13 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </svg>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Traits</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@stats.total}</p>
+              <p class="text-sm font-medium text-gray-400">Total Traits</p>
+              <p class="text-2xl font-semibold text-white">{@stats.total}</p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -297,15 +297,15 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </svg>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Categories</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Categories</p>
+              <p class="text-2xl font-semibold text-white">
                 {map_size(@stats.by_category)}
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,13 +318,13 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </svg>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Filtered</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@total_count}</p>
+              <p class="text-sm font-medium text-gray-400">Filtered</p>
+              <p class="text-2xl font-semibold text-white">{@total_count}</p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center">
             <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
               <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -337,8 +337,8 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               </svg>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Page</p>
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Page</p>
+              <p class="text-2xl font-semibold text-white">
                 {@current_page} / {@total_pages}
               </p>
             </div>
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       </div>
       
     <!-- Search and Filter Bar -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
         <div class="flex flex-col md:flex-row gap-4">
           <!-- Search Input -->
           <div class="flex-1">
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                   <svg
-                    class="w-5 h-5 text-gray-500 dark:text-gray-400"
+                    class="w-5 h-5 text-gray-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search traits by name, category, or description..."
-                  class="block w-full p-3 pl-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+                  class="block w-full p-3 pl-10 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white"
                   phx-debounce="300"
                 />
               </div>
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
               id="category-filter"
               phx-change="filter_category"
               name="category"
-              class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="block w-full p-3 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
             >
               <option value="">All Categories</option>
               <%= for {category, count} <- Enum.sort(@stats.by_category) do %>
@@ -403,14 +403,14 @@ defmodule PrismaticWeb.Admin.TraitsLive do
       </div>
       
     <!-- Traits Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th
                   scope="col"
-                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  class="px-6 py-3 cursor-pointer hover:bg-white/5"
                   phx-click="sort"
                   phx-value-field="name"
                 >
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                 </th>
                 <th
                   scope="col"
-                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  class="px-6 py-3 cursor-pointer hover:bg-white/5"
                   phx-click="sort"
                   phx-value-field="category"
                 >
@@ -449,7 +449,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                 <th scope="col" class="px-6 py-3">Description</th>
                 <th
                   scope="col"
-                  class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                  class="px-6 py-3 cursor-pointer hover:bg-white/5"
                   phx-click="sort"
                   phx-value-field="version"
                 >
@@ -471,15 +471,15 @@ defmodule PrismaticWeb.Admin.TraitsLive do
             </thead>
             <tbody>
               <%= for trait <- @traits do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <th
                     scope="row"
-                    class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                    class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
                   >
                     {trait.name}
                   </th>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
                       {String.capitalize(trait.category)}
                     </span>
                   </td>
@@ -487,14 +487,14 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                     {trait.description}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="text-gray-500 dark:text-gray-400">v{trait.version}</span>
+                    <span class="text-gray-400">v{trait.version}</span>
                   </td>
                   <td class="px-6 py-4">
                     <button
                       phx-click="delete_trait"
                       phx-value-id={trait.id}
                       data-confirm="Are you sure you want to delete this trait?"
-                      class="font-medium text-red-600 dark:text-red-500 hover:underline"
+                      class="font-medium text-red-600 text-red-500 hover:underline"
                     >
                       Delete
                     </button>
@@ -507,8 +507,8 @@ defmodule PrismaticWeb.Admin.TraitsLive do
         
     <!-- Pagination -->
         <%= if @total_pages > 1 do %>
-          <div class="flex items-center justify-between px-6 py-4 bg-gray-50 dark:bg-gray-700">
-            <div class="text-sm text-gray-700 dark:text-gray-400">
+          <div class="flex items-center justify-between px-6 py-4 bg-white/[0.03]">
+            <div class="text-sm text-gray-400">
               Showing <span class="font-medium">{(@current_page - 1) * @items_per_page + 1}</span>
               to <span class="font-medium">{min(@current_page * @items_per_page, @total_count)}</span>
               of <span class="font-medium">{@total_count}</span>
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: @current_page - 1)}
-                      class="block px-3 py-2 ml-0 leading-tight text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700"
+                      class="block px-3 py-2 ml-0 leading-tight text-gray-500 bg-white/[0.03] border border-white/10 rounded-l-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
                     >
                       Previous
                     </.link>
@@ -532,7 +532,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: page)}
-                      class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 dark:bg-gray-700 dark:text-white", else: "text-gray-500 bg-white border-gray-300 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700"}"}
+                      class={"block px-3 py-2 leading-tight border #{if page == @current_page, do: "text-blue-600 bg-blue-50 border-blue-300 bg-white/5 text-white", else: "text-gray-500 bg-white/[0.03] border-white/10 hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"}"}
                     >
                       {page}
                     </.link>
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.Admin.TraitsLive do
                   <li>
                     <.link
                       patch={build_path(assigns, page: @current_page + 1)}
-                      class="block px-3 py-2 leading-tight text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700"
+                      class="block px-3 py-2 leading-tight text-gray-500 bg-white/[0.03] border border-white/10 rounded-r-lg hover:bg-white/5 hover:text-gray-300 bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
                     >
                       Next
                     </.link>

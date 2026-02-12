@@ -201,12 +201,12 @@ defmodule PrismaticWeb.OsintRunProgressLive do
           <div>
             <.link
               navigate={~p"/osint/cases/#{@case.id}"}
-              class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-500 mb-2 inline-block"
+              class="text-sm text-blue-600 hover:text-blue-700 text-blue-400 mb-2 inline-block"
             >
               ← Back to Case
             </.link>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Investigation Progress</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h1 class="text-3xl font-bold text-white">Investigation Progress</h1>
+            <p class="mt-1 text-sm text-gray-400">
               Target: {@case.identifier} • Run ID: {String.slice(@run.id, 0..7)}...
             </p>
           </div>
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
             <button
               phx-click="cancel_run"
               data-confirm="Are you sure you want to cancel this investigation?"
-              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
+              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-red-600 hover:bg-red-700 focus:ring-red-800"
             >
               Cancel Run
             </button>
@@ -223,12 +223,12 @@ defmodule PrismaticWeb.OsintRunProgressLive do
       </div>
       
     <!-- Overall Progress -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Overall Progress</h2>
-          <span class="text-2xl font-bold text-gray-900 dark:text-white">{@run.completion_pct || 0}%</span>
+          <h2 class="text-lg font-semibold text-white">Overall Progress</h2>
+          <span class="text-2xl font-bold text-white">{@run.completion_pct || 0}%</span>
         </div>
-        <div class="w-full bg-gray-200 rounded-full h-4 dark:bg-gray-700">
+        <div class="w-full bg-white/10 rounded-full h-4 bg-white/5">
           <div
             class="bg-blue-600 h-4 rounded-full transition-all duration-500"
             style={"width: #{@run.completion_pct || 0}%"}
@@ -237,26 +237,26 @@ defmodule PrismaticWeb.OsintRunProgressLive do
         </div>
         <div class="mt-4 grid grid-cols-3 gap-4 text-sm">
           <div>
-            <p class="text-gray-500 dark:text-gray-400">Status</p>
-            <p class="mt-1 font-medium text-gray-900 dark:text-white capitalize">{@run.status}</p>
+            <p class="text-gray-400">Status</p>
+            <p class="mt-1 font-medium text-white capitalize">{@run.status}</p>
           </div>
           <div>
-            <p class="text-gray-500 dark:text-gray-400">Current Phase</p>
-            <p class="mt-1 font-medium text-gray-900 dark:text-white capitalize">{@run.current_phase || "pending"}</p>
+            <p class="text-gray-400">Current Phase</p>
+            <p class="mt-1 font-medium text-white capitalize">{@run.current_phase || "pending"}</p>
           </div>
           <div>
-            <p class="text-gray-500 dark:text-gray-400">Artifacts Collected</p>
-            <p class="mt-1 font-medium text-gray-900 dark:text-white">{length(@findings)}</p>
+            <p class="text-gray-400">Artifacts Collected</p>
+            <p class="mt-1 font-medium text-white">{length(@findings)}</p>
           </div>
         </div>
       </div>
       
     <!-- Phase Timeline -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Investigation Phases</h2>
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">Investigation Phases</h2>
         <div class="relative">
           <!-- Timeline Line -->
-          <div class="absolute left-0 top-6 w-full h-0.5 bg-gray-200 dark:bg-gray-700"></div>
+          <div class="absolute left-0 top-6 w-full h-0.5 bg-white/10"></div>
           
     <!-- Phase Steps -->
           <div class="relative grid grid-cols-6 gap-2">
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
                 <div class={"w-12 h-12 rounded-full flex items-center justify-center #{phase_circle_class(phase.status)}"}>
                   {phase_icon(phase.status)}
                 </div>
-                <p class="mt-2 text-xs text-center text-gray-700 dark:text-gray-300">{phase.label}</p>
+                <p class="mt-2 text-xs text-center text-gray-300">{phase.label}</p>
               </div>
             <% end %>
           </div>
@@ -273,15 +273,15 @@ defmodule PrismaticWeb.OsintRunProgressLive do
       </div>
       
     <!-- Findings Stream -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h2 class="text-lg font-semibold text-white">
             Findings ({length(@findings)})
           </h2>
         </div>
-        <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-96 overflow-y-auto">
+        <div class="divide-y divide-white/5 max-h-96 overflow-y-auto">
           <%= if Enum.empty?(@findings) do %>
-            <div class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+            <div class="px-6 py-8 text-center text-gray-400">
               <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -294,21 +294,21 @@ defmodule PrismaticWeb.OsintRunProgressLive do
             </div>
           <% else %>
             <%= for finding <- Enum.reverse(@findings) do %>
-              <div class="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700">
+              <div class="px-6 py-4 hover:bg-white/5">
                 <div class="flex items-start justify-between">
                   <div class="flex-1">
                     <div class="flex items-center">
-                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      <span class="text-sm font-medium text-white">
                         {finding.agent_id}
                       </span>
                       <span class={"ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{confidence_badge_class(finding.confidence)}"}>
                         {Float.round(finding.confidence * 100, 0)}% confidence
                       </span>
-                      <span class="ml-2 text-xs text-gray-500 dark:text-gray-400 capitalize">
+                      <span class="ml-2 text-xs text-gray-400 capitalize">
                         {finding.artifact_type}
                       </span>
                     </div>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    <p class="mt-1 text-sm text-gray-400">
                       {finding.source || "No source"}
                     </p>
                   </div>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.OsintRunProgressLive do
 
   defp phase_circle_class(:completed), do: "bg-green-500 text-white"
   defp phase_circle_class(:active), do: "bg-blue-500 text-white animate-pulse"
-  defp phase_circle_class(:pending), do: "bg-gray-200 dark:bg-gray-700 text-gray-400"
+  defp phase_circle_class(:pending), do: "bg-white/10 text-gray-400"
 
   defp phase_icon(:completed) do
     assigns = %{}
@@ -372,10 +372,10 @@ defmodule PrismaticWeb.OsintRunProgressLive do
   end
 
   defp confidence_badge_class(confidence) when confidence >= 0.8,
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp confidence_badge_class(confidence) when confidence >= 0.5,
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp confidence_badge_class(_confidence), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp confidence_badge_class(_confidence), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 end

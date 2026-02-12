@@ -130,29 +130,29 @@ defmodule PrismaticWeb.Academy.CaseLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumbs -->
       <nav class="mb-6">
-        <ol class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <ol class="flex items-center space-x-2 text-sm text-gray-400">
           <li>
-            <.link navigate={~p"/dashboard"} class="hover:text-blue-600 dark:hover:text-blue-400">
+            <.link navigate={~p"/dashboard"} class="hover:text-blue-600 hover:text-blue-400">
               Home
             </.link>
           </li>
           <li><span class="mx-1">/</span></li>
           <li>
-            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 dark:hover:text-blue-400">
+            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
               Academy
             </.link>
           </li>
           <li><span class="mx-1">/</span></li>
           <li>
-            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 dark:hover:text-blue-400">
+            <.link navigate={~p"/academy/cases"} class="hover:text-blue-600 hover:text-blue-400">
               Cases
             </.link>
           </li>
           <li><span class="mx-1">/</span></li>
-          <li class="text-gray-900 dark:text-white font-medium">
+          <li class="text-white font-medium">
             {case_title(@case_data)}
           </li>
         </ol>
@@ -163,7 +163,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         <.case_header case_data={@case_data} session={@session} session_starting={@session_starting} />
         
     <!-- Tab Navigation -->
-        <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+        <div class="border-b border-white/5 mb-6">
           <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
             <li class="mr-2">
               <button
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
       <% else %>
         <div class="text-center py-12">
-          <p class="text-gray-500 dark:text-gray-400">Loading case data...</p>
+          <p class="text-gray-400">Loading case data...</p>
         </div>
       <% end %>
     </div>
@@ -232,19 +232,19 @@ defmodule PrismaticWeb.Academy.CaseLive do
       |> assign(:evidence_count, evidence_count)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-3 mb-2">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               {@case_data.title}
             </h1>
             <.difficulty_badge difficulty={@case_data.difficulty} />
           </div>
-          <p class="text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-gray-400 mb-4">
             {@case_data.description}
           </p>
-          <div class="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 flex-wrap">
+          <div class="flex items-center gap-4 text-sm text-gray-400 flex-wrap">
             <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -292,7 +292,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </div>
           <div class="mt-3 flex items-center gap-2 flex-wrap">
             <%= for tag <- @case_data.tags do %>
-              <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-medium border border-blue-200 dark:border-blue-800">
+              <span class="px-2.5 py-1 bg-blue-50 bg-blue-500/10/30 text-blue-300 rounded-lg text-xs font-medium border border-blue-500/20">
                 {tag}
               </span>
             <% end %>
@@ -300,11 +300,11 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         <div class="ml-4 flex-shrink-0">
           <%= if @session do %>
-            <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+            <div class="text-center p-3 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 Session Active
               </span>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              <p class="text-xs text-gray-400 mt-2">
                 {format_session_id(@session.session_id)}
               </p>
             </div>
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
             <button
               phx-click="start_session"
               disabled={@session_starting}
-              class="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm inline-flex items-center gap-2"
+              class="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm inline-flex items-center gap-2"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -357,10 +357,10 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <!-- Quick Stats Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50">
-            <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10/50">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -370,15 +370,15 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </svg>
           </div>
           <div>
-            <div class="text-xl font-bold text-gray-900 dark:text-white">{@case_data.estimated_duration}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Minutes</div>
+            <div class="text-xl font-bold text-white">{@case_data.estimated_duration}</div>
+            <div class="text-xs text-gray-400">Minutes</div>
           </div>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/50">
-            <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500/10/50">
+            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -388,15 +388,15 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </svg>
           </div>
           <div>
-            <div class="text-xl font-bold text-gray-900 dark:text-white">{length(@objectives)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Objectives</div>
+            <div class="text-xl font-bold text-white">{length(@objectives)}</div>
+            <div class="text-xs text-gray-400">Objectives</div>
           </div>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50">
-            <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-500/10/50">
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -406,21 +406,21 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </svg>
           </div>
           <div>
-            <div class="text-xl font-bold text-gray-900 dark:text-white">{length(@evidence_types)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Evidence Types</div>
+            <div class="text-xl font-bold text-white">{length(@evidence_types)}</div>
+            <div class="text-xs text-gray-400">Evidence Types</div>
           </div>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900/50">
-            <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-500/10/50">
+            <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
           <div>
-            <div class="text-xl font-bold text-gray-900 dark:text-white">{map_size(@success_criteria)}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">Success Criteria</div>
+            <div class="text-xl font-bold text-white">{map_size(@success_criteria)}</div>
+            <div class="text-xs text-gray-400">Success Criteria</div>
           </div>
         </div>
       </div>
@@ -430,8 +430,8 @@ defmodule PrismaticWeb.Academy.CaseLive do
       <!-- Main Content -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Narrative -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -442,14 +442,14 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </svg>
             Case Narrative
           </h2>
-          <div class="prose prose-sm dark:prose-invert max-w-none">
-            <pre class="whitespace-pre-wrap text-gray-700 dark:text-gray-300 font-sans text-sm leading-relaxed"><%= Map.get(@case_data, :narrative, @case_data.description) %></pre>
+          <div class="prose prose-sm prose-invert max-w-none">
+            <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed"><%= Map.get(@case_data, :narrative, @case_data.description) %></pre>
           </div>
         </div>
         
     <!-- Learning Objectives (Full) -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -462,11 +462,11 @@ defmodule PrismaticWeb.Academy.CaseLive do
           </h2>
           <div class="space-y-3">
             <%= for {objective, idx} <- Enum.with_index(@objectives) do %>
-              <div class="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/30">
-                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 text-xs font-bold">
+              <div class="flex items-start gap-3 p-3 bg-green-50 bg-green-500/10/10 rounded-lg border border-green-100 border-green-900/30">
+                <div class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-green-500/10/50 text-green-400 text-xs font-bold">
                   {idx + 1}
                 </div>
-                <span class="text-sm text-gray-700 dark:text-gray-300">{objective}</span>
+                <span class="text-sm text-gray-300">{objective}</span>
               </div>
             <% end %>
           </div>
@@ -474,8 +474,8 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Evidence Types Required -->
         <%= if length(@evidence_types) > 0 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+            <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -488,10 +488,10 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <%= for evidence_type <- @evidence_types do %>
-                <div class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/10 rounded-lg border border-purple-100 dark:border-purple-900/30">
-                  <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-purple-100 dark:bg-purple-900/50">
+                <div class="flex items-center gap-3 p-3 bg-purple-50 bg-purple-500/10/10 rounded-lg border border-purple-100 border-purple-900/30">
+                  <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-purple-500/10/50">
                     <svg
-                      class="w-4 h-4 text-purple-600 dark:text-purple-400"
+                      class="w-4 h-4 text-purple-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -505,10 +505,10 @@ defmodule PrismaticWeb.Academy.CaseLive do
                     </svg>
                   </div>
                   <div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {format_evidence_type(evidence_type)}
                     </span>
-                    <span class="block text-xs text-gray-500 dark:text-gray-400">
+                    <span class="block text-xs text-gray-400">
                       Not collected yet
                     </span>
                   </div>
@@ -522,35 +522,35 @@ defmodule PrismaticWeb.Academy.CaseLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Case Details Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Case Details</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-4">Case Details</h3>
           <dl class="space-y-3">
             <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Difficulty</dt>
+              <dt class="text-xs text-gray-400">Difficulty</dt>
               <dd><.difficulty_badge difficulty={@case_data.difficulty} /></dd>
             </div>
             <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Duration</dt>
-              <dd class="text-sm font-medium text-gray-900 dark:text-white">{@case_data.estimated_duration} min</dd>
+              <dt class="text-xs text-gray-400">Duration</dt>
+              <dd class="text-sm font-medium text-white">{@case_data.estimated_duration} min</dd>
             </div>
             <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Lab Type</dt>
+              <dt class="text-xs text-gray-400">Lab Type</dt>
               <dd>
-                <span class="px-2 py-0.5 text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded">
+                <span class="px-2 py-0.5 text-xs font-medium bg-blue-500/10 text-blue-300 rounded">
                   {@case_data.lab_type}
                 </span>
               </dd>
             </div>
             <div class="flex items-center justify-between">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Slug</dt>
-              <dd class="text-xs font-mono text-gray-700 dark:text-gray-300">{@case_data.slug}</dd>
+              <dt class="text-xs text-gray-400">Slug</dt>
+              <dd class="text-xs font-mono text-gray-300">{@case_data.slug}</dd>
             </div>
           </dl>
         </div>
         
     <!-- Prerequisites -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
             <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -562,8 +562,8 @@ defmodule PrismaticWeb.Academy.CaseLive do
             Prerequisites
           </h3>
           <%= if @prerequisites == [] do %>
-            <div class="p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/30">
-              <p class="text-sm text-green-700 dark:text-green-400 flex items-center gap-2">
+            <div class="p-3 bg-green-50 bg-green-500/10/10 rounded-lg border border-green-100 border-green-900/30">
+              <p class="text-sm text-green-700 text-green-400 flex items-center gap-2">
                 <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path
                     fill-rule="evenodd"
@@ -577,7 +577,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
           <% else %>
             <ul class="space-y-2">
               <%= for prereq <- @prerequisites do %>
-                <li class="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                <li class="flex items-center gap-2 p-2 bg-gray-950 rounded-lg">
                   <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
                       d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <span class="text-sm text-gray-700 dark:text-gray-300">{prereq}</span>
+                  <span class="text-sm text-gray-300">{prereq}</span>
                 </li>
               <% end %>
             </ul>
@@ -595,8 +595,8 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Success Criteria -->
         <%= if map_size(@success_criteria) > 0 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+            <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
               <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -609,9 +609,9 @@ defmodule PrismaticWeb.Academy.CaseLive do
             </h3>
             <div class="space-y-2">
               <%= for {key, value} <- @success_criteria do %>
-                <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-900 rounded-lg text-sm">
-                  <span class="text-gray-600 dark:text-gray-400">{format_criteria_key(key)}</span>
-                  <span class={"font-medium " <> if(format_criteria_value(value) == "Required", do: "text-green-600 dark:text-green-400", else: "text-gray-900 dark:text-white")}>
+                <div class="flex items-center justify-between p-2 bg-gray-950 rounded-lg text-sm">
+                  <span class="text-gray-400">{format_criteria_key(key)}</span>
+                  <span class={"font-medium " <> if(format_criteria_value(value) == "Required", do: "text-green-400", else: "text-white")}>
                     {format_criteria_value(value)}
                   </span>
                 </div>
@@ -621,11 +621,11 @@ defmodule PrismaticWeb.Academy.CaseLive do
         <% end %>
         
     <!-- Tags -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 border border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Tags</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 border border-white/5">
+          <h3 class="text-sm font-semibold text-white mb-3">Tags</h3>
           <div class="flex flex-wrap gap-2">
             <%= for tag <- @case_data.tags do %>
-              <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-medium border border-blue-200 dark:border-blue-800">
+              <span class="px-2.5 py-1 bg-blue-50 bg-blue-500/10/30 text-blue-300 rounded-lg text-xs font-medium border border-blue-500/20">
                 {tag}
               </span>
             <% end %>
@@ -640,38 +640,38 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <div class="space-y-6">
       <%= if @loading do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+        <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-          <p class="text-gray-500 dark:text-gray-400">Generating learning content...</p>
+          <p class="text-gray-400">Generating learning content...</p>
         </div>
       <% else %>
         <!-- Generated Tutorial Content -->
         <%= if @generated_content do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <h2 class="text-lg font-semibold text-white">
                 {@generated_content.title}
               </h2>
-              <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <div class="flex items-center gap-2 text-xs text-gray-400">
                 <span>{@generated_content.metadata.word_count} words</span>
                 <span>|</span>
                 <span>{@generated_content.metadata.section_count} sections</span>
                 <span>|</span>
                 <span>Level: {format_level(@generated_content.metadata.user_level)}</span>
                 <%= if @generated_content.metadata.cache_hit do %>
-                  <span class="px-1.5 py-0.5 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded text-xs">
+                  <span class="px-1.5 py-0.5 bg-yellow-500/10 text-yellow-300 rounded text-xs">
                     cached
                   </span>
                 <% end %>
               </div>
             </div>
-            <div class="prose prose-sm dark:prose-invert max-w-none">
-              <pre class="whitespace-pre-wrap text-gray-700 dark:text-gray-300 font-sans text-sm leading-relaxed">{@generated_content.content}</pre>
+            <div class="prose prose-sm prose-invert max-w-none">
+              <pre class="whitespace-pre-wrap text-gray-300 font-sans text-sm leading-relaxed">{@generated_content.content}</pre>
             </div>
           </div>
         <% else %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
-            <p class="text-gray-500 dark:text-gray-400">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
+            <p class="text-gray-400">
               Content generation unavailable. Please try again later.
             </p>
           </div>
@@ -679,24 +679,24 @@ defmodule PrismaticWeb.Academy.CaseLive do
         
     <!-- Generated Examples -->
         <%= if @generated_examples && @generated_examples.total_examples > 0 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Examples
-              <span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+              <span class="text-sm font-normal text-gray-400 ml-2">
                 ({@generated_examples.total_examples} examples at {format_level(@generated_examples.complexity_level)} level)
               </span>
             </h2>
             <div class="space-y-4">
               <%= for example <- @generated_examples.examples do %>
-                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                <div class="border border-white/5 rounded-lg p-4">
+                  <h3 class="text-sm font-semibold text-white mb-2">
                     {Map.get(example, :title, "Example")}
                   </h3>
                   <%= if Map.get(example, :code) do %>
                     <pre class="bg-gray-900 text-gray-100 rounded p-3 text-xs overflow-x-auto mb-2"><code>{Map.get(example, :code, "")}</code></pre>
                   <% end %>
                   <%= if Map.get(example, :explanation) do %>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <p class="text-sm text-gray-400">
                       {Map.get(example, :explanation, "")}
                     </p>
                   <% end %>
@@ -714,18 +714,18 @@ defmodule PrismaticWeb.Academy.CaseLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Evidence Types Required -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Required Evidence Types
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+        <p class="text-sm text-gray-400 mb-4">
           Complete this case by collecting the following evidence types during your session.
         </p>
         <ul class="space-y-3">
           <%= for evidence_type <- Map.get(@case_data, :evidence_types, []) do %>
-            <li class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900">
-                <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <li class="flex items-center gap-3 p-3 bg-white/[0.03] rounded-lg">
+              <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-blue-500/10">
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -735,10 +735,10 @@ defmodule PrismaticWeb.Academy.CaseLive do
                 </svg>
               </div>
               <div>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {format_evidence_type(evidence_type)}
                 </span>
-                <span class="block text-xs text-gray-500 dark:text-gray-400">
+                <span class="block text-xs text-gray-400">
                   Not collected yet
                 </span>
               </div>
@@ -749,34 +749,34 @@ defmodule PrismaticWeb.Academy.CaseLive do
       
     <!-- Session Status & Progress -->
       <div class="space-y-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Session Status
           </h2>
           <%= if @session do %>
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Status</span>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                <span class="text-sm text-gray-400">Status</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                   {format_session_status(@session.status)}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Session ID</span>
-                <span class="text-sm font-mono text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Session ID</span>
+                <span class="text-sm font-mono text-white">
                   {format_session_id(@session.session_id)}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Started</span>
-                <span class="text-sm text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Started</span>
+                <span class="text-sm text-white">
                   {format_datetime(@session.started_at)}
                 </span>
               </div>
               <%= if Map.get(@session, :labs_session_id) do %>
                 <div class="flex items-center justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Labs Session</span>
-                  <span class="text-sm font-mono text-gray-900 dark:text-white">
+                  <span class="text-sm text-gray-400">Labs Session</span>
+                  <span class="text-sm font-mono text-white">
                     {format_session_id(@session.labs_session_id)}
                   </span>
                 </div>
@@ -792,7 +792,7 @@ defmodule PrismaticWeb.Academy.CaseLive do
                   d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">
+              <p class="text-sm text-gray-400 mb-3">
                 No active session. Start a session to begin collecting evidence.
               </p>
               <button
@@ -806,29 +806,29 @@ defmodule PrismaticWeb.Academy.CaseLive do
         </div>
         
     <!-- Evidence Collection Info -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             How Evidence Works
           </h2>
-          <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+          <div class="space-y-3 text-sm text-gray-400">
             <div class="flex items-start gap-2">
-              <span class="font-semibold text-gray-900 dark:text-white">1.</span>
+              <span class="font-semibold text-white">1.</span>
               <span>Start a case session to initialize the evidence tracker</span>
             </div>
             <div class="flex items-start gap-2">
-              <span class="font-semibold text-gray-900 dark:text-white">2.</span>
+              <span class="font-semibold text-white">2.</span>
               <span>Execute analysis steps through the Labs environment</span>
             </div>
             <div class="flex items-start gap-2">
-              <span class="font-semibold text-gray-900 dark:text-white">3.</span>
+              <span class="font-semibold text-white">3.</span>
               <span>Record evidence with confidence scores as you discover findings</span>
             </div>
             <div class="flex items-start gap-2">
-              <span class="font-semibold text-gray-900 dark:text-white">4.</span>
+              <span class="font-semibold text-white">4.</span>
               <span>Track your confidence evolution over time with Chart.js visualization</span>
             </div>
             <div class="flex items-start gap-2">
-              <span class="font-semibold text-gray-900 dark:text-white">5.</span>
+              <span class="font-semibold text-white">5.</span>
               <span>Complete the session once all evidence types are collected</span>
             </div>
           </div>
@@ -855,27 +855,27 @@ defmodule PrismaticWeb.Academy.CaseLive do
   defp case_title(case_data), do: case_data.title
 
   defp tab_class(tab, active_tab) when tab == active_tab do
-    "inline-block p-4 text-blue-600 border-b-2 border-blue-600 rounded-t-lg dark:text-blue-500 dark:border-blue-500"
+    "inline-block p-4 text-blue-600 border-b-2 border-blue-600 rounded-t-lg text-blue-400 border-blue-500"
   end
 
   defp tab_class(_tab, _active_tab) do
-    "inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300 text-gray-500 dark:text-gray-400"
+    "inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-white/10 hover:text-gray-300 text-gray-400"
   end
 
   defp difficulty_badge_class(:beginner) do
-    "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
   end
 
   defp difficulty_badge_class(:intermediate) do
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
   end
 
   defp difficulty_badge_class(:advanced) do
-    "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+    "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   end
 
   defp difficulty_badge_class(_other) do
-    "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+    "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
   end
 
   defp format_difficulty(:beginner), do: "Beginner"

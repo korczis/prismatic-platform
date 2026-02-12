@@ -88,11 +88,11 @@ defmodule PrismaticWeb.OSINT.GraphLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5">
+        <div class="px-6 py-4 border-b border-white/5">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+              <h1 class="text-2xl font-bold text-white flex items-center">
                 <svg
                   class="w-8 h-8 mr-3 text-blue-600"
                   fill="none"
@@ -109,15 +109,15 @@ defmodule PrismaticWeb.OSINT.GraphLive do
                 </svg>
                 OSINT Intelligence Graph
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Interactive network visualization of intelligence relationships and connections
               </p>
             </div>
             <div class="flex items-center space-x-3">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                 {@stats.total_nodes} Entities
               </span>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
                 {@stats.total_edges} Connections
               </span>
             </div>
@@ -125,15 +125,15 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         </div>
         
     <!-- Controls Panel -->
-        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-6 py-4 bg-white/[0.03] border-b border-white/5">
           <div class="flex items-center justify-between">
             <!-- Filter Controls -->
             <div class="flex items-center space-x-4">
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Filter:</label>
+              <label class="text-sm font-medium text-gray-300">Filter:</label>
               <select
                 phx-change="filter_changed"
                 name="type"
-                class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-2 focus:ring-blue-500"
               >
                 <option value="all" selected={@filter_type == "all"}>All Entities</option>
                 <option value="person" selected={@filter_type == "person"}>People</option>
@@ -145,11 +145,11 @@ defmodule PrismaticWeb.OSINT.GraphLive do
                 <option value="domain" selected={@filter_type == "domain"}>Domains</option>
               </select>
 
-              <label class="text-sm font-medium text-gray-700 dark:text-gray-300 ml-4">Layout:</label>
+              <label class="text-sm font-medium text-gray-300 ml-4">Layout:</label>
               <select
                 phx-change="layout_changed"
                 name="layout"
-                class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500"
+                class="px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white text-sm focus:ring-2 focus:ring-blue-500"
               >
                 <option value="force-directed" selected={@layout_type == "force-directed"}>
                   Force-Directed
@@ -166,7 +166,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
             <div class="flex items-center space-x-2">
               <button
                 phx-click="zoom_out"
-                class="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                class="p-2 text-gray-300 hover:bg-white/10 rounded-lg transition-colors"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -178,12 +178,12 @@ defmodule PrismaticWeb.OSINT.GraphLive do
                   </path>
                 </svg>
               </button>
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300 min-w-16 text-center">
+              <span class="text-sm font-medium text-gray-300 min-w-16 text-center">
                 {trunc(@zoom_level * 100)}%
               </span>
               <button
                 phx-click="zoom_in"
-                class="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                class="p-2 text-gray-300 hover:bg-white/10 rounded-lg transition-colors"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
         
     <!-- Graph Visualization -->
         <div class="p-6">
-          <div class="relative bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
+          <div class="relative bg-white/[0.03] border-2 border-white/5 rounded-xl overflow-hidden">
             <div
               id="intelligence-graph"
               phx-hook="IntelligenceGraph"
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               <div class="flex items-center justify-center h-full">
                 <div class="text-center">
                   <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                  <p class="text-gray-600 dark:text-gray-400">Loading intelligence graph...</p>
+                  <p class="text-gray-400">Loading intelligence graph...</p>
                 </div>
               </div>
             </div>
@@ -231,9 +231,9 @@ defmodule PrismaticWeb.OSINT.GraphLive do
       
     <!-- Selected Node Details -->
       <%= if @selected_node do %>
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-xl font-bold text-white flex items-center">
               <svg
                 class="w-6 h-6 mr-2 text-blue-600"
                 fill="none"
@@ -254,33 +254,33 @@ defmodule PrismaticWeb.OSINT.GraphLive do
           <div class="p-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Properties</h3>
+                <h3 class="text-sm font-medium text-gray-300 mb-2">Properties</h3>
                 <dl class="space-y-2">
                   <div class="flex justify-between">
-                    <dt class="text-sm text-gray-600 dark:text-gray-400">Type:</dt>
-                    <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <dt class="text-sm text-gray-400">Type:</dt>
+                    <dd class="text-sm font-medium text-white">
                       {@selected_node.type}
                     </dd>
                   </div>
                   <div class="flex justify-between">
-                    <dt class="text-sm text-gray-600 dark:text-gray-400">Connections:</dt>
-                    <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <dt class="text-sm text-gray-400">Connections:</dt>
+                    <dd class="text-sm font-medium text-white">
                       {@selected_node.connection_count}
                     </dd>
                   </div>
                   <div class="flex justify-between">
-                    <dt class="text-sm text-gray-600 dark:text-gray-400">Trust Score:</dt>
-                    <dd class="text-sm font-medium text-gray-900 dark:text-white">
+                    <dt class="text-sm text-gray-400">Trust Score:</dt>
+                    <dd class="text-sm font-medium text-white">
                       {@selected_node.trust_score}%
                     </dd>
                   </div>
                 </dl>
               </div>
               <div>
-                <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <h3 class="text-sm font-medium text-gray-300 mb-2">
                   Intelligence Summary
                 </h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   {@selected_node.description}
                 </p>
               </div>
@@ -291,20 +291,20 @@ defmodule PrismaticWeb.OSINT.GraphLive do
       
     <!-- Graph Statistics -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Total Entities</h3>
+            <h3 class="text-sm font-medium text-gray-300">Total Entities</h3>
             <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z">
               </path>
             </svg>
           </div>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.total_nodes}</p>
+          <p class="text-3xl font-bold text-white">{@stats.total_nodes}</p>
         </div>
 
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Connections</h3>
+            <h3 class="text-sm font-medium text-gray-300">Connections</h3>
             <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 stroke-linecap="round"
@@ -315,12 +315,12 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               </path>
             </svg>
           </div>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.total_edges}</p>
+          <p class="text-3xl font-bold text-white">{@stats.total_edges}</p>
         </div>
 
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Clusters</h3>
+            <h3 class="text-sm font-medium text-gray-300">Clusters</h3>
             <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 stroke-linecap="round"
@@ -331,12 +331,12 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               </path>
             </svg>
           </div>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">{@stats.clusters}</p>
+          <p class="text-3xl font-bold text-white">{@stats.clusters}</p>
         </div>
 
-        <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Avg. Degree</h3>
+            <h3 class="text-sm font-medium text-gray-300">Avg. Degree</h3>
             <svg class="w-5 h-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 stroke-linecap="round"
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.OSINT.GraphLive do
               </path>
             </svg>
           </div>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white">
+          <p class="text-3xl font-bold text-white">
             {Float.round(@stats.avg_degree, 1)}
           </p>
         </div>

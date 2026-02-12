@@ -170,33 +170,33 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🔌 MCP Server Management
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Manage and monitor 14+ Model Context Protocol servers with auto-loading and health checks
               </p>
             </div>
             
     <!-- Status Summary -->
             <div class="hidden md:flex items-center space-x-4">
-              <div class="px-4 py-2 bg-green-100 dark:bg-green-900 rounded-lg">
+              <div class="px-4 py-2 bg-green-500/10 rounded-lg">
                 <div class="flex items-center space-x-2">
                   <div class="h-3 w-3 rounded-full bg-green-500 animate-pulse"></div>
-                  <span class="text-sm font-medium text-green-700 dark:text-green-300">
+                  <span class="text-sm font-medium text-green-300">
                     {count_servers_by_status(@servers, :healthy)} Healthy
                   </span>
                 </div>
               </div>
 
-              <div class="px-4 py-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <span class="text-sm font-medium text-blue-700 dark:text-blue-300">
+              <div class="px-4 py-2 bg-blue-500/10 rounded-lg">
+                <span class="text-sm font-medium text-blue-300">
                   {count_enabled_servers(@servers)} / {length(@servers)} Enabled
                 </span>
               </div>
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
       
     <!-- Controls Bar -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-4">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
             <!-- Search -->
             <div class="flex-1 w-full sm:w-auto">
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
                     name="search"
                     id="search"
                     value={@search}
-                    class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
+                    class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent sm:text-sm"
                     placeholder="Search servers..."
                   />
                 </div>
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
               <.link
                 navigate="/mcp/config"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               >
                 <.icon name="hero-plus" class="w-4 h-4 mr-2" /> Add Server
               </.link>
@@ -287,10 +287,10 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         </div>
 
         <%= if filter_servers(@servers, @filter, @search) == [] do %>
-          <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-12 text-center">
+          <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 p-12 text-center">
             <.icon name="hero-server" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No servers found</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-medium text-white mb-2">No servers found</h3>
+            <p class="text-sm text-gray-400">
               Try adjusting your filters or search query
             </p>
           </div>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         if(@active,
           do: "bg-indigo-600 text-white",
           else:
-            "text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+            "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
         )
       ]}
     >
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
         "ml-2 px-2 py-0.5 text-xs font-semibold rounded-full",
         if(@active,
           do: "bg-indigo-500 text-white",
-          else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+          else: "bg-white/10 text-gray-300"
         )
       ]}>
         {@count}
@@ -335,19 +335,19 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   # Server card component
   defp server_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-xl transition-shadow">
+    <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5 overflow-hidden hover:shadow-xl transition-shadow">
       <!-- Header with Priority Badge -->
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-750">
+      <div class="px-6 py-4 border-b border-white/5 bg-gray-50 bg-gray-750">
         <div class="flex items-start justify-between">
           <div class="flex-1 min-w-0">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+            <h3 class="text-lg font-semibold text-white truncate">
               {@server.name}
             </h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-sm text-gray-400 mt-1">
               {@server.description}
             </p>
           </div>
-          <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span class="ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
             Priority {@server.priority}
           </span>
         </div>
@@ -357,27 +357,27 @@ defmodule PrismaticWeb.Mcp.ServersLive do
       <div class="px-6 py-4 space-y-3">
         <!-- Health Status -->
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Health Status</span>
+          <span class="text-sm font-medium text-gray-300">Health Status</span>
           <.health_badge health={@health} />
         </div>
         
     <!-- Connection Type -->
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Type</span>
-          <span class="text-sm text-gray-600 dark:text-gray-400 uppercase font-mono">
+          <span class="text-sm font-medium text-gray-300">Type</span>
+          <span class="text-sm text-gray-400 uppercase font-mono">
             {@server.type}
           </span>
         </div>
         
     <!-- Auto-Load Status -->
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Auto-Load</span>
+          <span class="text-sm font-medium text-gray-300">Auto-Load</span>
           <%= if @server.auto_load do %>
-            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300">
               <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Enabled
             </span>
           <% else %>
-            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+            <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
               <.icon name="hero-x-circle" class="w-3 h-3 mr-1" /> Disabled
             </span>
           <% end %>
@@ -386,17 +386,17 @@ defmodule PrismaticWeb.Mcp.ServersLive do
     <!-- Capabilities -->
         <%= if @server.capabilities != [] do %>
           <div class="pt-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300 block mb-2">
+            <span class="text-sm font-medium text-gray-300 block mb-2">
               Capabilities
             </span>
             <div class="flex flex-wrap gap-1">
               <%= for capability <- Enum.take(@server.capabilities, 3) do %>
-                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
                   {capability}
                 </span>
               <% end %>
               <%= if length(@server.capabilities) > 3 do %>
-                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
                   +{length(@server.capabilities) - 3} more
                 </span>
               <% end %>
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
       </div>
       
     <!-- Actions -->
-      <div class="px-6 py-4 bg-gray-50 dark:bg-gray-750 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between space-x-3">
+      <div class="px-6 py-4 bg-gray-50 bg-gray-750 border-t border-white/5 flex items-center justify-between space-x-3">
         <!-- Enable/Disable Toggle -->
         <label class="flex items-center cursor-pointer">
           <input
@@ -417,9 +417,9 @@ defmodule PrismaticWeb.Mcp.ServersLive do
             phx-value-enabled={!@server.enabled}
             class="sr-only peer"
           />
-          <div class="relative w-11 h-6 bg-gray-300 dark:bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600">
+          <div class="relative w-11 h-6 bg-white/10 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 peer-focus:ring-indigo-800 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-indigo-600">
           </div>
-          <span class="ml-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+          <span class="ml-3 text-sm font-medium text-gray-300">
             {if @server.enabled, do: "Enabled", else: "Disabled"}
           </span>
         </label>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
               type="button"
               phx-click="reload_server"
               phx-value-server={@server.name}
-              class="inline-flex items-center p-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+              class="inline-flex items-center p-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
               title="Reload server"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4" />
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.Mcp.ServersLive do
 
           <.link
             navigate={~p"/mcp/servers/#{@server.name}"}
-            class="inline-flex items-center p-2 text-sm font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900 rounded-lg hover:bg-indigo-200 dark:hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+            class="inline-flex items-center p-2 text-sm font-medium text-indigo-300 bg-indigo-500/10 rounded-lg hover:bg-indigo-200 hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
             title="View details"
           >
             <.icon name="hero-arrow-right" class="w-4 h-4" />
@@ -588,15 +588,15 @@ defmodule PrismaticWeb.Mcp.ServersLive do
   defp health_to_status(:not_loaded), do: :not_loaded
   defp health_to_status(_), do: :unknown
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp health_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp health_badge_class(:not_loaded), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp health_dot_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_dot_class(:degraded), do: "bg-yellow-500"

@@ -784,7 +784,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div class="h-screen flex flex-col bg-gray-950">
       <!-- Top Navigation Bar -->
       <.navbar {assigns} />
       
@@ -831,14 +831,14 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Navbar Component
   defp navbar(assigns) do
     ~H"""
-    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+    <nav class="bg-white/[0.03] border-b border-white/5 px-4 py-3">
       <div class="flex items-center justify-between">
         <!-- Left: Logo and Workspace -->
         <div class="flex items-center space-x-4">
-          <.icon name="hero-code-bracket" class="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+          <.icon name="hero-code-bracket" class="w-8 h-8 text-indigo-400" />
           <div>
-            <h1 class="text-lg font-bold text-gray-900 dark:text-white">Prismatic IDE</h1>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Core Development</p>
+            <h1 class="text-lg font-bold text-white">Prismatic IDE</h1>
+            <p class="text-xs text-gray-400">Core Development</p>
           </div>
         </div>
         
@@ -846,19 +846,19 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         <div class="hidden lg:flex items-center space-x-6">
           <div class="flex items-center space-x-2">
             <.icon name="hero-bolt" class="w-4 h-4 text-green-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-gray-300">
               {@metrics.ops_per_second} ops/s
             </span>
           </div>
           <div class="flex items-center space-x-2">
             <.icon name="hero-clock" class="w-4 h-4 text-blue-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-gray-300">
               {@metrics.avg_latency}ms
             </span>
           </div>
           <div class="flex items-center space-x-2">
             <.icon name="hero-currency-dollar" class="w-4 h-4 text-yellow-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-gray-300">
               ${:erlang.float_to_binary(@metrics.cost_today, decimals: 2)}
             </span>
           </div>
@@ -868,7 +868,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         <div class="flex items-center space-x-2">
           <button
             phx-click="toggle_command_palette"
-            class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
+            class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/5 rounded-lg hover:bg-white/10 transition-colors duration-200"
           >
             <div class="flex items-center space-x-2">
               <.icon name="hero-magnifying-glass" class="w-4 h-4" />
@@ -889,7 +889,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <button
             phx-click="toggle_layout"
             phx-value-mode="three-column"
-            class="p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200"
+            class="p-2 text-gray-300 hover:bg-white/5 rounded-lg transition-colors duration-200"
           >
             <.icon name="hero-squares-2x2" class="w-5 h-5" />
           </button>
@@ -902,15 +902,15 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Browser Pane Component
   defp browser_pane(assigns) do
     ~H"""
-    <div class="w-1/4 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
+    <div class="w-1/4 bg-white/[0.03] border-r border-white/5 flex flex-col overflow-hidden">
       <!-- Browser Header -->
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Browser</h2>
+          <h2 class="text-sm font-semibold text-white">Browser</h2>
           <button
             phx-click="toggle_pane"
             phx-value-pane="browser"
-            class="p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            class="p-1 text-gray-500 hover:text-gray-300"
           >
             <.icon name="hero-chevron-left" class="w-4 h-4" />
           </button>
@@ -926,7 +926,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             name="query"
             value={@tree_filter}
             placeholder="Search entities..."
-            class="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            class="w-full pl-10 pr-4 py-2 text-sm bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -952,8 +952,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         class={[
           "flex items-center space-x-2 px-3 py-2 rounded-lg cursor-pointer transition-colors duration-150",
           if(@assigns.selected_node == @node.id,
-            do: "bg-indigo-100 dark:bg-indigo-900 text-indigo-900 dark:text-indigo-100",
-            else: "hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+            do: "bg-indigo-500/10 text-indigo-900 text-indigo-300",
+            else: "hover:bg-white/5 text-gray-300"
           ),
           "ml-#{@level * 4}"
         ]}
@@ -981,7 +981,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         <span class="flex-1 text-sm font-medium truncate">{@node.label}</span>
 
         <%= if Map.has_key?(@node, :count) do %>
-          <span class="flex-shrink-0 px-2 py-0.5 text-xs font-medium bg-gray-200 dark:bg-gray-600 rounded-full">
+          <span class="flex-shrink-0 px-2 py-0.5 text-xs font-medium bg-white/10 rounded-full">
             {@node.count}
           </span>
         <% end %>
@@ -999,23 +999,23 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Inspector Pane Component
   defp inspector_pane(assigns) do
     ~H"""
-    <div class="flex-1 bg-white dark:bg-gray-800 flex flex-col overflow-hidden">
+    <div class="flex-1 bg-white/[0.03] flex flex-col overflow-hidden">
       <!-- Inspector Header -->
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Inspector</h2>
+          <h2 class="text-lg font-semibold text-white">Inspector</h2>
           <div class="flex items-center space-x-2">
             <button
               phx-click="toggle_pane"
               phx-value-pane="browser"
-              class="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+              class="p-2 text-gray-500 hover:text-gray-300"
             >
               <.icon name="hero-bars-3" class="w-5 h-5" />
             </button>
             <button
               phx-click="toggle_pane"
               phx-value-pane="transcript"
-              class="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+              class="p-2 text-gray-500 hover:text-gray-300"
             >
               <.icon name="hero-document-text" class="w-5 h-5" />
             </button>
@@ -1023,7 +1023,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         </div>
         
     <!-- Tabs -->
-        <div class="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+        <div class="flex space-x-1 bg-white/5 rounded-lg p-1">
           <%= for {tab, label} <- [
             {"properties", "Properties"},
             {"prompt", "Prompt"},
@@ -1038,8 +1038,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
               class={[
                 "flex-1 px-3 py-2 text-sm font-medium rounded-md transition-all duration-200",
                 if(@active_tab == tab,
-                  do: "bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 shadow-sm",
-                  else: "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  do: "bg-white/[0.03] text-indigo-400 shadow-sm",
+                  else: "text-gray-400 hover:text-white"
                 )
               ]}
             >
@@ -1073,18 +1073,18 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   # Transcript Pane Component
   defp transcript_pane(assigns) do
     ~H"""
-    <div class="w-1/4 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden">
+    <div class="w-1/4 bg-white/[0.03] border-l border-white/5 flex flex-col overflow-hidden">
       <!-- Transcript Header -->
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-2">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Transcript</h2>
+            <h2 class="text-sm font-semibold text-white">Transcript</h2>
             <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
           </div>
           <button
             phx-click="toggle_pane"
             phx-value-pane="transcript"
-            class="p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            class="p-1 text-gray-500 hover:text-gray-300"
           >
             <.icon name="hero-chevron-right" class="w-4 h-4" />
           </button>
@@ -1095,7 +1095,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <select
             phx-change="filter_events"
             name="filter[severity]"
-            class="flex-1 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1.5"
+            class="flex-1 text-xs bg-white/[0.03] border border-white/10 rounded-lg px-2 py-1.5"
           >
             <option value="all">All Levels</option>
             <option value="info">Info</option>
@@ -1106,7 +1106,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <button
             phx-click="export_transcript"
             phx-value-format="json"
-            class="p-1.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg"
+            class="p-1.5 text-gray-500 hover:text-gray-300 border border-white/10 rounded-lg"
             title="Export as JSON"
           >
             <.icon name="hero-arrow-down-tray" class="w-4 h-4" />
@@ -1121,7 +1121,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         <% end %>
 
         <%= if Enum.empty?(@events) do %>
-          <div class="text-center py-8 text-sm text-gray-500 dark:text-gray-400">
+          <div class="text-center py-8 text-sm text-gray-400">
             No events yet. Execute a prompt to see activity.
           </div>
         <% end %>
@@ -1132,7 +1132,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
 
   defp event_item(assigns) do
     ~H"""
-    <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+    <div class="p-3 bg-white/[0.03] rounded-lg border border-white/5">
       <div class="flex items-start space-x-2">
         <div class={[
           "flex-shrink-0 w-2 h-2 mt-1.5 rounded-full",
@@ -1141,12 +1141,12 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium text-gray-900 dark:text-white">{@event.source}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs font-medium text-white">{@event.source}</span>
+            <span class="text-xs text-gray-400">
               {format_timestamp(@event.timestamp)}
             </span>
           </div>
-          <p class="text-xs text-gray-700 dark:text-gray-300 break-words">
+          <p class="text-xs text-gray-300 break-words">
             {@event.message}
           </p>
         </div>
@@ -1158,23 +1158,23 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp properties_view(assigns) do
     ~H"""
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Properties</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Properties</h3>
 
       <%= if @entity_data do %>
         <div class="space-y-3">
           <%= for {key, value} <- @entity_data.properties do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <span class="text-sm font-medium text-gray-400">
                 {String.capitalize(to_string(key))}
               </span>
-              <span class="text-sm text-gray-900 dark:text-white">
+              <span class="text-sm text-white">
                 {format_property_value(value)}
               </span>
             </div>
           <% end %>
         </div>
       <% else %>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Select an entity to view properties</p>
+        <p class="text-sm text-gray-400">Select an entity to view properties</p>
       <% end %>
     </div>
     """
@@ -1183,14 +1183,14 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp prompt_view(assigns) do
     ~H"""
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Prompt Template</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Prompt Template</h3>
 
       <%= if @entity_data do %>
         <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm text-gray-100">
           <pre class="whitespace-pre-wrap">{@entity_data.prompt || "No prompt defined"}</pre>
         </div>
       <% else %>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Select a prompt to view template</p>
+        <p class="text-sm text-gray-400">Select a prompt to view template</p>
       <% end %>
     </div>
     """
@@ -1199,14 +1199,14 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp memory_view(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Memory Tiers</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Memory Tiers</h3>
 
       <%= if @entity_data && @entity_data.memory do %>
         <!-- Short-term Memory -->
         <div>
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Short-term</h4>
-          <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h4 class="text-sm font-medium text-gray-300 mb-2">Short-term</h4>
+          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-4">
+            <p class="text-sm text-gray-400">
               {length(@entity_data.memory.short_term)} items
             </p>
           </div>
@@ -1214,9 +1214,9 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         
     <!-- Long-term Memory -->
         <div>
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Long-term</h4>
-          <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h4 class="text-sm font-medium text-gray-300 mb-2">Long-term</h4>
+          <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-4">
+            <p class="text-sm text-gray-400">
               {length(@entity_data.memory.long_term)} items
             </p>
           </div>
@@ -1224,15 +1224,15 @@ defmodule PrismaticWeb.IdeLiveRevamped do
         
     <!-- Episodic Memory -->
         <div>
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Episodic</h4>
-          <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h4 class="text-sm font-medium text-gray-300 mb-2">Episodic</h4>
+          <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-4">
+            <p class="text-sm text-gray-400">
               {length(@entity_data.memory.episodic)} episodes
             </p>
           </div>
         </div>
       <% else %>
-        <p class="text-sm text-gray-500 dark:text-gray-400">No memory data available</p>
+        <p class="text-sm text-gray-400">No memory data available</p>
       <% end %>
     </div>
     """
@@ -1241,9 +1241,9 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp relations_view(assigns) do
     ~H"""
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Relations Graph</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Relations Graph</h3>
 
-      <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-8 text-center">
+      <div class="bg-white/[0.03] rounded-lg p-8 text-center">
         <canvas
           id="relations-graph"
           phx-hook="ChartJS"
@@ -1251,7 +1251,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           class="w-full h-64"
         >
         </canvas>
-        <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-4 text-sm text-gray-400">
           Graph visualization will appear here
         </p>
       </div>
@@ -1262,7 +1262,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp telemetry_view(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Real-time Metrics</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Real-time Metrics</h3>
       
     <!-- Metrics Grid -->
       <div class="grid grid-cols-2 gap-4">
@@ -1304,8 +1304,8 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       </div>
       
     <!-- Operations Chart -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-        <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Operations Timeline</h4>
+      <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
+        <h4 class="text-sm font-semibold text-white mb-4">Operations Timeline</h4>
         <div class="h-48">
           <canvas
             id="operations-timeline"
@@ -1337,20 +1337,20 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   defp history_view(assigns) do
     ~H"""
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Version History</h3>
+      <h3 class="text-lg font-semibold text-white mb-4">Version History</h3>
 
       <div class="space-y-3">
-        <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border-l-4 border-indigo-500">
+        <div class="p-4 bg-white/[0.03] rounded-lg border-l-4 border-indigo-500">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-900 dark:text-white">Current Version</span>
-            <span class="px-2 py-1 text-xs font-medium bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 rounded-full">
+            <span class="text-sm font-medium text-white">Current Version</span>
+            <span class="px-2 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-800 text-indigo-300 rounded-full">
               v1.0.0
             </span>
           </div>
-          <p class="text-xs text-gray-600 dark:text-gray-400">Modified just now by system</p>
+          <p class="text-xs text-gray-400">Modified just now by system</p>
         </div>
 
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Previous versions will appear here
         </p>
       </div>
@@ -1367,11 +1367,11 @@ defmodule PrismaticWeb.IdeLiveRevamped do
       phx-click="toggle_command_palette"
     >
       <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-2xl mx-4"
+        class="bg-white/[0.03] rounded-xl shadow-2xl w-full max-w-2xl mx-4"
         phx-click-away="toggle_command_palette"
       >
         <!-- Search Input -->
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="p-4 border-b border-white/5">
           <div class="relative">
             <.icon name="hero-magnifying-glass" class="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
             <input
@@ -1382,7 +1382,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
               value={@search_query}
               placeholder="Type a command or search..."
               autofocus
-              class="w-full pl-12 pr-4 py-3 text-sm bg-transparent border-0 focus:ring-0 focus:outline-none text-gray-900 dark:text-white"
+              class="w-full pl-12 pr-4 py-3 text-sm bg-transparent border-0 focus:ring-0 focus:outline-none text-white"
             />
           </div>
         </div>
@@ -1393,15 +1393,15 @@ defmodule PrismaticWeb.IdeLiveRevamped do
             <button
               phx-click="execute_command"
               phx-value-command={result.command}
-              class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-150 text-left"
+              class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors duration-150 text-left"
             >
               <.icon name={"hero-#{result.icon}"} class="w-5 h-5 text-gray-400" />
               <div class="flex-1">
-                <div class="text-sm font-medium text-gray-900 dark:text-white">{result.label}</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{result.description}</div>
+                <div class="text-sm font-medium text-white">{result.label}</div>
+                <div class="text-xs text-gray-400">{result.description}</div>
               </div>
               <%= if result.shortcut do %>
-                <kbd class="px-2 py-1 text-xs font-mono bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded">
+                <kbd class="px-2 py-1 text-xs font-mono bg-white/5 border border-white/10 rounded">
                   {result.shortcut}
                 </kbd>
               <% end %>
@@ -1411,13 +1411,13 @@ defmodule PrismaticWeb.IdeLiveRevamped do
           <%= if Enum.empty?(@search_results) do %>
             <div class="py-12 text-center">
               <.icon name="hero-magnifying-glass" class="w-12 h-12 mx-auto text-gray-400 mb-3" />
-              <p class="text-sm text-gray-500 dark:text-gray-400">No results found</p>
+              <p class="text-sm text-gray-400">No results found</p>
             </div>
           <% end %>
         </div>
         
     <!-- Footer -->
-        <div class="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <div class="px-4 py-3 bg-white/[0.03]/50 border-t border-white/5 flex items-center justify-between text-xs text-gray-400">
           <div class="flex items-center space-x-4">
             <span>↑↓ Navigate</span>
             <span>↵ Select</span>

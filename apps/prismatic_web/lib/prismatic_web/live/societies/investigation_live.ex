@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -188,13 +188,13 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
     ~H"""
     <div class="space-y-6">
       <!-- Investigations Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Society Investigations
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Collaborative investigations managed by this society
             </p>
           </div>
@@ -236,14 +236,14 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
       </div>
       
     <!-- Active Investigations -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">Active Investigations</h4>
+      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-base font-medium text-white">Active Investigations</h4>
         </div>
         <div class="p-6">
           <%= if Enum.empty?(@active_investigations) do %>
             <div class="text-center py-8">
-              <div class="text-gray-500 dark:text-gray-400">
+              <div class="text-gray-400">
                 <p class="text-lg mb-2">No active investigations</p>
                 <p class="text-sm">Create a new investigation to get started</p>
               </div>
@@ -251,28 +251,28 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           <% else %>
             <div class="space-y-4">
               <%= for investigation <- @active_investigations do %>
-                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                <div class="border border-white/5 rounded-lg p-4">
                   <div class="flex items-center justify-between mb-3">
                     <div>
-                      <h5 class="text-sm font-medium text-gray-900 dark:text-white">
+                      <h5 class="text-sm font-medium text-white">
                         {investigation.title}
                       </h5>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                      <p class="text-xs text-gray-400">
                         ID: {investigation.id} • Type: {investigation.type} • Priority: {investigation.priority}
                       </p>
-                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                      <p class="text-xs text-gray-400">
                         Created: {format_timestamp(investigation.created_at)} •
                         Agents: {length(investigation.assigned_agents)}
                       </p>
                     </div>
                     <div class="flex items-center space-x-2">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                         {investigation.status |> to_string() |> String.upcase()}
                       </span>
                       <button
                         phx-click="view_investigation"
                         phx-value-investigation_id={investigation.id}
-                        class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm"
+                        class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm"
                       >
                         View
                       </button>
@@ -282,12 +282,12 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
     <!-- Progress Bar -->
                   <div class="mb-2">
                     <div class="flex items-center justify-between text-sm mb-1">
-                      <span class="text-gray-600 dark:text-gray-400">Progress</span>
-                      <span class="font-medium text-gray-900 dark:text-white">
+                      <span class="text-gray-400">Progress</span>
+                      <span class="font-medium text-white">
                         {investigation.progress}%
                       </span>
                     </div>
-                    <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                    <div class="w-full bg-white/10 rounded-full h-2">
                       <div
                         class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-500"
                         style={"width: #{investigation.progress}%"}
@@ -317,15 +317,15 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 Create New Investigation
               </h3>
               <button
                 phx-click="hide_create_modal"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
               >
                 <.icon name="hero-x-mark" class="w-5 h-5" />
               </button>
@@ -333,24 +333,24 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
             <form phx-submit="create_investigation">
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Investigation Title
                   </label>
                   <input
                     type="text"
                     name="investigation[title]"
                     required
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                     placeholder="e.g., Corporate Network Analysis"
                   />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Investigation Type
                   </label>
                   <select
                     name="investigation[type]"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="osint">OSINT Investigation</option>
                     <option value="financial">Financial Analysis</option>
@@ -359,12 +359,12 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
                   </select>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Priority
                   </label>
                   <select
                     name="investigation[priority]"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="low">Low</option>
                     <option value="medium" selected>Medium</option>
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
                   <button
                     type="button"
                     phx-click="hide_create_modal"
-                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 hover:bg-white/5"
                   >
                     Cancel
                   </button>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
 
   defp investigation_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -494,18 +494,18 @@ defmodule PrismaticWeb.Societies.InvestigationLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}

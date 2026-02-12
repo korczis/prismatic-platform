@@ -240,7 +240,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     case {assigns.configured, assigns.health_status} do
       {false, _} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200">
           <svg class="mr-1.5 h-2 w-2 text-gray-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       {true, {:error, :not_configured}} ->
         ~H"""
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200">
           <svg class="mr-1.5 h-2 w-2 text-gray-400" fill="currentColor" viewBox="0 0 8 8">
             <circle cx="4" cy="4" r="3" />
           </svg>
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
 
       _ ->
         ~H"""
-        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800">
+        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200">
           Unknown
         </span>
         """
@@ -337,8 +337,8 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
       <!-- Header -->
       <div class="sm:flex sm:items-center">
         <div class="sm:flex-auto">
-          <h1 class="text-3xl font-bold leading-tight text-gray-900">LLM Providers</h1>
-          <p class="mt-2 text-sm text-gray-700">
+          <h1 class="text-3xl font-bold leading-tight text-white">LLM Providers</h1>
+          <p class="mt-2 text-sm text-gray-300">
             Configure and manage LLM provider API keys and settings.
           </p>
         </div>
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
     <!-- Provider Cards Grid -->
       <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <%= for provider <- @providers do %>
-          <div class="relative group bg-white overflow-hidden shadow rounded-lg border-2 border-gray-200 hover:border-indigo-500 transition-colors duration-200">
+          <div class="relative group bg-white/[0.03] overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 transition-colors duration-200">
             <div class="p-6">
               <!-- Provider Header -->
               <div class="flex items-center justify-between mb-4">
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                     </svg>
                   <% end %>
                   <div class="ml-3">
-                    <h3 class="text-lg font-medium text-gray-900">{Map.get(provider, :name)}</h3>
+                    <h3 class="text-lg font-medium text-white">{Map.get(provider, :name)}</h3>
                     <p class="text-xs text-gray-500 uppercase tracking-wide">{Map.get(provider, :type)}</p>
                   </div>
                 </div>
@@ -418,7 +418,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
               <dl class="mt-4 space-y-2">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Default Model</dt>
-                  <dd class="mt-1 text-sm text-gray-900">{Map.get(provider, :default_model, "N/A")}</dd>
+                  <dd class="mt-1 text-sm text-white">{Map.get(provider, :default_model, "N/A")}</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Capabilities</dt>
@@ -445,7 +445,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                     type="button"
                     phx-click="show_configure_modal"
                     phx-value-provider={Map.get(provider, :id)}
-                    class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                    class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5"
                   >
                     <svg
                       class="-ml-0.5 mr-1.5 h-4 w-4"
@@ -472,7 +472,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   type="button"
                   phx-click="check_health"
                   phx-value-provider={Map.get(provider, :id)}
-                  class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                  class="flex-1 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5"
                   disabled={!Map.get(provider, :configured)}
                 >
                   <svg
@@ -522,12 +522,12 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                 </div>
                 <div class="sm:flex sm:items-start">
                   <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                    <h3 class="text-base font-semibold leading-6 text-gray-900">
+                    <h3 class="text-base font-semibold leading-6 text-white">
                       Configure {if @selected_provider,
                         do: Atom.to_string(@selected_provider) |> String.upcase()}
                     </h3>
                     <div class="mt-4">
-                      <label for="api-key" class="block text-sm font-medium text-gray-700">
+                      <label for="api-key" class="block text-sm font-medium text-gray-300">
                         API Key
                       </label>
                       <input
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                         value={@api_key_input}
                         phx-change="update_api_key"
                         name="api_key"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        class="mt-1 block w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                         placeholder="Enter your API key"
                       />
                       <p class="mt-2 text-sm text-gray-500">
@@ -599,14 +599,14 @@ defmodule PrismaticWeb.SettingsLlmProvidersLive do
                   <button
                     type="button"
                     phx-click="test_connection"
-                    class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:w-auto"
+                    class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5 sm:w-auto"
                   >
                     Test Connection
                   </button>
                   <button
                     type="button"
                     phx-click="close_modal"
-                    class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:w-auto"
+                    class="inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/5 sm:w-auto"
                   >
                     Cancel
                   </button>

@@ -598,10 +598,10 @@ defmodule PrismaticWeb.IdeLive.Browser do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="h-full border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+    <div class="h-full border-r border-white/5 bg-white/[0.03]">
       <div class="p-4">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Browser</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <h3 class="text-lg font-semibold text-white">Browser</h3>
+        <p class="text-sm text-gray-400">
           Navigate societies, agents, and conversations
         </p>
         <!-- TODO: Implement tree navigation -->

@@ -164,50 +164,50 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@page_title}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Secure evidence storage with chain-of-custody tracking
         </p>
       </div>
       
     <!-- Vault Status Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-purple-600 dark:text-purple-400">
+        <div class="bg-purple-50 bg-purple-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-purple-400">
             Total Evidence Items
           </div>
-          <div class="mt-2 text-3xl font-bold text-purple-900 dark:text-purple-100">
+          <div class="mt-2 text-3xl font-bold text-purple-900 text-purple-300">
             {@total_items}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Secure Items
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@secure_items}
           </div>
         </div>
 
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-red-600 dark:text-red-400">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-red-400">
             Quarantined
           </div>
-          <div class="mt-2 text-3xl font-bold text-red-900 dark:text-red-100">
+          <div class="mt-2 text-3xl font-bold text-red-900 text-red-300">
             {@quarantined_items}
           </div>
         </div>
 
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-yellow-400">
             Pending Analysis
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
             {@pending_analysis}
           </div>
         </div>
@@ -215,22 +215,22 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
       
     <!-- Security Alerts -->
       <%= if length(@security_alerts) > 0 do %>
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-red-900 dark:text-red-100 mb-4">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-semibold text-red-900 text-red-300 mb-4">
             🚨 Security Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @security_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-red-100 dark:bg-red-800/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-red-500/10/30 rounded">
                 <div class="flex items-center">
-                  <span class="text-red-600 dark:text-red-400 font-medium">
+                  <span class="text-red-400 font-medium">
                     {alert.severity}:
                   </span>
-                  <span class="ml-2 text-red-900 dark:text-red-100">
+                  <span class="ml-2 text-red-900 text-red-300">
                     {alert.message}
                   </span>
                 </div>
-                <div class="text-xs text-red-600 dark:text-red-400">
+                <div class="text-xs text-red-400">
                   {alert.timestamp}
                 </div>
               </div>
@@ -242,14 +242,14 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
     <!-- Evidence Search and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter Controls -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
           
     <!-- Search Input -->
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Search Evidence
             </label>
             <input
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
               phx-debounce="500"
               name="query"
               placeholder="Search by ID, description..."
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
             />
           </div>
           
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 if(@selected_category == "all",
                   do: "bg-blue-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 if(@selected_category == "digital",
                   do: "bg-purple-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 if(@selected_category == "documents",
                   do: "bg-green-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 if(@selected_category == "media",
                   do: "bg-orange-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 if(@selected_category == "classified",
                   do: "bg-red-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -339,16 +339,16 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
           
     <!-- Vault Status -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 class="text-sm font-semibold text-white mb-2">
               Vault Status
             </h3>
             <div class={[
               "w-full text-center py-2 rounded text-sm font-medium",
               case @vault_status do
-                "secure" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                "critical" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                "secure" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                "critical" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
               end
             ]}>
               {String.upcase(@vault_status)}
@@ -357,13 +357,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
         </div>
         
     <!-- Evidence Items List -->
-        <div class="lg:col-span-3 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="lg:col-span-3 bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Evidence Items
           </h2>
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for item <- @evidence_items do %>
-              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div class="border border-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center">
                     <div class={[
@@ -377,37 +377,37 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                       end
                     ]}>
                     </div>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="font-medium text-white">
                       {item.evidence_id}
                     </span>
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case item.classification do
-                        "TOP_SECRET" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                        "SECRET" -> "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                        "TOP_SECRET" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                        "SECRET" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
+                        "CONFIDENTIAL" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                        _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                       end
                     ]}>
                       {item.classification}
                     </span>
                   </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     {item.created_at}
                   </div>
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                <div class="text-sm text-gray-400 mb-2">
                   <strong>Type:</strong> {item.evidence_type} | <strong>Size:</strong> {item.file_size} |
                   <strong>Hash:</strong> {String.slice(item.hash_sha256, 0, 16)}...
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <div class="text-sm text-gray-400 mb-3">
                   {item.description}
                 </div>
                 
     <!-- Chain of Custody Preview -->
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3 border-t border-gray-200 dark:border-gray-700 pt-2">
+                <div class="text-xs text-gray-400 mb-3 border-t border-white/5 pt-2">
                   <strong>Chain of Custody:</strong>
                   <%= for {handler, index} <- Enum.with_index(item.chain_of_custody) do %>
                     {handler}{if index < length(item.chain_of_custody) - 1, do: " → "}
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 
     <!-- Integrity Status -->
                 <%= if item.integrity_verified do %>
-                  <div class="mt-2 flex items-center text-xs text-green-600 dark:text-green-400">
+                  <div class="mt-2 flex items-center text-xs text-green-400">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path
                         fill-rule="evenodd"
@@ -476,8 +476,8 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
     <!-- Storage Analytics and Access Log -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Storage Usage Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Storage Usage</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Storage Usage</h3>
           <div class="relative h-64">
             <canvas
               id="storage-usage-chart"
@@ -498,13 +498,13 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
         </div>
         
     <!-- Recent Access Log -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Recent Access Log
           </h2>
           <div class="space-y-2 max-h-64 overflow-y-auto">
             <%= for access <- @access_log do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center">
                   <div class={[
                     "w-2 h-2 rounded-full mr-3",
@@ -518,15 +518,15 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                   ]}>
                   </div>
                   <div>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {access.action} - {access.evidence_id}
                     </span>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       by {access.user_id}
                     </div>
                   </div>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   {access.timestamp}
                 </div>
               </div>
@@ -536,40 +536,40 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
       </div>
       
     <!-- Integrity Status Summary -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Evidence Integrity Status
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {@integrity_status.verified}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Verified
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+            <div class="text-2xl font-bold text-yellow-400">
               {@integrity_status.pending}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Pending Verification
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+            <div class="text-2xl font-bold text-red-400">
               {@integrity_status.failed}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Integrity Failed
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">
+            <div class="text-2xl font-bold text-gray-400">
               {@integrity_status.encrypted}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Encrypted
             </div>
           </div>

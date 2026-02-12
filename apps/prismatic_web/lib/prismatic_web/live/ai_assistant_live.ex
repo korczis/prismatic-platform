@@ -287,20 +287,20 @@ defmodule PrismaticWeb.AiAssistantLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex flex-col h-screen bg-gray-950">
       <!-- Header -->
-      <div class="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3">
+      <div class="flex-shrink-0 border-b border-white/5 bg-white/[0.03] px-4 py-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-4">
-            <h1 class="text-lg font-semibold text-gray-900 dark:text-white">AI Assistant</h1>
+            <h1 class="text-lg font-semibold text-white">AI Assistant</h1>
             
     <!-- Agent Type Selector -->
             <div class="flex items-center space-x-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Mode:</span>
+              <span class="text-sm text-gray-400">Mode:</span>
               <select
                 phx-change="select_agent_type"
                 name="type"
-                class="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/[0.03] text-white"
               >
                 <option value="conversation" selected={@agent_type == :conversation}>
                   Conversation
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.AiAssistantLive do
                 "px-3 py-1.5 text-sm rounded-md transition-colors flex items-center space-x-1",
                 if(@mycelial_mode,
                   do: "bg-green-600 text-white",
-                  else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                  else: "bg-white/10 text-gray-300"
                 )
               ]}
               title="Toggle mycelial network visualization"
@@ -342,11 +342,11 @@ defmodule PrismaticWeb.AiAssistantLive do
             </button>
             <!-- Provider Selector with Health Indicators -->
             <div class="flex items-center space-x-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Provider:</span>
+              <span class="text-sm text-gray-400">Provider:</span>
               <select
                 phx-change="select_provider"
                 name="provider"
-                class="px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="px-3 py-1.5 text-sm border border-white/10 rounded-md bg-white/[0.03] text-white"
               >
                 <%= for provider <- [:anthropic, :openai, :ollama, :lmstudio] do %>
                   <option value={provider} selected={@current_provider == provider}>
@@ -363,7 +363,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             <button
               type="button"
               phx-click="toggle_session_controls"
-              class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              class="p-2 text-gray-400 hover:text-white"
               title="Session controls"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -380,23 +380,23 @@ defmodule PrismaticWeb.AiAssistantLive do
         
     <!-- Session Controls (Expandable) -->
         <%= if @show_session_controls do %>
-          <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <div class="mt-3 pt-3 border-t border-white/5">
             <div class="flex items-center justify-between">
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 Session: {String.slice(@session_id, 0..7)}... | Messages: {length(@messages)} | Stats: {format_stats(@stats)}
               </div>
               <div class="flex space-x-2">
                 <button
                   type="button"
                   phx-click="export_session"
-                  class="px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                  class="px-3 py-1 text-xs bg-white/10 text-gray-300 rounded hover:bg-gray-300 hover:bg-white/5"
                 >
                   Export
                 </button>
                 <button
                   type="button"
                   phx-click="clear_session"
-                  class="px-3 py-1 text-xs bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded hover:bg-red-200 dark:hover:bg-red-800"
+                  class="px-3 py-1 text-xs bg-red-500/10 text-red-300 rounded hover:bg-red-200 hover:bg-red-800"
                   data-confirm="Are you sure you want to clear this session?"
                 >
                   Clear
@@ -408,22 +408,22 @@ defmodule PrismaticWeb.AiAssistantLive do
         
     <!-- Mycelial Network Vitality Panel -->
         <%= if @mycelial_mode && @show_network_vitality do %>
-          <div class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <div class="mt-3 pt-3 border-t border-white/5">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+              <h3 class="text-xs font-semibold text-gray-300">
                 Network Vitality
               </h3>
               <a
                 href="/mycelial/network"
                 target="_blank"
-                class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                class="text-xs text-blue-400 hover:underline"
               >
                 Full Dashboard →
               </a>
             </div>
             <div class="grid grid-cols-5 gap-2">
-              <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-md p-2">
-                <div class="text-[10px] text-green-700 dark:text-green-300 font-medium">
+              <div class="bg-gradient-to-br from-green-50 to-green-100 from-green-900 to-green-800 rounded-md p-2">
+                <div class="text-[10px] text-green-300 font-medium">
                   Overall Health
                 </div>
                 <div class="flex items-center space-x-1">
@@ -432,44 +432,44 @@ defmodule PrismaticWeb.AiAssistantLive do
                     mycelial_health_color(@mycelial_health.network_health_score)
                   ]}>
                   </div>
-                  <div class="text-sm font-bold text-green-900 dark:text-green-100">
+                  <div class="text-sm font-bold text-green-900 text-green-300">
                     {round(@mycelial_health.network_health_score * 100)}%
                   </div>
                 </div>
               </div>
 
-              <div class="bg-blue-50 dark:bg-blue-900 rounded-md p-2">
-                <div class="text-[10px] text-blue-700 dark:text-blue-300 font-medium">
+              <div class="bg-blue-50 bg-blue-500/10 rounded-md p-2">
+                <div class="text-[10px] text-blue-300 font-medium">
                   Fungal Nodes
                 </div>
-                <div class="text-sm font-bold text-blue-900 dark:text-blue-100">
+                <div class="text-sm font-bold text-blue-900 text-blue-300">
                   {map_size(@mycelial_health.fungal_nodes)}
                 </div>
               </div>
 
-              <div class="bg-purple-50 dark:bg-purple-900 rounded-md p-2">
-                <div class="text-[10px] text-purple-700 dark:text-purple-300 font-medium">
+              <div class="bg-purple-50 bg-purple-500/10 rounded-md p-2">
+                <div class="text-[10px] text-purple-300 font-medium">
                   Active Threads
                 </div>
-                <div class="text-sm font-bold text-purple-900 dark:text-purple-100">
+                <div class="text-sm font-bold text-purple-900 text-purple-300">
                   {@mycelial_health.conversation_threads}
                 </div>
               </div>
 
-              <div class="bg-orange-50 dark:bg-orange-900 rounded-md p-2">
-                <div class="text-[10px] text-orange-700 dark:text-orange-300 font-medium">
+              <div class="bg-orange-50 bg-orange-500/10 rounded-md p-2">
+                <div class="text-[10px] text-orange-300 font-medium">
                   Symbioses
                 </div>
-                <div class="text-sm font-bold text-orange-900 dark:text-orange-100">
+                <div class="text-sm font-bold text-orange-900 text-orange-300">
                   {@mycelial_health.active_symbioses}
                 </div>
               </div>
 
-              <div class="bg-pink-50 dark:bg-pink-900 rounded-md p-2">
-                <div class="text-[10px] text-pink-700 dark:text-pink-300 font-medium">
+              <div class="bg-pink-50 bg-pink-500/10 rounded-md p-2">
+                <div class="text-[10px] text-pink-700 text-pink-300 font-medium">
                   Spores
                 </div>
-                <div class="text-sm font-bold text-pink-900 dark:text-pink-100">
+                <div class="text-sm font-bold text-pink-900 text-pink-100">
                   {@mycelial_health.context_spores}
                 </div>
               </div>
@@ -480,11 +480,11 @@ defmodule PrismaticWeb.AiAssistantLive do
       
     <!-- Error Message -->
       <%= if @error_message do %>
-        <div class="flex-shrink-0 bg-red-50 dark:bg-red-900 border-b border-red-200 dark:border-red-800 px-4 py-3">
+        <div class="flex-shrink-0 bg-red-50 bg-red-500/10 border-b border-red-500/20 px-4 py-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
               <svg
-                class="w-5 h-5 text-red-600 dark:text-red-400"
+                class="w-5 h-5 text-red-400"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.AiAssistantLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              <span class="text-sm text-red-800 dark:text-red-200">{@error_message}</span>
+              <span class="text-sm text-red-800 text-red-300">{@error_message}</span>
             </div>
             <button
               type="button"
@@ -521,7 +521,7 @@ defmodule PrismaticWeb.AiAssistantLive do
             <div class={
               if message.role == :user,
                 do: "max-w-3xl px-4 py-3 bg-blue-600 text-white rounded-lg shadow-sm",
-                else: "max-w-3xl px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg shadow-sm"
+                else: "max-w-3xl px-4 py-3 bg-white/[0.03] text-white rounded-lg shadow-sm"
             }>
               <div class="flex items-center justify-between mb-1">
                 <div class="text-sm font-semibold">
@@ -533,7 +533,7 @@ defmodule PrismaticWeb.AiAssistantLive do
                   </div>
                 <% end %>
               </div>
-              <div class="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+              <div class="prose prose-sm prose-invert max-w-none whitespace-pre-wrap">
                 {message.content}
                 <%= if @streaming && message.id == @streaming_message_id do %>
                   <span class="inline-block w-2 h-4 ml-1 bg-current animate-pulse"></span>
@@ -545,7 +545,7 @@ defmodule PrismaticWeb.AiAssistantLive do
       </div>
       
     <!-- Input -->
-      <div class="flex-shrink-0 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+      <div class="flex-shrink-0 border-t border-white/5 bg-white/[0.03] p-4">
         <form phx-submit="send_message">
           <div class="flex space-x-3">
             <textarea
@@ -555,7 +555,7 @@ defmodule PrismaticWeb.AiAssistantLive do
               value={@input_value}
               placeholder={input_placeholder(@agent_type)}
               disabled={@streaming}
-              class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+              class="flex-1 px-4 py-3 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/[0.03] text-white resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             >
             </textarea>
             <button

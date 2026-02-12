@@ -20,9 +20,9 @@ defmodule PrismaticWeb.Components.TypographyComponents do
   - Caption: text-xs font-medium
 
   Color System (Flowbite Blue Scale):
-  - Primary Text: text-gray-900 dark:text-white
-  - Secondary Text: text-gray-600 dark:text-gray-400
-  - Muted Text: text-gray-500 dark:text-gray-500
+  - Primary Text: text-white
+  - Secondary Text: text-gray-400
+  - Muted Text: text-gray-500 text-gray-500
   """
 
   use Phoenix.Component
@@ -69,10 +69,10 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     color_classes =
       case assigns.color do
-        :primary -> "text-gray-900 dark:text-white"
-        :secondary -> "text-gray-700 dark:text-gray-300"
-        :muted -> "text-gray-600 dark:text-gray-400"
-        :accent -> "text-indigo-600 dark:text-indigo-400"
+        :primary -> "text-white"
+        :secondary -> "text-gray-300"
+        :muted -> "text-gray-400"
+        :accent -> "text-indigo-400"
       end
 
     tracking_classes =
@@ -178,17 +178,17 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     color_classes =
       case assigns.color do
-        :primary -> "text-gray-900 dark:text-white"
-        :secondary -> "text-gray-600 dark:text-gray-400"
-        :muted -> "text-gray-500 dark:text-gray-500"
-        :accent -> "text-indigo-600 dark:text-indigo-400"
+        :primary -> "text-white"
+        :secondary -> "text-gray-400"
+        :muted -> "text-gray-500 text-gray-500"
+        :accent -> "text-indigo-400"
         # Handle string values for backward compatibility
-        "primary" -> "text-gray-900 dark:text-white"
-        "secondary" -> "text-gray-600 dark:text-gray-400"
-        "muted" -> "text-gray-500 dark:text-gray-500"
-        "accent" -> "text-indigo-600 dark:text-indigo-400"
+        "primary" -> "text-white"
+        "secondary" -> "text-gray-400"
+        "muted" -> "text-gray-500 text-gray-500"
+        "accent" -> "text-indigo-400"
         # default fallback
-        _ -> "text-gray-900 dark:text-white"
+        _ -> "text-white"
       end
 
     weight_classes =
@@ -238,17 +238,17 @@ defmodule PrismaticWeb.Components.TypographyComponents do
   def caption(assigns) do
     color_classes =
       case assigns.color do
-        :primary -> "text-gray-900 dark:text-white"
-        :secondary -> "text-gray-600 dark:text-gray-400"
-        :muted -> "text-gray-500 dark:text-gray-500"
-        :accent -> "text-indigo-600 dark:text-indigo-400"
+        :primary -> "text-white"
+        :secondary -> "text-gray-400"
+        :muted -> "text-gray-500 text-gray-500"
+        :accent -> "text-indigo-400"
         # Handle string values for backward compatibility
-        "primary" -> "text-gray-900 dark:text-white"
-        "secondary" -> "text-gray-600 dark:text-gray-400"
-        "muted" -> "text-gray-500 dark:text-gray-500"
-        "accent" -> "text-indigo-600 dark:text-indigo-400"
+        "primary" -> "text-white"
+        "secondary" -> "text-gray-400"
+        "muted" -> "text-gray-500 text-gray-500"
+        "accent" -> "text-indigo-400"
         # default fallback
-        _ -> "text-gray-900 dark:text-white"
+        _ -> "text-white"
       end
 
     weight_classes =
@@ -349,18 +349,18 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     status_classes =
       case assigns.status do
-        :success -> "text-green-600 dark:text-green-400"
-        :warning -> "text-yellow-600 dark:text-yellow-400"
-        :error -> "text-red-600 dark:text-red-400"
-        :info -> "text-indigo-600 dark:text-indigo-400"
-        nil -> "text-gray-900 dark:text-white"
+        :success -> "text-green-400"
+        :warning -> "text-yellow-400"
+        :error -> "text-red-400"
+        :info -> "text-indigo-400"
+        nil -> "text-white"
       end
 
     trend_classes =
       case assigns.trend do
-        :up -> "text-green-600 dark:text-green-400"
-        :down -> "text-red-600 dark:text-red-400"
-        :neutral -> "text-gray-600 dark:text-gray-400"
+        :up -> "text-green-400"
+        :down -> "text-red-400"
+        :neutral -> "text-gray-400"
         nil -> ""
       end
 
@@ -423,11 +423,11 @@ defmodule PrismaticWeb.Components.TypographyComponents do
 
     status_classes =
       case assigns.status do
-        :success -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-        :warning -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-        :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-        :info -> "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-        :neutral -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        :success -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        :warning -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        :info -> "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+        :neutral -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
       end
 
     final_classes =

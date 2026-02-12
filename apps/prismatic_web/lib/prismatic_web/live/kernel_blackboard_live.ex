@@ -110,12 +110,12 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     <.kernel_layout current_tab="blackboard" page_title="Blackboard">
       <div class="space-y-6">
         <!-- Status Summary -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-white">
               Blackboard Status
             </h2>
-            <div :if={@loading} class="flex items-center text-blue-600 dark:text-blue-400">
+            <div :if={@loading} class="flex items-center text-blue-400">
               <svg
                 class="animate-spin -ml-1 mr-3 h-5 w-5"
                 xmlns="http://www.w3.org/2000/svg"
@@ -144,34 +144,34 @@ defmodule PrismaticWeb.KernelBlackboardLive do
 
           <div :if={@metrics} class="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div class="text-center">
-              <div class="text-2xl font-bold text-gray-900 dark:text-white">
+              <div class="text-2xl font-bold text-white">
                 {@metrics.message_count}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Messages</div>
+              <div class="text-sm text-gray-400">Messages</div>
             </div>
             <div class="text-center">
-              <div class="text-2xl font-bold text-gray-900 dark:text-white">
+              <div class="text-2xl font-bold text-white">
                 {@metrics.namespace_count}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Namespaces</div>
+              <div class="text-sm text-gray-400">Namespaces</div>
             </div>
             <div class="text-center">
-              <div class="text-2xl font-bold text-gray-900 dark:text-white">
+              <div class="text-2xl font-bold text-white">
                 {@metrics.memory_usage_mb} MB
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Memory</div>
+              <div class="text-sm text-gray-400">Memory</div>
             </div>
             <div class="text-center">
-              <div class="text-2xl font-bold text-gray-900 dark:text-white">
+              <div class="text-2xl font-bold text-white">
                 {if @metrics.last_activity, do: "Active", else: "Idle"}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Status</div>
+              <div class="text-sm text-gray-400">Status</div>
             </div>
           </div>
         </div>
         
     <!-- Search and Filters -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1">
               <label for="search" class="sr-only">Search entries</label>
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
                   type="text"
                   name="search"
                   id="search"
-                  class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                   placeholder="Search by key pattern (use * for wildcards)"
                   value={@search_query}
                   phx-change="search"
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             <div class="sm:w-48">
               <select
                 name="namespace"
-                class="block w-full pl-3 pr-10 py-2 border border-gray-300 rounded-md leading-5 bg-white dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                class="block w-full pl-3 pr-10 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] border-white/5 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
                 phx-change="filter_namespace"
               >
                 <option value="">All Namespaces</option>
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.KernelBlackboardLive do
             <button
               type="button"
               phx-click="clear_filters"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               Clear
             </button>
@@ -215,40 +215,40 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     <!-- Namespace Stats -->
         <div
           :if={@namespace_stats && map_size(@namespace_stats) > 0}
-          class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6"
+          class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Namespace Statistics
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div
               :for={{namespace, stats} <- @namespace_stats}
-              class="border border-gray-200 dark:border-gray-600 rounded-lg p-4"
+              class="border border-white/5 rounded-lg p-4"
             >
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {namespace}
                 </span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {Float.round(stats.memory_mb, 2)} MB
                 </span>
               </div>
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-2xl font-bold text-blue-400">
                 {stats.count}
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">entries</div>
+              <div class="text-xs text-gray-400">entries</div>
             </div>
           </div>
         </div>
         
     <!-- Recent Entries -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
               Recent Entries
               <span
                 :if={@filtered_entries}
-                class="text-sm font-normal text-gray-500 dark:text-gray-400"
+                class="text-sm font-normal text-gray-400"
               >
                 ({length(@filtered_entries)} entries)
               </span>
@@ -257,46 +257,46 @@ defmodule PrismaticWeb.KernelBlackboardLive do
 
           <div :if={@filtered_entries && @filtered_entries != []} class="overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                <thead class="bg-gray-50 dark:bg-gray-700">
+              <table class="min-w-full divide-y divide-white/5">
+                <thead class="bg-white/[0.03]">
                   <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Namespace
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Key
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Value Preview
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Size
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Updated
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody class="bg-white/[0.03] divide-y divide-white/5">
                   <tr
                     :for={entry <- @filtered_entries}
-                    class="hover:bg-gray-50 dark:hover:bg-gray-700"
+                    class="hover:bg-white/5"
                   >
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                         {entry.namespace}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-white">
                       {entry.key}
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
+                    <td class="px-6 py-4 text-sm text-gray-400 max-w-xs truncate">
                       {format_value_preview(entry.value)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {format_bytes(entry.size_bytes)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {format_time_ago(entry.timestamp)}
                     </td>
                   </tr>
@@ -308,17 +308,17 @@ defmodule PrismaticWeb.KernelBlackboardLive do
     <!-- Empty State -->
           <div :if={!@filtered_entries || @filtered_entries == []} class="text-center py-12">
             <.icon name="clipboard-document-list" class="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 class="text-lg font-semibold text-white mb-2">
               No Entries Found
             </h3>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
+            <p class="text-gray-400 mb-4">
               <%= if @search_query != "" || @namespace_filter do %>
                 No entries match your current filters.
               <% else %>
                 The blackboard is currently empty.
               <% end %>
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Data is sourced from the Prismatic Kernel Blackboard ETS table.
             </p>
           </div>

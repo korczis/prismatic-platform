@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
-      <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-100 dark:from-gray-900 dark:to-purple-900">
+      <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-100 from-gray-950 to-purple-900">
         <!-- Security Warning Header -->
         <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -200,26 +200,26 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
         </div>
         
     <!-- Main Header -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
                 <.link
                   navigate="/ops"
-                  class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
                 >
                   <.icon name="hero-arrow-left" class="h-5 w-5" />
                 </.link>
                 <div class="flex items-center space-x-2">
                   <.icon
                     name="hero-cpu-chip"
-                    class="h-8 w-8 text-blue-600 dark:text-blue-400"
+                    class="h-8 w-8 text-blue-400"
                   />
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 class="text-2xl font-bold text-white">
                     Cognitive Ops Command
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                   <.icon name="hero-beaker" class="h-4 w-4 mr-1" /> AI/ML Research Grade
                 </span>
               </div>
@@ -232,37 +232,37 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
             <!-- Left Panel - Operations List -->
             <div class="xl:col-span-1">
               <!-- Statistics Panel -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
                 <div class="grid grid-cols-2 gap-3 text-xs">
-                  <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
-                    <div class="text-blue-600 dark:text-blue-400 font-medium">Total Operations</div>
-                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100">
+                  <div class="bg-blue-50 bg-blue-500/10/20 p-2 rounded">
+                    <div class="text-blue-400 font-medium">Total Operations</div>
+                    <div class="text-lg font-bold text-blue-900 text-blue-300">
                       {@statistics.total_operations}
                     </div>
                   </div>
-                  <div class="bg-purple-50 dark:bg-purple-900/20 p-2 rounded">
-                    <div class="text-purple-600 dark:text-purple-400 font-medium">Categories</div>
-                    <div class="text-lg font-bold text-purple-900 dark:text-purple-100">4</div>
+                  <div class="bg-purple-50 bg-purple-500/10/20 p-2 rounded">
+                    <div class="text-purple-400 font-medium">Categories</div>
+                    <div class="text-lg font-bold text-purple-900 text-purple-300">4</div>
                   </div>
-                  <div class="bg-green-50 dark:bg-green-900/20 p-2 rounded">
-                    <div class="text-green-600 dark:text-green-400 font-medium">Compute Hours</div>
-                    <div class="text-lg font-bold text-green-900 dark:text-green-100">
+                  <div class="bg-green-50 bg-green-500/10/20 p-2 rounded">
+                    <div class="text-green-400 font-medium">Compute Hours</div>
+                    <div class="text-lg font-bold text-green-900 text-green-300">
                       {Float.round(@statistics.estimated_compute_hours, 1)}
                     </div>
                   </div>
-                  <div class="bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded">
-                    <div class="text-yellow-600 dark:text-yellow-400 font-medium">Distributed</div>
-                    <div class="text-lg font-bold text-yellow-900 dark:text-yellow-100">24</div>
+                  <div class="bg-yellow-50 bg-yellow-500/10/20 p-2 rounded">
+                    <div class="text-yellow-400 font-medium">Distributed</div>
+                    <div class="text-lg font-bold text-yellow-900 text-yellow-300">24</div>
                   </div>
                 </div>
               </div>
               
     <!-- Category Selector -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-white mb-3">
                   Category Filter
                 </h3>
                 <div class="space-y-2">
@@ -273,9 +273,9 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
-                          do: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
+                          do: "bg-blue-500/10/30 text-blue-900 text-blue-300 font-medium",
                           else:
-                            "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                            "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -288,9 +288,9 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     class={[
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
-                        do: "bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-100 font-medium",
+                        do: "bg-blue-500/10/30 text-blue-900 text-blue-300 font-medium",
                         else:
-                          "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                          "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >
@@ -300,8 +300,8 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
               </div>
               
     <!-- Operations List -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
                 
@@ -313,7 +313,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                     phx-change="search_operations"
                     name="query"
                     value={@search_query}
-                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white"
                   />
                 </div>
 
@@ -325,17 +325,17 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       class={[
                         "w-full text-left p-3 rounded-lg border transition-all duration-200",
                         if(@selected_operation && @selected_operation.id == operation.id,
-                          do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20",
+                          do: "border-blue-500 bg-blue-50 bg-blue-500/10/20",
                           else:
-                            "border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            "border-white/10 hover:border-blue-400 hover:bg-white/5"
                         )
                       ]}
                     >
                       <div class="flex-1 min-w-0">
-                        <div class="font-medium text-gray-900 dark:text-white text-sm mb-1">
+                        <div class="font-medium text-white text-sm mb-1">
                           {operation.name}
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mb-2 line-clamp-2">
+                        <div class="text-xs text-gray-400 mb-2 line-clamp-2">
                           {operation.description}
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
@@ -345,11 +345,11 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                           <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{elem(risk_level_badge(operation.risk_assessment), 1)}"}>
                             {elem(risk_level_badge(operation.risk_assessment), 0)}
                           </span>
-                          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
                             <.icon name="hero-clock" class="h-3 w-3 mr-1" /> {operation.estimated_duration_minutes}min
                           </span>
                           <%= if operation.supports_distributed do %>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                               <.icon name="hero-server-stack" class="h-3 w-3 mr-1" /> Distributed
                             </span>
                           <% end %>
@@ -365,44 +365,44 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
                 <!-- Operation Header -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
                   <div class="flex items-start justify-between mb-4">
                     <div>
-                      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                      <h3 class="text-lg font-semibold text-white mb-2">
                         {@selected_operation.name}
                       </h3>
-                      <p class="text-sm text-gray-600 dark:text-gray-400">
+                      <p class="text-sm text-gray-400">
                         {@selected_operation.description}
                       </p>
                     </div>
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                       {category_display_name(@selected_operation.category)}
                     </span>
                   </div>
                   
     <!-- Resource Requirements -->
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
-                      <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">GPU Memory</div>
-                      <div class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                      <div class="text-xs text-gray-400 mb-1">GPU Memory</div>
+                      <div class="text-lg font-semibold text-white">
                         {@selected_operation.gpu_memory_required} GB
                       </div>
                     </div>
-                    <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
-                      <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">CPU Cores</div>
-                      <div class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                      <div class="text-xs text-gray-400 mb-1">CPU Cores</div>
+                      <div class="text-lg font-semibold text-white">
                         {@selected_operation.cpu_cores_required}
                       </div>
                     </div>
-                    <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
-                      <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">Duration</div>
-                      <div class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                      <div class="text-xs text-gray-400 mb-1">Duration</div>
+                      <div class="text-lg font-semibold text-white">
                         {format_duration(@selected_operation.estimated_duration_minutes)}
                       </div>
                     </div>
-                    <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
-                      <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">Distributed</div>
-                      <div class="text-lg font-semibold text-gray-900 dark:text-white">
+                    <div class="bg-white/[0.03] p-3 rounded-lg">
+                      <div class="text-xs text-gray-400 mb-1">Distributed</div>
+                      <div class="text-lg font-semibold text-white">
                         {if @selected_operation.supports_distributed, do: "Yes", else: "No"}
                       </div>
                     </div>
@@ -410,14 +410,14 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   
     <!-- Execution Stages -->
                   <div class="mb-6">
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                    <h4 class="text-sm font-medium text-white mb-3">
                       Execution Stages
                     </h4>
                     <div class="space-y-2">
                       <%= for stage <- @selected_operation.stages do %>
-                        <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
-                          <span class="text-sm text-gray-700 dark:text-gray-300">{stage.name}</span>
-                          <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
+                          <span class="text-sm text-gray-300">{stage.name}</span>
+                          <span class="text-xs text-gray-400">
                             ~{stage.duration_estimate_minutes}min
                           </span>
                         </div>
@@ -448,11 +448,11 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   
     <!-- Execution Results -->
                   <%= if Map.has_key?(@selected_operation, :execution_result) do %>
-                    <div class="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                      <h4 class="font-medium text-green-800 dark:text-green-200 mb-2 flex items-center">
+                    <div class="mt-6 p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+                      <h4 class="font-medium text-green-800 text-green-300 mb-2 flex items-center">
                         <.icon name="hero-check-circle" class="h-5 w-5 mr-2" /> Execution Complete
                       </h4>
-                      <div class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                      <div class="space-y-2 text-sm text-gray-300">
                         <div>
                           <strong>Execution ID:</strong> {@selected_operation.execution_result.execution_id}
                         </div>
@@ -464,10 +464,10 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         </div>
                       </div>
                       <details class="mt-3">
-                        <summary class="cursor-pointer text-sm font-medium text-blue-600 dark:text-blue-400">
+                        <summary class="cursor-pointer text-sm font-medium text-blue-400">
                           View Full Results
                         </summary>
-                        <pre class="mt-2 text-xs text-gray-600 dark:text-gray-300 overflow-auto max-h-64 p-2 bg-white dark:bg-gray-800 rounded">{Jason.encode!(@selected_operation.execution_result.data, pretty: true)}</pre>
+                        <pre class="mt-2 text-xs text-gray-300 overflow-auto max-h-64 p-2 bg-white/[0.03] rounded">{Jason.encode!(@selected_operation.execution_result.data, pretty: true)}</pre>
                       </details>
                     </div>
                   <% end %>
@@ -475,38 +475,38 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                 
     <!-- Resource Allocation (if active) -->
                 <%= if @resource_allocation do %>
-                  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                    <h4 class="font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+                  <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                    <h4 class="font-medium text-white mb-4 flex items-center">
                       <.icon name="hero-chart-bar" class="h-5 w-5 mr-2 text-blue-600" /> Resource Utilization
                     </h4>
                     <div class="grid grid-cols-2 gap-4">
                       <div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                        <div class="text-xs text-gray-400 mb-1">
                           GPU Utilization
                         </div>
-                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="w-full bg-white/10 rounded-full h-2">
                           <div
                             class="bg-blue-600 h-2 rounded-full"
                             style={"width: #{@resource_allocation.gpu_utilization}%"}
                           >
                           </div>
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        <div class="text-xs text-gray-400 mt-1">
                           {@resource_allocation.gpu_utilization}%
                         </div>
                       </div>
                       <div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                        <div class="text-xs text-gray-400 mb-1">
                           CPU Utilization
                         </div>
-                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="w-full bg-white/10 rounded-full h-2">
                           <div
                             class="bg-green-600 h-2 rounded-full"
                             style={"width: #{@resource_allocation.cpu_utilization}%"}
                           >
                           </div>
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        <div class="text-xs text-gray-400 mt-1">
                           {@resource_allocation.cpu_utilization}%
                         </div>
                       </div>
@@ -514,12 +514,12 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                   </div>
                 <% end %>
               <% else %>
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-12 text-center">
+                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-12 text-center">
                   <.icon name="hero-cpu-chip" class="h-16 w-16 text-blue-400 mx-auto mb-4" />
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  <h3 class="text-lg font-medium text-white mb-2">
                     No Operation Selected
                   </h3>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     Select a cognitive operation to begin authorization workflow.
                   </p>
                 </div>
@@ -587,26 +587,26 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
   defp category_display_name(:cognitive_analysis), do: "Cognitive Analysis"
 
   defp authorization_level_badge(:level_1_routine),
-    do: {"L1 - Routine", "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"}
+    do: {"L1 - Routine", "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"}
 
   defp authorization_level_badge(:level_2_sensitive),
-    do: {"L2 - Sensitive", "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"}
+    do: {"L2 - Sensitive", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
 
   defp authorization_level_badge(:level_3_critical),
-    do: {"L3 - Critical", "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"}
+    do: {"L3 - Critical", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
 
   defp authorization_level_badge(:level_4_supreme),
-    do: {"L4 - Supreme", "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"}
+    do: {"L4 - Supreme", "bg-red-100 text-red-800 bg-red-500/10 text-red-300"}
 
-  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"}
+  defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800 bg-green-500/10 text-green-300"}
 
   defp risk_level_badge(:medium),
-    do: {"Medium Risk", "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"}
+    do: {"Medium Risk", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
 
   defp risk_level_badge(:high),
-    do: {"High Risk", "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"}
+    do: {"High Risk", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
 
-  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"}
+  defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800 bg-red-500/10 text-red-300"}
 
   defp format_duration(minutes) when minutes < 60, do: "#{minutes}min"
 

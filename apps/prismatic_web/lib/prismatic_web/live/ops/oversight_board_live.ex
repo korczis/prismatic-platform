@@ -135,22 +135,22 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <div class="mb-6">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               {@page_title}
             </h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Comprehensive governance, oversight, and strategic management dashboard
             </p>
           </div>
           <div class="flex items-center space-x-4">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
               Live Governance
             </span>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Last updated: {DateTime.utc_now() |> DateTime.truncate(:second)}
             </div>
           </div>
@@ -158,50 +158,50 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         
     <!-- Quick Stats -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-            <div class="text-sm font-medium text-green-600 dark:text-green-400">
+          <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+            <div class="text-sm font-medium text-green-400">
               Governance Score
             </div>
-            <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+            <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
               {@governance_score}%
             </div>
-            <div class="mt-1 text-xs text-green-600 dark:text-green-400">
+            <div class="mt-1 text-xs text-green-400">
               +2.1% from last quarter
             </div>
           </div>
 
-          <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-            <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+          <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+            <div class="text-sm font-medium text-yellow-400">
               Pending Reviews
             </div>
-            <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+            <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
               {@pending_reviews}
             </div>
-            <div class="mt-1 text-xs text-yellow-600 dark:text-yellow-400">
+            <div class="mt-1 text-xs text-yellow-400">
               Avg. review time: 2.3 days
             </div>
           </div>
 
-          <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6">
-            <div class="text-sm font-medium text-red-600 dark:text-red-400">
+          <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+            <div class="text-sm font-medium text-red-400">
               Compliance Issues
             </div>
-            <div class="mt-2 text-3xl font-bold text-red-900 dark:text-red-100">
+            <div class="mt-2 text-3xl font-bold text-red-900 text-red-300">
               {@compliance_violations}
             </div>
-            <div class="mt-1 text-xs text-red-600 dark:text-red-400">
+            <div class="mt-1 text-xs text-red-400">
               -67% from last month
             </div>
           </div>
 
-          <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-            <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+            <div class="text-sm font-medium text-blue-400">
               Board Members Active
             </div>
-            <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+            <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
               {@board_members |> length()}
             </div>
-            <div class="mt-1 text-xs text-blue-600 dark:text-blue-400">
+            <div class="mt-1 text-xs text-blue-400">
               100% attendance rate
             </div>
           </div>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
       
     <!-- Tab Navigation -->
       <div class="mb-6">
-        <div class="border-b border-gray-200 dark:border-gray-700">
+        <div class="border-b border-white/5">
           <nav class="-mb-px flex space-x-8">
             <button
               phx-click="switch_tab"
@@ -218,9 +218,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "overview",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -232,9 +232,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "approvals",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -246,9 +246,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "compliance",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -260,9 +260,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               class={[
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@selected_tab == "meetings",
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -277,8 +277,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "overview" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Governance Trends Chart -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Governance Performance Trends
               </h3>
               <div
@@ -292,13 +292,13 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Risk Heat Map -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Risk Assessment Heat Map
               </h3>
               <div class="space-y-2">
                 <%= for risk <- @risk_heat_map do %>
-                  <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <div class="flex items-center justify-between p-3 rounded-lg bg-white/[0.03]">
                     <div class="flex items-center space-x-3">
                       <div class={[
                         "w-3 h-3 rounded-full",
@@ -309,15 +309,15 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         end
                       ]}>
                       </div>
-                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      <span class="text-sm font-medium text-white">
                         {risk.category}
                       </span>
                     </div>
                     <div class="text-right">
-                      <div class="text-sm font-semibold text-gray-900 dark:text-white">
+                      <div class="text-sm font-semibold text-white">
                         {risk.score}%
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         {risk.trend}
                       </div>
                     </div>
@@ -328,41 +328,41 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
           </div>
           
     <!-- Strategic Initiatives -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-medium text-white">
                 Strategic Initiatives
               </h3>
             </div>
             <div class="p-6">
               <div class="space-y-4">
                 <%= for initiative <- @strategic_initiatives do %>
-                  <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-700">
+                  <div class="flex items-center justify-between p-4 rounded-lg bg-white/[0.03]">
                     <div class="flex-1">
                       <div class="flex items-center space-x-3">
-                        <h4 class="font-medium text-gray-900 dark:text-white">
+                        <h4 class="font-medium text-white">
                           {initiative.title}
                         </h4>
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case initiative.status do
-                            "on_track" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                            "at_risk" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                            "delayed" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                            "on_track" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                            "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                            "delayed" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.replace(initiative.status, "_", " ") |> String.capitalize()}
                         </span>
                       </div>
-                      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                      <p class="mt-1 text-sm text-gray-400">
                         {initiative.description}
                       </p>
                     </div>
                     <div class="ml-4 flex-shrink-0">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {initiative.completion}%
                       </div>
-                      <div class="mt-1 w-24 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+                      <div class="mt-1 w-24 bg-white/10 rounded-full h-2 bg-white/5">
                         <div class="bg-blue-600 h-2 rounded-full" style={"width: #{initiative.completion}%"}></div>
                       </div>
                     </div>
@@ -374,50 +374,50 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <% end %>
 
         <%= if @selected_tab == "approvals" do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-medium text-white">
                 Active Approval Workflows
               </h3>
             </div>
             <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                <thead class="bg-gray-50 dark:bg-gray-900">
+              <table class="min-w-full divide-y divide-white/5">
+                <thead class="bg-gray-950">
                   <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Decision
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Requestor
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Priority
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Status
                     </th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody class="bg-white/[0.03] divide-y divide-white/5">
                   <%= for workflow <- @approval_workflows do %>
                     <tr>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                         {workflow.title}
                       </td>
-                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                         {workflow.requestor}
                       </td>
                       <td class="px-6 py-4 whitespace-nowrap">
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case workflow.priority do
-                            "critical" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                            "high" -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-                            "medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                            "low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                            "critical" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                            "high" -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+                            "medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                            "low" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
                           end
                         ]}>
                           {String.capitalize(workflow.priority)}
@@ -427,9 +427,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case workflow.status do
-                            "pending" -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                            "approved" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                            "rejected" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                            "pending" -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                            "approved" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                            "rejected" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.capitalize(workflow.status)}
@@ -440,14 +440,14 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                           <button
                             phx-click="approve_decision"
                             phx-value-decision_id={workflow.id}
-                            class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                            class="text-green-600 hover:text-green-900 text-green-400 hover:text-green-300"
                           >
                             Approve
                           </button>
                           <button
                             phx-click="escalate_issue"
                             phx-value-issue_id={workflow.id}
-                            class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300"
+                            class="text-yellow-600 hover:text-yellow-900 text-yellow-400 hover:text-yellow-300"
                           >
                             Escalate
                           </button>
@@ -464,8 +464,8 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "compliance" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Compliance Metrics Chart -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Compliance Score Trends
               </h3>
               <div
@@ -479,26 +479,26 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Policy Effectiveness -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-medium text-white mb-4">
                 Policy Effectiveness
               </h3>
               <div class="space-y-4">
                 <%= for policy <- @policy_effectiveness do %>
                   <div class="flex items-center justify-between">
                     <div class="flex-1">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {policy.name}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Last updated: {policy.last_updated}
                       </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {policy.effectiveness}%
                       </div>
-                      <div class="w-16 bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+                      <div class="w-16 bg-white/10 rounded-full h-2 bg-white/5">
                         <div class="bg-blue-600 h-2 rounded-full" style={"width: #{policy.effectiveness}%"}></div>
                       </div>
                     </div>
@@ -512,24 +512,24 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
         <%= if @selected_tab == "meetings" do %>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Upcoming Meetings -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">
                   Upcoming Board Meetings
                 </h3>
               </div>
               <div class="p-6">
                 <div class="space-y-4">
                   <%= for meeting <- @upcoming_meetings do %>
-                    <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-700">
+                    <div class="flex items-center justify-between p-4 rounded-lg bg-white/[0.03]">
                       <div class="flex-1">
-                        <h4 class="font-medium text-gray-900 dark:text-white">
+                        <h4 class="font-medium text-white">
                           {meeting.title}
                         </h4>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                        <p class="text-sm text-gray-400">
                           {meeting.date} at {meeting.time}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <p class="text-xs text-gray-400">
                           {meeting.attendees} attendees
                         </p>
                       </div>
@@ -537,9 +537,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         <span class={[
                           "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                           case meeting.status do
-                            "confirmed" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                            "tentative" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                            "cancelled" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                            "confirmed" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                            "tentative" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                            "cancelled" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                           end
                         ]}>
                           {String.capitalize(meeting.status)}
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                   <button
                     phx-click="schedule_meeting"
                     phx-value-topic="Strategic Planning"
-                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 bg-blue-500 hover:bg-blue-600"
                   >
                     Schedule New Meeting
                   </button>
@@ -562,9 +562,9 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
             </div>
             
     <!-- Board Member Status -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">
                   Board Member Status
                 </h3>
               </div>
@@ -580,15 +580,15 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
                         </div>
                       </div>
                       <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                        <p class="text-sm font-medium text-white">
                           {member.name}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <p class="text-xs text-gray-400">
                           {member.role}
                         </p>
                       </div>
                       <div class="flex-shrink-0 text-right">
-                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <p class="text-xs text-gray-400">
                           Last active: {member.last_active}
                         </p>
                       </div>
@@ -609,13 +609,13 @@ defmodule PrismaticWeb.Ops.OversightBoardLive do
               "mb-2 rounded-lg shadow-lg p-4",
               case alert.severity do
                 "critical" ->
-                  "bg-red-100 border border-red-400 text-red-700 dark:bg-red-900 dark:border-red-600 dark:text-red-200"
+                  "bg-red-100 border border-red-400 text-red-700 bg-red-500/10 border-red-600 text-red-300"
 
                 "warning" ->
-                  "bg-yellow-100 border border-yellow-400 text-yellow-700 dark:bg-yellow-900 dark:border-yellow-600 dark:text-yellow-200"
+                  "bg-yellow-100 border border-yellow-400 text-yellow-700 bg-yellow-500/10 border-yellow-600 text-yellow-300"
 
                 "info" ->
-                  "bg-blue-100 border border-blue-400 text-blue-700 dark:bg-blue-900 dark:border-blue-600 dark:text-blue-200"
+                  "bg-blue-100 border border-blue-400 text-blue-700 bg-blue-500/10 border-blue-600 text-blue-300"
               end
             ]}>
               <div class="flex justify-between items-start">

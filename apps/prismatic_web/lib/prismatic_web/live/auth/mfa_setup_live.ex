@@ -175,9 +175,9 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_user={@current_user}>
-      <div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mx-auto">
-          <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+          <div class="bg-white/[0.03]-lg rounded-lg overflow-hidden">
             <!-- Header -->
             <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8">
               <h1 class="text-3xl font-bold text-white">Multi-Factor Authentication</h1>
@@ -236,13 +236,13 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       </div>
 
       <div class="prose max-w-none">
-        <h3 class="text-lg font-medium text-gray-900">What is MFA?</h3>
+        <h3 class="text-lg font-medium text-white">What is MFA?</h3>
         <p class="text-gray-600">
           Multi-Factor Authentication adds an extra layer of security by requiring a verification
           code from your mobile device in addition to your password when signing in.
         </p>
 
-        <h3 class="text-lg font-medium text-gray-900 mt-6">How it works</h3>
+        <h3 class="text-lg font-medium text-white mt-6">How it works</h3>
         <ol class="text-gray-600 space-y-2">
           <li>
             Install an authenticator app on your mobile device (Google Authenticator, Authy, etc.)
@@ -269,25 +269,25 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
     ~H"""
     <div class="space-y-6">
       <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Step 1: Scan QR Code</h3>
+        <h3 class="text-lg font-medium text-white mb-4">Step 1: Scan QR Code</h3>
         <p class="text-gray-600 mb-6">
           Scan this QR code with your authenticator app:
         </p>
 
-        <div class="flex justify-center bg-white p-8 border-2 border-gray-200 rounded-lg">
+        <div class="flex justify-center bg-white/[0.03] p-8 border-2 border-white/5 rounded-lg">
           {Phoenix.HTML.raw(@qr_code)}
         </div>
       </div>
 
       <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-2">Or enter this code manually:</h3>
-        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
-          <code class="text-lg font-mono text-gray-900 tracking-wider">{@secret}</code>
+        <h3 class="text-lg font-medium text-white mb-2">Or enter this code manually:</h3>
+        <div class="bg-white/[0.03] p-4 rounded-lg border border-white/5">
+          <code class="text-lg font-mono text-white tracking-wider">{@secret}</code>
         </div>
       </div>
 
       <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Step 2: Verify Setup</h3>
+        <h3 class="text-lg font-medium text-white mb-4">Step 2: Verify Setup</h3>
         <p class="text-gray-600 mb-4">
           Enter the 6-digit code from your authenticator app to verify:
         </p>
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
               pattern="[0-9]{6}"
               maxlength="6"
               placeholder="000000"
-              class="flex-1 text-center text-2xl tracking-widest font-mono rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+              class="flex-1 text-center text-2xl tracking-widest font-mono rounded-lg border-white/10 focus:border-blue-500 focus:ring-blue-500"
               required
               autofocus
             />
@@ -344,11 +344,11 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       </div>
 
       <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Your Backup Codes</h3>
-        <div class="bg-gray-50 p-6 rounded-lg border-2 border-gray-200">
+        <h3 class="text-lg font-medium text-white mb-4">Your Backup Codes</h3>
+        <div class="bg-white/[0.03] p-6 rounded-lg border-2 border-white/5">
           <div class="grid grid-cols-2 gap-4 font-mono text-lg">
             <%= for code <- MFA.format_backup_codes(@backup_codes) do %>
-              <div class="bg-white px-4 py-3 rounded border border-gray-300 text-center">
+              <div class="bg-white px-4 py-3 rounded border border-white/10 text-center">
                 {code}
               </div>
             <% end %>
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div class="flex gap-4 pt-6 border-t">
         <button
           phx-click="download_backup_codes"
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-arrow-down-tray" class="h-5 w-5 mr-2" /> Download Codes
         </button>
@@ -390,21 +390,21 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
         </div>
       </div>
 
-      <div class="bg-gray-50 p-6 rounded-lg">
+      <div class="bg-white/[0.03] p-6 rounded-lg">
         <dl class="space-y-4">
           <div>
             <dt class="text-sm font-medium text-gray-500">Status</dt>
-            <dd class="mt-1 text-sm text-gray-900">Active</dd>
+            <dd class="mt-1 text-sm text-white">Active</dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Enabled On</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {Calendar.strftime(@user.mfa_enabled_at, "%B %d, %Y at %I:%M %p")}
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Backup Codes</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {length(@user.mfa_backup_codes)} remaining
             </dd>
           </div>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Auth.MfaSetupLive do
       <div class="flex gap-4 pt-6 border-t">
         <button
           phx-click="regenerate_backup_codes"
-          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="flex-1 inline-flex justify-center items-center px-6 py-3 border border-white/10 text-base font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Regenerate Backup Codes
         </button>

@@ -467,8 +467,8 @@ defmodule PrismaticWeb.KernelAdrLive do
   defp get_status_bg("proposed"), do: "bg-blue-100 text-blue-800"
   defp get_status_bg("draft"), do: "bg-yellow-100 text-yellow-800"
   defp get_status_bg("rejected"), do: "bg-red-100 text-red-800"
-  defp get_status_bg("superseded"), do: "bg-gray-100 text-gray-800"
-  defp get_status_bg(_), do: "bg-gray-100 text-gray-800"
+  defp get_status_bg("superseded"), do: "bg-gray-100 text-gray-200"
+  defp get_status_bg(_), do: "bg-gray-100 text-gray-200"
 
   defp get_impact_color("critical"), do: "text-red-600"
   defp get_impact_color("high"), do: "text-orange-600"
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -514,29 +514,29 @@ defmodule PrismaticWeb.KernelAdrLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Search and Filters -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
             <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
               <!-- Search -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Search ADRs</label>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Search ADRs</label>
                 <input
                   type="text"
                   phx-change="search"
                   name="query"
                   value={@search_query}
                   placeholder="Search by title, context, or decision..."
-                  class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
               
     <!-- Status Filter -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
                 <select
                   phx-change="filter_status"
                   name="status"
-                  class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                 >
                   <option value="all" selected={@filter_status == "all"}>All Status</option>
                   <option value="draft" selected={@filter_status == "draft"}>Draft</option>
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -562,12 +562,12 @@ defmodule PrismaticWeb.KernelAdrLive do
     <!-- ADR List -->
         <div class="space-y-6">
           <%= for adr <- @adrs do %>
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 hover:shadow-lg transition-shadow">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
                   <div class="flex items-center space-x-3 mb-3">
                     <.icon name={get_category_icon(adr.category)} class="w-5 h-5 text-indigo-500" />
-                    <h3 class="text-lg font-semibold text-gray-900">{adr.title}</h3>
+                    <h3 class="text-lg font-semibold text-white">{adr.title}</h3>
                     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_bg(adr.status)}"}>
                       {String.upcase(adr.status)}
                     </span>
@@ -604,9 +604,9 @@ defmodule PrismaticWeb.KernelAdrLive do
           <% end %>
 
           <%= if @adrs == [] do %>
-            <div class="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
+            <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
               <.icon name="hero-document-text" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 class="text-sm font-medium text-gray-900 mb-2">No ADRs found</h3>
+              <h3 class="text-sm font-medium text-white mb-2">No ADRs found</h3>
               <p class="text-sm text-gray-500">
                 <%= if @search_query != "" || @filter_status != "all" do %>
                   Try adjusting your search or filter criteria.
@@ -626,7 +626,7 @@ defmodule PrismaticWeb.KernelAdrLive do
   @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -654,12 +654,12 @@ defmodule PrismaticWeb.KernelAdrLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- ADR Summary Card -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between mb-6">
             <div class="flex items-center space-x-3">
               <.icon name={get_category_icon(@selected_adr.category)} class="w-8 h-8 text-indigo-500" />
               <div>
-                <h2 class="text-xl font-semibold text-gray-900">{@selected_adr.title}</h2>
+                <h2 class="text-xl font-semibold text-white">{@selected_adr.title}</h2>
                 <p class="text-sm text-gray-500">
                   {String.capitalize(@selected_adr.category)} • {String.capitalize(@selected_adr.impact)} Impact
                 </p>
@@ -687,31 +687,31 @@ defmodule PrismaticWeb.KernelAdrLive do
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <div>
               <p class="text-sm text-gray-500">Created</p>
-              <p class="font-medium text-gray-900">{format_timestamp(@selected_adr.created_at)}</p>
+              <p class="font-medium text-white">{format_timestamp(@selected_adr.created_at)}</p>
             </div>
             <div>
               <p class="text-sm text-gray-500">Author</p>
-              <p class="font-medium text-gray-900">{@selected_adr.author}</p>
+              <p class="font-medium text-white">{@selected_adr.author}</p>
             </div>
             <div>
               <p class="text-sm text-gray-500">Last Updated</p>
-              <p class="font-medium text-gray-900">{format_timestamp(@selected_adr.updated_at)}</p>
+              <p class="font-medium text-white">{format_timestamp(@selected_adr.updated_at)}</p>
             </div>
             <div>
               <p class="text-sm text-gray-500">Related Operations</p>
-              <p class="font-medium text-gray-900">{length(@selected_adr.related_operations)}</p>
+              <p class="font-medium text-white">{length(@selected_adr.related_operations)}</p>
             </div>
           </div>
         </div>
         
     <!-- Tabbed Interface -->
         <div class="mb-6">
-          <div class="border-b border-gray-200">
+          <div class="border-b border-white/5">
             <nav class="flex space-x-8" aria-label="Tabs">
               <button
                 phx-click="switch_tab"
                 phx-value-tab="overview"
-                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 📋 Overview
               </button>
@@ -719,7 +719,7 @@ defmodule PrismaticWeb.KernelAdrLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="impact"
-                class={"#{if @active_tab == :impact, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :impact, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 📊 Impact Analysis
               </button>
@@ -727,7 +727,7 @@ defmodule PrismaticWeb.KernelAdrLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="alternatives"
-                class={"#{if @active_tab == :alternatives, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :alternatives, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 🔄 Alternatives
               </button>
@@ -735,7 +735,7 @@ defmodule PrismaticWeb.KernelAdrLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="implementation"
-                class={"#{if @active_tab == :implementation, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :implementation, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 ⚙️ Implementation
               </button>
@@ -761,22 +761,22 @@ defmodule PrismaticWeb.KernelAdrLive do
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Context and Decision -->
         <div class="space-y-6">
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Context</h3>
-            <p class="text-gray-700 whitespace-pre-wrap">{@selected_adr.context}</p>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Context</h3>
+            <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.context}</p>
           </div>
 
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Decision</h3>
-            <p class="text-gray-700 whitespace-pre-wrap">{@selected_adr.decision}</p>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Decision</h3>
+            <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.decision}</p>
           </div>
         </div>
         
     <!-- Consequences and Analysis -->
         <div class="space-y-6">
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Consequences</h3>
-            <p class="text-gray-700 whitespace-pre-wrap">{@selected_adr.consequences}</p>
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Consequences</h3>
+            <p class="text-gray-300 whitespace-pre-wrap">{@selected_adr.consequences}</p>
           </div>
           
     <!-- AI Analysis Results -->
@@ -830,9 +830,9 @@ defmodule PrismaticWeb.KernelAdrLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analysis Controls -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-gray-900">
+          <h3 class="text-lg font-semibold text-white">
             {String.capitalize(to_string(@analysis_tab))} Analysis
           </h3>
           <button
@@ -858,7 +858,7 @@ defmodule PrismaticWeb.KernelAdrLive do
 
           <div class="space-y-4">
             <%= for {section, data} <- analysis do %>
-              <div class="bg-white rounded-lg p-4">
+              <div class="bg-white/[0.03] rounded-lg p-4">
                 <h5 class="text-sm font-medium text-blue-800 mb-3">
                   {String.capitalize(to_string(section))}
                 </h5>
@@ -883,9 +883,9 @@ defmodule PrismaticWeb.KernelAdrLive do
           </div>
         </div>
       <% else %>
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg p-8 text-center">
           <.icon name="hero-magnifying-glass" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h4 class="text-sm font-medium text-gray-900 mb-2">No Deep Analysis Available</h4>
+          <h4 class="text-sm font-medium text-white mb-2">No Deep Analysis Available</h4>
           <p class="text-sm text-gray-500 mb-4">
             Run deep analysis to get detailed insights about this ADR's {to_string(@analysis_tab)} aspects.
           </p>

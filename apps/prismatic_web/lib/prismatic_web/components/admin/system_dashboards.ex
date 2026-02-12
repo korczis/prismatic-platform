@@ -33,10 +33,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             System Overview
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Real-time platform health and performance metrics
           </p>
         </div>
@@ -44,7 +44,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <div class="flex items-center space-x-4">
           <div class="flex items-center space-x-2">
             <div class="h-3 w-3 bg-green-400 rounded-full animate-pulse"></div>
-            <span class="text-sm text-gray-600 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               All Systems Operational
             </span>
           </div>
@@ -96,9 +96,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     <!-- System Health Components -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Component Health Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <div class="p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Component Health
             </h2>
             <div class="space-y-4">
@@ -113,9 +113,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
         
     <!-- Recent Activity -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <div class="p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Recent Activity
             </h2>
             <div class="space-y-3">
@@ -128,13 +128,13 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Performance Charts -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Performance Trends
           </h2>
-          <div class="h-64 bg-gray-50 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-            <p class="text-gray-500 dark:text-gray-400">
+          <div class="h-64 bg-white/[0.03] rounded-lg flex items-center justify-center">
+            <p class="text-gray-400">
               Real-time performance charts will be rendered here
             </p>
           </div>
@@ -159,10 +159,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Agent Ecosystem
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Monitor and manage the 187+ agent coordination system
           </p>
         </div>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
             Deploy Agent
           </button>
-          <button class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+          <button class="px-4 py-2 border border-white/10 text-gray-300 rounded-lg hover:bg-white/5">
             Coordination Report
           </button>
         </div>
@@ -205,27 +205,27 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Active Societies -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Active Societies
             </h2>
-            <button class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700">
+            <button class="text-indigo-400 hover:text-indigo-700">
               View All →
             </button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Society cards will be rendered here -->
-            <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
-              <h3 class="font-medium text-gray-900 dark:text-white">OSINT Society</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <div class="p-4 border border-white/5 rounded-lg">
+              <h3 class="font-medium text-white">OSINT Society</h3>
+              <p class="text-sm text-gray-400 mt-1">
                 15 active agents • Processing investigations
               </p>
               <div class="mt-2 flex items-center space-x-2">
                 <div class="h-2 w-2 bg-green-400 rounded-full"></div>
-                <span class="text-xs text-green-600 dark:text-green-400">Active</span>
+                <span class="text-xs text-green-400">Active</span>
               </div>
             </div>
           </div>
@@ -250,10 +250,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Reasoning & Epistemic Graph
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Visualize belief propagation, contradictions, and inference activity
           </p>
         </div>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <div class="flex items-center space-x-4">
           <div class="flex items-center space-x-2">
             <div class="h-3 w-3 bg-blue-400 rounded-full animate-pulse"></div>
-            <span class="text-sm text-gray-600 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               Coherence: 92.4%
             </span>
           </div>
@@ -311,27 +311,27 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Graph Visualization -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Epistemic Graph Visualization
             </h2>
             <div class="flex items-center space-x-2">
-              <button class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
+              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
                 Beliefs
               </button>
-              <button class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
+              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
                 Contradictions
               </button>
-              <button class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
+              <button class="px-3 py-1 text-sm bg-white/5 text-gray-300 rounded">
                 Relations
               </button>
             </div>
           </div>
 
-          <div class="h-96 bg-gray-50 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-            <p class="text-gray-500 dark:text-gray-400">
+          <div class="h-96 bg-white/[0.03] rounded-lg flex items-center justify-center">
+            <p class="text-gray-400">
               Interactive epistemic graph will be rendered here with CytoscapeJS
             </p>
           </div>
@@ -356,10 +356,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Blackboard System
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Monitor shared context, agent coordination, and distributed state
           </p>
         </div>
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
             Clear Frame
           </button>
-          <button class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+          <button class="px-4 py-2 border border-white/10 text-gray-300 rounded-lg hover:bg-white/5">
             Export State
           </button>
         </div>
@@ -416,9 +416,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     <!-- Active Topics and Frames -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Active Topics -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <div class="p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Active Topics
             </h2>
             <div class="space-y-3">
@@ -451,9 +451,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
         
     <!-- Recent Activity -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <div class="p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Recent Frame Activity
             </h2>
             <div class="space-y-3 max-h-64 overflow-y-auto">
@@ -480,10 +480,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     ~H"""
     <div class="p-8">
       <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-2xl font-bold text-white">
           Search Results
         </h1>
-        <p class="text-gray-600 dark:text-gray-400 mt-1">
+        <p class="text-gray-400 mt-1">
           Found {length(@results)} results for "{@query}"
         </p>
       </div>
@@ -496,10 +496,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <%= if @results == [] do %>
           <div class="text-center py-12">
             <.icon name="hero-magnifying-glass" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+            <h3 class="text-lg font-medium text-white mb-2">
               No results found
             </h3>
-            <p class="text-gray-600 dark:text-gray-400">
+            <p class="text-gray-400">
               Try adjusting your search terms or explore different subsystems
             </p>
           </div>
@@ -524,10 +524,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Storage & Data Systems
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Multi-adapter storage status, migrations, and performance analytics
           </p>
         </div>
@@ -570,13 +570,13 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Active Migrations -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Active Migrations
             </h2>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               {@migration_status.active_count} in progress
             </span>
           </div>
@@ -584,23 +584,23 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <%= if @migration_status.active_count > 0 do %>
             <div class="space-y-4">
               <%= for migration <- @migration_status.active_migrations do %>
-                <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                <div class="p-4 border border-white/5 rounded-lg">
                   <div class="flex items-center justify-between mb-2">
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="font-medium text-white">
                       {migration.name}
                     </span>
-                    <span class="text-sm text-gray-600 dark:text-gray-400">
+                    <span class="text-sm text-gray-400">
                       {migration.progress}%
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                  <div class="w-full bg-white/10 rounded-full h-2">
                     <div
                       class="bg-indigo-600 h-2 rounded-full"
                       style={"width: #{migration.progress}%"}
                     >
                     </div>
                   </div>
-                  <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                  <div class="mt-2 text-sm text-gray-400">
                     {migration.source} → {migration.destination} • {migration.records_migrated} records
                   </div>
                 </div>
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <% else %>
             <div class="text-center py-8">
               <.icon name="hero-check-circle" class="h-12 w-12 text-green-500 mx-auto mb-3" />
-              <p class="text-gray-600 dark:text-gray-400">
+              <p class="text-gray-400">
                 No active migrations. All storage systems synchronized.
               </p>
             </div>
@@ -618,11 +618,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Data Flow Visualization -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Data Flow Analytics
         </h2>
-        <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+        <div class="h-64 flex items-center justify-center text-gray-400">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="h-16 w-16 mx-auto mb-3 text-gray-400" />
             <p>Chart.js visualization: Real-time data flow across adapters</p>
@@ -650,16 +650,16 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Quality & Operations
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             Code quality gates, static analysis, and operational metrics
           </p>
         </div>
 
         <div class="flex items-center space-x-4">
-          <button class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg shadow-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700">
+          <button class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-lg shadow-sm text-gray-200 bg-white/[0.03] hover:bg-white/5">
             <.icon name="hero-arrow-path" class="h-5 w-5 mr-2" /> Run Quality Gates
           </button>
           <button class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">
@@ -709,9 +709,9 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Static Analysis Gates -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Static Analysis Gates
           </h2>
 
@@ -751,11 +751,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- Performance Profiling -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Performance Profiles
         </h2>
-        <div class="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+        <div class="h-64 flex items-center justify-center text-gray-400">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="h-16 w-16 mx-auto mb-3 text-gray-400" />
             <p>Chart.js visualization: Response times and throughput</p>
@@ -782,10 +782,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Configuration Management
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             MCP servers, feature flags, and environment settings
           </p>
         </div>
@@ -796,20 +796,20 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- MCP Server Status -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               MCP Servers
             </h2>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               {length(@mcp_servers)} configured
             </span>
           </div>
 
           <div class="space-y-3">
             <%= for server <- @mcp_servers do %>
-              <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+              <div class="flex items-center justify-between p-4 border border-white/5 rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class={[
                     "h-3 w-3 rounded-full",
@@ -822,20 +822,20 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                   ]}>
                   </div>
                   <div>
-                    <h3 class="font-medium text-gray-900 dark:text-white">
+                    <h3 class="font-medium text-white">
                       {server.name}
                     </h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <p class="text-sm text-gray-400">
                       Priority {server.priority} • {server.tool_count} tools
                     </p>
                   </div>
                 </div>
 
                 <div class="flex items-center space-x-2">
-                  <button class="px-3 py-1 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded">
+                  <button class="px-3 py-1 text-sm text-indigo-400 hover:bg-indigo-50 hover:bg-indigo-900/20 rounded">
                     Configure
                   </button>
-                  <button class="px-3 py-1 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 rounded">
+                  <button class="px-3 py-1 text-sm text-gray-400 hover:bg-white/5 rounded">
                     {if server.enabled, do: "Disable", else: "Enable"}
                   </button>
                 </div>
@@ -847,22 +847,22 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       
     <!-- Feature Flags -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Feature Flags
           </h2>
           <div class="space-y-3">
             <%= for {flag_name, flag_enabled} <- @feature_flags do %>
-              <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded">
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <div class="flex items-center justify-between p-3 border border-white/5 rounded">
+                <span class="text-sm font-medium text-white">
                   {flag_name}
                 </span>
                 <div class={[
                   "px-2 py-1 text-xs font-medium rounded",
                   if flag_enabled do
-                    "bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-400"
+                    "bg-green-500/10/20 text-green-400"
                   else
-                    "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-400"
+                    "bg-white/5 text-gray-200 text-gray-400"
                   end
                 ]}>
                   {if flag_enabled, do: "Enabled", else: "Disabled"}
@@ -873,15 +873,15 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         </div>
         
     <!-- Environment Variables -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Environment Variables
           </h2>
           <div class="space-y-2 text-sm font-mono">
             <%= for {key, value} <- @environment_vars do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-900 rounded">
-                <span class="text-gray-700 dark:text-gray-300">{key}</span>
-                <span class="text-gray-600 dark:text-gray-400 truncate max-w-xs">
+              <div class="flex items-center justify-between p-2 bg-gray-950 rounded">
+                <span class="text-gray-300">{key}</span>
+                <span class="text-gray-400 truncate max-w-xs">
                   {value}
                 </span>
               </div>
@@ -891,16 +891,16 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       </div>
       
     <!-- System Settings -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           System Settings
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Log Level
             </label>
-            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+            <select class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white">
               <option>debug</option>
               <option selected>info</option>
               <option>warn</option>
@@ -909,10 +909,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Telemetry Interval
             </label>
-            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+            <select class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white">
               <option>1s</option>
               <option selected>5s</option>
               <option>10s</option>
@@ -921,10 +921,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Cache TTL
             </label>
-            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+            <select class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white">
               <option>1h</option>
               <option selected>6h</option>
               <option>12h</option>
@@ -952,29 +952,29 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     icon_class =
       "h-6 w-6 " <>
         case assigns.color do
-          "green" -> "text-green-600 dark:text-green-400"
-          "blue" -> "text-blue-600 dark:text-blue-400"
-          "orange" -> "text-orange-600 dark:text-orange-400"
-          "purple" -> "text-purple-600 dark:text-purple-400"
-          "red" -> "text-red-600 dark:text-red-400"
-          _ -> "text-gray-600 dark:text-gray-400"
+          "green" -> "text-green-400"
+          "blue" -> "text-blue-400"
+          "orange" -> "text-orange-600 text-orange-400"
+          "purple" -> "text-purple-400"
+          "red" -> "text-red-400"
+          _ -> "text-gray-400"
         end
 
     assigns = assign(assigns, :icon_class, icon_class)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-3">
           <div class={[
             "p-3 rounded-lg",
             case @color do
-              "green" -> "bg-green-100 dark:bg-green-900/20"
-              "blue" -> "bg-blue-100 dark:bg-blue-900/20"
-              "orange" -> "bg-orange-100 dark:bg-orange-900/20"
-              "purple" -> "bg-purple-100 dark:bg-purple-900/20"
-              "red" -> "bg-red-100 dark:bg-red-900/20"
-              _ -> "bg-gray-100 dark:bg-gray-900/20"
+              "green" -> "bg-green-500/10/20"
+              "blue" -> "bg-blue-500/10/20"
+              "orange" -> "bg-orange-500/10/20"
+              "purple" -> "bg-purple-500/10/20"
+              "red" -> "bg-red-500/10/20"
+              _ -> "bg-gray-100 bg-gray-950/20"
             end
           ]}>
             <.icon
@@ -983,10 +983,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             />
           </div>
           <div>
-            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+            <p class="text-sm font-medium text-gray-400">
               {@title}
             </p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-2xl font-bold text-white">
               {@value}
             </p>
           </div>
@@ -996,13 +996,13 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           <span class={[
             "text-sm font-medium",
             if(String.starts_with?(@trend, "+"),
-              do: "text-green-600 dark:text-green-400",
-              else: "text-red-600 dark:text-red-400"
+              do: "text-green-400",
+              else: "text-red-400"
             )
           ]}>
             {@trend}
           </span>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <p class="text-xs text-gray-400 mt-1">
             {@subtitle}
           </p>
         </div>
@@ -1028,7 +1028,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
           end
         ]}>
         </div>
-        <span class="text-sm font-medium text-gray-900 dark:text-white capitalize">
+        <span class="text-sm font-medium text-white capitalize">
           {@component |> Atom.to_string() |> String.replace("_", " ")}
         </span>
       </div>
@@ -1036,10 +1036,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <span class={[
         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
         case @status do
-          :healthy -> "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
-          :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-          :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
-          _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400"
+          :healthy -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
+          :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
+          :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
+          _ -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400"
         end
       ]}>
         {@status |> Atom.to_string() |> String.capitalize()}
@@ -1055,10 +1055,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     <div class="flex items-start space-x-3">
       <div class="h-2 w-2 bg-indigo-400 rounded-full mt-2"></div>
       <div class="flex-1">
-        <p class="text-sm text-gray-900 dark:text-white">
+        <p class="text-sm text-white">
           {Map.get(@activity, :description, "System activity")}
         </p>
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           {Map.get(@activity, :timestamp, "Just now")}
         </p>
       </div>
@@ -1076,24 +1076,24 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     icon_class =
       "h-6 w-6 " <>
         case assigns.color do
-          "red" -> "text-red-600 dark:text-red-400"
-          "orange" -> "text-orange-600 dark:text-orange-400"
-          "blue" -> "text-blue-600 dark:text-blue-400"
-          _ -> "text-gray-600 dark:text-gray-400"
+          "red" -> "text-red-400"
+          "orange" -> "text-orange-600 text-orange-400"
+          "blue" -> "text-blue-400"
+          _ -> "text-gray-400"
         end
 
     assigns = assign(assigns, :icon_class, icon_class)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="text-center">
         <div class={[
           "inline-flex items-center justify-center h-12 w-12 rounded-full mb-4",
           case @color do
-            "red" -> "bg-red-100 dark:bg-red-900/20"
-            "orange" -> "bg-orange-100 dark:bg-orange-900/20"
-            "blue" -> "bg-blue-100 dark:bg-blue-900/20"
-            _ -> "bg-gray-100 dark:bg-gray-900/20"
+            "red" -> "bg-red-500/10/20"
+            "orange" -> "bg-orange-500/10/20"
+            "blue" -> "bg-blue-500/10/20"
+            _ -> "bg-gray-100 bg-gray-950/20"
           end
         ]}>
           <.icon
@@ -1101,13 +1101,13 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
             class={@icon_class}
           />
         </div>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           {@title}
         </h3>
-        <p class="text-3xl font-bold text-gray-900 dark:text-white mt-2">
+        <p class="text-3xl font-bold text-white mt-2">
           {@count}
         </p>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+        <p class="text-sm text-gray-400 mt-1">
           {@description}
         </p>
       </div>
@@ -1122,7 +1122,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
   defp topic_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div class="flex items-center space-x-3">
         <div class={[
           "h-3 w-3 rounded-full",
@@ -1135,15 +1135,15 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         ]}>
         </div>
         <div>
-          <p class="text-sm font-medium text-gray-900 dark:text-white">
+          <p class="text-sm font-medium text-white">
             {@topic}
           </p>
-          <p class="text-xs text-gray-600 dark:text-gray-400">
+          <p class="text-xs text-gray-400">
             {@description}
           </p>
         </div>
       </div>
-      <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+      <span class="text-sm font-medium text-gray-400">
         {@count} entries
       </span>
     </div>
@@ -1157,11 +1157,11 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
     <div class="flex items-start space-x-3">
       <div class="h-2 w-2 bg-purple-400 rounded-full mt-2"></div>
       <div class="flex-1">
-        <p class="text-sm text-gray-900 dark:text-white">
+        <p class="text-sm text-white">
           {Map.get(@activity, :action, "Frame updated")} in
           <span class="font-medium">{Map.get(@activity, :frame, "unknown")}</span>
         </p>
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           {Map.get(@activity, :timestamp, "Just now")}
         </p>
       </div>
@@ -1173,16 +1173,16 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
   defp search_result_item(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-start space-x-4">
         <div class={[
           "p-2 rounded-lg flex-shrink-0",
           case Map.get(@result, :type, :unknown) do
-            :agent -> "bg-blue-100 dark:bg-blue-900/20"
-            :log -> "bg-yellow-100 dark:bg-yellow-900/20"
-            :metric -> "bg-green-100 dark:bg-green-900/20"
-            :blackboard -> "bg-purple-100 dark:bg-purple-900/20"
-            _ -> "bg-gray-100 dark:bg-gray-900/20"
+            :agent -> "bg-blue-500/10/20"
+            :log -> "bg-yellow-500/10/20"
+            :metric -> "bg-green-500/10/20"
+            :blackboard -> "bg-purple-500/10/20"
+            _ -> "bg-gray-100 bg-gray-950/20"
           end
         ]}>
           <.icon
@@ -1195,22 +1195,22 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
                 _ -> "hero-question-mark-circle"
               end
             }
-            class="h-5 w-5 text-gray-600 dark:text-gray-400"
+            class="h-5 w-5 text-gray-400"
           />
         </div>
 
         <div class="flex-1">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg font-medium text-white">
             {Map.get(@result, :title, "Unknown Result")}
           </h3>
-          <p class="text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-gray-400 mt-1">
             {Map.get(@result, :description, "No description available")}
           </p>
           <div class="flex items-center space-x-4 mt-2">
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               Type: {Map.get(@result, :type, :unknown) |> Atom.to_string() |> String.capitalize()}
             </span>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm text-gray-400">
               Relevance: {Map.get(@result, :relevance, 0)}%
             </span>
           </div>
@@ -1233,29 +1233,29 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
   defp storage_adapter_card(assigns) do
     status_color =
       case assigns.status do
-        "healthy" -> "text-green-600 dark:text-green-400"
-        "degraded" -> "text-yellow-600 dark:text-yellow-400"
-        "unhealthy" -> "text-red-600 dark:text-red-400"
-        _ -> "text-gray-600 dark:text-gray-400"
+        "healthy" -> "text-green-400"
+        "degraded" -> "text-yellow-400"
+        "unhealthy" -> "text-red-400"
+        _ -> "text-gray-400"
       end
 
     assigns = assign(assigns, :status_color, status_color)
 
     bg_color =
       case assigns.color do
-        "green" -> "bg-green-100 dark:bg-green-900/20"
-        "blue" -> "bg-blue-100 dark:bg-blue-900/20"
-        "purple" -> "bg-purple-100 dark:bg-purple-900/20"
-        "orange" -> "bg-orange-100 dark:bg-orange-900/20"
-        _ -> "bg-gray-100 dark:bg-gray-900/20"
+        "green" -> "bg-green-500/10/20"
+        "blue" -> "bg-blue-500/10/20"
+        "purple" -> "bg-purple-500/10/20"
+        "orange" -> "bg-orange-500/10/20"
+        _ -> "bg-gray-100 bg-gray-950/20"
       end
 
     assigns = assign(assigns, :bg_color, bg_color)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           {@name}
         </h3>
         <div class={[
@@ -1268,15 +1268,15 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
       <div class="space-y-3">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Operations/sec</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">Operations/sec</p>
+          <p class="text-2xl font-bold text-white">
             {@operations}
           </p>
         </div>
 
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</p>
-          <p class="text-xl font-semibold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">Avg Latency</p>
+          <p class="text-xl font-semibold text-white">
             {@latency}
           </p>
         </div>
@@ -1285,7 +1285,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <div class={["mt-4 p-3 rounded-lg", @bg_color]}>
         <div class="flex items-center justify-between text-sm">
           <span class="font-medium">Status</span>
-          <span class="text-gray-700 dark:text-gray-300">Operational</span>
+          <span class="text-gray-300">Operational</span>
         </div>
       </div>
     </div>
@@ -1314,10 +1314,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
     status_color =
       case assigns.status do
-        "passing" -> "text-green-600 dark:text-green-400"
-        "warning" -> "text-yellow-600 dark:text-yellow-400"
-        "failing" -> "text-red-600 dark:text-red-400"
-        _ -> "text-gray-600 dark:text-gray-400"
+        "passing" -> "text-green-400"
+        "warning" -> "text-yellow-400"
+        "failing" -> "text-red-400"
+        _ -> "text-gray-400"
       end
 
     icon_class = "h-6 w-6 " <> status_color
@@ -1326,10 +1326,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
 
     bg_color =
       case assigns.status do
-        "passing" -> "bg-green-50 dark:bg-green-900/10"
-        "warning" -> "bg-yellow-50 dark:bg-yellow-900/10"
-        "failing" -> "bg-red-50 dark:bg-red-900/10"
-        _ -> "bg-gray-50 dark:bg-gray-900/10"
+        "passing" -> "bg-green-50 bg-green-500/10/10"
+        "warning" -> "bg-yellow-50 bg-yellow-500/10/10"
+        "failing" -> "bg-red-50 bg-red-500/10/10"
+        _ -> "bg-gray-950/10"
       end
 
     assigns = assign(assigns, :bg_color, bg_color)
@@ -1339,10 +1339,10 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
       <div class="flex items-center space-x-3">
         <.icon name={@status_icon} class={@icon_class} />
         <div>
-          <h3 class="font-medium text-gray-900 dark:text-white">
+          <h3 class="font-medium text-white">
             {@name}
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             {@description}
           </p>
         </div>
@@ -1352,7 +1352,7 @@ defmodule PrismaticWeb.Components.Admin.SystemDashboards do
         <p class={["text-2xl font-bold", @status_color]}>
           {@violations}
         </p>
-        <p class="text-xs text-gray-600 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           violations
         </p>
       </div>

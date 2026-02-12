@@ -453,16 +453,16 @@ defmodule PrismaticWeb.PromptManagerLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 ✍️ Prompt Manager
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Manage, test, and version your custom prompts
               </p>
             </div>
@@ -482,8 +482,8 @@ defmodule PrismaticWeb.PromptManagerLive do
           <!-- Left Panel: Prompt List (4 columns) -->
           <div class="lg:col-span-4 space-y-6">
             <!-- Search and Filters -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-              <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Search & Filter</h3>
+            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+              <h3 class="font-semibold text-white mb-4">Search & Filter</h3>
               
     <!-- Search -->
               <input
@@ -493,14 +493,14 @@ defmodule PrismaticWeb.PromptManagerLive do
                 name="query"
                 value={@search_query}
                 placeholder="Search prompts..."
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-3"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white mb-3"
               />
               
     <!-- Status Filter -->
               <select
                 phx-change="filter_status"
                 name="status"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
               >
                 <option value="all">All Status</option>
                 <option value="draft" selected={@status_filter == "draft"}>Draft</option>
@@ -510,9 +510,9 @@ defmodule PrismaticWeb.PromptManagerLive do
             </div>
             
     <!-- Prompt List -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+              <div class="p-4 border-b border-white/5">
+                <h3 class="font-semibold text-white">
                   Prompts ({@total_prompts})
                 </h3>
               </div>
@@ -522,13 +522,13 @@ defmodule PrismaticWeb.PromptManagerLive do
                     phx-click="select_prompt"
                     phx-value-id={prompt.id}
                     class={[
-                      "w-full text-left p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+                      "w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors",
                       @selected_prompt && @selected_prompt.id == prompt.id &&
-                        "bg-blue-50 dark:bg-blue-900/20"
+                        "bg-blue-50 bg-blue-500/10/20"
                     ]}
                   >
-                    <div class="font-medium text-gray-900 dark:text-white">{prompt.title}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <div class="font-medium text-white">{prompt.title}</div>
+                    <div class="text-xs text-gray-400 mt-1">
                       <span class={status_badge_class(prompt.status)}>{prompt.status}</span>
                       <span class="ml-2">{prompt.slug}</span>
                     </div>
@@ -538,23 +538,23 @@ defmodule PrismaticWeb.PromptManagerLive do
               
     <!-- Pagination -->
               <%= if @total_prompts > @per_page do %>
-                <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+                <div class="p-4 border-t border-white/5 flex justify-between">
                   <button
                     phx-click="page_change"
                     phx-value-page={@page - 1}
                     disabled={@page == 1}
-                    class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded disabled:opacity-50"
+                    class="px-3 py-1 text-sm bg-white/5 rounded disabled:opacity-50"
                   >
                     Previous
                   </button>
-                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     Page {@page}
                   </span>
                   <button
                     phx-click="page_change"
                     phx-value-page={@page + 1}
                     disabled={@page >= ceil(@total_prompts / @per_page)}
-                    class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 rounded disabled:opacity-50"
+                    class="px-3 py-1 text-sm bg-white/5 rounded disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -567,8 +567,8 @@ defmodule PrismaticWeb.PromptManagerLive do
           <div class="lg:col-span-8">
             <%= if @selected_prompt || @editing do %>
               <!-- Tabs -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
-                <div class="border-b border-gray-200 dark:border-gray-700">
+              <div class="bg-white/[0.03] rounded-lg shadow mb-6">
+                <div class="border-b border-white/5">
                   <nav class="flex space-x-8 px-6" aria-label="Tabs">
                     <button
                       phx-click="switch_tab"
@@ -630,8 +630,8 @@ defmodule PrismaticWeb.PromptManagerLive do
               </div>
             <% else %>
               <!-- No Selection -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-                <div class="text-gray-400 dark:text-gray-600 mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
+                <div class="text-gray-400 text-gray-500 mb-4">
                   <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       stroke-linecap="round"
@@ -641,10 +641,10 @@ defmodule PrismaticWeb.PromptManagerLive do
                     />
                   </svg>
                 </div>
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                <h3 class="text-lg font-medium text-white mb-2">
                   No Prompt Selected
                 </h3>
-                <p class="text-gray-600 dark:text-gray-400">
+                <p class="text-gray-400">
                   Select a prompt from the list or create a new one
                 </p>
               </div>
@@ -852,10 +852,10 @@ defmodule PrismaticWeb.PromptManagerLive do
     <div class="space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          <h2 class="text-2xl font-bold text-white">
             {@selected_prompt.title}
           </h2>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-gray-400 mt-1">
             {@selected_prompt.slug}
           </p>
         </div>
@@ -877,14 +877,14 @@ defmodule PrismaticWeb.PromptManagerLive do
         </div>
       </div>
 
-      <div class="prose dark:prose-invert max-w-none">
-        <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto"><code>{@selected_prompt.body}</code></pre>
+      <div class="prose prose-invert max-w-none">
+        <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto"><code>{@selected_prompt.body}</code></pre>
       </div>
 
       <%= if @selected_prompt.front_matter && map_size(@selected_prompt.front_matter) > 0 do %>
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Front Matter</h3>
-          <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto text-sm"><code>{Jason.encode!(@selected_prompt.front_matter, pretty: true)}</code></pre>
+          <h3 class="text-lg font-semibold text-white mb-2">Front Matter</h3>
+          <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm"><code>{Jason.encode!(@selected_prompt.front_matter, pretty: true)}</code></pre>
         </div>
       <% end %>
     </div>
@@ -895,7 +895,7 @@ defmodule PrismaticWeb.PromptManagerLive do
     ~H"""
     <form phx-submit="save_prompt" class="space-y-6">
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label class="block text-sm font-medium text-gray-300 mb-2">
           Title
         </label>
         <input
@@ -903,40 +903,40 @@ defmodule PrismaticWeb.PromptManagerLive do
           name="prompt[title]"
           value={@form_data["title"]}
           required
-          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
         />
       </div>
 
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Slug</label>
+        <label class="block text-sm font-medium text-gray-300 mb-2">Slug</label>
         <input
           type="text"
           name="prompt[slug]"
           value={@form_data["slug"]}
           required
-          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
         />
       </div>
 
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label class="block text-sm font-medium text-gray-300 mb-2">
           Prompt Body
         </label>
         <textarea
           name="prompt[body]"
           rows="10"
           required
-          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm"
         >{@form_data["body"]}</textarea>
       </div>
 
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label class="block text-sm font-medium text-gray-300 mb-2">
           Status
         </label>
         <select
           name="prompt[status]"
-          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
         >
           <option value="draft" selected={@form_data["status"] == "draft"}>Draft</option>
           <option value="stable" selected={@form_data["status"] == "stable"}>Stable</option>
@@ -948,7 +948,7 @@ defmodule PrismaticWeb.PromptManagerLive do
         <button
           type="button"
           phx-click="cancel_edit"
-          class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
+          class="px-4 py-2 border border-white/10 text-gray-300 rounded-lg hover:bg-white/5"
         >
           Cancel
         </button>
@@ -966,15 +966,15 @@ defmodule PrismaticWeb.PromptManagerLive do
   defp render_test_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Test Prompt</h2>
+      <h2 class="text-lg font-semibold text-white">Test Prompt</h2>
       
     <!-- Test Parameters -->
       <%= if map_size(@test_params) > 0 do %>
         <div class="space-y-4">
-          <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">Parameters</h3>
+          <h3 class="text-sm font-medium text-gray-300">Parameters</h3>
           <%= for {param_name, param_value} <- @test_params do %>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label class="block text-sm font-medium text-gray-300 mb-1">
                 {param_name}
               </label>
               <input
@@ -984,7 +984,7 @@ defmodule PrismaticWeb.PromptManagerLive do
                 phx-value-name={param_name}
                 name="value"
                 value={param_value}
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
               />
             </div>
           <% end %>
@@ -993,8 +993,8 @@ defmodule PrismaticWeb.PromptManagerLive do
       
     <!-- Preview -->
       <div>
-        <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rendered Preview</h3>
-        <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto text-sm"><code>{@rendered_preview}</code></pre>
+        <h3 class="text-sm font-medium text-gray-300 mb-2">Rendered Preview</h3>
+        <pre class="bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm"><code>{@rendered_preview}</code></pre>
       </div>
       
     <!-- Test Button -->
@@ -1007,7 +1007,7 @@ defmodule PrismaticWeb.PromptManagerLive do
         </button>
         <button
           phx-click="clear_test"
-          class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
+          class="px-4 py-2 border border-white/10 text-gray-300 rounded-lg hover:bg-white/5"
         >
           Clear
         </button>
@@ -1015,8 +1015,8 @@ defmodule PrismaticWeb.PromptManagerLive do
       
     <!-- Test Result -->
       <%= if @test_result do %>
-        <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-          <div class="flex items-center text-green-800 dark:text-green-200 mb-2">
+        <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+          <div class="flex items-center text-green-800 text-green-300 mb-2">
             <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -1026,7 +1026,7 @@ defmodule PrismaticWeb.PromptManagerLive do
             </svg>
             <span class="font-medium">Test Passed</span>
           </div>
-          <p class="text-sm text-gray-700 dark:text-gray-300">
+          <p class="text-sm text-gray-300">
             Validation: {@test_result.validation}
           </p>
         </div>
@@ -1038,18 +1038,18 @@ defmodule PrismaticWeb.PromptManagerLive do
   defp render_versions_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Version History</h2>
+      <h2 class="text-lg font-semibold text-white">Version History</h2>
 
       <%= if @versions != [] do %>
         <div class="space-y-2">
           <%= for version <- @versions do %>
-            <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div class="p-4 border border-white/5 rounded-lg">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="font-medium text-gray-900 dark:text-white">
+                  <span class="font-medium text-white">
                     v{version.version}
                   </span>
-                  <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">
+                  <span class="ml-2 text-sm text-gray-400">
                     {version.message || "No message"}
                   </span>
                 </div>
@@ -1061,14 +1061,14 @@ defmodule PrismaticWeb.PromptManagerLive do
                   Revert
                 </button>
               </div>
-              <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              <div class="mt-2 text-xs text-gray-400">
                 {Calendar.strftime(version.created_at, "%Y-%m-%d %H:%M:%S")}
               </div>
             </div>
           <% end %>
         </div>
       <% else %>
-        <p class="text-gray-500 dark:text-gray-400">No versions yet</p>
+        <p class="text-gray-400">No versions yet</p>
       <% end %>
     </div>
     """
@@ -1077,37 +1077,37 @@ defmodule PrismaticWeb.PromptManagerLive do
   defp render_analytics_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Analytics</h2>
+      <h2 class="text-lg font-semibold text-white">Analytics</h2>
 
       <%= if @analytics do %>
         <div class="grid grid-cols-4 gap-4">
-          <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Tests</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          <div class="p-4 bg-gray-950 rounded-lg">
+            <div class="text-sm text-gray-400">Total Tests</div>
+            <div class="text-2xl font-bold text-white">
               {@analytics.total_tests || 0}
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Executions</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          <div class="p-4 bg-gray-950 rounded-lg">
+            <div class="text-sm text-gray-400">Total Executions</div>
+            <div class="text-2xl font-bold text-white">
               {@analytics.total_executions || 0}
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Avg Time (ms)</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          <div class="p-4 bg-gray-950 rounded-lg">
+            <div class="text-sm text-gray-400">Avg Time (ms)</div>
+            <div class="text-2xl font-bold text-white">
               {Float.round(@analytics.avg_execution_time_ms || 0, 2)}
             </div>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          <div class="p-4 bg-gray-950 rounded-lg">
+            <div class="text-sm text-gray-400">Success Rate</div>
+            <div class="text-2xl font-bold text-white">
               {Float.round((@analytics.success_rate || 0) * 100, 1)}%
             </div>
           </div>
         </div>
       <% else %>
-        <p class="text-gray-500 dark:text-gray-400">Loading analytics...</p>
+        <p class="text-gray-400">Loading analytics...</p>
       <% end %>
     </div>
     """
@@ -1118,23 +1118,23 @@ defmodule PrismaticWeb.PromptManagerLive do
   # ============================================================================
 
   defp tab_class(true) do
-    "border-b-2 border-blue-500 py-4 px-1 text-sm font-medium text-blue-600 dark:text-blue-400"
+    "border-b-2 border-blue-500 py-4 px-1 text-sm font-medium text-blue-400"
   end
 
   defp tab_class(false) do
-    "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+    "border-b-2 border-transparent py-4 px-1 text-sm font-medium text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
   end
 
   defp status_badge_class("draft"),
-    do: "px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded"
+    do: "px-2 py-1 bg-yellow-500/10/30 text-yellow-300 rounded"
 
   defp status_badge_class("stable"),
-    do: "px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded"
+    do: "px-2 py-1 bg-green-500/10/30 text-green-800 text-green-300 rounded"
 
   defp status_badge_class("archived"),
-    do: "px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded"
+    do: "px-2 py-1 bg-white/5 text-gray-300 rounded"
 
-  defp status_badge_class(_), do: "px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 rounded"
+  defp status_badge_class(_), do: "px-2 py-1 bg-white/5 text-gray-300 rounded"
 
   defp changeset_errors_to_string(changeset) do
     changeset

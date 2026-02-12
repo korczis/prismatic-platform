@@ -152,7 +152,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
           <div class="mt-4 md:mt-0 flex items-center space-x-3">
             <!-- Status Indicators -->
-            <div class="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+            <div class="flex items-center space-x-4 text-sm text-gray-400">
               <span class="flex items-center">
                 <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
                 Live Data
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
             <button
               phx-click="refresh_data"
               disabled={@loading}
-              class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50"
+              class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-200 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50"
             >
               <.icon name="arrow-path" class={"w-4 h-4 mr-2 #{if @loading, do: "animate-spin"}"} />
               {if @loading, do: "Refreshing...", else: "Refresh"}
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 id="dropdownExportButton"
                 data-dropdown-toggle="dropdownExport"
                 type="button"
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <.icon name="document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
                 <.icon name="chevron-down" class="w-4 h-4 ml-2" />
@@ -205,27 +205,27 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
 
               <div
                 id="dropdownExport"
-                class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56 dark:bg-gray-700 dark:divide-gray-600"
+                class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56 bg-white/5 divide-white/5"
               >
                 <div class="py-2">
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="pdf"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
                   >
                     <.icon name="document" class="w-4 h-4 mr-3" /> Financial PDF Report
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="excel"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
                   >
                     <.icon name="chart-bar-square" class="w-4 h-4 mr-3" /> Excel Workbook
                   </button>
                   <button
                     phx-click="export_financial_report"
                     phx-value-format="csv"
-                    class="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                    class="flex items-center w-full px-4 py-2 text-sm text-gray-300 hover:bg-white/5 text-gray-200 hover:text-white"
                   >
                     <.icon name="table-cells" class="w-4 h-4 mr-3" /> CSV Data Export
                   </button>
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       
     <!-- Tab Navigation -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] border-b border-white/5">
           <nav
             class="flex space-x-4 sm:space-x-8 -mb-px overflow-x-auto"
             role="tablist"
@@ -254,9 +254,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "overview",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -273,9 +273,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "revenue",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -292,9 +292,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "costs",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -311,9 +311,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "cash_flow",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -330,9 +330,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "ratios",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -349,9 +349,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
               class={[
                 "border-b-2 py-3 px-2 sm:px-1 text-sm font-medium transition-colors whitespace-nowrap",
                 if(@selected_tab == "forecasting",
-                  do: "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400",
+                  do: "border-blue-600 text-blue-600 border-blue-400 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -409,76 +409,76 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Key Metrics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/20">
-                <.icon name="banknotes" class="w-6 h-6 text-green-600 dark:text-green-400" />
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-500/10/20">
+                <.icon name="banknotes" class="w-6 h-6 text-green-400" />
               </div>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Revenue</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Total Revenue</p>
+              <p class="text-2xl font-bold text-white">
                 {@financial_overview.total_revenue}
               </p>
-              <p class="text-sm text-green-600 dark:text-green-400">
+              <p class="text-sm text-green-400">
                 {@financial_overview.revenue_growth}
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/20">
-                <.icon name="chart-bar" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10/20">
+                <.icon name="chart-bar" class="w-6 h-6 text-blue-400" />
               </div>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Profit Margin</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Profit Margin</p>
+              <p class="text-2xl font-bold text-white">
                 {@financial_overview.profit_margin}
               </p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Net Income: {@financial_overview.net_income}
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 dark:bg-indigo-900/20">
-                <.icon name="currency-dollar" class="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-500/10/20">
+                <.icon name="currency-dollar" class="w-6 h-6 text-indigo-400" />
               </div>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Cash Flow</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Cash Flow</p>
+              <p class="text-2xl font-bold text-white">
                 {@cash_flow_data.operating_cash_flow}
               </p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Free CF: {@cash_flow_data.free_cash_flow}
               </p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 dark:bg-yellow-900/20">
-                <.icon name="chart-pie" class="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-500/10/20">
+                <.icon name="chart-pie" class="w-6 h-6 text-yellow-400" />
               </div>
             </div>
             <div class="ml-4">
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Health Score</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-gray-400">Health Score</p>
+              <p class="text-2xl font-bold text-white">
                 {@financial_health.overall_score}
               </p>
-              <p class="text-sm text-green-600 dark:text-green-400">
+              <p class="text-sm text-green-400">
                 Grade: {@financial_health.grade}
               </p>
             </div>
@@ -489,8 +489,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <!-- Overview Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <!-- Revenue Trend -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Trend</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Revenue Trend</h3>
           <div
             id="overview-revenue-chart"
             phx-hook="FinancialChart"
@@ -502,8 +502,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
         </div>
         
     <!-- Profitability Overview -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">
             Profitability Overview
           </h3>
           <div
@@ -525,46 +525,46 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Revenue Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             Monthly Recurring Revenue
           </h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+          <p class="text-2xl font-bold text-white mt-2">
             {@revenue_metrics.mrr}
           </p>
-          <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+          <p class="text-sm text-green-400 mt-1">
             {@revenue_metrics.mrr_growth}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             Annual Recurring Revenue
           </h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+          <p class="text-2xl font-bold text-white mt-2">
             {@revenue_metrics.arr}
           </p>
-          <p class="text-sm text-blue-600 dark:text-blue-400 mt-1">
+          <p class="text-sm text-blue-400 mt-1">
             {@revenue_metrics.arr_growth}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Average Deal Size</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Average Deal Size</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@revenue_metrics.avg_deal_size}
           </p>
-          <p class="text-sm text-indigo-600 dark:text-indigo-400 mt-1">
+          <p class="text-sm text-indigo-400 mt-1">
             {@revenue_metrics.deal_size_trend}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Customer LTV</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Customer LTV</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@revenue_metrics.customer_ltv}
           </p>
-          <p class="text-sm text-purple-600 dark:text-purple-400 mt-1">
+          <p class="text-sm text-purple-400 mt-1">
             {@revenue_metrics.ltv_trend}
           </p>
         </div>
@@ -572,9 +572,9 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       
     <!-- Revenue Analytics Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Revenue Growth Trend</h3>
+            <h3 class="text-lg font-semibold text-white">Revenue Growth Trend</h3>
             <div class="flex space-x-2">
               <button
                 phx-click="toggle_timeframe"
@@ -582,8 +582,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "monthly",
-                    do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400",
-                    else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                    do: "bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400",
+                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                   )
                 ]}
               >
@@ -595,8 +595,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
                 class={[
                   "px-3 py-1 text-xs font-medium rounded-md",
                   if(@selected_timeframe == "quarterly",
-                    do: "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400",
-                    else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                    do: "bg-blue-100 text-blue-800 bg-blue-500/10/20 text-blue-400",
+                    else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                   )
                 ]}
               >
@@ -614,8 +614,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Sources</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Revenue Sources</h3>
           <div
             id="revenue-sources-chart"
             phx-hook="FinancialChart"
@@ -635,44 +635,44 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Cost Metrics -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Operating Costs</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Total Operating Costs</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cost_analysis.total_costs}
           </p>
-          <p class="text-sm text-red-600 dark:text-red-400 mt-1">
+          <p class="text-sm text-red-400 mt-1">
             {@cost_analysis.cost_growth}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Cost of Revenue</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Cost of Revenue</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cost_analysis.cost_of_revenue}
           </p>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-gray-400 mt-1">
             {@cost_analysis.cogs_percentage} of revenue
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">
             Customer Acquisition Cost
           </h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+          <p class="text-2xl font-bold text-white mt-2">
             {@cost_analysis.customer_acquisition_cost}
           </p>
-          <p class="text-sm text-orange-600 dark:text-orange-400 mt-1">
+          <p class="text-sm text-orange-600 text-orange-400 mt-1">
             {@cost_analysis.cac_trend}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">LTV/CAC Ratio</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">LTV/CAC Ratio</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cost_analysis.ltv_cac_ratio}
           </p>
-          <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+          <p class="text-sm text-green-400 mt-1">
             Healthy ratio
           </p>
         </div>
@@ -680,8 +680,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       
     <!-- Cost Analysis Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cost Breakdown</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Cost Breakdown</h3>
           <div
             id="cost-breakdown-chart"
             phx-hook="FinancialChart"
@@ -692,8 +692,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">
             Cost Trend Analysis
           </h3>
           <div
@@ -715,42 +715,42 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Cash Flow Metrics -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Operating Cash Flow</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Operating Cash Flow</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cash_flow_data.operating_cash_flow}
           </p>
-          <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+          <p class="text-sm text-green-400 mt-1">
             {@cash_flow_data.ocf_trend}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Free Cash Flow</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Free Cash Flow</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cash_flow_data.free_cash_flow}
           </p>
-          <p class="text-sm text-blue-600 dark:text-blue-400 mt-1">
+          <p class="text-sm text-blue-400 mt-1">
             {@cash_flow_data.fcf_trend}
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Cash Runway</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Cash Runway</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cash_flow_data.runway_months} months
           </p>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <p class="text-sm text-gray-400 mt-1">
             At current burn rate
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Working Capital</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Working Capital</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@cash_flow_data.working_capital}
           </p>
-          <p class="text-sm text-indigo-600 dark:text-indigo-400 mt-1">
+          <p class="text-sm text-indigo-400 mt-1">
             {@cash_flow_data.wc_trend}
           </p>
         </div>
@@ -758,8 +758,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       
     <!-- Cash Flow Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cash Flow Timeline</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Cash Flow Timeline</h3>
           <div
             id="cash-flow-timeline-chart"
             phx-hook="FinancialChart"
@@ -770,8 +770,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Cash Flow Forecast</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Cash Flow Forecast</h3>
           <div
             id="cash-flow-forecast-chart"
             phx-hook="FinancialChart"
@@ -791,74 +791,74 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Financial Ratios Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Liquidity Ratios</h4>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-lg font-semibold text-white mb-4">Liquidity Ratios</h4>
           <div class="space-y-3">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Current Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Current Ratio</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.current_ratio}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Quick Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Quick Ratio</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.quick_ratio}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Cash Ratio</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Cash Ratio</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.cash_ratio}
               </span>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-lg font-semibold text-white mb-4">
             Profitability Ratios
           </h4>
           <div class="space-y-3">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">ROE</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">ROE</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.roe}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">ROA</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">ROA</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.roa}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">ROIC</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">ROIC</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.roic}
               </span>
             </div>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Efficiency Ratios</h4>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-lg font-semibold text-white mb-4">Efficiency Ratios</h4>
           <div class="space-y-3">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Asset Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Asset Turnover</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.asset_turnover}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Inventory Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Inventory Turnover</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.inventory_turnover}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Receivables Turnover</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Receivables Turnover</span>
+              <span class="text-sm font-medium text-white">
                 {@financial_ratios.receivables_turnover}
               </span>
             </div>
@@ -867,8 +867,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       </div>
       
     <!-- Ratios Visualization -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-6">
           Financial Ratios Comparison
         </h3>
         <div
@@ -889,42 +889,42 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
     <div class="space-y-8">
       <!-- Forecast Summary -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Next Quarter Revenue</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Next Quarter Revenue</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@forecasting.next_quarter_revenue}
           </p>
-          <p class="text-sm text-green-600 dark:text-green-400 mt-1">
+          <p class="text-sm text-green-400 mt-1">
             {@forecasting.revenue_confidence}% confidence
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Projected Growth</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Projected Growth</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@forecasting.projected_growth}
           </p>
-          <p class="text-sm text-blue-600 dark:text-blue-400 mt-1">
+          <p class="text-sm text-blue-400 mt-1">
             Annual growth rate
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Break-even Point</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Break-even Point</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@forecasting.break_even_months} months
           </p>
-          <p class="text-sm text-indigo-600 dark:text-indigo-400 mt-1">
+          <p class="text-sm text-indigo-400 mt-1">
             At current trajectory
           </p>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400">Valuation Estimate</h4>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-sm font-medium text-gray-400">Valuation Estimate</h4>
+          <p class="text-2xl font-bold text-white mt-2">
             {@forecasting.valuation_estimate}
           </p>
-          <p class="text-sm text-purple-600 dark:text-purple-400 mt-1">
+          <p class="text-sm text-purple-400 mt-1">
             Based on multiples
           </p>
         </div>
@@ -932,8 +932,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
       
     <!-- Forecasting Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Revenue Forecast</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Revenue Forecast</h3>
           <div
             id="revenue-forecast-chart"
             phx-hook="FinancialChart"
@@ -944,8 +944,8 @@ defmodule PrismaticWeb.EnterpriseFinancialLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Scenario Analysis</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-6">Scenario Analysis</h3>
           <div
             id="scenario-analysis-chart"
             phx-hook="FinancialChart"

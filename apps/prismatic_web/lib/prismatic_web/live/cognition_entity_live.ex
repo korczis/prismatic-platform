@@ -140,7 +140,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="traits" active_tab={@active_tab} label="Traits" icon="🏷️" />
@@ -212,9 +212,9 @@ defmodule PrismaticWeb.CognitionEntityLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -230,23 +230,23 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Entity Information -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Entity Information
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Basic information and current status
             </p>
           </div>
           <span class={[
             "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
             case @entity_status do
-              :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-              :inactive -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-              :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-              _ -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+              :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+              :inactive -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+              :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+              _ -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
             end
           ]}>
             {@entity_status |> to_string() |> String.upcase()}
@@ -255,54 +255,54 @@ defmodule PrismaticWeb.CognitionEntityLive do
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {String.capitalize(to_string(@entity_type))}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Entity Type</div>
+            <div class="text-sm text-gray-400">Entity Type</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {@entity_id}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Entity ID</div>
+            <div class="text-sm text-gray-400">Entity ID</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-2xl font-bold text-purple-400">
               {@assigned_traits_count}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Assigned Traits</div>
+            <div class="text-sm text-gray-400">Assigned Traits</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+            <div class="text-2xl font-bold text-yellow-400">
               {@active_modalities_count}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Active Modalities</div>
+            <div class="text-sm text-gray-400">Active Modalities</div>
           </div>
         </div>
       </div>
       
     <!-- Current Modality States -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Current Modality States
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for {modality, value} <- @current_modalities do %>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span class="text-sm font-medium text-gray-300">
                   {String.capitalize(modality)}
                 </span>
                 <button
                   phx-click="show_update_modal"
                   phx-value-modality={modality}
-                  class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-xs"
+                  class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-xs"
                 >
                   Update
                 </button>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-lg font-bold text-gray-900 dark:text-white">
+                <span class="text-lg font-bold text-white">
                   <%= if is_number(value) do %>
                     {Float.round(value, 2)}
                   <% else %>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
                   <% end %>
                 </span>
                 <%= if is_number(value) do %>
-                  <div class="w-20 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                  <div class="w-20 bg-white/10 rounded-full h-2">
                     <div
                       class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
                       style={"width: #{value * 100}%"}
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
                   </div>
                 <% end %>
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              <div class="text-xs text-gray-400 mt-2">
                 Last updated: {format_timestamp(@last_updated)}
               </div>
             </div>
@@ -328,13 +328,13 @@ defmodule PrismaticWeb.CognitionEntityLive do
       </div>
       
     <!-- Assigned Traits -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Assigned Traits
         </h3>
         <%= if Enum.empty?(@assigned_traits) do %>
           <div class="text-center py-8">
-            <div class="text-gray-500 dark:text-gray-400">
+            <div class="text-gray-400">
               <p class="text-lg mb-2">No traits assigned</p>
               <p class="text-sm">Assign traits to define this entity's behavioral characteristics</p>
             </div>
@@ -342,19 +342,19 @@ defmodule PrismaticWeb.CognitionEntityLive do
         <% else %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <%= for trait <- @assigned_traits do %>
-              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+              <div class="bg-white/[0.03] rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
-                  <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                  <h4 class="text-sm font-medium text-white">
                     {trait.name}
                   </h4>
-                  <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                  <span class="text-sm font-bold text-indigo-400">
                     {Float.round(trait.strength, 2)}
                   </span>
                 </div>
-                <p class="text-xs text-gray-600 dark:text-gray-300 mb-2">
+                <p class="text-xs text-gray-300 mb-2">
                   {trait.description}
                 </p>
-                <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                <div class="w-full bg-white/10 rounded-full h-2">
                   <div
                     class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                     style={"width: #{trait.strength * 100}%"}
@@ -375,27 +375,27 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Traits Management -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Management
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Manage trait assignments for this specific entity
         </p>
         
     <!-- Trait Assignment Form -->
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg p-4 mb-6">
+          <h4 class="text-base font-medium text-white mb-4">
             Assign New Trait
           </h4>
           <form phx-submit="assign_trait" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label class="block text-sm font-medium text-gray-300">
                 Trait
               </label>
               <select
                 name="trait_id"
-                class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               >
                 <%= for trait <- @available_traits do %>
                   <option value={trait.id}>{trait.name}</option>
@@ -403,7 +403,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label class="block text-sm font-medium text-gray-300">
                 Strength
               </label>
               <input
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
                 max="1"
                 step="0.1"
                 value="0.5"
-                class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
             <div class="flex items-end">
@@ -430,24 +430,24 @@ defmodule PrismaticWeb.CognitionEntityLive do
     <!-- Current Trait Assignments -->
         <div class="space-y-4">
           <%= for trait <- @assigned_traits do %>
-            <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div class="flex items-center justify-between p-4 border border-white/5 rounded-lg">
               <div>
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                <h4 class="text-sm font-medium text-white">
                   {trait.name}
                 </h4>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
+                <p class="text-xs text-gray-400">
                   Category: {trait.category} • Strength: {Float.round(trait.strength, 2)}
                 </p>
               </div>
               <div class="flex items-center space-x-2">
-                <div class="w-24 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                <div class="w-24 bg-white/10 rounded-full h-2">
                   <div
                     class="bg-gradient-to-r from-green-500 to-blue-600 h-2 rounded-full transition-all duration-300"
                     style={"width: #{trait.strength * 100}%"}
                   >
                   </div>
                 </div>
-                <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm">
+                <button class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300 text-sm">
                   Remove
                 </button>
               </div>
@@ -464,23 +464,23 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Modalities Control -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Modality Control Panel
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Monitor and adjust real-time modality values for this entity
         </p>
         
     <!-- Modality Controls Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <%= for {modality, value} <- @current_modalities do %>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-base font-medium text-gray-900 dark:text-white">
+                <h4 class="text-base font-medium text-white">
                   {String.capitalize(modality)}
                 </h4>
-                <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">
+                <span class="text-lg font-bold text-indigo-400">
                   <%= if is_number(value) do %>
                     {Float.round(value, 2)}
                   <% else %>
@@ -492,7 +492,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
               <%= if is_number(value) do %>
                 <!-- Slider Control -->
                 <div class="space-y-3">
-                  <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
+                  <div class="w-full bg-white/10 rounded-full h-3">
                     <div
                       class="bg-gradient-to-r from-indigo-500 to-purple-600 h-3 rounded-full transition-all duration-300"
                       style={"width: #{value * 100}%"}
@@ -505,7 +505,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
                     max="1"
                     step="0.01"
                     value={value}
-                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                    class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
                     phx-change="update_modality"
                     phx-value-modality={modality}
                   />
@@ -513,13 +513,13 @@ defmodule PrismaticWeb.CognitionEntityLive do
               <% end %>
 
               <div class="flex items-center justify-between mt-3">
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   Last updated: {format_timestamp(@last_updated)}
                 </span>
                 <button
                   phx-click="show_update_modal"
                   phx-value-modality={modality}
-                  class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-xs"
+                  class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-xs"
                 >
                   Manual Update
                 </button>
@@ -537,12 +537,12 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- History Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Entity State History
         </h3>
         <div class="text-center py-8">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-gray-400">
             <p class="text-lg mb-2">State history visualization coming soon</p>
             <p class="text-sm">
               Historical trends and patterns for this entity will be available here
@@ -559,12 +559,12 @@ defmodule PrismaticWeb.CognitionEntityLive do
     ~H"""
     <div class="space-y-6">
       <!-- Cognitive Profile -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cognitive Profile
         </h3>
         <div class="text-center py-8">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-gray-400">
             <p class="text-lg mb-2">Cognitive profile analysis coming soon</p>
             <p class="text-sm">
               Comprehensive cognitive analysis and recommendations will be available here
@@ -588,17 +588,17 @@ defmodule PrismaticWeb.CognitionEntityLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 Update Modality: {if @selected_modality,
                   do: String.capitalize(@selected_modality),
                   else: ""}
               </h3>
               <button
                 phx-click="hide_update_modal"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
               >
                 <.icon name="hero-x-mark" class="w-5 h-5" />
               </button>
@@ -607,7 +607,7 @@ defmodule PrismaticWeb.CognitionEntityLive do
               <input type="hidden" name="modality" value={@selected_modality} />
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     New Value
                   </label>
                   <input
@@ -617,14 +617,14 @@ defmodule PrismaticWeb.CognitionEntityLive do
                     max="1"
                     step="0.01"
                     value={Map.get(@current_modalities, @selected_modality, 0.5)}
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
                 <div class="flex justify-end space-x-3">
                   <button
                     type="button"
                     phx-click="hide_update_modal"
-                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 hover:bg-white/5"
                   >
                     Cancel
                   </button>

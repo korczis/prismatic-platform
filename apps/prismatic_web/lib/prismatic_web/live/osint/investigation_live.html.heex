@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+<div class="min-h-screen bg-gray-950 py-8">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Header -->
     <div class="mb-8">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             OSINT Investigation Dashboard
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Comprehensive intelligence gathering from multiple sources
           </p>
         </div>
@@ -16,19 +16,19 @@
         <div class="flex items-center gap-3">
           <%= case @status do %>
             <% :idle -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 <span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span> Ready
               </span>
             <% :running -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                 <span class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span> Investigating...
               </span>
             <% :completed -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span> Completed
               </span>
             <% :error -> %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                 <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span> Error
               </span>
           <% end %>
@@ -40,9 +40,9 @@
       <!-- Left Column: Investigation Form -->
       <div class="lg:col-span-1 space-y-6">
         <!-- Subject Information Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+        <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-lg font-semibold text-white flex items-center">
               <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -64,7 +64,7 @@
           >
             <!-- Name Input -->
             <div>
-              <label for="investigation_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label for="investigation_name" class="block text-sm font-medium text-gray-300 mb-1">
                 Person Name
               </label>
               <input
@@ -74,13 +74,13 @@
                 value={@form[:name].value}
                 placeholder="Jan Novak"
                 disabled={@status == :running}
-                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+                class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
               />
             </div>
             
 <!-- Company Input -->
             <div>
-              <label for="investigation_company" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label for="investigation_company" class="block text-sm font-medium text-gray-300 mb-1">
                 Company Name
               </label>
               <input
@@ -90,13 +90,13 @@
                 value={@form[:company].value}
                 placeholder="ABC Corp s.r.o."
                 disabled={@status == :running}
-                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+                class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
               />
             </div>
             
 <!-- Email Input -->
             <div>
-              <label for="investigation_email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label for="investigation_email" class="block text-sm font-medium text-gray-300 mb-1">
                 Email Address
               </label>
               <input
@@ -106,13 +106,13 @@
                 value={@form[:email].value}
                 placeholder="jan.novak@example.cz"
                 disabled={@status == :running}
-                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+                class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
               />
             </div>
             
 <!-- Domain Input -->
             <div>
-              <label for="investigation_domain" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label for="investigation_domain" class="block text-sm font-medium text-gray-300 mb-1">
                 Domain
               </label>
               <input
@@ -122,16 +122,16 @@
                 value={@form[:domain].value}
                 placeholder="example.cz"
                 disabled={@status == :running}
-                class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
+                class="block w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:bg-gray-600 disabled:cursor-not-allowed sm:text-sm"
               />
             </div>
           </.form>
         </div>
         
 <!-- Source Selection Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+        <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-lg font-semibold text-white flex items-center">
               <svg class="w-5 h-5 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -149,22 +149,22 @@
               <div
                 phx-click="toggle_source"
                 phx-value-source={source_id}
-                class={"flex items-start p-4 rounded-lg border-2 cursor-pointer transition-all #{if source_id in @selected_sources, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"} #{if @status == :running, do: "pointer-events-none opacity-60"}"}
+                class={"flex items-start p-4 rounded-lg border-2 cursor-pointer transition-all #{if source_id in @selected_sources, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-white/10"} #{if @status == :running, do: "pointer-events-none opacity-60"}"}
               >
                 <div class="flex items-center h-5">
                   <input
                     type="checkbox"
                     checked={source_id in @selected_sources}
                     disabled={@status == :running}
-                    class="h-4 w-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500"
+                    class="h-4 w-4 text-blue-600 border-white/10 rounded focus:ring-blue-500"
                     readonly
                   />
                 </div>
                 <div class="ml-3">
-                  <label class="text-sm font-medium text-gray-900 dark:text-white">
+                  <label class="text-sm font-medium text-white">
                     {source_config.label}
                   </label>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <p class="text-xs text-gray-400 mt-1">
                     {source_config.description}
                   </p>
                 </div>
@@ -179,7 +179,7 @@
             <button
               type="button"
               phx-click="cancel_investigation"
-              class="w-full inline-flex items-center justify-center px-4 py-3 border border-red-300 dark:border-red-600 text-sm font-medium rounded-lg text-red-700 dark:text-red-300 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+              class="w-full inline-flex items-center justify-center px-4 py-3 border border-red-300 border-red-600 text-sm font-medium rounded-lg text-red-300 bg-white/[0.03] hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -211,14 +211,14 @@
       <div class="lg:col-span-2 space-y-6">
         <!-- Progress Card (visible when running) -->
         <%= if @status == :running do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Progress</h3>
-              <span class="text-sm text-gray-500 dark:text-gray-400">{@progress}%</span>
+              <h3 class="text-lg font-semibold text-white">Investigation Progress</h3>
+              <span class="text-sm text-gray-400">{@progress}%</span>
             </div>
             
 <!-- Progress Bar -->
-            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4">
+            <div class="w-full bg-white/10 rounded-full h-3 mb-4">
               <div
                 class="bg-blue-600 h-3 rounded-full transition-all duration-500"
                 style={"width: #{@progress}%"}
@@ -228,7 +228,7 @@
             
 <!-- Current Source -->
             <%= if @current_source do %>
-              <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+              <div class="flex items-center text-sm text-gray-400">
                 <svg class="animate-spin w-4 h-4 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path
@@ -245,10 +245,10 @@
         <% end %>
         
 <!-- Findings Section -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-md overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+              <h2 class="text-lg font-semibold text-white flex items-center">
                 <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -259,7 +259,7 @@
                 </svg>
                 Investigation Findings
                 <%= if length(@findings) > 0 do %>
-                  <span class="ml-2 px-2 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full">
+                  <span class="ml-2 px-2 py-1 text-xs font-medium bg-white/5 text-gray-300 rounded-full">
                     {length(@findings)}
                   </span>
                 <% end %>
@@ -271,7 +271,7 @@
                   <button
                     type="button"
                     phx-click="export_json"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                   >
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -286,7 +286,7 @@
                   <button
                     type="button"
                     phx-click="export_csv"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                   >
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -301,7 +301,7 @@
                   <button
                     type="button"
                     phx-click="clear_findings"
-                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 bg-white dark:bg-gray-700 border border-red-300 dark:border-red-600 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                    class="inline-flex items-center px-3 py-1.5 text-xs font-medium text-red-300 bg-white/[0.03] border border-red-300 border-red-600 rounded-md hover:bg-red-50 hover:bg-red-900/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
                   >
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -330,20 +330,20 @@
                     d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
                   />
                 </svg>
-                <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">No findings yet</h3>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <h3 class="mt-4 text-lg font-medium text-white">No findings yet</h3>
+                <p class="mt-2 text-sm text-gray-400">
                   Start an investigation to discover intelligence from selected sources.
                 </p>
               </div>
             <% else %>
               <div class="space-y-4">
                 <%= for finding <- Enum.reverse(@findings) do %>
-                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                  <div class="border border-white/5 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
                     <!-- Finding Header -->
                     <div
                       phx-click="toggle_finding_details"
                       phx-value-id={finding.id}
-                      class="p-4 cursor-pointer bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                      class="p-4 cursor-pointer bg-white/[0.03]/50 hover:bg-white/5/50 transition-colors"
                     >
                       <div class="flex items-start justify-between">
                         <div class="flex-1 min-w-0">
@@ -357,12 +357,12 @@
                               {format_category(finding.category)}
                             </span>
                             <!-- Confidence -->
-                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                            <span class="text-xs text-gray-400">
                               {confidence_percentage(finding.confidence)} confidence
                             </span>
                           </div>
 
-                          <h4 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                          <h4 class="text-sm font-semibold text-white truncate">
                             {finding.title}
                           </h4>
                         </div>
@@ -383,14 +383,14 @@
                     
 <!-- Finding Details (Expandable) -->
                     <%= if finding.id in @expanded_findings do %>
-                      <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                      <div class="p-4 border-t border-white/5 bg-white/[0.03]">
                         <!-- Snippet -->
                         <%= if finding.snippet do %>
                           <div class="mb-4">
-                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
                               Details
                             </h5>
-                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                            <p class="text-sm text-gray-300">
                               {finding.snippet}
                             </p>
                           </div>
@@ -401,10 +401,10 @@
                           <!-- Source Type -->
                           <%= if finding.source_type do %>
                             <div>
-                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                              <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
                                 Source Type
                               </h5>
-                              <p class="text-gray-700 dark:text-gray-300">
+                              <p class="text-gray-300">
                                 {finding.source_type |> to_string() |> String.replace("_", " ") |> String.capitalize()}
                               </p>
                             </div>
@@ -413,14 +413,14 @@
 <!-- Source Reference -->
                           <%= if finding.source_ref do %>
                             <div>
-                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                              <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
                                 Source
                               </h5>
                               <a
                                 href={finding.source_ref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="text-blue-600 dark:text-blue-400 hover:underline truncate block"
+                                class="text-blue-400 hover:underline truncate block"
                               >
                                 {finding.source_ref}
                               </a>
@@ -430,10 +430,10 @@
 <!-- Timestamp -->
                           <%= if finding.inserted_at do %>
                             <div>
-                              <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                              <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
                                 Discovered At
                               </h5>
-                              <p class="text-gray-700 dark:text-gray-300">
+                              <p class="text-gray-300">
                                 {Calendar.strftime(finding.inserted_at, "%Y-%m-%d %H:%M:%S")}
                               </p>
                             </div>
@@ -441,10 +441,10 @@
                           
 <!-- Finding ID -->
                           <div>
-                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
                               Finding ID
                             </h5>
-                            <p class="text-gray-700 dark:text-gray-300 font-mono text-xs">
+                            <p class="text-gray-300 font-mono text-xs">
                               {String.slice(finding.id, 0..7)}...
                             </p>
                           </div>
@@ -452,13 +452,13 @@
                         
 <!-- Additional Metadata -->
                         <%= if map_size(finding.metadata) > 0 do %>
-                          <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <h5 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                          <div class="mt-4 pt-4 border-t border-white/5">
+                            <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
                               Additional Information
                             </h5>
                             <div class="flex flex-wrap gap-2">
                               <%= for {key, value} <- finding.metadata do %>
-                                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-white/5 text-gray-300">
                                   <span class="font-semibold mr-1">
                                     {key |> to_string() |> String.replace("_", " ")}:
                                   </span>
@@ -479,16 +479,16 @@
         
 <!-- Summary Statistics (visible when completed) -->
         <%= if @status == :completed and length(@findings) > 0 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Investigation Summary</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">Investigation Summary</h3>
 
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               <!-- Total Findings -->
-              <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-blue-400">
                   {length(@findings)}
                 </div>
-                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Total Findings</div>
+                <div class="text-xs text-gray-400 mt-1">Total Findings</div>
               </div>
               
 <!-- Risk Distribution -->
@@ -497,25 +497,25 @@
               <% medium_count = Enum.count(@findings, &(&1.risk_level == :medium)) %>
               <% low_count = Enum.count(@findings, &(&1.risk_level == :low)) %>
 
-              <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+              <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-red-400">
                   {critical_count + high_count}
                 </div>
-                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">High Risk</div>
+                <div class="text-xs text-gray-400 mt-1">High Risk</div>
               </div>
 
-              <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+              <div class="text-center p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-400">
                   {medium_count}
                 </div>
-                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Medium Risk</div>
+                <div class="text-xs text-gray-400 mt-1">Medium Risk</div>
               </div>
 
-              <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+              <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-green-400">
                   {low_count}
                 </div>
-                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Low Risk</div>
+                <div class="text-xs text-gray-400 mt-1">Low Risk</div>
               </div>
             </div>
           </div>

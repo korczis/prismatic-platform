@@ -66,16 +66,16 @@ defmodule PrismaticWeb.OrchestratorComponents do
     ~H"""
     <div class="w-full">
       <div class="flex items-center justify-between mb-1">
-        <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
+        <span class="text-xs font-medium text-gray-300">
           {@progress}%
         </span>
         <%= if @show_eta and @eta_ms do %>
-          <span class="text-xs text-gray-600 dark:text-gray-400">
+          <span class="text-xs text-gray-400">
             ETA: {format_eta(@eta_ms)}
           </span>
         <% end %>
       </div>
-      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+      <div class="w-full bg-white/10 rounded-full h-2.5">
         <div
           class={[
             "h-2.5 rounded-full transition-all duration-500 ease-out",
@@ -148,10 +148,10 @@ defmodule PrismaticWeb.OrchestratorComponents do
     ~H"""
     <div class="flex items-center gap-2">
       <div class="flex-1 min-w-[60px]">
-        <div class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <div class="text-xs font-medium text-gray-300 mb-1">
           {@label}
         </div>
-        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+        <div class="w-full bg-white/10 rounded-full h-2">
           <div
             class={[
               "h-2 rounded-full transition-all duration-300",
@@ -195,13 +195,13 @@ defmodule PrismaticWeb.OrchestratorComponents do
 
   def node_status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border-l-4 border-l-blue-500">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4 border-l-4 border-l-blue-500">
       <div class="flex items-start justify-between mb-2">
         <div class="flex-1">
-          <h4 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+          <h4 class="text-sm font-semibold text-white truncate">
             {@agent.name || "Unnamed Agent"}
           </h4>
-          <p class="text-xs text-gray-600 dark:text-gray-400 font-mono mt-1">
+          <p class="text-xs text-gray-400 font-mono mt-1">
             {String.slice(@agent.id, 0..11)}...
           </p>
         </div>
@@ -214,7 +214,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
 
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs">
-          <span class="text-gray-600 dark:text-gray-400">Health Score</span>
+          <span class="text-gray-400">Health Score</span>
           <span class={[
             "font-semibold",
             health_score_color(@agent.health_score || 0)
@@ -225,8 +225,8 @@ defmodule PrismaticWeb.OrchestratorComponents do
 
         <%= if @agent.last_seen do %>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-gray-600 dark:text-gray-400">Last Seen</span>
-            <span class="text-gray-900 dark:text-white">
+            <span class="text-gray-400">Last Seen</span>
+            <span class="text-white">
               {format_relative_time(@agent.last_seen)}
             </span>
           </div>
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.OrchestratorComponents do
   def workflow_step_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg p-4 border-2 transition-all",
+      "bg-white/[0.03] rounded-lg p-4 border-2 transition-all",
       step_border_class(@step.status)
     ]}>
       <div class="flex items-center justify-between mb-2">
@@ -278,11 +278,11 @@ defmodule PrismaticWeb.OrchestratorComponents do
             </svg>
           </div>
           <div>
-            <h4 class="text-sm font-semibold text-gray-900 dark:text-white">
+            <h4 class="text-sm font-semibold text-white">
               {@step.name}
             </h4>
             <%= if @step.duration_ms do %>
-              <p class="text-xs text-gray-600 dark:text-gray-400">
+              <p class="text-xs text-gray-400">
                 {format_duration(@step.duration_ms)}
               </p>
             <% end %>
@@ -292,8 +292,8 @@ defmodule PrismaticWeb.OrchestratorComponents do
       </div>
 
       <%= if @step.error do %>
-        <div class="mt-2 p-2 bg-red-50 dark:bg-red-900/20 rounded border border-red-200 dark:border-red-800">
-          <p class="text-xs text-red-800 dark:text-red-400 font-mono">
+        <div class="mt-2 p-2 bg-red-50 bg-red-500/10/20 rounded border border-red-500/20">
+          <p class="text-xs text-red-400 font-mono">
             {@step.error}
           </p>
         </div>
@@ -304,30 +304,30 @@ defmodule PrismaticWeb.OrchestratorComponents do
 
   # Private helper functions for styling
 
-  defp progress_color_class(progress) when progress >= 90, do: "bg-green-600 dark:bg-green-500"
-  defp progress_color_class(progress) when progress >= 50, do: "bg-blue-600 dark:bg-blue-500"
-  defp progress_color_class(progress) when progress >= 25, do: "bg-yellow-500 dark:bg-yellow-400"
-  defp progress_color_class(_), do: "bg-gray-400 dark:bg-gray-500"
+  defp progress_color_class(progress) when progress >= 90, do: "bg-green-600 bg-green-500"
+  defp progress_color_class(progress) when progress >= 50, do: "bg-blue-600 bg-blue-500"
+  defp progress_color_class(progress) when progress >= 25, do: "bg-yellow-500 bg-yellow-400"
+  defp progress_color_class(_), do: "bg-gray-400 bg-gray-500"
 
-  defp status_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_class(:running), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_class(:running), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_class(:paused), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class(:paused), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_class(:cancelled), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp status_class(:cancelled), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
-  defp status_class(:healthy), do: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300"
+  defp status_class(:healthy), do: "bg-emerald-100 text-emerald-800 bg-emerald-500/10 text-emerald-300"
 
-  defp status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp status_icon_path(:pending),
     do:
@@ -365,49 +365,49 @@ defmodule PrismaticWeb.OrchestratorComponents do
   defp status_label(:critical), do: "Critical"
   defp status_label(_), do: "Unknown"
 
-  defp gauge_color_class("blue", percentage) when percentage >= 80, do: "bg-red-600 dark:bg-red-500"
+  defp gauge_color_class("blue", percentage) when percentage >= 80, do: "bg-red-600 bg-red-500"
 
-  defp gauge_color_class("blue", _), do: "bg-blue-600 dark:bg-blue-500"
+  defp gauge_color_class("blue", _), do: "bg-blue-600 bg-blue-500"
 
-  defp gauge_color_class("green", percentage) when percentage >= 80, do: "bg-red-600 dark:bg-red-500"
+  defp gauge_color_class("green", percentage) when percentage >= 80, do: "bg-red-600 bg-red-500"
 
-  defp gauge_color_class("green", _), do: "bg-green-600 dark:bg-green-500"
+  defp gauge_color_class("green", _), do: "bg-green-600 bg-green-500"
 
-  defp gauge_color_class("yellow", _), do: "bg-yellow-500 dark:bg-yellow-400"
-  defp gauge_color_class("red", _), do: "bg-red-600 dark:bg-red-500"
-  defp gauge_color_class(_, _), do: "bg-gray-600 dark:bg-gray-500"
+  defp gauge_color_class("yellow", _), do: "bg-yellow-500 bg-yellow-400"
+  defp gauge_color_class("red", _), do: "bg-red-600 bg-red-500"
+  defp gauge_color_class(_, _), do: "bg-gray-600 bg-gray-500"
 
-  defp gauge_text_color("blue"), do: "text-blue-700 dark:text-blue-400"
-  defp gauge_text_color("green"), do: "text-green-700 dark:text-green-400"
-  defp gauge_text_color("yellow"), do: "text-yellow-700 dark:text-yellow-400"
-  defp gauge_text_color("red"), do: "text-red-700 dark:text-red-400"
-  defp gauge_text_color(_), do: "text-gray-700 dark:text-gray-400"
+  defp gauge_text_color("blue"), do: "text-blue-700 text-blue-400"
+  defp gauge_text_color("green"), do: "text-green-700 text-green-400"
+  defp gauge_text_color("yellow"), do: "text-yellow-700 text-yellow-400"
+  defp gauge_text_color("red"), do: "text-red-700 text-red-400"
+  defp gauge_text_color(_), do: "text-gray-400"
 
   defp health_indicator_class(:healthy), do: "bg-green-500 animate-pulse"
   defp health_indicator_class(:degraded), do: "bg-yellow-500"
   defp health_indicator_class(:critical), do: "bg-red-500 animate-pulse"
   defp health_indicator_class(_), do: "bg-gray-400"
 
-  defp health_score_color(score) when score >= 90, do: "text-green-600 dark:text-green-400"
+  defp health_score_color(score) when score >= 90, do: "text-green-400"
 
-  defp health_score_color(score) when score >= 70, do: "text-yellow-600 dark:text-yellow-400"
+  defp health_score_color(score) when score >= 70, do: "text-yellow-400"
 
-  defp health_score_color(_), do: "text-red-600 dark:text-red-400"
+  defp health_score_color(_), do: "text-red-400"
 
   defp step_border_class(:completed), do: "border-green-500"
   defp step_border_class(:running), do: "border-blue-500"
   defp step_border_class(:failed), do: "border-red-500"
-  defp step_border_class(_), do: "border-gray-300 dark:border-gray-600"
+  defp step_border_class(_), do: "border-white/10"
 
-  defp step_icon_bg_class(:completed), do: "bg-green-100 dark:bg-green-900"
-  defp step_icon_bg_class(:running), do: "bg-blue-100 dark:bg-blue-900"
-  defp step_icon_bg_class(:failed), do: "bg-red-100 dark:bg-red-900"
-  defp step_icon_bg_class(_), do: "bg-gray-100 dark:bg-gray-800"
+  defp step_icon_bg_class(:completed), do: "bg-green-500/10"
+  defp step_icon_bg_class(:running), do: "bg-blue-500/10"
+  defp step_icon_bg_class(:failed), do: "bg-red-500/10"
+  defp step_icon_bg_class(_), do: "bg-white/[0.03]"
 
-  defp step_icon_color_class(:completed), do: "text-green-600 dark:text-green-400"
-  defp step_icon_color_class(:running), do: "text-blue-600 dark:text-blue-400"
-  defp step_icon_color_class(:failed), do: "text-red-600 dark:text-red-400"
-  defp step_icon_color_class(_), do: "text-gray-600 dark:text-gray-400"
+  defp step_icon_color_class(:completed), do: "text-green-400"
+  defp step_icon_color_class(:running), do: "text-blue-400"
+  defp step_icon_color_class(:failed), do: "text-red-400"
+  defp step_icon_color_class(_), do: "text-gray-400"
 
   defp step_icon_path(:completed),
     do:

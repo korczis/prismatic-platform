@@ -289,15 +289,15 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   defp status_color(:unhealthy), do: "bg-red-500"
   defp status_color(_), do: "bg-gray-400"
 
-  defp status_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp status_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp circuit_badge_class(:closed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp circuit_badge_class(:open), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp circuit_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp circuit_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp circuit_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp circuit_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp circuit_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp circuit_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp status_label(:healthy), do: "Healthy"
   defp status_label(:degraded), do: "Degraded"
@@ -325,21 +325,21 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 OSINT Source Health
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Real-time monitoring of OSINT source availability and performance
               </p>
             </div>
             <div class="flex items-center gap-4">
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 Last refresh: {Calendar.strftime(@last_refresh, "%H:%M:%S")}
               </span>
               <button
@@ -378,11 +378,11 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Summary Stats -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center">
-              <div class="p-3 rounded-full bg-green-100 dark:bg-green-900">
+              <div class="p-3 rounded-full bg-green-500/10">
                 <svg
-                  class="h-6 w-6 text-green-600 dark:text-green-300"
+                  class="h-6 w-6 text-green-600 text-green-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -391,19 +391,19 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                 </svg>
               </div>
               <div class="ml-4">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Healthy</p>
-                <p class="text-2xl font-semibold text-green-600 dark:text-green-400">
+                <p class="text-sm font-medium text-gray-400">Healthy</p>
+                <p class="text-2xl font-semibold text-green-400">
                   {count_by_status(@health_data, :healthy)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center">
-              <div class="p-3 rounded-full bg-yellow-100 dark:bg-yellow-900">
+              <div class="p-3 rounded-full bg-yellow-500/10">
                 <svg
-                  class="h-6 w-6 text-yellow-600 dark:text-yellow-300"
+                  class="h-6 w-6 text-yellow-600 text-yellow-300"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -417,34 +417,34 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                 </svg>
               </div>
               <div class="ml-4">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Degraded</p>
-                <p class="text-2xl font-semibold text-yellow-600 dark:text-yellow-400">
+                <p class="text-sm font-medium text-gray-400">Degraded</p>
+                <p class="text-2xl font-semibold text-yellow-400">
                   {count_by_status(@health_data, :degraded)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center">
-              <div class="p-3 rounded-full bg-red-100 dark:bg-red-900">
-                <svg class="h-6 w-6 text-red-600 dark:text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div class="p-3 rounded-full bg-red-500/10">
+                <svg class="h-6 w-6 text-red-600 text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </div>
               <div class="ml-4">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Circuit Open</p>
-                <p class="text-2xl font-semibold text-red-600 dark:text-red-400">
+                <p class="text-sm font-medium text-gray-400">Circuit Open</p>
+                <p class="text-2xl font-semibold text-red-400">
                   {count_circuit_open(@health_data)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center">
-              <div class="p-3 rounded-full bg-blue-100 dark:bg-blue-900">
-                <svg class="h-6 w-6 text-blue-600 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div class="p-3 rounded-full bg-blue-500/10">
+                <svg class="h-6 w-6 text-blue-600 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -454,8 +454,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                 </svg>
               </div>
               <div class="ml-4">
-                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Total Sources</p>
-                <p class="text-2xl font-semibold text-blue-600 dark:text-blue-400">
+                <p class="text-sm font-medium text-gray-400">Total Sources</p>
+                <p class="text-2xl font-semibold text-blue-400">
                   {map_size(@health_data)}
                 </p>
               </div>
@@ -466,15 +466,15 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
     <!-- Filter Bar -->
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Filter:</span>
+            <span class="text-sm text-gray-400">Filter:</span>
             <button
               phx-click="filter"
               phx-value-filter="all"
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :all,
-                  do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300",
-                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                  do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300",
+                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -486,8 +486,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :healthy,
-                  do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                  do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -499,8 +499,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :degraded,
-                  do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                  do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300",
+                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -512,8 +512,8 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "px-3 py-1 text-sm rounded-full",
                 if(@filter == :circuit_open,
-                  do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
-                  else: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+                  do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+                  else: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
                 )
               ]}
             >
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "p-2 rounded",
                 if(@view_mode == :grid,
-                  do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300",
+                  do: "bg-indigo-100 text-indigo-600 bg-indigo-500/10 text-indigo-300",
                   else: "text-gray-400 hover:text-gray-600"
                 )
               ]}
@@ -548,7 +548,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               class={[
                 "p-2 rounded",
                 if(@view_mode == :list,
-                  do: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900 dark:text-indigo-300",
+                  do: "bg-indigo-100 text-indigo-600 bg-indigo-500/10 text-indigo-300",
                   else: "text-gray-400 hover:text-gray-600"
                 )
               ]}
@@ -563,9 +563,9 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
     <!-- Source Categories -->
         <%= for category <- @source_definitions do %>
           <div class="mb-8">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            <h2 class="text-lg font-medium text-white mb-4">
               {category.name}
-              <span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+              <span class="text-sm font-normal text-gray-400 ml-2">
                 {category.description}
               </span>
             </h2>
@@ -574,11 +574,11 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <%= for source <- category.sources do %>
                   <% health = Map.get(@health_data, source.id, %{}) %>
-                  <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+                  <div class="bg-white/[0.03] rounded-lg shadow p-4">
                     <div class="flex items-center justify-between mb-3">
                       <div class="flex items-center">
                         <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
-                        <h3 class="font-medium text-gray-900 dark:text-white">{source.name}</h3>
+                        <h3 class="font-medium text-white">{source.name}</h3>
                       </div>
                       <span class={["px-2 py-0.5 rounded-full text-xs font-medium", status_badge_class(health[:status])]}>
                         {status_label(health[:status])}
@@ -587,19 +587,19 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
 
                     <div class="space-y-2 text-sm">
                       <div class="flex justify-between">
-                        <span class="text-gray-500 dark:text-gray-400">Response Time</span>
-                        <span class="text-gray-900 dark:text-white font-medium">
+                        <span class="text-gray-400">Response Time</span>
+                        <span class="text-white font-medium">
                           {health[:response_time_ms] || 0}ms
                         </span>
                       </div>
                       <div class="flex justify-between">
-                        <span class="text-gray-500 dark:text-gray-400">Success Rate</span>
-                        <span class="text-gray-900 dark:text-white font-medium">
+                        <span class="text-gray-400">Success Rate</span>
+                        <span class="text-white font-medium">
                           {health[:success_rate] || 0}%
                         </span>
                       </div>
                       <div class="flex justify-between">
-                        <span class="text-gray-500 dark:text-gray-400">Circuit Breaker</span>
+                        <span class="text-gray-400">Circuit Breaker</span>
                         <span class={[
                           "px-2 py-0.5 rounded-full text-xs font-medium",
                           circuit_badge_class(health[:circuit_breaker])
@@ -608,9 +608,9 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                         </span>
                       </div>
                       <div class="flex justify-between">
-                        <span class="text-gray-500 dark:text-gray-400">Rate Limit Usage</span>
+                        <span class="text-gray-400">Rate Limit Usage</span>
                         <div class="flex items-center">
-                          <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
+                          <div class="w-20 bg-white/10 rounded-full h-2 mr-2">
                             <div
                               class={[
                                 "h-2 rounded-full",
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                             >
                             </div>
                           </div>
-                          <span class="text-gray-900 dark:text-white font-medium text-xs">
+                          <span class="text-white font-medium text-xs">
                             {health[:rate_limit_usage] || 0}%
                           </span>
                         </div>
@@ -635,7 +635,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                       <button
                         phx-click="test_source"
                         phx-value-source={source.id}
-                        class="flex-1 px-3 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-600 rounded hover:bg-indigo-50 dark:hover:bg-indigo-900"
+                        class="flex-1 px-3 py-1 text-xs font-medium text-indigo-400 border border-indigo-300 border-indigo-600 rounded hover:bg-indigo-50 hover:bg-indigo-900"
                       >
                         Test
                       </button>
@@ -643,7 +643,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                         <button
                           phx-click="reset_circuit"
                           phx-value-source={source.id}
-                          class="flex-1 px-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-600 rounded hover:bg-red-50 dark:hover:bg-red-900"
+                          class="flex-1 px-3 py-1 text-xs font-medium text-red-400 border border-red-300 border-red-600 rounded hover:bg-red-50 hover:bg-red-900"
                         >
                           Reset Circuit
                         </button>
@@ -654,38 +654,38 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
               </div>
             <% else %>
               <!-- List View -->
-              <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                  <thead class="bg-gray-50 dark:bg-gray-700">
+              <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-white/5">
+                  <thead class="bg-white/[0.03]">
                     <tr>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Source
                       </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Status
                       </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Response Time
                       </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Success Rate
                       </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Circuit
                       </th>
-                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  <tbody class="bg-white/[0.03] divide-y divide-white/5">
                     <%= for source <- category.sources do %>
                       <% health = Map.get(@health_data, source.id, %{}) %>
                       <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
                             <div class={["w-3 h-3 rounded-full mr-3", status_color(health[:status])]}></div>
-                            <span class="text-sm font-medium text-gray-900 dark:text-white">{source.name}</span>
+                            <span class="text-sm font-medium text-white">{source.name}</span>
                           </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -693,10 +693,10 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                             {status_label(health[:status])}
                           </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {health[:response_time_ms] || 0}ms
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {health[:success_rate] || 0}%
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -711,7 +711,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                           <button
                             phx-click="test_source"
                             phx-value-source={source.id}
-                            class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900"
+                            class="text-indigo-400 hover:text-indigo-900"
                           >
                             Test
                           </button>
@@ -719,7 +719,7 @@ defmodule PrismaticWeb.Osint.SourceHealthLive do
                             <button
                               phx-click="reset_circuit"
                               phx-value-source={source.id}
-                              class="text-red-600 dark:text-red-400 hover:text-red-900"
+                              class="text-red-400 hover:text-red-900"
                             >
                               Reset
                             </button>

@@ -441,13 +441,13 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div class="min-h-screen bg-gray-950 p-6">
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 class="text-3xl font-bold text-white mb-2">
           🚀 MCP Live Coordination Center
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           Always-running live reload enabled coordination hub for Claude ↔ Prismatic communication
         </p>
       </div>
@@ -455,29 +455,29 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
     <!-- Status Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <!-- Live Reload Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Live Reload</h3>
+            <h3 class="text-lg font-semibold text-white">Live Reload</h3>
             <div class={[
               "w-3 h-3 rounded-full",
               if(@live_reload_enabled, do: "bg-green-500", else: "bg-red-500")
             ]}>
             </div>
           </div>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-2xl font-bold text-white">
             {if @live_reload_enabled, do: "Active", else: "Disabled"}
           </p>
           <%= if @last_reload_time do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Last reload: {DateTime.to_time(@last_reload_time)}
             </p>
           <% end %>
         </div>
         
     <!-- Claude Connection -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Claude Connection</h3>
+            <h3 class="text-lg font-semibold text-white">Claude Connection</h3>
             <div class={[
               "w-3 h-3 rounded-full",
               case @claude_connection_status do
@@ -488,7 +488,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
             ]}>
             </div>
           </div>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-2xl font-bold text-white">
             {case @claude_connection_status do
               :connected -> "Connected"
               :disconnected -> "Disconnected"
@@ -498,9 +498,9 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
         </div>
         
     <!-- API Consistency -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">API Consistency</h3>
+            <h3 class="text-lg font-semibold text-white">API Consistency</h3>
             <div class={[
               "w-3 h-3 rounded-full",
               if(@api_consistency_score == 100,
@@ -510,15 +510,15 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
             ]}>
             </div>
           </div>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-2xl font-bold text-white">
             {@api_consistency_score}%
           </p>
         </div>
         
     <!-- Active Tools -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Active Tools</h3>
+            <h3 class="text-lg font-semibold text-white">Active Tools</h3>
             <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
               </path>
             </svg>
           </div>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-2xl font-bold text-white">
             {@active_tools.total_count}
           </p>
         </div>
@@ -567,12 +567,12 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- MCP Servers Status -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">MCP Servers Status</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <h3 class="text-xl font-semibold text-white mb-4">MCP Servers Status</h3>
         <div class="space-y-3">
           <%= for {server_name, status} <- @mcp_servers do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <span class="font-medium text-gray-900 dark:text-white">{server_name}</span>
+            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <span class="font-medium text-white">{server_name}</span>
               <div class="flex items-center space-x-2">
                 <div class={[
                   "w-2 h-2 rounded-full",
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
                   end
                 ]}>
                 </div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {Map.get(status, :health) || "unknown"}
                 </span>
               </div>
@@ -593,76 +593,76 @@ defmodule PrismaticWeb.Mcp.LiveCoordinatorLive do
       </div>
       
     <!-- Coordination State -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Coordination State</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <h3 class="text-xl font-semibold text-white mb-4">Coordination State</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="text-center">
             <p class="text-2xl font-bold text-blue-500">{@coordination_state.active_agents}</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Active Agents</p>
+            <p class="text-sm text-gray-400">Active Agents</p>
           </div>
           <div class="text-center">
             <p class="text-2xl font-bold text-green-500">{@coordination_state.active_tasks}</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Active Tasks</p>
+            <p class="text-sm text-gray-400">Active Tasks</p>
           </div>
           <div class="text-center">
             <p class="text-2xl font-bold text-purple-500">
               {@coordination_state.coordination_requests}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Coordination Requests</p>
+            <p class="text-sm text-gray-400">Coordination Requests</p>
           </div>
           <div class="text-center">
             <p class="text-2xl font-bold text-orange-500">{@coordination_state.artifacts_shared}</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Shared Artifacts</p>
+            <p class="text-sm text-gray-400">Shared Artifacts</p>
           </div>
         </div>
       </div>
       
     <!-- Real-time Metrics -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Real-time Metrics</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+        <h3 class="text-xl font-semibold text-white mb-4">Real-time Metrics</h3>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
           <div>
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <p class="text-lg font-bold text-white">
               {@real_time_metrics.requests_per_minute}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Req/Min</p>
+            <p class="text-sm text-gray-400">Req/Min</p>
           </div>
           <div>
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <p class="text-lg font-bold text-white">
               {@real_time_metrics.avg_response_time}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Avg Response (ms)</p>
+            <p class="text-sm text-gray-400">Avg Response (ms)</p>
           </div>
           <div>
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <p class="text-lg font-bold text-white">
               {@real_time_metrics.error_rate}%
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Error Rate</p>
+            <p class="text-sm text-gray-400">Error Rate</p>
           </div>
           <div>
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <p class="text-lg font-bold text-white">
               {@real_time_metrics.uptime_seconds}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Uptime (s)</p>
+            <p class="text-sm text-gray-400">Uptime (s)</p>
           </div>
           <div>
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <p class="text-lg font-bold text-white">
               {@real_time_metrics.memory_usage_mb}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Memory (MB)</p>
+            <p class="text-sm text-gray-400">Memory (MB)</p>
           </div>
         </div>
       </div>
       
     <!-- Configuration Errors (if any) -->
       <%= if @config_errors != [] do %>
-        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-          <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-3">
+        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-6">
+          <h3 class="text-lg font-semibold text-red-800 text-red-300 mb-3">
             Configuration Errors
           </h3>
           <ul class="space-y-1">
             <%= for error <- @config_errors do %>
-              <li class="text-red-700 dark:text-red-300 text-sm">• {error}</li>
+              <li class="text-red-300 text-sm">• {error}</li>
             <% end %>
           </ul>
         </div>

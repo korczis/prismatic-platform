@@ -52,16 +52,16 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="diff-panel h-full flex flex-col bg-white dark:bg-gray-800">
-      <div class="diff-header px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white">Changes</h3>
+    <div class="diff-panel h-full flex flex-col bg-white/[0.03]">
+      <div class="diff-header px-4 py-2 border-b border-white/5 flex items-center justify-between">
+        <h3 class="text-sm font-medium text-white">Changes</h3>
 
         <%= if @execution && @execution.changes do %>
           <button
             type="button"
             phx-click="toggle_diff_mode"
             phx-target={@myself}
-            class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+            class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
           >
             {if @diff_mode == :side_by_side, do: "Unified View", else: "Side-by-Side"}
           </button>
@@ -72,16 +72,16 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
         <div class="diff-content flex-1 overflow-y-auto">
           <%!-- Diff Summary --%>
           <%= if @diff_summary do %>
-            <div class="diff-summary px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+            <div class="diff-summary px-4 py-3 bg-white/[0.03]/50 border-b border-white/5">
               <div class="flex items-center space-x-4 text-sm">
                 <div class="flex items-center space-x-1">
-                  <span class="font-medium text-gray-700 dark:text-gray-300">Files:</span>
-                  <span class="text-gray-900 dark:text-white">{@diff_summary.total_files}</span>
+                  <span class="font-medium text-gray-300">Files:</span>
+                  <span class="text-white">{@diff_summary.total_files}</span>
                 </div>
-                <div class="flex items-center space-x-1 text-green-600 dark:text-green-400">
+                <div class="flex items-center space-x-1 text-green-400">
                   <span>+{@diff_summary.total_additions}</span>
                 </div>
-                <div class="flex items-center space-x-1 text-red-600 dark:text-red-400">
+                <div class="flex items-center space-x-1 text-red-400">
                   <span>-{@diff_summary.total_deletions}</span>
                 </div>
               </div>
@@ -91,32 +91,32 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
           <%!-- File Changes List --%>
           <div class="file-changes space-y-2 p-4">
             <%= for change <- @execution.changes do %>
-              <div class="file-change border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+              <div class="file-change border border-white/5 rounded-lg overflow-hidden">
                 <%!-- File Header --%>
                 <button
                   type="button"
                   phx-click="toggle_file"
                   phx-value-file_path={change.file_path}
                   phx-target={@myself}
-                  class="w-full flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                  class="w-full flex items-center justify-between px-3 py-2 bg-white/[0.03]/50 hover:bg-white/5/50 transition-colors"
                 >
                   <div class="flex items-center space-x-3">
                     <%= case change.type do %>
                       <% :created -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-500/10/30 text-green-300 rounded">
                           Created
                         </span>
                       <% :modified -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-yellow-700 bg-yellow-100 dark:bg-yellow-900/30 dark:text-yellow-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-yellow-700 bg-yellow-500/10/30 text-yellow-300 rounded">
                           Modified
                         </span>
                       <% :deleted -> %>
-                        <span class="px-2 py-0.5 text-xs font-semibold text-red-700 bg-red-100 dark:bg-red-900/30 dark:text-red-300 rounded">
+                        <span class="px-2 py-0.5 text-xs font-semibold text-red-700 bg-red-500/10/30 text-red-300 rounded">
                           Deleted
                         </span>
                     <% end %>
 
-                    <span class="text-sm font-mono text-gray-900 dark:text-white">
+                    <span class="text-sm font-mono text-white">
                       {change.file_path}
                     </span>
                   </div>
@@ -124,10 +124,10 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
                   <div class="flex items-center space-x-2">
                     <%= if change.stats do %>
                       <div class="flex items-center space-x-2 text-xs">
-                        <span class="text-green-600 dark:text-green-400">
+                        <span class="text-green-400">
                           +{change.stats.additions}
                         </span>
-                        <span class="text-red-600 dark:text-red-400">-{change.stats.deletions}</span>
+                        <span class="text-red-400">-{change.stats.deletions}</span>
                       </div>
                     <% end %>
 
@@ -156,30 +156,30 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
 
                 <%!-- Diff Content (Collapsible) --%>
                 <%= if MapSet.member?(@expanded_files, change.file_path) do %>
-                  <div class="diff-viewer bg-white dark:bg-gray-900">
+                  <div class="diff-viewer bg-gray-950">
                     <%= if @diff_mode == :side_by_side do %>
                       <%!-- Side-by-Side Diff --%>
-                      <div class="grid grid-cols-2 divide-x divide-gray-200 dark:divide-gray-700">
+                      <div class="grid grid-cols-2 divide-x divide-white/5">
                         <%!-- Before --%>
                         <div class="before-content">
-                          <div class="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-xs font-semibold text-red-700 dark:text-red-300">
+                          <div class="px-3 py-1 bg-red-50 bg-red-500/10/20 text-xs font-semibold text-red-300">
                             Before
                           </div>
-                          <pre class="p-3 text-xs font-mono text-gray-800 dark:text-gray-200 overflow-x-auto"><%= change.before || "" %></pre>
+                          <pre class="p-3 text-xs font-mono text-gray-200 overflow-x-auto"><%= change.before || "" %></pre>
                         </div>
 
                         <%!-- After --%>
                         <div class="after-content">
-                          <div class="px-3 py-1 bg-green-50 dark:bg-green-900/20 text-xs font-semibold text-green-700 dark:text-green-300">
+                          <div class="px-3 py-1 bg-green-50 bg-green-500/10/20 text-xs font-semibold text-green-300">
                             After
                           </div>
-                          <pre class="p-3 text-xs font-mono text-gray-800 dark:text-gray-200 overflow-x-auto"><%= change.after || "" %></pre>
+                          <pre class="p-3 text-xs font-mono text-gray-200 overflow-x-auto"><%= change.after || "" %></pre>
                         </div>
                       </div>
                     <% else %>
                       <%!-- Unified Diff --%>
                       <div class="unified-diff">
-                        <pre class="p-3 text-xs font-mono text-gray-800 dark:text-gray-200 overflow-x-auto"><%= render_unified_diff(change) %></pre>
+                        <pre class="p-3 text-xs font-mono text-gray-200 overflow-x-auto"><%= render_unified_diff(change) %></pre>
                       </div>
                     <% end %>
                   </div>
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
         <div class="diff-empty flex-1 flex items-center justify-center text-center p-4">
           <div>
             <svg
-              class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+              class="w-16 h-16 mx-auto text-gray-300 text-gray-500 mb-3"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -205,8 +205,8 @@ defmodule PrismaticWeb.PromptIde.DiffPanelComponent do
               >
               </path>
             </svg>
-            <p class="text-gray-500 dark:text-gray-400">No changes yet</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+            <p class="text-gray-400">No changes yet</p>
+            <p class="text-sm text-gray-500 mt-1">
               Execute the prompt to see changes
             </p>
           </div>

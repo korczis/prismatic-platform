@@ -261,7 +261,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       
     <!-- Navigation Tabs - Styled to match page header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab="frames" label="Overview" icon="🏠" />
             <.tab_button tab="frames" active_tab="frames" label="Frames" icon="📄" />
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
       <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <!-- Controls Bar -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg mb-6 p-4">
+        <div class="bg-white/[0.03] shadow rounded-lg mb-6 p-4">
           <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
             <!-- Search and Filters -->
             <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         value={@query}
         phx-keyup="search"
         phx-debounce="300"
-        class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+        class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
       />
     </div>
     """
@@ -393,7 +393,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       <div>
         <button
           type="button"
-          class="inline-flex justify-center w-full rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex justify-center w-full rounded-md border border-white/10 shadow-sm px-4 py-2 bg-white/[0.03] text-sm font-medium text-gray-200 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           Filters
           <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
@@ -412,15 +412,15 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp view_toggle(assigns) do
     ~H"""
-    <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+    <div class="flex bg-white/5 rounded-lg p-1">
       <button
         phx-click="toggle_view"
         phx-value-mode="grid"
         class={[
           "px-3 py-1 rounded-md text-sm font-medium transition-colors",
           if(@view_mode == "grid",
-            do: "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow",
-            else: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            do: "bg-white bg-white/5 text-white shadow",
+            else: "text-gray-400 hover:text-gray-300 hover:text-gray-200"
           )
         ]}
       >
@@ -432,8 +432,8 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         class={[
           "px-3 py-1 rounded-md text-sm font-medium transition-colors",
           if(@view_mode == "list",
-            do: "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow",
-            else: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            do: "bg-white bg-white/5 text-white shadow",
+            else: "text-gray-400 hover:text-gray-300 hover:text-gray-200"
           )
         ]}
       >
@@ -445,8 +445,8 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         class={[
           "px-3 py-1 rounded-md text-sm font-medium transition-colors",
           if(@view_mode == "graph",
-            do: "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow",
-            else: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            do: "bg-white bg-white/5 text-white shadow",
+            else: "text-gray-400 hover:text-gray-300 hover:text-gray-200"
           )
         ]}
       >
@@ -488,22 +488,22 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp selection_bar(assigns) do
     ~H"""
-    <div class="mt-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+    <div class="mt-4 bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-3">
       <div class="flex items-center justify-between">
-        <span class="text-sm text-blue-700 dark:text-blue-300">
+        <span class="text-sm text-blue-300">
           {@selected_count} frame(s) selected
         </span>
         <div class="flex items-center space-x-2">
           <button
             phx-click="export_frames"
             phx-value-format="json"
-            class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200"
+            class="text-sm text-blue-400 hover:text-blue-800 hover:text-blue-200"
           >
             Export JSON
           </button>
           <button
             phx-click="clear_selection"
-            class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+            class="text-sm text-gray-400 hover:text-gray-300 hover:text-gray-200"
           >
             Clear Selection
           </button>
@@ -536,21 +536,21 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp blackboard_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <span class="text-xl">{@icon}</span>
         </div>
         <div class="ml-3">
-          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
           <p class={[
             "text-lg font-semibold",
             case @color do
-              "blue" -> "text-blue-600 dark:text-blue-400"
-              "green" -> "text-green-600 dark:text-green-400"
-              "yellow" -> "text-yellow-600 dark:text-yellow-400"
-              "purple" -> "text-purple-600 dark:text-purple-400"
-              _ -> "text-gray-900 dark:text-white"
+              "blue" -> "text-blue-400"
+              "green" -> "text-green-400"
+              "yellow" -> "text-yellow-400"
+              "purple" -> "text-purple-400"
+              _ -> "text-white"
             end
           ]}>
             {@value}
@@ -574,22 +574,22 @@ defmodule PrismaticWeb.BlackboardFramesLive do
   defp frame_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg shadow-sm border-2 transition-all duration-200 hover:shadow-md",
+      "bg-white/[0.03] rounded-lg shadow-sm border-2 transition-all duration-200 hover:shadow-md",
       if(@selected,
-        do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20",
-        else: "border-gray-200 dark:border-gray-700"
+        do: "border-blue-500 bg-blue-50 bg-blue-500/10/20",
+        else: "border-white/5"
       )
     ]}>
       <div class="p-4">
         <div class="flex items-start justify-between">
           <div class="flex-1 min-w-0">
-            <h3 class="text-sm font-medium text-gray-900 dark:text-white truncate">
+            <h3 class="text-sm font-medium text-white truncate">
               {@frame.id}
             </h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Type: {@frame.type}
             </p>
-            <p class="text-xs text-gray-400 dark:text-gray-500">
+            <p class="text-xs text-gray-500">
               Level: {@frame.level}
             </p>
           </div>
@@ -598,7 +598,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
             checked={@selected}
             phx-click="select_frame"
             phx-value-frame_id={@frame.id}
-            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
           />
         </div>
 
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
           <button
             phx-click="show_frame_details"
             phx-value-frame_id={@frame.id}
-            class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200"
+            class="text-xs text-blue-400 hover:text-blue-800 hover:text-blue-200"
           >
             View Details →
           </button>
@@ -618,15 +618,15 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_list(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-        <thead class="bg-gray-50 dark:bg-gray-700">
+    <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+      <table class="min-w-full divide-y divide-white/5">
+        <thead class="bg-white/[0.03]">
           <tr>
             <th class="px-6 py-3 text-left">
               <input
                 type="checkbox"
                 phx-click="select_all"
-                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
               />
             </th>
             <.sortable_header field="id" sort_by={@sort_by} sort_order={@sort_order} label="ID" />
@@ -638,17 +638,17 @@ defmodule PrismaticWeb.BlackboardFramesLive do
               sort_order={@sort_order}
               label="Created"
             />
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Actions
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="bg-white/[0.03] divide-y divide-white/5">
           <%= for frame <- @frames do %>
             <tr class={
               if MapSet.member?(@selected, frame.id),
-                do: "bg-blue-50 dark:bg-blue-900/20",
-                else: "hover:bg-gray-50 dark:hover:bg-gray-700"
+                do: "bg-blue-50 bg-blue-500/10/20",
+                else: "hover:bg-white/5"
             }>
               <td class="px-6 py-4 whitespace-nowrap">
                 <input
@@ -656,26 +656,26 @@ defmodule PrismaticWeb.BlackboardFramesLive do
                   checked={MapSet.member?(@selected, frame.id)}
                   phx-click="select_frame"
                   phx-value-frame_id={frame.id}
-                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                 />
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                 {frame.id}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 {frame.type}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 {frame.level}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 {format_timestamp(frame.meta.created_at)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <button
                   phx-click="show_frame_details"
                   phx-value-frame_id={frame.id}
-                  class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-200"
+                  class="text-blue-400 hover:text-blue-900 hover:text-blue-200"
                 >
                   Details
                 </button>
@@ -690,11 +690,11 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp sortable_header(assigns) do
     ~H"""
-    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
       <button
         phx-click="sort"
         phx-value-by={@field}
-        class="flex items-center space-x-1 hover:text-gray-700 dark:hover:text-gray-200"
+        class="flex items-center space-x-1 hover:text-gray-300 hover:text-gray-200"
       >
         <span>{@label}</span>
         <%= if @sort_by == @field do %>
@@ -725,12 +725,12 @@ defmodule PrismaticWeb.BlackboardFramesLive do
 
   defp frames_graph(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h3 class="text-lg font-medium text-white mb-4">
         Frame Relationship Graph
       </h3>
-      <div id="frame-graph" class="h-96 border border-gray-200 dark:border-gray-700 rounded">
-        <div class="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+      <div id="frame-graph" class="h-96 border border-white/5 rounded">
+        <div class="flex items-center justify-center h-full text-gray-400">
           Interactive graph visualization coming soon...
         </div>
       </div>
@@ -748,34 +748,34 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         >
         </div>
 
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-          <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Create New Frame
             </h3>
 
             <form phx-submit="create_frame">
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Frame ID
                   </label>
                   <input
                     type="text"
                     name="frame[id]"
                     required
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white sm:text-sm"
                     placeholder="frame-001"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Type
                   </label>
                   <select
                     name="frame[type]"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white sm:text-sm"
                   >
                     <option value="user_input">User Input</option>
                     <option value="sensor_data">Sensor Data</option>
@@ -785,13 +785,13 @@ defmodule PrismaticWeb.BlackboardFramesLive do
                 </div>
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Content (JSON)
                   </label>
                   <textarea
                     name="frame[slots]"
                     rows="4"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white sm:text-sm"
                     placeholder='{"text": "Hello world", "confidence": 0.95}'
                   ></textarea>
                 </div>
@@ -801,7 +801,7 @@ defmodule PrismaticWeb.BlackboardFramesLive do
                 <button
                   type="button"
                   phx-click="hide_create_modal"
-                  class="bg-white dark:bg-gray-700 py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  class="bg-white/[0.03] py-2 px-4 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   Cancel
                 </button>
@@ -830,15 +830,15 @@ defmodule PrismaticWeb.BlackboardFramesLive do
         >
         </div>
 
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
-          <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="flex justify-between items-start mb-4">
-              <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg leading-6 font-medium text-white">
                 Frame Details: {@frame.id}
               </h3>
               <button
                 phx-click="hide_details_modal"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-200"
               >
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -855,34 +855,34 @@ defmodule PrismaticWeb.BlackboardFramesLive do
             <div class="space-y-4">
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <label class="block text-sm font-medium text-gray-400">
                     Type
                   </label>
-                  <p class="text-sm text-gray-900 dark:text-white">{@frame.type}</p>
+                  <p class="text-sm text-white">{@frame.type}</p>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <label class="block text-sm font-medium text-gray-400">
                     Level
                   </label>
-                  <p class="text-sm text-gray-900 dark:text-white">{@frame.level}</p>
+                  <p class="text-sm text-white">{@frame.level}</p>
                 </div>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
+                <label class="block text-sm font-medium text-gray-400">
                   Content
                 </label>
-                <pre class="mt-1 text-sm bg-gray-100 dark:bg-gray-700 p-3 rounded-md overflow-auto max-h-64"><%= Jason.encode!(@frame.slots, pretty: true) %></pre>
+                <pre class="mt-1 text-sm bg-white/5 p-3 rounded-md overflow-auto max-h-64"><%= Jason.encode!(@frame.slots, pretty: true) %></pre>
               </div>
 
               <%= if @frame.tags && @frame.tags != [] do %>
                 <div>
-                  <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <label class="block text-sm font-medium text-gray-400">
                     Tags
                   </label>
                   <div class="mt-1 flex flex-wrap gap-2">
                     <%= for tag <- @frame.tags do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-800 text-blue-300">
                         {tag}
                       </span>
                     <% end %>
@@ -891,10 +891,10 @@ defmodule PrismaticWeb.BlackboardFramesLive do
               <% end %>
 
               <div>
-                <label class="block text-sm font-medium text-gray-500 dark:text-gray-400">
+                <label class="block text-sm font-medium text-gray-400">
                   Metadata
                 </label>
-                <pre class="mt-1 text-sm bg-gray-100 dark:bg-gray-700 p-3 rounded-md overflow-auto max-h-32"><%= Jason.encode!(@frame.meta, pretty: true) %></pre>
+                <pre class="mt-1 text-sm bg-white/5 p-3 rounded-md overflow-auto max-h-32"><%= Jason.encode!(@frame.meta, pretty: true) %></pre>
               </div>
             </div>
           </div>
@@ -1066,9 +1066,9 @@ defmodule PrismaticWeb.BlackboardFramesLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}

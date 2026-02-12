@@ -87,14 +87,14 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/commits"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-300 hover:text-blue-400"
             >
               <svg
                 class="w-3 h-3 mr-2.5"
@@ -131,7 +131,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                   d="m1 9 4-4-4-4"
                 />
               </svg>
-              <span class="ml-1 text-sm font-medium text-gray-500 dark:text-gray-400 font-mono">
+              <span class="ml-1 text-sm font-medium text-gray-400 font-mono">
                 {String.slice(@commit.short_sha, 0, 8)}
               </span>
             </div>
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
       </nav>
       
     <!-- Not Found State -->
-      <div :if={is_nil(@commit)} class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+      <div :if={is_nil(@commit)} class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
         <svg
           class="mx-auto h-12 w-12 text-gray-400"
           fill="none"
@@ -154,12 +154,12 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
             d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
           />
         </svg>
-        <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Commit not found</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <h3 class="mt-2 text-sm font-semibold text-white">Commit not found</h3>
+        <p class="mt-1 text-sm text-gray-400">
           The requested commit could not be loaded.
         </p>
         <div class="mt-6">
-          <.link navigate={~p"/commits"} class="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
+          <.link navigate={~p"/commits"} class="text-sm font-medium text-blue-600 hover:text-blue-500 text-blue-400">
             Back to commits
           </.link>
         </div>
@@ -168,22 +168,22 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
     <!-- Commit Detail -->
       <div :if={@commit} class="space-y-6">
         <!-- Header Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="bg-white/[0.03] rounded-lg shadow">
           <div class="p-6">
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
+            <h1 class="text-xl font-bold text-white mb-4">
               {@commit.subject}
             </h1>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <!-- SHA -->
               <div class="flex items-center gap-2">
-                <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">SHA</span>
-                <code class="font-mono text-xs text-gray-900 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded select-all break-all">
+                <span class="text-gray-400 w-20 shrink-0">SHA</span>
+                <code class="font-mono text-xs text-gray-200 bg-white/5 px-2 py-1 rounded select-all break-all">
                   {@commit.sha}
                 </code>
                 <button
                   phx-click="copy_sha"
-                  class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300 rounded hover:bg-white/5 transition-colors"
                   title="Copy SHA to clipboard"
                   id="copy-sha-btn"
                   phx-hook="CopyToClipboardHook"
@@ -200,26 +200,26 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               
     <!-- Author -->
               <div class="flex items-center gap-2">
-                <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Author</span>
-                <span class="text-gray-900 dark:text-white">{@commit.author}</span>
-                <span class="text-gray-500 dark:text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
+                <span class="text-gray-400 w-20 shrink-0">Author</span>
+                <span class="text-white">{@commit.author}</span>
+                <span class="text-gray-400 text-xs">&lt;{@commit.author_email}&gt;</span>
               </div>
               
     <!-- Date -->
               <div class="flex items-center gap-2">
-                <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Date</span>
-                <span class="text-gray-900 dark:text-white">{format_date(@commit.date)}</span>
-                <span class="text-gray-500 dark:text-gray-400 text-xs">({@commit.date_relative})</span>
+                <span class="text-gray-400 w-20 shrink-0">Date</span>
+                <span class="text-white">{format_date(@commit.date)}</span>
+                <span class="text-gray-400 text-xs">({@commit.date_relative})</span>
               </div>
               
     <!-- Parents -->
               <div :if={@commit.parents != []} class="flex items-center gap-2">
-                <span class="text-gray-500 dark:text-gray-400 w-20 shrink-0">Parents</span>
+                <span class="text-gray-400 w-20 shrink-0">Parents</span>
                 <div class="flex items-center gap-1 flex-wrap">
                   <.link
                     :for={parent <- @commit.parents}
                     navigate={~p"/commits/#{parent}"}
-                    class="font-mono text-xs text-blue-600 dark:text-blue-400 hover:underline bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded"
+                    class="font-mono text-xs text-blue-400 hover:underline bg-white/5 px-1.5 py-0.5 rounded"
                   >
                     {String.slice(parent, 0, 8)}
                   </.link>
@@ -230,9 +230,9 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
         </div>
         
     <!-- Commit Message (Markdown rendered) -->
-        <div :if={@commit.body != ""} class="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div class="px-6 py-4 border-b dark:border-gray-700">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div :if={@commit.body != ""} class="bg-white/[0.03] rounded-lg shadow">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
                 <path
                   stroke-linecap="round"
@@ -248,17 +248,17 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               id="commit-message-markdown"
               phx-hook="CommitMarkdownRenderer"
               data-content={@commit.body}
-              class="prose prose-sm dark:prose-invert max-w-none"
+              class="prose prose-sm prose-invert max-w-none"
             >
-              <pre class="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{@commit.body}</pre>
+              <pre class="whitespace-pre-wrap text-sm text-gray-300">{@commit.body}</pre>
             </div>
           </div>
         </div>
         
     <!-- Stats Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div class="px-6 py-4 border-b dark:border-gray-700 flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div class="bg-white/[0.03] rounded-lg shadow">
+          <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
                 <path
                   stroke-linecap="round"
@@ -269,55 +269,55 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               Changes
             </h2>
             <div class="flex items-center gap-4 text-sm">
-              <span class="text-gray-600 dark:text-gray-400">
+              <span class="text-gray-400">
                 {@commit.stats.files_changed} files changed
               </span>
-              <span class="text-green-600 dark:text-green-400 font-mono">
+              <span class="text-green-400 font-mono">
                 +{@commit.stats.insertions}
               </span>
-              <span class="text-red-600 dark:text-red-400 font-mono">
+              <span class="text-red-400 font-mono">
                 -{@commit.stats.deletions}
               </span>
             </div>
           </div>
           
     <!-- File controls -->
-          <div :if={@commit.files != []} class="px-6 py-2 border-b dark:border-gray-700 flex items-center gap-2">
+          <div :if={@commit.files != []} class="px-6 py-2 border-b border-white/5 flex items-center gap-2">
             <button
               phx-click="expand_all"
-              class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              class="text-xs text-blue-400 hover:underline"
             >
               Expand all
             </button>
-            <span class="text-gray-300 dark:text-gray-600">|</span>
+            <span class="text-gray-300 text-gray-500">|</span>
             <button
               phx-click="collapse_all"
-              class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              class="text-xs text-blue-400 hover:underline"
             >
               Collapse all
             </button>
-            <span class="text-gray-300 dark:text-gray-600">|</span>
+            <span class="text-gray-300 text-gray-500">|</span>
             <button
               phx-click="toggle_full_diff"
-              class="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+              class="text-xs text-blue-400 hover:underline"
             >
               {if @show_full_diff, do: "Hide", else: "Show"} full diff
             </button>
           </div>
           
     <!-- Full diff -->
-          <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b dark:border-gray-700">
-            <pre class="text-xs font-mono overflow-x-auto bg-gray-50 dark:bg-gray-900 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
+          <div :if={@show_full_diff && @full_diff} class="px-6 py-4 border-b border-white/5">
+            <pre class="text-xs font-mono overflow-x-auto bg-gray-950 rounded-lg p-4 max-h-[600px] overflow-y-auto"><%= render_diff_lines(@full_diff) %></pre>
           </div>
           
     <!-- File List -->
-          <div class="divide-y dark:divide-gray-700">
+          <div class="divide-y divide-white/5">
             <div :for={file <- @commit.files} class="group">
               <!-- File header -->
               <button
                 phx-click="toggle_file"
                 phx-value-path={file.path}
-                class="w-full px-6 py-3 flex items-center gap-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                class="w-full px-6 py-3 flex items-center gap-3 text-left hover:bg-white/5/50 transition-colors"
               >
                 <!-- Expand/collapse arrow -->
                 <svg
@@ -341,18 +341,18 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
                 </span>
                 
     <!-- File path -->
-                <span class="font-mono text-sm text-gray-900 dark:text-gray-200 truncate flex-1">
+                <span class="font-mono text-sm text-gray-200 truncate flex-1">
                   {file.path}
                 </span>
                 
     <!-- Stats -->
                 <div class="flex items-center gap-2 text-xs font-mono shrink-0">
-                  <span :if={file.insertions > 0} class="text-green-600 dark:text-green-400">+{file.insertions}</span>
-                  <span :if={file.deletions > 0} class="text-red-600 dark:text-red-400">-{file.deletions}</span>
+                  <span :if={file.insertions > 0} class="text-green-400">+{file.insertions}</span>
+                  <span :if={file.deletions > 0} class="text-red-400">-{file.deletions}</span>
                 </div>
                 
     <!-- Change bar -->
-                <div class="w-20 h-2 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden shrink-0">
+                <div class="w-20 h-2 bg-white/10 rounded-full overflow-hidden shrink-0">
                   <div class="h-full flex">
                     <div
                       class="bg-green-500"
@@ -370,13 +370,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
               <div :if={MapSet.member?(@expanded_files, file.path)} class="px-6 pb-4">
                 <div
                   :if={Map.has_key?(@file_diffs, file.path)}
-                  class="rounded-lg overflow-hidden border dark:border-gray-700"
+                  class="rounded-lg overflow-hidden border border-white/5"
                 >
-                  <pre class="text-xs font-mono overflow-x-auto bg-gray-50 dark:bg-gray-900 p-4 max-h-[500px] overflow-y-auto"><%= render_diff_lines(@file_diffs[file.path]) %></pre>
+                  <pre class="text-xs font-mono overflow-x-auto bg-gray-950 p-4 max-h-[500px] overflow-y-auto"><%= render_diff_lines(@file_diffs[file.path]) %></pre>
                 </div>
                 <div
                   :if={!Map.has_key?(@file_diffs, file.path)}
-                  class="text-sm text-gray-500 dark:text-gray-400 italic py-2"
+                  class="text-sm text-gray-400 italic py-2"
                 >
                   Loading diff...
                 </div>
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
           </div>
           
     <!-- Empty file list -->
-          <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-500 dark:text-gray-400">
+          <div :if={@commit.files == []} class="p-8 text-center text-sm text-gray-400">
             No file changes in this commit.
           </div>
         </div>
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
         <div class="flex justify-start">
           <.link
             navigate={~p"/commits"}
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-blue-400 hover:underline"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
@@ -454,13 +454,13 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
     end
   end
 
-  defp status_badge_class("A"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_badge_class("A"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class("D"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_badge_class("D"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_badge_class("M"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_badge_class("M"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp change_bar_pct(insertions, deletions, _type) when insertions + deletions == 0, do: 0
 
@@ -484,22 +484,22 @@ defmodule PrismaticWeb.Commits.CommitDetailLive do
 
       cond do
         String.starts_with?(line, "+++") or String.starts_with?(line, "---") ->
-          ~s(<span class="text-gray-500 dark:text-gray-400 font-bold">#{escaped}</span>\n)
+          ~s(<span class="text-gray-400 font-bold">#{escaped}</span>\n)
 
         String.starts_with?(line, "@@") ->
-          ~s(<span class="text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30">#{escaped}</span>\n)
+          ~s(<span class="text-blue-400 bg-blue-50 bg-blue-500/10/30">#{escaped}</span>\n)
 
         String.starts_with?(line, "+") ->
-          ~s(<span class="text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20">#{escaped}</span>\n)
+          ~s(<span class="text-green-700 text-green-400 bg-green-50 bg-green-500/10/20">#{escaped}</span>\n)
 
         String.starts_with?(line, "-") ->
-          ~s(<span class="text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20">#{escaped}</span>\n)
+          ~s(<span class="text-red-700 text-red-400 bg-red-50 bg-red-500/10/20">#{escaped}</span>\n)
 
         String.starts_with?(line, "diff ") ->
-          ~s(<span class="text-gray-900 dark:text-white font-bold border-t dark:border-gray-700 pt-2 mt-2 block">#{escaped}</span>\n)
+          ~s(<span class="text-white font-bold border-t border-white/5 pt-2 mt-2 block">#{escaped}</span>\n)
 
         true ->
-          ~s(<span class="text-gray-700 dark:text-gray-300">#{escaped}</span>\n)
+          ~s(<span class="text-gray-300">#{escaped}</span>\n)
       end
     end)
     |> Phoenix.HTML.raw()

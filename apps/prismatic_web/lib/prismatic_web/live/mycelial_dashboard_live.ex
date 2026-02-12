@@ -271,13 +271,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
   def render(assigns) do
     ~H"""
     <div
-      class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen"
+      class="p-6 bg-gray-950 min-h-screen"
       phx-hook="Download"
       id="mycelial-dashboard"
     >
       <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Mycelial Dashboard</h1>
+          <h1 class="text-3xl font-bold text-white">Mycelial Dashboard</h1>
           <div class={"w-4 h-4 rounded-full #{if @pulse_indicator, do: "bg-green-500 animate-ping", else: "bg-green-500"}"}>
           </div>
           <span class={"px-3 py-1 rounded-full text-xs font-semibold #{health_class(@health)}"}>
@@ -302,37 +302,37 @@ defmodule PrismaticWeb.MycelialDashboardLive do
       
     <!-- Main Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Inflight</div>
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Inflight</div>
+          <div class="text-3xl font-bold text-blue-400 mt-2">
             {@metrics.inflight}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Success</div>
-          <div class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Success</div>
+          <div class="text-3xl font-bold text-green-400 mt-2">
             {@metrics.ok}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Failed</div>
-          <div class="text-3xl font-bold text-red-600 dark:text-red-400 mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Failed</div>
+          <div class="text-3xl font-bold text-red-400 mt-2">
             {@metrics.failed}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Timeout</div>
-          <div class="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Timeout</div>
+          <div class="text-3xl font-bold text-orange-600 text-orange-400 mt-2">
             {@metrics.timeout}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</div>
-          <div class="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-2">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Avg Latency</div>
+          <div class="text-3xl font-bold text-purple-400 mt-2">
             {safe_round(@metrics.avg_latency_ms)}<span class="text-sm">ms</span>
           </div>
         </div>
@@ -340,11 +340,11 @@ defmodule PrismaticWeb.MycelialDashboardLive do
       
     <!-- Latency Percentiles Grid -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg shadow p-6">
+        <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-sm font-semibold text-blue-700 dark:text-blue-300">Throughput</div>
+            <div class="text-sm font-semibold text-blue-300">Throughput</div>
             <svg
-              class="w-5 h-5 text-blue-600 dark:text-blue-400"
+              class="w-5 h-5 text-blue-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -358,109 +358,109 @@ defmodule PrismaticWeb.MycelialDashboardLive do
               </path>
             </svg>
           </div>
-          <div class="text-2xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="text-2xl font-bold text-blue-900 text-blue-300">
             {@performance["ops_per_sec"]}<span class="text-sm ml-1">ops/s</span>
           </div>
         </div>
 
-        <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg shadow p-6">
+        <div class="bg-gradient-to-br from-green-50 to-green-100 from-green-900 to-green-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-sm font-semibold text-green-700 dark:text-green-300">P50 Latency</div>
-            <span class="text-xs px-2 py-1 bg-green-200 dark:bg-green-700 text-green-800 dark:text-green-100 rounded">
+            <div class="text-sm font-semibold text-green-300">P50 Latency</div>
+            <span class="text-xs px-2 py-1 bg-green-200 bg-green-700 text-green-800 text-green-300 rounded">
               median
             </span>
           </div>
-          <div class="text-2xl font-bold text-green-900 dark:text-green-100">
+          <div class="text-2xl font-bold text-green-900 text-green-300">
             {safe_round(@performance["p50_latency_ms"])}<span class="text-sm ml-1">ms</span>
           </div>
         </div>
 
-        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900 dark:to-yellow-800 rounded-lg shadow p-6">
+        <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 from-yellow-900 to-yellow-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-sm font-semibold text-yellow-700 dark:text-yellow-300">P95 Latency</div>
-            <span class="text-xs px-2 py-1 bg-yellow-200 dark:bg-yellow-700 text-yellow-800 dark:text-yellow-100 rounded">
+            <div class="text-sm font-semibold text-yellow-300">P95 Latency</div>
+            <span class="text-xs px-2 py-1 bg-yellow-200 bg-yellow-700 text-yellow-800 text-yellow-300 rounded">
               95th
             </span>
           </div>
-          <div class="text-2xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="text-2xl font-bold text-yellow-900 text-yellow-300">
             {safe_round(@performance["p95_latency_ms"])}<span class="text-sm ml-1">ms</span>
           </div>
         </div>
 
-        <div class="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900 dark:to-red-800 rounded-lg shadow p-6">
+        <div class="bg-gradient-to-br from-red-50 to-red-100 from-red-900 to-red-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
-            <div class="text-sm font-semibold text-red-700 dark:text-red-300">P99 Latency</div>
-            <span class="text-xs px-2 py-1 bg-red-200 dark:bg-red-700 text-red-800 dark:text-red-100 rounded">
+            <div class="text-sm font-semibold text-red-300">P99 Latency</div>
+            <span class="text-xs px-2 py-1 bg-red-200 bg-red-700 text-red-800 text-red-300 rounded">
               99th
             </span>
           </div>
-          <div class="text-2xl font-bold text-red-900 dark:text-red-100">
+          <div class="text-2xl font-bold text-red-900 text-red-300">
             {safe_round(@performance["p99_latency_ms"])}<span class="text-sm ml-1">ms</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Performance Metrics</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+        <h2 class="text-xl font-bold mb-4 text-white">Performance Metrics</h2>
         <div class="grid grid-cols-4 gap-4 mb-6">
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Throughput</div>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-sm text-gray-400">Throughput</div>
+            <div class="text-2xl font-bold text-blue-400">
               {@performance["ops_per_sec"]} <span class="text-sm">ops/s</span>
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">P50 Latency</div>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-sm text-gray-400">P50 Latency</div>
+            <div class="text-2xl font-bold text-green-400">
               {safe_round(@performance["p50_latency_ms"])}<span class="text-sm">ms</span>
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">P95 Latency</div>
-            <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+            <div class="text-sm text-gray-400">P95 Latency</div>
+            <div class="text-2xl font-bold text-yellow-400">
               {safe_round(@performance["p95_latency_ms"])}<span class="text-sm">ms</span>
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">P99 Latency</div>
-            <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+            <div class="text-sm text-gray-400">P99 Latency</div>
+            <div class="text-2xl font-bold text-orange-600 text-orange-400">
               {safe_round(@performance["p99_latency_ms"])}<span class="text-sm">ms</span>
             </div>
           </div>
         </div>
 
-        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">System Metrics</h2>
+        <h2 class="text-xl font-bold mb-4 text-white">System Metrics</h2>
         <div class="grid grid-cols-4 gap-4">
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Uptime</div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-sm text-gray-400">Uptime</div>
+            <div class="text-lg font-semibold text-white">
               {format_uptime(@system["uptime_seconds"] || 0)}
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Memory</div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-sm text-gray-400">Memory</div>
+            <div class="text-lg font-semibold text-white">
               {Float.round(@system["memory_mb"] || 0, 1)} MB
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">CPU</div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-sm text-gray-400">CPU</div>
+            <div class="text-lg font-semibold text-white">
               {Float.round(@system["cpu_percent"] || 0, 1)}%
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Processes</div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-sm text-gray-400">Processes</div>
+            <div class="text-lg font-semibold text-white">
               {@system["process_count"] || 0}
             </div>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+          <h2 class="text-xl font-bold text-white">
             Event Stream ({length(@events)} / {length(@all_events)} total)
           </h2>
           <div class="flex gap-2">
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.MycelialDashboardLive do
             </button>
             <button
               phx-click="toggle_pause"
-              class={"px-3 py-2 rounded-lg text-sm #{if @paused, do: "bg-yellow-600 text-white", else: "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white"}"}
+              class={"px-3 py-2 rounded-lg text-sm #{if @paused, do: "bg-yellow-600 text-white", else: "bg-white/10 text-white"}"}
             >
               {if @paused, do: "Resume", else: "Pause"}
             </button>
@@ -515,13 +515,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
           <!-- Type Filter -->
           <div>
-            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-xs font-medium text-gray-300 mb-1">
               Event Type
             </label>
             <select
               phx-change="set_filter"
               name="filter"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
             >
               <option value="all" selected={@filter == "all"}>All Types</option>
               <option value="run" selected={@filter == "run"}>Run Events</option>
@@ -531,13 +531,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           
     <!-- Orchestrator Filter -->
           <div>
-            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-xs font-medium text-gray-300 mb-1">
               Orchestrator
             </label>
             <select
               phx-change="set_orchestrator_filter"
               name="orchestrator"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_orchestrator == "all"}>All Orchestrators</option>
               <%= for orch <- get_unique_orchestrators(@all_events) do %>
@@ -548,13 +548,13 @@ defmodule PrismaticWeb.MycelialDashboardLive do
           
     <!-- Event Detail Filter -->
           <div>
-            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-xs font-medium text-gray-300 mb-1">
               Event Detail
             </label>
             <select
               phx-change="set_event_type_filter"
               name="event_type"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_event_type == "all"}>All Details</option>
               <%= for evt <- get_unique_event_types(@all_events) do %>
@@ -566,17 +566,17 @@ defmodule PrismaticWeb.MycelialDashboardLive do
 
         <div class="space-y-1 max-h-96 overflow-y-auto font-mono text-xs">
           <%= for event <- @events do %>
-            <div class="p-2 rounded bg-gray-50 dark:bg-gray-700 flex items-center justify-between gap-2">
+            <div class="p-2 rounded bg-white/[0.03] flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-1">
                 <span class="text-gray-500 text-[10px]">{format_time(event.timestamp)}</span>
                 <span class={"font-semibold #{event_color(event)}"}>
                   {String.upcase(to_string(event.type))}:{String.upcase(event.event)}
                 </span>
-                <span class="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                <span class="text-xs px-2 py-0.5 bg-blue-500/10 text-blue-800 text-blue-300 rounded">
                   {event.orchestrator}
                 </span>
               </div>
-              <span class="text-gray-700 dark:text-gray-300 text-[10px]">{event.id}</span>
+              <span class="text-gray-300 text-[10px]">{event.id}</span>
             </div>
           <% end %>
         </div>
@@ -585,10 +585,10 @@ defmodule PrismaticWeb.MycelialDashboardLive do
     """
   end
 
-  defp health_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp health_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp health_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp health_class(_), do: "bg-gray-100 text-gray-800"
+  defp health_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_class(_), do: "bg-gray-100 text-gray-200"
 
   defp event_color(%{event: "failed"}), do: "text-red-600"
   defp event_color(%{event: "timeout"}), do: "text-orange-600"

@@ -170,41 +170,41 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
     end
   end
 
-  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:active), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:archived), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp priority_badge_class(:low), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp priority_badge_class(:normal), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp priority_badge_class(:urgent), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp run_status_badge_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp run_status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp run_status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
-  defp run_status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp run_status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300"
-  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp run_status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp run_status_badge_class(:collecting), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp run_status_badge_class(:analyzing), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp run_status_badge_class(:validating), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp run_status_badge_class(:synthesizing), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
+  defp run_status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp run_status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp run_status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp run_status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Breadcrumb -->
       <nav class="mb-6 flex" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/investigations/cases"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
                 {@page_title}
               </span>
             </div>
@@ -232,15 +232,15 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading case details...</span>
+          <span class="ml-3 text-gray-400">Loading case details...</span>
         </div>
       <% else %>
         <!-- Case Header -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div class="flex-1">
               <div class="flex items-center gap-3 mb-2">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   {@case.identifier}
                 </h1>
                 <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium #{status_badge_class(@case.status)}"}>
@@ -253,28 +253,28 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
 
               <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <dt class="text-sm font-medium text-gray-400">
                     Identifier Type
                   </dt>
-                  <dd class="mt-1 text-sm text-gray-900 dark:text-white capitalize">
+                  <dd class="mt-1 text-sm text-white capitalize">
                     {@case.identifier_type}
                   </dd>
                 </div>
 
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <dt class="text-sm font-medium text-gray-400">
                     Created
                   </dt>
-                  <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                  <dd class="mt-1 text-sm text-white">
                     {Calendar.strftime(@case.inserted_at, "%Y-%m-%d %H:%M:%S")}
                   </dd>
                 </div>
 
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <dt class="text-sm font-medium text-gray-400">
                     Last Updated
                   </dt>
-                  <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                  <dd class="mt-1 text-sm text-white">
                     {Calendar.strftime(@case.updated_at, "%Y-%m-%d %H:%M:%S")}
                   </dd>
                 </div>
@@ -282,12 +282,12 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
 
               <%= if @case.tags && @case.tags != [] do %>
                 <div class="mt-4">
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+                  <dt class="text-sm font-medium text-gray-400 mb-2">
                     Tags
                   </dt>
                   <div class="flex flex-wrap gap-2">
                     <%= for tag <- @case.tags do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                         {tag}
                       </span>
                     <% end %>
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                 <button
                   id="export-menu-button"
                   type="button"
-                  class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+                  class="inline-flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -352,7 +352,7 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
               <button
                 phx-click="archive_case"
                 data-confirm="Are you sure you want to archive this case?"
-                class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none dark:bg-gray-800 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900"
+                class="inline-flex items-center justify-center px-4 py-2 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none bg-white/[0.03] text-red-400 border-red-600 hover:bg-red-900"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -369,8 +369,8 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
         </div>
         
     <!-- Runs Timeline -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h2 class="text-lg font-medium text-white mb-4">
             Epistemic Runs Timeline
           </h2>
 
@@ -384,10 +384,10 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                   d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                 />
               </svg>
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+              <h3 class="mt-2 text-sm font-medium text-white">
                 No runs yet
               </h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Start your first epistemic OSINT run to begin investigation.
               </p>
             </div>
@@ -399,14 +399,14 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
                     <div class="relative pb-8">
                       <%= if idx < length(@runs) - 1 do %>
                         <span
-                          class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
+                          class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-white/10"
                           aria-hidden="true"
                         />
                       <% end %>
 
                       <div class="relative flex space-x-3">
                         <div>
-                          <span class={"h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800 #{run_status_badge_class(run.status)}"}>
+                          <span class={"h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ring-white/5 #{run_status_badge_class(run.status)}"}>
                             <%= if run.status == :completed do %>
                               <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path
@@ -433,10 +433,10 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
 
                         <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                           <div>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                            <p class="text-sm text-gray-400">
                               <.link
                                 navigate={~p"/investigations/runs/#{run.id}"}
-                                class="font-medium text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400"
+                                class="font-medium text-white hover:text-blue-600 hover:text-blue-400"
                               >
                                 Run #{String.slice(run.id, 0, 8)}
                               </.link>
@@ -449,20 +449,20 @@ defmodule PrismaticWeb.Investigation.CaseDetailLive do
 
                             <%= if run.progress do %>
                               <div class="mt-2 flex items-center gap-2">
-                                <div class="w-48 bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                                <div class="w-48 bg-white/10 rounded-full h-2 bg-white/5">
                                   <div
                                     class="bg-blue-600 h-2 rounded-full"
                                     style={"width: #{Map.get(run.progress, "completion_pct", 0)}%"}
                                   />
                                 </div>
-                                <span class="text-xs text-gray-500 dark:text-gray-400">
+                                <span class="text-xs text-gray-400">
                                   {Map.get(run.progress, "completion_pct", 0)}%
                                 </span>
                               </div>
                             <% end %>
                           </div>
 
-                          <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
+                          <div class="whitespace-nowrap text-right text-sm text-gray-400">
                             <time datetime={run.inserted_at}>
                               {Calendar.strftime(run.inserted_at, "%Y-%m-%d %H:%M")}
                             </time>

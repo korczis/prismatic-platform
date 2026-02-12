@@ -294,16 +294,16 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🔍 OSINT Investigation Hub
               </h1>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              <p class="mt-1 text-sm text-gray-300">
                 Enterprise-grade multi-source intelligence gathering platform
               </p>
             </div>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
               <.link
                 navigate={~p"/osint"}
-                class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5"
               >
                 <.icon name="hero-arrow-left" class="w-5 h-5 mr-2" /> Back to Hub
               </.link>
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <!-- Investigation Type Selector -->
         <%= if !@investigation_running do %>
           <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Select Investigation Type
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -344,8 +344,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   class={[
                     "relative p-6 rounded-lg border-2 transition-all duration-200",
                     if(@investigation_type == type.id,
-                      do: "border-#{type.color}-600 bg-#{type.color}-50 dark:bg-#{type.color}-900/20",
-                      else: "border-gray-200 dark:border-gray-700 hover:border-#{type.color}-400"
+                      do: "border-#{type.color}-600 bg-#{type.color}-50 bg-#{type.color}-900/20",
+                      else: "border-white/5 hover:border-#{type.color}-400"
                     )
                   ]}
                 >
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                       <.icon name={"hero-#{type.icon}"} class="w-6 h-6 text-white" />
                     </div>
                     <div class="flex-1 text-left">
-                      <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+                      <h3 class="text-sm font-semibold text-white">
                         {type.name}
                       </h3>
                     </div>
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           
     <!-- Operation Profile Selector -->
           <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Operation Profile
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -380,20 +380,20 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   class={[
                     "p-4 rounded-lg border-2 transition-all duration-200",
                     if(@operation_profile == profile.id,
-                      do: "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20",
-                      else: "border-gray-200 dark:border-gray-700 hover:border-indigo-400"
+                      do: "border-indigo-600 bg-indigo-50 bg-indigo-500/10/20",
+                      else: "border-white/5 hover:border-indigo-400"
                     )
                   ]}
                 >
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                    <span class="text-sm font-semibold text-white">
                       {profile.name}
                     </span>
                     <%= if @operation_profile == profile.id do %>
                       <.icon name="hero-check-circle" class="w-5 h-5 text-indigo-600" />
                     <% end %>
                   </div>
-                  <p class="text-xs text-gray-600 dark:text-gray-400">
+                  <p class="text-xs text-gray-400">
                     {profile.description}
                   </p>
                 </button>
@@ -429,7 +429,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     <!-- Recent Investigations -->
         <%= if !@investigation_running and @recent_investigations != [] do %>
           <div class="mt-12">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Recent Investigations
             </h2>
             <.recent_investigations_list investigations={@recent_investigations} />
@@ -446,11 +446,11 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     ~H"""
     <form
       phx-submit={@on_submit}
-      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700"
+      class="bg-white/[0.03] rounded-lg shadow-lg p-6 border border-white/5"
     >
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             {target_label_for_type(@type)}
           </label>
           <input
@@ -458,10 +458,10 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
             name="target"
             value={@target}
             placeholder={placeholder_for_type(@type)}
-            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+            class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
             required
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             {hint_for_type(@type)}
           </p>
         </div>
@@ -479,13 +479,13 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp investigation_progress(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 border border-white/5">
       <div class="mb-6">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 class="text-lg font-semibold text-white">
             Investigation Progress
           </h3>
-          <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <span class="text-sm font-medium text-gray-400">
             {format_state(@state)}
           </span>
         </div>
@@ -494,12 +494,12 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         <div class="relative pt-1">
           <div class="flex mb-2 items-center justify-between">
             <div>
-              <span class="text-xs font-semibold inline-block text-indigo-600 dark:text-indigo-400">
+              <span class="text-xs font-semibold inline-block text-indigo-400">
                 {@progress}%
               </span>
             </div>
           </div>
-          <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-gray-200 dark:bg-gray-700">
+          <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-white/10">
             <div
               style={"width: #{@progress}%"}
               class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-indigo-600 transition-all duration-500"
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     <!-- Source Results -->
       <%= if map_size(@source_results) > 0 do %>
         <div class="mb-6">
-          <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          <h4 class="text-sm font-semibold text-gray-300 mb-3">
             Source Collection Status
           </h4>
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                     class="w-4 h-4 text-yellow-500 flex-shrink-0 animate-spin"
                   />
                 <% end %>
-                <span class="text-gray-700 dark:text-gray-300 truncate">{source}</span>
+                <span class="text-gray-300 truncate">{source}</span>
               </div>
             <% end %>
           </div>
@@ -536,16 +536,16 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     <!-- Timeline -->
       <%= if @timeline_events != [] do %>
         <div>
-          <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          <h4 class="text-sm font-semibold text-gray-300 mb-3">
             Investigation Timeline
           </h4>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for event <- Enum.take(@timeline_events, 10) do %>
               <div class="flex items-start space-x-3 text-sm">
-                <span class="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 w-20">
+                <span class="text-xs text-gray-400 flex-shrink-0 w-20">
                   {format_timestamp(event.timestamp)}
                 </span>
-                <span class="text-gray-700 dark:text-gray-300">
+                <span class="text-gray-300">
                   {format_timeline_event(event)}
                 </span>
               </div>
@@ -559,9 +559,9 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp investigation_results(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 border border-white/5">
       <div class="flex items-center justify-between mb-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           Investigation Results
         </h3>
 
@@ -569,7 +569,7 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
           <button
             phx-click="export_results"
             phx-value-format="json"
-            class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-200 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export JSON
           </button>
@@ -579,20 +579,20 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
       <div class="space-y-6">
         <!-- Primary Entity Info -->
         <%= if Map.has_key?(@results, :primary_entity) do %>
-          <div class="border-b border-gray-200 dark:border-gray-700 pb-4">
-            <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          <div class="border-b border-white/5 pb-4">
+            <h4 class="text-sm font-semibold text-gray-300 mb-3">
               Primary Entity
             </h4>
             <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Type</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white capitalize">
+                <dt class="text-xs font-medium text-gray-400">Type</dt>
+                <dd class="mt-1 text-sm text-white capitalize">
                   {@results.primary_entity.type}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Identifier</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-xs font-medium text-gray-400">Identifier</dt>
+                <dd class="mt-1 text-sm text-white">
                   {@results.primary_entity.identifier}
                 </dd>
               </div>
@@ -602,8 +602,8 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         
     <!-- Corroborated Facts -->
         <%= if Map.has_key?(@results, :corroborated_facts) and map_size(@results.corroborated_facts) > 0 do %>
-          <div class="border-b border-gray-200 dark:border-gray-700 pb-4">
-            <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+          <div class="border-b border-white/5 pb-4">
+            <h4 class="text-sm font-semibold text-gray-300 mb-3">
               Verified Information (Multi-Source Corroboration)
             </h4>
             <div class="space-y-2">
@@ -611,13 +611,13 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                 <div class="flex items-start space-x-2">
                   <.icon name="hero-check-badge" class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
                   <div class="flex-1">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {humanize_key(key)}:
                     </span>
-                    <span class="text-sm text-gray-700 dark:text-gray-300 ml-2">
+                    <span class="text-sm text-gray-300 ml-2">
                       {format_value(hd(values))}
                     </span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400 ml-2">
+                    <span class="text-xs text-gray-400 ml-2">
                       (verified by {length(values)} sources)
                     </span>
                   </div>
@@ -630,18 +630,18 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
     <!-- Unique Findings -->
         <%= if Map.has_key?(@results, :unique_findings) and @results.unique_findings != [] do %>
           <div>
-            <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+            <h4 class="text-sm font-semibold text-gray-300 mb-3">
               Source-Specific Findings
             </h4>
             <div class="space-y-3">
               <%= for finding <- @results.unique_findings do %>
-                <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
+                <div class="bg-white/[0.03]/50 rounded-lg p-4">
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {finding.source}
                     </span>
                   </div>
-                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                  <div class="text-sm text-gray-300">
                     <pre class="whitespace-pre-wrap font-mono text-xs">
                       {Jason.encode!(finding.findings, pretty: true)}
                     </pre>
@@ -654,12 +654,12 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
         
     <!-- Overall Confidence Score -->
         <%= if Map.has_key?(@results, :overall_confidence) do %>
-          <div class="bg-indigo-50 dark:bg-indigo-900/20 rounded-lg p-4 border border-indigo-200 dark:border-indigo-800">
+          <div class="bg-indigo-50 bg-indigo-500/10/20 rounded-lg p-4 border border-indigo-500/20">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm font-medium text-white">
                 Overall Confidence Score
               </span>
-              <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400">
+              <span class="text-lg font-bold text-indigo-400">
                 {trunc(@results.overall_confidence * 100)}%
               </span>
             </div>
@@ -672,34 +672,34 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
 
   defp recent_investigations_list(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-        <thead class="bg-gray-50 dark:bg-gray-900">
+    <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-white/5">
+        <thead class="bg-gray-950">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Type
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Target
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Status
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Started
             </th>
-            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
               Actions
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="bg-white/[0.03] divide-y divide-white/5">
           <%= for investigation <- @investigations do %>
-            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white capitalize">
+            <tr class="hover:bg-white/5 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-white capitalize">
                 {investigation.type}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                 {investigation.target}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
@@ -707,14 +707,14 @@ defmodule PrismaticWeb.OsintInvestigateEnhancedLive do
                   {investigation.status}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 {format_timestamp(investigation.started_at)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button
                   phx-click="view_investigation"
                   phx-value-id={investigation.id}
-                  class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                  class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                 >
                   View
                 </button>

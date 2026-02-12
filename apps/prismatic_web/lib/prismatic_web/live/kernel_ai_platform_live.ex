@@ -411,13 +411,13 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       />
       
     <!-- Page Header -->
-      <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+      <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6 mb-8">
         <div class="flex items-start justify-between">
           <div class="flex-1">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+            <h1 class="text-3xl font-bold text-white mb-2">
               🚀 Kernel AI Platform Integration
             </h1>
-            <p class="text-lg text-gray-600 dark:text-gray-400">
+            <p class="text-lg text-gray-400">
               Comprehensive AI system coordination and automated platform development
             </p>
           </div>
@@ -432,7 +432,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
                   phx-click="toggle_auto_mode"
                   class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out"
                 />
-                <span class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span class="ml-2 text-sm font-medium text-gray-300">
                   Auto Mode
                 </span>
               </label>
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
                 end
               ]}>
               </div>
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span class="text-sm font-medium text-gray-300">
                 {String.capitalize(to_string(@platform_status))}
               </span>
             </div>
@@ -459,7 +459,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     <!-- Emergency Stop -->
             <button
               phx-click="emergency_stop"
-              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-red-900 dark:text-red-200 dark:border-red-700 dark:hover:bg-red-800"
+              class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-red-500/10 text-red-300 border-red-700 hover:bg-red-800"
             >
               <.icon name="hero-stop" class="w-4 h-4 mr-2" /> Emergency Stop
             </button>
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+      <div class="border-b border-white/5 mb-6">
         <nav class="-mb-px flex space-x-8">
           <.tab_link active={@active_tab == "overview"} tab="overview">
             <.icon name="hero-squares-2x2" class="w-5 h-5 mr-2" /> Overview
@@ -533,9 +533,9 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       class={[
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@active,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -588,8 +588,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Integration Health -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Integration Health Overview
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -617,8 +617,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Quick Actions
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -702,16 +702,16 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- Automation Status -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg font-medium text-white">
             Automation Workflows
           </h3>
           <span class={[
             "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
             if(@auto_mode,
-              do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-              else: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+              do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+              else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
             )
           ]}>
             {if @auto_mode, do: "Auto Mode Active", else: "Manual Mode"}
@@ -783,8 +783,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Recent Optimizations -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Recent Optimizations
         </h3>
         <div class="space-y-4">
@@ -795,8 +795,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       </div>
       
     <!-- Resource Utilization Chart -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Resource Utilization
         </h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -830,8 +830,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     ~H"""
     <div class="space-y-6">
       <!-- Integration Status Matrix -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           Cross-System Integration Status
         </h3>
         <.integration_matrix
@@ -872,17 +872,17 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   # Component helpers
   defp system_status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
-          <.icon name={@icon} class="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+          <.icon name={@icon} class="w-8 h-8 text-indigo-400" />
         </div>
         <div class="ml-4 flex-1">
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">{@title}</h3>
+            <h3 class="text-lg font-medium text-white">{@title}</h3>
             <.status_indicator status={@status} />
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-400">
+          <div class="mt-2 grid grid-cols-2 gap-2 text-sm text-gray-400">
             <%= for {key, value} <- Map.take(@metrics, [:total_prompts, :total_agents, :total_frames, :active_providers, :active_societies, :uptime]) do %>
               <div>
                 <span class="font-medium">{humanize_key(key)}:</span> {value}
@@ -900,10 +900,10 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
     <div class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        :warning -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        :critical -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        :healthy -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        :warning -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -917,10 +917,10 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       <div class={[
         "w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-2",
         case @status do
-          :healthy -> "bg-green-100 dark:bg-green-900"
-          :warning -> "bg-yellow-100 dark:bg-yellow-900"
-          :critical -> "bg-red-100 dark:bg-red-900"
-          _ -> "bg-gray-100 dark:bg-gray-900"
+          :healthy -> "bg-green-500/10"
+          :warning -> "bg-yellow-500/10"
+          :critical -> "bg-red-500/10"
+          _ -> "bg-gray-100 bg-gray-950"
         end
       ]}>
         <.icon
@@ -935,8 +935,8 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           class={"w-6 h-6 #{get_status_icon_class(@status)}"}
         />
       </div>
-      <p class="text-sm font-medium text-gray-900 dark:text-white">{@name}</p>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-sm font-medium text-white">{@name}</p>
+      <p class="text-xs text-gray-400">
         {String.capitalize(to_string(@status))}
       </p>
     </div>
@@ -952,33 +952,33 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         "p-4 border-2 border-dashed rounded-lg text-center hover:border-solid transition-all duration-200",
         case @color do
           "blue" ->
-            "border-blue-300 hover:border-blue-500 hover:bg-blue-50 dark:border-blue-700 dark:hover:border-blue-500 dark:hover:bg-blue-900/20"
+            "border-blue-300 hover:border-blue-500 hover:bg-blue-50 border-blue-700 hover:border-blue-500 hover:bg-blue-900/20"
 
           "green" ->
-            "border-green-300 hover:border-green-500 hover:bg-green-50 dark:border-green-700 dark:hover:border-green-500 dark:hover:bg-green-900/20"
+            "border-green-300 hover:border-green-500 hover:bg-green-50 border-green-700 hover:border-green-500 hover:bg-green-900/20"
 
           "purple" ->
-            "border-purple-300 hover:border-purple-500 hover:bg-purple-50 dark:border-purple-700 dark:hover:border-purple-500 dark:hover:bg-purple-900/20"
+            "border-purple-300 hover:border-purple-500 hover:bg-purple-50 border-purple-700 hover:border-purple-500 hover:bg-purple-900/20"
 
           _ ->
-            "border-gray-300 hover:border-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:hover:border-gray-500 dark:hover:bg-gray-900/20"
+            "border-white/10 hover:border-gray-500 hover:bg-white/[0.03] border-white/5 hover:border-gray-500 hover:bg-gray-900/20"
         end
       ]}
     >
-      <.icon name={@icon} class="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400" />
-      <h4 class="text-sm font-medium text-gray-900 dark:text-white">{@title}</h4>
-      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{@description}</p>
+      <.icon name={@icon} class="w-8 h-8 mx-auto mb-2 text-gray-400" />
+      <h4 class="text-sm font-medium text-white">{@title}</h4>
+      <p class="text-xs text-gray-400 mt-1">{@description}</p>
     </button>
     """
   end
 
   defp system_control_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">{@title}</h3>
-          <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+          <h3 class="text-lg font-medium text-white">{@title}</h3>
+          <p class="text-sm text-gray-400">{@description}</p>
         </div>
         <.status_indicator status={@metrics.status} />
       </div>
@@ -987,14 +987,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         <button
           phx-click="trigger_sync"
           phx-value-system={@system}
-          class="w-full inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600"
+          class="w-full inline-flex items-center justify-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Sync System
         </button>
         <button
           phx-click="optimize_system"
           phx-value-system={@system}
-          class="w-full inline-flex items-center justify-center px-4 py-2 border border-indigo-300 shadow-sm text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-900 dark:text-indigo-200 dark:border-indigo-700 dark:hover:bg-indigo-800"
+          class="w-full inline-flex items-center justify-center px-4 py-2 border border-indigo-300 shadow-sm text-sm font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-indigo-500/10 text-indigo-300 border-indigo-700 hover:bg-indigo-800"
         >
           <.icon name="hero-sparkles" class="w-4 h-4 mr-2" /> Optimize
         </button>
@@ -1005,7 +1005,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp workflow_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
       <div class="flex items-center space-x-3">
         <div class={[
           "w-3 h-3 rounded-full",
@@ -1019,15 +1019,15 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
         ]}>
         </div>
         <div>
-          <p class="text-sm font-medium text-gray-900 dark:text-white">{@workflow.name}</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400">{@workflow.description}</p>
+          <p class="text-sm font-medium text-white">{@workflow.name}</p>
+          <p class="text-xs text-gray-400">{@workflow.description}</p>
         </div>
       </div>
       <div class="text-right">
-        <p class="text-sm font-medium text-gray-900 dark:text-white">
+        <p class="text-sm font-medium text-white">
           {String.capitalize(to_string(@workflow.status))}
         </p>
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           {format_duration(@workflow.duration)}
         </p>
       </div>
@@ -1037,14 +1037,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp automation_control(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">{@title}</h3>
-      <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">{@description}</p>
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
+      <h3 class="text-lg font-medium text-white mb-2">{@title}</h3>
+      <p class="text-sm text-gray-400 mb-4">{@description}</p>
       <div class="space-y-2">
         <%= for action <- @actions do %>
           <button
             phx-click={action}
-            class="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors duration-200"
+            class="w-full text-left px-3 py-2 text-sm text-gray-300 hover:bg-white/5 rounded-md transition-colors duration-200"
           >
             {humanize_action(action)}
           </button>
@@ -1056,7 +1056,7 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center">
         <div class="flex-shrink-0">
           <.icon
@@ -1065,14 +1065,14 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
           />
         </div>
         <div class="ml-4">
-          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
           <div class="flex items-baseline">
-            <p class="text-2xl font-semibold text-gray-900 dark:text-white">{@value}</p>
+            <p class="text-2xl font-semibold text-white">{@value}</p>
             <p class={[
               "ml-2 text-sm font-medium",
               if(String.starts_with?(@trend, "+"),
-                do: "text-green-600 dark:text-green-400",
-                else: "text-red-600 dark:text-red-400"
+                do: "text-green-400",
+                else: "text-red-400"
               )
             ]}>
               {@trend}
@@ -1086,16 +1086,16 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp optimization_item(assigns) do
     ~H"""
-    <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
       <div>
-        <p class="text-sm font-medium text-gray-900 dark:text-white">{@optimization.system}</p>
-        <p class="text-xs text-gray-500 dark:text-gray-400">{@optimization.type}</p>
+        <p class="text-sm font-medium text-white">{@optimization.system}</p>
+        <p class="text-xs text-gray-400">{@optimization.type}</p>
       </div>
       <div class="text-right">
-        <p class="text-sm font-medium text-green-600 dark:text-green-400">
+        <p class="text-sm font-medium text-green-400">
           {@optimization.improvement}
         </p>
-        <p class="text-xs text-gray-500 dark:text-gray-400">
+        <p class="text-xs text-gray-400">
           {format_timestamp(@optimization.timestamp)}
         </p>
       </div>
@@ -1109,17 +1109,17 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
       <div class="relative pt-1">
         <div class="flex mb-2 items-center justify-between">
           <div>
-            <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-gray-600 dark:text-gray-400">
+            <span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-gray-400">
               {@name}
             </span>
           </div>
           <div class="text-right">
-            <span class="text-xs font-semibold inline-block text-gray-600 dark:text-gray-400">
+            <span class="text-xs font-semibold inline-block text-gray-400">
               {Float.round(@usage, 1)}%
             </span>
           </div>
         </div>
-        <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-gray-200 dark:bg-gray-700">
+        <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-white/10">
           <div
             style={"width: #{@usage}%"}
             class={[
@@ -1143,24 +1143,24 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   defp integration_matrix(assigns) do
     ~H"""
     <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-        <thead class="bg-gray-50 dark:bg-gray-800">
+      <table class="min-w-full divide-y divide-white/5">
+        <thead class="bg-white/[0.03]">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               System
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Status
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Sync Rate
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Last Sync
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="bg-gray-950 divide-y divide-white/5">
           <.integration_row
             name="Prompt Generator"
             status={@integration_status.prompt_generator}
@@ -1200,16 +1200,16 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
   defp integration_row(assigns) do
     ~H"""
     <tr>
-      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
         {@name}
       </td>
       <td class="px-6 py-4 whitespace-nowrap">
         <.status_indicator status={@status} />
       </td>
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
         {@sync_rate}%
       </td>
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
         {@last_sync}
       </td>
     </tr>
@@ -1218,17 +1218,17 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp integration_detail_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">{@title}</h3>
-          <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+          <h3 class="text-lg font-medium text-white">{@title}</h3>
+          <p class="text-sm text-gray-400">{@description}</p>
         </div>
         <.status_indicator status={@status} />
       </div>
       <ul class="space-y-2">
         <%= for detail <- @details do %>
-          <li class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+          <li class="flex items-center text-sm text-gray-400">
             <.icon name="hero-check-circle" class="w-4 h-4 text-green-500 mr-2" />
             {detail}
           </li>
@@ -1282,20 +1282,20 @@ defmodule PrismaticWeb.KernelAiPlatformLive do
 
   defp get_color_class(color) do
     case color do
-      "green" -> "text-green-600 dark:text-green-400"
-      "blue" -> "text-blue-600 dark:text-blue-400"
-      "purple" -> "text-purple-600 dark:text-purple-400"
-      "orange" -> "text-orange-600 dark:text-orange-400"
-      _ -> "text-gray-600 dark:text-gray-400"
+      "green" -> "text-green-400"
+      "blue" -> "text-blue-400"
+      "purple" -> "text-purple-400"
+      "orange" -> "text-orange-600 text-orange-400"
+      _ -> "text-gray-400"
     end
   end
 
   defp get_status_icon_class(status) do
     case status do
-      :healthy -> "text-green-600 dark:text-green-400"
-      :warning -> "text-yellow-600 dark:text-yellow-400"
-      :critical -> "text-red-600 dark:text-red-400"
-      _ -> "text-gray-600 dark:text-gray-400"
+      :healthy -> "text-green-400"
+      :warning -> "text-yellow-400"
+      :critical -> "text-red-400"
+      _ -> "text-gray-400"
     end
   end
 end

@@ -25,12 +25,12 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
-            <span class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="inline-flex items-center text-sm font-medium text-gray-300">
               <svg
                 class="w-3 h-3 mr-2.5"
                 aria-hidden="true"
@@ -47,59 +47,59 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       </nav>
       <!-- Header -->
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Prismatic Academy
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-gray-400">
           Interactive learning platform with evidence-based cases and real-world scenarios
         </p>
       </div>
       <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Total Cases</div>
-          <div class="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Total Cases</div>
+          <div class="text-2xl font-bold text-white mt-1">
             {@stats.total_cases}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Active Sessions</div>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Active Sessions</div>
           <div class="text-2xl font-bold text-blue-600 mt-1">
             {@stats.active_sessions}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Completion Rate</div>
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Completion Rate</div>
           <div class="text-2xl font-bold text-green-600 mt-1">
             {@stats.completion_rate}
           </div>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex items-center justify-between">
-            <div class="text-sm text-gray-500 dark:text-gray-400">Health</div>
+            <div class="text-sm text-gray-400">Health</div>
             <span class={health_indicator_class(@stats.health_status)}>
               {@stats.health_status}
             </span>
           </div>
-          <div class="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+          <div class="text-2xl font-bold text-white mt-1">
             {@stats.total_users}
-            <span class="text-sm font-normal text-gray-500 dark:text-gray-400">users</span>
+            <span class="text-sm font-normal text-gray-400">users</span>
           </div>
         </div>
       </div>
       <!-- Cases Grid -->
       <div class="mb-8">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-lg font-semibold text-white">
             Available Cases
           </h2>
-          <span class="text-sm text-gray-500 dark:text-gray-400">
+          <span class="text-sm text-gray-400">
             {@stats.total_cases} cases available
           </span>
         </div>
 
         <%= if Enum.empty?(@cases) do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+          <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -113,37 +113,37 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
               />
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-4 text-lg font-medium text-white">
               No cases available
             </h3>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+            <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
               Academy cases are being prepared. Check back soon for interactive learning scenarios.
             </p>
           </div>
         <% else %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <%= for academy_case <- @cases do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
+              <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow flex flex-col">
                 <div class="p-6 flex-1">
                   <!-- Difficulty + Lab Type -->
                   <div class="flex items-center gap-2 mb-3">
                     <span class={difficulty_badge_class(academy_case.difficulty)}>
                       {academy_case.difficulty}
                     </span>
-                    <span class="px-2 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                    <span class="px-2 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-300 bg-white/5 text-gray-300">
                       {academy_case.lab_type}
                     </span>
                   </div>
                   <!-- Title -->
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  <h3 class="text-lg font-semibold text-white mb-2">
                     {academy_case.title}
                   </h3>
                   <!-- Description -->
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  <p class="text-sm text-gray-400 mb-4">
                     {academy_case.description}
                   </p>
                   <!-- Duration -->
-                  <div class="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 mb-3">
+                  <div class="flex items-center gap-1.5 text-sm text-gray-400 mb-3">
                     <svg
                       class="w-4 h-4"
                       fill="none"
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                   <!-- Tags -->
                   <div class="flex flex-wrap gap-1.5">
                     <%= for tag <- academy_case.tags do %>
-                      <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                      <span class="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 bg-blue-500/10/30 text-blue-300">
                         {tag}
                       </span>
                     <% end %>
@@ -205,18 +205,18 @@ defmodule PrismaticWeb.Academy.DashboardLive do
       <%= if @analytics do %>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Learning Effectiveness -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-4">
               Learning Effectiveness
             </h3>
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Knowledge Retention</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Knowledge Retention</span>
+                <span class="text-sm font-medium text-white">
                   {format_percentage(@analytics.learning_effectiveness.knowledge_retention_rate)}
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class="bg-green-500 h-2 rounded-full"
                   style={"width: #{round(@analytics.learning_effectiveness.knowledge_retention_rate * 100)}%"}
@@ -224,12 +224,12 @@ defmodule PrismaticWeb.Academy.DashboardLive do
                 </div>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Skill Improvement</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Skill Improvement</span>
+                <span class="text-sm font-medium text-white">
                   {@analytics.learning_effectiveness.skill_improvement_score}/10
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class="bg-blue-500 h-2 rounded-full"
                   style={"width: #{round(@analytics.learning_effectiveness.skill_improvement_score * 10)}%"}
@@ -239,48 +239,48 @@ defmodule PrismaticWeb.Academy.DashboardLive do
             </div>
           </div>
           <!-- User Engagement -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-4">
               User Engagement
             </h3>
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Daily Active</span>
-                <span class="text-sm font-bold text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Daily Active</span>
+                <span class="text-sm font-bold text-white">
                   {@analytics.user_engagement.daily_active_users}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Weekly Active</span>
-                <span class="text-sm font-bold text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Weekly Active</span>
+                <span class="text-sm font-bold text-white">
                   {@analytics.user_engagement.weekly_active_users}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Monthly Active</span>
-                <span class="text-sm font-bold text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Monthly Active</span>
+                <span class="text-sm font-bold text-white">
                   {@analytics.user_engagement.monthly_active_users}
                 </span>
               </div>
             </div>
           </div>
           <!-- Case Completion Rates -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-400 mb-4">
               Case Completion Rates
             </h3>
             <div class="space-y-3">
               <%= for {case_slug, rate} <- @analytics.cases_by_completion_rate do %>
                 <div>
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs text-gray-600 dark:text-gray-300 truncate max-w-[160px]">
+                    <span class="text-xs text-gray-300 truncate max-w-[160px]">
                       {format_case_slug(case_slug)}
                     </span>
-                    <span class="text-xs font-medium text-gray-900 dark:text-white">
+                    <span class="text-xs font-medium text-white">
                       {format_percentage(rate)}
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                  <div class="w-full bg-white/10 rounded-full h-1.5">
                     <div
                       class={completion_bar_class(rate)}
                       style={"width: #{round(rate * 100)}%"}
@@ -382,16 +382,16 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
     case difficulty do
       :beginner ->
-        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
       :intermediate ->
-        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
       :advanced ->
-        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+        "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 
@@ -401,16 +401,16 @@ defmodule PrismaticWeb.Academy.DashboardLive do
 
     case status do
       :healthy ->
-        "#{base} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+        "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
       :degraded ->
-        "#{base} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+        "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
       :unhealthy ->
-        "#{base} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+        "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
       _ ->
-        "#{base} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 

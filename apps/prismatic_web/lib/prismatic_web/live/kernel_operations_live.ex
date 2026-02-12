@@ -297,8 +297,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
   defp get_status_bg("running"), do: "bg-blue-100 text-blue-800"
   defp get_status_bg("pending"), do: "bg-yellow-100 text-yellow-800"
   defp get_status_bg("failed"), do: "bg-red-100 text-red-800"
-  defp get_status_bg("cancelled"), do: "bg-gray-100 text-gray-800"
-  defp get_status_bg(_), do: "bg-gray-100 text-gray-800"
+  defp get_status_bg("cancelled"), do: "bg-gray-100 text-gray-200"
+  defp get_status_bg(_), do: "bg-gray-100 text-gray-200"
 
   defp format_timestamp(timestamp) do
     timestamp
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -359,8 +359,8 @@ defmodule PrismaticWeb.KernelOperationsLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <%= if @show_details && @selected_operation do %>
           <!-- Operation Details View -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 mb-8">
-            <div class="px-6 py-4 border-b border-gray-200">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 mb-8">
+            <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <.icon
@@ -368,7 +368,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                     class="w-6 h-6 text-indigo-500"
                   />
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900">
+                    <h3 class="text-lg font-semibold text-white">
                       {String.capitalize(@selected_operation.operation_type || "Unknown")} Operation
                     </h3>
                     <p class="text-sm text-gray-500">ID: {@selected_operation.operation_id}</p>
@@ -392,25 +392,25 @@ defmodule PrismaticWeb.KernelOperationsLive do
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Operation Info -->
                 <div class="lg:col-span-2">
-                  <h4 class="text-sm font-medium text-gray-900 mb-3">Operation Details</h4>
+                  <h4 class="text-sm font-medium text-white mb-3">Operation Details</h4>
                   <div class="space-y-3">
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Started:</span>
-                      <span class="text-sm text-gray-900">
+                      <span class="text-sm text-white">
                         {format_timestamp(@selected_operation.started_at)}
                       </span>
                     </div>
                     <%= if @selected_operation.completed_at do %>
                       <div class="flex justify-between">
                         <span class="text-sm text-gray-600">Completed:</span>
-                        <span class="text-sm text-gray-900">
+                        <span class="text-sm text-white">
                           {format_timestamp(@selected_operation.completed_at)}
                         </span>
                       </div>
                     <% end %>
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Duration:</span>
-                      <span class="text-sm text-gray-900">
+                      <span class="text-sm text-white">
                         {format_duration(
                           @selected_operation.started_at,
                           @selected_operation.completed_at
@@ -419,14 +419,14 @@ defmodule PrismaticWeb.KernelOperationsLive do
                     </div>
                     <div class="flex justify-between">
                       <span class="text-sm text-gray-600">Mode:</span>
-                      <span class="text-sm text-gray-900">
+                      <span class="text-sm text-white">
                         {String.upcase(@selected_operation.mode || "unknown")}
                       </span>
                     </div>
                     <%= if @selected_operation.issue_description do %>
                       <div>
                         <span class="text-sm text-gray-600">Description:</span>
-                        <p class="text-sm text-gray-900 mt-1">
+                        <p class="text-sm text-white mt-1">
                           {@selected_operation.issue_description}
                         </p>
                       </div>
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                 
     <!-- Actions -->
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-3">Actions</h4>
+                  <h4 class="text-sm font-medium text-white mb-3">Actions</h4>
                   <div class="space-y-2">
                     <%= if @selected_operation.status == "running" do %>
                       <button
@@ -473,7 +473,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
               
     <!-- Operation Logs (placeholder) -->
               <div class="mt-6">
-                <h4 class="text-sm font-medium text-gray-900 mb-3">Operation Logs</h4>
+                <h4 class="text-sm font-medium text-white mb-3">Operation Logs</h4>
                 <div class="bg-gray-900 rounded-lg p-4 text-green-400 font-mono text-sm max-h-64 overflow-y-auto">
                   <div>
                     [{format_timestamp(@selected_operation.started_at)}] Operation started: {@selected_operation.operation_type}
@@ -503,16 +503,16 @@ defmodule PrismaticWeb.KernelOperationsLive do
           <!-- Operations List View -->
 
           <!-- Filters and Search -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
               <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
                 <!-- Status Filter -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                  <label class="block text-sm font-medium text-gray-300 mb-1">Status</label>
                   <select
                     phx-change="filter_status"
                     name="status"
-                    class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="all" selected={@filter_status == "all"}>All Status</option>
                     <option value="running" selected={@filter_status == "running"}>Running</option>
@@ -528,11 +528,11 @@ defmodule PrismaticWeb.KernelOperationsLive do
                 
     <!-- Type Filter -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                  <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
                   <select
                     phx-change="filter_type"
                     name="type"
-                    class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="all" selected={@filter_type == "all"}>All Types</option>
                     <option value="heal" selected={@filter_type == "heal"}>Heal</option>
@@ -546,21 +546,21 @@ defmodule PrismaticWeb.KernelOperationsLive do
                 
     <!-- Search -->
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                  <label class="block text-sm font-medium text-gray-300 mb-1">Search</label>
                   <input
                     type="text"
                     phx-change="search"
                     name="query"
                     value={@search_query}
                     placeholder="Search operations..."
-                    class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm text-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
               </div>
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -568,16 +568,16 @@ defmodule PrismaticWeb.KernelOperationsLive do
           </div>
           
     <!-- Operations Table -->
-          <div class="bg-white rounded-lg shadow-md border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200">
-              <h3 class="text-lg font-semibold text-gray-900">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">
                 Operations History ({length(@operations)})
               </h3>
             </div>
 
             <%= if @operations != [] do %>
               <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full divide-y divide-white/5">
                   <thead class="bg-gray-50">
                     <tr>
                       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -600,9 +600,9 @@ defmodule PrismaticWeb.KernelOperationsLive do
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white divide-y divide-gray-200">
+                  <tbody class="bg-white divide-y divide-white/5">
                     <%= for operation <- @operations do %>
-                      <tr class="hover:bg-gray-50">
+                      <tr class="hover:bg-white/5">
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
                             <.icon
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
                               class="w-5 h-5 text-gray-400 mr-3"
                             />
                             <div>
-                              <div class="text-sm font-medium text-gray-900">
+                              <div class="text-sm font-medium text-white">
                                 {String.capitalize(operation.operation_type || "Unknown")}
                               </div>
                               <div class="text-sm text-gray-500">
@@ -624,13 +624,13 @@ defmodule PrismaticWeb.KernelOperationsLive do
                             {String.capitalize(operation.status || "unknown")}
                           </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {format_timestamp(operation.started_at)}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {format_duration(operation.started_at, operation.completed_at)}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                           {String.upcase(operation.mode || "unknown")}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -649,7 +649,7 @@ defmodule PrismaticWeb.KernelOperationsLive do
             <% else %>
               <div class="text-center py-12">
                 <.icon name="hero-clock" class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 class="text-sm font-medium text-gray-900 mb-2">No operations found</h3>
+                <h3 class="text-sm font-medium text-white mb-2">No operations found</h3>
                 <p class="text-sm text-gray-500">
                   <%= if @search_query != "" || @filter_status != "all" || @filter_type != "all" do %>
                     Try adjusting your filters or search query.

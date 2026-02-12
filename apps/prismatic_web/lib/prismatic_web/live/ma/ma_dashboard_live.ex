@@ -83,15 +83,15 @@ defmodule PrismaticWeb.MA.MADashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header with Stats -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-6">
             <div class="flex justify-between items-center mb-6">
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">M&A Command Center</h1>
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <h1 class="text-3xl font-bold text-white">M&A Command Center</h1>
+                <p class="mt-1 text-sm text-gray-400">
                   Strategic Mergers & Acquisitions Intelligence Platform
                 </p>
               </div>
@@ -145,19 +145,19 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     <!-- Filters and Deal List -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Filters Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white">Deal Pipeline</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow mb-6">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-lg font-medium text-white">Deal Pipeline</h2>
           </div>
           <div class="px-6 py-4">
             <form phx-change="filter_deals" class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Status
                 </label>
                 <select
                   name="filter[status]"
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="all">All Statuses</option>
                   <option value="screening">Screening</option>
@@ -169,12 +169,12 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                 </select>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Deal Type
                 </label>
                 <select
                   name="filter[deal_type]"
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="all">All Types</option>
                   <option value="acquisition">Acquisition</option>
@@ -184,12 +184,12 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                 </select>
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Risk Level
                 </label>
                 <select
                   name="filter[risk_level]"
-                  class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                 >
                   <option value="all">All Risk Levels</option>
                   <option value="low">Low Risk</option>
@@ -203,14 +203,14 @@ defmodule PrismaticWeb.MA.MADashboardLive do
         </div>
         
     <!-- Deal Table -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+        <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-white/5"
                     phx-click="sort_deals"
                     phx-value-sort_by="code_name"
                   >
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-white/5"
                     phx-click="sort_deals"
                     phx-value-sort_by="target_company"
                   >
@@ -226,7 +226,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-white/5"
                     phx-click="sort_deals"
                     phx-value-sort_by="deal_value"
                   >
@@ -234,19 +234,19 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Risk Level
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-white/5"
                     phx-click="sort_deals"
                     phx-value-sort_by="progress"
                   >
@@ -257,28 +257,28 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for deal <- @deals do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
+                  <tr class="hover:bg-white/5 transition-colors duration-200">
                     <td class="px-6 py-4 whitespace-nowrap">
                       <div>
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <div class="text-sm font-medium text-white">
                           {deal.code_name}
                         </div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                        <div class="text-sm text-gray-400">
                           {deal.deal_type}
                         </div>
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm text-gray-900 dark:text-white">
+                      <div class="text-sm text-white">
                         {deal.target_company}
                       </div>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         {deal.industry}
                       </div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                       ${format_millions(deal.deal_value)}M
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
                       <button
                         phx-click="view_deal"
                         phx-value-deal_id={deal.deal_id}
-                        class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                        class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                       >
                         View
                       </button>
@@ -318,11 +318,11 @@ defmodule PrismaticWeb.MA.MADashboardLive do
 
   defp metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@title}</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
+          <p class="text-2xl font-bold text-white">{@value}</p>
         </div>
         <div class={"h-12 w-12 rounded-lg flex items-center justify-center #{metric_icon_color(@color)}"}>
           {render_metric_icon(@icon)}
@@ -332,16 +332,16 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     """
   end
 
-  defp metric_icon_color("blue"), do: "bg-blue-100 dark:bg-blue-900"
-  defp metric_icon_color("green"), do: "bg-green-100 dark:bg-green-900"
-  defp metric_icon_color("yellow"), do: "bg-yellow-100 dark:bg-yellow-900"
-  defp metric_icon_color(_), do: "bg-gray-100 dark:bg-gray-700"
+  defp metric_icon_color("blue"), do: "bg-blue-500/10"
+  defp metric_icon_color("green"), do: "bg-green-500/10"
+  defp metric_icon_color("yellow"), do: "bg-yellow-500/10"
+  defp metric_icon_color(_), do: "bg-white/5"
 
   defp render_metric_icon("briefcase") do
     assigns = %{}
 
     ~H"""
-    <svg class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -356,7 +356,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     assigns = %{}
 
     ~H"""
-    <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     assigns = %{}
 
     ~H"""
-    <svg class="h-6 w-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class="h-6 w-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
     """
@@ -381,7 +381,7 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     assigns = %{}
 
     ~H"""
-    <svg class="h-6 w-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -409,24 +409,24 @@ defmodule PrismaticWeb.MA.MADashboardLive do
   end
 
   defp status_display(:screening),
-    do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "Screening"}
+    do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Screening"}
 
   defp status_display(:preliminary),
-    do: {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", "Preliminary DD"}
+    do: {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Preliminary DD"}
 
   defp status_display(:comprehensive),
-    do: {"bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200", "Comprehensive DD"}
+    do: {"bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
 
   defp status_display(:closing),
-    do: {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200", "Closing"}
+    do: {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "Closing"}
 
   defp status_display(:integration),
-    do: {"bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200", "Integration"}
+    do: {"bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300", "Integration"}
 
   defp status_display(:completed),
-    do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Completed"}
+    do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Completed"}
 
-  defp status_display(_), do: {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "Unknown"}
+  defp status_display(_), do: {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", "Unknown"}
 
   # Component: Risk Badge
   attr :risk_level, :atom, required: true
@@ -442,11 +442,11 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     """
   end
 
-  defp risk_display(:low), do: {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", "Low"}
-  defp risk_display(:medium), do: {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200", "Medium"}
-  defp risk_display(:high), do: {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "High"}
-  defp risk_display(:very_high), do: {"bg-red-200 text-red-900 dark:bg-red-900 dark:text-red-100", "Very High"}
-  defp risk_display(_), do: {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200", "Unknown"}
+  defp risk_display(:low), do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Low"}
+  defp risk_display(:medium), do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Medium"}
+  defp risk_display(:high), do: {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "High"}
+  defp risk_display(:very_high), do: {"bg-red-200 text-red-900 bg-red-500/10 text-red-300", "Very High"}
+  defp risk_display(_), do: {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", "Unknown"}
 
   # Component: Progress Bar
   attr :percentage, :integer, required: true
@@ -454,14 +454,14 @@ defmodule PrismaticWeb.MA.MADashboardLive do
   defp progress_bar(assigns) do
     ~H"""
     <div class="flex items-center">
-      <div class="w-24 bg-gray-200 rounded-full h-2 dark:bg-gray-700 mr-2">
+      <div class="w-24 bg-white/10 rounded-full h-2 bg-white/5 mr-2">
         <div
           class="bg-indigo-600 h-2 rounded-full"
           style={"width: #{@percentage}%"}
         >
         </div>
       </div>
-      <span class="text-xs text-gray-600 dark:text-gray-400">{@percentage}%</span>
+      <span class="text-xs text-gray-400">{@percentage}%</span>
     </div>
     """
   end

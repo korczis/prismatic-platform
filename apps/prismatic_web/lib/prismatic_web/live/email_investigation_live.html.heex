@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- 1. BREADCRUMBS -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
     <.auto_breadcrumb
@@ -23,7 +23,7 @@
 <!-- Status Badge -->
       <div class="flex items-center space-x-3">
         <%= if @investigation_state == :running do %>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
             <svg
               class="animate-spin -ml-1 mr-1.5 h-3 w-3 text-blue-600"
               xmlns="http://www.w3.org/2000/svg"
@@ -51,7 +51,7 @@
         <% end %>
 
         <%= if @investigation_state == :completed do %>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
             <svg
               class="-ml-1 mr-1.5 h-3 w-3 text-green-600"
               fill="currentColor"
@@ -68,7 +68,7 @@
         <% end %>
 
         <%= if @investigation_state == :error do %>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
             <svg
               class="-ml-1 mr-1.5 h-3 w-3 text-red-600"
               fill="currentColor"
@@ -85,7 +85,7 @@
         <% end %>
 
         <%= if @investigation_state == :ready do %>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
             <svg
               class="-ml-1 mr-1.5 h-3 w-3 text-gray-600"
               fill="currentColor"
@@ -110,12 +110,12 @@
     
 <!-- Investigation Configuration Panel -->
     <div class="lg:col-span-1">
-      <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-lg">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-medium text-white">
             Investigation Configuration
           </h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Configure your email intelligence investigation
           </p>
         </div>
@@ -131,7 +131,7 @@
             <div>
               <label
                 for="target_email"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Target Email Address
               </label>
@@ -142,7 +142,7 @@
                   id="target_email"
                   value={@target_email}
                   placeholder="korczis@gmail.com"
-                  class="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+                  class="block w-full px-4 py-3 border border-white/10 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white"
                   disabled={@investigation_state == :running}
                   required
                 />
@@ -168,14 +168,14 @@
             <div>
               <label
                 for="operation_profile"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Investigation Depth
               </label>
               <select
                 name="email_investigation[operation_profile]"
                 id="operation_profile"
-                class="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="block w-full px-4 py-3 border border-white/10 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 disabled={@investigation_state == :running}
               >
                 <option value="surface" selected={@operation_profile == "surface"}>
@@ -198,7 +198,7 @@
             
 <!-- Investigation Modules -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Investigation Modules
               </label>
               <div class="space-y-2">
@@ -209,12 +209,12 @@
                     type="checkbox"
                     value="search_intelligence"
                     checked={"search_intelligence" in @selected_modules}
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     disabled={@investigation_state == :running}
                   />
                   <label
                     for="module_search"
-                    class="ml-3 text-sm text-gray-700 dark:text-gray-300"
+                    class="ml-3 text-sm text-gray-300"
                   >
                     Search Intelligence (Google, Bing, Specialized)
                   </label>
@@ -227,12 +227,12 @@
                     type="checkbox"
                     value="business_intelligence"
                     checked={"business_intelligence" in @selected_modules}
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     disabled={@investigation_state == :running}
                   />
                   <label
                     for="module_business"
-                    class="ml-3 text-sm text-gray-700 dark:text-gray-300"
+                    class="ml-3 text-sm text-gray-300"
                   >
                     Business Intelligence (LinkedIn, Corporate)
                   </label>
@@ -245,12 +245,12 @@
                     type="checkbox"
                     value="social_intelligence"
                     checked={"social_intelligence" in @selected_modules}
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     disabled={@investigation_state == :running}
                   />
                   <label
                     for="module_social"
-                    class="ml-3 text-sm text-gray-700 dark:text-gray-300"
+                    class="ml-3 text-sm text-gray-300"
                   >
                     Social Media Intelligence
                   </label>
@@ -263,12 +263,12 @@
                     type="checkbox"
                     value="security_intelligence"
                     checked={"security_intelligence" in @selected_modules}
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     disabled={@investigation_state == :running}
                   />
                   <label
                     for="module_security"
-                    class="ml-3 text-sm text-gray-700 dark:text-gray-300"
+                    class="ml-3 text-sm text-gray-300"
                   >
                     Security & Breach Intelligence
                   </label>
@@ -281,12 +281,12 @@
                     type="checkbox"
                     value="geospatial_intelligence"
                     checked={"geospatial_intelligence" in @selected_modules}
-                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     disabled={@investigation_state == :running}
                   />
                   <label
                     for="module_geospatial"
-                    class="ml-3 text-sm text-gray-700 dark:text-gray-300"
+                    class="ml-3 text-sm text-gray-300"
                   >
                     Geospatial Intelligence
                   </label>
@@ -376,14 +376,14 @@
       
 <!-- Investigation Log -->
       <%= if length(@investigation_log) > 0 do %>
-        <div class="mt-6 bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-lg">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Investigation Log</h3>
+        <div class="mt-6 bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">Investigation Log</h3>
           </div>
           <div class="px-6 py-4">
             <div class="space-y-2 max-h-64 overflow-y-auto">
               <%= for log_entry <- @investigation_log do %>
-                <div class="text-xs font-mono text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded">
+                <div class="text-xs font-mono text-gray-400 bg-white/[0.03] px-3 py-2 rounded">
                   {log_entry}
                 </div>
               <% end %>
@@ -397,13 +397,13 @@
     <div class="lg:col-span-2">
       <!-- Progress Panel -->
       <%= if @investigation_state == :running do %>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-lg mb-6">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg mb-6">
+          <div class="px-6 py-4 border-b border-white/5">
             <div class="flex items-center justify-between">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 Investigation Progress
               </h3>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 {@analysis_progress}% Complete
               </span>
             </div>
@@ -413,16 +413,16 @@
             <!-- Progress Bar -->
             <div class="mb-6">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span class="text-sm font-medium text-gray-300">
                   {@current_phase || "Initializing..."}
                 </span>
                 <%= if @estimated_completion do %>
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     ETA: {Calendar.strftime(@estimated_completion, "%H:%M:%S")}
                   </span>
                 <% end %>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+              <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
                 <div
                   class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
                   style={"width: #{@analysis_progress}%"}
@@ -434,14 +434,14 @@
 <!-- Phase Status -->
             <%= if length(@investigation_phases) > 0 do %>
               <div class="space-y-3">
-                <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <h4 class="text-sm font-medium text-gray-300">
                   Investigation Phases
                 </h4>
                 <%= for phase <- @investigation_phases do %>
                   <div class="flex items-center space-x-3">
                     <div class={"flex-shrink-0 w-2 h-2 rounded-full #{if phase[:phase] == @current_phase, do: "bg-blue-600 animate-pulse", else: "bg-gray-300"}"}>
                     </div>
-                    <span class={"text-sm #{if phase[:phase] == @current_phase, do: "text-gray-900 dark:text-white font-medium", else: "text-gray-500 dark:text-gray-400"}"}>
+                    <span class={"text-sm #{if phase[:phase] == @current_phase, do: "text-white font-medium", else: "text-gray-400"}"}>
                       {phase[:phase]}
                     </span>
                   </div>
@@ -454,7 +454,7 @@
       
 <!-- Error Display -->
       <%= if @error_message do %>
-        <div class="bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
+        <div class="bg-red-50 bg-red-500/10 border border-red-500/20 rounded-lg p-4 mb-6">
           <div class="flex">
             <div class="flex-shrink-0">
               <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
@@ -466,10 +466,10 @@
               </svg>
             </div>
             <div class="ml-3">
-              <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
+              <h3 class="text-sm font-medium text-red-800 text-red-300">
                 Investigation Error
               </h3>
-              <div class="mt-2 text-sm text-red-700 dark:text-red-300">
+              <div class="mt-2 text-sm text-red-300">
                 {@error_message}
               </div>
             </div>
@@ -479,12 +479,12 @@
       
 <!-- Investigation Results -->
       <%= if @investigation_state == :completed and @investigation_results.summary != %{} do %>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-lg">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">
               Investigation Results
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Investigation completed for {@target_email}
             </p>
           </div>
@@ -492,45 +492,45 @@
           <div class="px-6 py-4">
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg">
-                <div class="text-blue-600 dark:text-blue-400 text-sm font-medium">
+              <div class="bg-blue-50 bg-blue-500/10 p-4 rounded-lg">
+                <div class="text-blue-400 text-sm font-medium">
                   Confidence Score
                 </div>
-                <div class="text-2xl font-bold text-blue-900 dark:text-blue-100">
+                <div class="text-2xl font-bold text-blue-900 text-blue-300">
                   {@investigation_results.summary[:confidence_score] || "N/A"}
                 </div>
               </div>
 
-              <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
-                <div class="text-green-600 dark:text-green-400 text-sm font-medium">
+              <div class="bg-green-50 bg-green-500/10 p-4 rounded-lg">
+                <div class="text-green-400 text-sm font-medium">
                   Sources Checked
                 </div>
-                <div class="text-2xl font-bold text-green-900 dark:text-green-100">
+                <div class="text-2xl font-bold text-green-900 text-green-300">
                   {@investigation_results.summary[:total_sources_checked] || "N/A"}
                 </div>
               </div>
 
-              <div class="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg">
-                <div class="text-yellow-600 dark:text-yellow-400 text-sm font-medium">
+              <div class="bg-yellow-50 bg-yellow-500/10 p-4 rounded-lg">
+                <div class="text-yellow-400 text-sm font-medium">
                   Risk Assessment
                 </div>
-                <div class="text-2xl font-bold text-yellow-900 dark:text-yellow-100">
+                <div class="text-2xl font-bold text-yellow-900 text-yellow-300">
                   {@investigation_results.summary[:risk_assessment] || "N/A"}
                 </div>
               </div>
 
-              <div class="bg-purple-50 dark:bg-purple-900 p-4 rounded-lg">
-                <div class="text-purple-600 dark:text-purple-400 text-sm font-medium">
+              <div class="bg-purple-50 bg-purple-500/10 p-4 rounded-lg">
+                <div class="text-purple-400 text-sm font-medium">
                   Investigation Quality
                 </div>
-                <div class="text-2xl font-bold text-purple-900 dark:text-purple-100">
+                <div class="text-2xl font-bold text-purple-900 text-purple-300">
                   {@investigation_results.summary[:investigation_quality] || "N/A"}
                 </div>
               </div>
             </div>
             
 <!-- Detailed Results Tabs -->
-            <div class="border-b border-gray-200 dark:border-gray-700">
+            <div class="border-b border-white/5">
               <nav class="-mb-px flex space-x-8">
                 <a
                   href="#"
@@ -540,19 +540,19 @@
                 </a>
                 <a
                   href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
                 >
                   Business Intelligence
                 </a>
                 <a
                   href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
                 >
                   Security Intelligence
                 </a>
                 <a
                   href="#"
-                  class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                  class="border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
                 >
                   Geospatial Intelligence
                 </a>
@@ -563,13 +563,13 @@
             <div class="mt-6">
               <%= if @investigation_results.social_intelligence != %{} do %>
                 <div class="space-y-4">
-                  <h4 class="text-md font-medium text-gray-900 dark:text-white">
+                  <h4 class="text-md font-medium text-white">
                     Social Media Profiles
                   </h4>
                   <%= for {platform, data} <- @investigation_results.social_intelligence do %>
-                    <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <div class="bg-white/[0.03] p-4 rounded-lg">
                       <div class="flex items-center justify-between">
-                        <span class="font-medium text-gray-900 dark:text-white capitalize">
+                        <span class="font-medium text-white capitalize">
                           {platform}
                         </span>
                         <%= if is_map(data) and data[:profile_found] do %>
@@ -577,13 +577,13 @@
                             Profile Found
                           </span>
                         <% else %>
-                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200">
                             No Profile
                           </span>
                         <% end %>
                       </div>
                       <%= if is_map(data) do %>
-                        <div class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                        <div class="mt-2 text-sm text-gray-400">
                           <%= for {key, value} <- data do %>
                             <div><strong>{Phoenix.Naming.humanize(key)}:</strong> {value}</div>
                           <% end %>
@@ -600,7 +600,7 @@
       
 <!-- Ready State Message -->
       <%= if @investigation_state == :ready do %>
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-lg rounded-lg">
+        <div class="bg-white/[0.03] overflow-hidden shadow-lg rounded-lg">
           <div class="px-6 py-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
@@ -615,10 +615,10 @@
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-4 text-lg font-medium text-white">
               Ready to Investigate
             </h3>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Enter an email address and configure your investigation parameters to begin comprehensive OSINT analysis.
             </p>
             <div class="mt-6">

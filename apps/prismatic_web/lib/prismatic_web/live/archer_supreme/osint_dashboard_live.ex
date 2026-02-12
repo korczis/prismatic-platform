@@ -32,48 +32,48 @@ defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-8">
-      <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">OSINT Intelligence Dashboard</h1>
+    <div class="min-h-screen bg-gray-950 p-8">
+      <h1 class="text-3xl font-bold mb-8 text-white">OSINT Intelligence Dashboard</h1>
       <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
-        <div class="bg-green-100 dark:bg-green-900 p-4 rounded-lg text-center">
-          <p class="text-2xl font-bold text-green-800 dark:text-green-200">{@confidence_distribution.confirmed}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Confirmed</p>
+        <div class="bg-green-500/10 p-4 rounded-lg text-center">
+          <p class="text-2xl font-bold text-green-800 text-green-300">{@confidence_distribution.confirmed}</p>
+          <p class="text-sm text-gray-400">Confirmed</p>
         </div>
-        <div class="bg-blue-100 dark:bg-blue-900 p-4 rounded-lg text-center">
-          <p class="text-2xl font-bold text-blue-800 dark:text-blue-200">{@confidence_distribution.probable}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Probable</p>
+        <div class="bg-blue-500/10 p-4 rounded-lg text-center">
+          <p class="text-2xl font-bold text-blue-800 text-blue-300">{@confidence_distribution.probable}</p>
+          <p class="text-sm text-gray-400">Probable</p>
         </div>
-        <div class="bg-yellow-100 dark:bg-yellow-900 p-4 rounded-lg text-center">
-          <p class="text-2xl font-bold text-yellow-800 dark:text-yellow-200">{@confidence_distribution.possible}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Possible</p>
+        <div class="bg-yellow-500/10 p-4 rounded-lg text-center">
+          <p class="text-2xl font-bold text-yellow-300">{@confidence_distribution.possible}</p>
+          <p class="text-sm text-gray-400">Possible</p>
         </div>
-        <div class="bg-orange-100 dark:bg-orange-900 p-4 rounded-lg text-center">
-          <p class="text-2xl font-bold text-orange-800 dark:text-orange-200">{@confidence_distribution.unlikely}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Unlikely</p>
+        <div class="bg-orange-500/10 p-4 rounded-lg text-center">
+          <p class="text-2xl font-bold text-orange-800 text-orange-300">{@confidence_distribution.unlikely}</p>
+          <p class="text-sm text-gray-400">Unlikely</p>
         </div>
-        <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg text-center">
-          <p class="text-2xl font-bold text-gray-800 dark:text-gray-200">{@confidence_distribution.unconfirmed}</p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Unconfirmed</p>
+        <div class="bg-white/5 p-4 rounded-lg text-center">
+          <p class="text-2xl font-bold text-gray-200">{@confidence_distribution.unconfirmed}</p>
+          <p class="text-sm text-gray-400">Unconfirmed</p>
         </div>
       </div>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <table class="min-w-full">
-          <thead class="bg-gray-50 dark:bg-gray-700">
+          <thead class="bg-white/[0.03]">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Target</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Sources</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Confidence</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">Level</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Target</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Sources</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Confidence</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Level</th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="bg-white/[0.03] divide-y divide-white/5">
             <%= for report <- @intelligence_reports do %>
               <tr>
-                <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{report.target}</td>
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">{report.sources}</td>
-                <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">{trunc(report.confidence * 100)}%</td>
+                <td class="px-6 py-4 text-sm font-medium text-white">{report.target}</td>
+                <td class="px-6 py-4 text-sm text-gray-300">{report.sources}</td>
+                <td class="px-6 py-4 text-sm text-gray-300">{trunc(report.confidence * 100)}%</td>
                 <td class="px-6 py-4 text-sm">
-                  <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded">
+                  <span class="px-2 py-1 bg-green-500/10 text-green-800 text-green-300 text-xs rounded">
                     {String.upcase(to_string(report.level))}
                   </span>
                 </td>

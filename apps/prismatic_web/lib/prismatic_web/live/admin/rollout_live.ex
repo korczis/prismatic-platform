@@ -160,26 +160,26 @@ defmodule PrismaticWeb.Admin.RolloutLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Rollout Campaign</h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <h1 class="text-3xl font-bold text-white">Rollout Campaign</h1>
+            <p class="mt-2 text-sm text-gray-400">
               Track batch progress and quality improvements
             </p>
           </div>
           <div class="flex gap-2">
             <button
               phx-click="view_next_plan"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
             >
               <span class="mr-2">📋</span> View Next Plan
             </button>
             <button
               phx-click="rollback"
-              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg px-5 py-2.5 dark:bg-red-600 dark:hover:bg-red-700"
+              class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg px-5 py-2.5 bg-red-600 hover:bg-red-700"
             >
               <span class="mr-2">⏪</span> Rollback
             </button>
@@ -188,32 +188,32 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Current Batch Status -->
-      <div class="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Current Batch</h2>
+      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Current Batch</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Week</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{@current_batch.week}</div>
+            <div class="text-sm text-gray-400 mb-1">Week</div>
+            <div class="text-2xl font-bold text-white">{@current_batch.week}</div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Batch</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">{@current_batch.batch}</div>
+            <div class="text-sm text-gray-400 mb-1">Batch</div>
+            <div class="text-2xl font-bold text-white">{@current_batch.batch}</div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Status</div>
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-sm text-gray-400 mb-1">Status</div>
+            <div class="text-2xl font-bold text-blue-400">
               {@current_batch.status}
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Before → After</div>
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-sm text-gray-400 mb-1">Before → After</div>
+            <div class="text-2xl font-bold text-white">
               {@current_batch.violations_before} → {@current_batch.violations_after}
             </div>
           </div>
           <div>
-            <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Target</div>
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-sm text-gray-400 mb-1">Target</div>
+            <div class="text-2xl font-bold text-green-400">
               {@current_batch.target}
             </div>
           </div>
@@ -221,35 +221,35 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Overall Progress -->
-      <div class="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Overall Progress</h2>
+      <div class="mb-8 bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Overall Progress</h2>
         <div class="mb-4">
-          <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+          <div class="flex justify-between text-sm text-gray-400 mb-2">
             <span>{@progress.completed} of {@progress.total} batches completed</span>
             <span>{@progress.percentage}%</span>
           </div>
-          <div class="w-full bg-gray-200 rounded-full h-4 dark:bg-gray-700">
+          <div class="w-full bg-white/10 rounded-full h-4 bg-white/5">
             <div class="bg-blue-600 h-4 rounded-full" style={"width: #{@progress.percentage}%"}></div>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-4 mt-4">
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {@progress.completed}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Completed</div>
+            <div class="text-sm text-gray-400">Completed</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {@progress.in_progress}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">In Progress</div>
+            <div class="text-sm text-gray-400">In Progress</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">
+            <div class="text-2xl font-bold text-gray-400">
               {@progress.remaining}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Remaining</div>
+            <div class="text-sm text-gray-400">Remaining</div>
           </div>
         </div>
       </div>
@@ -257,8 +257,8 @@ defmodule PrismaticWeb.Admin.RolloutLive do
     <!-- Charts -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Before/After Comparison -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Before/After Comparison
           </h2>
           <div class="h-64">
@@ -272,8 +272,8 @@ defmodule PrismaticWeb.Admin.RolloutLive do
         </div>
         
     <!-- Cumulative Trend -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Cumulative Trend</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">Cumulative Trend</h2>
           <div class="h-64">
             <canvas
               id="quality-trend-chart"
@@ -286,11 +286,11 @@ defmodule PrismaticWeb.Admin.RolloutLive do
       </div>
       
     <!-- Batch Timeline -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Batch Timeline</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">Batch Timeline</h2>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Week</th>
                 <th scope="col" class="px-6 py-3">Batch</th>
@@ -303,9 +303,9 @@ defmodule PrismaticWeb.Admin.RolloutLive do
             </thead>
             <tbody>
               <%= for batch <- @batches do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">{batch.week}</td>
-                  <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{batch.name}</td>
+                  <td class="px-6 py-4 font-medium text-white">{batch.name}</td>
                   <td class="px-6 py-4">
                     <span class={"px-2 py-1 rounded text-xs font-medium #{batch_status_class(batch.status)}"}>
                       {format_status(batch.status)}
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
                   <td class="px-6 py-4">{batch.before}</td>
                   <td class="px-6 py-4">{batch.after}</td>
                   <td class="px-6 py-4">
-                    <span class="text-green-600 dark:text-green-400 font-semibold">
+                    <span class="text-green-400 font-semibold">
                       -{batch.before - batch.after} ({round((batch.before - batch.after) / batch.before * 100)}%)
                     </span>
                   </td>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.Admin.RolloutLive do
                       <button
                         phx-click="mark_complete"
                         phx-value-batch={batch.id}
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="text-blue-400 hover:underline"
                       >
                         Mark Complete
                       </button>
@@ -343,9 +343,9 @@ defmodule PrismaticWeb.Admin.RolloutLive do
 
   ## Helper Functions
 
-  defp batch_status_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp batch_status_class(:in_progress), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp batch_status_class(:planned), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp batch_status_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp batch_status_class(:in_progress), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp batch_status_class(:planned), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp format_status(:completed), do: "Completed"
   defp format_status(:in_progress), do: "In Progress"

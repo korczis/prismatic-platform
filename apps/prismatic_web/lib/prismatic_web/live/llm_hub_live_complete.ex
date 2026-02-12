@@ -238,7 +238,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           %{
             id: 2,
             content:
-              ~s{Excellent! I'll help you create an amazing UX with Flowbite mastery. Let's focus on:\n\n- **Three-panel layout** with proper spacing\n- **Modern chat bubbles** with smooth animations\n- **Responsive design** for all devices\n- **Accessibility** compliance (WCAG 2.1 AA)\n\nHere's a code example:\n\n```html\n<div class="bg-white shadow-lg rounded-lg border border-gray-200">\n  <div class="px-6 py-4 border-b border-gray-200">\n    <h3 class="text-lg font-semibold text-gray-900">Enhanced UI</h3>\n  </div>\n  <div class="p-6">Content with proper Flowbite styling</div>\n</div>\n```},
+              ~s{Excellent! I'll help you create an amazing UX with Flowbite mastery. Let's focus on:\n\n- **Three-panel layout** with proper spacing\n- **Modern chat bubbles** with smooth animations\n- **Responsive design** for all devices\n- **Accessibility** compliance (WCAG 2.1 AA)\n\nHere's a code example:\n\n```html\n<div class="bg-white/[0.03]-lg rounded-lg border border-white/5">\n  <div class="px-6 py-4 border-b border-white/5">\n    <h3 class="text-lg font-semibold text-white">Enhanced UI</h3>\n  </div>\n  <div class="p-6">Content with proper Flowbite styling</div>\n</div>\n```},
             role: "assistant",
             timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-1700, :second),
             streaming: false
@@ -298,16 +298,16 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
     ~H"""
     <!-- 🚀 WOW-level UX with Flowbite Mastery -->
     <div
-      class="h-screen flex bg-gray-50 dark:bg-gray-900"
+      class="h-screen flex bg-gray-950"
       id="llm-hub"
       phx-hook="LLMHubInterface"
       data-theme="system"
     >
       
     <!-- 🎨 Left Sidebar - Enhanced with Flowbite Excellence -->
-      <aside class="w-80 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+      <aside class="w-80 bg-gray-950 border-r border-white/5 flex flex-col">
         <!-- Sidebar Header -->
-        <header class="p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-gray-800 dark:to-gray-900">
+        <header class="p-6 border-b border-white/5 bg-gradient-to-r from-indigo-50 to-blue-50 from-gray-900 to-gray-950">
           <div class="flex items-center space-x-3 mb-4">
             <div class="relative h-8 w-8 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg shadow-md">
               <div class="absolute inset-0 bg-white/10 rounded-lg"></div>
@@ -327,17 +327,17 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 </svg>
               </div>
             </div>
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white">LLM Hub</h1>
+            <h1 class="text-xl font-bold text-white">LLM Hub</h1>
           </div>
           
     <!-- Enhanced Tab Navigation -->
-          <div class="text-sm font-medium text-center text-gray-500 border-b border-gray-200 dark:text-gray-400 dark:border-gray-700">
+          <div class="text-sm font-medium text-center text-gray-500 border-b border-white/5 text-gray-400 border-white/5">
             <ul class="flex flex-wrap -mb-px">
               <li class="mr-2">
                 <button
                   phx-click="sidebar:select"
                   phx-value-view="agents"
-                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "agents", do: "text-indigo-600 border-indigo-600 dark:text-indigo-500 dark:border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "agents", do: "text-indigo-600 border-indigo-600 text-indigo-500 border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
                   aria-current={if @sidebar_view == "agents", do: "page", else: false}
                 >
                   <div class="flex items-center space-x-2">
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <button
                   phx-click="sidebar:select"
                   phx-value-view="conversations"
-                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "conversations", do: "text-indigo-600 border-indigo-600 dark:text-indigo-500 dark:border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "conversations", do: "text-indigo-600 border-indigo-600 text-indigo-500 border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
                   aria-current={if @sidebar_view == "conversations", do: "page", else: false}
                 >
                   <div class="flex items-center space-x-2">
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <button
                   phx-click="sidebar:select"
                   phx-value-view="threads"
-                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "threads", do: "text-indigo-600 border-indigo-600 dark:text-indigo-500 dark:border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+                  class={"inline-block p-2 border-b-2 rounded-t-lg transition-all duration-200 #{if @sidebar_view == "threads", do: "text-indigo-600 border-indigo-600 text-indigo-500 border-indigo-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
                   aria-current={if @sidebar_view == "threads", do: "page", else: false}
                 >
                   <div class="flex items-center space-x-2">
@@ -407,25 +407,25 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="agent:select"
                     phx-value-id={agent.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 dark:bg-indigo-900/20 dark:border-indigo-800", else: "bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_agent && @current_agent.id == agent.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/10/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start space-x-3">
                       <div class="flex-shrink-0 relative">
-                        <div class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-lg flex items-center justify-center text-lg">
+                        <div class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 from-indigo-900/30 to-purple-900/30 rounded-lg flex items-center justify-center text-lg">
                           {agent.avatar}
                         </div>
                         <!-- Status Indicator -->
-                        <div class={"absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white dark:border-gray-800 #{case agent.status do "online" -> "bg-green-400"; "busy" -> "bg-yellow-400"; "offline" -> "bg-gray-400" end}"}>
+                        <div class={"absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white border-white/5 #{case agent.status do "online" -> "bg-green-400"; "busy" -> "bg-yellow-400"; "offline" -> "bg-gray-400" end}"}>
                         </div>
                       </div>
                       <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <p class="text-sm font-medium text-white truncate">
                           {agent.name}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                        <p class="text-xs text-gray-400 mt-1 line-clamp-2">
                           {agent.description}
                         </p>
-                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"; "busy" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"; "offline" -> "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400" end}"}>
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-2 #{case agent.status do "online" -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"; "busy" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"; "offline" -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400" end}"}>
                           {String.capitalize(agent.status)}
                         </span>
                       </div>
@@ -442,21 +442,21 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <button
                     phx-click="conversation:select"
                     phx-value-id={conversation.id}
-                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 dark:bg-indigo-900/20 dark:border-indigo-800", else: "bg-white border-gray-200 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700"}"}
+                    class={"w-full p-3 rounded-lg border transition-all duration-200 text-left hover:shadow-md #{if @current_conversation && @current_conversation.id == conversation.id, do: "bg-indigo-50 border-indigo-200 bg-indigo-500/10/20 border-indigo-500/20", else: "bg-white/[0.03] border-white/5 hover:bg-white/[0.03] border-white/5 hover:bg-white/5"}"}
                   >
                     <div class="flex items-start justify-between">
                       <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                        <p class="text-sm font-medium text-white truncate">
                           {conversation.title}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">
+                        <p class="text-xs text-gray-400 mt-1 truncate">
                           {conversation.preview}
                         </p>
                         <div class="flex items-center justify-between mt-2">
-                          <span class="text-xs text-gray-400 dark:text-gray-500">
+                          <span class="text-xs text-gray-500">
                             {Calendar.strftime(conversation.timestamp, "%b %d, %I:%M %p")}
                           </span>
-                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-400">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10/20 text-indigo-400">
                             {conversation.message_count} messages
                           </span>
                         </div>
@@ -471,15 +471,15 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       </aside>
       
     <!-- 💬 Main Chat Area -->
-      <main class="flex-1 flex flex-col bg-white dark:bg-gray-900">
+      <main class="flex-1 flex flex-col bg-gray-950">
         <%= if @current_conversation do %>
           <!-- Chat Header -->
-          <header class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+          <header class="px-6 py-4 border-b border-white/5 bg-white/[0.03]/50">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-lg flex items-center justify-center">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-100 to-purple-100 from-indigo-900/30 to-purple-900/30 rounded-lg flex items-center justify-center">
                   <svg
-                    class="w-4 h-4 text-indigo-600 dark:text-indigo-400"
+                    class="w-4 h-4 text-indigo-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -493,18 +493,18 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   </svg>
                 </div>
                 <div>
-                  <h1 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h1 class="text-lg font-semibold text-white">
                     {@current_conversation.title}
                   </h1>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     {@current_conversation.message_count} messages
                   </p>
                 </div>
               </div>
               <div class="flex items-center space-x-2">
                 <%= if @streaming do %>
-                  <div class="flex items-center space-x-2 text-sm text-indigo-600 dark:text-indigo-400">
-                    <div class="w-2 h-2 bg-indigo-600 dark:bg-indigo-400 rounded-full animate-pulse"></div>
+                  <div class="flex items-center space-x-2 text-sm text-indigo-400">
+                    <div class="w-2 h-2 bg-indigo-600 bg-indigo-400 rounded-full animate-pulse"></div>
                     <span>AI is typing...</span>
                   </div>
                 <% end %>
@@ -520,12 +520,12 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   <div class={"max-w-xs lg:max-w-md xl:max-w-lg flex #{if message.role == "user", do: "flex-row-reverse", else: "flex-row"} items-start space-x-3"}>
                     <!-- Avatar -->
                     <div class={"flex-shrink-0 #{if message.role == "user", do: "ml-3", else: "mr-3"}"}>
-                      <div class={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200"}"}>
+                      <div class={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-white/10 text-gray-200"}"}>
                         {if message.role == "user", do: "U", else: "AI"}
                       </div>
                     </div>
                     <!-- Message Bubble -->
-                    <div class={"relative rounded-2xl px-4 py-3 shadow-sm #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"}"}>
+                    <div class={"relative rounded-2xl px-4 py-3 shadow-sm #{if message.role == "user", do: "bg-indigo-600 text-white", else: "bg-white/[0.03] text-white"}"}>
                       <div class="prose prose-sm max-w-none text-current">
                         <%= if String.contains?(message.content, "```") do %>
                           <!-- Render with syntax highlighting -->
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                         <% end %>
                       </div>
                       <!-- Message timestamp -->
-                      <div class={"text-xs mt-2 #{if message.role == "user", do: "text-indigo-200", else: "text-gray-500 dark:text-gray-400"}"}>
+                      <div class={"text-xs mt-2 #{if message.role == "user", do: "text-indigo-200", else: "text-gray-400"}"}>
                         {Calendar.strftime(message.timestamp, "%I:%M %p")}
                       </div>
                     </div>
@@ -552,7 +552,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           </div>
           
     <!-- Message Input -->
-          <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+          <div class="border-t border-white/5 p-4">
             <form phx-submit="send_message" class="flex space-x-3">
               <div class="flex-1">
                 <input
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                   phx-change="input_change"
                   placeholder="Type your message..."
                   disabled={@streaming}
-                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                  class="w-full px-4 py-3 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <button
@@ -607,9 +607,9 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
             <div class="text-center max-w-md mx-auto px-6">
               <!-- Animated Chat Icon -->
               <div class="relative mb-8">
-                <div class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30 rounded-3xl flex items-center justify-center mx-auto shadow-xl">
+                <div class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 from-indigo-900/30 to-purple-900/30 rounded-3xl flex items-center justify-center mx-auto shadow-xl">
                   <svg
-                    class="w-12 h-12 text-indigo-600 dark:text-indigo-400"
+                    class="w-12 h-12 text-indigo-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -627,10 +627,10 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <div class="absolute -bottom-2 -left-2 w-3 h-3 bg-purple-400 rounded-full animate-pulse"></div>
               </div>
 
-              <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+              <h2 class="text-3xl font-bold text-white mb-4">
                 🚀 Enhanced LLM Hub
               </h2>
-              <p class="text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
+              <p class="text-gray-400 mb-8 leading-relaxed">
                 Experience WOW-level UX with Flowbite design system mastery. Select an agent or conversation to start chatting.
               </p>
               
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <button
                   type="button"
                   phx-click="command_palette:toggle"
-                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]"
+                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
                 <button
                   type="button"
                   phx-click="prompt_picker:toggle"
-                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-800 shadow-lg transition-colors"
+                  class="inline-flex items-center px-6 py-3 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10 shadow-lg transition-colors"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -673,12 +673,12 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
       </main>
       
     <!-- 🎛️ Right Inspector Panel -->
-      <aside class="hidden xl:flex w-80 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex-col">
-        <div class="p-6 text-center text-gray-500 dark:text-gray-400">
+      <aside class="hidden xl:flex w-80 bg-gray-950 border-l border-white/5 flex-col">
+        <div class="p-6 text-center text-gray-400">
           <div class="max-w-sm mx-auto">
-            <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 from-purple-900/30 to-pink-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
               <svg
-                class="w-8 h-8 text-purple-600 dark:text-purple-400"
+                class="w-8 h-8 text-purple-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -707,20 +707,20 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           phx-click="command_palette:toggle"
         >
           <div
-            class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-96 max-h-96 overflow-hidden border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] rounded-xl shadow-2xl w-96 max-h-96 overflow-hidden border border-white/5"
             phx-click-away="command_palette:toggle"
           >
-            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="p-4 border-b border-white/5">
               <input
                 id="command-palette-input"
                 type="text"
                 placeholder="Type a command or search..."
-                class="w-full border-0 focus:ring-0 text-lg bg-transparent placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white"
+                class="w-full border-0 focus:ring-0 text-lg bg-transparent placeholder-gray-500 text-white"
                 autofocus
               />
             </div>
             <div class="max-h-60 overflow-y-auto p-2">
-              <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+              <div class="text-center py-8 text-gray-400">
                 <svg
                   class="w-8 h-8 mx-auto mb-2"
                   fill="none"
@@ -748,21 +748,21 @@ defmodule PrismaticWeb.LlmHubLiveComplete do
           phx-click="prompt_picker:toggle"
         >
           <div
-            class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-4xl max-h-3/4 overflow-hidden border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] rounded-xl shadow-2xl w-full max-w-4xl max-h-3/4 overflow-hidden border border-white/5"
             phx-click-away="prompt_picker:toggle"
           >
-            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Prompt Library</h3>
+            <div class="p-6 border-b border-white/5">
+              <h3 class="text-xl font-semibold text-white mb-4">Prompt Library</h3>
               <input
                 id="prompt-picker-search"
                 type="text"
                 placeholder="Search prompts..."
-                class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="w-full border border-white/10 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white/5 text-white"
               />
             </div>
-            <div class="p-8 text-center text-gray-500 dark:text-gray-400">
+            <div class="p-8 text-center text-gray-400">
               <svg
-                class="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600"
+                class="w-12 h-12 mx-auto mb-4 text-gray-300 text-gray-500"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

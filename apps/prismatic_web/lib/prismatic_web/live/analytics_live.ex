@@ -284,7 +284,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   defp get_status_badge("good"), do: "bg-blue-100 text-blue-800"
   defp get_status_badge("normal"), do: "bg-yellow-100 text-yellow-800"
   defp get_status_badge("slow"), do: "bg-orange-100 text-orange-800"
-  defp get_status_badge(_), do: "bg-gray-100 text-gray-800"
+  defp get_status_badge(_), do: "bg-gray-100 text-gray-200"
 
   defp format_number(num) when num >= 1_000_000 do
     "#{Float.round(num / 1_000_000, 1)}M"
@@ -300,7 +300,7 @@ defmodule PrismaticWeb.AnalyticsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -325,7 +325,7 @@ defmodule PrismaticWeb.AnalyticsLive do
           <div class="flex space-x-4">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -342,112 +342,112 @@ defmodule PrismaticWeb.AnalyticsLive do
     <!-- Key Metrics Overview -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <%= if @analytics_type == "operations" do %>
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Current Ops/sec</p>
-                  <p class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                  <p class="text-sm font-medium text-gray-400">Current Ops/sec</p>
+                  <p class="text-3xl font-bold text-indigo-400">
                     {Map.get(@metrics, :current_value, 0)}
                   </p>
                 </div>
-                <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-500 dark:text-indigo-400" />
+                <.icon name="hero-chart-bar" class="w-8 h-8 text-indigo-500 text-indigo-400" />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Peak Today</p>
-                  <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                  <p class="text-sm font-medium text-gray-400">Peak Today</p>
+                  <p class="text-2xl font-bold text-green-400">
                     {Map.get(@metrics, :peak_value, 0)}
                   </p>
                 </div>
                 <.icon
                   name="hero-arrow-trending-up"
-                  class="w-8 h-8 text-green-500 dark:text-green-400"
+                  class="w-8 h-8 text-green-500 text-green-400"
                 />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
-                  <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                  <p class="text-sm font-medium text-gray-400">Success Rate</p>
+                  <p class="text-2xl font-bold text-green-400">
                     {Map.get(@metrics, :success_rate, 0)}%
                   </p>
                 </div>
                 <.icon
                   name="hero-check-circle"
-                  class="w-8 h-8 text-green-500 dark:text-green-400"
+                  class="w-8 h-8 text-green-500 text-green-400"
                 />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Today</p>
-                  <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-gray-400">Total Today</p>
+                  <p class="text-2xl font-bold text-white">
                     {format_number(Map.get(@metrics, :total_today, 0))}
                   </p>
                 </div>
-                <.icon name="hero-calculator" class="w-8 h-8 text-gray-500 dark:text-gray-400" />
+                <.icon name="hero-calculator" class="w-8 h-8 text-gray-400" />
               </div>
             </div>
           <% end %>
 
           <%= if @analytics_type == "latency" do %>
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Current Latency</p>
-                  <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                  <p class="text-sm font-medium text-gray-400">Current Latency</p>
+                  <p class="text-3xl font-bold text-blue-400">
                     {Map.get(@metrics, :current_value, 0)}ms
                   </p>
                 </div>
-                <.icon name="hero-clock" class="w-8 h-8 text-blue-500 dark:text-blue-400" />
+                <.icon name="hero-clock" class="w-8 h-8 text-blue-500 text-blue-400" />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Best Today</p>
-                  <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                  <p class="text-sm font-medium text-gray-400">Best Today</p>
+                  <p class="text-2xl font-bold text-green-400">
                     {Map.get(@metrics, :best_value, 0)}ms
                   </p>
                 </div>
-                <.icon name="hero-bolt" class="w-8 h-8 text-green-500 dark:text-green-400" />
+                <.icon name="hero-bolt" class="w-8 h-8 text-green-500 text-green-400" />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">P95 Latency</p>
-                  <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                  <p class="text-sm font-medium text-gray-400">P95 Latency</p>
+                  <p class="text-2xl font-bold text-yellow-400">
                     {Map.get(@metrics, :p95_latency, 0)}ms
                   </p>
                 </div>
                 <.icon
                   name="hero-chart-bar-square"
-                  class="w-8 h-8 text-yellow-500 dark:text-yellow-400"
+                  class="w-8 h-8 text-yellow-500 text-yellow-400"
                 />
               </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">P99 Latency</p>
-                  <p class="text-2xl font-bold text-red-600 dark:text-red-400">
+                  <p class="text-sm font-medium text-gray-400">P99 Latency</p>
+                  <p class="text-2xl font-bold text-red-400">
                     {Map.get(@metrics, :p99_latency, 0)}ms
                   </p>
                 </div>
                 <.icon
                   name="hero-exclamation-triangle"
-                  class="w-8 h-8 text-red-500 dark:text-red-400"
+                  class="w-8 h-8 text-red-500 text-red-400"
                 />
               </div>
             </div>
@@ -455,16 +455,16 @@ defmodule PrismaticWeb.AnalyticsLive do
         </div>
         
     <!-- Real-time Chart -->
-        <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6 mb-8">
+        <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6 mb-8">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-white">
               {if @analytics_type == "operations", do: "Operations Trend", else: "Latency Trend"}
             </h3>
             <div class="flex items-center space-x-2">
               <div class="flex h-2 w-2 items-center">
                 <div class="animate-pulse h-2 w-2 rounded-full bg-blue-500"></div>
               </div>
-              <span class="text-sm text-gray-600 dark:text-gray-400">Live data</span>
+              <span class="text-sm text-gray-400">Live data</span>
             </div>
           </div>
 
@@ -477,9 +477,9 @@ defmodule PrismaticWeb.AnalyticsLive do
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <%= if @analytics_type == "operations" do %>
             <!-- Top Adapters -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">
                   Top Performing Adapters
                 </h3>
               </div>
@@ -488,25 +488,25 @@ defmodule PrismaticWeb.AnalyticsLive do
                   <%= for {adapter, index} <- Enum.with_index(Map.get(@metrics, :top_adapters, [])) do %>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center space-x-3">
-                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400", else: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400"}"}>
+                        <div class={"flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium #{if index == 0, do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-400", else: "bg-gray-100 text-gray-200 bg-white/[0.03] text-gray-400"}"}>
                           {index + 1}
                         </div>
                         <div>
-                          <p class="text-sm font-medium text-gray-900 dark:text-white">
+                          <p class="text-sm font-medium text-white">
                             {adapter.name}
                           </p>
-                          <p class="text-xs text-gray-500 dark:text-gray-400">
+                          <p class="text-xs text-gray-400">
                             {adapter.operations} ops/sec
                           </p>
                         </div>
                       </div>
                       <div class="text-right">
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                        <p class="text-sm font-medium text-white">
                           {adapter.percentage}%
                         </p>
-                        <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-1">
+                        <div class="w-20 bg-white/10 rounded-full h-2 mt-1">
                           <div
-                            class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full"
+                            class="bg-indigo-600 bg-indigo-500 h-2 rounded-full"
                             style={"width: #{adapter.percentage}%"}
                           >
                           </div>
@@ -521,22 +521,22 @@ defmodule PrismaticWeb.AnalyticsLive do
 
           <%= if @analytics_type == "latency" do %>
             <!-- Adapter Latencies -->
-            <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Adapter Latencies</h3>
+            <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">Adapter Latencies</h3>
               </div>
               <div class="p-6">
                 <div class="space-y-4">
                   <%= for adapter <- Map.get(@metrics, :adapter_latencies, []) do %>
-                    <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
+                    <div class="flex items-center justify-between py-3 border-b border-white/5 last:border-0">
                       <div>
-                        <p class="text-sm font-medium text-gray-900 dark:text-white">
+                        <p class="text-sm font-medium text-white">
                           {adapter.name}
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">Current latency</p>
+                        <p class="text-xs text-gray-400">Current latency</p>
                       </div>
                       <div class="text-right flex items-center space-x-3">
-                        <span class="text-sm font-medium text-gray-900 dark:text-white">
+                        <span class="text-sm font-medium text-white">
                           {adapter.latency}ms
                         </span>
                         <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{get_status_badge(adapter.status)}"}>
@@ -551,61 +551,61 @@ defmodule PrismaticWeb.AnalyticsLive do
           <% end %>
           
     <!-- Performance Summary -->
-          <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Performance Summary</h3>
+          <div class="bg-gray-950 border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">Performance Summary</h3>
             </div>
             <div class="p-6">
               <div class="space-y-4">
                 <%= if @analytics_type == "operations" do %>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span class="text-sm font-medium text-gray-400">
                       Average Ops/sec
                     </span>
-                    <span class="text-sm text-gray-900 dark:text-white">
+                    <span class="text-sm text-white">
                       {Map.get(@metrics, :average_value, 0)}
                     </span>
                   </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span class="text-sm font-medium text-gray-400">
                       Error Rate
                     </span>
-                    <span class="text-sm text-red-600 dark:text-red-400">
+                    <span class="text-sm text-red-400">
                       {Map.get(@metrics, :error_rate, 0)}%
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <span class="text-sm font-medium text-gray-400">
                       Total Operations Today
                     </span>
-                    <span class="text-sm text-gray-900 dark:text-white">
+                    <span class="text-sm text-white">
                       {format_number(Map.get(@metrics, :total_today, 0))}
                     </span>
                   </div>
                 <% end %>
 
                 <%= if @analytics_type == "latency" do %>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span class="text-sm font-medium text-gray-400">
                       Average Latency
                     </span>
-                    <span class="text-sm text-gray-900 dark:text-white">
+                    <span class="text-sm text-white">
                       {Map.get(@metrics, :average_value, 0)}ms
                     </span>
                   </div>
-                  <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span class="text-sm font-medium text-gray-400">
                       Timeout Rate
                     </span>
-                    <span class="text-sm text-red-600 dark:text-red-400">
+                    <span class="text-sm text-red-400">
                       {Map.get(@metrics, :timeout_rate, 0)}%
                     </span>
                   </div>
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <span class="text-sm font-medium text-gray-400">
                       Best Latency Today
                     </span>
-                    <span class="text-sm text-green-600 dark:text-green-400">
+                    <span class="text-sm text-green-400">
                       {Map.get(@metrics, :best_value, 0)}ms
                     </span>
                   </div>

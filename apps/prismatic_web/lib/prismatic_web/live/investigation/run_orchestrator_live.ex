@@ -189,35 +189,35 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   defp phase_label(:cancelled), do: "Cancelled"
   defp phase_label(phase), do: phase |> Atom.to_string() |> String.capitalize()
 
-  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_badge_class(:osint_collection), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_badge_class(:ir_analysis), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp status_badge_class(:pending), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(:osint_collection), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_badge_class(:ir_analysis), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
   defp status_badge_class(:quality_validation),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class(:report_synthesis),
-    do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
+    do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
 
-  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Run Orchestrator
               </h1>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Monitor and manage investigation runs with real-time coordination
               </p>
             </div>
@@ -243,11 +243,11 @@ defmodule PrismaticWeb.RunOrchestratorLive do
         <%= if @loading do %>
           <div class="flex items-center justify-center p-12">
             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-            <span class="ml-3 text-gray-600 dark:text-gray-400">Loading cases...</span>
+            <span class="ml-3 text-gray-400">Loading cases...</span>
           </div>
         <% else %>
           <%= if Enum.empty?(@cases) do %>
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-12 text-center">
+            <div class="bg-white/[0.03] shadow rounded-lg p-12 text-center">
               <svg
                 class="mx-auto h-12 w-12 text-gray-400"
                 fill="none"
@@ -261,8 +261,8 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No cases</h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <h3 class="mt-2 text-sm font-medium text-white">No cases</h3>
+              <p class="mt-1 text-sm text-gray-400">
                 Get started by creating a new investigation case
               </p>
               <div class="mt-6">
@@ -279,25 +279,25 @@ defmodule PrismaticWeb.RunOrchestratorLive do
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <%= for case_record <- @cases do %>
                 <% run = Map.get(@runs, case_record.id) %>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors duration-200">
+                <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border-2 border-white/5 hover:border-indigo-500 hover:border-indigo-500 transition-colors duration-200">
                   <div class="px-4 py-5 sm:p-6">
                     <!-- Case Header -->
                     <div class="flex items-center justify-between mb-4">
                       <div class="flex-1 min-w-0">
-                        <h3 class="text-lg font-medium text-gray-900 dark:text-white truncate">
+                        <h3 class="text-lg font-medium text-white truncate">
                           {case_record.identifier}
                         </h3>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        <p class="mt-1 text-sm text-gray-400">
                           Type: <span class="font-medium">{case_record.identifier_type}</span>
                         </p>
                       </div>
                       <span class={[
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.priority do
-                          :urgent -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-                          :high -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-                          :normal -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-                          :low -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                          :urgent -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                          :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+                          :normal -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                          :low -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
                         end
                       ]}>
                         {case_record.priority}
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                     <%= if run do %>
                       <div class="mb-4">
                         <div class="flex items-center justify-between mb-2">
-                          <span class="text-sm text-gray-500 dark:text-gray-400">Latest Run</span>
+                          <span class="text-sm text-gray-400">Latest Run</span>
                           <span class={[
                             "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                             status_badge_class(run.status)
@@ -318,7 +318,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                         </div>
                         
     <!-- Progress Bar -->
-                        <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                        <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                           <div
                             class={[
                               "h-2 rounded-full transition-all duration-500",
@@ -333,13 +333,13 @@ defmodule PrismaticWeb.RunOrchestratorLive do
                           </div>
                         </div>
 
-                        <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        <div class="mt-2 text-xs text-gray-400">
                           Started: {Calendar.strftime(run.inserted_at, "%Y-%m-%d %H:%M UTC")}
                         </div>
                       </div>
                     <% else %>
                       <div class="mb-4">
-                        <p class="text-sm text-gray-500 dark:text-gray-400 italic">
+                        <p class="text-sm text-gray-400 italic">
                           No runs yet
                         </p>
                       </div>
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.RunOrchestratorLive do
 
                       <.link
                         navigate={~p"/investigations/cases/#{case_record.id}"}
-                        class="inline-flex justify-center items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="inline-flex justify-center items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Details
                       </.link>

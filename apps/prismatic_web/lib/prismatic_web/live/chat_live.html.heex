@@ -1,21 +1,21 @@
 <div
-  class="h-screen flex flex-col bg-gray-50 dark:bg-gray-900"
+  class="h-screen flex flex-col bg-gray-950"
   id="chat-streaming-container"
   phx-hook="ChatStreamingContainer"
   data-session-id={@session_id}
   data-provider={@selected_provider}
 >
   <!-- Header -->
-  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+  <div class="bg-white/[0.03] border-b border-white/5 px-4 py-3">
     <div class="flex items-center justify-between">
       <div class="flex items-center space-x-3">
         <.icon name="hero-chat-bubble-left-right" class="h-6 w-6 text-blue-600" />
-        <h1 class="text-lg font-semibold text-gray-900 dark:text-white">Chat</h1>
+        <h1 class="text-lg font-semibold text-white">Chat</h1>
         
 <!-- Session Info -->
-        <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+        <div class="hidden sm:flex items-center space-x-2 text-sm text-gray-400">
           <span>Session:</span>
-          <code class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">
+          <code class="bg-white/5 px-2 py-1 rounded text-xs">
             {String.slice(@session_id, -8, 8)}
           </code>
           <%= if @session_stats.request_count do %>
@@ -29,7 +29,7 @@
         <!-- Provider Selector -->
         <div class="relative">
           <select
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             phx-change="select_provider"
             name="provider"
           >
@@ -57,7 +57,7 @@
 <!-- Settings Button -->
         <button
           type="button"
-          class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
+          class="p-2 text-gray-500 rounded-lg hover:text-white hover:bg-white/5 text-gray-400 hover:text-white hover:bg-white/5"
           phx-click="toggle_settings"
         >
           <.icon name="hero-cog-6-tooth" class="w-5 h-5" />
@@ -66,7 +66,7 @@
 <!-- Clear Button -->
         <button
           type="button"
-          class="p-2 text-gray-500 rounded-lg hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700"
+          class="p-2 text-gray-500 rounded-lg hover:text-white hover:bg-white/5 text-gray-400 hover:text-white hover:bg-white/5"
           phx-click="clear_conversation"
           data-confirm="Are you sure you want to clear the conversation?"
         >
@@ -77,13 +77,13 @@
     
 <!-- Settings Panel -->
     <%= if @show_settings do %>
-      <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Chat Settings</h3>
+      <div class="mt-4 p-4 bg-white/[0.03] rounded-lg">
+        <h3 class="text-sm font-medium text-white mb-3">Chat Settings</h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Temperature -->
           <div>
-            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-xs font-medium text-gray-300 mb-1">
               Temperature: {@temperature}
             </label>
             <input
@@ -92,7 +92,7 @@
               max="2"
               step="0.1"
               value={@temperature}
-              class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-600"
+              class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
               phx-change="update_temperature"
               name="temperature"
             />
@@ -104,7 +104,7 @@
           
 <!-- Max Tokens -->
           <div>
-            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+            <label class="block text-xs font-medium text-gray-300 mb-1">
               Max Tokens
             </label>
             <input
@@ -113,7 +113,7 @@
               max="8000"
               step="100"
               value={@max_tokens}
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 bg-white/5 border-white/10 placeholder-gray-500 text-white"
               phx-change="update_max_tokens"
               name="max_tokens"
             />
@@ -121,8 +121,8 @@
         </div>
         
 <!-- Export Options -->
-        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
-          <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <div class="mt-4 pt-4 border-t border-white/5">
+          <h4 class="text-xs font-medium text-gray-300 mb-2">
             Export Conversation
           </h4>
           <div class="flex space-x-2">
@@ -158,7 +158,7 @@
   
 <!-- Error Display -->
   <%= if @error do %>
-    <div class="mx-4 mt-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400">
+    <div class="mx-4 mt-4 p-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400">
       <div class="flex items-center">
         <.icon name="hero-exclamation-circle" class="w-4 h-4 mr-2" />
         {@error}
@@ -177,8 +177,8 @@
       <!-- Welcome Message -->
       <div class="text-center py-8">
         <.icon name="hero-chat-bubble-left-right" class="mx-auto h-12 w-12 text-gray-400" />
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No messages yet</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <h3 class="mt-2 text-sm font-medium text-white">No messages yet</h3>
+        <p class="mt-1 text-sm text-gray-400">
           Start a conversation with your selected AI provider
         </p>
         
@@ -196,13 +196,13 @@
                 end
               ]}>
               </div>
-              <span class="text-gray-600 dark:text-gray-400">{provider.name}</span>
+              <span class="text-gray-400">{provider.name}</span>
               <span class={[
                 "text-xs",
                 case health do
-                  %{healthy: true} -> "text-green-600 dark:text-green-400"
-                  %{available: true} -> "text-yellow-600 dark:text-yellow-400"
-                  _ -> "text-red-600 dark:text-red-400"
+                  %{healthy: true} -> "text-green-400"
+                  %{available: true} -> "text-yellow-400"
+                  _ -> "text-red-400"
                 end
               ]}>
                 <%= case health do %>
@@ -234,7 +234,7 @@
             if message.type == :user do
               "bg-blue-600 text-white"
             else
-              "bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700"
+              "bg-white/[0.03] text-white border border-white/5"
             end
           ]}>
             <!-- Message Content -->
@@ -248,7 +248,7 @@
               if message.type == :user do
                 "text-blue-100"
               else
-                "text-gray-500 dark:text-gray-400"
+                "text-gray-400"
               end
             ]}>
               <div class="flex items-center space-x-2">
@@ -290,7 +290,7 @@
 <!-- Streaming Response -->
     <%= if @is_streaming and @streaming_response do %>
       <div class="flex justify-start streaming-active">
-        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 streaming">
+        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg shadow-sm bg-white/[0.03] text-white border border-white/5 streaming">
           <div
             class="text-sm"
             id="streaming-content"
@@ -301,7 +301,7 @@
             {@streaming_response}
             <span class="typing-cursor"></span>
           </div>
-          <div class="mt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+          <div class="mt-2 flex items-center justify-between text-xs text-gray-400">
             <div>
               <span class="font-medium">{@selected_provider}</span>
               <span>• streaming...</span>
@@ -322,7 +322,7 @@
 <!-- Typing Indicator -->
     <%= if @is_streaming and is_nil(@streaming_response) do %>
       <div class="flex justify-start streaming-active">
-        <div class="max-w-xs px-4 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+        <div class="max-w-xs px-4 py-2 rounded-lg bg-white/[0.03] border border-white/5">
           <div class="flex items-center justify-between text-gray-500">
             <div class="flex items-center space-x-1">
               <div class="typing-indicator">
@@ -347,13 +347,13 @@
   </div>
   
 <!-- Message Input -->
-  <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 py-4">
+  <div class="bg-white/[0.03] border-t border-white/5 px-4 py-4">
     <form phx-submit="send_message" class="flex space-x-2">
       <div class="flex-1 relative">
         <textarea
           name="message"
           rows="2"
-          class="block w-full pr-12 border-gray-300 rounded-lg resize-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+          class="block w-full pr-12 border-white/10 rounded-lg resize-none focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
           placeholder="Type your message..."
           value={@current_message}
           phx-change="update_message"
@@ -370,7 +370,7 @@
       <button
         type="submit"
         disabled={@is_streaming or String.trim(@current_message) == ""}
-        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
       >
         <%= if @is_streaming do %>
           <.icon name="hero-stop" class="w-4 h-4" />
@@ -382,7 +382,7 @@
     
 <!-- Typing Indicator -->
     <%= if @is_typing do %>
-      <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 flex items-center">
+      <div class="mt-2 text-xs text-gray-400 flex items-center">
         <div class="flex space-x-1 mr-2">
           <div class="w-1 h-1 bg-gray-400 rounded-full animate-pulse"></div>
           <div

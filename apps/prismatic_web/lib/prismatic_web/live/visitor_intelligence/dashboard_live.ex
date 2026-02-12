@@ -143,7 +143,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen bg-gray-950">
       <!-- Left Side Panels Container (Two Panels) -->
       <div class={[
         "flex flex-col lg:flex-row transition-all duration-300",
@@ -153,14 +153,14 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
         <div
           data-testid="recent-persons-panel"
           class={[
-            "bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700",
+            "bg-white/[0.03] border-r border-white/5",
             if(@panel_expanded, do: "w-full lg:w-96", else: "w-0 overflow-hidden")
           ]}
         >
           <div class="h-full flex flex-col">
             <!-- Panel Header -->
-            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-              <h2 :if={@panel_expanded} class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="flex items-center justify-between p-4 border-b border-white/5">
+              <h2 :if={@panel_expanded} class="text-lg font-semibold text-white">
                 Recent Identified Persons
               </h2>
             </div>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   >
                   </path>
                 </svg>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-2 text-sm text-gray-400">
                   No identified persons yet
                 </p>
               </div>
@@ -187,27 +187,27 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   <div
                     phx-click="view_session"
                     phx-value-session_id={person.session_id}
-                    class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer transition-colors"
+                    class="p-3 bg-white/[0.03] rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
                   >
                     <!-- Person Name and Role -->
                     <div class="mb-2">
-                      <p class="font-medium text-gray-900 dark:text-white truncate">
+                      <p class="font-medium text-white truncate">
                         {person.person_name}
                       </p>
-                      <p :if={person.person_role} class="text-xs text-gray-600 dark:text-gray-400">
+                      <p :if={person.person_role} class="text-xs text-gray-400">
                         {person.person_role}
                       </p>
-                      <p :if={person.person_department} class="text-xs text-gray-500 dark:text-gray-400">
+                      <p :if={person.person_department} class="text-xs text-gray-400">
                         {person.person_department}
                       </p>
                     </div>
                     
     <!-- Company and Email -->
                     <div class="mb-2">
-                      <p :if={person.company_name} class="text-xs text-gray-600 dark:text-gray-400">
+                      <p :if={person.company_name} class="text-xs text-gray-400">
                         <span class="font-medium">{person.company_name}</span>
                       </p>
-                      <p :if={person.person_email} class="text-xs text-blue-600 dark:text-blue-400 truncate">
+                      <p :if={person.person_email} class="text-xs text-blue-400 truncate">
                         {person.person_email}
                       </p>
                     </div>
@@ -222,12 +222,12 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                       </span>
                       <span
                         :if={person.source}
-                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-200"
+                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
                       >
                         {person.source}
                       </span>
                       <span :if={person.verified} class="inline-flex items-center px-1.5 py-0.5 rounded text-xs">
-                        <svg class="w-3 h-3 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="w-3 h-3 text-green-400" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fill-rule="evenodd"
                             d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                     </div>
                     
     <!-- Time Ago -->
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                    <p class="text-xs text-gray-400">
                       {person.time_ago}
                     </p>
                   </div>
@@ -253,19 +253,19 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
         <div
           data-testid="recent-companies-panel"
           class={[
-            "bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700",
+            "bg-white/[0.03] border-r border-white/5",
             if(@panel_expanded, do: "w-full lg:w-96", else: "w-full")
           ]}
         >
           <div class="h-full flex flex-col">
             <!-- Panel Header -->
-            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-              <h2 :if={@panel_expanded} class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="flex items-center justify-between p-4 border-b border-white/5">
+              <h2 :if={@panel_expanded} class="text-lg font-semibold text-white">
                 Recent Company Visitors
               </h2>
               <button
                 phx-click="toggle_panel"
-                class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="p-1 text-gray-500 hover:text-gray-400 hover:text-gray-200"
                 title={if @panel_expanded, do: "Collapse panel", else: "Expand panel"}
               >
                 <svg :if={@panel_expanded} class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -291,12 +291,12 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   >
                   </path>
                 </svg>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-2 text-sm text-gray-400">
                   No recent visitors yet
                 </p>
                 <button
                   phx-click="refresh_companies"
-                  class="mt-4 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                  class="mt-4 text-sm text-blue-400 hover:text-blue-800 hover:text-blue-300"
                 >
                   Refresh
                 </button>
@@ -307,14 +307,14 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                   <div
                     phx-click="view_session"
                     phx-value-session_id={company.session_id}
-                    class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer transition-colors"
+                    class="p-3 bg-white/[0.03] rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
                   >
                     <!-- Company Name and Domain -->
                     <div class="mb-2">
-                      <p class="font-medium text-gray-900 dark:text-white truncate">
+                      <p class="font-medium text-white truncate">
                         {company.company_name}
                       </p>
-                      <p :if={company.company_domain} class="text-xs text-gray-500 dark:text-gray-400">
+                      <p :if={company.company_domain} class="text-xs text-gray-400">
                         {company.company_domain}
                       </p>
                     </div>
@@ -327,13 +327,13 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
                       ]}>
                         {company.intent_label} Intent
                       </span>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                         {company.engagement_percent}% Engaged
                       </span>
                     </div>
                     
     <!-- Time Ago -->
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                    <p class="text-xs text-gray-400">
                       {company.time_ago}
                     </p>
                   </div>
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
               <div :if={@recent_companies != []} class="mt-4 text-center">
                 <button
                   phx-click="refresh_companies"
-                  class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                  class="text-sm text-blue-400 hover:text-blue-800 hover:text-blue-300"
                 >
                   Load More
                 </button>
@@ -357,21 +357,21 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
     <!-- Main Dashboard Content -->
       <div class="flex-1 overflow-y-auto">
         <!-- Header -->
-        <div class="bg-white dark:bg-gray-800 shadow">
+        <div class="bg-white/[0.03] shadow">
           <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-6">
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   Visitor Intelligence Dashboard
                 </h1>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Real-time B2B visitor tracking and company identification
                 </p>
               </div>
               
     <!-- Script Status Indicator -->
               <div class="flex items-center gap-2">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Script Status:</span>
+                <span class="text-sm text-gray-400">Script Status:</span>
                 <span class={[
                   "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                   script_status_class(@script_status.status)
@@ -388,19 +388,19 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           <!-- Key Metrics -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- Total Sessions -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <p class="text-sm font-medium text-gray-400">
                     Total Sessions
                   </p>
-                  <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                  <p class="text-2xl font-semibold text-white">
                     {@script_status.total_sessions}
                   </p>
                 </div>
-                <div class="p-3 bg-blue-50 dark:bg-blue-900 rounded-full">
+                <div class="p-3 bg-blue-50 bg-blue-500/10 rounded-full">
                   <svg
-                    class="w-6 h-6 text-blue-600 dark:text-blue-400"
+                    class="w-6 h-6 text-blue-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -418,19 +418,19 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
             
     <!-- Recent Sessions (Last Hour) -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <p class="text-sm font-medium text-gray-400">
                     Recent Visitors (1h)
                   </p>
-                  <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                  <p class="text-2xl font-semibold text-white">
                     {@script_status.recent_sessions}
                   </p>
                 </div>
-                <div class="p-3 bg-green-50 dark:bg-green-900 rounded-full">
+                <div class="p-3 bg-green-50 bg-green-500/10 rounded-full">
                   <svg
-                    class="w-6 h-6 text-green-600 dark:text-green-400"
+                    class="w-6 h-6 text-green-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -443,19 +443,19 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
             </div>
             
     <!-- Companies Identified -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
               <div class="flex items-center">
                 <div class="flex-1">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <p class="text-sm font-medium text-gray-400">
                     Companies Identified
                   </p>
-                  <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                  <p class="text-2xl font-semibold text-white">
                     {length(@recent_companies)}
                   </p>
                 </div>
-                <div class="p-3 bg-purple-50 dark:bg-purple-900 rounded-full">
+                <div class="p-3 bg-purple-50 bg-purple-500/10 rounded-full">
                   <svg
-                    class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                    class="w-6 h-6 text-purple-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -474,8 +474,8 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           </div>
           
     <!-- Visitor Activity Timeline -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Visitor Activity (Last 24 Hours)
             </h3>
             <div
@@ -488,11 +488,11 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
           </div>
           
     <!-- Session Details (when selected) -->
-          <div :if={@selected_session} class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div :if={@selected_session} class="mt-8 bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Session Details
             </h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Session ID: {@selected_session}
             </p>
             <!-- Add more session details here when implemented -->
@@ -511,23 +511,23 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLive do
     session["workspace_id"] || "workspace-default"
   end
 
-  defp intent_badge_class("High"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp intent_badge_class("Medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp intent_badge_class("Low"), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
-  defp intent_badge_class(_), do: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
+  defp intent_badge_class("High"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp intent_badge_class("Medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp intent_badge_class("Low"), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
+  defp intent_badge_class(_), do: "bg-gray-100 text-gray-600 bg-white/5 text-gray-400"
 
-  defp script_status_class("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp script_status_class("inactive"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp script_status_class(_), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp script_status_class("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp script_status_class("inactive"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp script_status_class(_), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp confidence_badge_class(percent) when percent >= 80,
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp confidence_badge_class(percent) when percent >= 60,
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+    do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp confidence_badge_class(percent) when percent >= 40,
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp confidence_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp confidence_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 end

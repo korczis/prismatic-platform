@@ -53,7 +53,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <div
       id="voice-io-container"
       class={[
-        "flex flex-col space-y-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700",
+        "flex flex-col space-y-3 p-4 bg-white/[0.03] rounded-lg border border-white/5",
         @class
       ]}
       phx-hook="VoiceIO"
@@ -64,12 +64,12 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
       <!-- Connection Status -->
       <div class="flex items-center justify-between text-sm">
         <div class="flex items-center gap-2">
-          <.icon name="hero-microphone" class="w-4 h-4 text-gray-500 dark:text-gray-400" />
-          <span class="font-medium text-gray-700 dark:text-gray-300">Voice I/O</span>
+          <.icon name="hero-microphone" class="w-4 h-4 text-gray-400" />
+          <span class="font-medium text-gray-300">Voice I/O</span>
         </div>
         <span
           data-voice-status
-          class="text-sm text-yellow-600 dark:text-yellow-400"
+          class="text-sm text-yellow-400"
         >
           Connecting...
         </span>
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         <button
           type="button"
           data-voice-ptt
-          class="flex-shrink-0 p-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300 active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          class="flex-shrink-0 p-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300 active:scale-95 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           title="Hold to record"
           aria-label="Press and hold to record audio"
         >
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <!-- Waveform Container (shown during recording) -->
         <div
           data-voice-waveform-container
-          class="hidden flex-1 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden relative"
+          class="hidden flex-1 h-12 bg-white/10 rounded-lg overflow-hidden relative"
         >
           <div
             data-voice-waveform
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <!-- Recording Indicator + Timer -->
         <div
           data-voice-recording
-          class="hidden flex items-center gap-2 text-red-600 dark:text-red-400"
+          class="hidden flex items-center gap-2 text-red-400"
         >
           <!-- Pulsing red dot -->
           <span class="relative flex h-3 w-3">
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <!-- Playing Indicator -->
         <div
           data-voice-playing
-          class="hidden flex items-center gap-2 text-green-600 dark:text-green-400"
+          class="hidden flex items-center gap-2 text-green-400"
         >
           <.icon name="hero-speaker-wave" class="w-5 h-5 animate-pulse" />
           <span class="text-sm font-medium">Playing...</span>
@@ -126,10 +126,10 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
       </div>
       
     <!-- Transcript Display -->
-      <div class="min-h-[60px] max-h-[120px] overflow-y-auto p-3 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="min-h-[60px] max-h-[120px] overflow-y-auto p-3 bg-gray-950 rounded-lg border border-white/5">
         <p
           data-voice-transcript
-          class="text-sm text-gray-700 dark:text-gray-300 italic empty:after:content-['Transcript_will_appear_here...'] empty:text-gray-400 empty:dark:text-gray-500"
+          class="text-sm text-gray-300 italic empty:after:content-['Transcript_will_appear_here...'] empty:text-gray-400 empty:text-gray-500"
         >
         </p>
       </div>
@@ -142,9 +142,9 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
             type="checkbox"
             data-voice-auto-send
             checked={@auto_send}
-            class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+            class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
           />
-          <span class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+          <span class="text-sm text-gray-300 group-hover:text-white group-hover:text-white transition-colors">
             Auto-send to {@current_channel || "current channel"}
           </span>
         </label>
@@ -153,7 +153,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         <button
           type="button"
           phx-click="clear_transcript"
-          class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors underline decoration-dotted"
+          class="text-sm text-gray-500 hover:text-gray-300 transition-colors underline decoration-dotted"
         >
           Clear
         </button>
@@ -162,7 +162,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
     <!-- Error Display -->
       <div
         data-voice-error
-        class="hidden p-3 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300 rounded-lg text-sm flex items-start gap-2"
+        class="hidden p-3 bg-red-50 bg-red-500/10/20 text-red-300 rounded-lg text-sm flex items-start gap-2"
       >
         <.icon name="hero-exclamation-triangle" class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <p class="flex-1 leading-tight"></p>
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.Components.VoiceIOComponent do
         class={[
           "p-2 rounded-lg transition-all duration-200",
           "bg-gray-100 text-gray-600 hover:bg-gray-200",
-          "dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600",
+          "bg-white/5 text-gray-300 hover:bg-white/5",
           "focus:outline-none focus:ring-2 focus:ring-blue-500",
           "active:scale-95",
           @disabled && "opacity-50 cursor-not-allowed"

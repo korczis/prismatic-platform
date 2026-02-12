@@ -268,16 +268,16 @@ defmodule PrismaticWeb.AgentManagementLive do
 
   @doc false
   defp status_badge_class(:idle),
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:busy),
-    do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(:error),
-    do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp status_badge_class(_),
-    do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
+    do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300 text-xs font-medium px-2.5 py-0.5 rounded"
 
   defp format_datetime(nil), do: "N/A"
 

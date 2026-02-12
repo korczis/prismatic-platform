@@ -412,23 +412,23 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 LLM Cost Dashboard
               </h1>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Monitor usage, costs, and quotas across all LLM providers
               </p>
             </div>
             <div class="flex gap-2">
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5"
               >
                 <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -495,7 +495,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             <button
               phx-click="change_period"
               phx-value-period={period}
-              class={"px-4 py-2 text-sm font-medium rounded-md #{if @selected_period == period, do: "bg-blue-600 text-white", else: "bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600"}"}
+              class={"px-4 py-2 text-sm font-medium rounded-md #{if @selected_period == period, do: "bg-blue-600 text-white", else: "bg-white/[0.03] text-gray-200 border border-white/10"}"}
             >
               {String.capitalize(to_string(period) |> String.replace("_", " "))}
             </button>
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
           <div class="animate-pulse">
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <%= for _ <- 1..4 do %>
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg h-32"></div>
+                <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg h-32"></div>
               <% end %>
             </div>
           </div>
@@ -519,7 +519,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <!-- Total Requests -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -534,11 +534,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                   </div>
                   <div class="ml-5 w-0 flex-1">
                     <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      <dt class="text-sm font-medium text-gray-400 truncate">
                         Total Requests
                       </dt>
                       <dd class="flex items-baseline">
-                        <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        <div class="text-2xl font-semibold text-white">
                           {format_number(Map.get(@usage_data || %{}, :request_count, 0))}
                         </div>
                       </dd>
@@ -549,7 +549,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Total Tokens -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -564,11 +564,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                   </div>
                   <div class="ml-5 w-0 flex-1">
                     <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      <dt class="text-sm font-medium text-gray-400 truncate">
                         Total Tokens
                       </dt>
                       <dd class="flex items-baseline">
-                        <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        <div class="text-2xl font-semibold text-white">
                           {format_number(Map.get(@usage_data || %{}, :total_tokens, 0))}
                         </div>
                       </dd>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Prompt Tokens -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -594,11 +594,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                   </div>
                   <div class="ml-5 w-0 flex-1">
                     <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      <dt class="text-sm font-medium text-gray-400 truncate">
                         Input Tokens
                       </dt>
                       <dd class="flex items-baseline">
-                        <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        <div class="text-2xl font-semibold text-white">
                           {format_number(Map.get(@usage_data || %{}, :prompt_tokens, 0))}
                         </div>
                       </dd>
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
             </div>
             
     <!-- Total Cost -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+            <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
               <div class="p-5">
                 <div class="flex items-center">
                   <div class="flex-shrink-0">
@@ -624,11 +624,11 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                   </div>
                   <div class="ml-5 w-0 flex-1">
                     <dl>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                      <dt class="text-sm font-medium text-gray-400 truncate">
                         Total Cost
                       </dt>
                       <dd class="flex items-baseline">
-                        <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                        <div class="text-2xl font-semibold text-white">
                           ${format_currency(Map.get(@usage_data || %{}, :total_cost, 0.0))}
                         </div>
                       </dd>
@@ -642,51 +642,51 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         
     <!-- Provider Breakdown -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+          <div class="bg-white/[0.03] shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
-              <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg leading-6 font-medium text-white">
                 Provider Breakdown
               </h3>
               <div class="mt-4">
                 <%= if @provider_breakdown != nil and map_size(@provider_breakdown) > 0 do %>
                   <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                      <thead class="bg-gray-50 dark:bg-gray-700">
+                    <table class="min-w-full divide-y divide-white/5">
+                      <thead class="bg-white/[0.03]">
                         <tr>
-                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Provider
                           </th>
-                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Model
                           </th>
-                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Requests
                           </th>
-                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Tokens
                           </th>
-                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                             Cost
                           </th>
                         </tr>
                       </thead>
-                      <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                      <tbody class="bg-white/[0.03] divide-y divide-white/5">
                         <%= for {provider, models} <- @provider_breakdown do %>
                           <%= for {model, data} <- models do %>
                             <tr>
-                              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                                 {provider_display_name(provider)}
                               </td>
-                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                                 {model}
                               </td>
-                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                                 {format_number(Map.get(data, :request_count, 0))}
                               </td>
-                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                                 {format_number(Map.get(data, :total_tokens, 0))}
                               </td>
-                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                                 ${format_currency(Map.get(data, :total_cost, 0.0))}
                               </td>
                             </tr>
@@ -696,7 +696,7 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
                     </table>
                   </div>
                 <% else %>
-                  <p class="text-gray-500 dark:text-gray-400">No provider data available</p>
+                  <p class="text-gray-400">No provider data available</p>
                 <% end %>
               </div>
             </div>
@@ -705,12 +705,12 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
         
     <!-- Chart Placeholder -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+          <div class="bg-white/[0.03] shadow rounded-lg">
             <div class="px-4 py-5 sm:p-6">
-              <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg leading-6 font-medium text-white">
                 Usage Trends
               </h3>
-              <div class="mt-4 h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+              <div class="mt-4 h-64 flex items-center justify-center text-gray-400">
                 <div id="cost-chart" phx-update="ignore" phx-hook="CostChart" data-chart={Jason.encode!(@chart_data || %{})}>
                   <!-- Chart.js will render here -->
                   <p>Chart data: {inspect(Map.get(@chart_data || %{}, :labels, []))}</p>
@@ -762,9 +762,9 @@ defmodule PrismaticWeb.Admin.LLMCostDashboardLive do
   defp provider_display_name(:openrouter), do: "OpenRouter"
   defp provider_display_name(provider), do: provider |> to_string() |> String.capitalize()
 
-  defp alert_class(:warning), do: "bg-yellow-50 dark:bg-yellow-900/20"
-  defp alert_class(:error), do: "bg-red-50 dark:bg-red-900/20"
-  defp alert_class(_), do: "bg-blue-50 dark:bg-blue-900/20"
+  defp alert_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/20"
+  defp alert_class(:error), do: "bg-red-50 bg-red-500/10/20"
+  defp alert_class(_), do: "bg-blue-50 bg-blue-500/10/20"
 
   defp alert_icon(:warning) do
     assigns = %{}

@@ -284,28 +284,28 @@ defmodule PrismaticWeb.Ops.OpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
           <!-- Page Header -->
-          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <div>
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+                  <h1 class="text-2xl font-bold text-white flex items-center">
                     <.icon
                       name="hero-shield-check"
-                      class="w-8 h-8 mr-3 text-indigo-600 dark:text-indigo-400"
+                      class="w-8 h-8 mr-3 text-indigo-400"
                     /> Operations Dashboard
                   </h1>
-                  <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  <p class="mt-1 text-sm text-gray-400">
                     Monitor and manage operational tasks across all taxonomy categories
                   </p>
                 </div>
                 <div class="flex items-center space-x-3">
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
           </div>
           
     <!-- Filters and Search -->
-          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-4">
               <OpsComponents.ops_filters_section
                 search_query={@search_query}
@@ -342,11 +342,11 @@ defmodule PrismaticWeb.Ops.OpsLive do
     <!-- View Controls -->
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span class="text-sm font-medium text-gray-300">
                 {length(@filtered_operations)} operations
               </span>
               <%= if @loading do %>
-                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                <div class="flex items-center text-sm text-gray-400">
                   <.icon name="hero-arrow-path" class="w-4 h-4 mr-2 animate-spin" /> Loading...
                 </div>
               <% end %>
@@ -362,9 +362,9 @@ defmodule PrismaticWeb.Ops.OpsLive do
                     "px-3 py-2 text-sm font-medium border rounded-l-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
                     if(@view_mode == :cards,
                       do:
-                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
                       else:
-                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                        "text-gray-300 bg-white/[0.03] border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                     )
                   ]}
                 >
@@ -377,9 +377,9 @@ defmodule PrismaticWeb.Ops.OpsLive do
                     "px-3 py-2 text-sm font-medium border-t border-b border-r rounded-r-md focus:z-10 focus:ring-2 focus:ring-indigo-500",
                     if(@view_mode == :table,
                       do:
-                        "text-indigo-600 bg-indigo-50 border-indigo-200 dark:bg-indigo-900 dark:text-indigo-400 dark:border-indigo-700",
+                        "text-indigo-600 bg-indigo-50 border-indigo-200 bg-indigo-500/10 text-indigo-400 border-indigo-700",
                       else:
-                        "text-gray-700 bg-white border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                        "text-gray-300 bg-white/[0.03] border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                     )
                   ]}
                 >
@@ -638,12 +638,12 @@ defmodule PrismaticWeb.Ops.OpsLive do
   defp sort_controls(assigns) do
     ~H"""
     <div class="flex items-center space-x-2">
-      <span class="text-sm text-gray-500 dark:text-gray-400">Sort by:</span>
+      <span class="text-sm text-gray-400">Sort by:</span>
       <select
         phx-change="sort"
         phx-value-field={@sort_by}
         phx-value-order={@sort_order}
-        class="text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+        class="text-sm border-white/10 rounded-md bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
       >
         <option value="inserted_at" selected={@sort_by == :inserted_at}>Created Date</option>
         <option value="name" selected={@sort_by == :name}>Name</option>
@@ -654,7 +654,7 @@ defmodule PrismaticWeb.Ops.OpsLive do
         phx-click="sort"
         phx-value-field={@sort_by}
         phx-value-order={if @sort_order == :asc, do: "desc", else: "asc"}
-        class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+        class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
       >
         <%= if @sort_order == :asc do %>
           <.icon name="hero-arrow-up" class="w-4 h-4" />

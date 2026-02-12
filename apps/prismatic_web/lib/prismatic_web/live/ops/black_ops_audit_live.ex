@@ -147,50 +147,50 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           {@page_title}
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Comprehensive audit trail and compliance monitoring
         </p>
       </div>
       
     <!-- Audit Metrics Overview -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-blue-400">
             Total Audit Events
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
             {@total_events}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Compliance Score
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@compliance_score}%
           </div>
         </div>
 
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-red-600 dark:text-red-400">
+        <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-red-400">
             Violations
           </div>
-          <div class="mt-2 text-3xl font-bold text-red-900 dark:text-red-100">
+          <div class="mt-2 text-3xl font-bold text-red-900 text-red-300">
             {@violations_count}
           </div>
         </div>
 
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-yellow-400">
             Pending Reviews
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
             {@pending_reviews}
           </div>
         </div>
@@ -198,22 +198,22 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       
     <!-- Anomaly Alerts -->
       <%= if length(@anomaly_alerts) > 0 do %>
-        <div class="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-semibold text-orange-900 dark:text-orange-100 mb-4">
+        <div class="bg-orange-50 bg-orange-500/10/20 rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-semibold text-orange-900 text-orange-300 mb-4">
             🚨 Anomaly Alerts
           </h2>
           <div class="space-y-2">
             <%= for alert <- @anomaly_alerts do %>
-              <div class="flex items-center justify-between p-3 bg-orange-100 dark:bg-orange-800/30 rounded">
+              <div class="flex items-center justify-between p-3 bg-orange-500/10/30 rounded">
                 <div class="flex items-center">
-                  <span class="text-orange-600 dark:text-orange-400 font-medium">
+                  <span class="text-orange-600 text-orange-400 font-medium">
                     {alert.severity}:
                   </span>
-                  <span class="ml-2 text-orange-900 dark:text-orange-100">
+                  <span class="ml-2 text-orange-900 text-orange-300">
                     {alert.message}
                   </span>
                 </div>
-                <div class="text-xs text-orange-600 dark:text-orange-400">
+                <div class="text-xs text-orange-600 text-orange-400">
                   {alert.detected_at}
                 </div>
               </div>
@@ -225,14 +225,14 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
     <!-- Audit Controls and Filtering -->
       <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
         <!-- Search and Filter -->
-        <div class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="lg:col-span-1 bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Search & Filter
           </h2>
           
     <!-- Search Input -->
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Search Events
             </label>
             <input
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
               phx-debounce="500"
               name="query"
               placeholder="Search audit entries..."
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
             />
           </div>
           
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 if(@selected_filter == "all",
                   do: "bg-blue-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 if(@selected_filter == "critical",
                   do: "bg-red-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -284,7 +284,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 if(@selected_filter == "violations",
                   do: "bg-orange-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -298,7 +298,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 if(@selected_filter == "authorizations",
                   do: "bg-green-600 text-white",
                   else:
-                    "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                    "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
           
     <!-- Export Controls -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 class="text-sm font-semibold text-white mb-2">
               Export Audit Trail
             </h3>
             <div class="space-y-2">
@@ -333,13 +333,13 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
         </div>
         
     <!-- Audit Trail Entries -->
-        <div class="lg:col-span-3 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="lg:col-span-3 bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Audit Trail Entries
           </h2>
           <div class="space-y-3 max-h-96 overflow-y-auto">
             <%= for entry <- @audit_entries do %>
-              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div class="border border-white/5 rounded-lg p-4">
                 <div class="flex items-center justify-between mb-2">
                   <div class="flex items-center">
                     <div class={[
@@ -354,32 +354,32 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                       end
                     ]}>
                     </div>
-                    <span class="font-medium text-gray-900 dark:text-white">
+                    <span class="font-medium text-white">
                       {entry.event_type}
                     </span>
                     <span class={[
                       "ml-2 px-2 py-1 rounded-full text-xs font-medium",
                       case entry.severity do
-                        "CRITICAL" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                        "HIGH" -> "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300"
-                        "MEDIUM" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                        "LOW" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                        _ -> "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                        "CRITICAL" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                        "HIGH" -> "bg-orange-100 text-orange-800 bg-orange-500/10/30 text-orange-300"
+                        "MEDIUM" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                        "LOW" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                        _ -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
                       end
                     ]}>
                       {entry.severity}
                     </span>
                   </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     {entry.timestamp}
                   </div>
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                <div class="text-sm text-gray-400 mb-2">
                   {entry.description}
                 </div>
 
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                <div class="text-xs text-gray-400 mb-3">
                   <strong>User:</strong> {entry.user_id} | <strong>Source:</strong> {entry.source_system} |
                   <strong>Session:</strong> {entry.session_id}
                 </div>
@@ -395,7 +395,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                       Mark Reviewed
                     </button>
                   <% else %>
-                    <span class="px-3 py-1 text-xs bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 rounded">
+                    <span class="px-3 py-1 text-xs bg-gray-100 text-gray-200 bg-white/5 text-gray-300 rounded">
                       Reviewed
                     </span>
                   <% end %>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 
     <!-- Chain of Custody -->
                 <%= if entry.chain_of_custody do %>
-                  <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700 pt-2">
+                  <div class="mt-2 text-xs text-gray-400 border-t border-white/5 pt-2">
                     <strong>Chain of Custody:</strong> {entry.chain_of_custody}
                   </div>
                 <% end %>
@@ -427,8 +427,8 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
     <!-- Compliance Metrics and Timeline -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <!-- Compliance Metrics Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Compliance Metrics</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Compliance Metrics</h3>
           <div class="relative h-64">
             <canvas
               id="compliance-metrics-chart"
@@ -453,28 +453,28 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
         </div>
         
     <!-- Regulatory Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Regulatory Compliance Status
           </h2>
           <div class="space-y-3">
             <%= for regulation <- @regulatory_status do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded">
                 <div>
-                  <span class="font-medium text-gray-900 dark:text-white">
+                  <span class="font-medium text-white">
                     {regulation.name}
                   </span>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     Last audit: {regulation.last_audit}
                   </div>
                 </div>
                 <span class={[
                   "px-3 py-1 rounded-full text-xs font-medium",
                   case regulation.status do
-                    "compliant" -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                    "at_risk" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                    "violation" -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                    _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
+                    "compliant" -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                    "at_risk" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                    "violation" -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
+                    _ -> "bg-gray-100 text-gray-200 bg-gray-950/30 text-gray-300"
                   end
                 ]}>
                   {regulation.status}
@@ -486,32 +486,32 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
       </div>
       
     <!-- Critical Events Summary -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Critical Events Summary (Last 24h)
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {length(Enum.filter(@critical_events, &(&1.type == "security")))}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Security Events
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {length(Enum.filter(@critical_events, &(&1.type == "access")))}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Access Events
             </div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {length(Enum.filter(@critical_events, &(&1.type == "compliance")))}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Compliance Events
             </div>
           </div>

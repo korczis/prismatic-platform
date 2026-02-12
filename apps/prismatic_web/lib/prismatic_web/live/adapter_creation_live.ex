@@ -194,18 +194,18 @@ defmodule PrismaticWeb.AdapterCreationLive do
     /> --%>
 
     <!-- Page Header -->
-    <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+    <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-6 mb-8">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold leading-tight tracking-tight text-white">
             Create New Storage Adapter
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Configure a new storage backend for the Prismatic platform
           </p>
         </div>
         <div class="flex items-center space-x-2">
-          <span class="inline-flex items-center bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full">
+          <span class="inline-flex items-center bg-indigo-500/10/50 text-indigo-300 text-xs font-medium px-3 py-1.5 rounded-full">
             Step {@current_step} of {@total_steps}
           </span>
         </div>
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
     <!-- Wizard Form -->
     <div
       id="adapter-creation-form"
-      class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700"
+      class="bg-gray-950 shadow-lg rounded-lg border border-white/5"
       phx-hook="AdapterCreationForm"
     >
       <div class="p-6">
@@ -244,13 +244,13 @@ defmodule PrismaticWeb.AdapterCreationLive do
       
     <!-- Action Buttons -->
       <%= unless @show_confirmation do %>
-        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+        <div class="px-6 py-4 bg-white/[0.03]/50 border-t border-white/5 flex justify-between">
           <div>
             <%= if @current_step > 1 do %>
               <button
                 type="button"
                 phx-click="previous_step"
-                class="inline-flex items-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+                class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
               >
                 <svg class="w-4 h-4 mr-2 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <button
               type="button"
               phx-click="cancel_creation"
-              class="inline-flex items-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+              class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
             >
               Cancel
             </button>
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               <button
                 type="button"
                 phx-click="next_step"
-                class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+                class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
               >
                 Next
                 <svg class="w-4 h-4 ml-2 -mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   "inline-flex items-center text-white font-medium rounded-lg text-sm px-6 py-2.5 transition-all duration-200",
                   if(@form_loading,
                     do: "bg-gray-400 cursor-not-allowed",
-                    else: "bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800"
+                    else: "bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800"
                   )
                 ]}
               >
@@ -650,10 +650,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
                   "bg-indigo-600 border-indigo-600 text-white"
 
                 step == @current_step ->
-                  "bg-indigo-100 border-indigo-600 text-indigo-600 dark:bg-indigo-900/50 dark:text-indigo-300"
+                  "bg-indigo-100 border-indigo-600 text-indigo-600 bg-indigo-500/10/50 text-indigo-300"
 
                 true ->
-                  "bg-gray-100 border-gray-300 text-gray-400 dark:bg-gray-700 dark:border-gray-600"
+                  "bg-white/5 border-white/10 text-gray-400 bg-white/5 border-white/5"
               end
             ]}>
               <%= if step < @current_step or Map.get(@step_completed, step) do %>
@@ -671,7 +671,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <%= if step < @total_steps do %>
               <div class={[
                 "w-12 h-0.5 ml-2 transition-colors duration-200",
-                if(step < @current_step, do: "bg-indigo-600", else: "bg-gray-300 dark:bg-gray-600")
+                if(step < @current_step, do: "bg-indigo-600", else: "bg-white/10")
               ]}>
               </div>
             <% end %>
@@ -680,7 +680,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
       
     <!-- Step Labels -->
-      <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex justify-between text-xs text-gray-400">
         <span>Basic Info</span>
         <span>Adapter Type</span>
         <span>Configuration</span>
@@ -714,9 +714,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
           <svg
-            class="w-8 h-8 text-indigo-600 dark:text-indigo-400"
+            class="w-8 h-8 text-indigo-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -729,15 +729,15 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
         </div>
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Basic Information</h2>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">
+        <h2 class="text-xl font-semibold text-white">Basic Information</h2>
+        <p class="text-gray-400 mt-2">
           Provide basic details about your new storage adapter
         </p>
       </div>
       
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
-        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -746,7 +746,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <p class="text-red-800 dark:text-red-200 text-sm font-medium">{error}</p>
+            <p class="text-red-800 text-red-300 text-sm font-medium">{error}</p>
           </div>
         </div>
       <% end %>
@@ -755,7 +755,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       <div>
         <label
           for="adapter_name"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Adapter Name <span class="text-red-500">*</span>
         </label>
@@ -770,16 +770,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
           class={[
             "w-full px-4 py-3 border rounded-lg shadow-sm transition-colors duration-200",
             "focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
-            "dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400",
+            "bg-white/5 border-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :name),
-              do: "border-red-300 dark:border-red-500",
-              else: "border-gray-300 dark:border-gray-600"
+              do: "border-red-300 border-red-500",
+              else: "border-white/10"
             )
           ]}
           required
         />
         <%= if error = Map.get(@form_errors, :name) do %>
-          <p class="mt-1 text-sm text-red-600 dark:text-red-400 flex items-center">
+          <p class="mt-1 text-sm text-red-400 flex items-center">
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -790,7 +790,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             {error}
           </p>
         <% end %>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           Choose a unique name that describes the adapter's purpose
         </p>
       </div>
@@ -799,7 +799,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       <div>
         <label
           for="adapter_description"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Description
         </label>
@@ -811,15 +811,15 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="description"
           rows="3"
           placeholder="Brief description of this adapter's purpose and use case"
-          class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 transition-colors duration-200"
+          class="w-full px-4 py-3 border border-white/10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 transition-colors duration-200"
         ></textarea>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           Optional description to help identify this adapter's purpose
         </p>
       </div>
       
     <!-- Best Practices Info Box -->
-      <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+      <div class="bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-blue-400 mt-0.5 mr-3 flex-shrink-0"
@@ -833,10 +833,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
           <div>
-            <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-1">
+            <h4 class="text-sm font-medium text-blue-800 text-blue-300 mb-1">
               Naming Best Practices
             </h4>
-            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+            <ul class="text-sm text-blue-300 space-y-1">
               <li>
                 • Use descriptive names that indicate purpose (e.g., 'user-sessions', 'product-catalog')
               </li>
@@ -855,9 +855,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
           <svg
-            class="w-8 h-8 text-indigo-600 dark:text-indigo-400"
+            class="w-8 h-8 text-indigo-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -870,8 +870,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
         </div>
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Choose Storage Backend</h2>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">
+        <h2 class="text-xl font-semibold text-white">Choose Storage Backend</h2>
+        <p class="text-gray-400 mt-2">
           Select the type of storage backend that best fits your needs
         </p>
       </div>
@@ -881,10 +881,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <%= for {type, info} <- get_adapter_types() do %>
           <div
             class={[
-              "relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-600",
+              "relative p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 hover:border-indigo-300 hover:border-indigo-600",
               if(@form_data.type == type,
-                do: "border-indigo-500 dark:border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20",
-                else: "border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                do: "border-indigo-500 border-indigo-400 bg-indigo-50 bg-indigo-500/10/20",
+                else: "border-white/5 hover:bg-white/5"
               )
             ]}
             phx-click="update_form"
@@ -894,7 +894,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <%= if @form_data.type == type do %>
               <div class="absolute top-2 right-2">
                 <svg
-                  class="w-5 h-5 text-indigo-600 dark:text-indigo-400"
+                  class="w-5 h-5 text-indigo-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -908,20 +908,20 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <% end %>
 
             <div class="flex items-center mb-3">
-              <div class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center mr-3">
+              <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mr-3">
                 {raw(info.icon)}
               </div>
               <div>
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">{info.title}</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{info.subtitle}</p>
+                <h3 class="text-lg font-medium text-white">{info.title}</h3>
+                <p class="text-sm text-gray-400">{info.subtitle}</p>
               </div>
             </div>
 
-            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">{info.description}</p>
+            <p class="text-sm text-gray-300 mb-3">{info.description}</p>
 
             <div class="flex flex-wrap gap-2">
               <%= for feature <- info.features do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                   {feature}
                 </span>
               <% end %>
@@ -929,14 +929,14 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
             <div class="mt-3 flex items-center justify-between">
               <div class="flex items-center">
-                <span class="text-xs text-gray-500 dark:text-gray-400 mr-2">Performance:</span>
+                <span class="text-xs text-gray-400 mr-2">Performance:</span>
                 <div class="flex space-x-1">
                   <%= for i <- 1..5 do %>
                     <div class={[
                       "w-2 h-2 rounded-full",
                       if(i <= info.performance,
                         do: "bg-green-400",
-                        else: "bg-gray-200 dark:bg-gray-600"
+                        else: "bg-white/10"
                       )
                     ]}>
                     </div>
@@ -944,14 +944,14 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 </div>
               </div>
               <div class="flex items-center">
-                <span class="text-xs text-gray-500 dark:text-gray-400 mr-2">Complexity:</span>
+                <span class="text-xs text-gray-400 mr-2">Complexity:</span>
                 <div class="flex space-x-1">
                   <%= for i <- 1..5 do %>
                     <div class={[
                       "w-2 h-2 rounded-full",
                       if(i <= info.complexity,
                         do: "bg-orange-400",
-                        else: "bg-gray-200 dark:bg-gray-600"
+                        else: "bg-white/10"
                       )
                     ]}>
                     </div>
@@ -964,7 +964,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       </div>
 
       <%= if error = Map.get(@form_errors, :type) do %>
-        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -973,7 +973,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <p class="text-red-800 dark:text-red-200 text-sm font-medium">{error}</p>
+            <p class="text-red-800 text-red-300 text-sm font-medium">{error}</p>
           </div>
         </div>
       <% end %>
@@ -1047,9 +1047,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
           <svg
-            class="w-8 h-8 text-indigo-600 dark:text-indigo-400"
+            class="w-8 h-8 text-indigo-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -1068,8 +1068,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
         </div>
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Configuration</h2>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">
+        <h2 class="text-xl font-semibold text-white">Configuration</h2>
+        <p class="text-gray-400 mt-2">
           Configure the specific settings for your {String.capitalize(@form_data.type)} adapter
         </p>
       </div>
@@ -1082,11 +1082,11 @@ defmodule PrismaticWeb.AdapterCreationLive do
         />
         
     <!-- Connection Test Section -->
-        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-6 bg-gray-50 dark:bg-gray-700/50">
+        <div class="border border-white/5 rounded-lg p-6 bg-white/[0.03]/50">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">Connection Test</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <h3 class="text-lg font-medium text-white">Connection Test</h3>
+              <p class="text-sm text-gray-400">
                 Verify that the adapter configuration is working correctly
               </p>
             </div>
@@ -1144,8 +1144,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <div class={[
               "p-4 rounded-lg border-l-4",
               case @connection_test_result do
-                {:success, _} -> "bg-green-50 dark:bg-green-900/20 border-green-400"
-                {:error, _} -> "bg-red-50 dark:bg-red-900/20 border-red-400"
+                {:success, _} -> "bg-green-50 bg-green-500/10/20 border-green-400"
+                {:error, _} -> "bg-red-50 bg-red-500/10/20 border-red-400"
               end
             ]}>
               <div class="flex items-center">
@@ -1159,10 +1159,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
                       />
                     </svg>
                     <div>
-                      <p class="text-green-800 dark:text-green-200 text-sm font-medium">
+                      <p class="text-green-800 text-green-300 text-sm font-medium">
                         Connection Successful
                       </p>
-                      <p class="text-green-700 dark:text-green-300 text-sm">{message}</p>
+                      <p class="text-green-300 text-sm">{message}</p>
                     </div>
                   <% {:error, message} -> %>
                     <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -1173,10 +1173,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
                       />
                     </svg>
                     <div>
-                      <p class="text-red-800 dark:text-red-200 text-sm font-medium">
+                      <p class="text-red-800 text-red-300 text-sm font-medium">
                         Connection Failed
                       </p>
-                      <p class="text-red-700 dark:text-red-300 text-sm">{message}</p>
+                      <p class="text-red-300 text-sm">{message}</p>
                     </div>
                 <% end %>
               </div>
@@ -1198,7 +1198,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
             />
           </svg>
-          <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Please select an adapter type in the previous step to configure settings
           </p>
         </div>
@@ -1222,7 +1222,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <.custom_configuration_fields form_data={@form_data} form_errors={@form_errors} />
       <% _ -> %>
         <div class="text-center py-8">
-          <p class="text-gray-500 dark:text-gray-400">Unknown adapter type</p>
+          <p class="text-gray-400">Unknown adapter type</p>
         </div>
     <% end %>
     """
@@ -1236,7 +1236,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_table_type"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Table Type
           </label>
@@ -1246,14 +1246,14 @@ defmodule PrismaticWeb.AdapterCreationLive do
             value={Map.get(@form_data.configuration, "table_type", "set")}
             phx-change="update_form"
             phx-value-field="config_table_type"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           >
             <option value="set">Set (unique keys)</option>
             <option value="ordered_set">Ordered Set (sorted unique keys)</option>
             <option value="bag">Bag (duplicate keys allowed)</option>
             <option value="duplicate_bag">Duplicate Bag (duplicate keys and values)</option>
           </select>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Determines how data is stored and accessed
           </p>
         </div>
@@ -1262,7 +1262,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_max_size"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Max Size (entries)
           </label>
@@ -1274,9 +1274,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_max_size"
             min="1"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Maximum number of entries before eviction
           </p>
         </div>
@@ -1287,7 +1287,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_ttl_seconds"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             TTL (seconds)
           </label>
@@ -1299,16 +1299,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_ttl_seconds"
             min="0"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Time-to-live for entries (0 = no expiration)
           </p>
         </div>
         
     <!-- Compressed -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Compression
           </label>
           <div class="flex items-center space-x-4">
@@ -1321,9 +1321,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 phx-change="update_form"
                 phx-value-field="config_compressed"
                 phx-value-value="true"
-                class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 dark:border-gray-600"
+                class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-white/10"
               />
-              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Enabled</span>
+              <span class="ml-2 text-sm text-gray-300">Enabled</span>
             </label>
             <label class="flex items-center">
               <input
@@ -1334,12 +1334,12 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 phx-change="update_form"
                 phx-value-field="config_compressed"
                 phx-value-value="false"
-                class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 dark:border-gray-600"
+                class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-white/10"
               />
-              <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Disabled</span>
+              <span class="ml-2 text-sm text-gray-300">Disabled</span>
             </label>
           </div>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Enable compression to save memory
           </p>
         </div>
@@ -1356,7 +1356,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_hostname"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Hostname <span class="text-red-500">*</span>
           </label>
@@ -1369,16 +1369,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_hostname"
             placeholder="localhost"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_hostname),
-                do: "border-red-300 dark:border-red-500",
-                else: "border-gray-300 dark:border-gray-600"
+                do: "border-red-300 border-red-500",
+                else: "border-white/10"
               )
             ]}
             required
           />
           <%= if error = Map.get(@form_errors, :config_hostname) do %>
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
         
@@ -1386,7 +1386,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_port"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Port
           </label>
@@ -1399,7 +1399,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_port"
             min="1"
             max="65535"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
         </div>
       </div>
@@ -1409,7 +1409,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_database"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Database <span class="text-red-500">*</span>
           </label>
@@ -1422,16 +1422,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_database"
             placeholder="prismatic_storage"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_database),
-                do: "border-red-300 dark:border-red-500",
-                else: "border-gray-300 dark:border-gray-600"
+                do: "border-red-300 border-red-500",
+                else: "border-white/10"
               )
             ]}
             required
           />
           <%= if error = Map.get(@form_errors, :config_database) do %>
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
         
@@ -1439,7 +1439,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_username"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Username <span class="text-red-500">*</span>
           </label>
@@ -1452,16 +1452,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_username"
             placeholder="postgres"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_username),
-                do: "border-red-300 dark:border-red-500",
-                else: "border-gray-300 dark:border-gray-600"
+                do: "border-red-300 border-red-500",
+                else: "border-white/10"
               )
             ]}
             required
           />
           <%= if error = Map.get(@form_errors, :config_username) do %>
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
       </div>
@@ -1471,7 +1471,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_password"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Password
           </label>
@@ -1483,9 +1483,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_password"
             placeholder="Enter password"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Leave empty for password-less authentication
           </p>
         </div>
@@ -1494,7 +1494,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_pool_size"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Pool Size
           </label>
@@ -1507,22 +1507,22 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_pool_size"
             min="1"
             max="100"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Number of concurrent database connections
           </p>
         </div>
       </div>
       
     <!-- Advanced Options -->
-      <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
-        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Advanced Options</h4>
+      <div class="border border-white/5 rounded-lg p-4">
+        <h4 class="text-sm font-medium text-white mb-3">Advanced Options</h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
               for="config_timeout"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              class="block text-sm font-medium text-gray-300 mb-2"
             >
               Timeout (ms)
             </label>
@@ -1534,7 +1534,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
               phx-blur="update_form"
               phx-value-field="config_timeout"
               min="1000"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+              class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
             />
           </div>
         </div>
@@ -1551,7 +1551,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_host"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Host <span class="text-red-500">*</span>
           </label>
@@ -1564,16 +1564,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_host"
             placeholder="localhost:7700"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_host),
-                do: "border-red-300 dark:border-red-500",
-                else: "border-gray-300 dark:border-gray-600"
+                do: "border-red-300 border-red-500",
+                else: "border-white/10"
               )
             ]}
             required
           />
           <%= if error = Map.get(@form_errors, :config_host) do %>
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
         
@@ -1581,7 +1581,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_api_key"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             API Key
           </label>
@@ -1593,9 +1593,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_api_key"
             placeholder="Master key for authentication"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Leave empty if no authentication required
           </p>
         </div>
@@ -1606,7 +1606,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_index_name"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Index Name <span class="text-red-500">*</span>
           </label>
@@ -1619,16 +1619,16 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_index_name"
             placeholder="prismatic_storage"
             class={[
-              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+              "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
               if(Map.get(@form_errors, :config_index_name),
-                do: "border-red-300 dark:border-red-500",
-                else: "border-gray-300 dark:border-gray-600"
+                do: "border-red-300 border-red-500",
+                else: "border-white/10"
               )
             ]}
             required
           />
           <%= if error = Map.get(@form_errors, :config_index_name) do %>
-            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p class="mt-1 text-sm text-red-400">{error}</p>
           <% end %>
         </div>
         
@@ -1636,7 +1636,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_primary_key"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Primary Key
           </label>
@@ -1648,7 +1648,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_primary_key"
             placeholder="id"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
         </div>
       </div>
@@ -1658,7 +1658,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_searchable_attributes"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Searchable Attributes
           </label>
@@ -1670,9 +1670,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_searchable_attributes"
             placeholder="* (all attributes) or name,description,tags"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Comma-separated list of attributes to search, or * for all
           </p>
         </div>
@@ -1683,7 +1683,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_filterable_attributes"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Filterable Attributes
           </label>
@@ -1695,9 +1695,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_filterable_attributes"
             placeholder="status,category,created_at"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Comma-separated list of attributes that can be used for filtering
           </p>
         </div>
@@ -1713,7 +1713,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <!-- Database Path -->
         <label
           for="config_database_path"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Database Path <span class="text-red-500">*</span>
         </label>
@@ -1726,18 +1726,18 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="config_database_path"
           placeholder="/var/lib/kuzu/prismatic.db"
           class={[
-            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :config_database_path),
-              do: "border-red-300 dark:border-red-500",
-              else: "border-gray-300 dark:border-gray-600"
+              do: "border-red-300 border-red-500",
+              else: "border-white/10"
             )
           ]}
           required
         />
         <%= if error = Map.get(@form_errors, :config_database_path) do %>
-          <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p class="mt-1 text-sm text-red-400">{error}</p>
         <% end %>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           Path where the database files will be stored
         </p>
       </div>
@@ -1747,7 +1747,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_memory_limit"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Memory Limit
           </label>
@@ -1759,9 +1759,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-blur="update_form"
             phx-value-field="config_memory_limit"
             placeholder="1GB"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Maximum memory usage (e.g., 1GB, 512MB)
           </p>
         </div>
@@ -1770,7 +1770,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <div>
           <label
             for="config_num_threads"
-            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            class="block text-sm font-medium text-gray-300 mb-2"
           >
             Number of Threads
           </label>
@@ -1783,9 +1783,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
             phx-value-field="config_num_threads"
             min="1"
             max="32"
-            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
+            class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white"
           />
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-xs text-gray-400">
             Number of threads for query processing
           </p>
         </div>
@@ -1793,7 +1793,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
 
       <div>
         <!-- Read Only -->
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label class="block text-sm font-medium text-gray-300 mb-2">
           Access Mode
         </label>
         <div class="flex items-center space-x-4">
@@ -1806,9 +1806,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
               phx-change="update_form"
               phx-value-field="config_read_only"
               phx-value-value="false"
-              class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 dark:border-gray-600"
+              class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-white/10"
             />
-            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Read-Write</span>
+            <span class="ml-2 text-sm text-gray-300">Read-Write</span>
           </label>
           <label class="flex items-center">
             <input
@@ -1819,12 +1819,12 @@ defmodule PrismaticWeb.AdapterCreationLive do
               phx-change="update_form"
               phx-value-field="config_read_only"
               phx-value-value="true"
-              class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 dark:border-gray-600"
+              class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-white/10"
             />
-            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Read-Only</span>
+            <span class="ml-2 text-sm text-gray-300">Read-Only</span>
           </label>
         </div>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           Whether the database should be opened in read-only mode
         </p>
       </div>
@@ -1839,7 +1839,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <!-- Module Name -->
         <label
           for="config_module_name"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Module Name <span class="text-red-500">*</span>
         </label>
@@ -1852,18 +1852,18 @@ defmodule PrismaticWeb.AdapterCreationLive do
           phx-value-field="config_module_name"
           placeholder="MyApp.CustomAdapter"
           class={[
-            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400",
+            "w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500",
             if(Map.get(@form_errors, :config_module_name),
-              do: "border-red-300 dark:border-red-500",
-              else: "border-gray-300 dark:border-gray-600"
+              do: "border-red-300 border-red-500",
+              else: "border-white/10"
             )
           ]}
           required
         />
         <%= if error = Map.get(@form_errors, :config_module_name) do %>
-          <p class="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p class="mt-1 text-sm text-red-400">{error}</p>
         <% end %>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           Full module name of your custom adapter implementation
         </p>
       </div>
@@ -1872,7 +1872,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
         <!-- Configuration Options -->
         <label
           for="config_options"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Configuration Options
         </label>
@@ -1888,15 +1888,15 @@ defmodule PrismaticWeb.AdapterCreationLive do
             "option2": 123,
             "option3": true
           }'
-          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 font-mono text-sm"
+          class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 text-white placeholder-gray-500 font-mono text-sm"
         ></textarea>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-gray-400">
           JSON configuration object passed to your custom adapter
         </p>
       </div>
       
     <!-- Warning Box -->
-      <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+      <div class="bg-yellow-50 bg-yellow-500/10/20 border border-yellow-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-yellow-400 mt-0.5 mr-3 flex-shrink-0"
@@ -1910,10 +1910,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
           <div>
-            <h4 class="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
+            <h4 class="text-sm font-medium text-yellow-300 mb-1">
               Custom Adapter Requirements
             </h4>
-            <ul class="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+            <ul class="text-sm text-yellow-300 space-y-1">
               <li>• Module must implement the PrismaticStorage.Adapter behavior</li>
               <li>• Module must be available in the application's code path</li>
               <li>• Configuration will be passed as options to the adapter's start/1 function</li>
@@ -1930,9 +1930,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
     ~H"""
     <div class="space-y-6">
       <div class="text-center mb-8">
-        <div class="mx-auto w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center mb-4">
+        <div class="mx-auto w-16 h-16 bg-indigo-500/10/50 rounded-full flex items-center justify-center mb-4">
           <svg
-            class="w-8 h-8 text-indigo-600 dark:text-indigo-400"
+            class="w-8 h-8 text-indigo-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -1945,8 +1945,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
         </div>
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Review & Create</h2>
-        <p class="text-gray-500 dark:text-gray-400 mt-2">
+        <h2 class="text-xl font-semibold text-white">Review & Create</h2>
+        <p class="text-gray-400 mt-2">
           Review your adapter configuration before creating
         </p>
       </div>
@@ -1954,8 +1954,8 @@ defmodule PrismaticWeb.AdapterCreationLive do
     <!-- Summary Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Basic Information -->
-        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+        <div class="bg-white/[0.03]/50 rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4 flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -1968,31 +1968,31 @@ defmodule PrismaticWeb.AdapterCreationLive do
           </h3>
           <dl class="space-y-3">
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</dt>
-              <dd class="text-sm text-gray-900 dark:text-white font-mono bg-white dark:bg-gray-800 px-2 py-1 rounded border">
+              <dt class="text-sm font-medium text-gray-400">Name</dt>
+              <dd class="text-sm text-white font-mono bg-white/[0.03] px-2 py-1 rounded border">
                 {@form_data.name}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</dt>
-              <dd class="text-sm text-gray-900 dark:text-white">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+              <dt class="text-sm font-medium text-gray-400">Type</dt>
+              <dd class="text-sm text-white">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10/50 text-indigo-300">
                   {String.capitalize(@form_data.type)}
                 </span>
               </dd>
             </div>
             <%= if @form_data.description != "" do %>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Description</dt>
-                <dd class="text-sm text-gray-900 dark:text-white">{@form_data.description}</dd>
+                <dt class="text-sm font-medium text-gray-400">Description</dt>
+                <dd class="text-sm text-white">{@form_data.description}</dd>
               </div>
             <% end %>
           </dl>
         </div>
         
     <!-- Configuration -->
-        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4 flex items-center">
+        <div class="bg-white/[0.03]/50 rounded-lg p-6">
+          <h3 class="text-lg font-medium text-white mb-4 flex items-center">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -2013,10 +2013,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
             <%= for {key, value} <- @form_data.configuration do %>
               <%= if value != "" do %>
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  <dt class="text-sm font-medium text-gray-400">
                     {String.capitalize(String.replace(key, "_", " "))}
                   </dt>
-                  <dd class="text-sm text-gray-900 dark:text-white font-mono bg-white dark:bg-gray-800 px-2 py-1 rounded border">
+                  <dd class="text-sm text-white font-mono bg-white/[0.03] px-2 py-1 rounded border">
                     <%= if String.contains?(key, "password") or String.contains?(key, "key") do %>
                       ••••••••
                     <% else %>
@@ -2032,7 +2032,7 @@ defmodule PrismaticWeb.AdapterCreationLive do
       
     <!-- General Error Display -->
       <%= if error = Map.get(@form_errors, :general) do %>
-        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+        <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
           <div class="flex items-center">
             <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -2041,13 +2041,13 @@ defmodule PrismaticWeb.AdapterCreationLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <p class="text-red-800 dark:text-red-200 text-sm font-medium">{error}</p>
+            <p class="text-red-800 text-red-300 text-sm font-medium">{error}</p>
           </div>
         </div>
       <% end %>
       
     <!-- Final Warning/Info -->
-      <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+      <div class="bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-4">
         <div class="flex items-start">
           <svg
             class="w-5 h-5 text-blue-400 mt-0.5 mr-3 flex-shrink-0"
@@ -2061,10 +2061,10 @@ defmodule PrismaticWeb.AdapterCreationLive do
             />
           </svg>
           <div>
-            <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-1">
+            <h4 class="text-sm font-medium text-blue-800 text-blue-300 mb-1">
               Ready to Create Adapter
             </h4>
-            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+            <ul class="text-sm text-blue-300 space-y-1">
               <li>• Configuration will be validated before creation</li>
               <li>• The adapter will be registered and available immediately</li>
               <li>• You can modify settings later from the adapter management page</li>
@@ -2080,9 +2080,9 @@ defmodule PrismaticWeb.AdapterCreationLive do
   defp confirmation_view(assigns) do
     ~H"""
     <div class="text-center py-12">
-      <div class="mx-auto w-20 h-20 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mb-6">
+      <div class="mx-auto w-20 h-20 bg-green-500/10/50 rounded-full flex items-center justify-center mb-6">
         <svg
-          class="w-10 h-10 text-green-600 dark:text-green-400"
+          class="w-10 h-10 text-green-400"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -2095,14 +2095,14 @@ defmodule PrismaticWeb.AdapterCreationLive do
           />
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+      <h2 class="text-2xl font-bold text-white mb-2">
         Adapter Created Successfully!
       </h2>
-      <p class="text-gray-500 dark:text-gray-400 mb-6">
+      <p class="text-gray-400 mb-6">
         Your new storage adapter has been configured and is ready to use.
       </p>
 
-      <div class="inline-flex items-center px-4 py-2 bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200 text-sm font-medium rounded-lg">
+      <div class="inline-flex items-center px-4 py-2 bg-green-500/10/50 text-green-800 text-green-300 text-sm font-medium rounded-lg">
         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
           <path
             fill-rule="evenodd"

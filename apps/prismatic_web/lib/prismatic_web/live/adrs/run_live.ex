@@ -301,12 +301,12 @@ defmodule PrismaticWeb.Adrs.RunLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-900 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+      <div class="bg-gray-950 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h2 class="text-xl font-semibold text-gray-200">
             ADR Runner
           </h2>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Execute Architecture Decision Records through the Plan → Execute → Verify pipeline
           </p>
         </div>
@@ -316,13 +316,13 @@ defmodule PrismaticWeb.Adrs.RunLive do
           <div class="space-y-6">
             <!-- ADR Selector -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Select ADR
               </label>
               <select
                 phx-change="select_adr"
                 name="adr_id"
-                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               >
                 <option value="">-- Select an ADR --</option>
@@ -334,7 +334,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
             
     <!-- Parameters Input -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Parameters (Optional)
               </label>
               <textarea
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
                 name="params"
                 rows="4"
                 placeholder="Enter parameters as JSON or key=value pairs (one per line)"
-                class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500"
+                class="w-full px-3 py-2 bg-white/[0.03] border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500"
                 disabled={@run_status != :idle}
               ><%= @params %></textarea>
             </div>
@@ -365,8 +365,8 @@ defmodule PrismaticWeb.Adrs.RunLive do
       </div>
       
     <!-- Progress Pipeline -->
-      <div :if={@run_status != :idle} class="bg-white dark:bg-gray-900 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200 mb-4">
+      <div :if={@run_status != :idle} class="bg-gray-950 rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-gray-200 mb-4">
           Execution Progress
         </h3>
 
@@ -382,7 +382,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           </div>
 
           <div class="flex-1 relative">
-            <div class="absolute top-5 left-0 right-0 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+            <div class="absolute top-5 left-0 right-0 h-0.5 bg-white/10"></div>
           </div>
           
     <!-- Execute Step -->
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.Adrs.RunLive do
           </div>
 
           <div class="flex-1 relative">
-            <div class="absolute top-5 left-0 right-0 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+            <div class="absolute top-5 left-0 right-0 h-0.5 bg-white/10"></div>
           </div>
           
     <!-- Verify Step -->
@@ -412,22 +412,22 @@ defmodule PrismaticWeb.Adrs.RunLive do
         
     <!-- Logs -->
         <div :if={@current_run && Map.get(assigns, :current_run_data)} class="mt-6">
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <h4 class="text-sm font-medium text-gray-300 mb-2">
             Execution Logs
           </h4>
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 max-h-48 overflow-y-auto">
-            <pre class="text-xs font-mono text-gray-700 dark:text-gray-300"><%= Enum.join(@current_run_data.logs, "\n") %></pre>
+          <div class="bg-white/[0.03] rounded-lg p-4 max-h-48 overflow-y-auto">
+            <pre class="text-xs font-mono text-gray-300"><%= Enum.join(@current_run_data.logs, "\n") %></pre>
           </div>
         </div>
         
     <!-- Artifacts -->
         <div :if={@run_status == :completed && @verify_result.ok?} class="mt-6">
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <h4 class="text-sm font-medium text-gray-300 mb-2">
             Artifacts
           </h4>
-          <div class="bg-green-50 dark:bg-green-900 rounded-lg p-4">
+          <div class="bg-green-50 bg-green-500/10 rounded-lg p-4">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-green-700 dark:text-green-300">
+              <span class="text-sm text-green-300">
                 Execution completed successfully
               </span>
               <button
@@ -444,15 +444,15 @@ defmodule PrismaticWeb.Adrs.RunLive do
       </div>
       
     <!-- Recent Runs -->
-      <div class="bg-white dark:bg-gray-900 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200">
+            <h3 class="text-lg font-medium text-gray-200">
               Recent Runs
             </h3>
             <button
               phx-click="refresh_runs"
-              class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400"
+              class="text-sm text-blue-600 hover:text-blue-700 text-blue-400"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4" />
             </button>
@@ -461,28 +461,28 @@ defmodule PrismaticWeb.Adrs.RunLive do
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-800">
+            <thead class="bg-white/[0.03]">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   ADR
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Started
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Duration
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Executor
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr :for={run <- @recent_runs} class="hover:bg-gray-50 dark:hover:bg-gray-800">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+            <tbody class="divide-y divide-white/5">
+              <tr :for={run <- @recent_runs} class="hover:bg-white/5">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {run.adr_id}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -491,20 +491,20 @@ defmodule PrismaticWeb.Adrs.RunLive do
                     {run.status}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {format_timestamp(run.started_at)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {format_duration(run.started_at, run.finished_at)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {run.executor || "pending"}
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <div :if={@recent_runs == []} class="text-center py-8 text-gray-500 dark:text-gray-400">
+          <div :if={@recent_runs == []} class="text-center py-8 text-gray-400">
             No runs yet
           </div>
         </div>

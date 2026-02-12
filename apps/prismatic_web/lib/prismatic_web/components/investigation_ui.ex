@@ -55,21 +55,21 @@ defmodule PrismaticWeb.Components.InvestigationUI do
     ~H"""
     <aside class={[
       "fixed top-16 left-0 z-30 w-64 h-[calc(100vh-4rem)] overflow-y-auto transition-transform",
-      "bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700",
+      "bg-white/[0.03] border-r border-white/5",
       @class
     ]}>
       <!-- Active Case Header -->
-      <div class="px-4 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="px-4 py-4 border-b border-white/5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-sm font-semibold text-gray-900 dark:text-white truncate">
+            <span class="text-sm font-semibold text-white truncate">
               #{@active_case}
             </span>
             <.status_badge status={:active} size={:sm} />
           </div>
           <button
             type="button"
-            class="p-1.5 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            class="p-1.5 text-gray-400 hover:text-gray-500 hover:text-gray-300 rounded-lg hover:bg-white/5 transition-colors"
             title="Case settings"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,7 +91,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
       </div>
       <!-- Channels Section -->
       <div class="px-3 py-4">
-        <h3 class="mb-2 text-xs font-semibold text-gray-500 uppercase dark:text-gray-400">
+        <h3 class="mb-2 text-xs font-semibold text-gray-500 uppercase text-gray-400">
           Channels
         </h3>
         <ul class="space-y-1">
@@ -134,21 +134,21 @@ defmodule PrismaticWeb.Components.InvestigationUI do
         </ul>
       </div>
       <!-- Agents Section -->
-      <div class="px-3 py-4 border-t border-gray-200 dark:border-gray-700">
-        <h3 class="mb-2 text-xs font-semibold text-gray-500 uppercase dark:text-gray-400">
+      <div class="px-3 py-4 border-t border-white/5">
+        <h3 class="mb-2 text-xs font-semibold text-gray-500 uppercase text-gray-400">
           Agents
         </h3>
         <ul class="space-y-1">
           <li>
             <button
               type="button"
-              class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-gray-900 rounded-lg hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 transition-colors"
+              class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-white rounded-lg hover:bg-white/5 text-white hover:bg-white/5 transition-colors"
             >
               <div class="flex items-center gap-2 min-w-0">
                 <.agent_avatar name="you" status={:online} />
                 <span class="truncate">you</span>
               </div>
-              <span class="text-xs text-gray-500 dark:text-gray-400">(owner)</span>
+              <span class="text-xs text-gray-400">(owner)</span>
             </button>
           </li>
 
@@ -156,14 +156,14 @@ defmodule PrismaticWeb.Components.InvestigationUI do
             <li>
               <button
                 type="button"
-                class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-gray-900 rounded-lg hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700 transition-colors"
+                class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-white rounded-lg hover:bg-white/5 text-white hover:bg-white/5 transition-colors"
               >
                 <div class="flex items-center gap-2 min-w-0">
                   <.agent_avatar name={agent.name} status={agent.status} />
                   <span class="truncate">@{agent.name}</span>
                 </div>
                 <%= if Map.get(agent, :badge) do %>
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     ({agent.badge})
                   </span>
                 <% end %>
@@ -173,7 +173,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
         </ul>
       </div>
       <!-- Utility Menu -->
-      <div class="px-3 py-4 border-t border-gray-200 dark:border-gray-700">
+      <div class="px-3 py-4 border-t border-white/5">
         <ul class="space-y-1">
           <.utility_link icon="magnifying-glass" label="SEARCH" />
           <.utility_link icon="chart-bar" label="GRAPH VIEW" />
@@ -210,25 +210,25 @@ defmodule PrismaticWeb.Components.InvestigationUI do
     {color_classes, label} =
       case assigns.status do
         :active ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "active"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "active"}
 
         :running ->
-          {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", "running"}
+          {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "running"}
 
         :complete ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "complete"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "complete"}
 
         :error ->
-          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "error"}
+          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "error"}
 
         :queued ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "queued"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "queued"}
 
         :pending ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "pending"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "pending"}
 
         _ ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "unknown"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "unknown"}
       end
 
     size_classes =
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
         {@initials}
       </div>
       <span class={[
-        "absolute bottom-0 right-0 rounded-full border-2 border-white dark:border-gray-800",
+        "absolute bottom-0 right-0 rounded-full border-2 border-white border-white/5",
         @dot_size,
         @status_color
       ]}>
@@ -361,13 +361,13 @@ defmodule PrismaticWeb.Components.InvestigationUI do
   @spec investigation_card(term()) :: term()
   def investigation_card(assigns) do
     ~H"""
-    <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
+    <div class="p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow-sm hover:shadow-md transition-shadow bg-white/[0.03] border-white/5">
       <div class="flex items-start justify-between mb-4">
         <div class="min-w-0 flex-1">
-          <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-xl font-bold text-white mb-2">
             {@title}
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             {@description}
           </p>
         </div>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
       </div>
 
       <%= if @metadata != [] do %>
-        <div class="flex items-center gap-4 mb-4 text-sm text-gray-600 dark:text-gray-400 flex-wrap">
+        <div class="flex items-center gap-4 mb-4 text-sm text-gray-400 flex-wrap">
           <%= for {label, value} <- @metadata do %>
             <span>{label}: <span class="font-medium">{value}</span></span>
           <% end %>
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
           <%= for {label, _handler} <- @actions do %>
             <button
               type="button"
-              class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 transition-colors"
+              class="px-4 py-2 text-sm font-medium text-white bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-white border-white/5 hover:bg-white/5 transition-colors"
             >
               {label}
             </button>
@@ -422,8 +422,8 @@ defmodule PrismaticWeb.Components.InvestigationUI do
           "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors",
           if(@is_active,
             do:
-              "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-700",
-            else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              "text-indigo-400 bg-indigo-50 bg-indigo-500/10/50 border border-indigo-200 border-indigo-700",
+            else: "text-gray-300 hover:bg-white/5"
           )
         ]}
       >
@@ -442,7 +442,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
     <li>
       <button
         type="button"
-        class="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+        class="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-gray-300 rounded-lg hover:bg-white/5 text-gray-300 hover:bg-white/5 transition-colors"
       >
         <.heroicon name={@icon} class="w-5 h-5" />
         <span>{@label}</span>

@@ -166,7 +166,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Unified Navigation Header -->
       <.unified_header
         current_view={@current_view}
@@ -222,13 +222,13 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp unified_header(assigns) do
     ~H"""
-    <header class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+    <header class="bg-white/[0.03] shadow-lg border-b border-white/5 sticky top-0 z-50">
       <div class="flex h-16 items-center justify-between px-4 lg:px-8">
         <!-- Logo and Controls -->
         <div class="flex items-center space-x-4">
           <button
             phx-click="toggle_sidebar"
-            class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="p-2 text-gray-500 hover:text-gray-400 hover:text-gray-200 rounded-lg hover:bg-white/5"
           >
             <.icon name="hero-bars-3" class="h-5 w-5" />
           </button>
@@ -239,13 +239,13 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
                 <.icon name="hero-cube-transparent" class="h-5 w-5 text-white" />
               </div>
             </div>
-            <span class="text-xl font-bold text-gray-900 dark:text-white">
+            <span class="text-xl font-bold text-white">
               PRISMATIC
             </span>
           </.link>
 
           <div class="hidden lg:block">
-            <span class="text-sm text-gray-500 dark:text-gray-400 border-l border-gray-300 dark:border-gray-600 pl-4">
+            <span class="text-sm text-gray-400 border-l border-white/10 pl-4">
               Unified Console
             </span>
           </div>
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               name="query"
               value={@search_query}
               placeholder="Search across all subsystems, agents, metrics, logs..."
-              class="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
+              class="w-full pl-10 pr-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-indigo-500 focus:ring-indigo-400"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <.icon name="hero-magnifying-glass" class="h-5 w-5 text-gray-400" />
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   defp navigation_sidebar(assigns) do
     ~H"""
     <aside class={[
-      "fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-200 z-40",
+      "fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white/[0.03] border-r border-white/5 transition-all duration-200 z-40",
       if(@collapsed, do: "w-16", else: "w-64")
     ]}>
       <nav class="h-full overflow-y-auto">
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     ~H"""
     <div class="mb-6">
       <%= unless @collapsed do %>
-        <h3 class="px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+        <h3 class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
           {@title}
         </h3>
       <% end %>
@@ -399,8 +399,8 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
               class={[
                 "w-full flex items-center text-left px-3 py-2 rounded-lg transition-colors",
                 if(@current_view == view,
-                  do: "bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300",
-                  else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  do: "bg-indigo-500/10 text-indigo-300",
+                  else: "text-gray-300 hover:bg-white/5"
                 )
               ]}
             >
@@ -501,11 +501,11 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
     ~H"""
     <div class="p-8">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h1 class="text-2xl font-bold text-white mb-4">
           {@view_name}
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           View implementation coming soon. This will provide complete visibility into the {@view} subsystem.
         </p>
       </div>
@@ -1032,14 +1032,14 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     ~H"""
     <div class="flex items-center space-x-2">
       <div class="h-3 w-3 bg-green-400 rounded-full animate-pulse"></div>
-      <span class="text-sm text-gray-600 dark:text-gray-400">System Healthy</span>
+      <span class="text-sm text-gray-400">System Healthy</span>
     </div>
     """
   end
 
   defp notification_bell(assigns) do
     ~H"""
-    <button class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 relative">
+    <button class="p-2 text-gray-500 hover:text-gray-400 hover:text-gray-200 relative">
       <.icon name="hero-bell" class="h-5 w-5" />
       <span class="absolute top-0 right-0 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
         3
@@ -1051,7 +1051,7 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
   defp user_menu(assigns) do
     ~H"""
     <div class="relative">
-      <button class="flex items-center space-x-2 text-gray-700 dark:text-gray-300">
+      <button class="flex items-center space-x-2 text-gray-300">
         <div class="h-8 w-8 bg-indigo-600 rounded-full flex items-center justify-center">
           <span class="text-sm font-medium text-white">AS</span>
         </div>
@@ -1062,20 +1062,20 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
 
   defp context_panel(assigns) do
     ~H"""
-    <aside class="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 h-[calc(100vh-4rem)] overflow-y-auto">
+    <aside class="w-80 bg-white/[0.03] border-l border-white/5 h-[calc(100vh-4rem)] overflow-y-auto">
       <div class="p-4">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Context & Insights
         </h2>
 
         <div class="space-y-6">
           <!-- System Health Summary -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">System Health</h3>
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h3 class="text-sm font-medium text-white mb-2">System Health</h3>
             <div class="space-y-2">
               <%= for {component, status} <- @system_health.components do %>
                 <div class="flex items-center justify-between">
-                  <span class="text-sm text-gray-600 dark:text-gray-400 capitalize">
+                  <span class="text-sm text-gray-400 capitalize">
                     {component}
                   </span>
                   <.health_badge status={status} />
@@ -1086,11 +1086,11 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
           
     <!-- Active Alerts -->
           <%= if @active_alerts != [] do %>
-            <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
-              <h3 class="text-sm font-medium text-red-900 dark:text-red-200 mb-2">Active Alerts</h3>
+            <div class="bg-red-50 bg-red-500/10/20 rounded-lg p-4">
+              <h3 class="text-sm font-medium text-red-900 text-red-300 mb-2">Active Alerts</h3>
               <div class="space-y-2">
                 <%= for alert <- @active_alerts do %>
-                  <div class="text-sm text-red-800 dark:text-red-300">
+                  <div class="text-sm text-red-300">
                     {alert.message}
                   </div>
                 <% end %>
@@ -1110,10 +1110,10 @@ defmodule PrismaticWeb.Admin.UnifiedConsoleLive do
     <span class={[
       "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
       case @status do
-        :healthy -> "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400"
-        :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400"
-        :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400"
+        :healthy -> "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
+        :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
+        :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
+        _ -> "bg-gray-100 text-gray-200 bg-gray-950/20 text-gray-400"
       end
     ]}>
       {@status |> Atom.to_string() |> String.capitalize()}

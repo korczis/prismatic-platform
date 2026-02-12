@@ -74,7 +74,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       <div
         :if={@backdrop && @show}
         id={"#{@id}-backdrop"}
-        class="fixed inset-0 bg-gray-900 bg-opacity-50 dark:bg-opacity-80 z-40 transition-opacity"
+        class="fixed inset-0 bg-gray-900 bg-opacity-50 bg-opacity-80 z-40 transition-opacity"
         phx-click={hide_drawer(@id)}
       >
       </div>
@@ -82,25 +82,25 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     <!-- Drawer -->
       <div
         id={@id}
-        class={"fixed #{drawer_position_classes(@position, @width, @height)} bg-white dark:bg-gray-800 z-50 overflow-y-auto transition-transform #{if @show, do: drawer_show_classes(@position), else: drawer_hide_classes(@position)} #{@class}"}
+        class={"fixed #{drawer_position_classes(@position, @width, @height)} bg-white/[0.03] z-50 overflow-y-auto transition-transform #{if @show, do: drawer_show_classes(@position), else: drawer_hide_classes(@position)} #{@class}"}
         tabindex="-1"
         aria-labelledby={"#{@id}-label"}
         phx-key="escape"
         phx-window-keydown={if @show, do: hide_drawer(@id), else: nil}
       >
         <!-- Header -->
-        <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between p-4 border-b border-white/5">
           <h5
             :if={@title}
             id={"#{@id}-label"}
-            class="text-lg font-semibold text-gray-900 dark:text-white"
+            class="text-lg font-semibold text-white"
           >
             {@title}
           </h5>
           <button
             type="button"
             phx-click={hide_drawer(@id)}
-            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+            class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-white rounded-lg text-sm p-1.5 inline-flex items-center hover:bg-white/5 hover:text-white"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     <!-- Footer -->
         <div
           :if={@footer != []}
-          class="flex items-center justify-end p-4 border-t border-gray-200 dark:border-gray-700 space-x-2"
+          class="flex items-center justify-end p-4 border-t border-white/5 space-x-2"
         >
           {render_slot(@footer)}
         </div>
@@ -151,23 +151,23 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       :if={@show}
       id={@id}
       tabindex="-1"
-      class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-full max-h-full bg-gray-900 bg-opacity-50 dark:bg-opacity-80 flex items-center justify-center"
+      class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-full max-h-full bg-gray-900 bg-opacity-50 bg-opacity-80 flex items-center justify-center"
       phx-click={if @backdrop_dismissible, do: hide_modal(@id), else: nil}
       phx-key="escape"
       phx-window-keydown={hide_modal(@id)}
     >
       <div class={"relative #{modal_size_classes(@size)} #{@class}"} phx-click="cancel_backdrop_click">
         <!-- Modal content -->
-        <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
+        <div class="relative bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
           <!-- Header -->
-          <div class="flex items-center justify-between p-4 md:p-5 border-b border-gray-200 dark:border-gray-700 rounded-t">
-            <h3 :if={@title} class="text-xl font-semibold text-gray-900 dark:text-white">
+          <div class="flex items-center justify-between p-4 md:p-5 border-b border-white/5 rounded-t">
+            <h3 :if={@title} class="text-xl font-semibold text-white">
               {@title}
             </h3>
             <button
               type="button"
               phx-click={hide_modal(@id)}
-              class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
+              class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-white rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center hover:bg-white/5 hover:text-white"
             >
               <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
                 <path
@@ -190,7 +190,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     <!-- Footer -->
           <div
             :if={@footer != []}
-            class="flex items-center justify-end p-4 md:p-5 border-t border-gray-200 dark:border-gray-700 rounded-b space-x-2"
+            class="flex items-center justify-end p-4 md:p-5 border-t border-white/5 rounded-b space-x-2"
           >
             {render_slot(@footer)}
           </div>
@@ -221,15 +221,15 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
       :if={@show}
       id={@id}
       tabindex="-1"
-      class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-full max-h-full bg-gray-900 bg-opacity-50 dark:bg-opacity-80 flex items-center justify-center"
+      class="fixed top-0 left-0 right-0 z-50 w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-full max-h-full bg-gray-900 bg-opacity-50 bg-opacity-80 flex items-center justify-center"
     >
       <div class="relative w-full max-w-md max-h-full">
-        <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
+        <div class="relative bg-white/[0.03] rounded-lg shadow bg-white/[0.03]">
           <!-- Close button -->
           <button
             type="button"
             phx-click={if @on_cancel, do: @on_cancel, else: hide_modal(@id)}
-            class="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
+            class="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-white rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center hover:bg-white/5 hover:text-white"
           >
             <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 14 14">
               <path
@@ -246,17 +246,17 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     <!-- Content -->
           <div class="p-6 text-center">
             <!-- Icon -->
-            <div class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200">
+            <div class="mx-auto mb-4 text-gray-400 w-12 h-12 text-gray-200">
               {confirmation_icon(@type)}
             </div>
             
     <!-- Title -->
-            <h3 class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">
+            <h3 class="mb-5 text-lg font-normal text-gray-400">
               {@title}
             </h3>
             
     <!-- Message -->
-            <p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mb-5 text-sm text-gray-400">
               {@message}
             </p>
             
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
               <button
                 type="button"
                 phx-click={if @on_cancel, do: @on_cancel, else: hide_modal(@id)}
-                class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600"
+                class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-white/5 text-sm font-medium px-5 py-2.5 hover:text-white focus:z-10 bg-white/5 text-gray-300 border-white/10 hover:text-white hover:bg-white/5 focus:ring-white/10"
               >
                 {@cancel_label}
               </button>
@@ -297,9 +297,9 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
     ~H"""
     <div
       :if={@show}
-      class={"fixed inset-0 bg-gray-900 bg-opacity-75 dark:bg-opacity-90 z-50 flex items-center justify-center #{@class}"}
+      class={"fixed inset-0 bg-gray-900 bg-opacity-75 bg-opacity-90 z-50 flex items-center justify-center #{@class}"}
     >
-      <div class="bg-white dark:bg-gray-800 rounded-lg p-8 flex flex-col items-center space-y-4">
+      <div class="bg-white/[0.03] rounded-lg p-8 flex flex-col items-center space-y-4">
         <!-- Spinner -->
         <svg class="animate-spin h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
         </svg>
         
     <!-- Message -->
-        <p class="text-lg font-medium text-gray-900 dark:text-white">
+        <p class="text-lg font-medium text-white">
           {@message}
         </p>
       </div>
@@ -397,10 +397,10 @@ defmodule PrismaticWeb.Components.Flowbite.ModalDrawer do
 
   defp confirmation_button_class(type) do
     case type do
-      :danger -> "bg-red-600 hover:bg-red-700 focus:ring-red-300 dark:focus:ring-red-800"
-      :warning -> "bg-amber-600 hover:bg-amber-700 focus:ring-amber-300 dark:focus:ring-amber-800"
-      :info -> "bg-blue-600 hover:bg-blue-700 focus:ring-blue-300 dark:focus:ring-blue-800"
-      _ -> "bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-300 dark:focus:ring-indigo-800"
+      :danger -> "bg-red-600 hover:bg-red-700 focus:ring-red-300 focus:ring-red-800"
+      :warning -> "bg-amber-600 hover:bg-amber-700 focus:ring-amber-300 focus:ring-amber-800"
+      :info -> "bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+      _ -> "bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-300 focus:ring-indigo-800"
     end
   end
 

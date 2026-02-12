@@ -87,18 +87,18 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
       
     <!-- Modal dialog -->
       <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-        <div class="relative transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+        <div class="relative transform overflow-hidden rounded-lg bg-white/[0.03] text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
           <!-- Header -->
-          <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+          <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="flex items-start justify-between mb-4">
-              <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium leading-6 text-white">
                 Create New Case
               </h3>
               <button
                 type="button"
                 phx-click="cancel"
                 phx-target={@myself}
-                class="rounded-md bg-white dark:bg-gray-800 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                class="rounded-md bg-white/[0.03] text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
                 <span class="sr-only">Close</span>
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -112,7 +112,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
               <div class="space-y-4">
                 <!-- Identifier -->
                 <div>
-                  <label for="identifier" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="identifier" class="block text-sm font-medium text-gray-300">
                     Identifier <span class="text-red-500">*</span>
                   </label>
                   <input
@@ -121,10 +121,10 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     id="identifier"
                     required
                     placeholder="email@example.com, IČO, phone, URL..."
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
                   <%= if Map.get(@changeset.errors, :identifier) do %>
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">
+                    <p class="mt-1 text-sm text-red-400">
                       {translate_error(Map.get(@changeset.errors, :identifier))}
                     </p>
                   <% end %>
@@ -132,14 +132,14 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                 
     <!-- Identifier Type -->
                 <div>
-                  <label for="identifier_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="identifier_type" class="block text-sm font-medium text-gray-300">
                     Identifier Type <span class="text-red-500">*</span>
                   </label>
                   <select
                     name="case[identifier_type]"
                     id="identifier_type"
                     required
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   >
                     <option value="email">Email</option>
                     <option value="ico">IČO (Czech Business ID)</option>
@@ -154,13 +154,13 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                 
     <!-- Priority -->
                 <div>
-                  <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="priority" class="block text-sm font-medium text-gray-300">
                     Priority
                   </label>
                   <select
                     name="case[priority]"
                     id="priority"
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   >
                     <option value="low">Low</option>
                     <option value="normal" selected>Normal</option>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                 
     <!-- Title (Optional) -->
                 <div>
-                  <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="title" class="block text-sm font-medium text-gray-300">
                     Title (Optional)
                   </label>
                   <input
@@ -179,13 +179,13 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     name="case[title]"
                     id="title"
                     placeholder="Investigation title..."
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
                 </div>
                 
     <!-- Description (Optional) -->
                 <div>
-                  <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="description" class="block text-sm font-medium text-gray-300">
                     Description (Optional)
                   </label>
                   <textarea
@@ -193,13 +193,13 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     id="description"
                     rows="3"
                     placeholder="Case description and notes..."
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   ></textarea>
                 </div>
                 
     <!-- Tags -->
                 <div>
-                  <label for="tags" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="tags" class="block text-sm font-medium text-gray-300">
                     Tags (comma-separated)
                   </label>
                   <input
@@ -207,16 +207,16 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     name="case[tags]"
                     id="tags"
                     placeholder="osint, email-investigation, high-priority"
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
-                  <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  <p class="mt-1 text-xs text-gray-400">
                     Separate multiple tags with commas
                   </p>
                 </div>
                 
     <!-- Assigned To (Optional) -->
                 <div>
-                  <label for="assigned_to" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label for="assigned_to" class="block text-sm font-medium text-gray-300">
                     Assigned To (Optional)
                   </label>
                   <input
@@ -224,7 +224,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                     name="case[assigned_to]"
                     id="assigned_to"
                     placeholder="analyst-1, team-alpha..."
-                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    class="mt-1 block w-full rounded-md border-white/10 bg-white/5 text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                   />
                 </div>
               </div>
@@ -241,7 +241,7 @@ defmodule PrismaticWeb.Investigation.Components.CaseForm do
                   type="button"
                   phx-click="cancel"
                   phx-target={@myself}
-                  class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-base font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-1 sm:mt-0 sm:text-sm"
+                  class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white/[0.03] px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:col-start-1 sm:mt-0 sm:text-sm"
                 >
                   Cancel
                 </button>

@@ -228,15 +228,15 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div class="min-h-screen bg-gray-950 p-6">
       <!-- Header -->
       <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Workflow Monitor
             </h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Real-time workflow orchestration monitoring and control
             </p>
           </div>
@@ -259,30 +259,30 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
       
     <!-- Metrics Summary -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Active Workflows</div>
-          <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Active Workflows</div>
+          <div class="text-2xl font-bold text-blue-400 mt-1">
             {@metrics.active_workflows}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Completed Today</div>
-          <div class="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Completed Today</div>
+          <div class="text-2xl font-bold text-green-400 mt-1">
             {@metrics.completed_today}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Avg Duration</div>
-          <div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Avg Duration</div>
+          <div class="text-2xl font-bold text-purple-400 mt-1">
             {format_duration(@metrics.avg_duration_ms)}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div class="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
-          <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+        <div class="bg-white/[0.03] rounded-lg shadow p-4">
+          <div class="text-sm text-gray-400">Success Rate</div>
+          <div class="text-2xl font-bold text-emerald-600 text-emerald-400 mt-1">
             {format_percentage(@metrics.success_rate)}
           </div>
         </div>
@@ -291,11 +291,11 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
     <!-- Main Content Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Sessions List -->
-        <div class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Active Sessions</h2>
+        <div class="lg:col-span-1 bg-white/[0.03] rounded-lg shadow">
+          <div class="p-4 border-b border-white/5">
+            <h2 class="text-lg font-semibold text-white">Active Sessions</h2>
           </div>
-          <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-[600px] overflow-y-auto">
+          <div class="divide-y divide-white/5 max-h-[600px] overflow-y-auto">
             <%= if Enum.empty?(@sessions) do %>
               <div class="p-8 text-center">
                 <svg
@@ -311,14 +311,14 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                   />
                 </svg>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-2 text-sm text-gray-400">
                   No active workflows
                 </p>
               </div>
             <% else %>
               <%= for session <- @sessions do %>
                 <div
-                  class={"p-4 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition #{if @selected_session && @selected_session.id == session.id, do: "bg-blue-50 dark:bg-blue-900/20", else: ""}"}
+                  class={"p-4 hover:bg-white/5 cursor-pointer transition #{if @selected_session && @selected_session.id == session.id, do: "bg-blue-50 bg-blue-500/10/20", else: ""}"}
                   phx-click="select_session"
                   phx-value-session_id={session.id}
                 >
@@ -326,11 +326,11 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                     <div class="flex-1 min-w-0">
                       <div class="flex items-center gap-2">
                         <span class={"w-2 h-2 rounded-full #{status_dot_class(session.status)}"}></span>
-                        <span class="font-mono text-sm text-gray-900 dark:text-white truncate">
+                        <span class="font-mono text-sm text-white truncate">
                           {short_id(session.id)}
                         </span>
                       </div>
-                      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 truncate">
+                      <p class="mt-1 text-sm text-gray-400 truncate">
                         {session.workflow_name || "Unnamed Workflow"}
                       </p>
                     </div>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                     </div>
                   </div>
                   <div class="mt-2">
-                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                    <div class="w-full bg-white/10 rounded-full h-1.5">
                       <div
                         class="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
                         style={"width: #{session.progress || 0}%"}
@@ -357,14 +357,14 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <div class="lg:col-span-2 space-y-6">
           <%= if @selected_session do %>
             <!-- Selected Session Detail -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-              <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <div class="bg-white/[0.03] rounded-lg shadow">
+              <div class="p-6 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    <h2 class="text-xl font-semibold text-white">
                       Workflow Details
                     </h2>
-                    <p class="mt-1 font-mono text-sm text-gray-500 dark:text-gray-400">
+                    <p class="mt-1 font-mono text-sm text-gray-400">
                       {@selected_session.id}
                     </p>
                   </div>
@@ -378,14 +378,14 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                 <!-- Progress Section -->
                 <div class="mb-6">
                   <div class="flex justify-between mb-2">
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span class="text-sm font-medium text-gray-300">
                       Progress
                     </span>
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {@selected_session.progress || 0}%
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                  <div class="w-full bg-white/10 rounded-full h-3">
                     <div
                       class="bg-blue-600 h-3 rounded-full transition-all duration-500"
                       style={"width: #{@selected_session.progress || 0}%"}
@@ -397,26 +397,26 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
     <!-- Session Info Grid -->
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Status</span>
+                    <span class="text-sm text-gray-400">Status</span>
                     <div class="mt-1">
                       {render_status_badge(assigns, @selected_session.status)}
                     </div>
                   </div>
                   <div>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Current Step</span>
-                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm text-gray-400">Current Step</span>
+                    <p class="mt-1 text-sm font-medium text-white">
                       {@selected_session.current_step || "N/A"}
                     </p>
                   </div>
                   <div>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Started</span>
-                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm text-gray-400">Started</span>
+                    <p class="mt-1 text-sm font-medium text-white">
                       {format_timestamp(@selected_session.started_at)}
                     </p>
                   </div>
                   <div>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Artifacts</span>
-                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm text-gray-400">Artifacts</span>
+                    <p class="mt-1 text-sm font-medium text-white">
                       {@selected_session.artifact_count || 0}
                     </p>
                   </div>
@@ -426,14 +426,14 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           <% end %>
           
     <!-- Activity Feed -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Activity Feed</h3>
+          <div class="bg-white/[0.03] rounded-lg shadow">
+            <div class="p-4 border-b border-white/5">
+              <h3 class="text-lg font-semibold text-white">Activity Feed</h3>
             </div>
-            <div class="divide-y divide-gray-200 dark:divide-gray-700 max-h-80 overflow-y-auto">
+            <div class="divide-y divide-white/5 max-h-80 overflow-y-auto">
               <%= if Enum.empty?(@activity_feed) do %>
                 <div class="p-8 text-center">
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     No recent activity. Events will appear here as workflows run.
                   </p>
                 </div>
@@ -441,9 +441,9 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                 <%= for event <- @activity_feed do %>
                   <div class="p-4 flex items-start gap-3">
                     <div class="flex-shrink-0">
-                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/10/30">
                         <svg
-                          class="w-4 h-4 text-blue-600 dark:text-blue-400"
+                          class="w-4 h-4 text-blue-400"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -458,8 +458,8 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
                       </span>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm text-gray-900 dark:text-white">{event.message}</p>
-                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      <p class="text-sm text-white">{event.message}</p>
+                      <p class="mt-1 text-xs text-gray-400">
                         {format_relative_time(event.timestamp)}
                       </p>
                     </div>
@@ -493,7 +493,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="pause_workflow"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-yellow-300 text-sm font-medium rounded-md text-yellow-700 bg-yellow-50 hover:bg-yellow-100 dark:border-yellow-600 dark:text-yellow-400 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-yellow-300 text-sm font-medium rounded-md text-yellow-700 bg-yellow-50 hover:bg-yellow-100 border-yellow-600 text-yellow-400 bg-yellow-500/10/20 hover:bg-yellow-900/30"
         >
           Pause
         </button>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           phx-click="cancel_workflow"
           phx-value-session_id={@selected_session.id}
           data-confirm="Are you sure you want to cancel this workflow?"
-          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 dark:border-red-600 dark:text-red-400 dark:bg-red-900/20 dark:hover:bg-red-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/10/20 hover:bg-red-900/30"
         >
           Cancel
         </button>
@@ -509,7 +509,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="resume_workflow"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-green-300 text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-600 dark:text-green-400 dark:bg-green-900/20 dark:hover:bg-green-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-green-300 text-sm font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 border-green-600 text-green-400 bg-green-500/10/20 hover:bg-green-900/30"
         >
           Resume
         </button>
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
           phx-click="cancel_workflow"
           phx-value-session_id={@selected_session.id}
           data-confirm="Are you sure you want to cancel this workflow?"
-          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 dark:border-red-600 dark:text-red-400 dark:bg-red-900/20 dark:hover:bg-red-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-red-300 text-sm font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 border-red-600 text-red-400 bg-red-500/10/20 hover:bg-red-900/30"
         >
           Cancel
         </button>
@@ -525,7 +525,7 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
         <button
           phx-click="view_artifacts"
           phx-value-session_id={@selected_session.id}
-          class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100 dark:border-blue-600 dark:text-blue-400 dark:bg-blue-900/20 dark:hover:bg-blue-900/30"
+          class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100 border-blue-600 text-blue-400 bg-blue-500/10/20 hover:bg-blue-900/30"
         >
           View Artifacts
         </button>
@@ -672,17 +672,17 @@ defmodule PrismaticWeb.WorkflowMonitorLive do
   defp status_dot_class(:cancelled), do: "bg-gray-500"
   defp status_dot_class(_), do: "bg-gray-400"
 
-  defp status_badge_class(:running), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp status_badge_class(:running), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class(:paused), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+  defp status_badge_class(:paused), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:completed), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+  defp status_badge_class(:completed), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp status_badge_class(:cancelled), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
   defp format_status(:running), do: "Running"
   defp format_status(:paused), do: "Paused"

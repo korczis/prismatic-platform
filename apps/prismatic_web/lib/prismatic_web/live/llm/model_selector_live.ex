@@ -121,17 +121,17 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
     ~H"""
     <div class="p-6 max-w-6xl mx-auto">
       <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 class="text-2xl font-bold text-white mb-2">
           LLM Model Selector
         </h1>
-        <p class="text-gray-600 dark:text-gray-400">
+        <p class="text-gray-400">
           Intelligent model routing powered by OpenRouter ($50 credit available)
         </p>
       </div>
       
     <!-- Token Pool Status -->
-      <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+      <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
+        <h2 class="text-lg font-semibold text-white mb-3">
           Token Pool Status
         </h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       
     <!-- Task Selection -->
       <div class="mb-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+        <h2 class="text-lg font-semibold text-white mb-3">
           1. Select Task Type
         </h2>
         <div class="flex flex-wrap gap-2">
@@ -172,7 +172,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
             <button
               phx-click="select_task"
               phx-value-task={task}
-              class={"px-4 py-2 rounded-lg font-medium transition-colors #{if @selected_task == task, do: "bg-blue-600 text-white", else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"}"}
+              class={"px-4 py-2 rounded-lg font-medium transition-colors #{if @selected_task == task, do: "bg-blue-600 text-white", else: "bg-white/10 text-gray-300 hover:bg-gray-300 hover:bg-white/5"}"}
             >
               {task_label(task)}
             </button>
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
     <!-- Recommended Models -->
       <div class="mb-6">
         <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-lg font-semibold text-white">
             2. Select Model (Recommended for {@selected_task})
           </h2>
           <button
@@ -199,17 +199,17 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
             <div
               phx-click="select_model"
               phx-value-model={model.id}
-              class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected_model == model.id, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-blue-300"}"}
+              class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected_model == model.id, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-blue-300"}"}
             >
               <div class="flex justify-between items-start mb-2">
-                <h3 class="font-semibold text-gray-900 dark:text-white">
+                <h3 class="font-semibold text-white">
                   {model.id}
                 </h3>
                 <span class={"px-2 py-1 text-xs rounded #{quality_badge_class(model.quality)}"}>
                   {model.quality}
                 </span>
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+              <div class="text-sm text-gray-400 space-y-1">
                 <div class="flex justify-between">
                   <span>Input:</span>
                   <span class="font-mono">${format_cost(model.cost_per_1k_input)}/1K</span>
@@ -233,21 +233,21 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       </div>
       
     <!-- Test Area -->
-      <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+      <div class="mb-6 p-4 bg-white/[0.03] rounded-lg">
+        <h2 class="text-lg font-semibold text-white mb-3">
           3. Test Selected Model
         </h2>
 
         <%= if @selected_model do %>
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Test Prompt
             </label>
             <textarea
               phx-change="update_prompt"
               name="prompt"
               rows="3"
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              class="w-full px-3 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
               placeholder="Enter a test prompt to verify the model works..."
             ><%= @test_prompt %></textarea>
           </div>
@@ -261,24 +261,24 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
           </button>
 
           <%= if @test_result do %>
-            <div class={"mt-4 p-4 rounded-lg #{if @test_result.success, do: "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800", else: "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"}"}>
+            <div class={"mt-4 p-4 rounded-lg #{if @test_result.success, do: "bg-green-50 bg-green-500/10/20 border border-green-500/20", else: "bg-red-50 bg-red-500/10/20 border border-red-500/20"}"}>
               <%= if @test_result.success do %>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                <div class="text-sm text-gray-400 mb-2">
                   <span class="font-medium">Model:</span> {@test_result.model}
                   <span class="ml-4 font-medium">Tokens:</span> {Map.get(@test_result.usage, "total_tokens") || "N/A"}
                 </div>
-                <div class="text-gray-900 dark:text-white whitespace-pre-wrap">
+                <div class="text-white whitespace-pre-wrap">
                   {@test_result.content}
                 </div>
               <% else %>
-                <div class="text-red-600 dark:text-red-400">
+                <div class="text-red-400">
                   <span class="font-medium">Error:</span> {@test_result.error}
                 </div>
               <% end %>
             </div>
           <% end %>
         <% else %>
-          <p class="text-gray-500 dark:text-gray-400">
+          <p class="text-gray-400">
             Select a model above to test it
           </p>
         <% end %>
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
       
     <!-- Error Display -->
       <%= if @error do %>
-        <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400">
+        <div class="p-4 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg text-red-400">
           {@error}
         </div>
       <% end %>
@@ -312,9 +312,9 @@ defmodule PrismaticWeb.LLM.ModelSelectorLive do
   defp task_label(:summarization), do: "Summary"
   defp task_label(:translation), do: "Translation"
 
-  defp quality_badge_class(:premium), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp quality_badge_class(:standard), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp quality_badge_class(:economy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp quality_badge_class(:premium), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp quality_badge_class(:standard), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp quality_badge_class(:economy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp speed_color(:fast), do: "text-green-600"
   defp speed_color(:medium), do: "text-yellow-600"

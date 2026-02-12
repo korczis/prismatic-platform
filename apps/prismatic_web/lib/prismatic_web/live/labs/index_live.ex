@@ -479,9 +479,9 @@ defmodule PrismaticWeb.Labs.IndexLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900" data-test="labs-index-live">
+    <div class="min-h-screen bg-gray-950" data-test="labs-index-live">
       <!-- Hero Section -->
-      <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 dark:from-blue-900 dark:via-indigo-900 dark:to-purple-900">
+      <div class="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 from-blue-900 via-indigo-900 to-purple-900">
         <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
               <.link
                 navigate="/labs/new"
-                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg text-indigo-700 bg-white hover:bg-white/[0.03]-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white"
               >
                 <.icon name="hero-plus-circle" class="w-5 h-5 mr-2" /> Create New Lab
               </.link>
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <!-- Decorative wave -->
         <div class="absolute bottom-0 left-0 right-0">
           <svg
-            class="w-full h-12 sm:h-16 text-gray-50 dark:text-gray-900"
+            class="w-full h-12 sm:h-16 text-gray-50 text-white"
             viewBox="0 0 1440 54"
             fill="currentColor"
             preserveAspectRatio="none"
@@ -560,10 +560,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Labs Tiles - Real Backend Showcase -->
       <div id="labs-tiles" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div class="text-center mb-12">
-          <h2 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h2 class="text-3xl font-bold text-white">
             Platform Feature Showcase
           </h2>
-          <p class="mt-4 text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+          <p class="mt-4 text-lg text-gray-400 max-w-3xl mx-auto">
             Interactive tiles demonstrating real backend functionality. Each tile connects to actual
             platform services - no stubs, no placeholders, no fake data.
           </p>
@@ -608,28 +608,28 @@ defmodule PrismaticWeb.Labs.IndexLive do
       </div>
       
     <!-- Footer CTA -->
-      <div class="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div class="lg:flex lg:items-center lg:justify-between">
             <div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h3 class="text-2xl font-bold text-white">
                 Ready to start experimenting?
               </h3>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-gray-400">
                 Create your first concept lab and begin developing cognitive models today.
               </p>
             </div>
             <div class="mt-6 lg:mt-0 flex flex-col sm:flex-row gap-4">
               <.link
                 navigate="/labs/new"
-                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 inline-flex items-center justify-center"
+                class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30 inline-flex items-center justify-center"
               >
                 Get Started
               </.link>
               <.link
                 href="https://docs.prismatic.io"
                 target="_blank"
-                class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700 inline-flex items-center justify-center"
+                class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10 inline-flex items-center justify-center"
               >
                 <.icon name="hero-book-open" class="w-4 h-4 mr-2" /> Documentation
               </.link>
@@ -643,21 +643,21 @@ defmodule PrismaticWeb.Labs.IndexLive do
 
   defp labs_stat_card(assigns) do
     color_classes = %{
-      "blue" => "text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30",
-      "green" => "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30",
-      "purple" => "text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30",
-      "amber" => "text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/30"
+      "blue" => "text-blue-400 bg-blue-500/10/30",
+      "green" => "text-green-400 bg-green-500/10/30",
+      "purple" => "text-purple-400 bg-purple-500/10/30",
+      "amber" => "text-amber-600 text-amber-400 bg-amber-500/10/30"
     }
 
     assigns = assign(assigns, :color_class, Map.get(color_classes, assigns.color, color_classes["blue"]))
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-shadow duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-shadow duration-200">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{@title}</p>
-          <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{@value}</p>
-          <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">{@description}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
+          <p class="mt-2 text-3xl font-bold text-white">{@value}</p>
+          <p class="mt-1 text-xs text-gray-500 text-gray-500">{@description}</p>
         </div>
         <div class={["p-3 rounded-xl", @color_class]}>
           <.icon name={@icon} class="w-6 h-6" />
@@ -729,16 +729,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile A: Epistemic Ping
   defp tile_epistemic_ping(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-beaker" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
+          <div class="w-10 h-10 bg-purple-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-beaker" class="w-5 h-5 text-purple-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Epistemic Ping</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Confidence scoring</p>
+            <h3 class="text-lg font-semibold text-white">Epistemic Ping</h3>
+            <p class="text-sm text-gray-400">Confidence scoring</p>
           </div>
         </div>
       </div>
@@ -746,14 +746,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="epistemic_ping" class="mb-4">
         <div class="mb-3">
-          <label for="claim" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="claim" class="block text-sm font-medium text-gray-300 mb-1">
             Claim Text
           </label>
           <textarea
             id="claim"
             name="claim"
             rows="2"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="Enter a claim to evaluate coherence..."
           ></textarea>
         </div>
@@ -781,10 +781,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+        <div class="bg-white/[0.03] rounded-lg p-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Confidence Score</span>
-            <span class="text-lg font-bold text-purple-600 dark:text-purple-400">
+            <span class="text-sm font-medium text-gray-300">Confidence Score</span>
+            <span class="text-lg font-bold text-purple-400">
               {@tile_state.result.confidence_score}
             </span>
           </div>
@@ -792,22 +792,22 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <span class={[
               "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
               case @tile_state.result.coherence_badge do
-                :coherent -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                :weak -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                :contradictory -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                :coherent -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                :weak -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                :contradictory -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
               end
             ]}>
               {String.capitalize(to_string(@tile_state.result.coherence_badge))}
             </span>
           </div>
-          <p class="text-sm text-gray-600 dark:text-gray-300">{@tile_state.result.reason}</p>
+          <p class="text-sm text-gray-300">{@tile_state.result.reason}</p>
         </div>
       <% end %>
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -817,16 +817,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile B: LLM Call Trace
   defp tile_llm_trace(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-cpu-chip" class="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          <div class="w-10 h-10 bg-blue-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-cpu-chip" class="w-5 h-5 text-blue-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">LLM Call Trace</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Provider telemetry</p>
+            <h3 class="text-lg font-semibold text-white">LLM Call Trace</h3>
+            <p class="text-sm text-gray-400">Provider telemetry</p>
           </div>
         </div>
       </div>
@@ -834,14 +834,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="llm_trace" class="mb-4">
         <div class="mb-3">
-          <label for="prompt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="prompt" class="block text-sm font-medium text-gray-300 mb-1">
             Short Prompt
           </label>
           <input
             type="text"
             id="prompt"
             name="prompt"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="Hello, how are you?"
           />
         </div>
@@ -869,29 +869,29 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
+        <div class="bg-white/[0.03] rounded-lg p-4 space-y-2">
           <div class="flex justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-300">Provider</span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">{@tile_state.result.provider}</span>
+            <span class="text-sm text-gray-300">Provider</span>
+            <span class="text-sm font-medium text-white">{@tile_state.result.provider}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-300">Latency</span>
-            <span class="text-sm font-medium text-gray-900 dark:text-white">{@tile_state.result.latency_ms}ms</span>
+            <span class="text-sm text-gray-300">Latency</span>
+            <span class="text-sm font-medium text-white">{@tile_state.result.latency_ms}ms</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-sm text-gray-600 dark:text-gray-300">Cache</span>
+            <span class="text-sm text-gray-300">Cache</span>
             <span class={[
               "text-sm font-medium",
               if(@tile_state.result.cache_status == :hit,
-                do: "text-green-600 dark:text-green-400",
-                else: "text-gray-600 dark:text-gray-300"
+                do: "text-green-400",
+                else: "text-gray-300"
               )
             ]}>
               {String.upcase(to_string(@tile_state.result.cache_status))}
             </span>
           </div>
-          <div class="pt-2 border-t border-gray-200 dark:border-gray-600">
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+          <div class="pt-2 border-t border-white/5">
+            <span class="text-xs text-gray-400">
               ID: {String.slice(@tile_state.result.request_id, 0, 8)}...
             </span>
           </div>
@@ -900,8 +900,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -911,16 +911,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile C: Blackboard Peek
   defp tile_blackboard_peek(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-clipboard-document-list" class="w-5 h-5 text-green-600 dark:text-green-400" />
+          <div class="w-10 h-10 bg-green-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-clipboard-document-list" class="w-5 h-5 text-green-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Blackboard Peek</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Frame events</p>
+            <h3 class="text-lg font-semibold text-white">Blackboard Peek</h3>
+            <p class="text-sm text-gray-400">Frame events</p>
           </div>
         </div>
       </div>
@@ -928,14 +928,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="blackboard_peek" class="mb-4">
         <div class="mb-3">
-          <label for="session_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="session_id" class="block text-sm font-medium text-gray-300 mb-1">
             Session ID
           </label>
           <input
             type="text"
             id="session_id"
             name="session_id"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-green-500 focus:ring-green-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="session_123"
           />
         </div>
@@ -963,20 +963,20 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 max-h-40 overflow-y-auto">
+        <div class="bg-white/[0.03] rounded-lg p-4 max-h-40 overflow-y-auto">
           <%= if @tile_state.result == [] do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-2">No frames found</p>
+            <p class="text-sm text-gray-400 text-center py-2">No frames found</p>
           <% else %>
             <div class="space-y-2">
               <%= for frame <- @tile_state.result do %>
                 <div class="text-xs border-l-2 border-green-400 pl-2">
                   <div class="flex justify-between items-start">
-                    <span class="font-medium text-green-600 dark:text-green-400">{frame.type}</span>
-                    <span class="text-gray-500 dark:text-gray-400">
+                    <span class="font-medium text-green-400">{frame.type}</span>
+                    <span class="text-gray-400">
                       {Calendar.strftime(frame.timestamp, "%H:%M:%S")}
                     </span>
                   </div>
-                  <p class="text-gray-600 dark:text-gray-300 mt-1">{frame.payload_excerpt}</p>
+                  <p class="text-gray-300 mt-1">{frame.payload_excerpt}</p>
                 </div>
               <% end %>
             </div>
@@ -986,8 +986,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -997,16 +997,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile D: Entity → Signal
   defp tile_entity_signal(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-magnifying-glass-circle" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <div class="w-10 h-10 bg-amber-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-magnifying-glass-circle" class="w-5 h-5 text-amber-600 text-amber-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Entity → Signal</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Fast classification</p>
+            <h3 class="text-lg font-semibold text-white">Entity → Signal</h3>
+            <p class="text-sm text-gray-400">Fast classification</p>
           </div>
         </div>
       </div>
@@ -1014,14 +1014,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="entity_signal" class="mb-4">
         <div class="mb-3">
-          <label for="entity" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="entity" class="block text-sm font-medium text-gray-300 mb-1">
             Entity (Email/Domain/IČO)
           </label>
           <input
             type="text"
             id="entity"
             name="entity"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-amber-500 focus:ring-amber-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="user@domain.com"
           />
         </div>
@@ -1049,31 +1049,31 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+        <div class="bg-white/[0.03] rounded-lg p-4">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Entity Type</span>
+            <span class="text-sm font-medium text-gray-300">Entity Type</span>
             <span class={[
               "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
               case @tile_state.result.entity_type do
-                :email -> "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-                :domain -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                :ico -> "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
-                :phone -> "bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-300"
-                _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                :email -> "bg-blue-100 text-blue-800 bg-blue-500/10/30 text-blue-300"
+                :domain -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                :ico -> "bg-purple-100 text-purple-800 bg-purple-500/10/30 text-purple-300"
+                :phone -> "bg-pink-100 text-pink-800 bg-pink-500/10/30 text-pink-300"
+                _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
               end
             ]}>
               {String.upcase(to_string(@tile_state.result.entity_type))}
             </span>
           </div>
           <div class="mb-3">
-            <span class="text-sm text-gray-600 dark:text-gray-300">Confidence: </span>
-            <span class="text-sm font-bold text-amber-600 dark:text-amber-400">{@tile_state.result.confidence}</span>
+            <span class="text-sm text-gray-300">Confidence: </span>
+            <span class="text-sm font-bold text-amber-600 text-amber-400">{@tile_state.result.confidence}</span>
           </div>
           <div>
-            <span class="text-sm text-gray-600 dark:text-gray-300 block mb-1">Signals:</span>
+            <span class="text-sm text-gray-300 block mb-1">Signals:</span>
             <div class="flex flex-wrap gap-1">
               <%= for signal <- @tile_state.result.signals do %>
-                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-200">
+                <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                   {signal}
                 </span>
               <% end %>
@@ -1084,8 +1084,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1095,21 +1095,21 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile E: Tenant Quota Check
   defp tile_tenant_quota(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-chart-pie" class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div class="w-10 h-10 bg-indigo-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-chart-pie" class="w-5 h-5 text-indigo-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Tenant Quota</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Resource usage</p>
+            <h3 class="text-lg font-semibold text-white">Tenant Quota</h3>
+            <p class="text-sm text-gray-400">Resource usage</p>
           </div>
         </div>
         <button
           phx-click="refresh_quota"
-          class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors"
           disabled={@tile_state.loading}
         >
           <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
@@ -1122,12 +1122,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <!-- Users Quota -->
           <div>
             <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600 dark:text-gray-300">Users</span>
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="text-gray-300">Users</span>
+              <span class="font-medium text-white">
                 {@tile_state.result.users_used}/{@tile_state.result.users_max}
               </span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
               <div
                 class="bg-blue-600 h-2 rounded-full"
                 style={"width: #{min(100, (@tile_state.result.users_used / @tile_state.result.users_max) * 100)}%"}
@@ -1139,12 +1139,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Cases Quota -->
           <div>
             <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600 dark:text-gray-300">Cases</span>
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="text-gray-300">Cases</span>
+              <span class="font-medium text-white">
                 {@tile_state.result.cases_used}/{@tile_state.result.cases_max}
               </span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
               <div
                 class="bg-green-600 h-2 rounded-full"
                 style={"width: #{min(100, (@tile_state.result.cases_used / @tile_state.result.cases_max) * 100)}%"}
@@ -1156,12 +1156,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Storage Quota -->
           <div>
             <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600 dark:text-gray-300">Storage</span>
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="text-gray-300">Storage</span>
+              <span class="font-medium text-white">
                 {@tile_state.result.storage_used_mb}/{@tile_state.result.storage_max_mb}MB
               </span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
               <div
                 class="bg-purple-600 h-2 rounded-full"
                 style={"width: #{min(100, (@tile_state.result.storage_used_mb / @tile_state.result.storage_max_mb) * 100)}%"}
@@ -1182,17 +1182,17 @@ defmodule PrismaticWeb.Labs.IndexLive do
               >
               </path>
             </svg>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading quota...</p>
+            <p class="mt-2 text-sm text-gray-400">Loading quota...</p>
           <% else %>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Click refresh to load quota data</p>
+            <p class="text-sm text-gray-400">Click refresh to load quota data</p>
           <% end %>
         </div>
       <% end %>
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1202,16 +1202,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile F: Replay Proof
   defp tile_replay_proof(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-clock" class="w-5 h-5 text-red-600 dark:text-red-400" />
+          <div class="w-10 h-10 bg-red-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-clock" class="w-5 h-5 text-red-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Replay Proof</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Timeline verification</p>
+            <h3 class="text-lg font-semibold text-white">Replay Proof</h3>
+            <p class="text-sm text-gray-400">Timeline verification</p>
           </div>
         </div>
       </div>
@@ -1219,14 +1219,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="replay_proof" class="mb-4">
         <div class="mb-3">
-          <label for="replay_session_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="replay_session_id" class="block text-sm font-medium text-gray-300 mb-1">
             Session ID
           </label>
           <input
             type="text"
             id="replay_session_id"
             name="session_id"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-red-500 focus:ring-red-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="session_456"
           />
         </div>
@@ -1254,19 +1254,19 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+        <div class="bg-white/[0.03] rounded-lg p-4">
           <!-- Summary -->
-          <div class="flex justify-between items-center mb-3 pb-2 border-b border-gray-200 dark:border-gray-600">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/5">
+            <span class="text-sm font-medium text-gray-300">
               Events: {@tile_state.result.total_events}
             </span>
             <div class="flex items-center">
               <%= if @tile_state.result.hash_verified do %>
-                <.icon name="hero-check-badge" class="w-5 h-5 text-green-600 dark:text-green-400 mr-1" />
-                <span class="text-xs text-green-600 dark:text-green-400">Verified</span>
+                <.icon name="hero-check-badge" class="w-5 h-5 text-green-400 mr-1" />
+                <span class="text-xs text-green-400">Verified</span>
               <% else %>
                 <.icon name="hero-x-mark" class="w-5 h-5 text-gray-400 mr-1" />
-                <span class="text-xs text-gray-500 dark:text-gray-400">No hash</span>
+                <span class="text-xs text-gray-400">No hash</span>
               <% end %>
             </div>
           </div>
@@ -1276,12 +1276,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <%= for event <- @tile_state.result.timeline do %>
               <div class="text-xs border-l-2 border-red-400 pl-2">
                 <div class="flex justify-between items-start">
-                  <span class="font-medium text-red-600 dark:text-red-400">{event.event}</span>
-                  <span class="text-gray-500 dark:text-gray-400">
+                  <span class="font-medium text-red-400">{event.event}</span>
+                  <span class="text-gray-400">
                     {Calendar.strftime(event.timestamp, "%H:%M:%S")}
                   </span>
                 </div>
-                <p class="text-gray-600 dark:text-gray-300 mt-1">{event.details}</p>
+                <p class="text-gray-300 mt-1">{event.details}</p>
               </div>
             <% end %>
           </div>
@@ -1290,8 +1290,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1301,16 +1301,16 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile G: Meilisearch Query
   defp tile_meilisearch_query(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-magnifying-glass" class="w-5 h-5 text-orange-600 dark:text-orange-400" />
+          <div class="w-10 h-10 bg-orange-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-magnifying-glass" class="w-5 h-5 text-orange-600 text-orange-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Meilisearch Query</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Search index</p>
+            <h3 class="text-lg font-semibold text-white">Meilisearch Query</h3>
+            <p class="text-sm text-gray-400">Search index</p>
           </div>
         </div>
       </div>
@@ -1318,14 +1318,14 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Input Form -->
       <form phx-submit="meilisearch_query" class="mb-4">
         <div class="mb-3">
-          <label for="meilisearch_query_input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label for="meilisearch_query_input" class="block text-sm font-medium text-gray-300 mb-1">
             Search Query
           </label>
           <input
             type="text"
             id="meilisearch_query_input"
             name="query"
-            class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+            class="block w-full rounded-lg border-white/10 shadow-sm focus:border-orange-500 focus:ring-orange-500 bg-white/5 border-white/5 text-white text-sm"
             placeholder="Enter search terms..."
           />
         </div>
@@ -1353,29 +1353,29 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Result Panel -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+        <div class="bg-white/[0.03] rounded-lg p-4">
           <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-gray-300">
               Results for "{@tile_state.result.query}"
             </span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs text-gray-400">
               {@tile_state.result.total_hits} hits in {@tile_state.result.search_time_ms}ms
             </span>
           </div>
           <div class="max-h-32 overflow-y-auto space-y-2">
             <%= if @tile_state.result.results == [] do %>
-              <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-2">No results found</p>
+              <p class="text-sm text-gray-400 text-center py-2">No results found</p>
             <% else %>
               <%= for result <- @tile_state.result.results do %>
                 <div class="text-xs border-l-2 border-orange-400 pl-2">
-                  <div class="font-medium text-orange-600 dark:text-orange-400">{Map.get(result, "title", "Untitled")}</div>
-                  <p class="text-gray-600 dark:text-gray-300 mt-1">{Map.get(result, "excerpt", "No description")}</p>
+                  <div class="font-medium text-orange-600 text-orange-400">{Map.get(result, "title", "Untitled")}</div>
+                  <p class="text-gray-300 mt-1">{Map.get(result, "excerpt", "No description")}</p>
                 </div>
               <% end %>
             <% end %>
           </div>
-          <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+          <div class="mt-2 pt-2 border-t border-white/5">
+            <span class="text-xs text-gray-400">
               Index: {@tile_state.result.index_name}
             </span>
           </div>
@@ -1384,8 +1384,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1395,21 +1395,21 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile H: System Health
   defp tile_system_health(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-heart" class="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+          <div class="w-10 h-10 bg-emerald-100 bg-emerald-500/10/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-heart" class="w-5 h-5 text-emerald-600 text-emerald-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">System Health</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Live metrics</p>
+            <h3 class="text-lg font-semibold text-white">System Health</h3>
+            <p class="text-sm text-gray-400">Live metrics</p>
           </div>
         </div>
         <button
           phx-click="system_health_check"
-          class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           disabled={@tile_state.loading}
         >
           <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
@@ -1424,9 +1424,9 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <span class={[
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               case @tile_state.result.status do
-                :healthy -> "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
-                :unhealthy -> "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                :healthy -> "bg-green-100 text-green-800 bg-green-500/10/30 text-green-300"
+                :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10/30 text-yellow-300"
+                :unhealthy -> "bg-red-100 text-red-800 bg-red-500/10/30 text-red-300"
               end
             ]}>
               {case @tile_state.result.status do
@@ -1440,26 +1440,26 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Metrics Grid -->
           <div class="grid grid-cols-2 gap-4">
             <div class="text-center">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">CPU Usage</div>
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+              <div class="text-xs text-gray-400 mb-1">CPU Usage</div>
+              <div class="text-lg font-bold text-white">
                 {Float.round(@tile_state.result.cpu_usage, 1)}%
               </div>
             </div>
             <div class="text-center">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Memory</div>
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+              <div class="text-xs text-gray-400 mb-1">Memory</div>
+              <div class="text-lg font-bold text-white">
                 {Float.round(@tile_state.result.memory_usage, 1)}%
               </div>
             </div>
             <div class="text-center">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Uptime</div>
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+              <div class="text-xs text-gray-400 mb-1">Uptime</div>
+              <div class="text-lg font-bold text-white">
                 {Float.round(@tile_state.result.uptime_hours, 1)}h
               </div>
             </div>
             <div class="text-center">
-              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Connections</div>
-              <div class="text-lg font-bold text-gray-900 dark:text-white">
+              <div class="text-xs text-gray-400 mb-1">Connections</div>
+              <div class="text-lg font-bold text-white">
                 {@tile_state.result.active_connections}
               </div>
             </div>
@@ -1468,12 +1468,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
     <!-- Disk Usage Bar -->
           <div>
             <div class="flex justify-between text-sm mb-1">
-              <span class="text-gray-600 dark:text-gray-300">Disk Usage</span>
-              <span class="font-medium text-gray-900 dark:text-white">
+              <span class="text-gray-300">Disk Usage</span>
+              <span class="font-medium text-white">
                 {Float.round(@tile_state.result.disk_usage, 1)}%
               </span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+            <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
               <div
                 class="bg-emerald-600 h-2 rounded-full transition-all duration-300"
                 style={"width: #{min(100, @tile_state.result.disk_usage)}%"}
@@ -1494,17 +1494,17 @@ defmodule PrismaticWeb.Labs.IndexLive do
               >
               </path>
             </svg>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Checking health...</p>
+            <p class="mt-2 text-sm text-gray-400">Checking health...</p>
           <% else %>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Click refresh to check system health</p>
+            <p class="text-sm text-gray-400">Click refresh to check system health</p>
           <% end %>
         </div>
       <% end %>
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1514,21 +1514,21 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile I: Audit Trail
   defp tile_audit_trail(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 bg-slate-100 dark:bg-slate-900/30 rounded-lg flex items-center justify-center">
-            <.icon name="hero-document-text" class="w-5 h-5 text-slate-600 dark:text-slate-400" />
+          <div class="w-10 h-10 bg-slate-100 bg-slate-900/30 rounded-lg flex items-center justify-center">
+            <.icon name="hero-document-text" class="w-5 h-5 text-slate-600 text-slate-400" />
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Audit Trail</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Recent events</p>
+            <h3 class="text-lg font-semibold text-white">Audit Trail</h3>
+            <p class="text-sm text-gray-400">Recent events</p>
           </div>
         </div>
         <button
           phx-click="refresh_audit_trail"
-          class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-slate-500"
+          class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-slate-500"
           disabled={@tile_state.loading}
         >
           <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
@@ -1539,33 +1539,33 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <%= if @tile_state.result do %>
         <div class="space-y-1">
           <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="text-sm font-medium text-gray-300">
               Recent Events
             </span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs text-gray-400">
               {@tile_state.result.total_events} total | {@tile_state.result.time_range}
             </span>
           </div>
           <div class="max-h-40 overflow-y-auto space-y-2">
             <%= if @tile_state.result.events == [] do %>
-              <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-4">No recent events</p>
+              <p class="text-sm text-gray-400 text-center py-4">No recent events</p>
             <% else %>
               <%= for event <- @tile_state.result.events do %>
                 <div class="text-xs border-l-2 border-slate-400 pl-3 py-1">
                   <div class="flex justify-between items-start">
                     <div class="flex-1">
-                      <div class="font-medium text-slate-600 dark:text-slate-400">
+                      <div class="font-medium text-slate-600 text-slate-400">
                         {event.action}
                       </div>
-                      <div class="text-gray-600 dark:text-gray-300 mt-1">
+                      <div class="text-gray-300 mt-1">
                         {event.details}
                       </div>
                     </div>
                     <div class="ml-2 text-right">
-                      <div class="text-gray-500 dark:text-gray-400">
+                      <div class="text-gray-400">
                         {Calendar.strftime(event.timestamp, "%H:%M:%S")}
                       </div>
-                      <div class="text-xs text-gray-400 dark:text-gray-500">
+                      <div class="text-xs text-gray-500">
                         {event.user}
                       </div>
                     </div>
@@ -1587,17 +1587,17 @@ defmodule PrismaticWeb.Labs.IndexLive do
               >
               </path>
             </svg>
-            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading audit trail...</p>
+            <p class="mt-2 text-sm text-gray-400">Loading audit trail...</p>
           <% else %>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Click refresh to load recent audit events</p>
+            <p class="text-sm text-gray-400">Click refresh to load recent audit events</p>
           <% end %>
         </div>
       <% end %>
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-4">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-4">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>
@@ -1607,13 +1607,13 @@ defmodule PrismaticWeb.Labs.IndexLive do
   # Tile J: Visitor Intelligence - Real-time visitor tracking with Phoenix Channel
   defp tile_visitor_intelligence(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl transition-all duration-200">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
       <!-- Tile Header with Live Connection Count -->
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center">
           <div class="relative">
-            <div class="w-10 h-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg flex items-center justify-center">
-              <.icon name="hero-user-group" class="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
+            <div class="w-10 h-10 bg-cyan-500/10/30 rounded-lg flex items-center justify-center">
+              <.icon name="hero-user-group" class="w-5 h-5 text-cyan-600 text-cyan-400" />
             </div>
             <!-- Live connection indicator -->
             <%= if @visitor_connections.count > 0 do %>
@@ -1626,10 +1626,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <% end %>
           </div>
           <div class="ml-3">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Visitor Intelligence</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="text-lg font-semibold text-white">Visitor Intelligence</h3>
+            <p class="text-sm text-gray-400">
               <%= if @visitor_connections.count > 0 do %>
-                <span class="text-green-600 dark:text-green-400">{@visitor_connections.count} connected</span>
+                <span class="text-green-400">{@visitor_connections.count} connected</span>
               <% else %>
                 Real-time tracking
               <% end %>
@@ -1638,19 +1638,19 @@ defmodule PrismaticWeb.Labs.IndexLive do
         </div>
         <div class="flex items-center gap-2">
           <%= if @tile_state.streaming do %>
-            <span class="flex items-center text-xs text-green-600 dark:text-green-400">
+            <span class="flex items-center text-xs text-green-400">
               <span class="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span> LIVE
             </span>
             <button
               phx-click="visitor_intelligence_stop_stream"
-              class="p-2 text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-red-500"
+              class="p-2 text-red-400 hover:text-red-600 hover:text-red-300 transition-colors rounded-lg hover:bg-red-50 hover:bg-red-900/30 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
               <.icon name="hero-stop" class="w-4 h-4" />
             </button>
           <% else %>
             <button
               phx-click="visitor_intelligence_stream"
-              class="p-2 text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-900/30 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              class="p-2 text-cyan-400 hover:text-cyan-600 hover:text-cyan-300 transition-colors rounded-lg hover:bg-cyan-50 hover:bg-cyan-900/30 focus:outline-none focus:ring-2 focus:ring-cyan-500"
               disabled={@tile_state.loading}
             >
               <.icon name="hero-play" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
@@ -1658,7 +1658,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
           <button
             phx-click="visitor_intelligence_stats"
-            class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             disabled={@tile_state.loading}
           >
             <.icon name="hero-arrow-path" class={if @tile_state.loading, do: "w-4 h-4 animate-spin", else: "w-4 h-4"} />
@@ -1671,7 +1671,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
         <a
           href="/labs/visitor-intelligence/demo"
           target="_blank"
-          class="w-full inline-flex justify-center items-center px-4 py-2 border-2 border-cyan-500 text-sm font-medium rounded-lg text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-900/30 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 transition-colors"
+          class="w-full inline-flex justify-center items-center px-4 py-2 border-2 border-cyan-500 text-sm font-medium rounded-lg text-cyan-700 text-cyan-300 bg-cyan-50 bg-cyan-900/30 hover:bg-cyan-100 hover:bg-cyan-900/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 transition-colors"
         >
           <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4 mr-2" /> Open Demo in New Window
         </a>
@@ -1679,12 +1679,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Live Connections Panel -->
       <%= if @visitor_connections.count > 0 do %>
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 mb-4 border border-green-200 dark:border-green-800">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-3 mb-4 border border-green-500/20">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-green-700 dark:text-green-300 flex items-center">
+            <span class="text-xs font-medium text-green-300 flex items-center">
               <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span> Live Connections
             </span>
-            <span class="text-xs text-green-600 dark:text-green-400">
+            <span class="text-xs text-green-400">
               {@visitor_connections.count} active
             </span>
           </div>
@@ -1692,12 +1692,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
             <%= for visitor <- Enum.take(@visitor_connections.visitors, 5) do %>
               <.link
                 navigate={"/labs/visitor-intelligence/detail/#{visitor.visitor_id}"}
-                class="flex items-center justify-between text-xs p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors cursor-pointer"
+                class="flex items-center justify-between text-xs p-1.5 rounded hover:bg-green-100 hover:bg-green-900/40 transition-colors cursor-pointer"
               >
-                <span class="font-mono text-green-800 dark:text-green-200 truncate max-w-[120px]">
+                <span class="font-mono text-green-800 text-green-300 truncate max-w-[120px]">
                   {String.slice(visitor.visitor_id || "unknown", 0, 16)}...
                 </span>
-                <span class="text-green-600 dark:text-green-400">
+                <span class="text-green-400">
                   <.icon name="hero-chevron-right" class="w-3 h-3" />
                 </span>
               </.link>
@@ -1708,10 +1708,10 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Recent Events (from PubSub) -->
       <%= if @recent_visitors != [] do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 mb-4">
+        <div class="bg-white/[0.03] rounded-lg p-3 mb-4">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Recent Events</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs font-medium text-gray-300">Recent Events</span>
+            <span class="text-xs text-gray-400">
               {length(@recent_visitors)} events
             </span>
           </div>
@@ -1721,11 +1721,11 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 <div class="flex justify-between items-start">
                   <.link
                     navigate={"/labs/visitor-intelligence/detail/#{Map.get(event, :visitor_id) || event.visitor_id}"}
-                    class="font-medium text-cyan-600 dark:text-cyan-400 hover:underline"
+                    class="font-medium text-cyan-600 text-cyan-400 hover:underline"
                   >
                     {Map.get(event, :type) || event.type || "event"}
                   </.link>
-                  <span class="text-gray-500 dark:text-gray-400">
+                  <span class="text-gray-400">
                     <%= if Map.get(event, :timestamp) || event.timestamp do %>
                       {Calendar.strftime(Map.get(event, :timestamp) || event.timestamp, "%H:%M:%S")}
                     <% else %>
@@ -1733,7 +1733,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                     <% end %>
                   </span>
                 </div>
-                <p class="text-gray-600 dark:text-gray-300 truncate">
+                <p class="text-gray-300 truncate">
                   {String.slice(Map.get(event, :visitor_id) || event.visitor_id || "unknown", 0, 20)}...
                 </p>
               </div>
@@ -1744,19 +1744,19 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Stats or Lookup Results -->
       <%= if @tile_state.result do %>
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+        <div class="bg-white/[0.03] rounded-lg p-3">
           <!-- Stats Summary -->
           <%= if Map.get(@tile_state.result, :stats) do %>
             <div class="grid grid-cols-2 gap-3">
               <div class="text-center">
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Sessions</div>
-                <div class="text-lg font-bold text-cyan-600 dark:text-cyan-400">
+                <div class="text-xs text-gray-400 mb-1">Sessions</div>
+                <div class="text-lg font-bold text-cyan-600 text-cyan-400">
                   {get_in(@tile_state.result, [:stats, :active_sessions]) || 0}
                 </div>
               </div>
               <div class="text-center">
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Companies</div>
-                <div class="text-lg font-bold text-cyan-600 dark:text-cyan-400">
+                <div class="text-xs text-gray-400 mb-1">Companies</div>
+                <div class="text-lg font-bold text-cyan-600 text-cyan-400">
                   {get_in(@tile_state.result, [:stats, :companies_identified]) || 0}
                 </div>
               </div>
@@ -1767,30 +1767,30 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <%= if Map.get(@tile_state.result, :lookup) do %>
             <div class="space-y-2">
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">IP</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white font-mono">
+                <span class="text-sm text-gray-300">IP</span>
+                <span class="text-sm font-medium text-white font-mono">
                   {get_in(@tile_state.result, [:lookup, :ip_address])}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Company</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">Company</span>
+                <span class="text-sm font-medium text-white">
                   {get_in(@tile_state.result, [:lookup, :company]) || "Unknown"}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Risk</span>
+                <span class="text-sm text-gray-300">Risk</span>
                 <span class={[
                   "text-sm font-bold",
                   cond do
                     (get_in(@tile_state.result, [:lookup, :risk_score]) || 0) < 0.3 ->
-                      "text-green-600 dark:text-green-400"
+                      "text-green-400"
 
                     (get_in(@tile_state.result, [:lookup, :risk_score]) || 0) < 0.6 ->
-                      "text-yellow-600 dark:text-yellow-400"
+                      "text-yellow-400"
 
                     true ->
-                      "text-red-600 dark:text-red-400"
+                      "text-red-400"
                   end
                 ]}>
                   {Float.round((get_in(@tile_state.result, [:lookup, :risk_score]) || 0) * 100, 1)}%
@@ -1812,9 +1812,9 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 >
                 </path>
               </svg>
-              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+              <p class="mt-2 text-sm text-gray-400">Loading...</p>
             <% else %>
-              <p class="text-sm text-gray-500 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Open demo to start tracking visitors
               </p>
             <% end %>
@@ -1824,8 +1824,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
       
     <!-- Error State -->
       <%= if @tile_state.error do %>
-        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-3 mt-3">
-          <p class="text-sm text-red-600 dark:text-red-400">{@tile_state.error}</p>
+        <div class="bg-red-50 bg-red-500/10/30 border border-red-200 border-red-700 rounded-lg p-3 mt-3">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
         </div>
       <% end %>
     </div>

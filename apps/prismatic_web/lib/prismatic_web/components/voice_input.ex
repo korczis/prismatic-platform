@@ -216,18 +216,18 @@ defmodule PrismaticWeb.Components.VoiceInput do
   def voice_settings(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg",
+      "bg-white/[0.03] rounded-lg border border-white/5 shadow-lg",
       "transition-all duration-200",
       unless(@open, do: "hidden")
     ]}>
       <!-- Header -->
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="px-6 py-4 border-b border-white/5">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Voice Settings</h3>
+          <h3 class="text-lg font-semibold text-white">Voice Settings</h3>
           <button
             type="button"
             phx-click="close_voice_settings"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            class="text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors"
           >
             <.icon name="hero-x-mark" class="w-5 h-5" />
           </button>
@@ -241,11 +241,11 @@ defmodule PrismaticWeb.Components.VoiceInput do
           <div class="flex-1">
             <label
               for="auto-send-toggle"
-              class="text-sm font-medium text-gray-900 dark:text-white"
+              class="text-sm font-medium text-white"
             >
               Auto-send after transcription
             </label>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-xs text-gray-400 mt-1">
               Automatically send message when speech-to-text completes
             </p>
           </div>
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
               phx-click="toggle_auto_send"
               class="sr-only peer"
             />
-            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 peer-focus:ring-indigo-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-indigo-600">
             </div>
           </label>
         </div>
@@ -267,11 +267,11 @@ defmodule PrismaticWeb.Components.VoiceInput do
           <div class="flex-1">
             <label
               for="auto-play-toggle"
-              class="text-sm font-medium text-gray-900 dark:text-white"
+              class="text-sm font-medium text-white"
             >
               Auto-play AI responses
             </label>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-xs text-gray-400 mt-1">
               Automatically play text-to-speech for AI responses
             </p>
           </div>
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
               phx-click="toggle_auto_play"
               class="sr-only peer"
             />
-            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 peer-focus:ring-indigo-800 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-indigo-600">
             </div>
           </label>
         </div>
@@ -292,14 +292,14 @@ defmodule PrismaticWeb.Components.VoiceInput do
         <div>
           <label
             for="language-select"
-            class="block text-sm font-medium text-gray-900 dark:text-white mb-2"
+            class="block text-sm font-medium text-white mb-2"
           >
             Language
           </label>
           <select
             id="language-select"
             phx-change="update_language"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="en-US" selected={@language == "en-US"}>English (US)</option>
             <option value="en-GB" selected={@language == "en-GB"}>English (UK)</option>
@@ -314,14 +314,14 @@ defmodule PrismaticWeb.Components.VoiceInput do
         <div>
           <label
             for="voice-select"
-            class="block text-sm font-medium text-gray-900 dark:text-white mb-2"
+            class="block text-sm font-medium text-white mb-2"
           >
             Voice
           </label>
           <select
             id="voice-select"
             phx-change="update_voice"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="default" selected={@voice == "default"}>Default</option>
             <option value="alloy" selected={@voice == "alloy"}>Alloy</option>
@@ -335,19 +335,19 @@ defmodule PrismaticWeb.Components.VoiceInput do
       </div>
       
     <!-- Footer Actions -->
-      <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-700 rounded-b-lg">
+      <div class="px-6 py-4 bg-white/[0.03] border-t border-white/5 rounded-b-lg">
         <div class="flex items-center justify-end gap-3">
           <button
             type="button"
             phx-click="reset_voice_settings"
-            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
+            class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5 focus:ring-white/10"
           >
             Reset to Defaults
           </button>
           <button
             type="button"
             phx-click="close_voice_settings"
-            class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:focus:ring-indigo-800"
+            class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-300 bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-800"
           >
             Done
           </button>
@@ -380,7 +380,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
       phx-click="toggle_audio_playback"
       class={[
         "inline-flex items-center justify-center rounded-full transition-all duration-200",
-        "hover:bg-gray-100 dark:hover:bg-gray-700",
+        "hover:bg-white/5",
         playback_size_class(@size)
       ]}
       aria-label={if @playing, do: "Pause audio", else: "Play audio"}
@@ -388,15 +388,15 @@ defmodule PrismaticWeb.Components.VoiceInput do
       <%= if @playing do %>
         <!-- Pause icon with animation bars -->
         <div class="flex items-center gap-0.5">
-          <div class="w-0.5 h-3 bg-indigo-600 dark:bg-indigo-400 animate-pulse"></div>
-          <div class="w-0.5 h-3 bg-indigo-600 dark:bg-indigo-400 animate-pulse delay-75"></div>
-          <div class="w-0.5 h-3 bg-indigo-600 dark:bg-indigo-400 animate-pulse delay-150"></div>
+          <div class="w-0.5 h-3 bg-indigo-600 bg-indigo-400 animate-pulse"></div>
+          <div class="w-0.5 h-3 bg-indigo-600 bg-indigo-400 animate-pulse delay-75"></div>
+          <div class="w-0.5 h-3 bg-indigo-600 bg-indigo-400 animate-pulse delay-150"></div>
         </div>
       <% else %>
         <!-- Speaker icon -->
         <.icon
           name="hero-speaker-wave"
-          class={Enum.join(["text-gray-500 dark:text-gray-400", icon_size_class(@size)], " ")}
+          class={Enum.join(["text-gray-400", icon_size_class(@size)], " ")}
         />
       <% end %>
     </button>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.Components.VoiceInput do
       <button
         type="button"
         phx-click="open_voice_settings"
-        class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
+        class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300 transition-colors rounded-lg hover:bg-white/5"
         aria-label="Voice settings"
       >
         <.icon name="hero-cog-6-tooth" class="w-4 h-4" />
@@ -459,8 +459,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
     [
       base_button_class(size),
       "bg-gray-100 text-gray-600 hover:bg-gray-200",
-      "dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600",
-      "focus:ring-gray-300 dark:focus:ring-gray-600"
+      "bg-white/5 text-gray-300 hover:bg-white/5",
+      "focus:ring-white/10"
     ]
   end
 
@@ -468,8 +468,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
     [
       base_button_class(size),
       "bg-red-100 text-red-600 hover:bg-red-200",
-      "dark:bg-red-900 dark:text-red-300 dark:hover:bg-red-800",
-      "focus:ring-red-300 dark:focus:ring-red-800"
+      "bg-red-500/10 text-red-300 hover:bg-red-800",
+      "focus:ring-red-300 focus:ring-red-800"
     ]
   end
 
@@ -477,8 +477,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
     [
       base_button_class(size),
       "bg-indigo-100 text-indigo-600",
-      "dark:bg-indigo-900 dark:text-indigo-300",
-      "focus:ring-indigo-300 dark:focus:ring-indigo-800",
+      "bg-indigo-500/10 text-indigo-300",
+      "focus:ring-indigo-300 focus:ring-indigo-800",
       "cursor-wait"
     ]
   end
@@ -487,8 +487,8 @@ defmodule PrismaticWeb.Components.VoiceInput do
     [
       base_button_class(size),
       "bg-red-100 text-red-600 hover:bg-red-200",
-      "dark:bg-red-900 dark:text-red-300 dark:hover:bg-red-800",
-      "focus:ring-red-300 dark:focus:ring-red-800"
+      "bg-red-500/10 text-red-300 hover:bg-red-800",
+      "focus:ring-red-300 focus:ring-red-800"
     ]
   end
 

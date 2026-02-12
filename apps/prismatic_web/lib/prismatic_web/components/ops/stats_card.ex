@@ -15,9 +15,9 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
   @spec stats_card(term()) :: term()
   def stats_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">
+        <h3 class="text-sm font-medium text-gray-400">
           {@title}
         </h3>
         <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(@status)}"}>
@@ -26,7 +26,7 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
       </div>
 
       <div class="mt-3 flex items-baseline">
-        <p class="text-3xl font-semibold text-gray-900 dark:text-white">
+        <p class="text-3xl font-semibold text-white">
           {@value}{@unit}
         </p>
         <p class={"ml-2 flex items-baseline text-sm font-semibold #{trend_color(@trend)}"}>
@@ -48,7 +48,7 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
         </p>
       </div>
 
-      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+      <p class="mt-1 text-xs text-gray-400">
         7-day trend
       </p>
     </div>
@@ -56,9 +56,9 @@ defmodule PrismaticWeb.Components.Ops.StatsCard do
   end
 
   defp status_color("improving"), do: "bg-green-100 text-green-800"
-  defp status_color("stable"), do: "bg-gray-100 text-gray-800"
+  defp status_color("stable"), do: "bg-gray-100 text-gray-200"
   defp status_color("degrading"), do: "bg-red-100 text-red-800"
-  defp status_color(_), do: "bg-gray-100 text-gray-800"
+  defp status_color(_), do: "bg-gray-100 text-gray-200"
 
   defp trend_color(trend) when trend > 0, do: "text-green-600"
   defp trend_color(trend) when trend < 0, do: "text-red-600"

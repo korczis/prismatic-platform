@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- Page Header -->
-  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="bg-white/[0.03] border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex items-center justify-between">
         <div>
           <div class="flex items-center gap-3">
             <.link
               navigate={~p"/osint/investigate/#{@investigation.id}"}
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -18,17 +18,17 @@
                 />
               </svg>
             </.link>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               {@person_data.basic_info.name}
             </h1>
           </div>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Comprehensive person intelligence profile
           </p>
         </div>
         <button
           phx-click="refresh_data"
-          class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+          class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
         >
           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -46,7 +46,7 @@
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Tabs Navigation -->
-    <div class="mb-8 border-b border-gray-200 dark:border-gray-700">
+    <div class="mb-8 border-b border-white/5">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs">
         <button
           phx-click="change_tab"
@@ -152,8 +152,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Basic Info Card -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+              <h3 class="text-lg font-semibold text-white mb-4">
                 Basic Information
               </h3>
 
@@ -163,7 +163,7 @@
                     <img
                       src={hd(@person_data.basic_info.photos)}
                       alt={@person_data.basic_info.name}
-                      class="w-32 h-32 rounded-full object-cover border-4 border-gray-200 dark:border-gray-700"
+                      class="w-32 h-32 rounded-full object-cover border-4 border-white/5"
                     />
                   </div>
                 <% end %>
@@ -171,10 +171,10 @@
                 <dl class="space-y-2">
                   <%= if @person_data.basic_info.birth_date do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Birth Date
                       </dt>
-                      <dd class="text-sm text-gray-900 dark:text-white">
+                      <dd class="text-sm text-white">
                         {format_date(@person_data.basic_info.birth_date)}
                       </dd>
                     </div>
@@ -182,10 +182,10 @@
 
                   <%= if @person_data.basic_info.location do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Location
                       </dt>
-                      <dd class="text-sm text-gray-900 dark:text-white">
+                      <dd class="text-sm text-white">
                         {@person_data.basic_info.location}
                       </dd>
                     </div>
@@ -193,10 +193,10 @@
 
                   <%= if @person_data.basic_info.occupation do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Occupation
                       </dt>
-                      <dd class="text-sm text-gray-900 dark:text-white">
+                      <dd class="text-sm text-white">
                         {@person_data.basic_info.occupation}
                       </dd>
                     </div>
@@ -204,10 +204,10 @@
 
                   <%= if length(@person_data.basic_info.aliases) > 0 do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Known Aliases
                       </dt>
-                      <dd class="text-sm text-gray-900 dark:text-white">
+                      <dd class="text-sm text-white">
                         {Enum.join(@person_data.basic_info.aliases, ", ")}
                       </dd>
                     </div>
@@ -219,11 +219,11 @@
           <!-- Quick Stats -->
           <div class="lg:col-span-2">
             <div class="grid grid-cols-2 gap-4">
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
                 <div class="flex items-center">
-                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
                     <svg
-                      class="w-6 h-6 text-blue-600 dark:text-blue-400"
+                      class="w-6 h-6 text-blue-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -237,19 +237,19 @@
                     </svg>
                   </div>
                   <div class="ml-4">
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p class="text-2xl font-bold text-white">
                       {length(@person_data.business.companies)}
                     </p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Business Connections</p>
+                    <p class="text-sm text-gray-400">Business Connections</p>
                   </div>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
                 <div class="flex items-center">
-                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-red-100 dark:bg-red-900 flex items-center justify-center">
+                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-red-500/10 flex items-center justify-center">
                     <svg
-                      class="w-6 h-6 text-red-600 dark:text-red-400"
+                      class="w-6 h-6 text-red-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -263,19 +263,19 @@
                     </svg>
                   </div>
                   <div class="ml-4">
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p class="text-2xl font-bold text-white">
                       {length(@person_data.legal.court_cases)}
                     </p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Legal Proceedings</p>
+                    <p class="text-sm text-gray-400">Legal Proceedings</p>
                   </div>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
                 <div class="flex items-center">
-                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900 flex items-center justify-center">
+                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center">
                     <svg
-                      class="w-6 h-6 text-green-600 dark:text-green-400"
+                      class="w-6 h-6 text-green-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -289,19 +289,19 @@
                     </svg>
                   </div>
                   <div class="ml-4">
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p class="text-2xl font-bold text-white">
                       {length(@person_data.media.news_mentions)}
                     </p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Media Mentions</p>
+                    <p class="text-sm text-gray-400">Media Mentions</p>
                   </div>
                 </div>
               </div>
 
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
                 <div class="flex items-center">
-                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900 flex items-center justify-center">
+                  <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center">
                     <svg
-                      class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                      class="w-6 h-6 text-purple-400"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -315,10 +315,10 @@
                     </svg>
                   </div>
                   <div class="ml-4">
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p class="text-2xl font-bold text-white">
                       {length(@person_data.relationships)}
                     </p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Known Relationships</p>
+                    <p class="text-sm text-gray-400">Known Relationships</p>
                   </div>
                 </div>
               </div>
@@ -328,15 +328,15 @@
       <% end %>
       <!-- Political Tab -->
       <%= if @active_tab == "political" do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Political Affiliations & Activity
           </h3>
 
           <%= if @person_data.political.party do %>
-            <div class="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <p class="text-sm font-medium text-blue-900 dark:text-blue-300">Current Party</p>
-              <p class="text-xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="mb-6 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+              <p class="text-sm font-medium text-blue-900 text-blue-300">Current Party</p>
+              <p class="text-xl font-bold text-blue-400">
                 {@person_data.political.party}
               </p>
             </div>
@@ -344,15 +344,15 @@
 
           <%= if length(@person_data.political.positions) > 0 do %>
             <div class="mb-6">
-              <h4 class="text-md font-semibold text-gray-900 dark:text-white mb-3">
+              <h4 class="text-md font-semibold text-white mb-3">
                 Current Positions
               </h4>
               <div class="space-y-2">
                 <%= for position <- @person_data.political.positions do %>
-                  <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                    <p class="font-medium text-gray-900 dark:text-white">{position["title"]}</p>
+                  <div class="p-3 bg-white/[0.03] rounded-lg">
+                    <p class="font-medium text-white">{position["title"]}</p>
                     <%= if position["organization"] do %>
-                      <p class="text-sm text-gray-600 dark:text-gray-400">
+                      <p class="text-sm text-gray-400">
                         {position["organization"]}
                       </p>
                     <% end %>
@@ -365,28 +365,28 @@
       <% end %>
       <!-- Business Tab -->
       <%= if @active_tab == "business" do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Business Connections & Corporate Roles
           </h3>
 
           <%= if length(@person_data.business.companies) > 0 do %>
             <div class="space-y-4">
               <%= for company <- @person_data.business.companies do %>
-                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="p-4 border border-white/5 rounded-lg">
                   <div class="flex items-start justify-between">
                     <div>
-                      <h4 class="font-semibold text-gray-900 dark:text-white">
+                      <h4 class="font-semibold text-white">
                         {company["name"]}
                       </h4>
                       <%= if company["ico"] do %>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                        <p class="text-sm text-gray-400">
                           IČO: {company["ico"]}
                         </p>
                       <% end %>
                     </div>
                     <%= if company["role"] do %>
-                      <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
+                      <span class="px-3 py-1 bg-blue-500/10 text-blue-800 text-blue-300 rounded-full text-sm">
                         {company["role"]}
                       </span>
                     <% end %>
@@ -395,36 +395,36 @@
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-600 dark:text-gray-400">No business connections found.</p>
+            <p class="text-gray-400">No business connections found.</p>
           <% end %>
         </div>
       <% end %>
       <!-- Legal Tab -->
       <%= if @active_tab == "legal" do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Legal Proceedings & Court Cases
           </h3>
 
           <%= if length(@person_data.legal.court_cases) > 0 do %>
             <div class="space-y-4">
               <%= for case <- @person_data.legal.court_cases do %>
-                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="p-4 border border-white/5 rounded-lg">
                   <div class="flex items-start justify-between mb-2">
-                    <h4 class="font-semibold text-gray-900 dark:text-white">
+                    <h4 class="font-semibold text-white">
                       {case["case_number"] || "Unknown Case"}
                     </h4>
                     <%= if case["status"] do %>
-                      <span class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-full text-sm">
+                      <span class="px-3 py-1 bg-yellow-500/10 text-yellow-300 rounded-full text-sm">
                         {case["status"]}
                       </span>
                     <% end %>
                   </div>
                   <%= if case["court"] do %>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Court: {case["court"]}</p>
+                    <p class="text-sm text-gray-400">Court: {case["court"]}</p>
                   <% end %>
                   <%= if case["date"] do %>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <p class="text-sm text-gray-400">
                       Date: {format_date(case["date"])}
                     </p>
                   <% end %>
@@ -432,26 +432,26 @@
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-600 dark:text-gray-400">No legal proceedings found.</p>
+            <p class="text-gray-400">No legal proceedings found.</p>
           <% end %>
         </div>
       <% end %>
       <!-- Media Tab -->
       <%= if @active_tab == "media" do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Media Mentions & Press Coverage
           </h3>
 
           <%= if length(@person_data.media.news_mentions) > 0 do %>
             <div class="space-y-4">
               <%= for mention <- Enum.take(@person_data.media.news_mentions, 10) do %>
-                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
-                  <h4 class="font-semibold text-gray-900 dark:text-white mb-1">
+                <div class="p-4 border border-white/5 rounded-lg">
+                  <h4 class="font-semibold text-white mb-1">
                     {mention["title"]}
                   </h4>
                   <%= if mention["source"] do %>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <p class="text-sm text-gray-400">
                       {mention["source"]} • {format_date(mention["date"])}
                     </p>
                   <% end %>
@@ -459,7 +459,7 @@
                     <a
                       href={mention["url"]}
                       target="_blank"
-                      class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                      class="text-sm text-blue-400 hover:underline"
                     >
                       Read article →
                     </a>
@@ -468,29 +468,29 @@
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-600 dark:text-gray-400">No media mentions found.</p>
+            <p class="text-gray-400">No media mentions found.</p>
           <% end %>
         </div>
       <% end %>
       <!-- Social Media Tab -->
       <%= if @active_tab == "social" do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Social Media Profiles & Activity
           </h3>
 
           <%= if length(@person_data.social.profiles) > 0 do %>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <%= for profile <- @person_data.social.profiles do %>
-                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="p-4 border border-white/5 rounded-lg">
                   <div class="flex items-center mb-2">
-                    <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 mr-3"></div>
+                    <div class="w-10 h-10 rounded-full bg-white/10 mr-3"></div>
                     <div>
-                      <h4 class="font-semibold text-gray-900 dark:text-white">
+                      <h4 class="font-semibold text-white">
                         {profile["platform"]}
                       </h4>
                       <%= if profile["username"] do %>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                        <p class="text-sm text-gray-400">
                           @{profile["username"]}
                         </p>
                       <% end %>
@@ -500,7 +500,7 @@
                     <a
                       href={profile["url"]}
                       target="_blank"
-                      class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                      class="text-sm text-blue-400 hover:underline"
                     >
                       View profile →
                     </a>
@@ -509,7 +509,7 @@
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-600 dark:text-gray-400">No social media profiles found.</p>
+            <p class="text-gray-400">No social media profiles found.</p>
           <% end %>
         </div>
       <% end %>

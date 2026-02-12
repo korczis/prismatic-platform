@@ -204,15 +204,15 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   @spec render(Socket.assigns()) :: Phoenix.LiveView.Rendered.t()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen" data-test="intelligence-quality-live">
+    <div class="p-6 bg-gray-950 min-h-screen" data-test="intelligence-quality-live">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Quality Prediction Engine
             </h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               ML-powered quality forecasting across {length(@quality_domains)} domains
             </p>
           </div>
@@ -220,7 +220,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             <select
               phx-change="set_time_range"
               name="range"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5 bg-white/5 border-white/5 text-white"
               aria-label="Time range selector"
             >
               <option value="last_1h" selected={@time_range == :last_1h}>Last 1h</option>
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             </select>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
               aria-label="Refresh dashboard data"
             >
               Refresh
@@ -242,14 +242,14 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       
     <!-- Overall Score + Prediction -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Current Score</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">Current Score</h2>
           <div class="flex items-center justify-center">
             <div class="text-center">
               <div class={"text-5xl font-bold #{score_color_class(@overall_score)}"}>
                 {@overall_score}
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">/ 100</div>
+              <div class="text-sm text-gray-400 mt-1">/ 100</div>
               <span class={"mt-3 inline-block px-3 py-1 rounded-full text-xs font-medium #{score_badge_class(@overall_score)}"}>
                 {score_label(@overall_score)}
               </span>
@@ -257,13 +257,13 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Prediction</h2>
+            <h2 class="text-lg font-semibold text-white">Prediction</h2>
             <select
               phx-change="set_prediction_horizon"
               name="horizon"
-              class="text-xs bg-gray-50 border border-gray-300 text-gray-900 rounded-lg p-1.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              class="text-xs bg-white/[0.03] border border-white/10 text-white rounded-lg p-1.5 bg-white/5 border-white/5 text-white"
               aria-label="Prediction horizon"
             >
               <option value="next_1d" selected={@prediction_horizon == :next_1d}>+1 day</option>
@@ -272,10 +272,10 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
             </select>
           </div>
           <div class="text-center">
-            <div class="text-3xl font-bold text-gray-900 dark:text-white">
+            <div class="text-3xl font-bold text-white">
               {@prediction.predicted_score}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-xs text-gray-400 mt-1">
               Confidence: {format_percentage(@prediction.confidence)}
             </div>
             <div class="mt-2 flex items-center justify-center gap-1">
@@ -286,24 +286,24 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Risk Assessment</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">Risk Assessment</h2>
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Regression Risk</span>
+              <span class="text-sm text-gray-400">Regression Risk</span>
               <span class={"text-sm font-medium #{risk_color(@prediction.regression_risk)}"}>
                 {String.capitalize(to_string(@prediction.regression_risk))}
               </span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Domains at Risk</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-400">Domains at Risk</span>
+              <span class="text-sm font-medium text-white">
                 {@prediction.domains_at_risk}
               </span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Active Anomalies</span>
-              <span class={"text-sm font-medium #{if length(@anomalies) > 0, do: "text-red-600 dark:text-red-400", else: "text-green-600 dark:text-green-400"}"}>
+              <span class="text-sm text-gray-400">Active Anomalies</span>
+              <span class={"text-sm font-medium #{if length(@anomalies) > 0, do: "text-red-400", else: "text-green-400"}"}>
                 {length(@anomalies)}
               </span>
             </div>
@@ -313,8 +313,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       
     <!-- Quality Trend Chart -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Quality Score Trend with Prediction
           </h2>
           <div class="h-72">
@@ -333,22 +333,22 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       
     <!-- Domain Scores Grid -->
       <div class="mb-8">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Domain Scores</h2>
+        <h2 class="text-xl font-semibold text-white mb-4">Domain Scores</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <%= for {domain, score} <- @domain_scores do %>
             <button
               phx-click="select_domain"
               phx-value-domain={domain}
-              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "bg-white dark:bg-gray-800"}"}
+              class={"block w-full text-left p-4 rounded-lg shadow-sm transition-all hover:shadow-md #{if @selected_domain == domain, do: "ring-2 ring-blue-500 bg-blue-50 bg-blue-500/10/20", else: "bg-white/[0.03]"}"}
               aria-label={"Select #{domain} domain, score: #{score}"}
             >
               <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-gray-900 dark:text-white capitalize">
+                <span class="text-sm font-medium text-white capitalize">
                   {format_domain_name(domain)}
                 </span>
                 <span class={"text-lg font-bold #{score_color_class(score)}"}>{score}</span>
               </div>
-              <div class="mt-2 w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+              <div class="mt-2 w-full bg-white/10 rounded-full h-2 bg-white/5">
                 <div
                   class={"h-2 rounded-full #{score_bar_color(score)}"}
                   style={"width: #{score}%"}
@@ -366,7 +366,7 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
           <div class="mt-4 flex justify-end">
             <button
               phx-click="clear_domain"
-              class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              class="text-sm text-blue-400 hover:underline"
             >
               Clear selection
             </button>
@@ -377,13 +377,13 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
     <!-- Anomalies -->
       <%= if length(@anomalies) > 0 do %>
         <div class="mb-8">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Active Anomalies
             </h2>
             <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400" role="table">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <table class="w-full text-sm text-left text-gray-400" role="table">
+                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">Domain</th>
                     <th scope="col" class="px-6 py-3">Severity</th>
@@ -393,8 +393,8 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
                 </thead>
                 <tbody>
                   <%= for anomaly <- @anomalies do %>
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                      <td class="px-6 py-4 font-medium text-gray-900 dark:text-white capitalize">
+                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                      <td class="px-6 py-4 font-medium text-white capitalize">
                         {format_domain_name(anomaly.domain)}
                       </td>
                       <td class="px-6 py-4">
@@ -417,28 +417,28 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/intelligence/debt"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Architecture Debt</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Architecture Debt</h3>
+          <p class="text-sm text-gray-400">
             Track and monitor architecture debt across the platform
           </p>
         </.link>
         <.link
           navigate="/intelligence/integration"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Integration Health</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Integration Health</h3>
+          <p class="text-sm text-gray-400">
             Monitor cross-application integration health map
           </p>
         </.link>
         <.link
           navigate="/intelligence/healing"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Self-Healing Status</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Self-Healing Status</h3>
+          <p class="text-sm text-gray-400">
             View autonomous healing operations and results
           </p>
         </.link>
@@ -690,20 +690,20 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
 
   defp format_timestamp(_), do: "N/A"
 
-  defp score_color_class(score) when score >= 95, do: "text-green-600 dark:text-green-400"
-  defp score_color_class(score) when score >= 80, do: "text-blue-600 dark:text-blue-400"
-  defp score_color_class(score) when score >= 60, do: "text-yellow-600 dark:text-yellow-400"
-  defp score_color_class(_), do: "text-red-600 dark:text-red-400"
+  defp score_color_class(score) when score >= 95, do: "text-green-400"
+  defp score_color_class(score) when score >= 80, do: "text-blue-400"
+  defp score_color_class(score) when score >= 60, do: "text-yellow-400"
+  defp score_color_class(_), do: "text-red-400"
 
   defp score_badge_class(score) when score >= 95,
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp score_badge_class(score) when score >= 60,
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp score_badge_class(_), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp score_badge_class(_), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp score_bar_color(score) when score >= 95, do: "bg-green-600"
   defp score_bar_color(score) when score >= 80, do: "bg-blue-600"
@@ -715,10 +715,10 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp score_label(score) when score >= 60, do: "Fair"
   defp score_label(_), do: "Needs Improvement"
 
-  defp trend_color(:improving), do: "text-green-600 dark:text-green-400"
-  defp trend_color(:stable), do: "text-blue-600 dark:text-blue-400"
-  defp trend_color(:declining), do: "text-red-600 dark:text-red-400"
-  defp trend_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp trend_color(:improving), do: "text-green-400"
+  defp trend_color(:stable), do: "text-blue-400"
+  defp trend_color(:declining), do: "text-red-400"
+  defp trend_color(_), do: "text-gray-400"
 
   defp trend_icon(:improving), do: "^"
   defp trend_icon(:stable), do: "-"
@@ -730,16 +730,16 @@ defmodule PrismaticWeb.IntelligenceLive.QualityLive do
   defp trend_label(:declining), do: "Declining"
   defp trend_label(_), do: "Unknown"
 
-  defp risk_color(:low), do: "text-green-600 dark:text-green-400"
-  defp risk_color(:medium), do: "text-yellow-600 dark:text-yellow-400"
-  defp risk_color(:high), do: "text-red-600 dark:text-red-400"
-  defp risk_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp risk_color(:low), do: "text-green-400"
+  defp risk_color(:medium), do: "text-yellow-400"
+  defp risk_color(:high), do: "text-red-400"
+  defp risk_color(_), do: "text-gray-400"
 
-  defp severity_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp severity_class("warning"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_class("warning"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp severity_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp safe_to_existing_atom(str) when is_binary(str) do
     String.to_existing_atom(str)

@@ -424,15 +424,15 @@ defmodule PrismaticWeb.EliminatorLive do
     end
   end
 
-  defp status_badge_class("running"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_badge_class("running"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_badge_class("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_badge_class("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_badge_class("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_badge_class("timeout"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_badge_class("timeout"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   ## Render
 
@@ -440,7 +440,7 @@ defmodule PrismaticWeb.EliminatorLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
@@ -453,10 +453,10 @@ defmodule PrismaticWeb.EliminatorLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="min-w-0 flex-1">
-            <h2 class="text-2xl font-bold leading-7 text-gray-900 dark:text-white sm:truncate sm:text-3xl sm:tracking-tight">
+            <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
               Knowledge Auditor (Eliminator)
             </h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Autonomous knowledge auditor with 4-phase lifecycle: INGEST → DETECT → CLARIFY → COMMIT
             </p>
           </div>
@@ -464,7 +464,7 @@ defmodule PrismaticWeb.EliminatorLive do
             <button
               type="button"
               phx-click="show_new_execution"
-              class="inline-flex items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+              class="inline-flex items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             >
               <svg
                 class="mr-2 h-4 w-4"
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.EliminatorLive do
             <button
               type="button"
               phx-click="refresh"
-              class="ml-3 inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+              class="ml-3 inline-flex items-center rounded-lg border border-white/10 bg-white px-4 py-2 text-sm font-medium text-gray-300 hover:bg-white/5 focus:outline-none focus:ring-4 focus:ring-blue-300 border-white/5 bg-white/[0.03] text-gray-400 hover:bg-white/5 hover:text-white"
             >
               <svg
                 class="mr-2 h-4 w-4"
@@ -506,11 +506,11 @@ defmodule PrismaticWeb.EliminatorLive do
       </div>
       <!-- Filters and Controls -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-4">
           <div class="flex items-center space-x-4">
             <label
               for="filter-status"
-              class="text-sm font-medium text-gray-700 dark:text-gray-300"
+              class="text-sm font-medium text-gray-300"
             >
               Filter by Status:
             </label>
@@ -518,7 +518,7 @@ defmodule PrismaticWeb.EliminatorLive do
               id="filter-status"
               phx-change="filter"
               name="status"
-              class="rounded-lg border-gray-300 bg-gray-50 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400"
+              class="rounded-lg border-white/10 bg-gray-50 text-sm text-white focus:border-blue-500 focus:ring-blue-500 border-white/5 bg-white/5 text-white placeholder-gray-500"
             >
               <option value="all" selected={@filter_status == "all"}>All</option>
               <option value="running" selected={@filter_status == "running"}>Running</option>
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.EliminatorLive do
               <option value="timeout" selected={@filter_status == "timeout"}>Timeout</option>
             </select>
             <div class="flex-1"></div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Showing {length(@executions)} of {@total_count} executions
             </div>
           </div>
@@ -535,16 +535,16 @@ defmodule PrismaticWeb.EliminatorLive do
       </div>
       <!-- Execution History Table -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-hidden">
+        <div class="bg-white/[0.03] shadow-sm rounded-lg overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
                   <th
                     scope="col"
                     phx-click="sort"
                     phx-value-by="started_at"
-                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400 cursor-pointer hover:bg-white/5"
                   >
                     Started At
                     <%= if @sort_by == :started_at do %>
@@ -553,7 +553,7 @@ defmodule PrismaticWeb.EliminatorLive do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400"
                   >
                     Task
                   </th>
@@ -561,7 +561,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     scope="col"
                     phx-click="sort"
                     phx-value-by="status"
-                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400 cursor-pointer hover:bg-white/5"
                   >
                     Status
                     <%= if @sort_by == :status do %>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     scope="col"
                     phx-click="sort"
                     phx-value-by="duration_ms"
-                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                    class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-400 cursor-pointer hover:bg-white/5"
                   >
                     Duration
                     <%= if @sort_by == :duration_ms do %>
@@ -581,19 +581,19 @@ defmodule PrismaticWeb.EliminatorLive do
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-400"
                   >
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+              <tbody class="divide-y divide-white/5 bg-white divide-white/5 bg-white/[0.03]">
                 <%= for execution <- @executions do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
+                  <tr class="hover:bg-white/5">
+                    <td class="whitespace-nowrap px-6 py-4 text-sm text-white">
                       {Calendar.strftime(execution.started_at, "%Y-%m-%d %H:%M:%S")}
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 text-sm text-gray-400">
                       {execution.task_description || "Knowledge Audit"}
                     </td>
                     <td class="whitespace-nowrap px-6 py-4">
@@ -601,7 +601,7 @@ defmodule PrismaticWeb.EliminatorLive do
                         {String.upcase(execution.status)}
                       </span>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-400">
                       {format_duration(execution.duration_ms)}
                     </td>
                     <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
@@ -610,7 +610,7 @@ defmodule PrismaticWeb.EliminatorLive do
                           type="button"
                           phx-click="view_result"
                           phx-value-execution_id={execution.id}
-                          class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                          class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                         >
                           View Results
                         </button>
@@ -623,14 +623,14 @@ defmodule PrismaticWeb.EliminatorLive do
           </div>
           <!-- Pagination -->
           <%= if @total_pages > 1 do %>
-            <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 dark:bg-gray-700 dark:border-gray-600 sm:px-6">
+            <div class="bg-gray-50 px-4 py-3 border-t border-white/5 bg-white/5 border-white/5 sm:px-6">
               <div class="flex items-center justify-between">
                 <div class="flex-1 flex justify-between sm:hidden">
                   <%= if @page > 1 do %>
                     <button
                       phx-click="page"
                       phx-value-page={@page - 1}
-                      class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600"
+                      class="relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
                     >
                       Previous
                     </button>
@@ -639,7 +639,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     <button
                       phx-click="page"
                       phx-value-page={@page + 1}
-                      class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600"
+                      class="ml-3 relative inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
                     >
                       Next
                     </button>
@@ -647,7 +647,7 @@ defmodule PrismaticWeb.EliminatorLive do
                 </div>
                 <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                   <div>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                    <p class="text-sm text-gray-300">
                       Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
                     </p>
                   </div>
@@ -659,9 +659,9 @@ defmodule PrismaticWeb.EliminatorLive do
                           phx-value-page={p}
                           class={
                             if p == @page do
-                              "z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium dark:bg-blue-900 dark:text-blue-300"
+                              "z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-blue-500/10 text-blue-300"
                             else
-                              "bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400"
+                              "bg-white/[0.03] border-white/10 text-gray-500 hover:bg-white/5 relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-white/[0.03] border-white/5 text-gray-400"
                             end
                           }
                         >
@@ -681,19 +681,19 @@ defmodule PrismaticWeb.EliminatorLive do
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
-            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
               <form phx-submit="start_execution">
-                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                   <div class="sm:flex sm:items-start">
                     <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                      <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+                      <h3 class="text-lg leading-6 font-medium text-white">
                         New Knowledge Audit
                       </h3>
                       <div class="mt-4 space-y-4">
                         <div>
                           <label
                             for="scope"
-                            class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                            class="block text-sm font-medium text-gray-300"
                           >
                             Scope
                           </label>
@@ -702,13 +702,13 @@ defmodule PrismaticWeb.EliminatorLive do
                             name="scope"
                             id="scope"
                             value="*"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                            class="mt-1 block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white sm:text-sm"
                           />
                         </div>
                         <div>
                           <label
                             for="sources"
-                            class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                            class="block text-sm font-medium text-gray-300"
                           >
                             Knowledge Sources (one per line)
                           </label>
@@ -716,20 +716,20 @@ defmodule PrismaticWeb.EliminatorLive do
                             name="sources"
                             id="sources"
                             rows="4"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                            class="mt-1 block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white sm:text-sm"
                           ></textarea>
                         </div>
                         <div>
                           <label
                             for="severity_threshold"
-                            class="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                            class="block text-sm font-medium text-gray-300"
                           >
                             Severity Threshold
                           </label>
                           <select
                             name="severity_threshold"
                             id="severity_threshold"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white sm:text-sm"
+                            class="mt-1 block w-full rounded-md border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white sm:text-sm"
                           >
                             <option value="low">Low</option>
                             <option value="med" selected>Medium</option>
@@ -744,11 +744,11 @@ defmodule PrismaticWeb.EliminatorLive do
                             id="require_author_confirmation"
                             value="true"
                             checked
-                            class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
+                            class="h-4 w-4 rounded border-white/10 text-blue-600 focus:ring-blue-500 border-white/5 bg-white/5"
                           />
                           <label
                             for="require_author_confirmation"
-                            class="ml-2 block text-sm text-gray-900 dark:text-gray-300"
+                            class="ml-2 block text-sm text-white text-gray-300"
                           >
                             Require author confirmation
                           </label>
@@ -757,7 +757,7 @@ defmodule PrismaticWeb.EliminatorLive do
                     </div>
                   </div>
                 </div>
-                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                <div class="bg-white/[0.03] px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                   <button
                     type="submit"
                     class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:ml-3 sm:w-auto sm:text-sm"
@@ -767,7 +767,7 @@ defmodule PrismaticWeb.EliminatorLive do
                   <button
                     type="button"
                     phx-click="hide_new_execution"
-                    class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:mt-0 sm:w-auto sm:text-sm"
+                    class="mt-3 inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:mt-0 sm:w-auto sm:text-sm"
                   >
                     Cancel
                   </button>
@@ -782,24 +782,24 @@ defmodule PrismaticWeb.EliminatorLive do
         <div class="fixed inset-0 z-50 overflow-y-auto">
           <div class="flex min-h-screen items-center justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
-            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-              <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+              <div class="bg-white/[0.03] px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="sm:flex sm:items-start">
                   <div class="mt-3 text-center sm:mt-0 sm:text-left w-full">
-                    <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+                    <h3 class="text-lg leading-6 font-medium text-white">
                       Audit Results
                     </h3>
                     <div class="mt-4">
-                      <pre class="bg-gray-100 dark:bg-gray-900 p-4 rounded-lg overflow-x-auto text-sm"><%= Jason.encode!(@selected_execution.output_result, pretty: true) %></pre>
+                      <pre class="bg-gray-100 bg-gray-950 p-4 rounded-lg overflow-x-auto text-sm"><%= Jason.encode!(@selected_execution.output_result, pretty: true) %></pre>
                     </div>
                   </div>
                 </div>
               </div>
-              <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+              <div class="bg-white/[0.03] px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                 <button
                   type="button"
                   phx-click="hide_result_modal"
-                  class="inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 sm:w-auto sm:text-sm"
+                  class="inline-flex w-full justify-center rounded-md border border-white/10 bg-white px-4 py-2 text-base font-medium text-gray-300 shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 bg-white/[0.03] border-white/5 text-gray-300 hover:bg-white/5 sm:w-auto sm:text-sm"
                 >
                   Close
                 </button>

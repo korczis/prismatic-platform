@@ -116,14 +116,14 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">MCP Tools</h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">MCP Tools</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Available tools from all connected MCP servers
           </p>
         </div>
 
         <div class="flex items-center space-x-3">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
             {length(@tools)} tools
           </span>
         </div>
@@ -133,13 +133,13 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Server Filter -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Filter by Server
           </label>
           <select
             phx-change="filter_server"
             name="server"
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Servers</option>
             <option value="prismatic-mcp">Prismatic MCP</option>
@@ -151,7 +151,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
         
     <!-- Search -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Search Tools
           </label>
           <input
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
             name="search"
             value={@search}
             placeholder="Search by name or description..."
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -169,17 +169,17 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for tool <- @filtered_tools do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 hover:shadow-md transition-shadow">
             <div class="flex items-start justify-between mb-3">
-              <h3 class="font-semibold text-gray-900 dark:text-white text-sm">
+              <h3 class="font-semibold text-white text-sm">
                 {tool["name"]}
               </h3>
-              <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+              <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300">
                 {extract_server_name(tool["name"])}
               </span>
             </div>
 
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
+            <p class="text-sm text-gray-400 mb-4 line-clamp-2">
               {tool["description"]}
             </p>
 
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Mcp.ToolsLive do
 
       <%= if Enum.empty?(@filtered_tools) do %>
         <div class="text-center py-12">
-          <p class="text-gray-500 dark:text-gray-400">No tools found</p>
+          <p class="text-gray-400">No tools found</p>
         </div>
       <% end %>
     </div>

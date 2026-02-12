@@ -17,17 +17,17 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-blue-900 dark:to-indigo-900">
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 from-gray-950 via-blue-900 to-indigo-900">
       <div class="container mx-auto px-4 py-12">
         <!-- Header -->
         <div class="text-center mb-16">
-          <h1 class="text-5xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 class="text-5xl font-bold text-white mb-4">
             🔍 Prismatic OSINT Platform
           </h1>
-          <p class="text-xl text-gray-600 dark:text-gray-300 mb-2">
+          <p class="text-xl text-gray-300 mb-2">
             Multi-Engine Open Source Intelligence
           </p>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             Public Demo - No Authentication Required
           </p>
         </div>
@@ -37,17 +37,17 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
           <!-- Email Investigation -->
           <.link
             navigate="/osint/public/email"
-            class="group bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
+            class="group bg-white/[0.03] rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden"
           >
             <div class="p-8">
               <div class="text-5xl mb-4">📧</div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <h3 class="text-2xl font-bold text-white mb-3 group-hover:text-blue-600 group-hover:text-blue-400 transition-colors">
                 Email Investigation
               </h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 Multi-engine intelligence gathering for email addresses with breach detection, domain analysis, and social media discovery.
               </p>
-              <div class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <div class="space-y-2 text-sm text-gray-400">
                 <div class="flex items-center gap-2">
                   <span class="text-green-500">✓</span>
                   <span>50+ OSINT engines</span>
@@ -66,25 +66,25 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
                 </div>
               </div>
             </div>
-            <div class="bg-blue-50 dark:bg-blue-900/20 px-8 py-4">
+            <div class="bg-blue-50 bg-blue-500/10/20 px-8 py-4">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">Try Now →</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">Public Access</span>
+                <span class="text-sm font-semibold text-blue-400">Try Now →</span>
+                <span class="text-xs text-gray-400">Public Access</span>
               </div>
             </div>
           </.link>
           
     <!-- Coming Soon: Domain Analysis -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden opacity-60">
+          <div class="bg-white/[0.03] rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
               <div class="text-5xl mb-4">🌐</div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+              <h3 class="text-2xl font-bold text-white mb-3">
                 Domain Analysis
               </h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 Comprehensive domain intelligence including DNS records, WHOIS data, SSL certificates, and subdomain enumeration.
               </p>
-              <div class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <div class="space-y-2 text-sm text-gray-400">
                 <div class="flex items-center gap-2">
                   <span class="text-gray-400">○</span>
                   <span>DNS intelligence</span>
@@ -103,25 +103,25 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
                 </div>
               </div>
             </div>
-            <div class="bg-gray-100 dark:bg-gray-700 px-8 py-4">
+            <div class="bg-white/5 px-8 py-4">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">Coming Soon</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">In Development</span>
+                <span class="text-sm font-semibold text-gray-400">Coming Soon</span>
+                <span class="text-xs text-gray-400">In Development</span>
               </div>
             </div>
           </div>
           
     <!-- Coming Soon: IP Intelligence -->
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden opacity-60">
+          <div class="bg-white/[0.03] rounded-xl shadow-lg overflow-hidden opacity-60">
             <div class="p-8">
               <div class="text-5xl mb-4">🖥️</div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+              <h3 class="text-2xl font-bold text-white mb-3">
                 IP Intelligence
               </h3>
-              <p class="text-gray-600 dark:text-gray-400 mb-4">
+              <p class="text-gray-400 mb-4">
                 Infrastructure intelligence for IP addresses including geolocation, ISP information, and open port scanning.
               </p>
-              <div class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <div class="space-y-2 text-sm text-gray-400">
                 <div class="flex items-center gap-2">
                   <span class="text-gray-400">○</span>
                   <span>Geolocation tracking</span>
@@ -140,10 +140,10 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
                 </div>
               </div>
             </div>
-            <div class="bg-gray-100 dark:bg-gray-700 px-8 py-4">
+            <div class="bg-white/5 px-8 py-4">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">Coming Soon</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">In Development</span>
+                <span class="text-sm font-semibold text-gray-400">Coming Soon</span>
+                <span class="text-xs text-gray-400">In Development</span>
               </div>
             </div>
           </div>
@@ -151,26 +151,26 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
         
     <!-- Platform Stats -->
         <div class="max-w-4xl mx-auto">
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
-            <h3 class="text-2xl font-bold text-center text-gray-900 dark:text-white mb-8">
+          <div class="bg-white/[0.03] rounded-xl shadow-lg p-8">
+            <h3 class="text-2xl font-bold text-center text-white mb-8">
               Platform Capabilities
             </h3>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
               <div class="text-center">
-                <div class="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">50+</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">OSINT Engines</div>
+                <div class="text-4xl font-bold text-blue-400 mb-2">50+</div>
+                <div class="text-sm text-gray-400">OSINT Engines</div>
               </div>
               <div class="text-center">
-                <div class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">8+</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">Social Platforms</div>
+                <div class="text-4xl font-bold text-green-400 mb-2">8+</div>
+                <div class="text-sm text-gray-400">Social Platforms</div>
               </div>
               <div class="text-center">
-                <div class="text-4xl font-bold text-purple-600 dark:text-purple-400 mb-2">&lt;2s</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">Avg Response Time</div>
+                <div class="text-4xl font-bold text-purple-400 mb-2">&lt;2s</div>
+                <div class="text-sm text-gray-400">Avg Response Time</div>
               </div>
               <div class="text-center">
-                <div class="text-4xl font-bold text-red-600 dark:text-red-400 mb-2">100%</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">Public Sources</div>
+                <div class="text-4xl font-bold text-red-400 mb-2">100%</div>
+                <div class="text-sm text-gray-400">Public Sources</div>
               </div>
             </div>
           </div>
@@ -203,7 +203,7 @@ defmodule PrismaticWeb.Osint.PublicDemoLive do
         
     <!-- Disclaimer -->
         <div class="max-w-4xl mx-auto mt-8">
-          <p class="text-xs text-center text-gray-500 dark:text-gray-400">
+          <p class="text-xs text-center text-gray-400">
             ⚖️ All OSINT data is collected from publicly available sources for legitimate intelligence purposes only.
             Use responsibly and in accordance with applicable laws and regulations.
           </p>

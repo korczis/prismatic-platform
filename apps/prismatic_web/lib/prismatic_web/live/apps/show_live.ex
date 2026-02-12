@@ -71,7 +71,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -135,35 +135,35 @@ defmodule PrismaticWeb.Apps.ShowLive do
       </div>
       
     <!-- Performance Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Performance Overview
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {@performance.cpu_usage}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">CPU Usage</div>
+            <div class="text-sm text-gray-400">CPU Usage</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {@performance.memory_usage}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Memory Usage</div>
+            <div class="text-sm text-gray-400">Memory Usage</div>
           </div>
           <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-2xl font-bold text-purple-400">
               {@performance.error_rate}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Error Rate</div>
+            <div class="text-sm text-gray-400">Error Rate</div>
           </div>
         </div>
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -175,17 +175,17 @@ defmodule PrismaticWeb.Apps.ShowLive do
           </.link>
           <.link
             navigate={"/apps/#{@app_id}/telemetry"}
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-chart-bar" class="w-4 h-4 mr-2" /> Telemetry
           </.link>
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
-          <button class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+          <button class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5">
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Restart
           </button>
         </div>
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.Apps.ShowLive do
 
   defp app_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -259,18 +259,18 @@ defmodule PrismaticWeb.Apps.ShowLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}

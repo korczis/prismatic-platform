@@ -194,32 +194,32 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Page Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               🧬 AutoEvolve Dashboard
             </h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Autonomous self-evolving development with genetic algorithms and mycelial intelligence
             </p>
           </div>
           <div class="flex items-center space-x-4">
             <%= if @evolution_running do %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                 <span class="h-2 w-2 mr-2 bg-green-500 rounded-full animate-pulse"></span> Running
               </span>
             <% else %>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 Idle
               </span>
             <% end %>
             <button
               type="button"
               phx-click="refresh_data"
-              class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+              class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               🔄 Refresh
             </button>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="mendelize" active_tab={@active_tab} label="Mendelize" icon="🧬" />
@@ -278,9 +278,9 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
@@ -327,8 +327,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Quick Actions</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <button
             type="button"
@@ -370,35 +370,35 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Trinity Status -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🔱 Holy Trinity Status
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Prolog</span>
-              <span class="text-green-600 dark:text-green-400">✓ Valid</span>
+              <span class="text-sm font-medium text-gray-300">Prolog</span>
+              <span class="text-green-400">✓ Valid</span>
             </div>
-            <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+            <p class="mt-1 text-2xl font-semibold text-white">
               {@trinity.prolog.files} files
             </p>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Lean4</span>
-              <span class="text-green-600 dark:text-green-400">✓ Valid</span>
+              <span class="text-sm font-medium text-gray-300">Lean4</span>
+              <span class="text-green-400">✓ Valid</span>
             </div>
-            <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+            <p class="mt-1 text-2xl font-semibold text-white">
               {@trinity.lean4.files} files
             </p>
           </div>
-          <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="p-4 bg-white/[0.03] rounded-lg">
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">KuzuDB</span>
-              <span class="text-green-600 dark:text-green-400">✓ Valid</span>
+              <span class="text-sm font-medium text-gray-300">KuzuDB</span>
+              <span class="text-green-400">✓ Valid</span>
             </div>
-            <p class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+            <p class="mt-1 text-2xl font-semibold text-white">
               {@trinity.kuzudb.files} files
             </p>
           </div>
@@ -406,16 +406,16 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Event Log -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Events</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Recent Events</h3>
         <div class="space-y-2 max-h-64 overflow-y-auto">
           <%= for event <- Enum.take(@event_log, 10) do %>
             <div class={[
               "p-3 rounded-lg text-sm",
               case event.level do
-                :success -> "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
-                :error -> "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"
-                _ -> "bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+                :success -> "bg-green-50 bg-green-500/10/20 text-green-300"
+                :error -> "bg-red-50 bg-red-500/10/20 text-red-300"
+                _ -> "bg-white/[0.03] text-gray-300"
               end
             ]}>
               <span class="font-medium">{format_timestamp(event.timestamp)}</span>
@@ -432,11 +432,11 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mendelize_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🧬 Genetic Algorithm Evolution
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Evolve agent population through genetic algorithms with selection, crossover, and mutation.
         </p>
         
@@ -451,10 +451,10 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Generations</label>
+            <label class="block text-sm font-medium text-gray-300">Generations</label>
             <select
               id="mendelize-generations"
-              class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5"
             >
               <option value="3">3 generations</option>
               <option value="5">5 generations</option>
@@ -474,36 +474,36 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Agent Tiers -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Agent Population Tiers</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Agent Population Tiers</h3>
         <div class="space-y-4">
-          <div class="flex items-center justify-between p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
             <div>
-              <span class="font-medium text-yellow-800 dark:text-yellow-300">🏆 Elite (Top 5%)</span>
-              <p class="text-sm text-yellow-600 dark:text-yellow-400">Supreme commanders, preserved unchanged</p>
+              <span class="font-medium text-yellow-300">🏆 Elite (Top 5%)</span>
+              <p class="text-sm text-yellow-400">Supreme commanders, preserved unchanged</p>
             </div>
-            <span class="text-2xl font-bold text-yellow-800 dark:text-yellow-300">{@agent_stats.elite}</span>
+            <span class="text-2xl font-bold text-yellow-300">{@agent_stats.elite}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
             <div>
-              <span class="font-medium text-purple-800 dark:text-purple-300">🎯 Strategic (Top 20%)</span>
-              <p class="text-sm text-purple-600 dark:text-purple-400">Domain coordinators, high selection pressure</p>
+              <span class="font-medium text-purple-300">🎯 Strategic (Top 20%)</span>
+              <p class="text-sm text-purple-400">Domain coordinators, high selection pressure</p>
             </div>
-            <span class="text-2xl font-bold text-purple-800 dark:text-purple-300">{@agent_stats.strategic}</span>
+            <span class="text-2xl font-bold text-purple-300">{@agent_stats.strategic}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
             <div>
-              <span class="font-medium text-blue-800 dark:text-blue-300">⚔️ Tactical (Top 50%)</span>
-              <p class="text-sm text-blue-600 dark:text-blue-400">Operational specialists, crossover enabled</p>
+              <span class="font-medium text-blue-300">⚔️ Tactical (Top 50%)</span>
+              <p class="text-sm text-blue-400">Operational specialists, crossover enabled</p>
             </div>
-            <span class="text-2xl font-bold text-blue-800 dark:text-blue-300">{@agent_stats.tactical}</span>
+            <span class="text-2xl font-bold text-blue-300">{@agent_stats.tactical}</span>
           </div>
-          <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
             <div>
-              <span class="font-medium text-gray-800 dark:text-gray-300">🔧 Domain (Remaining)</span>
-              <p class="text-sm text-gray-600 dark:text-gray-400">Specialists, full mutation</p>
+              <span class="font-medium text-gray-300">🔧 Domain (Remaining)</span>
+              <p class="text-sm text-gray-400">Specialists, full mutation</p>
             </div>
-            <span class="text-2xl font-bold text-gray-800 dark:text-gray-300">{@agent_stats.domain}</span>
+            <span class="text-2xl font-bold text-gray-300">{@agent_stats.domain}</span>
           </div>
         </div>
       </div>
@@ -515,11 +515,11 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mycelialize_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🍄 Mycelial Network Propagation
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Propagate patterns through the mycelial intelligence network, healing connections and strengthening cross-domain links.
         </p>
         
@@ -534,10 +534,10 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
     <!-- Run Controls -->
         <div class="flex items-center space-x-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Cycles</label>
+            <label class="block text-sm font-medium text-gray-300">Cycles</label>
             <select
               id="mycelialize-cycles"
-              class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700"
+              class="mt-1 block w-full rounded-md border-white/10 bg-white/5"
             >
               <option value="5">5 cycles</option>
               <option value="10">10 cycles</option>
@@ -557,9 +557,9 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Network Visualization -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Network Health</h3>
-        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Network Health</h3>
+        <div class="w-full bg-white/10 rounded-full h-6">
           <div
             class="bg-purple-600 h-6 rounded-full flex items-center justify-center text-white text-sm font-medium"
             style={"width: #{@agent_stats.coverage}%"}
@@ -576,39 +576,39 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp mega_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🚀 MEGA-EVOLVE Unified Cycle
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Execute complete unified evolution cycle: GATHER → ANALYZE → MENDELIZE → MYCELIALIZE → META-EVOLVE → EXECUTE
         </p>
         
     <!-- Phases -->
         <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
-          <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-center">
+          <div class="p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg text-center">
             <span class="text-2xl">📊</span>
-            <p class="mt-2 text-sm font-medium text-blue-800 dark:text-blue-300">1. GATHER</p>
+            <p class="mt-2 text-sm font-medium text-blue-300">1. GATHER</p>
           </div>
-          <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-center">
+          <div class="p-4 bg-indigo-50 bg-indigo-500/10/20 rounded-lg text-center">
             <span class="text-2xl">🔱</span>
-            <p class="mt-2 text-sm font-medium text-indigo-800 dark:text-indigo-300">2. ANALYZE</p>
+            <p class="mt-2 text-sm font-medium text-indigo-300">2. ANALYZE</p>
           </div>
-          <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
+          <div class="p-4 bg-green-50 bg-green-500/10/20 rounded-lg text-center">
             <span class="text-2xl">🧬</span>
-            <p class="mt-2 text-sm font-medium text-green-800 dark:text-green-300">3. MENDELIZE</p>
+            <p class="mt-2 text-sm font-medium text-green-300">3. MENDELIZE</p>
           </div>
-          <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-center">
+          <div class="p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg text-center">
             <span class="text-2xl">🍄</span>
-            <p class="mt-2 text-sm font-medium text-purple-800 dark:text-purple-300">4. MYCELIALIZE</p>
+            <p class="mt-2 text-sm font-medium text-purple-300">4. MYCELIALIZE</p>
           </div>
-          <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg text-center">
+          <div class="p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg text-center">
             <span class="text-2xl">✨</span>
-            <p class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">5. META-EVOLVE</p>
+            <p class="mt-2 text-sm font-medium text-yellow-300">5. META-EVOLVE</p>
           </div>
-          <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
+          <div class="p-4 bg-red-50 bg-red-500/10/20 rounded-lg text-center">
             <span class="text-2xl">⚡</span>
-            <p class="mt-2 text-sm font-medium text-red-800 dark:text-red-300">6. EXECUTE</p>
+            <p class="mt-2 text-sm font-medium text-red-300">6. EXECUTE</p>
           </div>
         </div>
         
@@ -624,8 +624,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
       </div>
       
     <!-- Transcendence Metrics -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Transcendence Metrics</h3>
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Transcendence Metrics</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <.evolution_stat_card title="Transcendence Score" value={@status.transcendence_score} icon="🎯" color="purple" />
           <.evolution_stat_card
@@ -645,8 +645,8 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp agents_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           🤖 AIAD Agent Registry
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -664,16 +664,16 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   defp history_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-white mb-4">
           📜 Evolution History
         </h3>
         <div class="space-y-3">
           <%= for event <- @event_log do %>
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div class="p-4 bg-white/[0.03] rounded-lg">
               <div class="flex items-center justify-between">
-                <span class="font-medium text-gray-900 dark:text-white">{event.message}</span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">{format_timestamp(event.timestamp)}</span>
+                <span class="font-medium text-white">{event.message}</span>
+                <span class="text-sm text-gray-400">{format_timestamp(event.timestamp)}</span>
               </div>
             </div>
           <% end %>
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
   # Stat Card Component - Local version to avoid conflict with CoreComponents
   defp evolution_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -694,23 +694,23 @@ defmodule PrismaticWeb.AutoevolveDashboardLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">{@title}</dt>
+              <dt class="text-sm font-medium text-gray-400 truncate">{@title}</dt>
               <dd class={[
                 "text-lg font-semibold",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "indigo" -> "text-indigo-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}
               </dd>
               <%= if Map.get(assigns, :subtitle) do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">{@subtitle}</dd>
+                <dd class="text-sm text-gray-400">{@subtitle}</dd>
               <% end %>
             </dl>
           </div>

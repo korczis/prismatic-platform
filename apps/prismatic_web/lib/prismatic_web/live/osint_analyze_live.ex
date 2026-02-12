@@ -483,7 +483,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{live_action: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -500,7 +500,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           title="🧠 Cognitive Intelligence Analysis"
           subtitle="Prismatic's agentic simulation platform for mind-driven intelligence analysis"
         />
-        <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400 mt-4">
+        <div class="flex items-center space-x-4 text-sm text-gray-400 mt-4">
           <span class="flex items-center">
             <.icon name="hero-cpu-chip" class="w-4 h-4 mr-1" /> Agent-Based Analysis
           </span>
@@ -626,12 +626,12 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         
     <!-- Recent Activity -->
         <div class="mt-12">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+          <h2 class="text-xl font-semibold text-white mb-6">
             Recent Analysis Activity
           </h2>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div class="bg-white/[0.03] rounded-lg shadow">
             <div class="p-6">
-              <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+              <div class="text-center text-gray-400 py-8">
                 <.icon name="chart-bar" class="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>No recent activity</p>
                 <p class="text-sm mt-1">Start an analysis to see your activity here</p>
@@ -661,7 +661,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @spec render(term()) :: term()
   def render(%{analysis_type: :domain} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Enhanced Domain Analysis Interface -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <%= if @analysis_running do %>
@@ -765,27 +765,27 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     ~H"""
     <.link
       navigate={@href}
-      class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-300 dark:hover:border-blue-600 hover:scale-[1.02]"
+      class="block p-6 bg-white/[0.03] border border-white/5 rounded-lg shadow hover:shadow-xl transition-all duration-200 group hover:border-blue-300 hover:border-blue-600 hover:scale-[1.02]"
     >
       <div class="flex items-center mb-4">
         <div class={"w-12 h-12 rounded-lg bg-gradient-to-br #{@color} flex items-center justify-center mr-4 shadow-md group-hover:shadow-lg transition-shadow duration-200"}>
           <.icon name={"hero-#{@icon}"} class="w-6 h-6 text-white" />
         </div>
         <div class="flex-1">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+          <h3 class="text-lg font-semibold text-white group-hover:text-blue-600 group-hover:text-blue-400 transition-colors duration-200">
             {@title}
           </h3>
         </div>
       </div>
-      <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">
+      <p class="text-gray-400 text-sm mb-4 leading-relaxed">
         {@description}
       </p>
       <ul class="space-y-2">
         <%= for feature <- @features do %>
-          <li class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+          <li class="flex items-center text-sm text-gray-400">
             <.icon
               name="hero-check-circle"
-              class="w-4 h-4 text-green-500 dark:text-green-400 mr-3 flex-shrink-0"
+              class="w-4 h-4 text-green-500 text-green-400 mr-3 flex-shrink-0"
             />
             <span class="leading-relaxed">{feature}</span>
           </li>
@@ -804,7 +804,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/osint"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               <.icon name="hero-home" class="w-3 h-3 me-2.5" /> OSINT
             </.link>
@@ -814,7 +814,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
               <.link
                 navigate={~p"/osint/analyze"}
-                class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white"
+                class="ms-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ms-2 text-gray-400 hover:text-white"
               >
                 Analysis Hub
               </.link>
@@ -823,7 +823,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <li aria-current="page">
             <div class="flex items-center">
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
-              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400">
+              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 text-gray-400">
                 {@title}
               </span>
             </div>
@@ -833,15 +833,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 class="text-3xl font-bold text-white mb-2">
             {@title}
           </h1>
-          <p class="text-lg text-gray-600 dark:text-gray-300">
+          <p class="text-lg text-gray-300">
             {@description}
           </p>
         </div>
         <div class="hidden sm:block">
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
             <.icon name="hero-shield-check" class="w-4 h-4 me-1" /> Professional OSINT
           </span>
         </div>
@@ -853,14 +853,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <%= if @analysis_running do %>
         <.progress_display progress={@analysis_progress} />
       <% else %>
-        <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
           <div class="p-6 space-y-6">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 class="text-xl font-semibold text-white">
                   Analysis Configuration
                 </h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Configure your {String.downcase(@title)} parameters
                 </p>
               </div>
@@ -879,7 +879,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   placeholder={@target_placeholder}
                   value={Map.get(@form_data, "target", "")}
                   required
-                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                  class="block w-full p-3 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
               
@@ -892,63 +892,63 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   placeholder="Add context, objectives, or special instructions for this analysis..."
                   value={Map.get(@form_data, "description", "")}
                   rows="3"
-                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                  class="block w-full p-3 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
               
     <!-- Analysis Options with Flowbite Cards -->
               <div class="space-y-4">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Analysis Options</h3>
+                <h3 class="text-lg font-medium text-white">Analysis Options</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <!-- Deep Scan Option -->
-                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                  <label class="relative flex items-start p-4 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5 group">
                     <div class="flex items-center h-5">
                       <input
                         type="checkbox"
                         name="deep_scan"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
-                      <div class="font-medium text-gray-900 dark:text-white">Deep Scan</div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="font-medium text-white">Deep Scan</div>
+                      <div class="text-sm text-gray-400">
                         Comprehensive analysis with extended data sources
                       </div>
                     </div>
                   </label>
                   
     <!-- Save Raw Data Option -->
-                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                  <label class="relative flex items-start p-4 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5 group">
                     <div class="flex items-center h-5">
                       <input
                         type="checkbox"
                         name="save_raw_data"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
-                      <div class="font-medium text-gray-900 dark:text-white">Save Raw Data</div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="font-medium text-white">Save Raw Data</div>
+                      <div class="text-sm text-gray-400">
                         Preserve original data for detailed review
                       </div>
                     </div>
                   </label>
                   
     <!-- Real-time Updates Option -->
-                  <label class="relative flex items-start p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700 group">
+                  <label class="relative flex items-start p-4 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5 group">
                     <div class="flex items-center h-5">
                       <input
                         type="checkbox"
                         name="real_time_updates"
                         checked
-                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                       />
                     </div>
                     <div class="ms-3">
-                      <div class="font-medium text-gray-900 dark:text-white">Live Updates</div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="font-medium text-white">Live Updates</div>
+                      <div class="text-sm text-gray-400">
                         Real-time progress and results streaming
                       </div>
                     </div>
@@ -957,17 +957,17 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
               
     <!-- Action Buttons -->
-              <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
+              <div class="flex items-center justify-between pt-4 border-t border-white/5">
                 <.link
                   navigate={~p"/osint/analyze"}
-                  class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 border border-gray-300"
+                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
                 </.link>
 
                 <button
                   type="submit"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                 >
                   <.icon name="hero-play" class="w-4 h-4 me-2 inline" /> Start Analysis
                 </button>
@@ -989,14 +989,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div>
         <.link
           navigate={~p"/osint/analyze"}
-          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+          class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
         </.link>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Text Analysis
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-300">
+        <p class="mt-2 text-gray-300">
           Extract intelligence from text content, documents, and communications
         </p>
       </div>
@@ -1007,7 +1007,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <%= if @analysis_running do %>
         <.progress_display progress={@analysis_progress} />
       <% else %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <.form for={%{}} as={:analysis} phx-submit="start_analysis" class="space-y-6">
             <input type="hidden" name="type" value="text" />
 
@@ -1060,7 +1060,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Analysis Features
               </label>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1070,9 +1070,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="extract_entities"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Extract entities (names, places, organizations)
                     </span>
                   </label>
@@ -1081,9 +1081,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="sentiment_analysis"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Sentiment analysis
                     </span>
                   </label>
@@ -1092,9 +1092,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="extract_urls"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Extract URLs and domains
                     </span>
                   </label>
@@ -1105,9 +1105,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="extract_emails"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Extract email addresses
                     </span>
                   </label>
@@ -1116,9 +1116,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="extract_phones"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Extract phone numbers
                     </span>
                   </label>
@@ -1126,9 +1126,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     <input
                       type="checkbox"
                       name="pattern_matching"
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Advanced pattern matching
                     </span>
                   </label>
@@ -1160,14 +1160,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div>
         <.link
           navigate={~p"/osint/analyze"}
-          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+          class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
         </.link>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Bulk Analysis
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-300">
+        <p class="mt-2 text-gray-300">
           Process multiple targets simultaneously with CSV upload
         </p>
       </div>
@@ -1180,17 +1180,17 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <% else %>
         <div class="space-y-6">
           <!-- File Upload -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Upload CSV File
             </h2>
 
-            <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+            <div class="border-2 border-dashed border-white/10 rounded-lg p-6 text-center">
               <.icon name="document-arrow-up" class="w-12 h-12 mx-auto text-gray-400 mb-4" />
-              <p class="text-gray-600 dark:text-gray-300 mb-2">
+              <p class="text-gray-300 mb-2">
                 Drop your CSV file here or click to browse
               </p>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              <p class="text-sm text-gray-400 mb-4">
                 Supports emails, domains, IP addresses, and phone numbers
               </p>
               <input
@@ -1209,19 +1209,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
           
     <!-- CSV Format Help -->
-          <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-            <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">
+          <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-blue-900 text-blue-300 mb-3">
               CSV Format Requirements
             </h3>
-            <div class="space-y-3 text-sm text-blue-800 dark:text-blue-200">
+            <div class="space-y-3 text-sm text-blue-800 text-blue-300">
               <p>Your CSV file should have the following columns:</p>
               <ul class="list-disc list-inside space-y-1 ml-4">
                 <li><strong>target:</strong> The item to analyze (email, domain, IP, etc.)</li>
                 <li><strong>type:</strong> Analysis type (email, domain, ip, phone, text)</li>
                 <li><strong>description:</strong> Optional description for each target</li>
               </ul>
-              <div class="bg-white dark:bg-gray-800 rounded p-3 mt-3 font-mono text-xs">
-                <div class="text-gray-600 dark:text-gray-300">Example:</div>
+              <div class="bg-white/[0.03] rounded p-3 mt-3 font-mono text-xs">
+                <div class="text-gray-300">Example:</div>
                 <div>target,type,description</div>
                 <div>example@company.com,email,"Corporate email analysis"</div>
                 <div>malicious-site.com,domain,"Suspicious domain check"</div>
@@ -1231,8 +1231,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
           
     <!-- Bulk Options -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold text-white mb-4">
               Bulk Analysis Options
             </h2>
 
@@ -1266,7 +1266,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">
                   Processing Options
                 </label>
                 <div class="space-y-2">
@@ -1275,9 +1275,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="continue_on_error"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Continue processing if individual items fail
                     </span>
                   </label>
@@ -1286,9 +1286,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="detailed_progress"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Show detailed progress for each item
                     </span>
                   </label>
@@ -1297,9 +1297,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="export_on_completion"
                       checked
-                      class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                      class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Auto-export results when complete
                     </span>
                   </label>
@@ -1330,25 +1330,25 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div>
         <.link
           navigate={~p"/osint/analyze"}
-          class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+          class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
         >
           ← Back to Analysis Hub
         </.link>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           🎯 Email OSINT Intelligence Hub
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-300">
+        <p class="mt-2 text-gray-300">
           Comprehensive email intelligence gathering with real-time analysis and correlation
         </p>
       </div>
       <div class="flex space-x-2">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
           🟢 ARCHER ACTIVE
         </span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
           🔍 MeiliSearch Ready
         </span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
           🕷️ Crawler Standby
         </span>
       </div>
@@ -1371,8 +1371,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Main Form -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-xl font-semibold text-white mb-6">
             🎯 Target Email Configuration
           </h2>
 
@@ -1393,21 +1393,21 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             
     <!-- Operation Profile -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label class="block text-sm font-medium text-gray-300 mb-3">
                 🎭 Operation Profile
               </label>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                <label class="flex items-center p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5">
                   <input type="radio" name="operation_profile" value="stealth" class="sr-only" />
                   <div class="flex items-center">
-                    <div class="w-4 h-4 border-2 border-gray-300 rounded-full mr-3"></div>
+                    <div class="w-4 h-4 border-2 border-white/10 rounded-full mr-3"></div>
                     <div>
                       <div class="text-sm font-medium">🕵️ Stealth Mode</div>
                       <div class="text-xs text-gray-500">Passive reconnaissance only</div>
                     </div>
                   </div>
                 </label>
-                <label class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                <label class="flex items-center p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/5">
                   <input
                     type="radio"
                     name="operation_profile"
@@ -1428,7 +1428,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             
     <!-- Intelligence Modules -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label class="block text-sm font-medium text-gray-300 mb-3">
                 🧠 Intelligence Modules
               </label>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1438,7 +1438,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="social_media"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">📱 Social Media Discovery</span>
                 </label>
@@ -1448,7 +1448,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="breach_analysis"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🛡️ Breach Database Analysis</span>
                 </label>
@@ -1458,7 +1458,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="domain_analysis"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🌐 Domain Intelligence</span>
                 </label>
@@ -1468,7 +1468,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="corporate_analysis"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🏢 Corporate Association</span>
                 </label>
@@ -1478,7 +1478,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="geolocation"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">📍 Geographic Analysis</span>
                 </label>
@@ -1488,7 +1488,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     name="modules[]"
                     value="reputation"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">⭐ Reputation Analysis</span>
                 </label>
@@ -1497,7 +1497,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             
     <!-- Advanced Options -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label class="block text-sm font-medium text-gray-300 mb-3">
                 ⚙️ Advanced Options
               </label>
               <div class="space-y-3">
@@ -1506,7 +1506,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     type="checkbox"
                     name="continuous_monitoring"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🔄 Continuous Monitoring (resumable)</span>
                 </label>
@@ -1515,7 +1515,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     type="checkbox"
                     name="real_time_updates"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">⚡ Real-time Dashboard Updates</span>
                 </label>
@@ -1524,7 +1524,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     type="checkbox"
                     name="meilisearch_indexing"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🔍 MeiliSearch Indexing & Correlation</span>
                 </label>
@@ -1533,7 +1533,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     type="checkbox"
                     name="archer_coordination"
                     checked
-                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                    class="rounded border-white/10 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
                   />
                   <span class="ml-2 text-sm">🏹 ARCHER Agent Coordination</span>
                 </label>
@@ -1580,8 +1580,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp osint_capabilities_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">
         🧠 Intelligence Capabilities
       </h3>
       <div class="space-y-4">
@@ -1592,8 +1592,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Prismatic Crawler</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Resumable state-managed crawling</p>
+            <h4 class="text-sm font-medium text-white">Prismatic Crawler</h4>
+            <p class="text-xs text-gray-300">Resumable state-managed crawling</p>
           </div>
         </div>
         <div class="flex items-start">
@@ -1603,8 +1603,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">MeiliSearch</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Real-time search & correlation</p>
+            <h4 class="text-sm font-medium text-white">MeiliSearch</h4>
+            <p class="text-xs text-gray-300">Real-time search & correlation</p>
           </div>
         </div>
         <div class="flex items-start">
@@ -1614,8 +1614,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">ARCHER System</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Ultimate coordination authority</p>
+            <h4 class="text-sm font-medium text-white">ARCHER System</h4>
+            <p class="text-xs text-gray-300">Ultimate coordination authority</p>
           </div>
         </div>
         <div class="flex items-start">
@@ -1625,8 +1625,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">250+ Sources</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Comprehensive registry integration</p>
+            <h4 class="text-sm font-medium text-white">250+ Sources</h4>
+            <p class="text-xs text-gray-300">Comprehensive registry integration</p>
           </div>
         </div>
       </div>
@@ -1636,22 +1636,22 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp recent_sessions_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">
         🕒 Recent Sessions
       </h3>
       <div class="space-y-3">
-        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
           <div class="flex items-center">
             <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-            <span class="text-sm text-gray-900 dark:text-white">target@corp.com</span>
+            <span class="text-sm text-white">target@corp.com</span>
           </div>
           <button class="text-xs text-blue-600 hover:text-blue-700">Resume</button>
         </div>
-        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
           <div class="flex items-center">
             <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
-            <span class="text-sm text-gray-900 dark:text-white">suspect@evil.org</span>
+            <span class="text-sm text-white">suspect@evil.org</span>
           </div>
           <button class="text-xs text-blue-600 hover:text-blue-700">Resume</button>
         </div>
@@ -1694,53 +1694,53 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Live Agent Activity -->
         <div class="lg:col-span-2">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               🤖 Agent Activity Stream
             </h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
-              <div class="flex items-start p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <div class="flex items-start p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
                 <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🕷️</span>
                 </div>
                 <div class="flex-1">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">Crawler Agent</div>
-                  <div class="text-xs text-gray-600 dark:text-gray-300">
+                  <div class="text-sm font-medium text-white">Crawler Agent</div>
+                  <div class="text-xs text-gray-300">
                     Scanning social media profiles...
                   </div>
-                  <div class="text-xs text-blue-600 dark:text-blue-400">
+                  <div class="text-xs text-blue-400">
                     Found 3 LinkedIn profiles
                   </div>
                 </div>
                 <span class="text-xs text-gray-500">2s ago</span>
               </div>
 
-              <div class="flex items-start p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+              <div class="flex items-start p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
                 <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🔍</span>
                 </div>
                 <div class="flex-1">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">Search Agent</div>
-                  <div class="text-xs text-gray-600 dark:text-gray-300">
+                  <div class="text-sm font-medium text-white">Search Agent</div>
+                  <div class="text-xs text-gray-300">
                     Indexing results in MeiliSearch...
                   </div>
-                  <div class="text-xs text-green-600 dark:text-green-400">124 documents indexed</div>
+                  <div class="text-xs text-green-400">124 documents indexed</div>
                 </div>
                 <span class="text-xs text-gray-500">5s ago</span>
               </div>
 
-              <div class="flex items-start p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+              <div class="flex items-start p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
                 <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
                   <span class="text-white text-xs">🏹</span>
                 </div>
                 <div class="flex-1">
-                  <div class="text-sm font-medium text-gray-900 dark:text-white">
+                  <div class="text-sm font-medium text-white">
                     ARCHER Coordinator
                   </div>
-                  <div class="text-xs text-gray-600 dark:text-gray-300">
+                  <div class="text-xs text-gray-300">
                     Correlating intelligence data...
                   </div>
-                  <div class="text-xs text-purple-600 dark:text-purple-400">
+                  <div class="text-xs text-purple-400">
                     Pattern analysis complete
                   </div>
                 </div>
@@ -1752,33 +1752,33 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         
     <!-- Intelligence Summary -->
         <div class="space-y-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               📊 Live Intelligence
             </h3>
             <div class="space-y-4">
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Social Profiles</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">7 found</span>
+                <span class="text-sm text-gray-300">Social Profiles</span>
+                <span class="text-sm font-medium text-white">7 found</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Breach Records</span>
+                <span class="text-sm text-gray-300">Breach Records</span>
                 <span class="text-sm font-medium text-red-600">2 exposed</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Domain Analysis</span>
+                <span class="text-sm text-gray-300">Domain Analysis</span>
                 <span class="text-sm font-medium text-green-600">Clean</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Corporate Links</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">3 companies</span>
+                <span class="text-sm text-gray-300">Corporate Links</span>
+                <span class="text-sm font-medium text-white">3 companies</span>
               </div>
             </div>
           </div>
           
     <!-- Operation Controls -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               🎛️ Operation Control
             </h3>
             <div class="space-y-3">
@@ -1838,27 +1838,27 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp intelligence_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
-        <h4 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h4>
+        <h4 class="text-lg font-semibold text-white">{@title}</h4>
         <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{status_class(@status)}"}>
           {status_text(@status)}
         </span>
       </div>
-      <div class="text-3xl font-bold text-gray-900 dark:text-white mb-1">{@count}</div>
-      <p class="text-sm text-gray-600 dark:text-gray-300">{@description}</p>
+      <div class="text-3xl font-bold text-white mb-1">{@count}</div>
+      <p class="text-sm text-gray-300">{@description}</p>
     </div>
     """
   end
 
-  defp status_class("active"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp status_class("warning"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_class("active"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp status_class("warning"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_class("info"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp status_class("info"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp status_class("success"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_class("success"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp status_text("active"), do: "🔄 Active"
   defp status_text("warning"), do: "⚠️ Alert"
@@ -1868,14 +1868,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp progress_display(assigns) do
     ~H"""
-    <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+    <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
       <div class="p-6">
         <!-- Progress Header -->
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center">
-            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 dark:bg-blue-900">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4 bg-blue-500/10">
               <svg
-                class="animate-spin w-6 h-6 text-blue-600 dark:text-blue-400"
+                class="animate-spin w-6 h-6 text-blue-400"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -1897,15 +1897,15 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </svg>
             </div>
             <div>
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+              <h3 class="text-xl font-semibold text-white">
                 Analysis in Progress
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Gathering intelligence from multiple sources...
               </p>
             </div>
           </div>
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
             <.icon name="hero-clock" class="w-4 h-4 me-1" /> Active
           </span>
         </div>
@@ -1913,10 +1913,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <!-- Progress Bar -->
         <div class="mb-6">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Progress</span>
-            <span class="text-sm font-medium text-blue-600 dark:text-blue-400">{@progress}%</span>
+            <span class="text-sm font-medium text-gray-300">Overall Progress</span>
+            <span class="text-sm font-medium text-blue-400">{@progress}%</span>
           </div>
-          <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
+          <div class="w-full bg-white/10 rounded-full h-3 bg-white/5">
             <div
               class="bg-blue-600 h-3 rounded-full transition-all duration-500 relative overflow-hidden"
               style={"width: #{@progress}%"}
@@ -1925,19 +1925,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <div class="absolute inset-0 bg-white opacity-10 animate-pulse"></div>
             </div>
           </div>
-          <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+          <div class="flex justify-between text-xs text-gray-400 mt-1">
             <span>Started</span>
             <span>{if @progress >= 100, do: "Complete", else: "In Progress"}</span>
           </div>
         </div>
         
     <!-- Status Messages -->
-        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-6">
+        <div class="bg-gray-950 rounded-lg p-4 mb-6">
           <div class="flex items-start">
             <.icon name="hero-information-circle" class="w-5 h-5 text-blue-500 mr-3 mt-0.5" />
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">Current Status</p>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm font-medium text-white">Current Status</p>
+              <p class="text-sm text-gray-400">
                 <%= cond do %>
                   <% @progress < 25 -> %>
                     Initializing data sources and preparing analysis...
@@ -1960,20 +1960,20 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <div class="flex space-x-3">
             <button
               phx-click="pause_analysis"
-              class="text-yellow-700 bg-yellow-100 hover:bg-yellow-200 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-yellow-900 dark:text-yellow-300 dark:hover:bg-yellow-800 dark:focus:ring-yellow-800"
+              class="text-yellow-700 bg-yellow-100 hover:bg-yellow-200 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-4 py-2 bg-yellow-500/10 text-yellow-300 hover:bg-yellow-800 focus:ring-yellow-800"
             >
               <.icon name="hero-pause" class="w-4 h-4 me-2 inline" /> Pause
             </button>
             <button
               phx-click="export_current"
-              class="text-gray-700 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 dark:focus:ring-gray-600"
+              class="text-gray-300 bg-gray-100 hover:bg-gray-200 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-4 py-2 bg-white/5 text-gray-300 hover:bg-white/5 focus:ring-white/10"
             >
               <.icon name="hero-arrow-down-tray" class="w-4 h-4 me-2 inline" /> Export Current
             </button>
           </div>
           <button
             phx-click="cancel_analysis"
-            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800"
+            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-4 py-2 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
           >
             <.icon name="hero-x-mark" class="w-4 h-4 me-2 inline" /> Cancel Analysis
           </button>
@@ -2478,7 +2478,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/osint"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               <.icon name="hero-home" class="w-3 h-3 me-2.5" /> OSINT Hub
             </.link>
@@ -2488,7 +2488,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
               <.link
                 navigate={~p"/osint/analyze"}
-                class="ms-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ms-2 dark:text-gray-400 dark:hover:text-white"
+                class="ms-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ms-2 text-gray-400 hover:text-white"
               >
                 Analysis Hub
               </.link>
@@ -2497,7 +2497,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <li aria-current="page">
             <div class="flex items-center">
               <.icon name="hero-chevron-right" class="rtl:rotate-180 w-3 h-3 text-gray-400 mx-1" />
-              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400">
+              <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 text-gray-400">
                 Domain Intelligence
               </span>
             </div>
@@ -2507,18 +2507,18 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 class="text-3xl font-bold text-white mb-2">
             🏗️ Enterprise Domain Intelligence
           </h1>
-          <p class="text-lg text-gray-600 dark:text-gray-300">
+          <p class="text-lg text-gray-300">
             Comprehensive domain analysis with infrastructure modeling and threat assessment
           </p>
         </div>
         <div class="hidden sm:flex space-x-2">
-          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+          <span class="inline-flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300">
             <.icon name="hero-shield-check" class="w-4 h-4 me-1" /> Enterprise Grade
           </span>
-          <span class="inline-flex items-center bg-green-100 text-green-800 text-sm font-medium px-2.5 py-0.5 rounded-full dark:bg-green-900 dark:text-green-300">
+          <span class="inline-flex items-center bg-green-100 text-green-800 text-sm font-medium px-2.5 py-0.5 rounded-full bg-green-500/10 text-green-300">
             <.icon name="hero-cpu-chip" class="w-4 h-4 me-1" /> AI-Powered
           </span>
         </div>
@@ -2529,14 +2529,14 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Main Configuration Form -->
       <div class="lg:col-span-2">
-        <div class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm bg-white/[0.03] border-white/5">
           <div class="p-6 space-y-6">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 class="text-xl font-semibold text-white">
                   Target Configuration
                 </h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Configure your domain intelligence parameters
                 </p>
               </div>
@@ -2556,31 +2556,31 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   value={Map.get(@form_data, "target", "")}
                   required
                   help="Enter the domain name without protocol (e.g., example.com)"
-                  class="block w-full p-3 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                  class="block w-full p-3 text-sm text-white border border-white/10 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
               
     <!-- Analysis Scope -->
               <div class="space-y-3">
-                <label class="block text-sm font-medium text-gray-900 dark:text-white">
+                <label class="block text-sm font-medium text-white">
                   Analysis Scope
                 </label>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label class="relative flex items-start p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="relative flex items-start p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input type="radio" name="operation_profile" value="basic" class="sr-only" />
                     <div class="flex items-center">
-                      <div class="w-4 h-4 border-2 border-gray-300 rounded-full mr-3"></div>
+                      <div class="w-4 h-4 border-2 border-white/10 rounded-full mr-3"></div>
                       <div>
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <div class="text-sm font-medium text-white">
                           🔍 Basic Scan
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400">
+                        <div class="text-xs text-gray-400">
                           DNS, WHOIS, SSL certificate
                         </div>
                       </div>
                     </div>
                   </label>
-                  <label class="relative flex items-start p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="relative flex items-start p-3 border border-white/5 rounded-lg cursor-pointer hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="radio"
                       name="operation_profile"
@@ -2591,10 +2591,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                     <div class="flex items-center">
                       <div class="w-4 h-4 bg-blue-600 border-2 border-blue-600 rounded-full mr-3"></div>
                       <div>
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <div class="text-sm font-medium text-white">
                           🎯 Comprehensive
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400">
+                        <div class="text-xs text-gray-400">
                           Full spectrum intelligence gathering
                         </div>
                       </div>
@@ -2605,107 +2605,107 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               
     <!-- Intelligence Modules -->
               <div class="space-y-3">
-                <label class="block text-sm font-medium text-gray-900 dark:text-white">
+                <label class="block text-sm font-medium text-white">
                   🧠 Intelligence Modules
                 </label>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="dns"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         🌐 DNS Analysis
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Records, propagation, configuration
                       </div>
                     </div>
                   </label>
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="whois"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         📋 WHOIS Intelligence
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Registration data and ownership
                       </div>
                     </div>
                   </label>
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="ssl"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         🔒 SSL/TLS Analysis
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Certificate validation and security
                       </div>
                     </div>
                   </label>
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="security"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         🛡️ Security Assessment
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Vulnerability and configuration audit
                       </div>
                     </div>
                   </label>
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="threat_intel"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         ⚠️ Threat Intelligence
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Blacklist and reputation analysis
                       </div>
                     </div>
                   </label>
-                  <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+                  <label class="flex items-center p-3 border border-white/5 rounded-lg hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
                     <input
                       type="checkbox"
                       name="modules[]"
                       value="subdomains"
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
                     <div class="ms-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         🔍 Subdomain Discovery
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Enumerate subdomains and services
                       </div>
                     </div>
@@ -2715,7 +2715,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               
     <!-- Advanced Options -->
               <div class="space-y-3">
-                <label class="block text-sm font-medium text-gray-900 dark:text-white">
+                <label class="block text-sm font-medium text-white">
                   ⚙️ Advanced Options
                 </label>
                 <div class="space-y-2">
@@ -2724,9 +2724,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="save_raw_data"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       💾 Save raw analysis data
                     </span>
                   </label>
@@ -2735,9 +2735,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="real_time_updates"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       ⚡ Real-time progress updates
                     </span>
                   </label>
@@ -2746,9 +2746,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                       type="checkbox"
                       name="generate_report"
                       checked
-                      class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                      class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
                     />
-                    <span class="ml-2 text-sm text-gray-600 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       📊 Generate comprehensive report
                     </span>
                   </label>
@@ -2756,17 +2756,17 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               </div>
               
     <!-- Action Buttons -->
-              <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-600">
+              <div class="flex items-center justify-between pt-6 border-t border-white/5">
                 <.link
                   navigate={~p"/osint/analyze"}
-                  class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 border border-gray-300"
+                  class="text-gray-500 bg-white hover:bg-white/5 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 border border-white/10"
                 >
                   <.icon name="hero-arrow-left" class="w-4 h-4 me-2 inline" /> Back to Hub
                 </.link>
 
                 <button
                   type="submit"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-6 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-6 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                 >
                   <.icon name="hero-play" class="w-4 h-4 me-2 inline" /> Start Domain Analysis
                 </button>
@@ -2825,22 +2825,22 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Live Analysis Stream -->
         <div class="lg:col-span-2">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               🔍 Live Intelligence Stream
             </h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
               <%= if @progress >= 10 do %>
-                <div class="flex items-start p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <div class="flex items-start p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
                   <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">🌐</span>
                   </div>
                   <div class="flex-1">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">DNS Discovery</div>
-                    <div class="text-xs text-gray-600 dark:text-gray-300">
+                    <div class="text-sm font-medium text-white">DNS Discovery</div>
+                    <div class="text-xs text-gray-300">
                       Analyzing DNS records and configuration...
                     </div>
-                    <div class="text-xs text-blue-600 dark:text-blue-400">
+                    <div class="text-xs text-blue-400">
                       Found A, MX, NS, TXT records
                     </div>
                   </div>
@@ -2849,18 +2849,18 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <% end %>
 
               <%= if @progress >= 30 do %>
-                <div class="flex items-start p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                <div class="flex items-start p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
                   <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">📋</span>
                   </div>
                   <div class="flex-1">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       WHOIS Analysis
                     </div>
-                    <div class="text-xs text-gray-600 dark:text-gray-300">
+                    <div class="text-xs text-gray-300">
                       Extracting registration and ownership data...
                     </div>
-                    <div class="text-xs text-green-600 dark:text-green-400">
+                    <div class="text-xs text-green-400">
                       Registration details retrieved
                     </div>
                   </div>
@@ -2869,36 +2869,36 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
               <% end %>
 
               <%= if @progress >= 50 do %>
-                <div class="flex items-start p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                <div class="flex items-start p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
                   <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">🔒</span>
                   </div>
                   <div class="flex-1">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       SSL/TLS Assessment
                     </div>
-                    <div class="text-xs text-gray-600 dark:text-gray-300">
+                    <div class="text-xs text-gray-300">
                       Validating certificates and security...
                     </div>
-                    <div class="text-xs text-purple-600 dark:text-purple-400">Security grade: A+</div>
+                    <div class="text-xs text-purple-400">Security grade: A+</div>
                   </div>
                   <span class="text-xs text-gray-500">Complete</span>
                 </div>
               <% end %>
 
               <%= if @progress >= 75 do %>
-                <div class="flex items-start p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                <div class="flex items-start p-3 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
                   <div class="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center mr-3">
                     <span class="text-white text-xs">⚠️</span>
                   </div>
                   <div class="flex-1">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       Threat Intelligence
                     </div>
-                    <div class="text-xs text-gray-600 dark:text-gray-300">
+                    <div class="text-xs text-gray-300">
                       Checking threat feeds and blacklists...
                     </div>
-                    <div class="text-xs text-yellow-600 dark:text-yellow-400">
+                    <div class="text-xs text-yellow-400">
                       Reputation clean across all feeds
                     </div>
                   </div>
@@ -2911,31 +2911,31 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         
     <!-- Intelligence Summary -->
         <div class="space-y-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               📊 Intelligence Summary
             </h3>
             <div class="space-y-4">
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">DNS Records</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-300">DNS Records</span>
+                <span class="text-sm font-medium text-white">
                   {if @progress >= 15, do: "Found", else: "Scanning..."}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">SSL Certificate</span>
+                <span class="text-sm text-gray-300">SSL Certificate</span>
                 <span class="text-sm font-medium text-green-600">
                   {if @progress >= 55, do: "Valid (A+)", else: "Checking..."}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Security Status</span>
+                <span class="text-sm text-gray-300">Security Status</span>
                 <span class="text-sm font-medium text-green-600">
                   {if @progress >= 65, do: "Clean", else: "Assessing..."}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-300">Threat Level</span>
+                <span class="text-sm text-gray-300">Threat Level</span>
                 <span class="text-sm font-medium text-green-600">
                   {if @progress >= 80, do: "Low Risk", else: "Analyzing..."}
                 </span>
@@ -2944,8 +2944,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           </div>
           
     <!-- Operation Controls -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold text-white mb-4">
               🎛️ Operation Control
             </h3>
             <div class="space-y-3">
@@ -3001,27 +3001,27 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp domain_intelligence_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
-        <h4 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h4>
+        <h4 class="text-lg font-semibold text-white">{@title}</h4>
         <span class={"inline-flex items-center px-2 py-1 rounded-full text-xs font-medium #{domain_status_class(@status)}"}>
           {domain_status_text(@status)}
         </span>
       </div>
-      <p class="text-sm text-gray-600 dark:text-gray-300">{@description}</p>
+      <p class="text-sm text-gray-300">{@description}</p>
     </div>
     """
   end
 
-  defp domain_status_class("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp domain_status_class("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp domain_status_class("secure"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp domain_status_class("secure"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp domain_status_class("clean"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp domain_status_class("clean"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp domain_status_class("checking"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp domain_status_class("checking"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp domain_status_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp domain_status_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp domain_status_text("healthy"), do: "✅ Healthy"
   defp domain_status_text("secure"), do: "🔒 Secure"
@@ -3031,8 +3031,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp domain_intelligence_capabilities(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">
         🧠 Intelligence Capabilities
       </h3>
       <div class="space-y-4">
@@ -3043,8 +3043,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">DNS Intelligence</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">
+            <h4 class="text-sm font-medium text-white">DNS Intelligence</h4>
+            <p class="text-xs text-gray-300">
               Comprehensive DNS analysis and monitoring
             </p>
           </div>
@@ -3056,8 +3056,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">SSL/TLS Security</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">
+            <h4 class="text-sm font-medium text-white">SSL/TLS Security</h4>
+            <p class="text-xs text-gray-300">
               Certificate validation and security assessment
             </p>
           </div>
@@ -3069,8 +3069,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Threat Intelligence</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">
+            <h4 class="text-sm font-medium text-white">Threat Intelligence</h4>
+            <p class="text-xs text-gray-300">
               Multi-source threat feed correlation
             </p>
           </div>
@@ -3082,8 +3082,8 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
             </div>
           </div>
           <div class="ml-3">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Prismatic Storage</h4>
-            <p class="text-xs text-gray-600 dark:text-gray-300">Enterprise-grade data persistence</p>
+            <h4 class="text-sm font-medium text-white">Prismatic Storage</h4>
+            <p class="text-xs text-gray-300">Enterprise-grade data persistence</p>
           </div>
         </div>
       </div>
@@ -3093,22 +3093,22 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp recent_domain_analyses(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">
         🕒 Recent Analyses
       </h3>
       <div class="space-y-3">
-        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
           <div class="flex items-center">
             <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-            <span class="text-sm text-gray-900 dark:text-white font-mono">example.com</span>
+            <span class="text-sm text-white font-mono">example.com</span>
           </div>
           <button class="text-xs text-blue-600 hover:text-blue-700">View Report</button>
         </div>
-        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
           <div class="flex items-center">
             <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
-            <span class="text-sm text-gray-900 dark:text-white font-mono">test-domain.org</span>
+            <span class="text-sm text-white font-mono">test-domain.org</span>
           </div>
           <button class="text-xs text-blue-600 hover:text-blue-700">View Report</button>
         </div>
@@ -3124,11 +3124,11 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
 
   defp domain_analysis_tips(assigns) do
     ~H"""
-    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-      <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-4">
+    <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-blue-900 text-blue-300 mb-4">
         💡 Analysis Tips
       </h3>
-      <div class="space-y-3 text-sm text-blue-800 dark:text-blue-200">
+      <div class="space-y-3 text-sm text-blue-800 text-blue-300">
         <div class="flex items-start">
           <span class="text-blue-600 mr-2">•</span>
           <span>Use comprehensive mode for thorough threat assessment</span>

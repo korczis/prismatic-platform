@@ -74,19 +74,19 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
       
     <!-- Metrics display -->
       <div :if={@show_metrics} class={metrics_text_classes(@size)}>
-        <span class="text-green-600 dark:text-green-400 font-medium">
+        <span class="text-green-400 font-medium">
           {@heartbeat.metrics.ok || 0}
         </span>
         <span class="text-gray-400">|</span>
-        <span class="text-red-500 dark:text-red-400 font-medium">
+        <span class="text-red-500 text-red-400 font-medium">
           {@heartbeat.metrics.failed || 0}
         </span>
         <span class="text-gray-400">|</span>
-        <span class="text-yellow-600 dark:text-yellow-400 font-medium">
+        <span class="text-yellow-400 font-medium">
           {@heartbeat.metrics.timeout || 0}
         </span>
         <span class="text-gray-400">|</span>
-        <span class="text-blue-600 dark:text-blue-400 font-medium">
+        <span class="text-blue-400 font-medium">
           {format_latency(@heartbeat.metrics.avg_latency_ms)}
         </span>
       </div>
@@ -137,11 +137,11 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
   def heartbeat_detailed(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4",
+      "bg-white/[0.03] rounded-lg border border-white/5 p-4",
       @class
     ]}>
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold text-white">
           System Heartbeat
         </h3>
         <.heartbeat_badge heartbeat={@heartbeat} />
@@ -149,32 +149,32 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
         <div class="text-center">
-          <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          <div class="text-2xl font-bold text-green-400">
             {@heartbeat.metrics.ok || 0}
           </div>
           <div class="text-sm text-gray-500">Success</div>
         </div>
         <div class="text-center">
-          <div class="text-2xl font-bold text-red-500 dark:text-red-400">
+          <div class="text-2xl font-bold text-red-500 text-red-400">
             {@heartbeat.metrics.failed || 0}
           </div>
           <div class="text-sm text-gray-500">Failed</div>
         </div>
         <div class="text-center">
-          <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+          <div class="text-2xl font-bold text-yellow-400">
             {@heartbeat.metrics.timeout || 0}
           </div>
           <div class="text-sm text-gray-500">Timeout</div>
         </div>
         <div class="text-center">
-          <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-2xl font-bold text-blue-400">
             {format_latency(@heartbeat.metrics.avg_latency_ms)}
           </div>
           <div class="text-sm text-gray-500">Avg Latency</div>
         </div>
       </div>
 
-      <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+      <div class="flex items-center justify-between text-sm text-gray-400">
         <span>
           {@heartbeat.metrics.inflight || 0} tasks in progress
         </span>
@@ -225,10 +225,10 @@ defmodule PrismaticWeb.Components.HeartbeatIndicator do
 
   defp badge_classes(heartbeat) do
     case determine_status(heartbeat) do
-      :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      :idle -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-      :degraded -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-      :critical -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      :idle -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+      :degraded -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
     end
   end
 

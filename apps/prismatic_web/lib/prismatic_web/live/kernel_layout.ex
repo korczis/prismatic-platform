@@ -62,9 +62,9 @@ defmodule PrismaticWeb.KernelLayout do
   @spec kernel_layout(term()) :: term()
   def kernel_layout(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <!-- Breadcrumb -->
           <nav class="flex py-4" aria-label="Breadcrumb">
@@ -72,7 +72,7 @@ defmodule PrismaticWeb.KernelLayout do
               <li>
                 <.link
                   navigate="/dashboard"
-                  class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-300"
                 >
                   Dashboard
                 </.link>
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.KernelLayout do
                 </svg>
               </li>
               <li>
-                <span class="text-gray-700 dark:text-gray-300 font-medium">
+                <span class="text-gray-300 font-medium">
                   Kernel
                 </span>
               </li>
@@ -111,7 +111,7 @@ defmodule PrismaticWeb.KernelLayout do
                 </svg>
               </li>
               <li>
-                <span class="text-gray-500 dark:text-gray-400 capitalize">
+                <span class="text-gray-400 capitalize">
                   {@current_tab}
                 </span>
               </li>
@@ -120,16 +120,16 @@ defmodule PrismaticWeb.KernelLayout do
           
     <!-- Page Header -->
           <div class="pb-4">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               {@page_title}
             </h1>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Real-time kernel monitoring and management
             </p>
           </div>
           
     <!-- Tab Navigation -->
-          <div class="border-b border-gray-200 dark:border-gray-700">
+          <div class="border-b border-white/5">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
               <.kernel_tab
                 name="overview"
@@ -212,9 +212,9 @@ defmodule PrismaticWeb.KernelLayout do
       class={[
         "group inline-flex items-center px-1 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors duration-200",
         if(@is_active,
-          do: "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400",
+          do: "border-blue-500 text-blue-400 border-blue-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
       aria-current={if @is_active, do: "page", else: "false"}
@@ -226,8 +226,8 @@ defmodule PrismaticWeb.KernelLayout do
             [
               "w-5 h-5 mr-2 transition-colors duration-200",
               if(@is_active,
-                do: "text-blue-500 dark:text-blue-400",
-                else: "text-gray-400 group-hover:text-gray-500 dark:text-gray-500 dark:group-hover:text-gray-400"
+                do: "text-blue-500 text-blue-400",
+                else: "text-gray-400 group-hover:text-gray-500 text-gray-500 group-hover:text-gray-400"
               )
             ],
             " "

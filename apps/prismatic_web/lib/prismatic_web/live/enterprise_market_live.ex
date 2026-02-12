@@ -798,8 +798,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
           >
             ← Back to Market Overview
           </.link>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">{@segment.name} Segment</h1>
-          <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">{@segment.description}</p>
+          <h1 class="text-3xl font-bold text-white">{@segment.name} Segment</h1>
+          <p class="mt-2 text-lg text-gray-400">{@segment.description}</p>
         </div>
       </div>
 
@@ -842,13 +842,13 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
         <.enterprise_card title="Key Players" subtitle="Market leaders in this segment">
           <div class="space-y-3">
             <%= for player <- @segment.key_players do %>
-              <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div class="flex-shrink-0 w-8 h-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center">
-                  <span class="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+              <div class="flex items-center p-3 bg-white/[0.03] rounded-lg">
+                <div class="flex-shrink-0 w-8 h-8 bg-indigo-500/10 rounded-full flex items-center justify-center">
+                  <span class="text-sm font-medium text-indigo-400">
                     {String.first(player)}
                   </span>
                 </div>
-                <span class="ml-3 text-sm font-medium text-gray-900 dark:text-white">{player}</span>
+                <span class="ml-3 text-sm font-medium text-white">{player}</span>
               </div>
             <% end %>
           </div>
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
                     clip-rule="evenodd"
                   />
                 </svg>
-                <span class="text-sm text-gray-700 dark:text-gray-300">{opportunity}</span>
+                <span class="text-sm text-gray-300">{opportunity}</span>
               </div>
             <% end %>
           </div>
@@ -984,7 +984,7 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -1007,8 +1007,8 @@ defmodule PrismaticWeb.EnterpriseMarketLive do
         <%= if @detail_view do %>
           {render_detail_view(assigns)}
         <% else %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <p class="text-gray-600 dark:text-gray-400">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+            <p class="text-gray-400">
               Market intelligence dashboard - Full implementation pending
             </p>
           </div>

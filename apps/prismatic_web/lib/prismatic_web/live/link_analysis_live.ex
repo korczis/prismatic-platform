@@ -354,7 +354,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="h-[calc(100vh-4rem)] grid grid-rows-[auto_1fr_auto] bg-slate-50 dark:bg-slate-900">
+    <div class="h-[calc(100vh-4rem)] grid grid-rows-[auto_1fr_auto] bg-slate-50 bg-slate-900">
       <!-- Toolbar -->
       <.toolbar
         search_query={@search_query}
@@ -367,9 +367,9 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       />
       
     <!-- Main Content Area -->
-      <div class="relative grid grid-cols-[280px_1fr_360px] gap-0 border-t border-gray-200 dark:border-gray-700">
+      <div class="relative grid grid-cols-[280px_1fr_360px] gap-0 border-t border-white/5">
         <!-- Left Panel: Facets & Filters -->
-        <aside class="border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 overflow-auto">
+        <aside class="border-r border-white/5 bg-white bg-slate-800 overflow-auto">
           <.facets_panel
             filters={@facet_filters}
             timeline_enabled={@timeline_enabled}
@@ -383,16 +383,16 @@ defmodule PrismaticWeb.LinkAnalysisLive do
             id="link-graph"
             phx-hook="LinkGraph"
             phx-update="ignore"
-            class="h-full w-full bg-slate-50 dark:bg-slate-900"
+            class="h-full w-full bg-slate-50 bg-slate-900"
           >
           </div>
           
     <!-- Loading Overlay -->
           <%= if @loading do %>
-            <div class="absolute inset-0 bg-white/50 dark:bg-slate-900/50 flex items-center justify-center z-50">
-              <div class="flex items-center space-x-2 bg-white dark:bg-slate-800 px-4 py-2 rounded-lg shadow-lg">
+            <div class="absolute inset-0 bg-white/50 bg-slate-900/50 flex items-center justify-center z-50">
+              <div class="flex items-center space-x-2 bg-white bg-slate-800 px-4 py-2 rounded-lg shadow-lg">
                 <div class="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span class="text-sm font-medium text-gray-300">
                   Processing...
                 </span>
               </div>
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         </div>
         
     <!-- Right Panel: Details & Notes -->
-        <aside class="border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 overflow-auto">
+        <aside class="border-l border-white/5 bg-white bg-slate-800 overflow-auto">
           <.details_panel
             selected_entity={@selected_entity}
             tab={@side_panel_tab}
@@ -445,18 +445,18 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       </div>
       
     <!-- Status Bar -->
-      <footer class="border-t border-gray-200 dark:border-gray-700 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur">
-        <div class="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+      <footer class="border-t border-white/5 px-4 py-2 bg-white/80 bg-slate-800/80 backdrop-blur">
+        <div class="flex items-center justify-between text-xs text-gray-400">
           <div class="flex items-center space-x-4">
             <span>
-              Nodes: <span class="font-medium text-gray-900 dark:text-gray-100">{@node_count}</span>
+              Nodes: <span class="font-medium text-white">{@node_count}</span>
             </span>
             <span>
-              Edges: <span class="font-medium text-gray-900 dark:text-gray-100">{@edge_count}</span>
+              Edges: <span class="font-medium text-white">{@edge_count}</span>
             </span>
             <%= if @selection_count > 0 do %>
               <span>
-                Selected: <span class="font-medium text-blue-600 dark:text-blue-400">{@selection_count}</span>
+                Selected: <span class="font-medium text-blue-400">{@selection_count}</span>
               </span>
             <% end %>
           </div>
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
   defp toolbar(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-white bg-slate-800 border-b border-white/5">
       <div class="px-4 py-3 flex items-center justify-between">
         <div class="flex items-center space-x-4">
           <!-- Search -->
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               name="q"
               value={@search_query}
               placeholder="Search entities..."
-              class="w-64 pl-10 pr-4 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              class="w-64 pl-10 pr-4 py-2 text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <select
             phx-change="set_layout"
             name="layout"
-            class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-2 focus:ring-blue-500"
           >
             <option value="force_directed" selected={@layout == "force_directed"}>
               Force Directed
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <select
             phx-change="set_mode"
             name="mode"
-            class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-3 py-2 focus:ring-2 focus:ring-blue-500"
+            class="text-sm border border-white/10 rounded-lg bg-white bg-slate-700 text-white px-3 py-2 focus:ring-2 focus:ring-blue-500"
           >
             <option value="metric" selected={@mode == "metric"}>Metric Ring</option>
             <option value="topology" selected={@mode == "topology"}>Topology Ring</option>
@@ -535,14 +535,14 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           
     <!-- Degree Cap -->
           <div class="flex items-center space-x-2">
-            <label class="text-xs text-gray-600 dark:text-gray-400">Cap:</label>
+            <label class="text-xs text-gray-400">Cap:</label>
             <input
               type="number"
               name="degree_cap"
               value={@degree_cap}
               min="10"
               max="500"
-              class="w-16 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-2 py-1"
+              class="w-16 text-xs border border-white/10 rounded bg-white bg-slate-700 text-white px-2 py-1"
               phx-blur="update_degree_cap"
             />
           </div>
@@ -550,13 +550,13 @@ defmodule PrismaticWeb.LinkAnalysisLive do
 
         <div class="flex items-center space-x-2">
           <!-- Timeline Toggle -->
-          <label class="flex items-center text-sm text-gray-700 dark:text-gray-300">
+          <label class="flex items-center text-sm text-gray-300">
             <input
               type="checkbox"
               checked={@timeline_enabled}
               phx-click="timeline_toggle"
               phx-value-enabled={!@timeline_enabled}
-              class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              class="mr-2 rounded border-white/10 text-blue-600 focus:ring-blue-500"
             /> Timeline
           </label>
           
@@ -564,7 +564,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           <button
             phx-click="export"
             phx-value-format="json"
-            class="text-sm bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600"
+            class="text-sm bg-gray-100 bg-slate-700 hover:bg-gray-200 hover:bg-slate-600 text-gray-300 px-3 py-2 rounded-lg border border-white/10"
           >
             Export
           </button>
@@ -590,20 +590,20 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   defp facets_panel(assigns) do
     ~H"""
     <div class="p-4">
-      <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Filters & Facets</h3>
+      <h3 class="text-sm font-semibold text-white mb-4">Filters & Facets</h3>
       
     <!-- Entity Types -->
       <div class="mb-6">
-        <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Entity Types</h4>
+        <h4 class="text-xs font-medium text-gray-300 mb-2">Entity Types</h4>
         <div class="space-y-2">
           <%= for type <- [:person, :org, :domain, :ip, :email, :phone] do %>
             <label class="flex items-center text-sm">
               <input
                 type="checkbox"
                 name={"type_#{type}"}
-                class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                class="mr-2 rounded border-white/10 text-blue-600 focus:ring-blue-500"
               />
-              <span class="text-gray-700 dark:text-gray-300 capitalize">{type}</span>
+              <span class="text-gray-300 capitalize">{type}</span>
             </label>
           <% end %>
         </div>
@@ -611,13 +611,13 @@ defmodule PrismaticWeb.LinkAnalysisLive do
       
     <!-- Confidence Filter -->
       <div class="mb-6">
-        <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Confidence</h4>
+        <h4 class="text-xs font-medium text-gray-300 mb-2">Confidence</h4>
         <input
           type="range"
           min="0"
           max="100"
           value="50"
-          class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+          class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer"
         />
         <div class="flex justify-between text-xs text-gray-500 mt-1">
           <span>Low</span>
@@ -628,19 +628,19 @@ defmodule PrismaticWeb.LinkAnalysisLive do
     <!-- Timeline -->
       <%= if @timeline_enabled do %>
         <div class="mb-6">
-          <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Time Range</h4>
+          <h4 class="text-xs font-medium text-gray-300 mb-2">Time Range</h4>
           <div class="space-y-2">
             <input
               type="datetime-local"
               name="timeline_start"
               value={format_datetime_local(@timeline_window.start)}
-              class="w-full text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-2 py-1"
+              class="w-full text-xs border border-white/10 rounded bg-white bg-slate-700 text-white px-2 py-1"
             />
             <input
               type="datetime-local"
               name="timeline_end"
               value={format_datetime_local(@timeline_window.end)}
-              class="w-full text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-700 text-gray-900 dark:text-gray-100 px-2 py-1"
+              class="w-full text-xs border border-white/10 rounded bg-white bg-slate-700 text-white px-2 py-1"
             />
           </div>
         </div>
@@ -665,17 +665,17 @@ defmodule PrismaticWeb.LinkAnalysisLive do
   defp details_panel(assigns) do
     ~H"""
     <div class="p-4">
-      <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Entity Details</h3>
+      <h3 class="text-sm font-semibold text-white mb-4">Entity Details</h3>
 
       <%= if @selected_entity do %>
         <!-- Tabs -->
-        <div class="border-b border-gray-200 dark:border-gray-700 mb-4">
+        <div class="border-b border-white/5 mb-4">
           <nav class="-mb-px flex space-x-8">
             <button class={[
               "py-2 px-1 border-b-2 font-medium text-sm",
               if(@tab == "properties",
                 do: "border-blue-500 text-blue-600",
-                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
               )
             ]}>
               Properties
@@ -684,7 +684,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               "py-2 px-1 border-b-2 font-medium text-sm",
               if(@tab == "notes",
                 do: "border-blue-500 text-blue-600",
-                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
               )
             ]}>
               Notes
@@ -693,7 +693,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
               "py-2 px-1 border-b-2 font-medium text-sm",
               if(@tab == "evidence",
                 do: "border-blue-500 text-blue-600",
-                else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
               )
             ]}>
               Evidence
@@ -705,40 +705,40 @@ defmodule PrismaticWeb.LinkAnalysisLive do
         <%= if @tab == "properties" do %>
           <div class="space-y-4">
             <div>
-              <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Label</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100">{@selected_entity.label}</p>
+              <h4 class="text-xs font-medium text-gray-300">Label</h4>
+              <p class="text-sm text-white">{@selected_entity.label}</p>
             </div>
             <div>
-              <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Type</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100 capitalize">
+              <h4 class="text-xs font-medium text-gray-300">Type</h4>
+              <p class="text-sm text-white capitalize">
                 {@selected_entity.type}
               </p>
             </div>
             <div>
-              <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Confidence</h4>
+              <h4 class="text-xs font-medium text-gray-300">Confidence</h4>
               <div class="flex items-center space-x-2">
-                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                <div class="flex-1 bg-white/10 rounded-full h-2">
                   <div
                     class="bg-green-600 h-2 rounded-full"
                     style={"width: #{(@selected_entity.metrics.confidence * 100) |> round()}%"}
                   >
                   </div>
                 </div>
-                <span class="text-xs text-gray-600 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {(@selected_entity.metrics.confidence * 100) |> round()}%
                 </span>
               </div>
             </div>
             <div>
-              <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Sources</h4>
-              <p class="text-sm text-gray-900 dark:text-gray-100">
+              <h4 class="text-xs font-medium text-gray-300">Sources</h4>
+              <p class="text-sm text-white">
                 {@selected_entity.metrics.sources}
               </p>
             </div>
             <%= if map_size(@selected_entity.attrs) > 0 do %>
               <div>
-                <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Attributes</h4>
-                <div class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                <h4 class="text-xs font-medium text-gray-300">Attributes</h4>
+                <div class="text-xs text-gray-400 space-y-1">
                   <%= for {key, value} <- @selected_entity.attrs do %>
                     <div class="flex justify-between">
                       <span class="capitalize">{key}:</span>
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.LinkAnalysisLive do
           </div>
         <% end %>
       <% else %>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Select an entity to view details</p>
+        <p class="text-sm text-gray-400">Select an entity to view details</p>
       <% end %>
     </div>
     """

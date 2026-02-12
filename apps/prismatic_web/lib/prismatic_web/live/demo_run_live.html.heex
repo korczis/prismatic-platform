@@ -1,20 +1,20 @@
 <div class="container mx-auto px-4 py-8">
   <!-- Header -->
   <div class="mb-8 text-center">
-    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+    <h1 class="text-4xl font-bold text-white mb-4">
       🎯 One-Click Demo Run
     </h1>
-    <p class="text-xl text-gray-600 dark:text-gray-400 mb-2">
+    <p class="text-xl text-gray-400 mb-2">
       Experience Prismatic capabilities in 90 seconds
     </p>
-    <p class="text-sm text-gray-500 dark:text-gray-500">
+    <p class="text-sm text-gray-500 text-gray-500">
       Real-time timeline visualization • 3-metric scoring • Instant export
     </p>
   </div>
   
 <!-- Scenario Selection -->
-  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
-    <h2 class="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">
+  <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+    <h2 class="text-2xl font-semibold mb-6 text-white">
       Select Demo Scenario
     </h2>
 
@@ -26,27 +26,27 @@
           class={[
             "border-2 rounded-lg p-6 cursor-pointer transition-all duration-200 hover:shadow-md",
             if(@selected_scenario == key,
-              do: "border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20",
-              else: "border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-500"
+              do: "border-blue-500 border-blue-400 bg-blue-50 bg-blue-500/10/20",
+              else: "border-white/5 hover:border-blue-300 hover:border-blue-500"
             )
           ]}
         >
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold text-gray-900 dark:text-white text-lg">
+            <h3 class="font-semibold text-white text-lg">
               {scenario.name}
             </h3>
             <%= if @selected_scenario == key do %>
               <div class="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                <div class="w-2 h-2 bg-white rounded-full"></div>
+                <div class="w-2 h-2 bg-white/[0.03] rounded-full"></div>
               </div>
             <% end %>
           </div>
 
-          <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm">
+          <p class="text-gray-400 mb-4 text-sm">
             {scenario.description}
           </p>
 
-          <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex items-center justify-between text-xs text-gray-400">
             <span class="flex items-center">
               <.icon name="hero-cog-6-tooth" class="w-4 h-4 mr-1" />
               {length(scenario.steps)} steps
@@ -69,7 +69,7 @@
       class={[
         "px-12 py-4 text-xl font-semibold rounded-lg shadow-lg transition-all duration-200 transform",
         if(@execution_status == :running,
-          do: "bg-gray-400 text-gray-700 cursor-not-allowed",
+          do: "bg-gray-400 text-gray-300 cursor-not-allowed",
           else:
             "bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 hover:scale-105 active:scale-95"
         )
@@ -108,19 +108,19 @@
   
 <!-- Real-time Progress Bar -->
   <%= if @execution_status == :running and @progress.total > 0 do %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <h2 class="text-xl font-semibold text-white">
           Execution Progress
         </h2>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-gray-400">
           {@progress.current}/{@progress.total} prompts
         </div>
       </div>
       
 <!-- Progress Bar -->
       <div class="mb-4">
-        <div class="w-full bg-gray-200 rounded-full h-4 dark:bg-gray-700">
+        <div class="w-full bg-white/10 rounded-full h-4 bg-white/5">
           <div
             class="bg-gradient-to-r from-blue-500 to-purple-500 h-4 rounded-full transition-all duration-300"
             style={"width: #{if @progress.total > 0, do: (@progress.current / @progress.total * 100), else: 0}%"}
@@ -130,30 +130,30 @@
       </div>
       
 <!-- Current Step -->
-      <div class="text-sm text-gray-600 dark:text-gray-400">
+      <div class="text-sm text-gray-400">
         <span class="font-medium">Current Step:</span>
         {@progress.current_step || "Initializing..."}
       </div>
       
 <!-- Live Metrics -->
       <div class="grid grid-cols-3 gap-4 mt-6">
-        <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-          <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+        <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+          <div class="text-2xl font-bold text-green-400">
             {@live_metrics.enqueued}
           </div>
-          <div class="text-xs text-green-600 dark:text-green-400 mt-1">Enqueued</div>
+          <div class="text-xs text-green-400 mt-1">Enqueued</div>
         </div>
-        <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-          <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+        <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+          <div class="text-2xl font-bold text-blue-400">
             {@live_metrics.completed}
           </div>
-          <div class="text-xs text-blue-600 dark:text-blue-400 mt-1">Completed</div>
+          <div class="text-xs text-blue-400 mt-1">Completed</div>
         </div>
-        <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-          <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+        <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+          <div class="text-2xl font-bold text-red-400">
             {@live_metrics.failed}
           </div>
-          <div class="text-xs text-red-600 dark:text-red-400 mt-1">Failed</div>
+          <div class="text-xs text-red-400 mt-1">Failed</div>
         </div>
       </div>
     </div>
@@ -161,7 +161,7 @@
   
 <!-- Execution Logs -->
   <%= if not Enum.empty?(@execution_logs) do %>
-    <div class="bg-gray-900 dark:bg-gray-950 rounded-lg p-4 mb-6 font-mono text-sm">
+    <div class="bg-gray-900 bg-gray-950 rounded-lg p-4 mb-6 font-mono text-sm">
       <h3 class="text-green-400 font-semibold mb-2">Execution Log</h3>
       <%= for log <- @execution_logs do %>
         <div class="text-gray-300 mb-1">
@@ -176,12 +176,12 @@
   
 <!-- Timeline Visualization (Chart.js) -->
   <%= if @heatmap_data do %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
+        <h2 class="text-2xl font-semibold text-white">
           Performance Heatmap
         </h2>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-gray-400">
           Real-time visualization
         </div>
       </div>
@@ -200,47 +200,47 @@
   
 <!-- Correlation Analysis -->
   <%= if @correlation_data do %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
+        <h2 class="text-2xl font-semibold text-white">
           Multi-Metric Correlation Analysis
         </h2>
-        <div class="text-sm text-gray-500 dark:text-gray-400">
+        <div class="text-sm text-gray-400">
           Statistical relationship analysis
         </div>
       </div>
       
 <!-- Correlation Statistics Summary -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-          <div class="text-lg font-bold text-blue-600 dark:text-blue-400">
+        <div class="text-center p-3 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+          <div class="text-lg font-bold text-blue-400">
             {Float.round(@correlation_stats.correlation, 3)}
           </div>
-          <div class="text-xs text-blue-600 dark:text-blue-400 mt-1">Correlation (r)</div>
+          <div class="text-xs text-blue-400 mt-1">Correlation (r)</div>
         </div>
-        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-          <div class="text-lg font-bold text-green-600 dark:text-green-400">
+        <div class="text-center p-3 bg-green-50 bg-green-500/10/20 rounded-lg">
+          <div class="text-lg font-bold text-green-400">
             {Float.round(@correlation_stats.r_squared, 3)}
           </div>
-          <div class="text-xs text-green-600 dark:text-green-400 mt-1">R²</div>
+          <div class="text-xs text-green-400 mt-1">R²</div>
         </div>
-        <div class="text-center p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-          <div class="text-lg font-bold text-purple-600 dark:text-purple-400">
+        <div class="text-center p-3 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+          <div class="text-lg font-bold text-purple-400">
             {if @correlation_stats.significance < 0.05, do: "Significant", else: "Not Significant"}
           </div>
-          <div class="text-xs text-purple-600 dark:text-purple-400 mt-1">p-value</div>
+          <div class="text-xs text-purple-400 mt-1">p-value</div>
         </div>
-        <div class="text-center p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-          <div class="text-lg font-bold text-amber-600 dark:text-amber-400">
+        <div class="text-center p-3 bg-amber-50 bg-amber-500/10/20 rounded-lg">
+          <div class="text-lg font-bold text-amber-600 text-amber-400">
             {@correlation_stats.outlier_count}
           </div>
-          <div class="text-xs text-amber-600 dark:text-amber-400 mt-1">Outliers</div>
+          <div class="text-xs text-amber-600 text-amber-400 mt-1">Outliers</div>
         </div>
-        <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-          <div class="text-lg font-bold text-gray-600 dark:text-gray-400">
+        <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+          <div class="text-lg font-bold text-gray-400">
             {@correlation_stats.sample_size}
           </div>
-          <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Sample Size</div>
+          <div class="text-xs text-gray-400 mt-1">Sample Size</div>
         </div>
       </div>
       
@@ -256,9 +256,9 @@
       </div>
       
 <!-- Interpretation Guide -->
-      <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-        <h4 class="font-semibold text-gray-900 dark:text-white mb-2">📊 Interpretation Guide</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
+      <div class="mt-4 p-4 bg-white/[0.03] rounded-lg">
+        <h4 class="font-semibold text-white mb-2">📊 Interpretation Guide</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-400">
           <div>
             <span class="font-medium">Correlation Strength:</span>
             <ul class="mt-1 space-y-1">
@@ -273,16 +273,16 @@
             <span class="font-medium">Quadrants:</span>
             <ul class="mt-1 space-y-1">
               <li>
-                • <span class="text-green-600 dark:text-green-400">Top Right:</span> Optimal Performance
+                • <span class="text-green-400">Top Right:</span> Optimal Performance
               </li>
               <li>
-                • <span class="text-blue-600 dark:text-blue-400">Top Left:</span> High Quality, Low Speed
+                • <span class="text-blue-400">Top Left:</span> High Quality, Low Speed
               </li>
               <li>
-                • <span class="text-amber-600 dark:text-amber-400">Bottom Right:</span> High Speed, Low Quality
+                • <span class="text-amber-600 text-amber-400">Bottom Right:</span> High Speed, Low Quality
               </li>
               <li>
-                • <span class="text-red-600 dark:text-red-400">Bottom Left:</span> Needs Improvement
+                • <span class="text-red-400">Bottom Left:</span> Needs Improvement
               </li>
             </ul>
           </div>
@@ -293,44 +293,44 @@
   
 <!-- Scoring Results -->
   <%= if @scores do %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
-      <h2 class="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-6 text-white">
         Performance Metrics
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <%= for score <- @scores do %>
           <!-- Task Success -->
-          <div class="text-center p-6 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-            <div class="text-sm font-medium text-green-600 dark:text-green-400 mb-2">
+          <div class="text-center p-6 bg-green-50 bg-green-500/10/20 rounded-lg border border-green-500/20">
+            <div class="text-sm font-medium text-green-400 mb-2">
               Task Success
             </div>
-            <div class="text-4xl font-bold text-green-700 dark:text-green-300 mb-1">
+            <div class="text-4xl font-bold text-green-300 mb-1">
               {Float.round(score.task_success, 1)}
             </div>
-            <div class="text-sm text-green-600 dark:text-green-400">out of 100</div>
+            <div class="text-sm text-green-400">out of 100</div>
           </div>
           
 <!-- Response Coherence -->
-          <div class="text-center p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-            <div class="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
+          <div class="text-center p-6 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+            <div class="text-sm font-medium text-blue-400 mb-2">
               Response Coherence
             </div>
-            <div class="text-4xl font-bold text-blue-700 dark:text-blue-300 mb-1">
+            <div class="text-4xl font-bold text-blue-300 mb-1">
               {Float.round(score.response_coherence, 1)}
             </div>
-            <div class="text-sm text-blue-600 dark:text-blue-400">out of 100</div>
+            <div class="text-sm text-blue-400">out of 100</div>
           </div>
           
 <!-- Latency -->
-          <div class="text-center p-6 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-            <div class="text-sm font-medium text-amber-600 dark:text-amber-400 mb-2">
+          <div class="text-center p-6 bg-amber-50 bg-amber-500/10/20 rounded-lg border border-amber-200 border-amber-800">
+            <div class="text-sm font-medium text-amber-600 text-amber-400 mb-2">
               Latency (P95)
             </div>
-            <div class="text-4xl font-bold text-amber-700 dark:text-amber-300 mb-1">
+            <div class="text-4xl font-bold text-amber-700 text-amber-300 mb-1">
               {score.latency_analysis.p95}
             </div>
-            <div class="text-sm text-amber-600 dark:text-amber-400">milliseconds</div>
+            <div class="text-sm text-amber-600 text-amber-400">milliseconds</div>
           </div>
         <% end %>
       </div>
@@ -339,35 +339,35 @@
   
 <!-- Timeline Details -->
   <%= if @timeline do %>
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
-      <h2 class="text-2xl font-semibold mb-6 text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-6 text-white">
         Execution Timeline
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Timeline Metadata -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Metadata</h3>
+          <h3 class="text-lg font-semibold text-white mb-4">Metadata</h3>
           <dl class="space-y-2">
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Run ID:</dt>
-              <dd class="text-sm font-mono text-gray-900 dark:text-white">{@timeline.run_id}</dd>
+              <dt class="text-sm text-gray-400">Run ID:</dt>
+              <dd class="text-sm font-mono text-white">{@timeline.run_id}</dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Status:</dt>
+              <dt class="text-sm text-gray-400">Status:</dt>
               <dd class="text-sm">
-                <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-xs font-medium">
+                <span class="px-2 py-1 bg-green-500/10/30 text-green-300 rounded-full text-xs font-medium">
                   {String.upcase(to_string(@timeline.status))}
                 </span>
               </dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Steps:</dt>
-              <dd class="text-sm text-gray-900 dark:text-white">{length(@timeline.steps)}</dd>
+              <dt class="text-sm text-gray-400">Steps:</dt>
+              <dd class="text-sm text-white">{length(@timeline.steps)}</dd>
             </div>
             <div class="flex justify-between">
-              <dt class="text-sm text-gray-600 dark:text-gray-400">Duration:</dt>
-              <dd class="text-sm text-gray-900 dark:text-white">
+              <dt class="text-sm text-gray-400">Duration:</dt>
+              <dd class="text-sm text-white">
                 {@timeline.metrics[:duration_ms] || 0}ms
               </dd>
             </div>
@@ -376,14 +376,14 @@
         
 <!-- Steps Breakdown -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Steps</h3>
+          <h3 class="text-lg font-semibold text-white mb-4">Steps</h3>
           <div class="space-y-2 max-h-48 overflow-y-auto">
             <%= for {step, index} <- Enum.with_index(@timeline.steps) do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded text-xs">
-                <span class="font-medium text-gray-900 dark:text-white">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded text-xs">
+                <span class="font-medium text-white">
                   {index + 1}. {step[:name] || "Step #{index + 1}"}
                 </span>
-                <span class="text-gray-600 dark:text-gray-400">
+                <span class="text-gray-400">
                   {step[:duration_ms] || 0}ms
                 </span>
               </div>
@@ -396,11 +396,11 @@
   
 <!-- Export Actions -->
   <%= if @execution_status == :completed do %>
-    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
-      <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+    <div class="bg-gray-950 rounded-lg p-6">
+      <h2 class="text-xl font-semibold mb-4 text-white">
         Export Results
       </h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm">
+      <p class="text-gray-400 mb-4 text-sm">
         Download your demo results for analysis, reporting, or sharing.
       </p>
 
@@ -419,7 +419,7 @@
           <.icon name="hero-code-bracket" class="w-5 h-5 mr-2" /> Export JSON
         </button>
 
-        <div class="flex items-center px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm">
+        <div class="flex items-center px-4 py-3 bg-white/5 text-gray-400 rounded-lg text-sm">
           <.icon name="hero-information-circle" class="w-5 h-5 mr-2" /> Includes timeline, scores, and metadata
         </div>
       </div>

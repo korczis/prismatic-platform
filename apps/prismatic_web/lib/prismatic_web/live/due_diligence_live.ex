@@ -381,28 +381,28 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <!-- Cross-link Dense Navigation -->
 
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Due Diligence Investigations</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 class="text-3xl font-bold text-white">Due Diligence Investigations</h1>
+        <p class="mt-2 text-gray-400">
           48-hour M&A Quick Scan intelligence reports
         </p>
       </div>
 
       <%!-- Start New Investigation Form --%>
-      <div class="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
-        <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+      <div class="mb-8 p-6 bg-white/[0.03] rounded-lg shadow">
+        <h2 class="text-xl font-semibold mb-4 text-white">
           Start New Investigation
         </h2>
 
         <form phx-submit="start_investigation" class="space-y-4">
           <div>
-            <label for="subject" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+            <label for="subject" class="block mb-2 text-sm font-medium text-white">
               Subject (Company Name or IČO)
             </label>
             <input
               type="text"
               id="subject"
               name="subject"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white"
               placeholder="e.g., REDACTED s.r.o."
               required
             />
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
           <button
             type="submit"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
           >
             Start Investigation
           </button>
@@ -418,12 +418,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
       </div>
 
       <%!-- Recent Investigations --%>
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow">
+        <div class="p-6 border-b border-white/5">
+          <h2 class="text-xl font-semibold text-white">
             Investigation History
           </h2>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Recent due diligence investigations
           </p>
         </div>
@@ -446,26 +446,26 @@ defmodule PrismaticWeb.DueDiligenceLive do
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 />
               </svg>
-              <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+              <h3 class="mt-2 text-sm font-semibold text-white">
                 No investigations yet
               </h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Start your first investigation using the form above
               </p>
             </div>
           <% [_ | _] -> %>
             <%!-- Investigation List --%>
-            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            <div class="divide-y divide-white/5">
               <%= for investigation <- @recent_investigations do %>
                 <.link
                   navigate={~p"/dd/#{investigation.investigation_id}"}
-                  class="block hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                  class="block hover:bg-white/5 transition-colors"
                 >
                   <div class="p-6">
                     <div class="flex items-center justify-between">
                       <div class="flex-1">
                         <div class="flex items-center gap-3">
-                          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                          <h3 class="text-lg font-semibold text-white">
                             {display_investigation_subject(investigation)}
                           </h3>
                           <span class={"px-3 py-1 rounded-full text-xs font-medium #{recommendation_badge_class(safe_string_to_atom(Map.get(investigation.summary, "recommendation")))}"}>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                           </span>
                         </div>
 
-                        <div class="mt-2 flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                        <div class="mt-2 flex items-center gap-4 text-sm text-gray-400">
                           <span>
                             {Map.get(investigation.summary, "findings_count", 0)} findings
                           </span>
@@ -530,10 +530,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <div class="mb-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               M&A Quick Scan
             </h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-gray-400">
               {if @summary, do: summary_subject_display(@summary), else: "Running investigation..."}
             </p>
           </div>
@@ -562,7 +562,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 >
                 </path>
               </svg>
-              <span class="text-blue-600 dark:text-blue-400 font-medium">
+              <span class="text-blue-400 font-medium">
                 Investigation in progress...
               </span>
             </div>
@@ -572,9 +572,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- Summary Card (if completed) --%>
       <%= if @summary do %>
-        <div class="mb-6 p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <div class="mb-6 p-6 bg-white/[0.03] rounded-lg shadow">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-xl font-semibold text-white">
               Investigation Summary
             </h2>
             <div class="flex items-center gap-3">
@@ -601,29 +601,29 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Overall Risk</p>
-              <p class="text-lg font-semibold text-gray-900 dark:text-white capitalize">
+              <p class="text-sm text-gray-400">Overall Risk</p>
+              <p class="text-lg font-semibold text-white capitalize">
                 {@summary.overall_risk}
               </p>
             </div>
 
             <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Findings</p>
-              <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              <p class="text-sm text-gray-400">Findings</p>
+              <p class="text-lg font-semibold text-white">
                 {@summary.findings_count}
               </p>
             </div>
 
             <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Critical Flags</p>
-              <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              <p class="text-sm text-gray-400">Critical Flags</p>
+              <p class="text-lg font-semibold text-white">
                 {length(@summary.critical_flags)}
               </p>
             </div>
 
             <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">Confidence</p>
-              <p class="text-lg font-semibold text-gray-900 dark:text-white">
+              <p class="text-sm text-gray-400">Confidence</p>
+              <p class="text-lg font-semibold text-white">
                 {if @summary.confidence, do: "#{round(@summary.confidence * 100)}%", else: "N/A"}
               </p>
             </div>
@@ -633,15 +633,15 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- Tabbed Interface --%>
       <div class="mb-6">
-        <div class="border-b border-gray-200 dark:border-gray-700">
+        <div class="border-b border-white/5">
           <nav class="flex space-x-8" aria-label="Tabs">
             <button
               phx-click="switch_tab"
               phx-value-tab="overview"
-              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
             >
               📊 Overview
-              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
                 {length(@findings)}
               </span>
             </button>
@@ -651,10 +651,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab={to_string(category)}
-                class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600 dark:text-blue-400", else: "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == category, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 {category_icon(category)} {short_category_label(category)}
-                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
                   {count}
                 </span>
               </button>
@@ -710,19 +710,19 @@ defmodule PrismaticWeb.DueDiligenceLive do
               [] -> :low
               [_ | _] -> findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1)
             end %>
-          <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
+          <div class="p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 class="text-lg font-semibold text-white">
                 {category_icon(category)} {short_category_label(category)}
               </h3>
               <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(highest_risk)}"}>
                 {String.upcase(to_string(highest_risk))}
               </span>
             </div>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <p class="text-2xl font-bold text-white mb-2">
               {length(findings)}
             </p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+            <p class="text-sm text-gray-400 mb-4">
               {if length(findings) == 1, do: "finding", else: "findings"}
             </p>
             <button
@@ -738,7 +738,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- All Findings List --%>
       <div>
-        <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+        <h2 class="text-xl font-semibold mb-4 text-white">
           All Findings ({length(@findings)})
         </h2>
 
@@ -750,7 +750,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
         <%!-- Empty state --%>
         <%= if @findings == [] && @status != :loading do %>
-          <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div class="p-12 text-center bg-white/[0.03] rounded-lg shadow">
             <%= if @status == :running do %>
               <svg
                 class="animate-spin mx-auto h-12 w-12 text-blue-500"
@@ -774,14 +774,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 >
                 </path>
               </svg>
-              <h3 class="mt-4 text-sm font-semibold text-gray-900 dark:text-white">
+              <h3 class="mt-4 text-sm font-semibold text-white">
                 Gathering intelligence...
               </h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Findings will appear here as providers complete their analysis
               </p>
             <% else %>
-              <p class="text-gray-500 dark:text-gray-400">No findings available</p>
+              <p class="text-gray-400">No findings available</p>
             <% end %>
           </div>
         <% end %>
@@ -797,9 +797,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="space-y-6">
       <%!-- Category Summary --%>
-      <div class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow">
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-2xl font-semibold text-white">
             {category_icon(@category)} {short_category_label(@category)}
           </h2>
           <button
@@ -813,26 +813,26 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Total Findings</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-sm text-gray-400">Total Findings</p>
+            <p class="text-2xl font-bold text-white">
               {length(@category_findings)}
             </p>
           </div>
           <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Critical Risk</p>
-            <p class="text-2xl font-bold text-red-600 dark:text-red-400">
+            <p class="text-sm text-gray-400">Critical Risk</p>
+            <p class="text-2xl font-bold text-red-400">
               {Enum.count(@category_findings, &(&1.risk_level == :critical))}
             </p>
           </div>
           <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">High Risk</p>
-            <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+            <p class="text-sm text-gray-400">High Risk</p>
+            <p class="text-2xl font-bold text-orange-600 text-orange-400">
               {Enum.count(@category_findings, &(&1.risk_level == :high))}
             </p>
           </div>
           <div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Avg Confidence</p>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-sm text-gray-400">Avg Confidence</p>
+            <p class="text-2xl font-bold text-white">
               <%= if @category_findings != [] do %>
                 <% avg_confidence =
                   (@category_findings |> Enum.map(& &1.confidence) |> Enum.sum()) /
@@ -866,7 +866,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
       <%!-- Findings List --%>
       <div>
-        <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+        <h3 class="text-lg font-semibold mb-4 text-white">
           Findings
         </h3>
 
@@ -878,8 +878,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
               <% end %>
             </div>
           <% [] -> %>
-            <div class="p-12 text-center bg-white dark:bg-gray-800 rounded-lg shadow">
-              <p class="text-gray-500 dark:text-gray-400">
+            <div class="p-12 text-center bg-white/[0.03] rounded-lg shadow">
+              <p class="text-gray-400">
                 No findings in this category
               </p>
             </div>
@@ -895,12 +895,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div
       id={"finding-#{@finding.id}"}
-      class="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow"
+      class="p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow"
     >
       <div class="flex items-start justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-2 mb-2">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-white">
               {@finding.title}
             </h3>
             <span class={"px-2 py-1 rounded text-xs font-medium #{risk_badge_class(@finding.risk_level)}"}>
@@ -909,18 +909,18 @@ defmodule PrismaticWeb.DueDiligenceLive do
           </div>
 
           <%= if @finding.snippet do %>
-            <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">
+            <p class="text-gray-400 text-sm mb-3">
               {@finding.snippet}
             </p>
           <% end %>
 
           <div class="flex items-center gap-4 text-sm mb-3">
-            <span class="text-gray-500 dark:text-gray-400">
+            <span class="text-gray-400">
               Category: <span class="font-medium">{Finding.category_label(@finding.category)}</span>
             </span>
 
             <%= if @finding.confidence do %>
-              <span class="text-gray-500 dark:text-gray-400">
+              <span class="text-gray-400">
                 Confidence: <span class="font-medium">{round(@finding.confidence * 100)}%</span>
               </span>
             <% end %>
@@ -929,7 +929,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
               <a
                 href={@finding.source_ref}
                 target="_blank"
-                class="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                class="text-blue-400 hover:underline flex items-center gap-1"
               >
                 🔗 Source →
               </a>
@@ -938,13 +938,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
           <%!-- Action Buttons for Finding --%>
           <div class="flex gap-2">
-            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
               📋 Copy to Report
             </button>
-            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
               🔍 Investigate Further
             </button>
-            <button class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs font-medium hover:bg-gray-200 dark:hover:bg-gray-600">
+            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
               ✅ Mark Verified
             </button>
           </div>
@@ -958,31 +958,31 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp summary_subject_display(%Summary{subject: %{name: name}}) when is_binary(name), do: name
   defp summary_subject_display(_), do: "Unknown Subject"
 
-  defp recommendation_badge_class(:go), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp recommendation_badge_class(:go), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp recommendation_badge_class(:no_go), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp recommendation_badge_class(:no_go), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp recommendation_badge_class(:conditional_go),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   # Handle risk level atoms that might be passed to recommendation badge
-  defp recommendation_badge_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp recommendation_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp recommendation_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp recommendation_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp recommendation_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp recommendation_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp recommendation_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp recommendation_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp recommendation_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp recommendation_badge_class(:unknown), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   # Fallback for any other values
-  defp recommendation_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp recommendation_badge_class(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp risk_badge_class(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp risk_badge_class(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+  defp risk_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp risk_badge_class(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp risk_badge_class(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
-  defp risk_badge_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp risk_badge_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp risk_badge_class(:unknown), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp risk_level_value(:low), do: 1
   defp risk_level_value(:medium), do: 2

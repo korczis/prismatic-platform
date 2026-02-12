@@ -42,9 +42,9 @@ defmodule PrismaticWeb.LandingLiveV2 do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="landing-page-wrapper min-h-screen bg-white dark:bg-gray-950 antialiased">
+    <div class="landing-page-wrapper min-h-screen bg-white bg-gray-950 antialiased">
       <!-- Ultra-Modern Hero Section -->
-      <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-900 dark:bg-slate-950 isolate">
+      <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-900 bg-slate-950 isolate">
         <!-- Animated mesh gradient background -->
         <div class="absolute inset-0 z-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)]">
         </div>
@@ -149,14 +149,14 @@ defmodule PrismaticWeb.LandingLiveV2 do
         </div>
       </section>
       <!-- Feature Showcase -->
-      <section class="relative py-32 bg-white dark:bg-gray-950 z-10">
+      <section class="relative py-32 bg-white bg-gray-950 z-10">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <!-- Section header -->
           <div class="text-center mb-20 animate-fade-in-up">
-            <h2 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white mb-6">
+            <h2 class="text-5xl md:text-6xl font-black text-white mb-6">
               Complete Ecosystem
             </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto">
               Everything you need from storage to intelligence, analytics to automation.
             </p>
           </div>
@@ -207,13 +207,13 @@ defmodule PrismaticWeb.LandingLiveV2 do
       </section>
       
     <!-- Enterprise Features -->
-      <section class="relative py-32 bg-gray-50 dark:bg-gray-900 z-10">
+      <section class="relative py-32 bg-gray-950 z-10">
         <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <div class="text-center mb-20">
-            <h2 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white mb-6">
+            <h2 class="text-5xl md:text-6xl font-black text-white mb-6">
               Enterprise Ready
             </h2>
-            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+            <p class="text-xl text-gray-400 max-w-3xl mx-auto">
               Built for scale with comprehensive analytics and monitoring.
             </p>
           </div>
@@ -263,7 +263,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
         </div>
       </section>
       <!-- Final CTA -->
-      <section class="relative py-32 bg-indigo-900 dark:bg-indigo-950 z-10">
+      <section class="relative py-32 bg-indigo-900 bg-indigo-950 z-10">
         <div class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
           <h2 class="text-5xl md:text-6xl font-black text-white mb-6">
             Ready to Transform Your Intelligence Operations?
@@ -273,7 +273,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
           </p>
           <.link
             navigate="/dashboard"
-            class="inline-flex items-center justify-center px-12 py-5 text-xl font-bold text-indigo-900 bg-white hover:bg-gray-100 rounded-2xl shadow-2xl transition-all duration-300 hover:scale-105"
+            class="inline-flex items-center justify-center px-12 py-5 text-xl font-bold text-indigo-900 bg-white hover:bg-white/5 rounded-2xl shadow-2xl transition-all duration-300 hover:scale-105"
           >
             Get Started Now
             <svg
@@ -314,25 +314,25 @@ defmodule PrismaticWeb.LandingLiveV2 do
   defp feature_card(assigns) do
     color_classes = %{
       "emerald" => %{
-        card_bg: "bg-green-50 dark:bg-green-950",
+        card_bg: "bg-green-50 bg-green-950",
         icon_bg: "bg-green-600",
-        text: "text-green-800 dark:text-green-300",
-        border: "border-green-200 dark:border-green-800",
-        hover: "hover:bg-green-100 dark:hover:bg-green-900"
+        text: "text-green-300",
+        border: "border-green-500/20",
+        hover: "hover:bg-green-100 hover:bg-green-900"
       },
       "indigo" => %{
-        card_bg: "bg-indigo-50 dark:bg-indigo-950",
+        card_bg: "bg-indigo-50 bg-indigo-950",
         icon_bg: "bg-indigo-600",
-        text: "text-indigo-800 dark:text-indigo-300",
-        border: "border-indigo-200 dark:border-indigo-800",
-        hover: "hover:bg-indigo-100 dark:hover:bg-indigo-900"
+        text: "text-indigo-300",
+        border: "border-indigo-500/20",
+        hover: "hover:bg-indigo-100 hover:bg-indigo-900"
       },
       "cyan" => %{
-        card_bg: "bg-blue-50 dark:bg-blue-950",
+        card_bg: "bg-blue-50 bg-blue-950",
         icon_bg: "bg-blue-600",
-        text: "text-blue-800 dark:text-blue-300",
-        border: "border-blue-200 dark:border-blue-800",
-        hover: "hover:bg-blue-100 dark:hover:bg-blue-900"
+        text: "text-blue-300",
+        border: "border-blue-500/20",
+        hover: "hover:bg-blue-100 hover:bg-blue-900"
       }
     }
 
@@ -350,10 +350,10 @@ defmodule PrismaticWeb.LandingLiveV2 do
       </div>
       
     <!-- Content -->
-      <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+      <h3 class="text-2xl font-bold text-white mb-3">
         {@title}
       </h3>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">
+      <p class="text-gray-400 mb-6">
         {@description}
       </p>
       
@@ -377,11 +377,11 @@ defmodule PrismaticWeb.LandingLiveV2 do
 
   defp enterprise_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 rounded-3xl p-8 border border-gray-200 dark:border-gray-800 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
-      <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+    <div class="bg-gray-950 rounded-3xl p-8 border border-white/5 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
+      <h3 class="text-2xl font-bold text-white mb-3">
         {@title}
       </h3>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">
+      <p class="text-gray-400 mb-6">
         {@description}
       </p>
       <ul class="space-y-3">
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.LandingLiveV2 do
                 d="M5 13l4 4L19 7"
               />
             </svg>
-            <span class="text-gray-700 dark:text-gray-300">{feature}</span>
+            <span class="text-gray-300">{feature}</span>
           </li>
         <% end %>
       </ul>

@@ -714,7 +714,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <button
               phx-click="start_pilot_checkout"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-emerald-600 bg-white rounded-lg hover:bg-emerald-50 transition-colors"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-emerald-600 bg-white/[0.03] rounded-lg hover:bg-emerald-50 transition-colors"
             >
               Spustit M&A Pilot - 89,000 Kc
             </button>
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.Landing.CorporateDdLive do
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="close_contact_modal"></div>
 
-            <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
+            <div class="relative bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
               <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-lg font-semibold text-slate-900">Kontaktujte nas</h3>

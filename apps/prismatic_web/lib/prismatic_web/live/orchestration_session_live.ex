@@ -134,18 +134,18 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header Section -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="py-4">
             <div class="flex items-center justify-between">
               <!-- Session Title -->
               <div class="flex items-center space-x-4">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-2xl font-bold text-white">
                   Session Monitor
                 </h1>
-                <span class="text-lg text-gray-600 dark:text-gray-400">
+                <span class="text-lg text-gray-400">
                   {String.slice(@session_id, 0, 12)}...
                 </span>
               </div>
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                     checked={@auto_refresh}
                     phx-click="toggle_auto_refresh"
                   />
-                  <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                  <span class="ml-2 text-sm text-gray-300">
                     Auto-refresh
                   </span>
                 </label>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     <!-- Manual Refresh Button -->
                 <button
                   type="button"
-                  class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600"
+                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 border-white/5 text-gray-200 hover:bg-white/5"
                   phx-click="refresh_session"
                 >
                   <.icon name="hero-arrow-path" class="h-4 w-4 mr-1" /> Refresh
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
             
     <!-- Last Updated -->
-            <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <div class="mt-2 text-sm text-gray-400">
               Last updated: {DateTime.to_string(@last_updated)}
             </div>
           </div>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       <% else %>
         <!-- Navigation Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="border-b border-gray-200 dark:border-gray-700">
+          <div class="border-b border-white/5">
             <nav class="-mb-px flex space-x-8" aria-label="Tabs">
               <.tab_button tab="overview" selected={@selected_tab} phx-click="select_tab">
                 Overview
@@ -231,7 +231,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               <.tab_button tab="jobs" selected={@selected_tab} phx-click="select_tab">
                 Jobs
                 <%= if @jobs do %>
-                  <span class="ml-2 bg-gray-100 text-gray-900 py-0.5 px-2.5 rounded-full text-xs">
+                  <span class="ml-2 bg-gray-100 text-white py-0.5 px-2.5 rounded-full text-xs">
                     {length(@jobs)}
                   </span>
                 <% end %>
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               <.tab_button tab="artifacts" selected={@selected_tab} phx-click="select_tab">
                 Artifacts
                 <%= if @artifacts do %>
-                  <span class="ml-2 bg-gray-100 text-gray-900 py-0.5 px-2.5 rounded-full text-xs">
+                  <span class="ml-2 bg-gray-100 text-white py-0.5 px-2.5 rounded-full text-xs">
                     {length(@artifacts)}
                   </span>
                 <% end %>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         "whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm",
         if(@is_selected,
           do: "border-blue-500 text-blue-600",
-          else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+          else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
         )
       ]}
       phx-value-tab={@tab}
@@ -307,9 +307,9 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     ~H"""
     <div class="space-y-6">
       <!-- Session Information Card -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+      <div class="bg-white/[0.03] shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Session Information
           </h3>
 
@@ -317,7 +317,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <!-- Status -->
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</dt>
+                <dt class="text-sm font-medium text-gray-400">Status</dt>
                 <dd class="mt-1">
                   <span class={[
                     "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
@@ -330,8 +330,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               
     <!-- Started At -->
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Started</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Started</dt>
+                <dd class="mt-1 text-sm text-white">
                   <%= if @session.started_at do %>
                     {Calendar.strftime(@session.started_at, "%Y-%m-%d %H:%M:%S")}
                   <% else %>
@@ -342,16 +342,16 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               
     <!-- Duration -->
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Duration</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Duration</dt>
+                <dd class="mt-1 text-sm text-white">
                   {calculate_session_duration(@session)}
                 </dd>
               </div>
               
     <!-- Source Type -->
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Source</dt>
-                <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Source</dt>
+                <dd class="mt-1 text-sm text-white">
                   {get_session_source(@session)}
                 </dd>
               </div>
@@ -360,9 +360,9 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     <!-- Metadata Section -->
             <%= if @session.metadata && map_size(@session.metadata) > 0 do %>
               <div class="mt-6">
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white">Session Metadata</h4>
-                <div class="mt-2 bg-gray-50 dark:bg-gray-700 rounded-md p-3">
-                  <pre class="text-xs text-gray-600 dark:text-gray-300 overflow-auto max-h-32">
+                <h4 class="text-sm font-medium text-white">Session Metadata</h4>
+                <div class="mt-2 bg-white/[0.03] rounded-md p-3">
+                  <pre class="text-xs text-gray-300 overflow-auto max-h-32">
     <%= Jason.encode!(@session.metadata, pretty: true) %></pre>
                 </div>
               </div>
@@ -378,7 +378,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     <!-- Progress Summary Cards -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Jobs Summary -->
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -386,10 +386,10 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  <dt class="text-sm font-medium text-gray-400 truncate">
                     Total Jobs
                   </dt>
-                  <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  <dd class="text-lg font-medium text-white">
                     {if @jobs, do: length(@jobs), else: 0}
                   </dd>
                 </dl>
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @jobs do %>
-            <div class="bg-gray-50 dark:bg-gray-700 px-5 py-3">
+            <div class="bg-white/[0.03] px-5 py-3">
               <div class="text-sm">
                 <span class="text-green-600 font-medium">
                   {Enum.count(@jobs, &(&1.status == :completed))} completed
@@ -416,7 +416,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         </div>
         
     <!-- Artifacts Summary -->
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -424,10 +424,10 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  <dt class="text-sm font-medium text-gray-400 truncate">
                     Artifacts Created
                   </dt>
-                  <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  <dd class="text-lg font-medium text-white">
                     {if @artifacts, do: length(@artifacts), else: 0}
                   </dd>
                 </dl>
@@ -435,8 +435,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @artifacts do %>
-            <div class="bg-gray-50 dark:bg-gray-700 px-5 py-3">
-              <div class="text-sm text-gray-600 dark:text-gray-300">
+            <div class="bg-white/[0.03] px-5 py-3">
+              <div class="text-sm text-gray-300">
                 {@artifacts |> Enum.map(& &1.kind) |> Enum.uniq() |> Enum.join(", ")}
               </div>
             </div>
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         </div>
         
     <!-- Execution Time -->
-        <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+        <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
@@ -452,10 +452,10 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                  <dt class="text-sm font-medium text-gray-400 truncate">
                     Execution Time
                   </dt>
-                  <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                  <dd class="text-lg font-medium text-white">
                     {if @session, do: calculate_session_duration(@session), else: "N/A"}
                   </dd>
                 </dl>
@@ -463,8 +463,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
             </div>
           </div>
           <%= if @session && @session.metadata && Map.get(@session.metadata, :total_duration_ms) do %>
-            <div class="bg-gray-50 dark:bg-gray-700 px-5 py-3">
-              <div class="text-sm text-gray-600 dark:text-gray-300">
+            <div class="bg-white/[0.03] px-5 py-3">
+              <div class="text-sm text-gray-300">
                 Total: {@session.metadata.total_duration_ms}ms
               </div>
             </div>
@@ -480,23 +480,23 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   def render_jobs_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
+      <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-md">
         <div class="px-4 py-5 sm:px-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Job Execution Status
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 max-w-2xl text-sm text-gray-400">
             Real-time monitoring of job execution and progress.
           </p>
         </div>
 
         <%= if @jobs && @jobs != [] do %>
-          <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
+          <ul role="list" class="divide-y divide-white/5">
             <%= for job <- @jobs do %>
               <li
                 class={[
-                  "hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer",
-                  if(@selected_job == job.id, do: "bg-blue-50 dark:bg-blue-900/20", else: "")
+                  "hover:bg-white/5 cursor-pointer",
+                  if(@selected_job == job.id, do: "bg-blue-50 bg-blue-500/10/20", else: "")
                 ]}
                 phx-click="select_job"
                 phx-value-job_id={job.id}
@@ -504,7 +504,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 <div class="px-4 py-4 sm:px-6">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                      <p class="text-sm font-medium text-blue-600 dark:text-blue-400 truncate">
+                      <p class="text-sm font-medium text-blue-400 truncate">
                         Job {String.slice(job.id, -8, 8)}
                       </p>
                       <div class="ml-2 flex-shrink-0 flex">
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                       </div>
                     </div>
                     <div class="ml-2 flex-shrink-0 flex">
-                      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                      <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                         {job.kind}
                       </span>
                     </div>
@@ -525,17 +525,17 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
                   <div class="mt-2 sm:flex sm:justify-between">
                     <div class="sm:flex">
-                      <p class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                      <p class="flex items-center text-sm text-gray-400">
                         <.icon name="hero-calendar" class="flex-shrink-0 mr-1.5 h-4 w-4" />
                         Created: {Calendar.strftime(job.created_at, "%H:%M:%S")}
                       </p>
                       <%= if job.spec["agent_id"] do %>
-                        <p class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400 sm:mt-0 sm:ml-6">
+                        <p class="mt-2 flex items-center text-sm text-gray-400 sm:mt-0 sm:ml-6">
                           <.icon name="hero-user" class="flex-shrink-0 mr-1.5 h-4 w-4" /> Agent: {job.spec["agent_id"]}
                         </p>
                       <% end %>
                     </div>
-                    <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400 sm:mt-0">
+                    <div class="mt-2 flex items-center text-sm text-gray-400 sm:mt-0">
                       <%= if job.started_at do %>
                         Duration: {calculate_job_duration(job)}
                       <% else %>
@@ -546,10 +546,10 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                   
     <!-- Job Details (if selected) -->
                   <%= if @selected_job == job.id do %>
-                    <div class="mt-4 border-t border-gray-200 dark:border-gray-600 pt-4">
-                      <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Job Specification</h4>
-                      <div class="bg-gray-50 dark:bg-gray-700 rounded-md p-3">
-                        <pre class="text-xs text-gray-600 dark:text-gray-300 overflow-auto max-h-48">
+                    <div class="mt-4 border-t border-white/5 pt-4">
+                      <h4 class="text-sm font-medium text-white mb-2">Job Specification</h4>
+                      <div class="bg-white/[0.03] rounded-md p-3">
+                        <pre class="text-xs text-gray-300 overflow-auto max-h-48">
     <%= Jason.encode!(job.spec, pretty: true) %></pre>
                       </div>
                     </div>
@@ -561,8 +561,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         <% else %>
           <div class="px-4 py-12 text-center">
             <.icon name="hero-briefcase" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No jobs</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No jobs</h3>
+            <p class="mt-1 text-sm text-gray-400">
               No jobs have been created for this session yet.
             </p>
           </div>
@@ -577,23 +577,23 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   def render_artifacts_tab(assigns) do
     ~H"""
     <div class="space-y-6">
-      <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-md">
+      <div class="bg-white/[0.03] shadow overflow-hidden sm:rounded-md">
         <div class="px-4 py-5 sm:px-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Session Artifacts
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 max-w-2xl text-sm text-gray-400">
             Data and results generated during session execution.
           </p>
         </div>
 
         <%= if @artifacts && @artifacts != [] do %>
-          <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
+          <ul role="list" class="divide-y divide-white/5">
             <%= for artifact <- @artifacts do %>
               <li
                 class={[
-                  "hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer",
-                  if(@selected_artifact == artifact.id, do: "bg-blue-50 dark:bg-blue-900/20", else: "")
+                  "hover:bg-white/5 cursor-pointer",
+                  if(@selected_artifact == artifact.id, do: "bg-blue-50 bg-blue-500/10/20", else: "")
                 ]}
                 phx-click="select_artifact"
                 phx-value-artifact_id={artifact.id}
@@ -601,11 +601,11 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                 <div class="px-4 py-4 sm:px-6">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                      <p class="text-sm font-medium text-blue-600 dark:text-blue-400 truncate">
+                      <p class="text-sm font-medium text-blue-400 truncate">
                         Artifact {String.slice(artifact.id, -8, 8)}
                       </p>
                       <div class="ml-2 flex-shrink-0 flex">
-                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
                           {artifact.kind}
                         </span>
                       </div>
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
                     <div class="ml-2 flex-shrink-0">
                       <button
                         type="button"
-                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                        class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
                         phx-click="download_artifact"
                         phx-value-artifact_id={artifact.id}
                       >
@@ -624,35 +624,35 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
                   <div class="mt-2 sm:flex sm:justify-between">
                     <div class="sm:flex">
-                      <p class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                      <p class="flex items-center text-sm text-gray-400">
                         <.icon name="hero-calendar" class="flex-shrink-0 mr-1.5 h-4 w-4" />
                         Created: {Calendar.strftime(artifact.created_at, "%H:%M:%S")}
                       </p>
                       <%= if artifact.metadata && artifact.metadata["agent_id"] do %>
-                        <p class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400 sm:mt-0 sm:ml-6">
+                        <p class="mt-2 flex items-center text-sm text-gray-400 sm:mt-0 sm:ml-6">
                           <.icon name="hero-user" class="flex-shrink-0 mr-1.5 h-4 w-4" />
                           Agent: {artifact.metadata["agent_id"]}
                         </p>
                       <% end %>
                     </div>
-                    <div class="mt-2 flex items-center text-sm text-gray-500 dark:text-gray-400 sm:mt-0">
+                    <div class="mt-2 flex items-center text-sm text-gray-400 sm:mt-0">
                       Size: {calculate_artifact_size(artifact.data)}
                     </div>
                   </div>
                   
     <!-- Artifact Data Preview (if selected) -->
                   <%= if @selected_artifact == artifact.id do %>
-                    <div class="mt-4 border-t border-gray-200 dark:border-gray-600 pt-4">
-                      <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Artifact Data Preview</h4>
-                      <div class="bg-gray-50 dark:bg-gray-700 rounded-md p-3">
-                        <pre class="text-xs text-gray-600 dark:text-gray-300 overflow-auto max-h-64">
+                    <div class="mt-4 border-t border-white/5 pt-4">
+                      <h4 class="text-sm font-medium text-white mb-2">Artifact Data Preview</h4>
+                      <div class="bg-white/[0.03] rounded-md p-3">
+                        <pre class="text-xs text-gray-300 overflow-auto max-h-64">
     <%= preview_artifact_data(artifact.data) %></pre>
                       </div>
 
                       <%= if artifact.metadata && map_size(artifact.metadata) > 0 do %>
-                        <h4 class="text-sm font-medium text-gray-900 dark:text-white mt-4 mb-2">Metadata</h4>
-                        <div class="bg-gray-50 dark:bg-gray-700 rounded-md p-3">
-                          <pre class="text-xs text-gray-600 dark:text-gray-300 overflow-auto max-h-32">
+                        <h4 class="text-sm font-medium text-white mt-4 mb-2">Metadata</h4>
+                        <div class="bg-white/[0.03] rounded-md p-3">
+                          <pre class="text-xs text-gray-300 overflow-auto max-h-32">
     <%= Jason.encode!(artifact.metadata, pretty: true) %></pre>
                         </div>
                       <% end %>
@@ -665,8 +665,8 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
         <% else %>
           <div class="px-4 py-12 text-center">
             <.icon name="hero-document-duplicate" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No artifacts</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No artifacts</h3>
+            <p class="mt-1 text-sm text-gray-400">
               No artifacts have been created for this session yet.
             </p>
           </div>
@@ -682,18 +682,18 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
     ~H"""
     <div class="space-y-6">
       <!-- Export Options -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+      <div class="bg-white/[0.03] shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Export Session Data
           </h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Download session data in various formats for analysis and reporting.
           </p>
 
           <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <!-- JSON Export -->
-            <div class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+            <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
               <button
                 type="button"
                 class="absolute inset-0 rounded-lg"
@@ -705,13 +705,13 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="flex-1 min-w-0">
                 <span class="absolute inset-0" aria-hidden="true"></span>
-                <p class="text-sm font-medium text-gray-900">JSON Export</p>
+                <p class="text-sm font-medium text-white">JSON Export</p>
                 <p class="text-sm text-gray-500">Complete session data in JSON format</p>
               </div>
             </div>
             
     <!-- CSV Export -->
-            <div class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-green-500">
+            <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-green-500">
               <button
                 type="button"
                 class="absolute inset-0 rounded-lg"
@@ -723,13 +723,13 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="flex-1 min-w-0">
                 <span class="absolute inset-0" aria-hidden="true"></span>
-                <p class="text-sm font-medium text-gray-900">CSV Export</p>
+                <p class="text-sm font-medium text-white">CSV Export</p>
                 <p class="text-sm text-gray-500">Tabular data for spreadsheet analysis</p>
               </div>
             </div>
             
     <!-- Report Export -->
-            <div class="relative rounded-lg border border-gray-300 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-purple-500">
+            <div class="relative rounded-lg border border-white/10 bg-white px-6 py-5 shadow-sm flex items-center space-x-3 hover:border-gray-400 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-purple-500">
               <button
                 type="button"
                 class="absolute inset-0 rounded-lg"
@@ -741,7 +741,7 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
               </div>
               <div class="flex-1 min-w-0">
                 <span class="absolute inset-0" aria-hidden="true"></span>
-                <p class="text-sm font-medium text-gray-900">Report Export</p>
+                <p class="text-sm font-medium text-white">Report Export</p>
                 <p class="text-sm text-gray-500">Formatted investigation report</p>
               </div>
             </div>
@@ -750,20 +750,20 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
       </div>
       
     <!-- Export History -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+      <div class="bg-white/[0.03] shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-          <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+          <h3 class="text-lg leading-6 font-medium text-white">
             Export History
           </h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Previous exports for this session.
           </p>
           
     <!-- Placeholder for export history -->
           <div class="mt-6 text-center py-6">
             <.icon name="hero-archive-box" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No exports yet</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No exports yet</h3>
+            <p class="mt-1 text-sm text-gray-400">
               Exports will appear here once generated.
             </p>
           </div>
@@ -986,12 +986,12 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
 
   # UI Helper Functions
 
-  defp session_status_class(:new), do: "bg-gray-100 text-gray-800"
+  defp session_status_class(:new), do: "bg-gray-100 text-gray-200"
   defp session_status_class(:running), do: "bg-yellow-100 text-yellow-800"
   defp session_status_class(:completed), do: "bg-green-100 text-green-800"
   defp session_status_class(:failed), do: "bg-red-100 text-red-800"
-  defp session_status_class(:cancelled), do: "bg-gray-100 text-gray-800"
-  defp session_status_class(_), do: "bg-gray-100 text-gray-800"
+  defp session_status_class(:cancelled), do: "bg-gray-100 text-gray-200"
+  defp session_status_class(_), do: "bg-gray-100 text-gray-200"
 
   defp session_status_text(:new), do: "New"
   defp session_status_text(:running), do: "Running"
@@ -1000,12 +1000,12 @@ defmodule PrismaticWeb.OrchestrationSessionLive do
   defp session_status_text(:cancelled), do: "Cancelled"
   defp session_status_text(status), do: to_string(status)
 
-  defp job_status_class(:pending), do: "bg-gray-100 text-gray-800"
+  defp job_status_class(:pending), do: "bg-gray-100 text-gray-200"
   defp job_status_class(:running), do: "bg-blue-100 text-blue-800"
   defp job_status_class(:completed), do: "bg-green-100 text-green-800"
   defp job_status_class(:failed), do: "bg-red-100 text-red-800"
-  defp job_status_class(:cancelled), do: "bg-gray-100 text-gray-800"
-  defp job_status_class(_), do: "bg-gray-100 text-gray-800"
+  defp job_status_class(:cancelled), do: "bg-gray-100 text-gray-200"
+  defp job_status_class(_), do: "bg-gray-100 text-gray-200"
 
   defp job_status_text(:pending), do: "Pending"
   defp job_status_text(:running), do: "Running"

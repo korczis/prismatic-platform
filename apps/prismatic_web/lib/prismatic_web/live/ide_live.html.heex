@@ -1,13 +1,13 @@
 <!-- Prismatic IDE Workspace - Smalltalk-like Layout -->
 <div
   id="ide-workspace"
-  class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100"
+  class="flex flex-col h-screen bg-gray-950 text-white"
   phx-hook="IdeWorkspace"
   data-theme={@theme}
 >
   
 <!-- Top Bar -->
-  <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5">
     <!-- Left: Workspace Controls -->
     <div class="flex items-center space-x-2">
       <div class="flex items-center space-x-1">
@@ -20,7 +20,7 @@
       <div class="flex items-center space-x-1">
         <button
           type="button"
-          class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded dark:bg-green-900 dark:text-green-300"
+          class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded bg-green-500/10 text-green-300"
           phx-click="do:run"
           title="Run selected entity (⌘Y)"
         >
@@ -36,7 +36,7 @@
 
         <button
           type="button"
-          class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded dark:bg-blue-900 dark:text-blue-300"
+          class="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded bg-blue-500/10 text-blue-300"
           phx-click="replay:start"
           title="Replay session"
         >
@@ -57,13 +57,13 @@
       <div class="relative">
         <input
           type="text"
-          class="w-full px-3 py-1 text-sm bg-gray-100 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          class="w-full px-3 py-1 text-sm bg-white/5 border border-white/10 rounded-md bg-white/5 border-white/5 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           placeholder="Search... (Press / to focus)"
           phx-keydown="search:run"
           phx-key="Enter"
         />
         <div class="absolute inset-y-0 right-0 flex items-center pr-3">
-          <kbd class="px-1 text-xs text-gray-500 bg-gray-200 rounded dark:bg-gray-600 dark:text-gray-400">
+          <kbd class="px-1 text-xs text-gray-500 bg-white/10 rounded bg-white/5 text-gray-400">
             /
           </kbd>
         </div>
@@ -74,7 +74,7 @@
     <div class="flex items-center space-x-2">
       <button
         type="button"
-        class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        class="p-1 text-gray-500 hover:text-gray-400 hover:text-gray-200"
         phx-click="command:palette"
         title="Command Palette (⌘K)"
       >
@@ -89,7 +89,7 @@
 
       <button
         type="button"
-        class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        class="p-1 text-gray-500 hover:text-gray-400 hover:text-gray-200"
         phx-click="compare:toggle"
         title="Compare mode"
       >
@@ -102,7 +102,7 @@
         </svg>
       </button>
 
-      <div class="text-xs text-gray-500 dark:text-gray-400">
+      <div class="text-xs text-gray-400">
         Theme:
         <select
           class="ml-1 text-xs bg-transparent border-none focus:ring-0"
@@ -119,13 +119,13 @@
   <div class="flex flex-1 overflow-hidden">
     
 <!-- Left Column: Browser Panes -->
-    <div class="w-1/4 min-w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-auto">
-      <div class="p-2 border-b border-gray-200 dark:border-gray-700">
+    <div class="w-1/4 min-w-64 bg-white/[0.03] border-r border-white/5 overflow-auto">
+      <div class="p-2 border-b border-white/5">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-medium">Browser</h3>
           <button
             type="button"
-            class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
             phx-click="pane:new"
             phx-value-type="browser"
             title="New browser pane (Alt+Click)"
@@ -156,7 +156,7 @@
     </div>
     
 <!-- Center Column: Inspector -->
-    <div class="flex-1 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
+    <div class="flex-1 bg-white/[0.03] border-r border-white/5">
       <.live_component
         module={PrismaticWeb.IdeLive.Inspector}
         id="inspector"
@@ -168,7 +168,7 @@
     </div>
     
 <!-- Right Column: Transcript -->
-    <div class="w-1/3 min-w-80 bg-white dark:bg-gray-800">
+    <div class="w-1/3 min-w-80 bg-white/[0.03]">
       <.live_component
         module={PrismaticWeb.IdeLive.Transcript}
         id="transcript"
@@ -177,7 +177,7 @@
   </div>
   
 <!-- Status Bar -->
-  <div class="flex items-center justify-between px-4 py-1 text-xs bg-gray-100 border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400">
+  <div class="flex items-center justify-between px-4 py-1 text-xs bg-white/5 border-t border-white/5 bg-white/[0.03] border-white/5 text-gray-400">
     <!-- Left: Selection Info -->
     <div class="flex items-center space-x-4">
       <%= if @selected_entity do %>
@@ -211,11 +211,11 @@
     phx-click-away="command:close"
   >
     <div class="flex items-start justify-center min-h-screen px-4 pt-16">
-      <div class="w-full max-w-lg bg-white rounded-lg shadow-lg dark:bg-gray-800">
+      <div class="w-full max-w-lg bg-white/[0.03] rounded-lg shadow-lg bg-white/[0.03]">
         <div class="p-4">
           <input
             type="text"
-            class="w-full px-3 py-2 border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full px-3 py-2 border border-white/10 rounded-md bg-white/5 border-white/5 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Type a command..."
             id="command-input"
             phx-keydown="command:execute"
@@ -223,13 +223,13 @@
           />
         </div>
 
-        <div class="max-h-64 overflow-y-auto border-t border-gray-200 dark:border-gray-700">
+        <div class="max-h-64 overflow-y-auto border-t border-white/5">
           <div class="p-2 space-y-1">
-            <div class="px-3 py-2 text-sm text-gray-600 dark:text-gray-400">Quick Actions</div>
+            <div class="px-3 py-2 text-sm text-gray-400">Quick Actions</div>
 
             <button
               type="button"
-              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-white/5 rounded"
               phx-click="command:execute"
               phx-value-action="open_browser"
             >
@@ -239,7 +239,7 @@
 
             <button
               type="button"
-              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-white/5 rounded"
               phx-click="command:execute"
               phx-value-action="search_prompt"
             >
@@ -249,7 +249,7 @@
 
             <button
               type="button"
-              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-white/5 rounded"
               phx-click="command:execute"
               phx-value-action="create_agent"
             >
@@ -259,7 +259,7 @@
 
             <button
               type="button"
-              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-white/5 rounded"
               phx-click="command:execute"
               phx-value-action="create_conversation"
             >
@@ -269,7 +269,7 @@
 
             <button
               type="button"
-              class="w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
+              class="w-full px-3 py-2 text-left text-sm hover:bg-white/5 rounded"
               phx-click="command:execute"
               phx-value-action="replay_turn"
             >
@@ -279,10 +279,10 @@
           </div>
         </div>
 
-        <div class="px-4 py-2 text-xs text-gray-500 border-t border-gray-200 dark:border-gray-700">
-          Press <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">⌘K</kbd>
-          to open, <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Enter</kbd>
-          to execute, <kbd class="px-1 bg-gray-200 rounded dark:bg-gray-600">Esc</kbd>
+        <div class="px-4 py-2 text-xs text-gray-500 border-t border-white/5">
+          Press <kbd class="px-1 bg-white/10 rounded bg-white/5">⌘K</kbd>
+          to open, <kbd class="px-1 bg-white/10 rounded bg-white/5">Enter</kbd>
+          to execute, <kbd class="px-1 bg-white/10 rounded bg-white/5">Esc</kbd>
           to close
         </div>
       </div>
@@ -297,12 +297,12 @@
     phx-click-away="where_used:close"
   >
     <div class="flex items-center justify-center min-h-screen px-4">
-      <div class="w-full max-w-4xl bg-white rounded-lg shadow-lg dark:bg-gray-800">
-        <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="w-full max-w-4xl bg-white/[0.03] rounded-lg shadow-lg bg-white/[0.03]">
+        <div class="flex items-center justify-between p-4 border-b border-white/5">
           <h3 class="text-lg font-medium">Where Used?</h3>
           <button
             type="button"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
             phx-click="where_used:close"
           >
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -318,14 +318,14 @@
         <div class="p-4">
           <div
             id="where-used-graph"
-            class="w-full h-96 bg-gray-50 dark:bg-gray-900 rounded"
+            class="w-full h-96 bg-gray-950 rounded"
             phx-hook="IdeWhereUsed"
           >
             <!-- Graph will be rendered here -->
           </div>
         </div>
 
-        <div class="px-4 py-2 text-xs text-gray-500 border-t border-gray-200 dark:border-gray-700">
+        <div class="px-4 py-2 text-xs text-gray-500 border-t border-white/5">
           Use mouse to pan/zoom, click nodes to select, double-click to focus
         </div>
       </div>

@@ -132,21 +132,21 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">MCP Blackboard</h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">MCP Blackboard</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Shared knowledge coordination across agents
           </p>
         </div>
 
         <div class="flex items-center space-x-3">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300">
             {length(@entries)} entries
           </span>
         </div>
       </div>
       
     <!-- Frame Tabs -->
-      <div class="border-b border-gray-200 dark:border-gray-700">
+      <div class="border-b border-white/5">
         <nav class="flex space-x-8" aria-label="Frames">
           <%= for frame <- @frames do %>
             <button
@@ -155,9 +155,9 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
               class={[
                 "py-4 px-1 border-b-2 font-medium text-sm transition-colors",
                 if(@selected_frame == frame,
-                  do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+                  do: "border-indigo-500 text-indigo-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -171,13 +171,13 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Priority Filter -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Filter by Priority
           </label>
           <select
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
         
     <!-- Search -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Search Entries
           </label>
           <input
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
             name="search"
             value={@search}
             placeholder="Search by key or value..."
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -207,10 +207,10 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
     <!-- Entries Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for entry <- @filtered_entries do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
             <div class="flex items-start justify-between mb-3">
               <div class="flex-1 min-w-0">
-                <h3 class="font-semibold text-gray-900 dark:text-white text-sm truncate">
+                <h3 class="font-semibold text-white text-sm truncate">
                   {entry["key"]}
                 </h3>
                 {render_priority_badge(entry["priority"])}
@@ -219,7 +219,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
                 phx-click="delete_entry"
                 phx-value-frame={@selected_frame}
                 phx-value-key={entry["key"]}
-                class="ml-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                class="ml-2 text-red-600 hover:text-red-400 hover:text-red-300"
                 title="Delete entry"
               >
                 ×
@@ -227,20 +227,20 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
             </div>
 
             <div class="mb-3">
-              <pre class="text-xs text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded p-2 overflow-x-auto max-h-32"><%= inspect(entry["value"], pretty: true, limit: 50) %></pre>
+              <pre class="text-xs text-gray-400 bg-gray-950 rounded p-2 overflow-x-auto max-h-32"><%= inspect(entry["value"], pretty: true, limit: 50) %></pre>
             </div>
 
             <%= if entry["tags"] != nil and entry["tags"] != [] do %>
               <div class="flex flex-wrap gap-1 mb-2">
                 <%= for tag <- entry["tags"] do %>
-                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                  <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                     {tag}
                   </span>
                 <% end %>
               </div>
             <% end %>
 
-            <div class="text-xs text-gray-500 dark:text-gray-400">
+            <div class="text-xs text-gray-400">
               {format_timestamp(entry["timestamp"])}
             </div>
           </div>
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
 
       <%= if @filtered_entries == [] do %>
         <div class="text-center py-12">
-          <p class="text-gray-500 dark:text-gray-400">No entries found in this frame</p>
+          <p class="text-gray-400">No entries found in this frame</p>
         </div>
       <% end %>
     </div>
@@ -316,11 +316,11 @@ defmodule PrismaticWeb.Mcp.BlackboardLive do
   defp render_priority_badge(priority) do
     {badge_class, priority_text} =
       case priority do
-        :critical -> {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "Critical"}
-        :high -> {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200", "High"}
-        :normal -> {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", "Normal"}
-        :low -> {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200", "Low"}
-        _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200", "Unknown"}
+        :critical -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Critical"}
+        :high -> {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "High"}
+        :normal -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Normal"}
+        :low -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Low"}
+        _ -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Unknown"}
       end
 
     Phoenix.HTML.raw("""

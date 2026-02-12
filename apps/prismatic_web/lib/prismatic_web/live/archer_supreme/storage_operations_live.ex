@@ -34,23 +34,23 @@ defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-8">
-      <h1 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">Storage Operations Dashboard</h1>
+    <div class="min-h-screen bg-gray-950 p-8">
+      <h1 class="text-3xl font-bold mb-8 text-white">Storage Operations Dashboard</h1>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <%= for adapter <- @adapters do %>
-          <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">{adapter.name}</h3>
+          <div class="bg-white/[0.03] p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4 text-white">{adapter.name}</h3>
             <div class="space-y-2">
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Traits:</span>
-                <span class="font-semibold text-gray-900 dark:text-white">{adapter.traits}</span>
+                <span class="text-sm text-gray-400">Traits:</span>
+                <span class="font-semibold text-white">{adapter.traits}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Compliance:</span>
+                <span class="text-sm text-gray-400">Compliance:</span>
                 <span class="font-semibold text-green-600">{adapter.compliance}%</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Integrity:</span>
+                <span class="text-sm text-gray-400">Integrity:</span>
                 <span class="font-semibold text-green-600">{adapter.integrity}%</span>
               </div>
             </div>

@@ -206,14 +206,14 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           {@status |> to_string() |> String.replace("_", " ")}
         </div>
         <%= if @message do %>
-          <div class="text-sm text-gray-600 dark:text-gray-400">{@message}</div>
+          <div class="text-sm text-gray-400">{@message}</div>
         <% end %>
       </div>
       
     <!-- Progress Bar (when propagating) -->
       <%= if @status == :propagating and @progress > 0 do %>
         <div class="w-20">
-          <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+          <div class="bg-white/10 rounded-full h-2">
             <div
               class="bg-blue-500 h-2 rounded-full transition-all duration-300"
               style={"width: #{@progress}%"}
@@ -289,7 +289,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           <li>
             <div class="relative pb-8">
               <%= if index < length(@display_events) - 1 do %>
-                <span class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true">
+                <span class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-white/10" aria-hidden="true">
                 </span>
               <% end %>
               <div class="relative flex space-x-3">
@@ -300,11 +300,11 @@ defmodule PrismaticWeb.Components.MycelialComponents do
                 </div>
                 <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                   <div>
-                    <p class="text-sm text-gray-900 dark:text-white">
+                    <p class="text-sm text-white">
                       {event.description}
                     </p>
                   </div>
-                  <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
+                  <div class="whitespace-nowrap text-right text-sm text-gray-400">
                     {format_event_time(event.timestamp)}
                   </div>
                 </div>
@@ -338,14 +338,14 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   def editor_connection(assigns) do
     ~H"""
     <div
-      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20", else: "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
+      class={"p-4 rounded-lg border transition-all #{if @connected, do: "border-green-200 bg-green-50 border-green-500/20 bg-green-500/10/20", else: "border-white/5 bg-white/[0.03] border-white/5 bg-white/[0.03]"} #{if @on_click, do: "cursor-pointer hover:shadow-md", else: ""}"}
       phx-click={@on_click}
       phx-value-editor={@editor}
     >
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
           <.editor_icon editor={@editor} />
-          <span class="font-semibold text-gray-900 dark:text-white capitalize">
+          <span class="font-semibold text-white capitalize">
             {@editor |> to_string() |> String.replace("_", " ")}
           </span>
         </div>
@@ -354,12 +354,12 @@ defmodule PrismaticWeb.Components.MycelialComponents do
 
       <div class="grid grid-cols-2 gap-2 text-sm">
         <div>
-          <span class="text-gray-500 dark:text-gray-400">Patterns:</span>
-          <span class="ml-1 font-medium text-gray-900 dark:text-white">{@patterns_synced}</span>
+          <span class="text-gray-400">Patterns:</span>
+          <span class="ml-1 font-medium text-white">{@patterns_synced}</span>
         </div>
         <div>
-          <span class="text-gray-500 dark:text-gray-400">Last sync:</span>
-          <span class="ml-1 font-medium text-gray-900 dark:text-white">
+          <span class="text-gray-400">Last sync:</span>
+          <span class="ml-1 font-medium text-white">
             {format_last_sync(@last_sync)}
           </span>
         </div>
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
   @spec emergence_alert(term()) :: term()
   def emergence_alert(assigns) do
     ~H"""
-    <div class="p-4 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
+    <div class="p-4 rounded-lg bg-purple-50 bg-purple-500/10/20 border border-purple-500/20">
       <div class="flex items-start">
         <div class="flex-shrink-0">
           <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -397,10 +397,10 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           </svg>
         </div>
         <div class="ml-3 flex-1">
-          <h3 class="text-sm font-medium text-purple-800 dark:text-purple-200">
+          <h3 class="text-sm font-medium text-purple-800 text-purple-300">
             Emergence Detected
           </h3>
-          <div class="mt-1 text-sm text-purple-700 dark:text-purple-300">
+          <div class="mt-1 text-sm text-purple-300">
             <p class="font-medium capitalize">
               {@pattern.type |> to_string() |> String.replace("_", " ")}
             </p>
@@ -449,15 +449,15 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     ~H"""
     <div class="space-y-2">
       <%= for flow <- @flows do %>
-        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 dark:bg-blue-900/20", else: "bg-gray-50 dark:bg-gray-800"}"}>
+        <div class={"flex items-center gap-2 p-2 rounded-lg #{if flow.active, do: "bg-blue-50 bg-blue-500/10/20", else: "bg-white/[0.03]"}"}>
           <!-- Source -->
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300 w-24 text-right">
+          <span class="text-sm font-medium text-gray-300 w-24 text-right">
             {flow.source |> to_string() |> String.replace("_", " ") |> String.capitalize()}
           </span>
           
     <!-- Arrow with animation -->
           <div class="flex-1 flex items-center">
-            <div class={"h-0.5 flex-1 #{if flow.active, do: "bg-blue-400", else: "bg-gray-300 dark:bg-gray-600"}"}></div>
+            <div class={"h-0.5 flex-1 #{if flow.active, do: "bg-blue-400", else: "bg-white/10"}"}></div>
             <%= if flow.active do %>
               <div class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></div>
             <% end %>
@@ -472,12 +472,12 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           </div>
           
     <!-- Target -->
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300 w-24">
+          <span class="text-sm font-medium text-gray-300 w-24">
             {flow.target |> to_string() |> String.replace("_", " ") |> String.capitalize()}
           </span>
           
     <!-- Pattern Type Badge -->
-          <span class="text-xs px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+          <span class="text-xs px-2 py-0.5 rounded bg-white/10 text-gray-300">
             {flow.pattern_type |> to_string() |> String.replace("_", " ")}
           </span>
         </div>
@@ -507,13 +507,13 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     <div class="w-full">
       <%= if @label do %>
         <div class="flex justify-between mb-1">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{@label}</span>
+          <span class="text-sm font-medium text-gray-300">{@label}</span>
           <%= if @show_percentage do %>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{@progress}%</span>
+            <span class="text-sm font-medium text-gray-300">{@progress}%</span>
           <% end %>
         </div>
       <% end %>
-      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+      <div class="w-full bg-white/10 rounded-full h-2.5">
         <div
           class={"bg-#{@color}-600 h-2.5 rounded-full transition-all duration-300"}
           style={"width: #{@progress}%"}
@@ -542,25 +542,25 @@ defmodule PrismaticWeb.Components.MycelialComponents do
     "#{base_class} #{fill_class}"
   end
 
-  defp status_styles(:idle), do: {"bg-gray-100 dark:bg-gray-800", "text-gray-600 dark:text-gray-400", :idle}
+  defp status_styles(:idle), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
   defp status_styles(:propagating),
-    do: {"bg-blue-100 dark:bg-blue-900/20", "text-blue-600 dark:text-blue-400", :propagating}
+    do: {"bg-blue-500/10/20", "text-blue-400", :propagating}
 
   defp status_styles(:completed),
-    do: {"bg-green-100 dark:bg-green-900/20", "text-green-600 dark:text-green-400", :completed}
+    do: {"bg-green-500/10/20", "text-green-400", :completed}
 
-  defp status_styles(:failed), do: {"bg-red-100 dark:bg-red-900/20", "text-red-600 dark:text-red-400", :failed}
-  defp status_styles(_), do: {"bg-gray-100 dark:bg-gray-800", "text-gray-600 dark:text-gray-400", :idle}
+  defp status_styles(:failed), do: {"bg-red-500/10/20", "text-red-400", :failed}
+  defp status_styles(_), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
   defp health_styles(:healthy),
-    do: {"bg-green-100 dark:bg-green-900", "text-green-800 dark:text-green-200", "bg-green-500"}
+    do: {"bg-green-500/10", "text-green-800 text-green-300", "bg-green-500"}
 
   defp health_styles(:degraded),
-    do: {"bg-yellow-100 dark:bg-yellow-900", "text-yellow-800 dark:text-yellow-200", "bg-yellow-500"}
+    do: {"bg-yellow-500/10", "text-yellow-300", "bg-yellow-500"}
 
-  defp health_styles(:unhealthy), do: {"bg-red-100 dark:bg-red-900", "text-red-800 dark:text-red-200", "bg-red-500"}
-  defp health_styles(_), do: {"bg-gray-100 dark:bg-gray-700", "text-gray-800 dark:text-gray-300", "bg-gray-500"}
+  defp health_styles(:unhealthy), do: {"bg-red-500/10", "text-red-800 text-red-300", "bg-red-500"}
+  defp health_styles(_), do: {"bg-white/5", "text-gray-300", "bg-gray-500"}
 
   defp health_size_class(:sm), do: "px-2 py-0.5 text-xs"
   defp health_size_class(:md), do: "px-2.5 py-1 text-sm"

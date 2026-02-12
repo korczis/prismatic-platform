@@ -191,7 +191,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Navigation -->
       <.nav_breadcrumb items={[
         %{label: "OSINT", href: "/osint"},
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
       ]} />
       
     <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <span class="text-3xl" title={@provider.country_name}>{@provider.country_flag}</span>
 
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   {@provider.name}
                 </h1>
                 <div class="mt-2 flex items-center space-x-4">
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                     size="lg"
                   />
                   <OSINTComponents.health_indicator status={@provider.health_status} show_text />
-                  <span class="text-sm text-gray-500 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     {@provider.country_name}
                   </span>
                 </div>
@@ -229,7 +229,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
               <button
                 type="button"
                 phx-click="refresh_provider"
-                class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -250,34 +250,34 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
           <!-- Main Content -->
           <div class="lg:col-span-2 space-y-8">
             <!-- Provider Information -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">
                   Provider Information
                 </h3>
               </div>
               <div class="px-6 py-4">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Description</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Description</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {@provider.description}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Provider ID</dt>
-                    <dd class="mt-1 text-sm font-mono text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Provider ID</dt>
+                    <dd class="mt-1 text-sm font-mono text-white">
                       {@provider.id}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Languages</dt>
+                    <dt class="text-sm font-medium text-gray-400">Languages</dt>
                     <dd class="mt-1">
                       <div class="flex flex-wrap gap-1">
                         <%= for lang <- @provider.languages do %>
-                          <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                          <span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                             {String.upcase(lang)}
                           </span>
                         <% end %>
@@ -286,22 +286,22 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Seen</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Last Seen</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {format_datetime(@provider.last_seen)}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Created</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Created</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {format_datetime(@provider.created_at)}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Updated</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Updated</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {format_datetime(@provider.updated_at)}
                     </dd>
                   </div>
@@ -310,9 +310,9 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Categories -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Categories</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">Categories</h3>
               </div>
               <div class="px-6 py-4">
                 <div class="flex flex-wrap gap-2">
@@ -324,16 +324,16 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Capabilities -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Capabilities</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">Capabilities</h3>
               </div>
               <div class="px-6 py-4">
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <%= for capability <- @provider.capabilities do %>
                     <div class="flex items-center">
                       <.icon name="hero-check-circle" class="h-4 w-4 text-green-500 mr-2" />
-                      <span class="text-sm text-gray-900 dark:text-white">
+                      <span class="text-sm text-white">
                         {String.replace(capability, "_", " ") |> String.capitalize()}
                       </span>
                     </div>
@@ -343,12 +343,12 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Performance Metrics -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Performance Metrics</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-medium text-white">Performance Metrics</h3>
                 <select
                   phx-change="change_metrics_period"
-                  class="block py-1 px-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-md shadow-sm text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  class="block py-1 px-3 border border-white/10 bg-white/[0.03] text-white rounded-md shadow-sm text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="last_hour" selected={@metrics_period == :last_hour}>
                     Last Hour
@@ -366,40 +366,40 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                 <%= if @loading_metrics do %>
                   <div class="flex items-center justify-center py-8">
                     <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                    <span class="ml-3 text-sm text-gray-600 dark:text-gray-400">
+                    <span class="ml-3 text-sm text-gray-400">
                       Loading metrics...
                     </span>
                   </div>
                 <% else %>
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div class="text-center">
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Response Time
                       </dt>
-                      <dd class="mt-1 text-2xl font-semibold text-blue-600 dark:text-blue-400">
+                      <dd class="mt-1 text-2xl font-semibold text-blue-400">
                         {@provider.response_time_ms}ms
                       </dd>
                     </div>
 
                     <div class="text-center">
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Success Rate
                       </dt>
-                      <dd class="mt-1 text-2xl font-semibold text-green-600 dark:text-green-400">
+                      <dd class="mt-1 text-2xl font-semibold text-green-400">
                         {Float.round(@provider.success_rate, 1)}%
                       </dd>
                     </div>
 
                     <div class="text-center">
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Uptime</dt>
-                      <dd class="mt-1 text-2xl font-semibold text-purple-600 dark:text-purple-400">
+                      <dt class="text-sm font-medium text-gray-400">Uptime</dt>
+                      <dd class="mt-1 text-2xl font-semibold text-purple-400">
                         {Float.round(@provider.uptime_percentage, 1)}%
                       </dd>
                     </div>
 
                     <div class="text-center">
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Rate Limit</dt>
-                      <dd class="mt-1 text-2xl font-semibold text-orange-600 dark:text-orange-400">
+                      <dt class="text-sm font-medium text-gray-400">Rate Limit</dt>
+                      <dd class="mt-1 text-2xl font-semibold text-orange-600 text-orange-400">
                         {@provider.metadata.rate_limit.requests_per_minute}/min
                       </dd>
                     </div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                   <%= if not Enum.empty?(@metrics) do %>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       <div>
-                        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                        <h4 class="text-sm font-medium text-white mb-3">
                           Request Volume
                         </h4>
                         <canvas
@@ -435,7 +435,7 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
                       </div>
 
                       <div>
-                        <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                        <h4 class="text-sm font-medium text-white mb-3">
                           Response Times
                         </h4>
                         <canvas
@@ -466,50 +466,50 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Technical Details -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">Technical Details</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">Technical Details</h3>
               </div>
               <div class="px-6 py-4">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">API Version</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">API Version</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {@provider.metadata.api_version}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <dt class="text-sm font-medium text-gray-400">
                       Authentication
                     </dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dd class="mt-1 text-sm text-white">
                       {String.replace(@provider.metadata.authentication, "_", " ")
                       |> String.capitalize()}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Data Format</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Data Format</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {String.upcase(@provider.metadata.data_format)}
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <dt class="text-sm font-medium text-gray-400">
                       Historical Data
                     </dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dd class="mt-1 text-sm text-white">
                       {@provider.metadata.historical_data} days
                     </dd>
                   </div>
 
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    <dt class="text-sm font-medium text-gray-400">
                       Daily Rate Limit
                     </dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dd class="mt-1 text-sm text-white">
                       {format_number(@provider.metadata.rate_limit.requests_per_day)} requests
                     </dd>
                   </div>
@@ -528,26 +528,26 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             />
             
     <!-- Quick Stats -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Quick Stats</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+              <h3 class="text-lg font-medium text-white mb-4">Quick Stats</h3>
               <div class="space-y-3">
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">Status</span>
+                  <span class="text-sm text-gray-400">Status</span>
                   <OSINTComponents.health_indicator status={@provider.health_status} show_text />
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">Tier</span>
+                  <span class="text-sm text-gray-400">Tier</span>
                   <OSINTComponents.tier_badge tier={@provider.tier} color={@provider.tier_color} />
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">Categories</span>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm text-gray-400">Categories</span>
+                  <span class="text-sm font-medium text-white">
                     {length(@provider.categories)}
                   </span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">Capabilities</span>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm text-gray-400">Capabilities</span>
+                  <span class="text-sm font-medium text-white">
                     {length(@provider.capabilities)}
                   </span>
                 </div>
@@ -555,24 +555,24 @@ defmodule PrismaticWeb.EuOsintProviderShowLive do
             </div>
             
     <!-- Support Information -->
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Support</h3>
+            <div class="bg-white/[0.03] shadow rounded-lg p-6">
+              <h3 class="text-lg font-medium text-white mb-4">Support</h3>
               <div class="space-y-3">
                 <a
                   href="#"
-                  class="flex items-center text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500"
+                  class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Documentation
                 </a>
                 <a
                   href="#"
-                  class="flex items-center text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500"
+                  class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-bug-ant" class="w-4 h-4 mr-2" /> Report Issue
                 </a>
                 <a
                   href="#"
-                  class="flex items-center text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500"
+                  class="flex items-center text-sm text-blue-400 hover:text-blue-500"
                 >
                   <.icon name="hero-chat-bubble-left" class="w-4 h-4 mr-2" /> Contact Support
                 </a>

@@ -169,11 +169,11 @@ defmodule PrismaticWeb.Components.UIComponents do
       end
 
     border_classes =
-      if assigns.border, do: "border border-gray-200 dark:border-gray-700", else: ""
+      if assigns.border, do: "border border-white/5", else: ""
 
     card_classes =
       [
-        "bg-white dark:bg-gray-800 rounded-lg",
+        "bg-white/[0.03] rounded-lg",
         padding_classes,
         shadow_classes,
         border_classes,
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.Components.UIComponents do
       </div>
 
       <%= if @footer != [] do %>
-        <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div class="mt-4 pt-4 border-t border-white/5">
           {render_slot(@footer)}
         </div>
       <% end %>
@@ -271,9 +271,9 @@ defmodule PrismaticWeb.Components.UIComponents do
         "focus:ring-4 focus:outline-none",
         if(has_errors,
           do:
-            "border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:ring-red-100 focus:border-red-500 dark:bg-red-100 dark:border-red-400",
+            "border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:ring-red-100 focus:border-red-500 bg-red-100 border-red-400",
           else:
-            "border-gray-300 bg-gray-50 text-gray-900 focus:ring-indigo-100 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-900 dark:focus:border-indigo-500"
+            "border-white/10 bg-gray-50 text-white focus:ring-indigo-100 focus:border-indigo-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-900 focus:border-indigo-500"
         ),
         if(assigns.disabled, do: "opacity-50 cursor-not-allowed", else: ""),
         "p-2.5",
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Components.UIComponents do
     ~H"""
     <div class="mb-4">
       <%= if @label do %>
-        <label for={@name} class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+        <label for={@name} class="block mb-2 text-sm font-medium text-white">
           {@label}
           <%= if @required do %>
             <span class="text-red-500 ml-1">*</span>
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.Components.UIComponents do
 
       <%= if @errors != [] do %>
         <%= for error <- @errors do %>
-          <.caption color={:accent} class="mt-1 text-red-600 dark:text-red-400">
+          <.caption color={:accent} class="mt-1 text-red-400">
             {error}
           </.caption>
         <% end %>
@@ -358,16 +358,16 @@ defmodule PrismaticWeb.Components.UIComponents do
     type_classes =
       case assigns.type do
         :success ->
-          "border-green-300 text-green-800 bg-green-50 dark:bg-green-900 dark:text-green-300 dark:border-green-800"
+          "border-green-300 text-green-800 bg-green-50 bg-green-500/10 text-green-300 border-green-500/20"
 
         :warning ->
-          "border-yellow-300 text-yellow-800 bg-yellow-50 dark:bg-yellow-900 dark:text-yellow-300 dark:border-yellow-800"
+          "border-yellow-300 text-yellow-800 bg-yellow-50 bg-yellow-500/10 text-yellow-300 border-yellow-500/20"
 
         :error ->
-          "border-red-300 text-red-800 bg-red-50 dark:bg-red-900 dark:text-red-300 dark:border-red-800"
+          "border-red-300 text-red-800 bg-red-50 bg-red-500/10 text-red-300 border-red-500/20"
 
         :info ->
-          "border-indigo-300 text-indigo-800 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-300 dark:border-indigo-800"
+          "border-indigo-300 text-indigo-800 bg-indigo-50 bg-indigo-500/10 text-indigo-300 border-indigo-500/20"
       end
 
     default_icon =
@@ -410,7 +410,7 @@ defmodule PrismaticWeb.Components.UIComponents do
       <%= if @dismissible do %>
         <button
           type="button"
-          class="ml-auto -mx-1.5 -my-1.5 rounded-lg focus:ring-2 p-1.5 inline-flex h-8 w-8 hover:bg-gray-200 dark:hover:bg-gray-700"
+          class="ml-auto -mx-1.5 -my-1.5 rounded-lg focus:ring-2 p-1.5 inline-flex h-8 w-8 hover:bg-white/10"
           phx-click={JS.hide(to: "[data-dismissible]")}
           data-dismissible
         >
@@ -427,29 +427,29 @@ defmodule PrismaticWeb.Components.UIComponents do
   defp size_classes(:large), do: "px-6 py-3 text-base"
 
   defp variant_classes(:primary),
-    do: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+    do: "text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-100 focus:ring-indigo-900"
 
   defp variant_classes(:secondary),
     do:
-      "text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
+      "text-white bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-gray-100 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
 
   defp variant_classes(:success),
-    do: "text-white bg-green-600 hover:bg-green-700 focus:ring-green-100 dark:focus:ring-green-900"
+    do: "text-white bg-green-600 hover:bg-green-700 focus:ring-green-100 focus:ring-green-900"
 
   defp variant_classes(:warning),
-    do: "text-white bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-100 dark:focus:ring-yellow-900"
+    do: "text-white bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-100 focus:ring-yellow-900"
 
-  defp variant_classes(:error), do: "text-white bg-red-600 hover:bg-red-700 focus:ring-red-100 dark:focus:ring-red-900"
+  defp variant_classes(:error), do: "text-white bg-red-600 hover:bg-red-700 focus:ring-red-100 focus:ring-red-900"
 
   defp variant_classes(:outline),
     do:
-      "text-indigo-600 border border-indigo-600 hover:bg-indigo-50 focus:ring-indigo-100 dark:text-indigo-400 dark:border-indigo-400 dark:hover:bg-indigo-900 dark:focus:ring-indigo-900"
+      "text-indigo-600 border border-indigo-600 hover:bg-indigo-50 focus:ring-indigo-100 text-indigo-400 border-indigo-400 hover:bg-indigo-900 focus:ring-indigo-900"
 
   defp variant_classes(:ghost),
     do:
-      "text-indigo-600 hover:bg-indigo-50 focus:ring-indigo-100 dark:text-indigo-400 dark:hover:bg-indigo-900 dark:focus:ring-indigo-900"
+      "text-indigo-600 hover:bg-indigo-50 focus:ring-indigo-100 text-indigo-400 hover:bg-indigo-900 focus:ring-indigo-900"
 
   defp variant_classes(:link),
     do:
-      "text-indigo-600 underline hover:text-indigo-500 focus:ring-indigo-100 dark:text-indigo-400 dark:hover:text-indigo-300"
+      "text-indigo-600 underline hover:text-indigo-500 focus:ring-indigo-100 text-indigo-400 hover:text-indigo-300"
 end

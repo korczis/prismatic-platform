@@ -134,14 +134,14 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Header -->
       <div class="mb-6 flex justify-between items-center">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             {@page_title}
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Multi-tenant investigation case management with real-time orchestration
           </p>
         </div>
@@ -167,36 +167,36 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
       </div>
       <!-- Statistics Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-blue-400">
             Total Cases
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
             {@total_cases}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Active Cases
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {@active_cases}
           </div>
         </div>
 
-        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">
             Completed Cases
           </div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+          <div class="mt-2 text-3xl font-bold text-white">
             {@completed_cases}
           </div>
         </div>
       </div>
       <!-- Filter Tabs -->
       <div class="mb-6">
-        <div class="border-b border-gray-200 dark:border-gray-700">
+        <div class="border-b border-white/5">
           <nav class="-mb-px flex space-x-8">
             <button
               phx-click="filter_by_status"
@@ -204,9 +204,9 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :all,
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -218,9 +218,9 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :active,
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -232,9 +232,9 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
               class={[
                 "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                 if(@filter_status == :completed,
-                  do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                  do: "border-blue-500 text-blue-400",
                   else:
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                 )
               ]}
             >
@@ -247,12 +247,12 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading cases...</span>
+          <span class="ml-3 text-gray-400">Loading cases...</span>
         </div>
       <% else %>
         <!-- Cases Table -->
         <%= if Enum.empty?(@cases) do %>
-          <div class="rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 p-12 text-center">
+          <div class="rounded-lg border-2 border-dashed border-white/10 p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -266,10 +266,10 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-2 text-sm font-medium text-white">
               No cases found
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Get started by creating a new investigation case.
             </p>
             <div class="mt-6">
@@ -290,43 +290,43 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
             </div>
           </div>
         <% else %>
-          <div class="bg-white dark:bg-gray-800 shadow overflow-hidden rounded-lg">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-900">
+          <div class="bg-white/[0.03] shadow overflow-hidden rounded-lg">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-gray-950">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Identifier
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Type
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Priority
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Runs
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Created
                   </th>
@@ -335,16 +335,16 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for case_record <- @cases do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr class="hover:bg-white/5">
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {case_record.identifier}
                       </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                         {case_record.identifier_type}
                       </span>
                     </td>
@@ -353,19 +353,19 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.status do
                           :active ->
-                            "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+                            "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                           :completed ->
-                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
                           :pending ->
-                            "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+                            "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
                           :failed ->
-                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                            "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                           _ ->
-                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                         end
                       ]}>
                         {case_record.status}
@@ -376,34 +376,34 @@ defmodule PrismaticWeb.InvestigationCaseDashboardLive do
                         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                         case case_record.priority do
                           :urgent ->
-                            "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+                            "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                           :high ->
-                            "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+                            "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
                           :normal ->
-                            "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+                            "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
                           :low ->
-                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
                           _ ->
-                            "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                            "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                         end
                       ]}>
                         {case_record.priority}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {length(case_record.runs || [])} runs
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {Calendar.strftime(case_record.inserted_at, "%Y-%m-%d %H:%M")}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <.link
                         navigate={~p"/investigations/cases/#{case_record.id}"}
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                        class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                       >
                         View
                       </.link>

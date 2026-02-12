@@ -181,14 +181,14 @@ defmodule PrismaticWeb.Investigations.CasesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             {@page_title}
           </h1>
-          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-sm text-gray-400">
             Multi-tenant investigation case management with real-time updates
           </p>
         </div>
@@ -205,49 +205,49 @@ defmodule PrismaticWeb.Investigations.CasesLive do
       
     <!-- Statistics -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-blue-600 dark:text-blue-400">
+        <div class="bg-blue-50 bg-blue-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-blue-400">
             Total Cases
           </div>
-          <div class="mt-2 text-3xl font-bold text-blue-900 dark:text-blue-100">
+          <div class="mt-2 text-3xl font-bold text-blue-900 text-blue-300">
             {length(@cases)}
           </div>
         </div>
 
-        <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-green-600 dark:text-green-400">
+        <div class="bg-green-50 bg-green-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-green-400">
             Active
           </div>
-          <div class="mt-2 text-3xl font-bold text-green-900 dark:text-green-100">
+          <div class="mt-2 text-3xl font-bold text-green-900 text-green-300">
             {Enum.count(@cases, &(&1.status == :active))}
           </div>
         </div>
 
-        <div class="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6">
-          <div class="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+        <div class="bg-yellow-50 bg-yellow-500/10/20 rounded-lg p-6">
+          <div class="text-sm font-medium text-yellow-400">
             Pending
           </div>
-          <div class="mt-2 text-3xl font-bold text-yellow-900 dark:text-yellow-100">
+          <div class="mt-2 text-3xl font-bold text-yellow-900 text-yellow-300">
             {Enum.count(@cases, &(&1.status == :pending))}
           </div>
         </div>
 
-        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-          <div class="text-sm font-medium text-gray-600 dark:text-gray-400">
+        <div class="bg-white/[0.03] rounded-lg p-6">
+          <div class="text-sm font-medium text-gray-400">
             Completed
           </div>
-          <div class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
+          <div class="mt-2 text-3xl font-bold text-white">
             {Enum.count(@cases, &(&1.status == :completed))}
           </div>
         </div>
       </div>
       
     <!-- Filters -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Search -->
           <div>
-            <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label for="search" class="block text-sm font-medium text-gray-300 mb-2">
               Search
             </label>
             <input
@@ -258,20 +258,20 @@ defmodule PrismaticWeb.Investigations.CasesLive do
               name="query"
               value={@search_query}
               placeholder="Search by identifier or assigned to..."
-              class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
             />
           </div>
           
     <!-- Status Filter -->
           <div>
-            <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label for="status" class="block text-sm font-medium text-gray-300 mb-2">
               Status
             </label>
             <select
               id="status"
               phx-change="filter_status"
               name="status"
-              class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_status == "all"}>All Statuses</option>
               <option value="pending" selected={@filter_status == "pending"}>Pending</option>
@@ -283,14 +283,14 @@ defmodule PrismaticWeb.Investigations.CasesLive do
           
     <!-- Priority Filter -->
           <div>
-            <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label for="priority" class="block text-sm font-medium text-gray-300 mb-2">
               Priority
             </label>
             <select
               id="priority"
               phx-change="filter_priority"
               name="priority"
-              class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
             >
               <option value="all" selected={@filter_priority == "all"}>All Priorities</option>
               <option value="low" selected={@filter_priority == "low"}>Low</option>
@@ -306,11 +306,11 @@ defmodule PrismaticWeb.Investigations.CasesLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading cases...</span>
+          <span class="ml-3 text-gray-400">Loading cases...</span>
         </div>
       <% else %>
         <%= if Enum.empty?(@filtered_cases) do %>
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-12 text-center">
+          <div class="bg-white/[0.03] rounded-lg p-12 text-center">
             <svg
               class="mx-auto h-12 w-12 text-gray-400"
               fill="none"
@@ -324,8 +324,8 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               />
             </svg>
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No cases found</h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <h3 class="mt-2 text-sm font-medium text-white">No cases found</h3>
+            <p class="mt-1 text-sm text-gray-400">
               {if @search_query != "" or @filter_status != "all" or @filter_priority != "all" do
                 "Try adjusting your filters"
               else
@@ -334,44 +334,44 @@ defmodule PrismaticWeb.Investigations.CasesLive do
             </p>
           </div>
         <% else %>
-          <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-900">
+          <div class="bg-white/[0.03] shadow-md rounded-lg overflow-hidden">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-gray-950">
                 <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Identifier
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Type
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Status
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Priority
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Assigned To
                   </th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Created
                   </th>
-                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for case <- @filtered_cases do %>
-                  <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150">
+                  <tr class="hover:bg-white/5 transition-colors duration-150">
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {case.identifier}
                       </div>
                       <%= if case.tags && !Enum.empty?(case.tags) do %>
                         <div class="mt-1 flex flex-wrap gap-1">
                           <%= for tag <- Enum.take(case.tags, 2) do %>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/5 text-gray-200">
                               {tag}
                             </span>
                           <% end %>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                       <% end %>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                      <span class="text-sm text-gray-600 dark:text-gray-400">
+                      <span class="text-sm text-gray-400">
                         {format_identifier_type(case.identifier_type)}
                       </span>
                     </td>
@@ -393,16 +393,16 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                         {format_priority(case.priority)}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {case.assigned_to || "Unassigned"}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {Calendar.strftime(case.inserted_at, "%Y-%m-%d %H:%M")}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <.link
                         navigate={~p"/investigations/cases/#{case.id}"}
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                        class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                       >
                         View
                       </.link>
@@ -424,19 +424,19 @@ defmodule PrismaticWeb.Investigations.CasesLive do
             
     <!-- Modal -->
             <div
-              class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-lg w-full"
+              class="relative bg-white/[0.03] rounded-lg shadow-xl max-w-lg w-full"
               phx-click-away="hide_modal"
               phx-click={JS.exec("phx-click-away", to: "#create-case-modal")}
             >
               <div class="p-6">
                 <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-medium text-white">
                     Create New Investigation Case
                   </h3>
                   <button
                     type="button"
                     phx-click="hide_modal"
-                    class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300"
+                    class="text-gray-400 hover:text-gray-500 hover:text-gray-300"
                   >
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -453,7 +453,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                   <div class="space-y-4">
                     <!-- Identifier -->
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         Identifier *
                       </label>
                       <.input
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                     
     <!-- Identifier Type -->
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         Type *
                       </label>
                       <.input
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                     
     <!-- Priority -->
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         Priority *
                       </label>
                       <.input
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                     
     <!-- Assigned To -->
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         Assigned To
                       </label>
                       <.input field={Map.get(@form, :assigned_to)} type="text" placeholder="analyst@company.com" />
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                     
     <!-- Tags -->
                     <div>
-                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label class="block text-sm font-medium text-gray-300 mb-2">
                         Tags (comma-separated)
                       </label>
                       <.input field={Map.get(@form, :tags)} type="text" placeholder="osint, email-investigation, high-risk" />
@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Investigations.CasesLive do
                     <button
                       type="button"
                       phx-click="hide_modal"
-                      class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                      class="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white"
                     >
                       Cancel
                     </button>
@@ -569,41 +569,41 @@ defmodule PrismaticWeb.Investigations.CasesLive do
 
   defp status_badge_class(:pending),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class(:active),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp status_badge_class(:completed),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp status_badge_class(:archived),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp status_badge_class(_),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp priority_badge_class(:low),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp priority_badge_class(:normal),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp priority_badge_class(:high),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
   defp priority_badge_class(:urgent),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp priority_badge_class(_),
     do:
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 end

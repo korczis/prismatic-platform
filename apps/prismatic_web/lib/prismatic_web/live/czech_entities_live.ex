@@ -211,11 +211,11 @@ defmodule PrismaticWeb.CzechEntitiesLive do
   defp entity_type_icon(:real_estate), do: "hero-home"
   defp entity_type_icon(:all), do: "hero-squares-2x2"
 
-  defp entity_type_color(:legal), do: "text-blue-600 bg-blue-100 dark:bg-blue-900 dark:text-blue-300"
-  defp entity_type_color(:corporate), do: "text-green-600 bg-green-100 dark:bg-green-900 dark:text-green-300"
-  defp entity_type_color(:financial), do: "text-yellow-600 bg-yellow-100 dark:bg-yellow-900 dark:text-yellow-300"
-  defp entity_type_color(:real_estate), do: "text-red-600 bg-red-100 dark:bg-red-900 dark:text-red-300"
-  defp entity_type_color(:all), do: "text-gray-600 bg-gray-100 dark:bg-gray-700 dark:text-gray-300"
+  defp entity_type_color(:legal), do: "text-blue-600 bg-blue-500/10 text-blue-300"
+  defp entity_type_color(:corporate), do: "text-green-600 bg-green-500/10 text-green-300"
+  defp entity_type_color(:financial), do: "text-yellow-600 bg-yellow-500/10 text-yellow-300"
+  defp entity_type_color(:real_estate), do: "text-red-600 bg-red-500/10 text-red-300"
+  defp entity_type_color(:all), do: "text-gray-600 bg-white/5 text-gray-300"
 
   defp truncate_text(nil), do: ""
 

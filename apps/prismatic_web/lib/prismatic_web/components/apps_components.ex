@@ -23,7 +23,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
   def app_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300 group h-full flex flex-col",
+      "bg-white/[0.03] rounded-xl shadow-sm border border-white/5 hover:shadow-lg transition-all duration-300 group h-full flex flex-col",
       @class
     ]}>
       <!-- Card Header -->
@@ -40,16 +40,16 @@ defmodule PrismaticWeb.Components.AppsComponents do
               </div>
             <% end %>
             <div class="flex-1 min-w-0">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 leading-tight">
+              <h3 class="text-xl font-bold text-white mb-2 leading-tight">
                 <.link
                   navigate={~p"/apps/#{@app.slug}"}
-                  class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  class="hover:text-indigo-600 hover:text-indigo-400 transition-colors"
                 >
                   {@app.name}
                 </.link>
               </h3>
               <%= if @app.summary do %>
-                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-2">
+                <p class="text-sm text-gray-400 leading-relaxed line-clamp-2">
                   {@app.summary}
                 </p>
               <% end %>
@@ -68,7 +68,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
               <.capability_badge capability={capability} size="sm" />
             <% end %>
             <%= if length(@app.capabilities) > 3 do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                 +{length(@app.capabilities) - 3}
               </span>
             <% end %>
@@ -80,23 +80,23 @@ defmodule PrismaticWeb.Components.AppsComponents do
       <div class="px-6 flex-1 flex flex-col justify-between">
         <!-- Metrics -->
         <div class="grid grid-cols-2 gap-4 mb-4">
-          <div class="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-            <div class="text-xl font-bold text-gray-900 dark:text-white">
+          <div class="text-center p-3 bg-white/[0.03]/50 rounded-lg">
+            <div class="text-xl font-bold text-white">
               {@app.usage_count}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Uses</div>
+            <div class="text-xs text-gray-400 mt-1">Uses</div>
           </div>
-          <div class="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+          <div class="text-center p-3 bg-white/[0.03]/50 rounded-lg">
             <%= if @app.user_rating do %>
-              <div class="text-xl font-bold text-gray-900 dark:text-white">
+              <div class="text-xl font-bold text-white">
                 {Float.round(@app.user_rating, 1)}
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Rating</div>
+              <div class="text-xs text-gray-400 mt-1">Rating</div>
             <% else %>
-              <div class="text-xl font-bold text-gray-400 dark:text-gray-500">
+              <div class="text-xl font-bold text-gray-500">
                 —
               </div>
-              <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">No ratings</div>
+              <div class="text-xs text-gray-400 mt-1">No ratings</div>
             <% end %>
           </div>
         </div>
@@ -106,12 +106,12 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <div class="mb-4">
             <div class="flex flex-wrap gap-1">
               <%= for tag <- Enum.take(@app.tags, 3) do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                   {tag}
                 </span>
               <% end %>
               <%= if length(@app.tags) > 3 do %>
-                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                   +{length(@app.tags) - 3}
                 </span>
               <% end %>
@@ -124,12 +124,12 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <div class="flex flex-wrap items-center gap-2">
             <.classification_badge classification={@app.classification_level} size="sm" />
             <%= if @app.is_featured do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
                 ⭐ Featured
               </span>
             <% end %>
             <%= if @app.is_beta do %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
                 🚧 Beta
               </span>
             <% end %>
@@ -138,9 +138,9 @@ defmodule PrismaticWeb.Components.AppsComponents do
       </div>
       
     <!-- Card Footer -->
-      <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700/50 rounded-b-xl border-t border-gray-100 dark:border-gray-600 flex-shrink-0">
+      <div class="px-6 py-4 bg-white/[0.03]/50 rounded-b-xl border-t border-white/5 flex-shrink-0">
         <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex items-center space-x-3 text-xs text-gray-400">
             <span class="font-medium">v{@app.version}</span>
             <%= if @app.avg_response_time_ms do %>
               <span>{Float.round(@app.avg_response_time_ms, 1)}ms avg</span>
@@ -149,7 +149,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           <div class="flex items-center space-x-3">
             <.link
               navigate={~p"/apps/#{@app.slug}"}
-              class="text-sm font-medium text-gray-600 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 transition-colors"
+              class="text-sm font-medium text-gray-600 hover:text-indigo-600 text-gray-400 hover:text-indigo-400 transition-colors"
             >
               Details
             </.link>
@@ -176,23 +176,23 @@ defmodule PrismaticWeb.Components.AppsComponents do
   @spec apps_table(term()) :: term()
   def apps_table(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-        <thead class="bg-gray-50 dark:bg-gray-700">
+    <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5 overflow-hidden">
+      <table class="min-w-full divide-y divide-white/5">
+        <thead class="bg-white/[0.03]">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Application
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Capabilities
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Status
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Usage
             </th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
               Rating
             </th>
             <th class="relative px-6 py-3">
@@ -200,9 +200,9 @@ defmodule PrismaticWeb.Components.AppsComponents do
             </th>
           </tr>
         </thead>
-        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+        <tbody class="bg-white/[0.03] divide-y divide-white/5">
           <%= for app <- @apps do %>
-            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+            <tr class="hover:bg-white/5">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center">
                   <%= if app.icon do %>
@@ -215,16 +215,16 @@ defmodule PrismaticWeb.Components.AppsComponents do
                     </div>
                   <% end %>
                   <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       <.link
                         navigate={~p"/apps/#{app.slug}"}
-                        class="hover:text-indigo-600 dark:hover:text-indigo-400"
+                        class="hover:text-indigo-600 hover:text-indigo-400"
                       >
                         {app.name}
                       </.link>
                     </div>
                     <%= if app.summary do %>
-                      <div class="text-sm text-gray-500 dark:text-gray-400 truncate max-w-xs">
+                      <div class="text-sm text-gray-400 truncate max-w-xs">
                         {app.summary}
                       </div>
                     <% end %>
@@ -237,7 +237,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
                     <.capability_badge capability={capability} size="sm" />
                   <% end %>
                   <%= if length(app.capabilities) > 2 do %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                       +{length(app.capabilities) - 2}
                     </span>
                   <% end %>
@@ -249,26 +249,26 @@ defmodule PrismaticWeb.Components.AppsComponents do
                   <.health_status_badge health_status={app.health_status} size="sm" />
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                 {app.usage_count}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <%= if app.user_rating do %>
                   <div class="flex items-center">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {Float.round(app.user_rating, 1)}
                     </span>
                     <.icon name="hero-star" class="w-4 h-4 ml-1 text-yellow-400" />
                   </div>
                 <% else %>
-                  <span class="text-sm text-gray-400 dark:text-gray-500">No ratings</span>
+                  <span class="text-sm text-gray-500">No ratings</span>
                 <% end %>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center space-x-2">
                   <.link
                     navigate={~p"/apps/#{app.slug}"}
-                    class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300"
                   >
                     View
                   </.link>
@@ -368,10 +368,10 @@ defmodule PrismaticWeb.Components.AppsComponents do
         </div>
       </div>
       <div class="mt-2">
-        <p class="text-2xl font-bold text-gray-900 dark:text-white">
+        <p class="text-2xl font-bold text-white">
           {@value}
         </p>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           {@label}
         </p>
       </div>
@@ -404,7 +404,7 @@ defmodule PrismaticWeb.Components.AppsComponents do
           phx-value-query={@search_query}
           value={@search_query}
           placeholder="Search apps by name, summary, or tags..."
-          class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+          class="block w-full pl-10 pr-3 py-2 border border-white/10 rounded-md leading-5 bg-white/[0.03] text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
         />
       </div>
       
@@ -412,13 +412,13 @@ defmodule PrismaticWeb.Components.AppsComponents do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Capability Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Capability
           </label>
           <select
             phx-change="filter_capability"
             phx-value-capability={@selected_capability}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Capabilities</option>
             <%= for capability <- @user_permissions.accessible_capabilities do %>
@@ -432,13 +432,13 @@ defmodule PrismaticWeb.Components.AppsComponents do
         
     <!-- Status Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Status
           </label>
           <select
             phx-change="filter_status"
             phx-value-status={@selected_status}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Statuses</option>
             <option value="active" selected={@selected_status == :active}>Active</option>
@@ -452,13 +452,13 @@ defmodule PrismaticWeb.Components.AppsComponents do
         
     <!-- Classification Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Classification
           </label>
           <select
             phx-change="filter_classification"
             phx-value-classification={@selected_classification}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Classifications</option>
             <%= for classification <- @user_permissions.accessible_classifications do %>
@@ -475,13 +475,13 @@ defmodule PrismaticWeb.Components.AppsComponents do
         
     <!-- Health Filter -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label class="block text-sm font-medium text-gray-300 mb-1">
             Health
           </label>
           <select
             phx-change="filter_health"
             phx-value-health={@selected_health}
-            class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm bg-white/[0.03] text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Health States</option>
             <option value="healthy" selected={@selected_health == :healthy}>Healthy</option>
@@ -506,14 +506,14 @@ defmodule PrismaticWeb.Components.AppsComponents do
     ~H"""
     <div class="text-center py-12">
       <.icon name="hero-squares-2x2" class="mx-auto h-12 w-12 text-gray-400" />
-      <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+      <h3 class="mt-2 text-sm font-medium text-white">
         <%= if @search_query != "" or @has_filters do %>
           No apps found
         <% else %>
           No apps available
         <% end %>
       </h3>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      <p class="mt-1 text-sm text-gray-400">
         <%= if @search_query != "" or @has_filters do %>
           Try adjusting your search or filters to find apps.
         <% else %>
@@ -618,35 +618,35 @@ defmodule PrismaticWeb.Components.AppsComponents do
     ~H"""
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="text-center">
-        <div class="text-2xl font-bold text-gray-900 dark:text-white">
+        <div class="text-2xl font-bold text-white">
           {@app.usage_count}
         </div>
-        <div class="text-sm text-gray-500 dark:text-gray-400">Total Uses</div>
+        <div class="text-sm text-gray-400">Total Uses</div>
       </div>
 
       <%= if @app.avg_response_time_ms do %>
         <div class="text-center">
-          <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          <div class="text-2xl font-bold text-white">
             {Float.round(@app.avg_response_time_ms, 1)}ms
           </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">Avg Response</div>
+          <div class="text-sm text-gray-400">Avg Response</div>
         </div>
       <% end %>
 
       <div class="text-center">
-        <div class="text-2xl font-bold text-gray-900 dark:text-white">
+        <div class="text-2xl font-bold text-white">
           {Float.round(@app.success_rate * 100, 1)}%
         </div>
-        <div class="text-sm text-gray-500 dark:text-gray-400">Success Rate</div>
+        <div class="text-sm text-gray-400">Success Rate</div>
       </div>
 
       <%= if @app.user_rating do %>
         <div class="text-center">
-          <div class="text-2xl font-bold text-gray-900 dark:text-white flex items-center justify-center">
+          <div class="text-2xl font-bold text-white flex items-center justify-center">
             {Float.round(@app.user_rating, 1)}
             <.icon name="hero-star" class="w-5 h-5 ml-1 text-yellow-400" />
           </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             Rating ({@app.total_ratings} reviews)
           </div>
         </div>
@@ -666,10 +666,10 @@ defmodule PrismaticWeb.Components.AppsComponents do
     <div class="space-y-3">
       <%= for {key, value} <- @config do %>
         <div>
-          <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+          <dt class="text-sm font-medium text-gray-400">
             {String.capitalize(to_string(key))}
           </dt>
-          <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+          <dd class="mt-1 text-sm text-white">
             <%= cond do %>
               <% is_binary(value) -> %>
                 {value}
@@ -677,14 +677,14 @@ defmodule PrismaticWeb.Components.AppsComponents do
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
                   if(value,
-                    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                    else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                    else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                   )
                 ]}>
                   {if value, do: "Enabled", else: "Disabled"}
                 </span>
               <% true -> %>
-                <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                <code class="text-xs bg-white/5 px-2 py-1 rounded">
                   {inspect(value)}
                 </code>
             <% end %>
@@ -697,72 +697,72 @@ defmodule PrismaticWeb.Components.AppsComponents do
 
   # Private helper functions
 
-  defp capability_badge_classes("ops"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-  defp capability_badge_classes("osint"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp capability_badge_classes("lean"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-  defp capability_badge_classes("smalltalk"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp capability_badge_classes("ops"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp capability_badge_classes("osint"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp capability_badge_classes("lean"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp capability_badge_classes("smalltalk"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp capability_badge_classes("analytics"),
-    do: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+    do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
 
   defp capability_badge_classes("monitoring"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp capability_badge_classes("coordination"), do: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-  defp capability_badge_classes("intelligence"), do: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200"
-  defp capability_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp capability_badge_classes("coordination"), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
+  defp capability_badge_classes("intelligence"), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
+  defp capability_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp app_status_badge_classes("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp app_status_badge_classes("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp app_status_badge_classes("maintenance"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp app_status_badge_classes("deprecated"),
-    do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+    do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
-  defp app_status_badge_classes("disabled"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp app_status_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp app_status_badge_classes("disabled"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp app_status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp health_status_badge_classes("healthy"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+  defp health_status_badge_classes("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp health_status_badge_classes("degraded"),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp health_status_badge_classes("unhealthy"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp health_status_badge_classes("unknown"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp health_status_badge_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp health_status_badge_classes("unhealthy"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_status_badge_classes("unknown"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp health_status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp classification_badge_classes("public"),
-    do: "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
+    do: "bg-green-50 text-green-700 border-green-200 bg-green-500/10/20 text-green-300 border-green-500/20"
 
   defp classification_badge_classes("internal"),
-    do: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800"
+    do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/10/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes("confidential"),
     do:
-      "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
+      "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes("secret"),
     do:
-      "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800"
+      "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes("top_secret"),
-    do: "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800"
+    do: "bg-red-50 text-red-700 border-red-200 bg-red-500/10/20 text-red-300 border-red-500/20"
 
   defp classification_badge_classes(_),
-    do: "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/20 dark:text-gray-300 dark:border-gray-800"
+    do: "bg-gray-50 text-gray-300 border-white/5 bg-gray-950/20 text-gray-300 border-white/5"
 
-  defp stat_icon_bg_classes("gray"), do: "bg-gray-100 dark:bg-gray-700"
-  defp stat_icon_bg_classes("blue"), do: "bg-blue-100 dark:bg-blue-700"
-  defp stat_icon_bg_classes("green"), do: "bg-green-100 dark:bg-green-700"
-  defp stat_icon_bg_classes("yellow"), do: "bg-yellow-100 dark:bg-yellow-700"
-  defp stat_icon_bg_classes("red"), do: "bg-red-100 dark:bg-red-700"
+  defp stat_icon_bg_classes("gray"), do: "bg-white/5"
+  defp stat_icon_bg_classes("blue"), do: "bg-blue-100 bg-blue-700"
+  defp stat_icon_bg_classes("green"), do: "bg-green-100 bg-green-700"
+  defp stat_icon_bg_classes("yellow"), do: "bg-yellow-100 bg-yellow-700"
+  defp stat_icon_bg_classes("red"), do: "bg-red-100 bg-red-700"
 
-  defp stat_icon_classes("gray"), do: "w-5 h-5 text-gray-600 dark:text-gray-300"
-  defp stat_icon_classes("blue"), do: "w-5 h-5 text-blue-600 dark:text-blue-300"
-  defp stat_icon_classes("green"), do: "w-5 h-5 text-green-600 dark:text-green-300"
-  defp stat_icon_classes("yellow"), do: "w-5 h-5 text-yellow-600 dark:text-yellow-300"
-  defp stat_icon_classes("red"), do: "w-5 h-5 text-red-600 dark:text-red-300"
+  defp stat_icon_classes("gray"), do: "w-5 h-5 text-gray-300"
+  defp stat_icon_classes("blue"), do: "w-5 h-5 text-blue-600 text-blue-300"
+  defp stat_icon_classes("green"), do: "w-5 h-5 text-green-600 text-green-300"
+  defp stat_icon_classes("yellow"), do: "w-5 h-5 text-yellow-600 text-yellow-300"
+  defp stat_icon_classes("red"), do: "w-5 h-5 text-red-600 text-red-300"
 
   defp size_classes("sm"), do: "px-2 py-0.5 text-xs"
   defp size_classes("md"), do: "px-2.5 py-0.5 text-xs"

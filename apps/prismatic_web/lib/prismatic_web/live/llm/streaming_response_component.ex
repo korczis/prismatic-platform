@@ -33,7 +33,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
         <span>{@error}</span>
       </div>
 
-      <div :if={!@error} class="response-content prose dark:prose-invert max-w-none">
+      <div :if={!@error} class="response-content prose prose-invert max-w-none">
         <%= if @content && @content != "" do %>
           <div
             class="markdown-content"
@@ -57,7 +57,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
           type="button"
           phx-click="cancel_stream"
           phx-target={@myself}
-          class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600"
+          class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-200 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-x-mark" class="w-4 h-4 mr-1" /> Cancel
         </button>
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.Live.LLM.StreamingResponseComponent do
 
       <div :if={!@streaming? && @content && @content != ""} class="completion-indicator">
         <.icon name="hero-check-circle" class="w-4 h-4 text-green-500" />
-        <span class="text-sm text-gray-600 dark:text-gray-400">Complete</span>
+        <span class="text-sm text-gray-400">Complete</span>
       </div>
     </div>
     """

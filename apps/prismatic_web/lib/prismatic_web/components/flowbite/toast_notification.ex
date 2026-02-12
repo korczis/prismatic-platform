@@ -82,7 +82,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
     ~H"""
     <div
       id={@id}
-      class="flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow dark:text-gray-400 dark:bg-gray-800 animate-slide-in-right"
+      class="flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/[0.03] rounded-lg shadow text-gray-400 bg-white/[0.03] animate-slide-in-right"
       role="alert"
       phx-mounted={if @duration > 0, do: auto_dismiss(@id, @duration), else: nil}
     >
@@ -103,7 +103,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
           type="button"
           phx-click={@action.event}
           phx-value-id={Map.get(@action, :value)}
-          class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-2 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 dark:text-indigo-400 dark:hover:text-indigo-300 dark:hover:bg-gray-700"
+          class="ml-3 -mx-1.5 -my-1.5 text-indigo-600 hover:text-indigo-700 rounded-lg focus:ring-2 focus:ring-indigo-300 p-1.5 hover:bg-indigo-100 inline-flex h-8 w-8 text-indigo-400 hover:text-indigo-300 hover:bg-white/5"
         >
           <span class="sr-only">{@action.label}</span>
           <span class="text-xs font-medium">{@action.label}</span>
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
         <button
           type="button"
           phx-click={dismiss_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
           aria-label="Close"
         >
           <span class="sr-only">Close</span>
@@ -148,21 +148,21 @@ defmodule PrismaticWeb.Components.Flowbite.ToastNotification do
 
   defp type_bg_class(type) do
     case type do
-      :success -> "bg-emerald-100 dark:bg-emerald-800"
-      :error -> "bg-red-100 dark:bg-red-800"
-      :warning -> "bg-amber-100 dark:bg-amber-800"
-      :info -> "bg-blue-100 dark:bg-blue-800"
-      _ -> "bg-gray-100 dark:bg-gray-700"
+      :success -> "bg-emerald-100 bg-emerald-800"
+      :error -> "bg-red-500/10"
+      :warning -> "bg-amber-100 bg-amber-800"
+      :info -> "bg-blue-500/10"
+      _ -> "bg-white/5"
     end
   end
 
   defp type_text_class(type) do
     case type do
-      :success -> "text-emerald-500 dark:text-emerald-200"
-      :error -> "text-red-500 dark:text-red-200"
-      :warning -> "text-amber-500 dark:text-amber-200"
-      :info -> "text-blue-500 dark:text-blue-200"
-      _ -> "text-gray-500 dark:text-gray-200"
+      :success -> "text-emerald-500 text-emerald-300"
+      :error -> "text-red-500 text-red-300"
+      :warning -> "text-amber-500 text-amber-300"
+      :info -> "text-blue-500 text-blue-300"
+      _ -> "text-gray-500 text-gray-200"
     end
   end
 

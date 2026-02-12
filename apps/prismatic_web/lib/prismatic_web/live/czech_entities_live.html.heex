@@ -1,25 +1,25 @@
-<div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+<div class="p-6 bg-gray-950 min-h-screen">
   <!-- Header Section -->
   <div class="mb-8">
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           <.icon name="hero-magnifying-glass" class="w-8 h-8 inline-block mr-2 text-blue-600" /> Czech Entity Search
         </h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-gray-400">
           Search and explore extracted Czech entities from public data sources
         </p>
       </div>
       <div class="flex space-x-3">
         <a
           href={~p"/czech-entities/export/csv?q=#{@search_query}&type=#{@selected_type}"}
-          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-blue-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-arrow-down-tray" class="w-4 h-4 inline-block mr-1" /> Export CSV
         </a>
         <a
           href={~p"/czech-entities/export/json?q=#{@search_query}&type=#{@selected_type}"}
-          class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-blue-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+          class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-blue-200 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
         >
           <.icon name="hero-code-bracket" class="w-4 h-4 inline-block mr-1" /> Export JSON
         </a>
@@ -29,50 +29,50 @@
   
 <!-- Statistics Cards -->
   <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Total Entities</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">{@stats.total}</p>
+          <p class="text-sm text-gray-400">Total Entities</p>
+          <p class="text-2xl font-bold text-white">{@stats.total}</p>
         </div>
         <.icon name="hero-squares-2x2" class="w-8 h-8 text-gray-400" />
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Legal</p>
+          <p class="text-sm text-gray-400">Legal</p>
           <p class="text-2xl font-bold text-blue-600">{@stats.legal}</p>
         </div>
         <.icon name="hero-scale" class="w-8 h-8 text-blue-400" />
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Corporate</p>
+          <p class="text-sm text-gray-400">Corporate</p>
           <p class="text-2xl font-bold text-green-600">{@stats.corporate}</p>
         </div>
         <.icon name="hero-building-office" class="w-8 h-8 text-green-400" />
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Financial</p>
+          <p class="text-sm text-gray-400">Financial</p>
           <p class="text-2xl font-bold text-yellow-600">{@stats.financial}</p>
         </div>
         <.icon name="hero-currency-dollar" class="w-8 h-8 text-yellow-400" />
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Real Estate</p>
+          <p class="text-sm text-gray-400">Real Estate</p>
           <p class="text-2xl font-bold text-red-600">{@stats.real_estate}</p>
         </div>
         <.icon name="hero-home" class="w-8 h-8 text-red-400" />
@@ -81,13 +81,13 @@
   </div>
   
 <!-- Search and Filter Section -->
-  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+  <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 mb-8">
     <form phx-submit="search" class="space-y-4">
       <!-- Search Input -->
       <div>
         <label
           for="search"
-          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          class="block text-sm font-medium text-gray-300 mb-2"
         >
           Search Entities
         </label>
@@ -98,7 +98,7 @@
             name="query"
             value={@search_query}
             placeholder="Search by court case, company name, amount, property..."
-            class="w-full px-4 py-3 pl-12 text-sm border border-gray-300 rounded-lg focus:ring-4 focus:ring-blue-200 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="w-full px-4 py-3 pl-12 text-sm border border-white/10 rounded-lg focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/5 border-white/5 text-white"
             autofocus
           />
           <.icon
@@ -110,7 +110,7 @@
       
 <!-- Type Filter -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label class="block text-sm font-medium text-gray-300 mb-2">
           Filter by Type
         </label>
         <div class="flex flex-wrap gap-2">
@@ -119,7 +119,7 @@
               type="button"
               phx-click="filter_type"
               phx-value-type={type}
-              class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors #{if @selected_type == type, do: "#{entity_type_color(type)} border-2 border-current", else: "text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"}"}
+              class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors #{if @selected_type == type, do: "#{entity_type_color(type)} border-2 border-current", else: "text-gray-300 bg-gray-100 hover:bg-white/10 text-gray-300 hover:bg-white/5"}"}
             >
               <.icon name={entity_type_icon(type)} class="w-4 h-4 inline-block mr-1" />
               {entity_type_display(type)}
@@ -134,19 +134,19 @@
   <%= if @loading do %>
     <div class="flex items-center justify-center py-12">
       <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      <span class="ml-3 text-gray-600 dark:text-gray-400">Searching entities...</span>
+      <span class="ml-3 text-gray-400">Searching entities...</span>
     </div>
   <% else %>
     <%= if length(@entities) > 0 do %>
       <!-- Results Header -->
       <div class="mb-4 flex items-center justify-between">
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Found {@total_count} entities
           <%= if @search_query != "" do %>
-            for "<strong class="text-gray-900 dark:text-white"><%= @search_query %></strong>"
+            for "<strong class="text-white"><%= @search_query %></strong>"
           <% end %>
         </p>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Page {@page} of {total_pages(@total_count)}
         </p>
       </div>
@@ -154,7 +154,7 @@
 <!-- Results Grid -->
       <div class="grid grid-cols-1 gap-4 mb-8">
         <%= for entity <- @entities do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 hover:shadow-md transition-shadow">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-2">
@@ -165,20 +165,20 @@
                     />
                     {entity_type_display(safe_data_classification_atom(entity.meta["data_classification"]))}
                   </span>
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     {Calendar.strftime(entity.inserted_at, "%Y-%m-%d %H:%M")}
                   </span>
                 </div>
 
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                <h3 class="text-lg font-semibold text-white mb-2">
                   {entity.source_url}
                 </h3>
 
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p class="text-sm text-gray-400 mb-3">
                   {truncate_text(entity.extracted_text)}
                 </p>
 
-                <div class="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                <div class="flex items-center gap-4 text-xs text-gray-400">
                   <span>
                     <.icon name="hero-document-text" class="w-4 h-4 inline-block mr-1" />
                     Source: {entity.meta["crawler_source"] || "Unknown"}
@@ -194,7 +194,7 @@
               <button
                 phx-click="view_entity"
                 phx-value-id={entity.id}
-                class="ml-4 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors dark:text-blue-400 dark:hover:bg-gray-700"
+                class="ml-4 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors text-blue-400 hover:bg-white/5"
               >
                 <.icon name="hero-eye" class="w-4 h-4 inline-block mr-1" /> View Details
               </button>
@@ -204,32 +204,32 @@
       </div>
       
 <!-- Pagination -->
-      <div class="flex items-center justify-between bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="flex items-center justify-between bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
         <button
           phx-click="prev_page"
           disabled={@page == 1}
-          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page == 1, do: "text-gray-400 bg-gray-100 cursor-not-allowed dark:bg-gray-700", else: "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"}"}
+          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page == 1, do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"}"}
         >
           <.icon name="hero-chevron-left" class="w-4 h-4 inline-block mr-1" /> Previous
         </button>
 
-        <span class="text-sm text-gray-600 dark:text-gray-400">
+        <span class="text-sm text-gray-400">
           Page {@page} of {total_pages(@total_count)}
         </span>
 
         <button
           phx-click="next_page"
           disabled={@page >= total_pages(@total_count)}
-          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page >= total_pages(@total_count), do: "text-gray-400 bg-gray-100 cursor-not-allowed dark:bg-gray-700", else: "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"}"}
+          class={"px-4 py-2 text-sm font-medium rounded-lg #{if @page >= total_pages(@total_count), do: "text-gray-400 bg-gray-100 cursor-not-allowed bg-white/5", else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"}"}
         >
           Next <.icon name="hero-chevron-right" class="w-4 h-4 inline-block ml-1" />
         </button>
       </div>
     <% else %>
-      <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <.icon name="hero-magnifying-glass" class="w-16 h-16 mx-auto mb-4 text-gray-400" />
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No entities found</h3>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+        <h3 class="text-lg font-medium text-white mb-2">No entities found</h3>
+        <p class="text-sm text-gray-400">
           {if @search_query != "",
             do: "Try adjusting your search terms or filters",
             else: "Start by entering a search query above"}
@@ -241,12 +241,12 @@
 <!-- Entity Detail Modal -->
   <%= if @selected_entity do %>
     <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div class="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-6 flex items-center justify-between">
-          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Entity Details</h2>
+      <div class="bg-white/[0.03] rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white/[0.03] border-b border-white/5 p-6 flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-white">Entity Details</h2>
           <button
             phx-click="close_detail"
-            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
           >
             <.icon name="hero-x-mark" class="w-6 h-6" />
           </button>
@@ -266,11 +266,11 @@
           
 <!-- Source URL -->
           <div>
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Source URL</h3>
+            <h3 class="text-sm font-medium text-gray-300 mb-2">Source URL</h3>
             <a
               href={@selected_entity.source_url}
               target="_blank"
-              class="text-blue-600 hover:text-blue-700 dark:text-blue-400 break-all"
+              class="text-blue-600 hover:text-blue-700 text-blue-400 break-all"
             >
               {@selected_entity.source_url}
               <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4 inline-block ml-1" />
@@ -280,11 +280,11 @@
 <!-- Extracted Text -->
           <%= if @selected_entity.extracted_text do %>
             <div>
-              <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <h3 class="text-sm font-medium text-gray-300 mb-2">
                 Extracted Text
               </h3>
-              <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                <p class="text-sm text-gray-900 dark:text-white whitespace-pre-wrap">
+              <div class="p-4 bg-white/[0.03] rounded-lg">
+                <p class="text-sm text-white whitespace-pre-wrap">
                   {@selected_entity.extracted_text}
                 </p>
               </div>
@@ -293,14 +293,14 @@
           
 <!-- Metadata -->
           <div>
-            <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Metadata</h3>
-            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg space-y-2">
+            <h3 class="text-sm font-medium text-gray-300 mb-2">Metadata</h3>
+            <div class="p-4 bg-white/[0.03] rounded-lg space-y-2">
               <%= for {key, value} <- @selected_entity.meta do %>
                 <div class="flex items-start">
-                  <span class="text-sm font-medium text-gray-600 dark:text-gray-400 min-w-[150px]">
+                  <span class="text-sm font-medium text-gray-400 min-w-[150px]">
                     {String.capitalize(String.replace(key, "_", " "))}:
                   </span>
-                  <span class="text-sm text-gray-900 dark:text-white">
+                  <span class="text-sm text-white">
                     {inspect(value)}
                   </span>
                 </div>
@@ -309,7 +309,7 @@
           </div>
           
 <!-- Timestamps -->
-          <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex items-center justify-between text-sm text-gray-400">
             <span>
               Created: {Calendar.strftime(@selected_entity.inserted_at, "%Y-%m-%d %H:%M:%S")}
             </span>

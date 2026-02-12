@@ -186,16 +186,16 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Dashboard Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between py-6">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 Passive Tracking Detection Dashboard
               </h1>
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-gray-400">
                 Real-time privacy and tracking analysis inspired by EFF Panopticlick
               </p>
             </div>
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
               </button>
               <button
                 phx-click="refresh_dashboard"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+                class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- Navigation Tabs -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8" aria-label="Tabs">
             <%= for {tab, label} <- [overview: "Overview", fingerprint: "Fingerprint Analysis", privacy: "Privacy Assessment", osint: "OSINT Risk", history: "Historical Data"] do %>
@@ -241,9 +241,9 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                 class={[
                   "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm",
                   if @view_mode == tab do
-                    "border-blue-500 text-blue-600 dark:text-blue-400"
+                    "border-blue-500 text-blue-400"
                   else
-                    "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+                    "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
                   end
                 ]}
               >
@@ -286,10 +286,10 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Privacy Score Card -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Privacy Protection Score</h3>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+            <h3 class="text-lg font-medium text-white">Privacy Protection Score</h3>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
               Live
             </span>
           </div>
@@ -299,23 +299,23 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       
     <!-- Active Sessions -->
       <div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Active Sessions</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-white mb-4">Active Sessions</h3>
           <div class="space-y-3">
             <%= for session <- @active_sessions do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                 <div>
-                  <p class="text-sm font-medium text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-white">
                     {String.slice(session.id, 0, 8)}...
                   </p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <p class="text-xs text-gray-400">
                     Started {format_time_ago(session.started_at)}
                   </p>
                 </div>
                 <button
                   phx-click="select_session"
                   phx-value-session_id={session.id}
-                  class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200"
+                  class="text-blue-400 hover:text-blue-800 hover:text-blue-200"
                 >
                   View
                 </button>
@@ -327,8 +327,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       
     <!-- Risk Distribution -->
       <div class="lg:col-span-3">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">OSINT Risk Distribution</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-medium text-white mb-4">OSINT Risk Distribution</h3>
           <div id="risk-distribution-chart" phx-hook="RiskDistributionChart" class="h-64"></div>
         </div>
       </div>
@@ -340,30 +340,30 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
       <!-- Fingerprint Vectors -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Fingerprint Vectors</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Fingerprint Vectors</h3>
         <div id="vector-analysis-chart" phx-hook="VectorAnalysisChart" class="h-96"></div>
       </div>
       
     <!-- Uniqueness Score -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Browser Uniqueness</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Browser Uniqueness</h3>
         <div class="text-center">
-          <div class="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+          <div class="text-6xl font-bold text-blue-400 mb-2">
             {if @vector_statistics.uniqueness_score,
               do: Float.round(@vector_statistics.uniqueness_score * 100, 1),
               else: "--"}%
           </div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Uniqueness Score</p>
+          <p class="text-sm text-gray-400">Uniqueness Score</p>
           <div class="mt-6">
-            <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-2">
+            <div class="bg-white/10 rounded-full h-3 mb-2">
               <div
                 class="bg-gradient-to-r from-green-400 to-red-500 h-3 rounded-full transition-all duration-500"
                 style={"width: #{if @vector_statistics.uniqueness_score, do: @vector_statistics.uniqueness_score * 100, else: 0}%"}
               >
               </div>
             </div>
-            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+            <div class="flex justify-between text-xs text-gray-400">
               <span>Common</span>
               <span>Unique</span>
             </div>
@@ -378,15 +378,15 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="space-y-8">
       <!-- Privacy Protection Summary -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">Privacy Protection Assessment</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-6">Privacy Protection Assessment</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <%= for {category, data} <- @privacy_trends do %>
             <div class="text-center">
               <div class="text-3xl font-bold mb-2" class={privacy_score_color(data.score)}>
                 {data.score}%
               </div>
-              <p class="text-sm text-gray-600 dark:text-gray-400 capitalize">
+              <p class="text-sm text-gray-400 capitalize">
                 {String.replace("#{category}", "_", " ")}
               </p>
             </div>
@@ -395,8 +395,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- Protection Details -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Protection Analysis</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Protection Analysis</h3>
         <div id="protection-timeline-chart" phx-hook="ProtectionTimelineChart" class="h-64"></div>
       </div>
     </div>
@@ -409,11 +409,11 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       <!-- Risk Level Summary -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <%= for {risk_level, count} <- @risk_distribution do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 text-center">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6 text-center">
             <div class="text-2xl font-bold mb-2" class={risk_level_color(risk_level)}>
               {count}
             </div>
-            <p class="text-sm text-gray-600 dark:text-gray-400 capitalize">
+            <p class="text-sm text-gray-400 capitalize">
               {risk_level} Risk
             </p>
           </div>
@@ -421,8 +421,8 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
       </div>
       
     <!-- OSINT Risk Analysis -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Operational Security Assessment</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Operational Security Assessment</h3>
         <div id="osint-risk-chart" phx-hook="OSINTRiskChart" class="h-80"></div>
       </div>
     </div>
@@ -433,41 +433,41 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     ~H"""
     <div class="space-y-8">
       <!-- Historical Trends -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Historical Analysis</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h3 class="text-lg font-medium text-white mb-4">Historical Analysis</h3>
         <div id="historical-trends-chart" phx-hook="HistoricalTrendsChart" class="h-96"></div>
       </div>
       
     <!-- Recent Analyses Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Recent Analyses</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-medium text-white">Recent Analyses</h3>
         </div>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-900">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-gray-950">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Session
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Privacy Score
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Risk Level
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Completed
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for analysis <- @recent_analyses do %>
                 <tr>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                     {String.slice(analysis.session_id, 0, 12)}...
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -486,14 +486,14 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
                       {analysis.risk_level}
                     </span>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_time_ago(analysis.completed_at)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <button
                       phx-click="select_session"
                       phx-value-session_id={analysis.session_id}
-                      class="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-200"
+                      class="text-blue-400 hover:text-blue-900 hover:text-blue-200"
                     >
                       View Details
                     </button>
@@ -617,25 +617,25 @@ defmodule PrismaticWeb.Live.Tracking.DashboardLive do
     end
   end
 
-  defp privacy_score_color(score) when score >= 80, do: "text-green-600 dark:text-green-400"
-  defp privacy_score_color(score) when score >= 60, do: "text-yellow-600 dark:text-yellow-400"
-  defp privacy_score_color(_score), do: "text-red-600 dark:text-red-400"
+  defp privacy_score_color(score) when score >= 80, do: "text-green-400"
+  defp privacy_score_color(score) when score >= 60, do: "text-yellow-400"
+  defp privacy_score_color(_score), do: "text-red-400"
 
   defp privacy_score_badge_color(score) when score >= 80,
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp privacy_score_badge_color(score) when score >= 60,
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp privacy_score_badge_color(_score), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+  defp privacy_score_badge_color(_score), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp risk_level_color(:low), do: "text-green-600 dark:text-green-400"
-  defp risk_level_color(:medium), do: "text-yellow-600 dark:text-yellow-400"
-  defp risk_level_color(:high), do: "text-red-600 dark:text-red-400"
-  defp risk_level_color(:critical), do: "text-purple-600 dark:text-purple-400"
+  defp risk_level_color(:low), do: "text-green-400"
+  defp risk_level_color(:medium), do: "text-yellow-400"
+  defp risk_level_color(:high), do: "text-red-400"
+  defp risk_level_color(:critical), do: "text-purple-400"
 
-  defp risk_level_badge_color(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp risk_level_badge_color(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp risk_level_badge_color(:high), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp risk_level_badge_color(:critical), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+  defp risk_level_badge_color(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp risk_level_badge_color(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp risk_level_badge_color(:high), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp risk_level_badge_color(:critical), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 end

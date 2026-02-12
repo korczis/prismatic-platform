@@ -560,7 +560,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   defp get_status_bg("passed"), do: "bg-green-100 text-green-800"
   defp get_status_bg("warning"), do: "bg-yellow-100 text-yellow-800"
   defp get_status_bg("failed"), do: "bg-red-100 text-red-800"
-  defp get_status_bg(_), do: "bg-gray-50 border-gray-200"
+  defp get_status_bg(_), do: "bg-white/[0.03] border-white/5"
 
   defp get_category_icon(:build), do: "hero-wrench-screwdriver"
   defp get_category_icon(:test), do: "hero-beaker"
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -606,9 +606,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Quick Actions -->
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-8">
+        <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6 mb-8">
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-gray-900">Diagnostic Controls</h3>
+            <h3 class="text-lg font-semibold text-white">Diagnostic Controls</h3>
             <div class="flex space-x-4">
               <button
                 phx-click="run_diagnostics"
@@ -619,7 +619,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
               <button
                 phx-click="refresh"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
               </button>
@@ -630,7 +630,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <!-- Diagnostic Results -->
         <div class="space-y-6">
           <%= for diagnostic <- @diagnostic_results do %>
-            <div class={"bg-white rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
+            <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 #{get_status_bg(diagnostic.overall_status)}"}>
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center space-x-3">
                   <.icon
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                     class={"w-6 h-6 #{get_status_color(diagnostic.overall_status)}"}
                   />
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900">
+                    <h3 class="text-lg font-semibold text-white">
                       Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
                     </h3>
                     <p class="text-sm text-gray-500">
@@ -683,12 +683,12 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           <% end %>
 
           <%= if @diagnostic_results == [] do %>
-            <div class="text-center py-12 bg-white rounded-lg shadow-md border border-gray-200">
+            <div class="text-center py-12 bg-white/[0.03] rounded-lg shadow-md border border-white/5">
               <.icon
                 name="hero-clipboard-document-check"
                 class="w-12 h-12 text-gray-400 mx-auto mb-4"
               />
-              <h3 class="text-sm font-medium text-gray-900 mb-2">No diagnostic results</h3>
+              <h3 class="text-sm font-medium text-white mb-2">No diagnostic results</h3>
               <p class="text-sm text-gray-500 mb-4">
                 Run your first diagnostic check to see system health analysis
               </p>
@@ -712,7 +712,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     assigns = assign(assigns, :diagnostic_categories, Map.keys(assigns.selected_diagnostic.categories))
 
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     <!-- Main Content -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Summary Card -->
-        <div class={"bg-white rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
+        <div class={"bg-white/[0.03] rounded-lg shadow-md border-2 p-6 mb-8 #{get_status_bg(@selected_diagnostic.overall_status)}"}>
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center space-x-3">
               <.icon
@@ -748,7 +748,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 class={"w-8 h-8 #{get_status_color(@selected_diagnostic.overall_status)}"}
               />
               <div>
-                <h2 class="text-xl font-semibold text-gray-900">
+                <h2 class="text-xl font-semibold text-white">
                   System Health Diagnostic
                 </h2>
                 <p class="text-sm text-gray-500">
@@ -777,7 +777,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
           
     <!-- Recommendations -->
           <div class="mt-4">
-            <h4 class="text-sm font-medium text-gray-900 mb-2">Recommendations</h4>
+            <h4 class="text-sm font-medium text-white mb-2">Recommendations</h4>
             <ul class="space-y-1">
               <%= for recommendation <- @selected_diagnostic.recommendations do %>
                 <li class="text-sm text-gray-600 flex items-center">
@@ -791,12 +791,12 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         
     <!-- Tabbed Interface -->
         <div class="mb-6">
-          <div class="border-b border-gray-200 dark:border-gray-700">
+          <div class="border-b border-white/5">
             <nav class="flex space-x-8" aria-label="Tabs">
               <button
                 phx-click="switch_tab"
                 phx-value-tab="overview"
-                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 📊 Overview
               </button>
@@ -806,7 +806,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 <button
                   phx-click="switch_tab"
                   phx-value-tab={to_string(category)}
-                  class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                  class={"#{if @active_tab == category, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
                 >
                   <.icon name={get_category_icon(category)} class="w-4 h-4 inline mr-1" />
                   {String.capitalize(to_string(category))}
@@ -837,11 +837,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for {category, checks} <- @selected_diagnostic.categories do %>
           <% check = List.first(checks) %>
-          <div class={"p-6 bg-white rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
+          <div class={"p-6 bg-white/[0.03] rounded-lg shadow border-l-4 #{if(check.status == "passed", do: "border-green-500", else: if(check.status == "warning", do: "border-yellow-500", else: "border-red-500"))}"}>
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center space-x-2">
                 <.icon name={get_category_icon(category)} class="w-5 h-5 text-gray-500" />
-                <h3 class="text-lg font-semibold text-gray-900">
+                <h3 class="text-lg font-semibold text-white">
                   {String.capitalize(to_string(category))}
                 </h3>
               </div>
@@ -850,7 +850,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
               </span>
             </div>
 
-            <p class="text-2xl font-bold text-gray-900 mb-2">
+            <p class="text-2xl font-bold text-white mb-2">
               {Float.round(check.score, 1)}%
             </p>
 
@@ -870,9 +870,9 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
       </div>
       
     <!-- System Health Chart Placeholder -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Health Trend</h3>
-        <div class="h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Health Trend</h3>
+        <div class="h-64 flex items-center justify-center bg-white/[0.03] rounded-lg">
           <p class="text-gray-500">Health trend chart will be displayed here</p>
         </div>
       </div>
@@ -887,11 +887,11 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Category Summary -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center space-x-3">
             <.icon name={get_category_icon(@category)} class="w-6 h-6 text-indigo-500" />
-            <h2 class="text-xl font-semibold text-gray-900">
+            <h2 class="text-xl font-semibold text-white">
               {String.capitalize(to_string(@category))} Analysis
             </h2>
           </div>
@@ -913,7 +913,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
         <%= for check <- @category_checks do %>
           <div class="border rounded-lg p-4 mb-4">
             <div class="flex items-center justify-between mb-3">
-              <h4 class="font-medium text-gray-900">{check.details.message || "Check completed"}</h4>
+              <h4 class="font-medium text-white">{check.details.message || "Check completed"}</h4>
               <span class={"px-2 py-1 rounded text-xs font-medium #{get_status_bg(check.status)}"}>
                 {String.upcase(check.status)}
               </span>
@@ -924,7 +924,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
                 <%= if key != :message do %>
                   <div>
                     <p class="text-gray-500">{String.capitalize(to_string(key))}</p>
-                    <p class="font-medium text-gray-900">{value}</p>
+                    <p class="font-medium text-white">{value}</p>
                   </div>
                 <% end %>
               <% end %>
@@ -932,7 +932,7 @@ defmodule PrismaticWeb.KernelDiagnosticsLive do
 
             <%= if check.recommendations && check.recommendations.actions do %>
               <div class="mt-3">
-                <p class="text-sm font-medium text-gray-700 mb-2">Recommendations:</p>
+                <p class="text-sm font-medium text-gray-300 mb-2">Recommendations:</p>
                 <ul class="space-y-1">
                   <%= for action <- check.recommendations.actions do %>
                     <li class="text-sm text-gray-600 flex items-center">

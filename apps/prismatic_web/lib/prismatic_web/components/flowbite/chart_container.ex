@@ -104,11 +104,11 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
     assigns = assign_defaults(assigns)
 
     ~H"""
-    <div class={"bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 #{@class}"}>
+    <div class={"bg-white/[0.03] rounded-lg shadow-lg border border-white/5 #{@class}"}>
       <!-- Header -->
-      <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex items-center justify-between p-6 border-b border-white/5">
         <div>
-          <h3 :if={@title} class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 :if={@title} class="text-lg font-semibold text-white">
             {@title}
           </h3>
           <%= if @header != [] do %>
@@ -123,7 +123,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             type="button"
             phx-click="export_chart"
             phx-value-id={@id}
-            class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="text-gray-500 hover:text-gray-400 hover:text-gray-300 p-2 rounded-lg hover:bg-white/5"
             title="Export chart"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -141,7 +141,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
             type="button"
             phx-click="refresh_chart"
             phx-value-id={@id}
-            class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+            class="text-gray-500 hover:text-gray-400 hover:text-gray-300 p-2 rounded-lg hover:bg-white/5"
             title="Refresh chart"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
       <div class="p-6">
         <%= if @loading do %>
           <!-- Loading Skeleton -->
-          <div class={"#{@height} flex items-center justify-center bg-gray-50 dark:bg-gray-900 rounded-lg animate-pulse"}>
+          <div class={"#{@height} flex items-center justify-center bg-gray-950 rounded-lg animate-pulse"}>
             <div class="text-center">
               <svg
                 class="animate-spin h-12 w-12 mx-auto text-indigo-600"
@@ -183,7 +183,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
                 >
                 </path>
               </svg>
-              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading chart...</p>
+              <p class="mt-2 text-sm text-gray-400">Loading chart...</p>
             </div>
           </div>
         <% else %>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.Components.Flowbite.ChartContainer do
                   style={"background-color: #{dataset_color(@colors, index)}"}
                 >
                 </div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {Map.get(dataset, :label) || "Dataset #{index + 1}"}
                 </span>
               </div>

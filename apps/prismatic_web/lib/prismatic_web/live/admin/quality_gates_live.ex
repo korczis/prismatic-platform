@@ -247,19 +247,19 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Quality Gates Overview</h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <h1 class="text-3xl font-bold text-white">Quality Gates Overview</h1>
+            <p class="mt-2 text-sm text-gray-400">
               Comprehensive quality metrics and gate status monitoring
             </p>
           </div>
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
           >
             <span class="mr-2">🔄</span> Refresh
           </button>
@@ -268,8 +268,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Overall Quality Score -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Overall Quality Score
           </h2>
           <div class="flex items-center justify-center">
@@ -282,8 +282,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
               </canvas>
               <div class="absolute inset-0 flex items-center justify-center">
                 <div class="text-center">
-                  <div class="text-4xl font-bold text-gray-900 dark:text-white">{@overall_score}</div>
-                  <div class="text-sm text-gray-600 dark:text-gray-400">/ 100</div>
+                  <div class="text-4xl font-bold text-white">{@overall_score}</div>
+                  <div class="text-sm text-gray-400">/ 100</div>
                 </div>
               </div>
             </div>
@@ -299,12 +299,12 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
     <!-- Category Scores -->
       <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <%= for {category, score} <- @category_scores do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white capitalize mb-2">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-white capitalize mb-2">
               {category}
             </h3>
             <div class="flex items-center justify-between">
-              <div class="text-3xl font-bold text-gray-900 dark:text-white">{score}</div>
+              <div class="text-3xl font-bold text-white">{score}</div>
               <div class={"w-16 h-16 rounded-full flex items-center justify-center #{mini_gauge_color(score)}"}>
                 <span class="text-2xl">{mini_gauge_icon(score)}</span>
               </div>
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
             <div class="mt-2">
               <.link
                 navigate={category_path(category)}
-                class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                class="text-sm text-blue-400 hover:underline"
               >
                 View Details →
               </.link>
@@ -323,8 +323,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Quality Trend -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quality Trend</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">Quality Trend</h2>
           <div class="h-64">
             <canvas
               id="quality-trend-chart"
@@ -338,14 +338,14 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Gate Status -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Gate Status</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">Gate Status</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <%= for gate <- @gates do %>
-              <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                 <div>
-                  <div class="font-semibold text-gray-900 dark:text-white">{gate.name}</div>
-                  <div class="text-sm text-gray-600 dark:text-gray-400">{gate.description}</div>
+                  <div class="font-semibold text-white">{gate.name}</div>
+                  <div class="text-sm text-gray-400">{gate.description}</div>
                 </div>
                 <div class={gate_status_class(gate.status)}>
                   <%= if gate.status == :pass do %>
@@ -362,11 +362,11 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       
     <!-- Recent Violations -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Recent Violations</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">Recent Violations</h2>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <table class="w-full text-sm text-left text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Type</th>
                   <th scope="col" class="px-6 py-3">Count</th>
@@ -376,8 +376,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
               </thead>
               <tbody>
                 <%= for violation <- @violations do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                    <td class="px-6 py-4 font-medium text-white">
                       {violation.type}
                     </td>
                     <td class="px-6 py-4">{violation.count}</td>
@@ -389,7 +389,7 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
                     <td class="px-6 py-4">
                       <.link
                         navigate="/admin/hygiene"
-                        class="text-blue-600 dark:text-blue-400 hover:underline"
+                        class="text-blue-400 hover:underline"
                       >
                         View Details
                       </.link>
@@ -406,30 +406,30 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/admin/hygiene"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">🔍 Hygiene Scanner</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">🔍 Hygiene Scanner</h3>
+          <p class="text-sm text-gray-400">
             Run scans and view violation details
           </p>
         </.link>
 
         <.link
           navigate="/admin/rollout"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">📊 Rollout Campaign</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">📊 Rollout Campaign</h3>
+          <p class="text-sm text-gray-400">
             Track batch progress and metrics
           </p>
         </.link>
 
         <.link
           navigate="/admin/chaos"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">🔥 Chaos Testing</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">🔥 Chaos Testing</h3>
+          <p class="text-sm text-gray-400">
             Run chaos scenarios and view results
           </p>
         </.link>
@@ -441,24 +441,24 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   ## Helper Functions
 
   defp score_badge_class(score) when score >= 95,
-    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp score_badge_class(score) when score >= 80, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp score_badge_class(score) when score >= 60,
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp score_badge_class(_score), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp score_badge_class(_score), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp score_status(score) when score >= 95, do: "Excellent"
   defp score_status(score) when score >= 80, do: "Good"
   defp score_status(score) when score >= 60, do: "Fair"
   defp score_status(_score), do: "Needs Improvement"
 
-  defp mini_gauge_color(score) when score >= 95, do: "bg-green-100 dark:bg-green-900"
-  defp mini_gauge_color(score) when score >= 80, do: "bg-blue-100 dark:bg-blue-900"
-  defp mini_gauge_color(score) when score >= 60, do: "bg-yellow-100 dark:bg-yellow-900"
-  defp mini_gauge_color(_score), do: "bg-red-100 dark:bg-red-900"
+  defp mini_gauge_color(score) when score >= 95, do: "bg-green-500/10"
+  defp mini_gauge_color(score) when score >= 80, do: "bg-blue-500/10"
+  defp mini_gauge_color(score) when score >= 60, do: "bg-yellow-500/10"
+  defp mini_gauge_color(_score), do: "bg-red-500/10"
 
   defp mini_gauge_icon(score) when score >= 95, do: "🎯"
   defp mini_gauge_icon(score) when score >= 80, do: "✅"
@@ -473,8 +473,8 @@ defmodule PrismaticWeb.Admin.QualityGatesLive do
   defp gate_status_class(:pass), do: "flex items-center justify-center w-12 h-12"
   defp gate_status_class(:fail), do: "flex items-center justify-center w-12 h-12"
 
-  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp severity_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp severity_badge_class("critical"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp severity_badge_class("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp severity_badge_class("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp severity_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 end

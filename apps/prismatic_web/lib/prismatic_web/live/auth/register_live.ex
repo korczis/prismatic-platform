@@ -131,23 +131,23 @@ defmodule PrismaticWeb.Auth.RegisterLive do
     assigns = assign(assigns, :form, to_form(assigns.changeset, as: "user"))
 
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Registration Section -->
-      <section class="bg-gray-50 dark:bg-gray-900">
+      <section class="bg-gray-950">
         <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
           <!-- Logo -->
           <a
             href="/"
-            class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
+            class="flex items-center mb-6 text-2xl font-semibold text-white"
           >
             <div class="w-8 h-8 mr-2 bg-blue-600 rounded"></div>
             Prismatic Catch
           </a>
           
     <!-- Registration Card -->
-          <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+          <div class="w-full bg-white/[0.03] rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/[0.03] border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-              <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+              <h1 class="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-white">
                 Vytvořit účet
               </h1>
 
@@ -160,7 +160,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <!-- Error Messages -->
                 <div
                   :if={@check_errors and @changeset.errors != []}
-                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
+                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400"
                 >
                   Opravte prosím chyby níže.
                 </div>
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <div>
                   <label
                     for="user_name"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Celé jméno
                   </label>
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     name="user[name]"
                     id="user_name"
                     value={Phoenix.HTML.Form.input_value(@form, :name)}
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Jan Novák"
                     required
                   />
@@ -188,7 +188,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <div>
                   <label
                     for="user_email"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Email
                   </label>
@@ -197,7 +197,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     name="user[email]"
                     id="user_email"
                     value={Phoenix.HTML.Form.input_value(@form, :email)}
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="jan@example.com"
                     required
                   />
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <div>
                   <label
                     for="user_password"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Heslo
                   </label>
@@ -217,13 +217,13 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                     id="user_password"
                     value={Phoenix.HTML.Form.input_value(@form, :password)}
                     placeholder="••••••••"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     required
                   />
                 </div>
                 
     <!-- Password Requirements -->
-                <div class="text-sm text-gray-500 dark:text-gray-400">
+                <div class="text-sm text-gray-400">
                   <p class="mb-1">Heslo musí obsahovat:</p>
                   <ul class="list-disc list-inside space-y-1">
                     <li>Alespoň 8 znaků</li>
@@ -243,22 +243,22 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                       type="checkbox"
                       value="true"
                       checked={Phoenix.HTML.Form.input_value(@form, :terms_accepted)}
-                      class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800"
+                      class="w-4 h-4 border border-white/10 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 bg-white/5 border-white/5 focus:ring-blue-500/30 ring-offset-gray-950"
                       required
                     />
                   </div>
                   <div class="ml-3 text-sm">
-                    <label for="user_terms_accepted" class="font-light text-gray-500 dark:text-gray-300">
+                    <label for="user_terms_accepted" class="font-light text-gray-400">
                       Souhlasím s
                       <a
-                        class="font-medium text-blue-600 hover:underline dark:text-blue-500"
+                        class="font-medium text-blue-600 hover:underline text-blue-400"
                         href="/terms"
                       >
                         Podmínkami používání
                       </a>
                       a
                       <a
-                        class="font-medium text-blue-600 hover:underline dark:text-blue-500"
+                        class="font-medium text-blue-600 hover:underline text-blue-400"
                         href="/privacy"
                       >
                         Zásadami ochrany osobních údajů
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Auth.RegisterLive do
     <!-- Terms Error Display -->
                 <div
                   :if={@check_errors and Keyword.get(@changeset.errors, :terms_accepted)}
-                  class="text-sm text-red-600 dark:text-red-400"
+                  class="text-sm text-red-400"
                 >
                   {elem(Keyword.get(@changeset.errors, :terms_accepted, {"", []}), 0)}
                 </div>
@@ -279,18 +279,18 @@ defmodule PrismaticWeb.Auth.RegisterLive do
                 <button
                   type="submit"
                   phx-disable-with="Vytvářím účet..."
-                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
                 >
                   Vytvořit účet
                 </button>
               </form>
               
     <!-- Login Link -->
-              <p class="text-sm font-light text-gray-500 dark:text-gray-400">
+              <p class="text-sm font-light text-gray-400">
                 Již máte účet?
                 <a
                   href="/users/log_in"
-                  class="font-medium text-blue-600 hover:underline dark:text-blue-500"
+                  class="font-medium text-blue-600 hover:underline text-blue-400"
                 >
                   Přihlásit se zde
                 </a>

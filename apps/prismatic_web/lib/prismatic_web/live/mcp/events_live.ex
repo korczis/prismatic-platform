@@ -130,8 +130,8 @@ defmodule PrismaticWeb.Mcp.EventsLive do
       <!-- Page Header -->
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">MCP Event Stream</h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">MCP Event Stream</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Real-time event monitoring from all MCP servers
           </p>
         </div>
@@ -158,7 +158,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
             Clear
           </button>
           <!-- Event Count Badge -->
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
             {length(@events)} events
           </span>
         </div>
@@ -168,13 +168,13 @@ defmodule PrismaticWeb.Mcp.EventsLive do
       <div class="flex flex-col sm:flex-row gap-4">
         <!-- Type Filter -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Event Type
           </label>
           <select
             phx-change="filter_type"
             name="type"
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Types</option>
             <option value="system">System</option>
@@ -187,13 +187,13 @@ defmodule PrismaticWeb.Mcp.EventsLive do
         
     <!-- Priority Filter -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Priority
           </label>
           <select
             phx-change="filter_priority"
             name="priority"
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Mcp.EventsLive do
         
     <!-- Search -->
         <div class="flex-1">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Search Events
           </label>
           <input
@@ -215,40 +215,40 @@ defmodule PrismaticWeb.Mcp.EventsLive do
             name="search"
             value={@search}
             placeholder="Search by message or data..."
-            class="block w-full rounded-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-indigo-500 focus:border-indigo-500"
+            class="block w-full rounded-lg border-white/10 bg-white/[0.03] text-white focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
       </div>
       
     <!-- Event Stream -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
         <div class="max-h-[600px] overflow-y-auto">
           <%= if Enum.empty?(@filtered_events) do %>
             <div class="text-center py-12">
-              <p class="text-gray-500 dark:text-gray-400">
+              <p class="text-gray-400">
                 {if @paused, do: "Stream paused", else: "Waiting for events..."}
               </p>
             </div>
           <% else %>
-            <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            <div class="divide-y divide-white/5">
               <%= for event <- @filtered_events do %>
-                <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <div class="p-4 hover:bg-white/5">
                   <div class="flex items-start justify-between mb-2">
                     <div class="flex items-center space-x-3">
                       {render_priority_badge(event.priority)}
-                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      <span class="text-sm font-medium text-white">
                         {event.type}
                       </span>
                     </div>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {format_timestamp(event.timestamp)}
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  <p class="text-sm text-gray-400 mb-2">
                     {event.message}
                   </p>
                   <%= if event.data do %>
-                    <pre class="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 rounded p-2 overflow-x-auto"><%= inspect(event.data, pretty: true) %></pre>
+                    <pre class="text-xs text-gray-400 bg-gray-950 rounded p-2 overflow-x-auto"><%= inspect(event.data, pretty: true) %></pre>
                   <% end %>
                 </div>
               <% end %>
@@ -325,11 +325,11 @@ defmodule PrismaticWeb.Mcp.EventsLive do
   defp render_priority_badge(priority) do
     {badge_class, priority_text} =
       case priority do
-        :critical -> {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200", "Critical"}
-        :high -> {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200", "High"}
-        :normal -> {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", "Normal"}
-        :low -> {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200", "Low"}
-        _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200", "Unknown"}
+        :critical -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "Critical"}
+        :high -> {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "High"}
+        :normal -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Normal"}
+        :low -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Low"}
+        _ -> {"bg-gray-100 text-gray-200 bg-gray-950 text-gray-200", "Unknown"}
       end
 
     Phoenix.HTML.raw("""

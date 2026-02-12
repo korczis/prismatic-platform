@@ -2,10 +2,10 @@
   <!-- Header Section -->
   <div class="sm:flex sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+      <h1 class="text-2xl font-bold text-white">
         LLM Multi-Model Comparison
       </h1>
-      <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+      <p class="mt-2 text-sm text-gray-300">
         Compare responses from multiple LLM providers side-by-side with real-time performance metrics
       </p>
     </div>
@@ -26,12 +26,12 @@
     <%= for provider <- @providers do %>
       <% health =
         Map.get(@health_status, provider, %{health_check: :unknown, circuit_breaker: :unknown}) %>
-      <div class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800">
+      <div class="overflow-hidden rounded-lg bg-white/[0.03] bg-white/[0.03]">
         <div class="p-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
-              <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-              <h3 class="ml-3 text-lg font-medium text-gray-900 dark:text-white">
+              <.icon name="hero-cpu-chip" class="w-8 h-8 text-indigo-400" />
+              <h3 class="ml-3 text-lg font-medium text-white">
                 {provider_display_name(provider)}
               </h3>
             </div>
@@ -49,9 +49,9 @@
                 phx-value-provider={provider}
                 disabled={@comparing}
               />
-              <div class="relative w-11 h-6 bg-gray-200 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600">
+              <div class="relative w-11 h-6 bg-white/10 rounded-full peer bg-white/5 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-white/10 after:border after:rounded-full after:h-5 after:w-5 after:transition-all border-white/5 peer-checked:bg-indigo-600">
               </div>
-              <span class="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">
+              <span class="ms-3 text-sm font-medium text-white text-gray-300">
                 Include in comparison
               </span>
             </label>
@@ -62,16 +62,16 @@
             <% metric = @metrics[provider] %>
             <div class="mt-4 grid grid-cols-2 gap-4">
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                <dt class="text-sm font-medium text-gray-400">
                   Response Time
                 </dt>
-                <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                <dd class="mt-1 text-2xl font-semibold text-white">
                   {metric.duration_ms}ms
                 </dd>
               </div>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Characters</dt>
-                <dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400">Characters</dt>
+                <dd class="mt-1 text-2xl font-semibold text-white">
                   {metric.response_length}
                 </dd>
               </div>
@@ -88,7 +88,7 @@
       <div>
         <label
           for="prompt"
-          class="block text-sm font-medium leading-6 text-gray-900 dark:text-white"
+          class="block text-sm font-medium leading-6 text-white"
         >
           Enter your prompt
         </label>
@@ -101,11 +101,11 @@
             phx-change="update_prompt"
             value={@prompt}
             disabled={@comparing}
-            class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:placeholder:text-gray-500 disabled:opacity-50"
+            class="block w-full rounded-md border-0 py-1.5 text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 bg-white/5 text-white ring-white/10 placeholder:text-gray-500 disabled:opacity-50"
             placeholder="Enter a question or task for the LLM models to respond to..."
           ><%= @prompt %></textarea>
         </div>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           This prompt will be sent to all selected providers for comparison
         </p>
       </div>
@@ -127,7 +127,7 @@
           <button
             type="button"
             phx-click="clear_results"
-            class="inline-flex items-center rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-white dark:ring-gray-600 dark:hover:bg-gray-700"
+            class="inline-flex items-center rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-white/[0.03] text-white ring-white/10 hover:bg-white/5"
           >
             <.icon name="hero-x-mark" class="w-5 h-5 mr-2" /> Clear Results
           </button>
@@ -142,7 +142,7 @@
       <div role="status" class="flex flex-col items-center justify-center">
         <svg
           aria-hidden="true"
-          class="w-16 h-16 text-gray-200 animate-spin dark:text-gray-600 fill-indigo-600"
+          class="w-16 h-16 text-gray-200 animate-spin text-gray-500 fill-indigo-600"
           viewBox="0 0 100 101"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -156,10 +156,10 @@
             fill="currentFill"
           />
         </svg>
-        <p class="mt-4 text-lg font-medium text-gray-700 dark:text-gray-300">
+        <p class="mt-4 text-lg font-medium text-gray-300">
           Comparing responses across selected providers...
         </p>
-        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           This may take a few moments depending on model complexity
         </p>
       </div>
@@ -169,7 +169,7 @@
 <!-- Results Section -->
   <%= if not Enum.empty?(@responses) and not @comparing do %>
     <div class="mt-8">
-      <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+      <h2 class="text-xl font-bold text-white mb-6">
         Comparison Results
       </h2>
 
@@ -179,16 +179,16 @@
             <% response = @responses[provider] %>
             <% metric = @metrics[provider] %>
 
-            <div class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700">
+            <div class="overflow-hidden rounded-lg bg-white/[0.03] bg-white/[0.03] ring-1 ring-white/10">
               <!-- Response Header -->
-              <div class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-6 py-4">
+              <div class="border-b border-white/5 bg-gray-950 px-6 py-4">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center">
                     <.icon
                       name="hero-cpu-chip"
-                      class="w-6 h-6 text-indigo-600 dark:text-indigo-400"
+                      class="w-6 h-6 text-indigo-400"
                     />
-                    <h3 class="ml-3 text-lg font-semibold text-gray-900 dark:text-white">
+                    <h3 class="ml-3 text-lg font-semibold text-white">
                       {provider_display_name(provider)}
                     </h3>
                   </div>
@@ -203,19 +203,19 @@
                 <div class="mt-3 flex items-center gap-4 text-sm">
                   <div class="flex items-center gap-1.5">
                     <.icon name="hero-clock" class="w-4 h-4 text-gray-400" />
-                    <span class="text-gray-600 dark:text-gray-300">
+                    <span class="text-gray-300">
                       {metric.duration_ms}ms
                     </span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <.icon name="hero-document-text" class="w-4 h-4 text-gray-400" />
-                    <span class="text-gray-600 dark:text-gray-300">
+                    <span class="text-gray-300">
                       {metric.response_length} chars
                     </span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <.icon name="hero-calendar" class="w-4 h-4 text-gray-400" />
-                    <span class="text-gray-600 dark:text-gray-300">
+                    <span class="text-gray-300">
                       {Calendar.strftime(metric.timestamp, "%H:%M:%S")}
                     </span>
                   </div>
@@ -225,22 +225,22 @@
 <!-- Response Body -->
               <div class="px-6 py-4">
                 <%= if response.status == :success do %>
-                  <div class="prose dark:prose-invert max-w-none">
-                    <div class="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300 font-mono bg-gray-50 dark:bg-gray-900 rounded-lg p-4 overflow-auto max-h-96">
+                  <div class="prose prose-invert max-w-none">
+                    <div class="whitespace-pre-wrap text-sm text-gray-300 font-mono bg-gray-950 rounded-lg p-4 overflow-auto max-h-96">
                       {response.text}
                     </div>
                   </div>
                 <% else %>
-                  <div class="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
+                  <div class="rounded-md bg-red-50 bg-red-500/10/20 p-4">
                     <div class="flex">
                       <div class="flex-shrink-0">
                         <.icon name="hero-x-circle-solid" class="w-5 h-5 text-red-400" />
                       </div>
                       <div class="ml-3">
-                        <h3 class="text-sm font-medium text-red-800 dark:text-red-300">
+                        <h3 class="text-sm font-medium text-red-300">
                           Request Failed
                         </h3>
-                        <div class="mt-2 text-sm text-red-700 dark:text-red-400">
+                        <div class="mt-2 text-sm text-red-700 text-red-400">
                           {response.error}
                         </div>
                       </div>
@@ -256,15 +256,15 @@
     
 <!-- Performance Comparison Chart Section -->
     <div class="mt-8">
-      <div class="rounded-lg bg-white shadow dark:bg-gray-800 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="rounded-lg bg-white/[0.03] bg-white/[0.03] p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">
           Performance Comparison
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Response Time Comparison -->
           <div>
-            <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+            <h4 class="text-sm font-medium text-gray-400 mb-2">
               Response Time (ms)
             </h4>
             <%= for provider <- @selected_providers do %>
@@ -279,14 +279,14 @@
 
                 <div class="mb-3">
                   <div class="flex items-center justify-between text-sm mb-1">
-                    <span class="text-gray-700 dark:text-gray-300">
+                    <span class="text-gray-300">
                       {provider_display_name(provider)}
                     </span>
-                    <span class="font-semibold text-gray-900 dark:text-white">
+                    <span class="font-semibold text-white">
                       {metric.duration_ms}ms
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                  <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
                     <div
                       class={"h-2.5 rounded-full #{if metric.status == :success, do: "bg-indigo-600", else: "bg-red-600"}"}
                       style={"width: #{width_percent}%"}
@@ -300,7 +300,7 @@
           
 <!-- Response Length Comparison -->
           <div>
-            <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+            <h4 class="text-sm font-medium text-gray-400 mb-2">
               Response Length (chars)
             </h4>
             <%= for provider <- @selected_providers do %>
@@ -315,14 +315,14 @@
 
                 <div class="mb-3">
                   <div class="flex items-center justify-between text-sm mb-1">
-                    <span class="text-gray-700 dark:text-gray-300">
+                    <span class="text-gray-300">
                       {provider_display_name(provider)}
                     </span>
-                    <span class="font-semibold text-gray-900 dark:text-white">
+                    <span class="font-semibold text-white">
                       {metric.response_length}
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                  <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
                     <div
                       class={"h-2.5 rounded-full #{if metric.status == :success, do: "bg-green-600", else: "bg-red-600"}"}
                       style={"width: #{width_percent}%"}
@@ -336,7 +336,7 @@
           
 <!-- Success Rate -->
           <div>
-            <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">
+            <h4 class="text-sm font-medium text-gray-400 mb-2">
               Status
             </h4>
             <%= for provider <- @selected_providers do %>
@@ -344,15 +344,15 @@
                 <% metric = @metrics[provider] %>
 
                 <div class="mb-3 flex items-center justify-between">
-                  <span class="text-sm text-gray-700 dark:text-gray-300">
+                  <span class="text-sm text-gray-300">
                     {provider_display_name(provider)}
                   </span>
                   <%= if metric.status == :success do %>
-                    <span class="inline-flex items-center rounded-md bg-green-100 px-2 py-1 text-xs font-medium text-green-700 dark:bg-green-900 dark:text-green-300">
+                    <span class="inline-flex items-center rounded-md bg-green-100 px-2 py-1 text-xs font-medium text-green-700 bg-green-500/10 text-green-300">
                       <.icon name="hero-check-circle-solid" class="w-3 h-3 mr-1" /> Success
                     </span>
                   <% else %>
-                    <span class="inline-flex items-center rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-700 dark:bg-red-900 dark:text-red-300">
+                    <span class="inline-flex items-center rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-700 bg-red-500/10 text-red-300">
                       <.icon name="hero-x-circle-solid" class="w-3 h-3 mr-1" /> Failed
                     </span>
                   <% end %>

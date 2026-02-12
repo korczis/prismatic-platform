@@ -263,25 +263,25 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   🎯 Intelligence Export System
                 </h1>
               </div>
               <div class="ml-4">
-                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                <div class="flex items-center text-sm text-gray-400">
                   <span class="mr-2">MCP Status:</span>
                   <span class={[
                     "px-2 py-1 rounded-full text-xs font-medium",
                     if(@mcp_status == :connected,
-                      do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                      else: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                      do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                      else: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                     )
                   ]}>
                     {if @mcp_status == :connected, do: "Connected", else: "Disconnected"}
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                   if(@current_section == :export,
                     do: "bg-blue-600 text-white",
-                    else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    else: "text-gray-300 hover:bg-white/5"
                   )
                 ]}
               >
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                   "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                   if(@current_section == :history,
                     do: "bg-blue-600 text-white",
-                    else: "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    else: "text-gray-300 hover:bg-white/5"
                   )
                 ]}
               >
@@ -342,12 +342,12 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Export Configuration -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-xl font-semibold text-white">
               🚀 Configure Intelligence Export
             </h2>
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Generate comprehensive intelligence packages for LLM analysis
             </p>
           </div>
@@ -355,7 +355,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
           <div class="p-6 space-y-6">
             <!-- Scope Selection -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label class="block text-sm font-medium text-gray-300 mb-3">
                 Export Scope
               </label>
               <div class="space-y-3">
@@ -368,13 +368,13 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                       checked={@selected_scope == scope}
                       phx-click="update_scope"
                       phx-value-scope={scope}
-                      class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
+                      class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10"
                     />
                     <div class="ml-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {name}
                       </div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         {description}
                       </div>
                     </div>
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
             
     <!-- Format Selection -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+              <label class="block text-sm font-medium text-gray-300 mb-3">
                 Export Format
               </label>
               <div class="space-y-3">
@@ -398,13 +398,13 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                       checked={@selected_format == format}
                       phx-click="update_format"
                       phx-value-format={format}
-                      class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
+                      class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10"
                     />
                     <div class="ml-3">
-                      <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      <div class="text-sm font-medium text-white">
                         {name}
                       </div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         {description}
                       </div>
                     </div>
@@ -416,13 +416,13 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
     <!-- LLM Model Selection (shown only for LLM-optimized format) -->
             <%= if @selected_format == :llm_optimized do %>
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                <label class="block text-sm font-medium text-gray-300 mb-3">
                   Target LLM Model
                 </label>
                 <select
                   phx-change="update_model"
                   name="model"
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 >
                   <%= for {model, description} <- target_models() do %>
                     <option value={model} selected={@selected_model == model}>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
               <button
                 type="button"
                 phx-click="toggle_advanced"
-                class="flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-500"
+                class="flex items-center text-sm font-medium text-blue-400 hover:text-blue-500"
               >
                 <%= if @show_advanced_options do %>
                   ▼ Hide Advanced Options
@@ -448,15 +448,15 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
               </button>
 
               <%= if @show_advanced_options do %>
-                <div class="mt-4 space-y-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="mt-4 space-y-4 p-4 bg-white/[0.03] rounded-lg">
                   <label class="flex items-center">
                     <input
                       type="checkbox"
                       checked={@include_sensitive}
                       phx-click="toggle_sensitive"
-                      class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
+                      class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-white/10 rounded"
                     />
-                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                    <span class="ml-2 text-sm text-gray-300">
                       Include sensitive content (⚠️ Use with caution)
                     </span>
                   </label>
@@ -487,29 +487,29 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
       <div class="space-y-6">
         <!-- Active Exports -->
         <%= if map_size(@active_exports) > 0 do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5">
+              <h3 class="text-lg font-medium text-white">
                 ⚡ Active Exports
               </h3>
             </div>
             <div class="p-6 space-y-4">
               <%= for {export_id, export} <- @active_exports do %>
-                <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                <div class="border border-white/5 rounded-lg p-4">
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {export_id}
                     </span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {export.scope} · {export.format}
                     </span>
                   </div>
                   <div class="mb-2">
-                    <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <div class="flex justify-between text-xs text-gray-400 mb-1">
                       <span>{humanize_stage(export.stage)}</span>
                       <span>{export.progress}%</span>
                     </div>
-                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="w-full bg-white/10 rounded-full h-2">
                       <div
                         class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                         style={"width: #{export.progress}%"}
@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
                       </div>
                     </div>
                   </div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     Started: {format_time(export.started_at)}
                   </div>
                 </div>
@@ -527,33 +527,33 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
         <% end %>
         
     <!-- System Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">
               📊 System Status
             </h3>
           </div>
           <div class="p-6">
             <div class="space-y-3">
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Active Exports</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Active Exports</span>
+                <span class="text-sm font-medium text-white">
                   {map_size(@active_exports)}/3
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Total Exports</span>
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm text-gray-400">Total Exports</span>
+                <span class="text-sm font-medium text-white">
                   {length(@export_history)}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">MCP Status</span>
+                <span class="text-sm text-gray-400">MCP Status</span>
                 <span class={[
                   "text-sm font-medium",
                   if(@mcp_status == :connected,
-                    do: "text-green-600 dark:text-green-400",
-                    else: "text-red-600 dark:text-red-400"
+                    do: "text-green-400",
+                    else: "text-red-400"
                   )
                 ]}>
                   {if @mcp_status == :connected, do: "Connected", else: "Disconnected"}
@@ -569,72 +569,72 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   defp render_export_history(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h2 class="text-xl font-semibold text-white">
           📚 Export History
         </h2>
       </div>
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-700">
+        <table class="min-w-full divide-y divide-white/5">
+          <thead class="bg-white/[0.03]">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Export ID
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Scope
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Format
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Created
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Size
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="bg-white/[0.03] divide-y divide-white/5">
             <%= for export <- @export_history do %>
               <tr>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                   {export.id}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {export.scope}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {export.format}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {format_time(export.created_at)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                   {export.size || "Unknown"}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                   <button
                     phx-click="download_export"
                     phx-value-export_id={export.id}
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-500"
+                    class="text-blue-400 hover:text-blue-500"
                   >
                     Download
                   </button>
                   <.link
                     navigate={~p"/admin/intelligence-export/preview/#{export.id}"}
-                    class="text-green-600 dark:text-green-400 hover:text-green-500"
+                    class="text-green-400 hover:text-green-500"
                   >
                     Preview
                   </.link>
                   <button
                     phx-click="delete_export"
                     phx-value-export_id={export.id}
-                    class="text-red-600 dark:text-red-400 hover:text-red-500"
+                    class="text-red-400 hover:text-red-500"
                     data-confirm="Are you sure you want to delete this export?"
                   >
                     Delete
@@ -651,15 +651,15 @@ defmodule PrismaticWeb.Admin.IntelligenceExportLive do
 
   defp render_export_preview(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h2 class="text-xl font-semibold text-white">
           👁️ Export Preview: {@preview_export_id}
         </h2>
       </div>
       <div class="p-6">
         <div class="text-center py-12">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-gray-400">
             Export preview functionality will be implemented here.
             This would show a formatted preview of the export content.
           </div>

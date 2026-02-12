@@ -5,7 +5,7 @@
       <li class="inline-flex items-center">
         <.link
           navigate="/investigations"
-          class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+          class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
         >
           <svg
             class="w-3 h-3 mr-2.5"
@@ -38,7 +38,7 @@
           </svg>
           <.link
             navigate="/investigations"
-            class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+            class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
           >
             Cases
           </.link>
@@ -63,7 +63,7 @@
           </svg>
           <.link
             navigate={~p"/investigations/cases/#{@case.id}"}
-            class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+            class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
           >
             {@case.identifier}
           </.link>
@@ -86,18 +86,18 @@
               d="m1 9 4-4-4-4"
             />
           </svg>
-          <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Run Progress</span>
+          <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">Run Progress</span>
         </div>
       </li>
     </ol>
   </nav>
   
 <!-- Run Header -->
-  <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+  <div class="bg-white/[0.03] shadow rounded-lg p-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex-1">
         <div class="flex items-center gap-3 mb-2">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-2xl font-bold text-white">
             Run {String.slice(@run.id, 0, 8)}...
           </h1>
           <span class={[
@@ -108,7 +108,7 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 dark:text-gray-400">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-400">
           <div>
             <span class="font-medium">Started:</span>
             <span class="ml-2">{format_timestamp(@run.started_at)}</span>
@@ -126,9 +126,9 @@
 <!-- Error Message -->
         <div
           :if={@run.error_message}
-          class="mt-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
+          class="mt-3 p-3 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg"
         >
-          <p class="text-sm text-red-800 dark:text-red-400">
+          <p class="text-sm text-red-400">
             <span class="font-medium">Error:</span> {@run.error_message}
           </p>
         </div>
@@ -139,7 +139,7 @@
         <button
           :if={@run.status in [:pending, :initializing, :osint_collection, :ir_analysis]}
           phx-click="cancel_run"
-          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 rounded-lg dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
+          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 rounded-lg bg-red-600 hover:bg-red-700 focus:ring-red-800"
         >
           <svg
             class="w-4 h-4 mr-2"
@@ -161,7 +161,7 @@
 
         <button
           phx-click="refresh"
-          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-900 focus:ring-4 focus:ring-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700"
+          class="w-full sm:w-auto lg:w-full inline-flex justify-center items-center px-5 py-2.5 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 hover:bg-white/5 hover:text-white focus:ring-4 focus:ring-gray-200 rounded-lg bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10"
         >
           <svg
             class="w-4 h-4 mr-2"
@@ -185,8 +185,8 @@
   </div>
   
 <!-- Phase Progress Timeline -->
-  <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Pipeline Progress</h2>
+  <div class="bg-white/[0.03] shadow rounded-lg p-6">
+    <h2 class="text-lg font-semibold text-white mb-4">Pipeline Progress</h2>
 
     <div class="flex items-center justify-between">
       <%= for {step, index} <- Enum.with_index(get_phase_steps()) do %>
@@ -196,7 +196,7 @@
               "flex items-center justify-center w-12 h-12 rounded-full text-2xl",
               if(is_phase_active?(@run.status, step.phase),
                 do: "bg-blue-600 text-white",
-                else: "bg-gray-200 dark:bg-gray-700 text-gray-400"
+                else: "bg-white/10 text-gray-400"
               )
             ]}>
               {step.icon}
@@ -204,8 +204,8 @@
             <span class={[
               "mt-2 text-xs font-medium text-center",
               if(is_phase_active?(@run.status, step.phase),
-                do: "text-blue-600 dark:text-blue-400",
-                else: "text-gray-500 dark:text-gray-400"
+                do: "text-blue-400",
+                else: "text-gray-400"
               )
             ]}>
               {step.label}
@@ -215,7 +215,7 @@
             "flex-1 h-1",
             if(is_phase_active?(@run.status, Enum.at(get_phase_steps(), index + 1).phase),
               do: "bg-blue-600",
-              else: "bg-gray-200 dark:bg-gray-700"
+              else: "bg-white/10"
             )
           ]}>
           </div>
@@ -226,7 +226,7 @@
             "flex items-center justify-center w-12 h-12 rounded-full text-2xl",
             if(@run.status == :completed,
               do: "bg-green-600 text-white",
-              else: "bg-gray-200 dark:bg-gray-700 text-gray-400"
+              else: "bg-white/10 text-gray-400"
             )
           ]}>
             {step.icon}
@@ -234,8 +234,8 @@
           <span class={[
             "mt-2 text-xs font-medium text-center",
             if(@run.status == :completed,
-              do: "text-green-600 dark:text-green-400",
-              else: "text-gray-500 dark:text-gray-400"
+              do: "text-green-400",
+              else: "text-gray-400"
             )
           ]}>
             {step.label}
@@ -247,12 +247,12 @@
 <!-- Progress Bar -->
     <div class="mt-6">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Progress</span>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">
+        <span class="text-sm font-medium text-gray-300">Overall Progress</span>
+        <span class="text-sm font-medium text-white">
           {calculate_progress_percentage(@run.progress)}%
         </span>
       </div>
-      <div class="w-full bg-gray-200 rounded-full h-4 dark:bg-gray-700">
+      <div class="w-full bg-white/10 rounded-full h-4 bg-white/5">
         <div
           class="bg-blue-600 h-4 rounded-full transition-all duration-500"
           style={"width: #{calculate_progress_percentage(@run.progress)}%"}
@@ -263,10 +263,10 @@
   </div>
   
 <!-- IR Results Collection -->
-  <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Intelligence Results</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+  <div class="bg-white/[0.03] shadow rounded-lg">
+    <div class="px-6 py-4 border-b border-white/5">
+      <h2 class="text-lg font-semibold text-white">Intelligence Results</h2>
+      <p class="text-sm text-gray-400 mt-1">
         {length(@ir_results)} {if length(@ir_results) == 1, do: "result", else: "results"} collected
       </p>
     </div>
@@ -276,7 +276,7 @@
         <!-- Empty State -->
         <div class="text-center py-12">
           <svg
-            class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-600"
+            class="mx-auto h-12 w-12 text-gray-400 text-gray-500"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -288,8 +288,8 @@
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
-          <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No results yet</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <h3 class="mt-2 text-sm font-medium text-white">No results yet</h3>
+          <p class="mt-1 text-sm text-gray-400">
             {if @run.status in [:pending, :initializing],
               do: "Agents will begin collecting intelligence shortly.",
               else: "Agents are currently processing..."}
@@ -299,13 +299,13 @@
         <!-- Results Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <%= for result <- @ir_results do %>
-            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-500 dark:hover:border-blue-400 transition-colors">
+            <div class="border border-white/5 rounded-lg p-4 hover:border-blue-500 hover:border-blue-400 transition-colors">
               <div class="flex items-start justify-between mb-3">
                 <div class="flex-1">
-                  <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                  <h3 class="text-sm font-medium text-white">
                     {format_agent_id(result.agent_id)}
                   </h3>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  <p class="text-xs text-gray-400 mt-1">
                     {format_timestamp(result.inserted_at)}
                   </p>
                 </div>
@@ -320,12 +320,12 @@
 <!-- Confidence Score -->
               <div class="mb-3">
                 <div class="flex items-center justify-between text-xs mb-1">
-                  <span class="text-gray-600 dark:text-gray-400">Confidence</span>
+                  <span class="text-gray-400">Confidence</span>
                   <span class={["font-medium", confidence_color(result.confidence_score)]}>
                     {format_confidence(result.confidence_score)}
                   </span>
                 </div>
-                <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+                <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                   <div
                     class={[
                       "h-2 rounded-full transition-all",
@@ -346,10 +346,10 @@
               
 <!-- Data Preview -->
               <details class="text-xs">
-                <summary class="cursor-pointer text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                <summary class="cursor-pointer text-blue-600 hover:text-blue-400 hover:text-blue-300">
                   View Data
                 </summary>
-                <pre class="mt-2 p-2 bg-gray-50 dark:bg-gray-900 rounded overflow-x-auto text-xs"><%= Jason.encode!(Map.take(result, [:osint_data, :analysis, :evidence, :metadata]), pretty: true) %></pre>
+                <pre class="mt-2 p-2 bg-gray-950 rounded overflow-x-auto text-xs"><%= Jason.encode!(Map.take(result, [:osint_data, :analysis, :evidence, :metadata]), pretty: true) %></pre>
               </details>
             </div>
           <% end %>
@@ -360,11 +360,11 @@
   
 <!-- Report Preview (if completed) -->
   <%= if @report do %>
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+    <div class="bg-white/[0.03] shadow rounded-lg">
+      <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Epistemic Report</h2>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          <h2 class="text-lg font-semibold text-white">Epistemic Report</h2>
+          <p class="text-sm text-gray-400 mt-1">
             Generated at {format_timestamp(@report.generated_at)}
           </p>
         </div>
@@ -372,7 +372,7 @@
           <button
             phx-click="export_report"
             phx-value-format="markdown"
-            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
           >
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -387,7 +387,7 @@
           <button
             phx-click="export_report"
             phx-value-format="json"
-            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+            class="inline-flex items-center px-3 py-2 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
           >
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -405,19 +405,19 @@
       <div class="p-6">
         <!-- Summary -->
         <div class="mb-6">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Summary</h3>
-          <p class="text-sm text-gray-700 dark:text-gray-300">{@report.summary}</p>
+          <h3 class="text-sm font-semibold text-white mb-2">Summary</h3>
+          <p class="text-sm text-gray-300">{@report.summary}</p>
         </div>
         
 <!-- Confidence Score -->
         <div class="mb-6">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Overall Confidence</h3>
+            <h3 class="text-sm font-semibold text-white">Overall Confidence</h3>
             <span class={["text-sm font-medium", confidence_color(@report.confidence_score)]}>
               {format_confidence(@report.confidence_score)}
             </span>
           </div>
-          <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
+          <div class="w-full bg-white/10 rounded-full h-3 bg-white/5">
             <div
               class="bg-blue-600 h-3 rounded-full"
               style={"width: #{if @report.confidence_score, do: Float.round(@report.confidence_score * 100, 0), else: 0}%"}
@@ -429,9 +429,9 @@
 <!-- Risk Assessment -->
         <%= if @report.risk_assessment do %>
           <div class="mb-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Risk Assessment</h3>
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-              <pre class="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap"><%= Jason.encode!(@report.risk_assessment, pretty: true) %></pre>
+            <h3 class="text-sm font-semibold text-white mb-3">Risk Assessment</h3>
+            <div class="bg-gray-950 rounded-lg p-4">
+              <pre class="text-xs text-gray-300 whitespace-pre-wrap"><%= Jason.encode!(@report.risk_assessment, pretty: true) %></pre>
             </div>
           </div>
         <% end %>
@@ -439,14 +439,14 @@
 <!-- Sources -->
         <%= if @report.sources && length(@report.sources) > 0 do %>
           <div class="mb-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+            <h3 class="text-sm font-semibold text-white mb-3">
               Sources ({length(@report.sources)})
             </h3>
             <div class="space-y-2">
               <%= for source <- Enum.take(@report.sources, 5) do %>
                 <div class="flex items-start gap-2 text-xs">
                   <svg
-                    class="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0"
+                    class="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0"
                     fill="currentColor"
                     viewBox="0 0 20 20"
                   >
@@ -454,13 +454,13 @@
                     <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z" />
                   </svg>
                   <div class="flex-1">
-                    <p class="text-gray-700 dark:text-gray-300">{source["type"] || "Unknown"}</p>
+                    <p class="text-gray-300">{source["type"] || "Unknown"}</p>
                     <%= if source["url"] do %>
                       <a
                         href={source["url"]}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-blue-600 hover:underline dark:text-blue-400"
+                        class="text-blue-600 hover:underline text-blue-400"
                       >
                         {source["url"]}
                       </a>
@@ -469,7 +469,7 @@
                 </div>
               <% end %>
               <%= if length(@report.sources) > 5 do %>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                <p class="text-xs text-gray-400 mt-2">
                   And {length(@report.sources) - 5} more sources...
                 </p>
               <% end %>
@@ -487,11 +487,11 @@
   class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50"
   id="loading-overlay"
 >
-  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white/[0.03]">
     <div class="mt-3 text-center">
-      <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900">
+      <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-500/10">
         <svg
-          class="animate-spin h-6 w-6 text-blue-600 dark:text-blue-400"
+          class="animate-spin h-6 w-6 text-blue-400"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -505,9 +505,9 @@
           </path>
         </svg>
       </div>
-      <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mt-2">Processing...</h3>
+      <h3 class="text-lg leading-6 font-medium text-white mt-2">Processing...</h3>
       <div class="mt-2 px-7 py-3">
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Please wait while we process your request.
         </p>
       </div>

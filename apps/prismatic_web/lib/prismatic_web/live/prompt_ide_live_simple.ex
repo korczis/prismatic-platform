@@ -329,15 +329,15 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
     ~H"""
     <div class="max-w-7xl mx-auto p-6 space-y-6">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Prompt IDE</h1>
-            <p class="text-gray-600 dark:text-gray-400 mt-1">
+            <h1 class="text-2xl font-bold text-white">Prompt IDE</h1>
+            <p class="text-gray-400 mt-1">
               Design, test, and execute prompts with live streaming results
             </p>
           </div>
-          <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+          <div class="flex items-center space-x-2 text-sm text-gray-400">
             <span class="flex items-center">
               <span class={[
                 "w-2 h-2 rounded-full mr-2",
@@ -362,21 +362,21 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Input Form -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">
             Prompt Configuration
           </h2>
 
           <.form for={@prompt_form} phx-submit="run_prompt" class="space-y-4">
             <!-- Prompt Name -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Prompt Name
               </label>
               <input
                 type="text"
                 name="prompt[name]"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
                 placeholder="e.g., code-review, analysis-task"
                 required
               />
@@ -384,12 +384,12 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             
     <!-- Prompt Kind -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Kind
               </label>
               <select
                 name="prompt[kind]"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
               >
                 <option value="task">Task</option>
                 <option value="system">System</option>
@@ -399,13 +399,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             
     <!-- LLM Client -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 LLM Client
               </label>
               <select
                 name="prompt[client]"
                 phx-change="client_changed"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
               >
                 <%= for client <- @available_clients do %>
                   <option value={client} selected={to_string(@selected_client) == client}>
@@ -417,13 +417,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             
     <!-- Template -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Prompt Template
               </label>
               <textarea
                 name="prompt[template]"
                 rows="6"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
                 placeholder="Enter your prompt template here. Use {{variable}} for substitutions."
                 required
               ></textarea>
@@ -431,13 +431,13 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             
     <!-- Variables -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Variables (JSON)
               </label>
               <textarea
                 name="prompt[variables]"
                 rows="3"
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white font-mono text-sm"
+                class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white font-mono text-sm"
                 placeholder='{"variable1": "value1", "variable2": "value2"}'
               >{}</textarea>
             </div>
@@ -480,14 +480,14 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
         </div>
         
     <!-- Output Panel -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Output</h2>
+            <h2 class="text-lg font-semibold text-white">Output</h2>
             <div class="flex space-x-2">
               <%= if @current_run do %>
                 <button
                   phx-click="clear_output"
-                  class="px-3 py-1 text-xs font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
+                  class="px-3 py-1 text-xs font-medium text-gray-400 bg-white/5 rounded-md hover:bg-white/10"
                 >
                   Clear
                 </button>
@@ -495,11 +495,11 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
             </div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-md p-4 font-mono text-sm h-96 overflow-y-auto">
+          <div class="bg-gray-950 rounded-md p-4 font-mono text-sm h-96 overflow-y-auto">
             <%= if @stream_content != "" do %>
-              <pre class="whitespace-pre-wrap text-gray-800 dark:text-gray-200"><%= @stream_content %></pre>
+              <pre class="whitespace-pre-wrap text-gray-200"><%= @stream_content %></pre>
             <% else %>
-              <div class="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+              <div class="flex items-center justify-center h-full text-gray-400">
                 {case @stream_status do
                   :running -> "Waiting for response..."
                   :idle -> "No output yet. Run a prompt to see results here."
@@ -513,11 +513,11 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
       
     <!-- Recent Runs -->
       <%= if @recent_runs != [] do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Runs</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h2 class="text-lg font-semibold text-white mb-4">Recent Runs</h2>
           <div class="space-y-2">
             <%= for run <- @recent_runs do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-md">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-md">
                 <div class="flex items-center space-x-3">
                   <span class={[
                     "w-2 h-2 rounded-full",
@@ -530,10 +530,10 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                   ]}>
                   </span>
                   <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {run.agent_id || "Unnamed"}
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       {run.client_id} • {format_datetime(run.started_at)}
                     </div>
                   </div>
@@ -541,7 +541,7 @@ defmodule PrismaticWeb.PromptIdeLiveSimple do
                 <button
                   phx-click="replay_run"
                   phx-value-run_id={run.id}
-                  class="px-3 py-1 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900 rounded-md hover:bg-blue-100 dark:hover:bg-blue-800"
+                  class="px-3 py-1 text-xs font-medium text-blue-400 bg-blue-50 bg-blue-500/10 rounded-md hover:bg-blue-100 hover:bg-blue-800"
                 >
                   Replay
                 </button>

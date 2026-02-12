@@ -443,7 +443,7 @@ defmodule PrismaticWeb.LLM.Gateway do
           - Use only Flowbite components and TailwindCSS utilities
           - Follow the patterns shown above
           - Include proper data attributes for interactive elements
-          - Support dark mode with dark: classes
+          - Support dark mode with  classes
           - Ensure accessibility with ARIA attributes
           """
         else

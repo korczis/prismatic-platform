@@ -150,7 +150,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
-      <div class="min-h-screen bg-gradient-to-br from-red-50 to-gray-100 dark:from-gray-900 dark:to-red-900">
+      <div class="min-h-screen bg-gradient-to-br from-red-50 to-gray-100 from-gray-950 to-red-900">
         <!-- Security Warning Header -->
         <div class="bg-red-600 text-white shadow-lg">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -167,26 +167,26 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
         </div>
         
     <!-- Main Header -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
                 <.link
                   navigate="/ops"
-                  class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
                 >
                   <.icon name="hero-arrow-left" class="h-5 w-5" />
                 </.link>
                 <div class="flex items-center space-x-2">
                   <.icon
                     name="hero-shield-exclamation"
-                    class="h-8 w-8 text-red-600 dark:text-red-400"
+                    class="h-8 w-8 text-red-400"
                   />
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 class="text-2xl font-bold text-white">
                     Black Ops Command
                   </h1>
                 </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                   <.icon name="hero-lock-closed" class="h-4 w-4 mr-1" /> Authorized Defensive Only
                 </span>
               </div>
@@ -199,27 +199,27 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
             <!-- Left Panel - Operations List -->
             <div class="xl:col-span-1">
               <!-- Statistics Panel -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-white mb-3">
                   Operation Statistics
                 </h3>
                 <div class="grid grid-cols-2 gap-3 text-xs">
-                  <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded">
-                    <div class="text-blue-600 dark:text-blue-400 font-medium">Total Operations</div>
-                    <div class="text-lg font-bold text-blue-900 dark:text-blue-100">
+                  <div class="bg-blue-50 bg-blue-500/10/20 p-2 rounded">
+                    <div class="text-blue-400 font-medium">Total Operations</div>
+                    <div class="text-lg font-bold text-blue-900 text-blue-300">
                       {@statistics.total_operations}
                     </div>
                   </div>
-                  <div class="bg-purple-50 dark:bg-purple-900/20 p-2 rounded">
-                    <div class="text-purple-600 dark:text-purple-400 font-medium">Categories</div>
-                    <div class="text-lg font-bold text-purple-900 dark:text-purple-100">4</div>
+                  <div class="bg-purple-50 bg-purple-500/10/20 p-2 rounded">
+                    <div class="text-purple-400 font-medium">Categories</div>
+                    <div class="text-lg font-bold text-purple-900 text-purple-300">4</div>
                   </div>
                 </div>
               </div>
               
     <!-- Category Selector -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-4 mb-6">
+                <h3 class="text-sm font-semibold text-white mb-3">
                   Category Filter
                 </h3>
                 <div class="space-y-2">
@@ -230,9 +230,9 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       class={[
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
-                          do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                          do: "bg-red-500/10/30 text-red-900 text-red-300 font-medium",
                           else:
-                            "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                            "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -245,9 +245,9 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     class={[
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
-                        do: "bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-100 font-medium",
+                        do: "bg-red-500/10/30 text-red-900 text-red-300 font-medium",
                         else:
-                          "bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                          "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >
@@ -257,8 +257,8 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
               </div>
               
     <!-- Operations List -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">
                   {category_display_name(@selected_category)}
                 </h2>
                 
@@ -270,7 +270,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                     phx-change="search_operations"
                     name="query"
                     value={@search_query}
-                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    class="w-full px-3 py-2 border border-white/10 rounded-lg text-sm bg-white/[0.03] text-white"
                   />
                 </div>
 
@@ -282,17 +282,17 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                       class={[
                         "w-full text-left p-3 rounded-lg border transition-all duration-200",
                         if(@selected_operation && @selected_operation.id == operation.id,
-                          do: "border-red-500 bg-red-50 dark:bg-red-900/20",
+                          do: "border-red-500 bg-red-50 bg-red-500/10/20",
                           else:
-                            "border-gray-300 dark:border-gray-600 hover:border-red-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            "border-white/10 hover:border-red-400 hover:bg-white/5"
                         )
                       ]}
                     >
                       <div class="flex-1 min-w-0">
-                        <div class="font-medium text-gray-900 dark:text-white text-sm mb-1">
+                        <div class="font-medium text-white text-sm mb-1">
                           {operation.name}
                         </div>
-                        <div class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                        <div class="text-xs text-gray-400 mb-2">
                           {operation.description}
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
@@ -303,7 +303,7 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                             {elem(risk_level_badge(operation.risk_assessment), 0)}
                           </span>
                           <%= if operation.requires_legal_review do %>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
                               Legal Review
                             </span>
                           <% end %>
@@ -318,11 +318,11 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
     <!-- Right Panel - Operation Details -->
             <div class="xl:col-span-2 space-y-6">
               <%= if @selected_operation do %>
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
+                  <h3 class="text-lg font-semibold text-white mb-4">
                     {@selected_operation.name}
                   </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+                  <p class="text-sm text-gray-400 mb-6">
                     {@selected_operation.description}
                   </p>
                   
@@ -349,23 +349,23 @@ defmodule PrismaticWeb.Ops.BlackOpsLive do
                   
     <!-- Execution Results -->
                   <%= if Map.has_key?(@selected_operation, :execution_result) do %>
-                    <div class="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                      <h4 class="font-medium text-green-800 dark:text-green-200 mb-2">
+                    <div class="mt-6 p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+                      <h4 class="font-medium text-green-800 text-green-300 mb-2">
                         Execution Complete
                       </h4>
-                      <pre class="text-xs text-gray-600 dark:text-gray-300 overflow-auto">
+                      <pre class="text-xs text-gray-300 overflow-auto">
     {Jason.encode!(@selected_operation.execution_result.data, pretty: true)}
                       </pre>
                     </div>
                   <% end %>
                 </div>
               <% else %>
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-12 text-center">
+                <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-12 text-center">
                   <.icon name="hero-shield-exclamation" class="h-16 w-16 text-red-400 mx-auto mb-4" />
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  <h3 class="text-lg font-medium text-white mb-2">
                     No Operation Selected
                   </h3>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     Select a classified operation to begin authorization workflow.
                   </p>
                 </div>

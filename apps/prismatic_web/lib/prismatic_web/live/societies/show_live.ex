@@ -193,22 +193,22 @@ defmodule PrismaticWeb.Societies.ShowLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
               <.link
                 navigate={~p"/societies"}
-                class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+                class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
               >
                 ← Back to Societies
               </.link>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 {@society.name}
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-300">
+              <p class="mt-2 text-gray-300">
                 {String.capitalize(to_string(@society.kind))} society • {String.capitalize(to_string(@society.status))}
               </p>
             </div>
@@ -225,34 +225,34 @@ defmodule PrismaticWeb.Societies.ShowLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="flex space-x-8">
             <button
               phx-click="switch_tab"
               phx-value-tab="overview"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "overview", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "overview", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Overview
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="members"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "members", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "members", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Members ({length(@members)})
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="investigations"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "investigations", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "investigations", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Investigations ({length(@runs)})
             </button>
             <button
               phx-click="switch_tab"
               phx-value-tab="artifacts"
-              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "artifacts", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"}"}
+              class={"py-4 px-1 border-b-2 font-medium text-sm #{if @active_tab == "artifacts", do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"}"}
             >
               Artifacts ({length(@artifacts)})
             </button>
@@ -283,40 +283,40 @@ defmodule PrismaticWeb.Societies.ShowLive do
       <!-- Main Info -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Society Details -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Society Details
           </h2>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Name</dt>
-              <dd class="text-gray-900 dark:text-white">{@society.name}</dd>
+              <dt class="text-sm font-medium text-gray-300">Name</dt>
+              <dd class="text-white">{@society.name}</dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Slug</dt>
-              <dd class="text-gray-900 dark:text-white font-mono">{@society.slug}</dd>
+              <dt class="text-sm font-medium text-gray-300">Slug</dt>
+              <dd class="text-white font-mono">{@society.slug}</dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Kind</dt>
-              <dd class="text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-300">Kind</dt>
+              <dd class="text-white">
                 {String.capitalize(to_string(@society.kind))}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Status</dt>
-              <dd class="text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-300">Status</dt>
+              <dd class="text-white">
                 {String.capitalize(to_string(@society.status))}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Created</dt>
-              <dd class="text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-300">Created</dt>
+              <dd class="text-white">
                 {Calendar.strftime(@society.inserted_at, "%Y-%m-%d %H:%M")}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Updated</dt>
-              <dd class="text-gray-900 dark:text-white">
+              <dt class="text-sm font-medium text-gray-300">Updated</dt>
+              <dd class="text-white">
                 {Calendar.strftime(@society.updated_at, "%Y-%m-%d %H:%M")}
               </dd>
             </div>
@@ -324,16 +324,16 @@ defmodule PrismaticWeb.Societies.ShowLive do
         </div>
         
     <!-- Recent Activity -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Recent Activity
           </h2>
           <div class="space-y-3">
             <%= for run <- Enum.take(@runs, 5) do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                 <div>
-                  <div class="font-medium text-gray-900 dark:text-white">{run.topic}</div>
-                  <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <div class="font-medium text-white">{run.topic}</div>
+                  <div class="text-sm text-gray-300">
                     {String.capitalize(to_string(run.status))} • {Calendar.strftime(
                       run.inserted_at,
                       "%m/%d %H:%M"
@@ -346,7 +346,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
               </div>
             <% end %>
             <%= if @runs == [] do %>
-              <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+              <div class="text-center text-gray-400 py-8">
                 <.icon name="hero-document-text" class="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>No investigations yet</p>
                 <p class="text-sm mt-1">Start your first investigation below</p>
@@ -359,8 +359,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
     <!-- Sidebar -->
       <div class="space-y-6">
         <!-- Quick Actions -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Quick Actions
           </h3>
           <div class="space-y-3">
@@ -369,7 +369,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 type="text"
                 name="topic"
                 placeholder="Investigation topic..."
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
                 required
               />
               <button
@@ -383,29 +383,29 @@ defmodule PrismaticWeb.Societies.ShowLive do
         </div>
         
     <!-- Stats -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">
             Statistics
           </h3>
           <div class="space-y-3">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-300">Members</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-300">Members</span>
+              <span class="text-sm font-medium text-white">
                 {length(@members)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-300">Investigations</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{length(@runs)}</span>
+              <span class="text-sm text-gray-300">Investigations</span>
+              <span class="text-sm font-medium text-white">{length(@runs)}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-300">Artifacts</span>
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+              <span class="text-sm text-gray-300">Artifacts</span>
+              <span class="text-sm font-medium text-white">
                 {length(@artifacts)}
               </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-300">Success Rate</span>
+              <span class="text-sm text-gray-300">Success Rate</span>
               <span class="text-sm font-medium text-green-600">
                 {calculate_success_rate(@runs)}%
               </span>
@@ -421,8 +421,8 @@ defmodule PrismaticWeb.Societies.ShowLive do
     ~H"""
     <div class="space-y-6">
       <!-- Add Agent Form -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Add New Agent (MCP Integration)
         </h2>
         <.form for={%{}} as={:agent} phx-submit="add_agent" class="space-y-4">
@@ -430,7 +430,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <div>
               <label
                 for="agent_name"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Agent Name
               </label>
@@ -439,21 +439,21 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 name="agent[name]"
                 id="agent_name"
                 placeholder="e.g., Strategic Analyst"
-                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
                 required
               />
             </div>
             <div>
               <label
                 for="agent_role"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Role
               </label>
               <select
                 name="agent[role]"
                 id="agent_role"
-                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
                 required
               >
                 <option value="">Select Role</option>
@@ -467,7 +467,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <div>
               <label
                 for="agent_capabilities"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                class="block text-sm font-medium text-gray-300 mb-2"
               >
                 Capabilities (comma-separated)
               </label>
@@ -476,7 +476,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 name="agent[capabilities]"
                 id="agent_capabilities"
                 placeholder="e.g., data_analysis,web_scraping,report_generation"
-                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                class="w-full rounded-md border-white/10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white/5 border-white/5 text-white"
               />
             </div>
           </div>
@@ -484,7 +484,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
             <button
               type="button"
               phx-click="refresh_agents"
-              class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+              class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
             >
               Refresh Agents
             </button>
@@ -499,18 +499,18 @@ defmodule PrismaticWeb.Societies.ShowLive do
       </div>
       
     <!-- Current Agents List -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-xl font-semibold text-white">
             Society Agents ({length(@members)})
           </h2>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
             MCP Integrated
           </span>
         </div>
 
         <%= if Enum.empty?(@members) do %>
-          <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+          <div class="text-center text-gray-400 py-8">
             <.icon name="hero-users" class="w-16 h-16 mx-auto mb-4 opacity-50" />
             <h3 class="text-lg font-medium mb-2">No agents assigned</h3>
             <p>Add agents to this society using the form above</p>
@@ -518,20 +518,20 @@ defmodule PrismaticWeb.Societies.ShowLive do
         <% else %>
           <div class="space-y-3">
             <%= for agent <- @members do %>
-              <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center space-x-4">
-                  <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center">
-                    <.icon name="hero-user" class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  <div class="w-10 h-10 bg-indigo-500/10 rounded-full flex items-center justify-center">
+                    <.icon name="hero-user" class="w-5 h-5 text-indigo-400" />
                   </div>
                   <div>
-                    <div class="font-medium text-gray-900 dark:text-white">
+                    <div class="font-medium text-white">
                       {agent.agent_name || agent.name}
                     </div>
-                    <div class="text-sm text-gray-600 dark:text-gray-300">
+                    <div class="text-sm text-gray-300">
                       Role: {agent.role} • Capabilities: {Enum.join(agent.capabilities || [], ", ")}
                     </div>
                     <%= if agent.status do %>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         Status: {agent.status} • Health: {agent.health || "unknown"}
                       </div>
                     <% end %>
@@ -539,7 +539,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                 </div>
                 <div class="flex items-center space-x-2">
                   <%= if agent.mcp_integration do %>
-                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                       MCP
                     </span>
                   <% end %>
@@ -547,7 +547,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
                     phx-click="remove_agent"
                     phx-value-agent-name={agent.agent_name || agent.name}
                     phx-confirm="Are you sure you want to remove this agent?"
-                    class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                    class="text-red-600 hover:text-red-400 hover:text-red-300"
                   >
                     <.icon name="hero-trash" class="w-4 h-4" />
                   </button>
@@ -563,16 +563,16 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   defp investigations_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
         Investigation Runs
       </h2>
       <div class="space-y-3">
         <%= for run <- @runs do %>
-          <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
             <div>
-              <div class="font-medium text-gray-900 dark:text-white">{run.topic}</div>
-              <div class="text-sm text-gray-600 dark:text-gray-300">
+              <div class="font-medium text-white">{run.topic}</div>
+              <div class="text-sm text-gray-300">
                 {String.capitalize(to_string(run.status))} • {Calendar.strftime(
                   run.inserted_at,
                   "%m/%d %H:%M"
@@ -585,7 +585,7 @@ defmodule PrismaticWeb.Societies.ShowLive do
           </div>
         <% end %>
         <%= if @runs == [] do %>
-          <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+          <div class="text-center text-gray-400 py-8">
             <.icon name="hero-document-magnifying-glass" class="w-16 h-16 mx-auto mb-4 opacity-50" />
             <h3 class="text-lg font-medium mb-2">No investigations yet</h3>
             <p>Start the first investigation for this society</p>
@@ -598,11 +598,11 @@ defmodule PrismaticWeb.Societies.ShowLive do
 
   defp artifacts_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-white mb-4">
         Investigation Artifacts
       </h2>
-      <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+      <div class="text-center text-gray-400 py-8">
         <.icon name="hero-document-arrow-down" class="w-16 h-16 mx-auto mb-4 opacity-50" />
         <h3 class="text-lg font-medium mb-2">No artifacts yet</h3>
         <p>Artifacts will appear here when investigations complete</p>
@@ -612,22 +612,22 @@ defmodule PrismaticWeb.Societies.ShowLive do
   end
 
   # Helper functions
-  defp status_color(:active), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp status_color(:idle), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
-  defp status_color(:error), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_color(:active), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp status_color(:idle), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
+  defp status_color(:error), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp kind_color(:osint), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp kind_color(:threat), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp kind_color(:compliance), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp kind_color(:custom), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp kind_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp kind_color(:osint), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp kind_color(:threat), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp kind_color(:compliance), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp kind_color(:custom), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp kind_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp run_status_color(:running), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp run_status_color(:completed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp run_status_color(:failed), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp run_status_color(:queued), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp run_status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp run_status_color(:running), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp run_status_color(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp run_status_color(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp run_status_color(:queued), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp run_status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp calculate_success_rate([]), do: 0
 

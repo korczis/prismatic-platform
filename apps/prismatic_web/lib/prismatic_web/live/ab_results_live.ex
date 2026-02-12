@@ -62,14 +62,14 @@ defmodule PrismaticWeb.AbResultsLive do
     ~H"""
     <div class="container mx-auto px-4 py-8">
       <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           A/B Test Results
         </h1>
 
         <div class="flex gap-3">
           <button
             phx-click="refresh"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.AbResultsLive do
 
           <button
             phx-click="export_json"
-            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800"
+            class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:ring-green-800"
           >
             <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -100,13 +100,13 @@ defmodule PrismaticWeb.AbResultsLive do
       </div>
       
     <!-- Filter tabs -->
-      <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+      <div class="mb-6 border-b border-white/5">
         <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
           <li class="mr-2">
             <button
               phx-click="filter"
               phx-value-filter="all"
-              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "all", do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "all", do: "text-blue-600 border-blue-600 text-blue-400 border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
             >
               All Runs
             </button>
@@ -115,7 +115,7 @@ defmodule PrismaticWeb.AbResultsLive do
             <button
               phx-click="filter"
               phx-value-filter="completed"
-              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "completed", do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "completed", do: "text-blue-600 border-blue-600 text-blue-400 border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
             >
               Completed
             </button>
@@ -124,7 +124,7 @@ defmodule PrismaticWeb.AbResultsLive do
             <button
               phx-click="filter"
               phx-value-filter="running"
-              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "running", do: "text-blue-600 border-blue-600 dark:text-blue-500 dark:border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"}"}
+              class={"inline-block p-4 border-b-2 rounded-t-lg #{if @filter == "running", do: "text-blue-600 border-blue-600 text-blue-400 border-blue-500", else: "border-transparent hover:text-gray-600 hover:border-white/10 hover:text-gray-300"}"}
             >
               Running
             </button>
@@ -134,8 +134,8 @@ defmodule PrismaticWeb.AbResultsLive do
       
     <!-- Results table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <th scope="col" class="px-6 py-3">Run ID</th>
               <th scope="col" class="px-6 py-3">Cohort</th>
@@ -148,19 +148,19 @@ defmodule PrismaticWeb.AbResultsLive do
           </thead>
           <tbody>
             <%= if Enum.empty?(filter_runs(@runs, @filter)) do %>
-              <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                <td colspan="7" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+              <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
+                <td colspan="7" class="px-6 py-4 text-center text-gray-400">
                   No results found. Launch an A/B test to see results here.
                 </td>
               </tr>
             <% else %>
               <%= for run <- filter_runs(@runs, @filter) do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <td class="px-6 py-4 font-medium text-white">
                     {String.slice(run.run_id, 0..7)}
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
                       {run.cohort}
                     </span>
                   </td>
@@ -171,7 +171,7 @@ defmodule PrismaticWeb.AbResultsLive do
                     <div class="flex items-center">
                       {format_metric(run.primary_metric)}
                       <%= if run.delta do %>
-                        <span class={"ml-2 text-xs #{if run.delta > 0, do: "text-green-600 dark:text-green-400", else: "text-red-600 dark:text-red-400"}"}>
+                        <span class={"ml-2 text-xs #{if run.delta > 0, do: "text-green-400", else: "text-red-400"}"}>
                           {if run.delta > 0, do: "↑", else: "↓"} {abs(run.delta)}%
                         </span>
                       <% end %>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.AbResultsLive do
                     <button
                       phx-click="open_replay"
                       phx-value-run-id={run.run_id}
-                      class="font-medium text-blue-600 dark:text-blue-500 hover:underline"
+                      class="font-medium text-blue-600 text-blue-400 hover:underline"
                     >
                       Replay
                     </button>
@@ -207,30 +207,30 @@ defmodule PrismaticWeb.AbResultsLive do
       
     <!-- Summary stats -->
       <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Total Runs</div>
-          <div class="text-2xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Total Runs</div>
+          <div class="text-2xl font-bold text-white">
             {length(@runs)}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Avg Latency</div>
-          <div class="text-2xl font-bold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Avg Latency</div>
+          <div class="text-2xl font-bold text-white">
             {avg_latency(@runs)} ms
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Completed</div>
-          <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Completed</div>
+          <div class="text-2xl font-bold text-green-400">
             {count_by_status(@runs, "completed")}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div class="text-sm text-gray-500 dark:text-gray-400">Running</div>
-          <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <div class="text-sm text-gray-400">Running</div>
+          <div class="text-2xl font-bold text-yellow-400">
             {count_by_status(@runs, "running")}
           </div>
         </div>
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">
+    <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded bg-green-500/10 text-green-300">
       Completed
     </span>
     """
@@ -304,7 +304,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">
+    <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded bg-yellow-500/10 text-yellow-300">
       Running
     </span>
     """
@@ -314,7 +314,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-red-900 dark:text-red-300">
+    <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded bg-red-500/10 text-red-300">
       Failed
     </span>
     """
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.AbResultsLive do
     assigns = %{}
 
     ~H"""
-    <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300">
+    <span class="bg-gray-100 text-gray-200 text-xs font-medium px-2.5 py-0.5 rounded bg-white/5 text-gray-300">
       Unknown
     </span>
     """

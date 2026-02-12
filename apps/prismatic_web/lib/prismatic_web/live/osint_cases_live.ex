@@ -227,14 +227,14 @@ defmodule PrismaticWeb.OsintCasesLive do
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Investigation Cases</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <h1 class="text-3xl font-bold text-white">Investigation Cases</h1>
+          <p class="mt-1 text-sm text-gray-400">
             Manage and monitor all OSINT investigation cases
           </p>
         </div>
         <button
           phx-click="open_modal"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
         >
           <span class="flex items-center">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,13 +253,13 @@ defmodule PrismaticWeb.OsintCasesLive do
     <!-- Filters -->
       <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label class="block mb-2 text-sm font-medium text-white">
             Status
           </label>
           <select
             phx-change="filter"
             name="filter[status]"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Statuses</option>
             <option value="initialized">Initialized</option>
@@ -269,13 +269,13 @@ defmodule PrismaticWeb.OsintCasesLive do
           </select>
         </div>
         <div>
-          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label class="block mb-2 text-sm font-medium text-white">
             Priority
           </label>
           <select
             phx-change="filter"
             name="filter[priority]"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -285,13 +285,13 @@ defmodule PrismaticWeb.OsintCasesLive do
           </select>
         </div>
         <div>
-          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          <label class="block mb-2 text-sm font-medium text-white">
             Type
           </label>
           <select
             phx-change="filter"
             name="filter[identifier_type]"
-            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 text-white"
           >
             <option value="">All Types</option>
             <option value="email">Email</option>
@@ -305,12 +305,12 @@ defmodule PrismaticWeb.OsintCasesLive do
       
     <!-- Cases Table -->
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <table class="w-full text-sm text-left text-gray-400">
+          <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
             <tr>
               <th
                 scope="col"
-                class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                class="px-6 py-3 cursor-pointer hover:bg-white/5"
                 phx-click="sort"
                 phx-value-field="identifier"
               >
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.OsintCasesLive do
               <th scope="col" class="px-6 py-3">Priority</th>
               <th
                 scope="col"
-                class="px-6 py-3 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600"
+                class="px-6 py-3 cursor-pointer hover:bg-white/5"
                 phx-click="sort"
                 phx-value-field="inserted_at"
               >
@@ -333,20 +333,20 @@ defmodule PrismaticWeb.OsintCasesLive do
           <tbody>
             <%= if Enum.empty?(@cases) do %>
               <tr>
-                <td colspan="6" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                <td colspan="6" class="px-6 py-4 text-center text-gray-400">
                   No cases found. Create your first investigation case!
                 </td>
               </tr>
             <% else %>
               <%= for case <- @cases do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                  <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                  <td class="px-6 py-4 font-medium text-white">
                     <.link navigate={~p"/osint/cases/#{case.id}"} class="hover:underline">
                       {case.identifier}
                     </.link>
                   </td>
                   <td class="px-6 py-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                       {case.identifier_type}
                     </span>
                   </td>
@@ -356,13 +356,13 @@ defmodule PrismaticWeb.OsintCasesLive do
                   <td class="px-6 py-4">
                     {render_priority_badge(case.priority)}
                   </td>
-                  <td class="px-6 py-4 text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 text-white">
                     {Calendar.strftime(case.inserted_at, "%Y-%m-%d %H:%M")}
                   </td>
                   <td class="px-6 py-4 text-right">
                     <.link
                       navigate={~p"/osint/cases/#{case.id}"}
-                      class="font-medium text-blue-600 dark:text-blue-500 hover:underline mr-3"
+                      class="font-medium text-blue-600 text-blue-400 hover:underline mr-3"
                     >
                       View
                     </.link>
@@ -370,7 +370,7 @@ defmodule PrismaticWeb.OsintCasesLive do
                       phx-click="delete_case"
                       phx-value-id={case.id}
                       data-confirm="Are you sure you want to delete this case?"
-                      class="font-medium text-red-600 dark:text-red-500 hover:underline"
+                      class="font-medium text-red-600 text-red-500 hover:underline"
                     >
                       Delete
                     </button>
@@ -387,9 +387,9 @@ defmodule PrismaticWeb.OsintCasesLive do
         <div class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
             <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" phx-click="close_modal"></div>
-            <div class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full dark:bg-gray-800">
-              <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            <div class="inline-block overflow-hidden text-left align-bottom transition-all transform bg-white/[0.03] rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/[0.03]">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">
                   Create New Investigation Case
                 </h3>
               </div>
@@ -411,7 +411,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
       Initialized
     </span>
     """
@@ -421,7 +421,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
       Running
     </span>
     """
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
       Completed
     </span>
     """
@@ -441,7 +441,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
       Failed
     </span>
     """
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
       Low
     </span>
     """
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
       Normal
     </span>
     """
@@ -471,7 +471,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
       High
     </span>
     """
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.OsintCasesLive do
     assigns = %{}
 
     ~H"""
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300">
       Critical
     </span>
     """

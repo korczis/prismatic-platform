@@ -224,7 +224,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <.dashboard_header last_updated={@last_updated} connected={@connected} />
       <.action_toolbar refresh_interval={@refresh_interval} />
 
@@ -245,10 +245,10 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     <div class="mb-6">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 class="text-3xl font-bold text-white mb-2">
             Telemetry Metrics Dashboard
           </h1>
-          <p class="text-gray-600 dark:text-gray-400">
+          <p class="text-gray-400">
             Real-time monitoring of guardrails violations, storage performance, and A/B test results
           </p>
         </div>
@@ -257,11 +257,11 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
         <ConnectionHeartbeatComponent.connection_heartbeat
           connected={@connected}
           last_heartbeat={@last_updated}
-          class="px-4 py-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
+          class="px-4 py-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5"
         />
       </div>
 
-      <p class="text-sm text-gray-500 dark:text-gray-500 mt-3">
+      <p class="text-sm text-gray-500 text-gray-500 mt-3">
         Last updated: {format_datetime(@last_updated)}
       </p>
     </div>
@@ -277,20 +277,20 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
       <div class="flex gap-2">
         <button
           phx-click="export_json"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
         >
           <.icon name="hero-arrow-down-tray" class="w-4 h-4 inline mr-1" /> Export JSON
         </button>
         <button
           phx-click="export_markdown"
-          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800"
+          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
         >
           <.icon name="hero-document-text" class="w-4 h-4 inline mr-1" /> Export Markdown
         </button>
         <button
           phx-click="reset_metrics"
           data-confirm="Are you sure you want to reset all metrics? This cannot be undone."
-          class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none dark:focus:ring-red-800"
+          class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-red-800"
         >
           <.icon name="hero-arrow-path" class="w-4 h-4 inline mr-1" /> Reset Metrics
         </button>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.TelemetryMetricsLive do
     <!-- Auto-Refresh Control Panel -->
       <RefreshControlComponent.refresh_control
         current_interval={@refresh_interval}
-        class="px-4 py-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
+        class="px-4 py-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5"
       />
     </div>
     """

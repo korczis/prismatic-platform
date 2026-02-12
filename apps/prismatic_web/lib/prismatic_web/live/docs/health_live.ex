@@ -122,7 +122,7 @@ defmodule PrismaticWeb.Docs.HealthLive do
       :valid -> "bg-green-100 text-green-800"
       :broken -> "bg-red-100 text-red-800"
       :orphan -> "bg-yellow-100 text-yellow-800"
-      _ -> "bg-gray-100 text-gray-800"
+      _ -> "bg-gray-100 text-gray-200"
     end
   end
 

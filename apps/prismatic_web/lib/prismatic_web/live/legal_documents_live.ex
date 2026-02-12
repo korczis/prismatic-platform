@@ -45,11 +45,11 @@ defmodule PrismaticWeb.LegalDocumentsLive do
       <div class="p-6">
         <%= if @preview_document do %>
           <!-- Document Preview Container -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 mb-6">
             <div class="flex items-center justify-between mb-6">
               <.link
                 navigate="/legal/documents"
-                class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                class="text-blue-600 hover:text-blue-400 hover:text-blue-300"
               >
                 ← Back to Documents
               </.link>
@@ -66,34 +66,34 @@ defmodule PrismaticWeb.LegalDocumentsLive do
             <!-- Document Details -->
             <div class="grid grid-cols-2 gap-4 mb-6">
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Type</p>
-                <p class="font-medium text-gray-900 dark:text-white">
+                <p class="text-sm text-gray-400">Type</p>
+                <p class="font-medium text-white">
                   {format_type(@preview_document.type)}
                 </p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Status</p>
-                <p class="font-medium text-gray-900 dark:text-white">
+                <p class="text-sm text-gray-400">Status</p>
+                <p class="font-medium text-white">
                   {String.capitalize(@preview_document.status)}
                 </p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Created</p>
-                <p class="font-medium text-gray-900 dark:text-white">
+                <p class="text-sm text-gray-400">Created</p>
+                <p class="font-medium text-white">
                   {@preview_document.created_date}
                 </p>
               </div>
               <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Author</p>
-                <p class="font-medium text-gray-900 dark:text-white">{@preview_document.author}</p>
+                <p class="text-sm text-gray-400">Author</p>
+                <p class="font-medium text-white">{@preview_document.author}</p>
               </div>
             </div>
             <!-- Document Content Preview -->
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="border-t border-white/5 pt-6">
+              <h3 class="text-lg font-semibold text-white mb-4">
                 Document Preview
               </h3>
-              <div class="bg-gray-50 dark:bg-gray-900 rounded p-4 min-h-96 text-gray-700 dark:text-gray-300">
+              <div class="bg-gray-950 rounded p-4 min-h-96 text-gray-300">
                 <p class="italic">Document content would be displayed here...</p>
                 <p class="mt-4">Format: {@preview_document.format}</p>
                 <p>Size: {@preview_document.size}</p>
@@ -101,11 +101,11 @@ defmodule PrismaticWeb.LegalDocumentsLive do
             </div>
           </div>
         <% else %>
-          <div class="bg-red-50 dark:bg-red-900 rounded-lg p-4">
-            <p class="text-red-800 dark:text-red-200">Document not found</p>
+          <div class="bg-red-50 bg-red-500/10 rounded-lg p-4">
+            <p class="text-red-800 text-red-300">Document not found</p>
             <.link
               navigate="/legal/documents"
-              class="text-red-600 hover:text-red-800 dark:text-red-400 underline mt-2 inline-block"
+              class="text-red-600 hover:text-red-400 underline mt-2 inline-block"
             >
               Return to documents
             </.link>
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
         <div class="mb-6 flex flex-wrap gap-4">
           <button
             type="button"
-            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
             phx-click="upload_document"
           >
             <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
           </button>
           <button
             type="button"
-            class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700"
+            class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 hover:border-white/10 focus:ring-white/10"
             phx-click="create_template"
           >
             <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -147,18 +147,18 @@ defmodule PrismaticWeb.LegalDocumentsLive do
         </div>
         
     <!-- Filters Section -->
-        <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
           <div class="flex flex-wrap gap-4">
             <div>
               <label
                 for="type-filter"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                class="block text-sm font-medium text-gray-300 mb-1"
               >
                 Document Type
               </label>
               <select
                 id="type-filter"
-                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 phx-change="filter_by_type"
               >
                 <option value="all">All Types</option>
@@ -172,13 +172,13 @@ defmodule PrismaticWeb.LegalDocumentsLive do
             <div>
               <label
                 for="status-filter"
-                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                class="block text-sm font-medium text-gray-300 mb-1"
               >
                 Status
               </label>
               <select
                 id="status-filter"
-                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                 phx-change="filter_by_status"
               >
                 <option value="all">All Status</option>
@@ -195,11 +195,11 @@ defmodule PrismaticWeb.LegalDocumentsLive do
     <!-- Documents Grid -->
         <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
           <%= for document <- @documents do %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
+            <div class="bg-white/[0.03] rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
               <div class="p-6">
                 <div class="flex items-start justify-between mb-4">
                   <div class="flex-1">
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 class="text-lg font-semibold text-white mb-2">
                       {document.title}
                     </h3>
                     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{type_color(document.type)}"}>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                   </div>
                 </div>
 
-                <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                <div class="space-y-2 text-sm text-gray-400 mb-4">
                   <div class="flex items-center">
                     <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                   <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(document.status)}"}>
                     {format_status(document.status)}
                   </span>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                  <div class="text-xs text-gray-400">
                     v{document.version}
                   </div>
                 </div>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                 <div class="flex justify-between items-center">
                   <button
                     type="button"
-                    class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm"
+                    class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300 font-medium text-sm"
                     phx-click="preview_document"
                     phx-value-id={document.id}
                   >
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                   <div class="flex space-x-2">
                     <button
                       type="button"
-                      class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300"
+                      class="text-gray-600 hover:text-white text-gray-400 hover:text-gray-300"
                       phx-click="download_document"
                       phx-value-id={document.id}
                       title="Download"
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.LegalDocumentsLive do
                     </button>
                     <button
                       type="button"
-                      class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300"
+                      class="text-gray-600 hover:text-white text-gray-400 hover:text-gray-300"
                       phx-click="share_document"
                       phx-value-id={document.id}
                       title="Share"
@@ -491,28 +491,28 @@ defmodule PrismaticWeb.LegalDocumentsLive do
     Enum.filter(documents, &(&1.type == type and &1.status == status))
   end
 
-  defp type_color("contract"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp type_color("contract"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp type_color("policy"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp type_color("policy"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp type_color("agreement"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp type_color("agreement"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp type_color("template"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp type_color("template"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp type_color("compliance"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp type_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp type_color("compliance"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp type_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_color("draft"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_color("draft"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_color("review"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_color("review"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("approved"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("approved"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_color("executed"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_color("executed"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_color("archived"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_color("archived"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp format_type("contract"), do: "Contract"
   defp format_type("policy"), do: "Policy"

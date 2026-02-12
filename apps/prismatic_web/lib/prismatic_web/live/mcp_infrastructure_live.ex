@@ -224,13 +224,13 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen">
       <!-- Header -->
-      <div class="bg-white shadow-sm border-b border-gray-200">
+      <div class="bg-white/[0.03]-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-4">
             <div class="flex items-center space-x-4">
-              <h1 class="text-2xl font-bold text-gray-900">MCP Infrastructure</h1>
+              <h1 class="text-2xl font-bold text-white">MCP Infrastructure</h1>
               <.orchestrator_status_badge status={@orchestrator_status} />
             </div>
 
@@ -238,7 +238,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
               <button
                 type="button"
                 phx-click="refresh"
-                class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
               </button>
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     ~H"""
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <!-- Orchestrator Status -->
-      <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Orchestrator</dt>
-                <dd class="text-lg font-medium text-gray-900">
+                <dd class="text-lg font-medium text-white">
                   {format_orchestrator_status(@orchestrator)}
                 </dd>
               </dl>
@@ -339,7 +339,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Health Score -->
-      <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Health Score</dt>
-                <dd class="text-lg font-medium text-gray-900">
+                <dd class="text-lg font-medium text-white">
                   {Map.get(@health, :overall, %{}) |> Map.get(:score, 0)}/100
                 </dd>
               </dl>
@@ -358,7 +358,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Active Servers -->
-      <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -367,7 +367,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Active Servers</dt>
-                <dd class="text-lg font-medium text-gray-900">
+                <dd class="text-lg font-medium text-white">
                   {count_active_servers(@servers)} / {map_size(@servers)}
                 </dd>
               </dl>
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
       </div>
       
     <!-- Failed Servers -->
-      <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -386,7 +386,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
             <div class="ml-5 w-0 flex-1">
               <dl>
                 <dt class="text-sm font-medium text-gray-500 truncate">Failed Servers</dt>
-                <dd class="text-lg font-medium text-gray-900">
+                <dd class="text-lg font-medium text-white">
                   {count_failed_servers(@servers)}
                 </dd>
               </dl>
@@ -400,17 +400,17 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp servers_grid(assigns) do
     ~H"""
-    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+    <div class="bg-white/[0.03] overflow-hidden sm:rounded-md">
       <div class="px-4 py-5 sm:px-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">MCP Servers</h3>
+        <h3 class="text-lg leading-6 font-medium text-white">MCP Servers</h3>
         <p class="mt-1 max-w-2xl text-sm text-gray-500">
           Real-time status of all configured MCP servers
         </p>
       </div>
-      <ul class="divide-y divide-gray-200">
+      <ul class="divide-y divide-white/5">
         <%= for {name, server} <- @servers do %>
           <li>
-            <div class="px-4 py-4 flex items-center justify-between hover:bg-gray-50">
+            <div class="px-4 py-4 flex items-center justify-between hover:bg-white/5">
               <div class="flex items-center">
                 <.server_status_indicator status={Map.get(server, :status, :unknown)} />
                 <div class="ml-4">
@@ -456,7 +456,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
       <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-medium text-gray-900">Server Details: {@server_name}</h3>
+          <h3 class="text-lg font-medium text-white">Server Details: {@server_name}</h3>
           <button
             type="button"
             phx-click="deselect_server"
@@ -468,32 +468,32 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700">Status</label>
+            <label class="block text-sm font-medium text-gray-300">Status</label>
             <div class="mt-1 flex items-center">
               <.server_status_indicator status={Map.get(@server_data, :status, :unknown)} />
-              <span class="ml-2 text-sm text-gray-900">
+              <span class="ml-2 text-sm text-white">
                 {format_server_status(Map.get(@server_data, :status, :unknown))}
               </span>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700">Type</label>
-            <p class="mt-1 text-sm text-gray-900">
+            <label class="block text-sm font-medium text-gray-300">Type</label>
+            <p class="mt-1 text-sm text-white">
               {format_server_type(Map.get(@server_data, :type, :unknown))}
             </p>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700">Uptime</label>
-            <p class="mt-1 text-sm text-gray-900">
+            <label class="block text-sm font-medium text-gray-300">Uptime</label>
+            <p class="mt-1 text-sm text-white">
               {format_uptime(Map.get(@server_data, :uptime_seconds, 0))}
             </p>
           </div>
 
           <div :if={Map.get(@server_data, :last_health_check)}>
-            <label class="block text-sm font-medium text-gray-700">Last Health Check</label>
-            <p class="mt-1 text-sm text-gray-900">
+            <label class="block text-sm font-medium text-gray-300">Last Health Check</label>
+            <p class="mt-1 text-sm text-white">
               {format_datetime(Map.get(@server_data, :last_health_check))}
             </p>
           </div>
@@ -511,7 +511,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           <button
             type="button"
             phx-click="deselect_server"
-            class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            class="inline-flex justify-center py-2 px-4 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5"
           >
             Close
           </button>
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
     <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
       <div class="relative top-10 mx-auto p-5 border max-w-2xl shadow-lg rounded-md bg-white">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-medium text-gray-900">Recovery Actions</h3>
+          <h3 class="text-lg font-medium text-white">Recovery Actions</h3>
           <button
             type="button"
             phx-click="hide_recovery_modal"
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         </div>
 
         <div class="mb-6">
-          <h4 class="text-md font-medium text-gray-900 mb-2">Quick Actions</h4>
+          <h4 class="text-md font-medium text-white mb-2">Quick Actions</h4>
           <div class="space-y-2">
             <button
               type="button"
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         </div>
 
         <div :if={length(@recommendations) > 0}>
-          <h4 class="text-md font-medium text-gray-900 mb-2">Recommendations</h4>
+          <h4 class="text-md font-medium text-white mb-2">Recommendations</h4>
           <div class="space-y-3">
             <%= for rec <- @recommendations do %>
               <div class="border rounded-md p-3">
@@ -569,7 +569,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
                     {String.upcase(to_string(Map.get(rec, :priority, :medium)))}
                   </span>
                 </div>
-                <p class="mt-2 text-sm text-gray-700">{Map.get(rec, :description, "")}</p>
+                <p class="mt-2 text-sm text-gray-300">{Map.get(rec, :description, "")}</p>
               </div>
             <% end %>
           </div>
@@ -579,7 +579,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           <button
             type="button"
             phx-click="hide_recovery_modal"
-            class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+            class="inline-flex justify-center py-2 px-4 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/5"
           >
             Close
           </button>
@@ -591,9 +591,9 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp health_chart(assigns) do
     ~H"""
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">Health Overview</h3>
+        <h3 class="text-lg leading-6 font-medium text-white">Health Overview</h3>
         <p class="mt-1 max-w-2xl text-sm text-gray-500">
           Overall infrastructure health status
         </p>
@@ -602,7 +602,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
         <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
           <div>
             <dt class="text-sm font-medium text-gray-500">Overall Level</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               <span class={[
                 "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                 health_level_class(Map.get(@health, :overall, %{}) |> Map.get(:level, :unknown))
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.McpInfrastructureLive do
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Health Score</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {Map.get(@health, :overall, %{}) |> Map.get(:score, 0)} / 100
             </dd>
           </div>
@@ -625,27 +625,27 @@ defmodule PrismaticWeb.McpInfrastructureLive do
 
   defp system_resources_panel(assigns) do
     ~H"""
-    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900">System Resources</h3>
+        <h3 class="text-lg leading-6 font-medium text-white">System Resources</h3>
       </div>
       <div class="px-4 py-5">
         <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
           <div>
             <dt class="text-sm font-medium text-gray-500">CPU Usage</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {Map.get(@system, :cpu_usage, 0)}%
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Memory Usage</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {Map.get(@system, :memory_usage, 0)}MB
             </dd>
           </div>
           <div>
             <dt class="text-sm font-medium text-gray-500">Network Status</dt>
-            <dd class="mt-1 text-sm text-gray-900">
+            <dd class="mt-1 text-sm text-white">
               {format_network_status(Map.get(@system, :network_status, :unknown))}
             </dd>
           </div>
@@ -764,12 +764,12 @@ defmodule PrismaticWeb.McpInfrastructureLive do
   defp health_level_class(:warning), do: "bg-yellow-100 text-yellow-800"
   defp health_level_class(:degraded), do: "bg-orange-100 text-orange-800"
   defp health_level_class(:critical), do: "bg-red-100 text-red-800"
-  defp health_level_class(_), do: "bg-gray-100 text-gray-800"
+  defp health_level_class(_), do: "bg-gray-100 text-gray-200"
 
   defp priority_badge_class(:critical), do: "bg-red-100 text-red-800"
   defp priority_badge_class(:high), do: "bg-orange-100 text-orange-800"
   defp priority_badge_class(:medium), do: "bg-yellow-100 text-yellow-800"
-  defp priority_badge_class(_), do: "bg-gray-100 text-gray-800"
+  defp priority_badge_class(_), do: "bg-gray-100 text-gray-200"
 
   defp format_orchestrator_status(%{phase: phase}), do: String.upcase(to_string(phase))
   defp format_orchestrator_status(_), do: "UNKNOWN"

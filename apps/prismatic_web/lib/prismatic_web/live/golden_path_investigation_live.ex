@@ -347,7 +347,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-indigo-950 dark:to-purple-950">
+    <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-50 from-gray-950 via-indigo-950 to-purple-950">
       <!-- Decorative Background Elements -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <div class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-purple-400/20 rounded-full blur-3xl">
@@ -369,18 +369,18 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               />
             </svg>
           </div>
-          <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 class="text-4xl sm:text-5xl font-bold text-white mb-4">
             Intelligence
             <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Investigation</span>
           </h1>
-          <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p class="text-xl text-gray-300 max-w-2xl mx-auto">
             Enterprise-grade OSINT analysis powered by multi-source intelligence
           </p>
         </div>
         
     <!-- Trust Badges -->
         <div class="flex flex-wrap justify-center gap-4 mb-10">
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-200 dark:border-gray-700">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -388,9 +388,9 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Secure & Encrypted</span>
+            <span class="text-sm font-medium text-gray-300">Secure & Encrypted</span>
           </div>
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-200 dark:border-gray-700">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-blue-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -398,20 +398,20 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 clip-rule="evenodd"
               />
             </svg>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">GDPR Compliant</span>
+            <span class="text-sm font-medium text-gray-300">GDPR Compliant</span>
           </div>
-          <div class="inline-flex items-center px-4 py-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-200 dark:border-gray-700">
+          <div class="inline-flex items-center px-4 py-2 bg-white/80 bg-white/[0.03]/80 backdrop-blur-sm rounded-full shadow-sm border border-white/5">
             <svg class="w-5 h-5 text-purple-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
             </svg>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Multi-Source Intelligence</span>
+            <span class="text-sm font-medium text-gray-300">Multi-Source Intelligence</span>
           </div>
         </div>
         
     <!-- Error Banner with Dismiss -->
         <%= if @error do %>
           <div class="mb-8 animate-fade-in-up">
-            <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-xl p-4">
+            <div class="bg-red-50 bg-red-500/10/30 border border-red-500/20 rounded-xl p-4">
               <div class="flex items-start">
                 <div class="flex-shrink-0">
                   <svg class="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
@@ -423,11 +423,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </svg>
                 </div>
                 <div class="ml-3 flex-1">
-                  <p class="text-sm font-medium text-red-800 dark:text-red-200">{@error}</p>
+                  <p class="text-sm font-medium text-red-800 text-red-300">{@error}</p>
                 </div>
                 <button
                   phx-click="dismiss_error"
-                  class="ml-3 text-red-500 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+                  class="ml-3 text-red-500 hover:text-red-700 hover:text-red-300 transition-colors"
                 >
                   <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -444,7 +444,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
         <%= if not @processing and not @show_result do %>
           <!-- Premium Investigation Form -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden animate-fade-in-up">
+          <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
             <!-- Form Header -->
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
               <h2 class="text-2xl font-bold text-white">Start New Investigation</h2>
@@ -454,7 +454,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             <form phx-submit="start_investigation" class="p-8 space-y-8">
               <!-- Smart Input with Auto-Detection -->
               <div class="space-y-2">
-                <label for="input" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                <label for="input" class="block text-sm font-semibold text-gray-300">
                   Investigation Target
                 </label>
                 <div class="relative">
@@ -466,11 +466,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     phx-keyup="validate_input"
                     phx-debounce="300"
                     placeholder="Enter email, domain, or company ID (ICO)..."
-                    class={"w-full px-5 py-4 text-lg border-2 rounded-xl transition-all duration-200 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 focus:outline-none focus:ring-0 " <>
+                    class={"w-full px-5 py-4 text-lg border-2 rounded-xl transition-all duration-200 bg-white/5 text-white placeholder-gray-500 focus:outline-none focus:ring-0 " <>
                       cond do
-                        @input_valid -> "border-green-500 focus:border-green-600 bg-green-50 dark:bg-green-900/20"
-                        @investigation_input != "" and not @input_valid -> "border-amber-500 focus:border-amber-600 bg-amber-50 dark:bg-amber-900/20"
-                        true -> "border-gray-300 dark:border-gray-600 focus:border-indigo-500"
+                        @input_valid -> "border-green-500 focus:border-green-600 bg-green-50 bg-green-500/10/20"
+                        @investigation_input != "" and not @input_valid -> "border-amber-500 focus:border-amber-600 bg-amber-50 bg-amber-500/10/20"
+                        true -> "border-white/10 focus:border-indigo-500"
                       end}
                     required
                   />
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   <div class="absolute right-4 top-1/2 -translate-y-1/2">
                     <%= cond do %>
                       <% @input_valid -> %>
-                        <div class="flex items-center text-green-600 dark:text-green-400">
+                        <div class="flex items-center text-green-400">
                           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fill-rule="evenodd"
@@ -489,7 +489,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                           <span class="ml-2 text-sm font-medium">{type_label(@detected_type)}</span>
                         </div>
                       <% @investigation_input != "" and not @input_valid -> %>
-                        <div class="flex items-center text-amber-600 dark:text-amber-400">
+                        <div class="flex items-center text-amber-600 text-amber-400">
                           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fill-rule="evenodd"
@@ -504,17 +504,17 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     <% end %>
                   </div>
                 </div>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Auto-detects: email addresses, domains, and 8-digit company IDs
                 </p>
               </div>
               
     <!-- Visual Type Selection Cards -->
               <div class="space-y-3">
-                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                <label class="block text-sm font-semibold text-gray-300">
                   Target Type
                   <%= if @detected_type do %>
-                    <span class="ml-2 text-indigo-600 dark:text-indigo-400 font-normal">
+                    <span class="ml-2 text-indigo-400 font-normal">
                       (auto-detected: {type_label(@detected_type)})
                     </span>
                   <% end %>
@@ -527,16 +527,16 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       phx-value-type={type}
                       class={"relative flex flex-col items-center p-6 rounded-xl border-2 transition-all duration-200 " <>
                         if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do
-                          "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 shadow-lg shadow-indigo-500/20"
+                          "border-indigo-500 bg-indigo-50 bg-indigo-500/10/30 shadow-lg shadow-indigo-500/20"
                         else
-                          "border-gray-200 dark:border-gray-600 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                          "border-white/5 hover:border-indigo-300 hover:border-indigo-700 hover:bg-white/5/50"
                         end}
                     >
                       <div class={"w-12 h-12 rounded-full flex items-center justify-center mb-3 " <>
                         if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do
                           "bg-indigo-600 text-white"
                         else
-                          "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                          "bg-white/5 text-gray-400"
                         end}>
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon_path} />
@@ -544,15 +544,15 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       </div>
                       <span class={"font-medium " <>
                         if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do
-                          "text-indigo-700 dark:text-indigo-300"
+                          "text-indigo-300"
                         else
-                          "text-gray-700 dark:text-gray-300"
+                          "text-gray-300"
                         end}>
                         {label}
                       </span>
                       <%= if (@investigation_type == type) or (@investigation_type == "" and @detected_type == type) do %>
                         <div class="absolute top-2 right-2">
-                          <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                          <svg class="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fill-rule="evenodd"
                               d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
@@ -573,8 +573,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               </div>
               
     <!-- Sample Investigations for Demo -->
-              <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Quick Demo Targets:</p>
+              <div class="border-t border-white/5 pt-6">
+                <p class="text-sm font-medium text-gray-400 mb-3">Quick Demo Targets:</p>
                 <div class="flex flex-wrap gap-2">
                   <%= for sample <- @sample_investigations do %>
                     <button
@@ -582,7 +582,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                       phx-click="use_sample"
                       phx-value-input={sample.input}
                       phx-value-type={sample.type}
-                      class="inline-flex items-center px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-300 rounded-lg text-sm font-medium transition-colors"
+                      class="inline-flex items-center px-3 py-1.5 bg-white/5 hover:bg-indigo-100 hover:bg-indigo-900/30 text-gray-300 hover:text-indigo-700 hover:text-indigo-300 rounded-lg text-sm font-medium transition-colors"
                     >
                       <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -606,7 +606,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   if can_submit?(assigns) do
                     "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 transform hover:-translate-y-0.5"
                   else
-                    "bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                    "bg-white/10 text-gray-400 cursor-not-allowed"
                   end}
               >
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -625,7 +625,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
 
         <%= if @processing do %>
           <!-- Premium Progress Section -->
-          <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden animate-fade-in-up">
+          <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden animate-fade-in-up">
             <!-- Progress Header -->
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
               <div class="flex items-center justify-between">
@@ -642,7 +642,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             <div class="p-8">
               <!-- Premium Progress Bar -->
               <div class="mb-8">
-                <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div class="h-4 bg-white/10 rounded-full overflow-hidden">
                   <div
                     class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 rounded-full transition-all duration-700 ease-out relative"
                     style={"width: #{@progress}%"}
@@ -654,10 +654,10 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               </div>
               
     <!-- Agent Activity Display -->
-              <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-6 mb-6">
+              <div class="bg-white/[0.03]/50 rounded-xl p-6 mb-6">
                 <div class="flex items-center mb-4">
                   <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse mr-3"></div>
-                  <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Active Agent</span>
+                  <span class="text-sm font-medium text-gray-300">Active Agent</span>
                 </div>
                 <div class="flex items-center">
                   <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center mr-4">
@@ -671,8 +671,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                     </svg>
                   </div>
                   <div>
-                    <p class="text-lg font-semibold text-gray-900 dark:text-white">{@current_agent || "Initializing..."}</p>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">{@progress_stage}</p>
+                    <p class="text-lg font-semibold text-white">{@current_agent || "Initializing..."}</p>
+                    <p class="text-sm text-gray-400">{@progress_stage}</p>
                   </div>
                 </div>
               </div>
@@ -682,15 +682,15 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 <%= for i <- 1..@total_agents do %>
                   <div class={"flex flex-col items-center p-3 rounded-lg transition-all duration-300 " <>
                     cond do
-                      i <= @agents_completed -> "bg-green-100 dark:bg-green-900/30"
-                      i == @agents_completed + 1 -> "bg-indigo-100 dark:bg-indigo-900/30 animate-pulse"
-                      true -> "bg-gray-100 dark:bg-gray-700/30"
+                      i <= @agents_completed -> "bg-green-500/10/30"
+                      i == @agents_completed + 1 -> "bg-indigo-500/10/30 animate-pulse"
+                      true -> "bg-white/5/30"
                     end}>
                     <div class={"w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold " <>
                       cond do
                         i <= @agents_completed -> "bg-green-500 text-white"
                         i == @agents_completed + 1 -> "bg-indigo-500 text-white"
-                        true -> "bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400"
+                        true -> "bg-white/10 text-gray-400"
                       end}>
                       <%= if i <= @agents_completed do %>
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -704,14 +704,14 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                         {i}
                       <% end %>
                     </div>
-                    <span class="text-xs mt-1 text-gray-600 dark:text-gray-400">Agent {i}</span>
+                    <span class="text-xs mt-1 text-gray-400">Agent {i}</span>
                   </div>
                 <% end %>
               </div>
               
     <!-- Processing Animation -->
               <div class="flex items-center justify-center mt-8">
-                <div class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400">
+                <div class="flex items-center space-x-2 text-indigo-400">
                   <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path
@@ -751,7 +751,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
             </div>
             
     <!-- Report Card -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="bg-white/[0.03] rounded-2xl shadow-xl border border-white/5 overflow-hidden">
               <!-- Report Header -->
               <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
                 <div class="flex items-center justify-between">
@@ -794,18 +794,18 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
               <div class="p-8">
                 <!-- Summary Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                  <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Target Type</p>
-                    <p class="text-lg font-semibold text-gray-900 dark:text-white capitalize">{@result.type}</p>
+                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                    <p class="text-sm text-gray-400 mb-1">Target Type</p>
+                    <p class="text-lg font-semibold text-white capitalize">{@result.type}</p>
                   </div>
-                  <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Status</p>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                    <p class="text-sm text-gray-400 mb-1">Status</p>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                       {String.capitalize(@result.status)}
                     </span>
                   </div>
-                  <div class="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Risk Level</p>
+                  <div class="bg-white/[0.03]/50 rounded-xl p-4">
+                    <p class="text-sm text-gray-400 mb-1">Risk Level</p>
                     <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " <> risk_level_classes(@result.risk_level)}>
                       <span class={"w-2 h-2 rounded-full mr-1.5 " <> risk_dot_class(@result.risk_level)}></span>
                       {String.capitalize(@result.risk_level)}
@@ -815,8 +815,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 
     <!-- Key Findings -->
                 <div class="mb-8">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                  <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
                       <path
                         fill-rule="evenodd"
                         d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -827,7 +827,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </h3>
                   <ul class="space-y-3">
                     <%= for finding <- @result.key_findings do %>
-                      <li class="flex items-start bg-gray-50 dark:bg-gray-700/30 rounded-lg p-4">
+                      <li class="flex items-start bg-white/[0.03]/30 rounded-lg p-4">
                         <svg
                           class="h-5 w-5 text-green-500 mr-3 mt-0.5 flex-shrink-0"
                           fill="currentColor"
@@ -839,7 +839,7 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                             clip-rule="evenodd"
                           />
                         </svg>
-                        <span class="text-gray-700 dark:text-gray-300">{finding}</span>
+                        <span class="text-gray-300">{finding}</span>
                       </li>
                     <% end %>
                   </ul>
@@ -847,8 +847,8 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                 
     <!-- Data Sources -->
                 <div class="mb-8">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                  <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z" />
                       <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z" />
                       <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z" />
@@ -857,11 +857,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                   </h3>
                   <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                     <%= for source <- @result.data_sources do %>
-                      <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-700/30 rounded-xl p-4 border border-gray-200 dark:border-gray-600">
+                      <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-700/50 to-gray-700/30 rounded-xl p-4 border border-white/5">
                         <div class="flex items-center mb-2">
-                          <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center mr-3">
+                          <div class="w-8 h-8 bg-indigo-500/10/50 rounded-lg flex items-center justify-center mr-3">
                             <svg
-                              class="w-4 h-4 text-indigo-600 dark:text-indigo-400"
+                              class="w-4 h-4 text-indigo-400"
                               fill="currentColor"
                               viewBox="0 0 20 20"
                             >
@@ -872,17 +872,17 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
                               />
                             </svg>
                           </div>
-                          <p class="text-sm font-semibold text-gray-900 dark:text-white">{source.name}</p>
+                          <p class="text-sm font-semibold text-white">{source.name}</p>
                         </div>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">{source.records} records collected</p>
+                        <p class="text-xs text-gray-400">{source.records} records collected</p>
                       </div>
                     <% end %>
                   </div>
                 </div>
                 
     <!-- Report Footer -->
-                <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
-                  <div class="flex flex-col sm:flex-row items-center justify-between text-sm text-gray-500 dark:text-gray-400 gap-2">
+                <div class="border-t border-white/5 pt-6">
+                  <div class="flex flex-col sm:flex-row items-center justify-between text-sm text-gray-400 gap-2">
                     <p class="flex items-center">
                       <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
                         <path
@@ -951,11 +951,11 @@ defmodule PrismaticWeb.GoldenPathInvestigationLive do
       (assigns.investigation_type != "" or assigns.detected_type != nil)
   end
 
-  defp risk_level_classes("low"), do: "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300"
-  defp risk_level_classes("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300"
-  defp risk_level_classes("high"), do: "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"
-  defp risk_level_classes("critical"), do: "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300"
-  defp risk_level_classes(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900/50 dark:text-gray-300"
+  defp risk_level_classes("low"), do: "bg-green-100 text-green-800 bg-green-500/10/50 text-green-300"
+  defp risk_level_classes("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/50 text-yellow-300"
+  defp risk_level_classes("high"), do: "bg-orange-100 text-orange-800 bg-orange-500/10/50 text-orange-300"
+  defp risk_level_classes("critical"), do: "bg-red-100 text-red-800 bg-red-500/10/50 text-red-300"
+  defp risk_level_classes(_), do: "bg-gray-100 text-gray-200 bg-gray-950/50 text-gray-300"
 
   defp risk_dot_class("low"), do: "bg-green-500"
   defp risk_dot_class("medium"), do: "bg-yellow-500"

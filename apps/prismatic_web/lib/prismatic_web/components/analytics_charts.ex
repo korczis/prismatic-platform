@@ -94,7 +94,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="relative" style={"height: #{@height}px"}>
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="relative" style={"height: #{@height}px"}>
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="relative" style={"height: #{@height}px"}>
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="relative" style={"height: #{@height}px"}>
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="relative flex flex-col items-center" style={"height: #{@height}px"}>
@@ -265,7 +265,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
             fill="none"
             stroke="currentColor"
             stroke-width="20"
-            class="text-gray-200 dark:text-gray-700"
+            class="text-gray-200 text-gray-300"
           />
           <!-- Value arc -->
           <path
@@ -310,10 +310,10 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     <!-- Gauge value display in center -->
         <div class="absolute inset-0 flex items-center justify-center">
           <div class="text-center">
-            <div class="text-2xl font-bold text-gray-900 dark:text-white">
+            <div class="text-2xl font-bold text-white">
               {@value}%
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               {@label || "Score"}
             </div>
           </div>
@@ -334,21 +334,21 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
 
       <div class="space-y-4">
         <%= for metric <- @metrics do %>
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <span class="text-sm font-medium text-gray-300">
                 {metric.label}
               </span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 {metric.value}/{metric.max} ({Float.round(metric.value / metric.max * 100, 1)}%)
               </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+            <div class="w-full bg-white/10 rounded-full h-3">
               <div
                 class={[
                   "h-3 rounded-full transition-all duration-500",
@@ -379,13 +379,13 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
     ~H"""
     <div class="chart-container">
       <%= if @title do %>
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+        <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
       <% end %>
       
     <!-- D3.js Heatmap Implementation (PLAT-STEROID5-028) -->
-      <div class="heatmap-container bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <div class="heatmap-container bg-white/[0.03] rounded-lg shadow p-4">
         <%= if @title do %>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">{@title}</h3>
+          <h3 class="text-lg font-semibold text-white mb-4">{@title}</h3>
         <% end %>
 
         <div
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.Components.AnalyticsCharts do
         </div>
         
     <!-- Color scale legend -->
-        <div class="mt-4 flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+        <div class="mt-4 flex items-center justify-between text-sm text-gray-400">
           <span>Low</span>
           <div class="flex-1 mx-4 h-4 bg-gradient-to-r from-blue-200 via-yellow-300 to-red-500 rounded"></div>
           <span>High</span>

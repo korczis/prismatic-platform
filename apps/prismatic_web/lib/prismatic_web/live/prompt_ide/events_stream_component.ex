@@ -89,11 +89,11 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="events-stream h-full flex flex-col bg-white dark:bg-gray-800">
+    <div class="events-stream h-full flex flex-col bg-white/[0.03]">
       <%!-- Events Header with Controls --%>
-      <div class="events-header px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+      <div class="events-header px-4 py-2 border-b border-white/5">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white">Events Stream</h3>
+          <h3 class="text-sm font-medium text-white">Events Stream</h3>
 
           <div class="flex items-center space-x-2">
             <%!-- Auto-scroll Toggle --%>
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                 if(@auto_scroll,
                   do: "text-white bg-blue-600 hover:bg-blue-700",
                   else:
-                    "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                    "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                 )
               ]}
               title="Auto-scroll"
@@ -127,7 +127,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
               type="button"
               phx-click="clear_events"
               phx-target={@myself}
-              class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+              class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
               title="Clear events"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             <div class="relative" data-dropdown-toggle="export-menu">
               <button
                 type="button"
-                class="px-2 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                class="px-2 py-1 text-xs font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
                 title="Export events"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -161,14 +161,14 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
 
               <div
                 id="export-menu"
-                class="hidden absolute right-0 mt-2 w-32 bg-white dark:bg-gray-700 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600 z-10"
+                class="hidden absolute right-0 mt-2 w-32 bg-white/[0.03] rounded-lg shadow-lg border border-white/5 z-10"
               >
                 <button
                   type="button"
                   phx-click="export_events"
                   phx-value-format="json"
                   phx-target={@myself}
-                  class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                  class="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5"
                 >
                   Export as JSON
                 </button>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                   phx-click="export_events"
                   phx-value-format="txt"
                   phx-target={@myself}
-                  class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600"
+                  class="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5"
                 >
                   Export as Text
                 </button>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             phx-change="filter_events"
             phx-target={@myself}
             name="filter"
-            class="text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+            class="text-xs px-2 py-1 border border-white/10 rounded bg-white/[0.03] text-gray-300"
           >
             <option value="all" selected={@filter == :all}>All Events</option>
             <option value="info" selected={@filter == :info}>Info</option>
@@ -210,7 +210,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             name="query"
             value={@search_query}
             placeholder="Search events..."
-            class="flex-1 text-xs px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500"
+            class="flex-1 text-xs px-2 py-1 border border-white/10 rounded bg-white/[0.03] text-gray-300 placeholder-gray-500"
           />
         </div>
       </div>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
             >
               <div class="flex items-start space-x-2">
                 <%!-- Timestamp --%>
-                <span class="text-gray-500 dark:text-gray-400 shrink-0">
+                <span class="text-gray-400 shrink-0">
                   {format_timestamp(event.timestamp)}
                 </span>
 
@@ -245,14 +245,14 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
                 </span>
 
                 <%!-- Event Message --%>
-                <span class="text-gray-800 dark:text-gray-200 flex-1">
+                <span class="text-gray-200 flex-1">
                   {highlight_search(event.message, @search_query)}
                 </span>
               </div>
 
               <%!-- Event Data (if present) --%>
               <%= if event.data && map_size(event.data) > 0 do %>
-                <div class="ml-20 mt-1 text-gray-600 dark:text-gray-400">
+                <div class="ml-20 mt-1 text-gray-400">
                   {Jason.encode!(event.data, pretty: true)}
                 </div>
               <% end %>
@@ -262,7 +262,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
       </div>
 
       <%!-- Event Count Footer --%>
-      <div class="events-footer px-4 py-1 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
+      <div class="events-footer px-4 py-1 border-t border-white/5 text-xs text-gray-400">
         {length(@events)} events {if @filter != :all, do: "(filtered)", else: ""}
         {if @search_query != "", do: "(search: #{@search_query})", else: ""}
       </div>
@@ -313,17 +313,17 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
 
   defp event_bg_class(event) do
     case event_severity(event) do
-      :error -> "bg-red-50 dark:bg-red-900/20 border-l-2 border-red-500"
-      :warning -> "bg-yellow-50 dark:bg-yellow-900/20 border-l-2 border-yellow-500"
-      :info -> "bg-blue-50 dark:bg-blue-900/20 border-l-2 border-blue-500"
+      :error -> "bg-red-50 bg-red-500/10/20 border-l-2 border-red-500"
+      :warning -> "bg-yellow-50 bg-yellow-500/10/20 border-l-2 border-yellow-500"
+      :info -> "bg-blue-50 bg-blue-500/10/20 border-l-2 border-blue-500"
     end
   end
 
   defp event_badge_class(event) do
     case event_severity(event) do
-      :error -> "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-      :warning -> "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300"
-      :info -> "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
+      :error -> "bg-red-500/10/30 text-red-300"
+      :warning -> "bg-yellow-500/10/30 text-yellow-300"
+      :info -> "bg-blue-500/10/30 text-blue-300"
     end
   end
 
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.PromptIde.EventsStreamComponent do
     # Simple highlighting - in production use proper HTML escaping
     message
     |> String.replace(~r/#{Regex.escape(query)}/i, fn match ->
-      "<mark class='bg-yellow-200 dark:bg-yellow-800'>#{match}</mark>"
+      "<mark class='bg-yellow-200 bg-yellow-500/10'>#{match}</mark>"
     end)
     |> Phoenix.HTML.raw()
   end

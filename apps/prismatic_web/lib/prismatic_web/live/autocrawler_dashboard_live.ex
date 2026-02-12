@@ -133,13 +133,13 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen">
       <!-- Header -->
-      <div class="bg-white shadow">
+      <div class="bg-white/[0.03]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
-              <h1 class="text-xl font-semibold text-gray-900">
+              <h1 class="text-xl font-semibold text-white">
                 AutoCrawler Dashboard
               </h1>
               <div class="ml-4">
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
               <button
                 phx-click="clear_alerts"
-                class="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                class="inline-flex items-center px-3 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
               >
                 <.icon name="hero-bell-slash" class="w-4 h-4 mr-1" /> Clear Alerts
               </button>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         
     <!-- Active Runs Section -->
         <div class="mb-8">
-          <h2 class="text-lg font-medium text-gray-900 mb-4">Active Crawl Runs</h2>
+          <h2 class="text-lg font-medium text-white mb-4">Active Crawl Runs</h2>
           <.active_runs_grid runs={@active_runs} />
         </div>
         
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
         
     <!-- Evidence Timeline -->
         <div class="mt-8">
-          <h2 class="text-lg font-medium text-gray-900 mb-4">Evidence Timeline</h2>
+          <h2 class="text-lg font-medium text-white mb-4">Evidence Timeline</h2>
           <.evidence_timeline_chart />
         </div>
       </div>
@@ -249,7 +249,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   defp active_runs_grid(assigns) do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div :for={run <- @runs} class="bg-white overflow-hidden shadow rounded-lg">
+      <div :for={run <- @runs} class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
         <div class="px-4 py-5 sm:p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
             <div class="ml-3 w-0 flex-1">
               <dl class="text-sm">
                 <dt class="text-gray-500 truncate">Run ID</dt>
-                <dd class="font-medium text-gray-900">{run.run_id}</dd>
+                <dd class="font-medium text-white">{run.run_id}</dd>
               </dl>
             </div>
           </div>
@@ -267,9 +267,9 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           <div class="mt-4">
             <div class="flex items-center justify-between text-sm">
               <span class="text-gray-500">Progress</span>
-              <span class="text-gray-900">{run.progress}%</span>
+              <span class="text-white">{run.progress}%</span>
             </div>
-            <div class="mt-1 bg-gray-200 rounded-full h-2">
+            <div class="mt-1 bg-white/10 rounded-full h-2">
               <div
                 class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                 style={"width: #{run.progress}%"}
@@ -282,11 +282,11 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           <dl class="mt-4 grid grid-cols-2 gap-x-4">
             <div>
               <dt class="text-xs text-gray-500">URLs Crawled</dt>
-              <dd class="text-sm font-medium text-gray-900">{run.urls_crawled}</dd>
+              <dd class="text-sm font-medium text-white">{run.urls_crawled}</dd>
             </div>
             <div>
               <dt class="text-xs text-gray-500">Success Rate</dt>
-              <dd class="text-sm font-medium text-gray-900">{run.success_rate}%</dd>
+              <dd class="text-sm font-medium text-white">{run.success_rate}%</dd>
             </div>
           </dl>
           
@@ -297,7 +297,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
               phx-click="control_run"
               phx-value-run_id={run.run_id}
               phx-value-action={if run.status == :running, do: "pause", else: "resume"}
-              class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-xs font-medium"
+              class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-300 px-3 py-1 rounded text-xs font-medium"
             >
               {if run.status == :running, do: "Pause", else: "Resume"}
             </button>
@@ -327,7 +327,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
       <div :if={Enum.empty?(@runs)} class="col-span-full">
         <div class="text-center py-12">
           <.icon name="hero-rectangle-stack" class="mx-auto h-12 w-12 text-gray-400" />
-          <h3 class="mt-2 text-sm font-medium text-gray-900">No active crawl runs</h3>
+          <h3 class="mt-2 text-sm font-medium text-white">No active crawl runs</h3>
           <p class="mt-1 text-sm text-gray-500">Start a new crawl to see activity here.</p>
         </div>
       </div>
@@ -337,37 +337,37 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp system_performance_card(assigns) do
     ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           System Performance
         </h3>
 
         <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
+          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Fetch Workers</dt>
-            <dd class="mt-1 text-3xl font-semibold text-gray-900">
+            <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :active_workers, 0)}
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
+          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Queue Size</dt>
-            <dd class="mt-1 text-3xl font-semibold text-gray-900">
+            <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :queue_size, 0)}
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
+          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Success Rate</dt>
             <dd class="mt-1 text-3xl font-semibold text-green-600">
               {Map.get(@stats, :success_rate, "0.0")}%
             </dd>
           </div>
 
-          <div class="px-4 py-5 bg-gray-50 shadow rounded-lg">
+          <div class="px-4 py-5 bg-white/[0.03] rounded-lg">
             <dt class="text-sm font-medium text-gray-500 truncate">Avg Response</dt>
-            <dd class="mt-1 text-3xl font-semibold text-gray-900">
+            <dd class="mt-1 text-3xl font-semibold text-white">
               {Map.get(@stats, :avg_response_time, 0)}ms
             </dd>
           </div>
@@ -379,21 +379,21 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp ml_performance_card(assigns) do
     ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           ML Model Performance
         </h3>
         
     <!-- Page Classifier -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium text-gray-700">Page Classification</h4>
+            <h4 class="text-sm font-medium text-gray-300">Page Classification</h4>
             <span class="text-sm text-green-600 font-medium">
               {get_in(@performance, [:page_classifier, :accuracy]) || "N/A"}% accuracy
             </span>
           </div>
-          <div class="mt-2 bg-gray-200 rounded-full h-2">
+          <div class="mt-2 bg-white/10 rounded-full h-2">
             <div
               class="bg-green-500 h-2 rounded-full"
               style={"width: #{get_in(@performance, [:page_classifier, :accuracy]) || 0}%"}
@@ -405,12 +405,12 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     <!-- Relevance Scorer -->
         <div class="mb-6">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium text-gray-700">Relevance Scoring</h4>
+            <h4 class="text-sm font-medium text-gray-300">Relevance Scoring</h4>
             <span class="text-sm text-blue-600 font-medium">
               {get_in(@performance, [:relevance_scorer, :avg_confidence]) || "N/A"} avg confidence
             </span>
           </div>
-          <div class="mt-2 bg-gray-200 rounded-full h-2">
+          <div class="mt-2 bg-white/10 rounded-full h-2">
             <div
               class="bg-blue-500 h-2 rounded-full"
               style={"width: #{(get_in(@performance, [:relevance_scorer, :avg_confidence]) || 0) * 100}%"}
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
     <!-- Template Clustering -->
         <div>
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-medium text-gray-700">Template Clustering</h4>
+            <h4 class="text-sm font-medium text-gray-300">Template Clustering</h4>
             <span class="text-sm text-purple-600 font-medium">
               {get_in(@performance, [:template_clustering, :duplicate_rate]) || "N/A"}% duplicates
             </span>
@@ -445,16 +445,16 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp evidence_quality_card(assigns) do
     ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Evidence & Quality
         </h3>
 
         <dl class="grid grid-cols-1 gap-5">
           <div class="px-4 py-5 bg-gradient-to-r from-green-50 to-blue-50 shadow rounded-lg">
             <dt class="text-sm font-medium text-gray-500">Evidence Objects</dt>
-            <dd class="mt-1 text-2xl font-semibold text-gray-900">
+            <dd class="mt-1 text-2xl font-semibold text-white">
               {Map.get(@stats, :total_evidence_objects, 0)}
             </dd>
             <div class="mt-2 text-xs text-gray-500">
@@ -478,7 +478,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
           </div>
 
           <div class="border-t pt-4">
-            <h4 class="text-sm font-medium text-gray-700 mb-2">Evidence Types</h4>
+            <h4 class="text-sm font-medium text-gray-300 mb-2">Evidence Types</h4>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="flex justify-between">
                 <span class="text-gray-500">Source:</span>
@@ -506,9 +506,9 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp realtime_metrics_card(assigns) do
     ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Real-time Activity
         </h3>
 
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
 
   defp evidence_timeline_chart(assigns) do
     ~H"""
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
         <div id="evidence-timeline" class="h-64" phx-hook="EvidenceTimeline">
           <!-- Timeline will be rendered by JavaScript hook -->
@@ -547,7 +547,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
   defp start_crawl_form(assigns) do
     ~H"""
     <div>
-      <h3 class="text-lg font-medium text-gray-900 mb-4">Start New Crawl</h3>
+      <h3 class="text-lg font-medium text-white mb-4">Start New Crawl</h3>
 
       <.simple_form :let={f} for={%{}} as={:crawl} phx-submit="start_crawl">
         <.input
@@ -624,7 +624,7 @@ defmodule PrismaticWeb.AutoCrawlerDashboardLive do
       :healthy -> "bg-green-100 text-green-800"
       :warning -> "bg-yellow-100 text-yellow-800"
       :critical -> "bg-red-100 text-red-800"
-      _ -> "bg-gray-100 text-gray-800"
+      _ -> "bg-gray-100 text-gray-200"
     end
   end
 

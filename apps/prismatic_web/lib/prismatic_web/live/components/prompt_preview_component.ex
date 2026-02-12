@@ -47,13 +47,13 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     ~H"""
     <div class="space-y-4">
       <!-- Preview content -->
-      <div class="bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 min-h-[300px]">
+      <div class="bg-gray-950 rounded-lg border border-white/5 min-h-[300px]">
         <div
           :if={@content == "" and @errors == []}
-          class="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400"
+          class="flex items-center justify-center h-64 text-gray-400"
         >
           <div class="text-center">
-            <.icon name="hero-eye" class="mx-auto h-12 w-12 mb-3 text-gray-300 dark:text-gray-600" />
+            <.icon name="hero-eye" class="mx-auto h-12 w-12 mb-3 text-gray-300 text-gray-500" />
             <h3 class="text-sm font-medium mb-1">Preview will appear here</h3>
             <p class="text-xs">Start typing your prompt to see the live preview</p>
           </div>
@@ -61,16 +61,16 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
         
     <!-- Error display -->
         <div :if={@errors != []} class="p-4">
-          <div class="bg-red-50 border border-red-200 rounded-md p-3 dark:bg-red-900/20 dark:border-red-800">
+          <div class="bg-red-50 border border-red-200 rounded-md p-3 bg-red-500/10/20 border-red-500/20">
             <div class="flex">
               <div class="flex-shrink-0">
                 <.icon name="hero-exclamation-triangle" class="h-4 w-4 text-red-400" />
               </div>
               <div class="ml-2">
-                <h4 class="text-xs font-medium text-red-800 dark:text-red-200">
+                <h4 class="text-xs font-medium text-red-800 text-red-300">
                   Rendering Errors
                 </h4>
-                <div class="mt-1 text-xs text-red-700 dark:text-red-300">
+                <div class="mt-1 text-xs text-red-300">
                   <ul class="list-disc pl-4 space-y-1">
                     <li :for={error <- @errors}>{error}</li>
                   </ul>
@@ -99,30 +99,30 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
       
     <!-- Statistics and metadata -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          <div class="text-gray-500 dark:text-gray-400 mb-1">Variables</div>
-          <div class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+          <div class="text-gray-400 mb-1">Variables</div>
+          <div class="text-lg font-semibold text-white">
             {map_size(@variables)}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          <div class="text-gray-500 dark:text-gray-400 mb-1">Characters</div>
-          <div class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+          <div class="text-gray-400 mb-1">Characters</div>
+          <div class="text-lg font-semibold text-white">
             {@stats.characters}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          <div class="text-gray-500 dark:text-gray-400 mb-1">Words</div>
-          <div class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+          <div class="text-gray-400 mb-1">Words</div>
+          <div class="text-lg font-semibold text-white">
             {@stats.words}
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
-          <div class="text-gray-500 dark:text-gray-400 mb-1">Est. Tokens</div>
-          <div class="text-lg font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg border border-white/5 p-3">
+          <div class="text-gray-400 mb-1">Est. Tokens</div>
+          <div class="text-lg font-semibold text-white">
             {@stats.estimated_tokens}
           </div>
         </div>
@@ -131,9 +131,9 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     <!-- Variable status indicators -->
       <div
         :if={map_size(@variables) > 0}
-        class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3"
+        class="bg-white/[0.03] rounded-lg border border-white/5 p-3"
       >
-        <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Variable Status</h4>
+        <h4 class="text-xs font-medium text-gray-300 mb-2">Variable Status</h4>
         <div class="flex flex-wrap gap-2">
           <div
             :for={{var_name, var_spec} <- @variables}
@@ -163,8 +163,8 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   def raw_preview(assigns) do
     ~H"""
     <div class="space-y-2">
-      <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Raw Output</h4>
-      <pre class="whitespace-pre-wrap font-mono text-xs bg-gray-100 dark:bg-gray-800 p-3 rounded border overflow-auto max-h-96">{@content}</pre>
+      <h4 class="text-xs font-medium text-gray-300">Raw Output</h4>
+      <pre class="whitespace-pre-wrap font-mono text-xs bg-white/[0.03] p-3 rounded border overflow-auto max-h-96">{@content}</pre>
     </div>
     """
   end
@@ -175,9 +175,9 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
   def html_preview(assigns) do
     ~H"""
     <div class="space-y-2">
-      <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">HTML Output</h4>
-      <div class="bg-white dark:bg-gray-800 border rounded p-3 max-h-96 overflow-auto">
-        <div class="prose prose-sm max-w-none dark:prose-invert">
+      <h4 class="text-xs font-medium text-gray-300">HTML Output</h4>
+      <div class="bg-white/[0.03] border rounded p-3 max-h-96 overflow-auto">
+        <div class="prose prose-sm max-w-none prose-invert">
           {Phoenix.HTML.raw(@content)}
         </div>
       </div>
@@ -196,9 +196,9 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
 
     ~H"""
     <div class="space-y-2">
-      <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300">Rendered Output</h4>
-      <div class="bg-white dark:bg-gray-800 border rounded p-3 max-h-96 overflow-auto">
-        <div class="prose prose-sm max-w-none dark:prose-invert">
+      <h4 class="text-xs font-medium text-gray-300">Rendered Output</h4>
+      <div class="bg-white/[0.03] border rounded p-3 max-h-96 overflow-auto">
+        <div class="prose prose-sm max-w-none prose-invert">
           <div class="whitespace-pre-wrap text-sm leading-relaxed">
             {Phoenix.HTML.raw(@highlighted_content)}
           </div>
@@ -233,7 +233,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
       String.replace(
         acc,
         variable_name,
-        "<mark class=\"bg-blue-100 dark:bg-blue-900 px-1 rounded\">#{variable_name}</mark>"
+        "<mark class=\"bg-blue-500/10 px-1 rounded\">#{variable_name}</mark>"
       )
     end)
   end
@@ -246,10 +246,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent do
     has_default = Map.has_key?(var_spec, "default")
 
     cond do
-      has_value -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      is_required -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-      has_default -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-      true -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      has_value -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      is_required -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      has_default -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      true -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
     end
   end
 

@@ -879,7 +879,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
   @spec render(term()) :: term()
   def render(%{view: :index} = assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 dark:from-gray-900 dark:to-indigo-900">
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 from-gray-950 to-indigo-900">
       <!-- Enhanced Header -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -946,7 +946,7 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="real_time" active_tab={@active_tab} label="Real-time" icon="📊" />
@@ -992,9 +992,9 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -1009,8 +1009,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Enhanced Diagnostic Controls -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Ultimate Diagnostic Controls
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1073,18 +1073,18 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
       </div>
       
     <!-- Recent Diagnostic Results -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Recent Diagnostic Results
         </h3>
         <div class="space-y-4">
           <%= for diagnostic <- Enum.take(@diagnostic_results, 3) do %>
-            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg border border-white/5">
               <div>
-                <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+                <h4 class="text-sm font-medium text-white">
                   Diagnostic Check - {format_timestamp(diagnostic.timestamp)}
                 </h4>
-                <p class="text-xs text-gray-500 dark:text-gray-400">
+                <p class="text-xs text-gray-400">
                   Score: {Float.round(diagnostic.overall_score, 1)}% •
                   Duration: {format_duration(diagnostic.duration_ms)} •
                   Issues: {length(diagnostic.anomalies_detected)}
@@ -1098,14 +1098,14 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                     :good -> "bg-blue-100 text-blue-800"
                     :warning -> "bg-yellow-100 text-yellow-800"
                     :critical -> "bg-red-100 text-red-800"
-                    _ -> "bg-gray-100 text-gray-800"
+                    _ -> "bg-gray-100 text-gray-200"
                   end
                 ]}>
                   {String.capitalize(to_string(diagnostic.overall_status))}
                 </span>
                 <.link
                   navigate={"/kernel/diagnostics/#{diagnostic.id}"}
-                  class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm"
+                  class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm"
                 >
                   View Details
                 </.link>
@@ -1122,24 +1122,24 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Real-time Metrics Dashboard -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📊 Real-time System Metrics
         </h3>
         
     <!-- System Load Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <%= for {metric, value} <- @real_time_metrics.system_load do %>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <span class="text-sm font-medium text-gray-300">
                   {String.replace(to_string(metric), "_", " ") |> String.capitalize()}
                 </span>
-                <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                <span class="text-sm font-bold text-indigo-400">
                   {format_metric_value(metric, value)}
                 </span>
               </div>
-              <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+              <div class="w-full bg-white/10 rounded-full h-2">
                 <div
                   class="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-300"
                   style={"width: #{min(100, value)}%"}
@@ -1153,11 +1153,11 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     <!-- Application Metrics -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <%= for {metric, value} <- @real_time_metrics.application_metrics do %>
-            <div class="text-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+            <div class="text-center p-4 bg-blue-50 bg-blue-500/10 rounded-lg">
+              <div class="text-2xl font-bold text-blue-400 mb-1">
                 {format_app_metric_value(metric, value)}
               </div>
-              <div class="text-sm text-blue-800 dark:text-blue-200">
+              <div class="text-sm text-blue-800 text-blue-300">
                 {String.replace(to_string(metric), "_", " ") |> String.capitalize()}
               </div>
             </div>
@@ -1172,19 +1172,19 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Predictive Health Analysis -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🔮 Predictive Health Analysis
         </h3>
 
         <%= if Map.get(@predictive_health_insights, :health_forecast) do %>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <%= for {timeframe, score} <- @predictive_health_insights.health_forecast do %>
-              <div class="text-center p-4 bg-purple-50 dark:bg-purple-900 rounded-lg">
-                <div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-1">
+              <div class="text-center p-4 bg-purple-50 bg-purple-500/10 rounded-lg">
+                <div class="text-2xl font-bold text-purple-400 mb-1">
                   {Float.round(score, 1)}%
                 </div>
-                <div class="text-sm text-purple-800 dark:text-purple-200">
+                <div class="text-sm text-purple-800 text-purple-300">
                   {String.replace(to_string(timeframe), "_", " ") |> String.capitalize()}
                 </div>
               </div>
@@ -1194,18 +1194,18 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
         <%= if Map.get(@predictive_health_insights, :risk_factors) do %>
           <div class="space-y-3">
-            <h4 class="font-medium text-gray-900 dark:text-white">Identified Risk Factors</h4>
+            <h4 class="font-medium text-white">Identified Risk Factors</h4>
             <%= for risk <- @predictive_health_insights.risk_factors do %>
-              <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900 rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-yellow-50 bg-yellow-500/10 rounded-lg">
                 <div>
-                  <span class="text-sm font-medium text-yellow-900 dark:text-yellow-100">
+                  <span class="text-sm font-medium text-yellow-900 text-yellow-300">
                     {String.replace(risk.factor, "_", " ") |> String.capitalize()}
                   </span>
-                  <p class="text-xs text-yellow-700 dark:text-yellow-300">
+                  <p class="text-xs text-yellow-300">
                     Timeline: {risk.timeline}
                   </p>
                 </div>
-                <span class="text-sm font-bold text-yellow-800 dark:text-yellow-200">
+                <span class="text-sm font-bold text-yellow-300">
                   {Float.round(risk.impact * 100, 1)}% impact
                 </span>
               </div>
@@ -1221,8 +1221,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Anomaly Detection Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🚨 Anomaly Detection System
         </h3>
         
@@ -1256,15 +1256,15 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         
     <!-- Active Anomalies -->
         <div class="space-y-4">
-          <h4 class="font-medium text-gray-900 dark:text-white">Active Anomalies</h4>
+          <h4 class="font-medium text-white">Active Anomalies</h4>
           <%= for anomaly <- @anomaly_detection.active_anomalies do %>
-            <div class="border border-red-200 dark:border-red-700 rounded-lg p-4 bg-red-50 dark:bg-red-900">
+            <div class="border border-red-200 border-red-700 rounded-lg p-4 bg-red-50 bg-red-500/10">
               <div class="flex items-center justify-between mb-2">
                 <div>
-                  <h5 class="text-sm font-medium text-red-900 dark:text-red-100">
+                  <h5 class="text-sm font-medium text-red-900 text-red-300">
                     {String.replace(anomaly.type, "_", " ") |> String.capitalize()}
                   </h5>
-                  <p class="text-xs text-red-700 dark:text-red-300">
+                  <p class="text-xs text-red-300">
                     Detected: {format_timestamp(anomaly.detected_at)} •
                     Confidence: {Float.round(anomaly.confidence * 100, 1)}%
                   </p>
@@ -1281,12 +1281,12 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
                   {String.capitalize(to_string(anomaly.severity))}
                 </span>
               </div>
-              <p class="text-sm text-red-800 dark:text-red-200 mb-3">
+              <p class="text-sm text-red-800 text-red-300 mb-3">
                 {anomaly.description}
               </p>
               <div class="flex flex-wrap gap-2">
                 <%= for action <- anomaly.suggested_actions do %>
-                  <button class="text-xs px-2 py-1 bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200 rounded hover:bg-red-200">
+                  <button class="text-xs px-2 py-1 bg-red-500/10 text-red-800 text-red-300 rounded hover:bg-red-200">
                     {action}
                   </button>
                 <% end %>
@@ -1303,24 +1303,24 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Self-Healing Operations -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           🩺 Self-Healing Operations
         </h3>
         
     <!-- Auto-healing Status -->
-        <div class="flex items-center justify-between mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div class="flex items-center justify-between mb-6 p-4 bg-white/[0.03] rounded-lg">
           <div class="flex items-center space-x-3">
             <span class={[
               "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
               if(@auto_healing_enabled,
-                do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                else: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
               )
             ]}>
               {if @auto_healing_enabled, do: "🟢 ENABLED", else: "⚪ DISABLED"}
             </span>
-            <span class="text-sm text-gray-700 dark:text-gray-300">
+            <span class="text-sm text-gray-300">
               Automatic Healing
             </span>
           </div>
@@ -1337,23 +1337,23 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     <!-- Active Healing Operations -->
         <%= if @active_diagnostic_operations != [] do %>
           <div class="space-y-4">
-            <h4 class="font-medium text-gray-900 dark:text-white">Active Operations</h4>
+            <h4 class="font-medium text-white">Active Operations</h4>
             <%= for operation <- @active_diagnostic_operations do %>
-              <div class="bg-blue-50 dark:bg-blue-900 rounded-lg p-4 border border-blue-200 dark:border-blue-700">
+              <div class="bg-blue-50 bg-blue-500/10 rounded-lg p-4 border border-blue-200 border-blue-700">
                 <div class="flex items-center justify-between mb-3">
                   <div>
-                    <span class="text-sm font-medium text-blue-900 dark:text-blue-100">
+                    <span class="text-sm font-medium text-blue-900 text-blue-300">
                       {operation.type} - {operation.id}
                     </span>
-                    <p class="text-xs text-blue-700 dark:text-blue-300">
+                    <p class="text-xs text-blue-300">
                       {Map.get(operation, :current_step, "Processing")}
                     </p>
                   </div>
-                  <span class="text-sm text-blue-700 dark:text-blue-300 font-bold">
+                  <span class="text-sm text-blue-300 font-bold">
                     {operation.progress}%
                   </span>
                 </div>
-                <div class="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-3">
+                <div class="w-full bg-blue-200 bg-blue-500/10 rounded-full h-3">
                   <div
                     class="bg-gradient-to-r from-blue-600 to-indigo-600 h-3 rounded-full transition-all duration-500"
                     style={"width: #{operation.progress}%"}
@@ -1373,8 +1373,8 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Reports -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           📋 Diagnostic Reports & Documentation
         </h3>
         
@@ -1389,14 +1389,14 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
           <button
             phx-click="export_diagnostic_data"
             phx-value-format="json"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
           >
             💾 Export JSON
           </button>
           <button
             phx-click="export_diagnostic_data"
             phx-value-format="csv"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
           >
             📄 Export CSV
           </button>
@@ -1404,22 +1404,22 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
         
     <!-- AI-Generated Insights -->
         <%= if Map.get(@ai_health_insights, :system_analysis) do %>
-          <div class="bg-purple-50 dark:bg-purple-900 rounded-lg p-4 border border-purple-200 dark:border-purple-700">
-            <h4 class="font-medium text-purple-900 dark:text-purple-100 mb-3">
+          <div class="bg-purple-50 bg-purple-500/10 rounded-lg p-4 border border-purple-200 border-purple-700">
+            <h4 class="font-medium text-purple-900 text-purple-300 mb-3">
               🤖 AI-Generated Health Insights
             </h4>
-            <p class="text-sm text-purple-800 dark:text-purple-200 mb-4">
+            <p class="text-sm text-purple-800 text-purple-300 mb-4">
               {@ai_health_insights.system_analysis.health_summary}
             </p>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">
+                <h5 class="text-sm font-medium text-purple-800 text-purple-300 mb-2">
                   Key Strengths
                 </h5>
                 <ul class="space-y-1">
                   <%= for strength <- @ai_health_insights.system_analysis.key_strengths do %>
-                    <li class="text-xs text-purple-700 dark:text-purple-300 flex items-center">
+                    <li class="text-xs text-purple-300 flex items-center">
                       <.icon name="hero-check-circle" class="w-3 h-3 mr-2" />
                       {strength}
                     </li>
@@ -1428,12 +1428,12 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
               </div>
 
               <div>
-                <h5 class="text-sm font-medium text-purple-800 dark:text-purple-200 mb-2">
+                <h5 class="text-sm font-medium text-purple-800 text-purple-300 mb-2">
                   Improvement Areas
                 </h5>
                 <ul class="space-y-1">
                   <%= for area <- @ai_health_insights.system_analysis.improvement_areas do %>
-                    <li class="text-xs text-purple-700 dark:text-purple-300 flex items-center">
+                    <li class="text-xs text-purple-300 flex items-center">
                       <.icon name="hero-light-bulb" class="w-3 h-3 mr-2" />
                       {area}
                     </li>
@@ -1452,19 +1452,19 @@ defmodule PrismaticWeb.KernelDiagnosticsEnhancedLive do
 
   defp enhanced_metric_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@title}</p>
+          <p class="text-sm font-medium text-gray-400">{@title}</p>
           <p class={[
             "text-2xl font-bold",
             case @color do
-              "green" -> "text-green-600 dark:text-green-400"
-              "blue" -> "text-blue-600 dark:text-blue-400"
-              "purple" -> "text-purple-600 dark:text-purple-400"
-              "yellow" -> "text-yellow-600 dark:text-yellow-400"
-              "red" -> "text-red-600 dark:text-red-400"
-              _ -> "text-gray-900 dark:text-white"
+              "green" -> "text-green-400"
+              "blue" -> "text-blue-400"
+              "purple" -> "text-purple-400"
+              "yellow" -> "text-yellow-400"
+              "red" -> "text-red-400"
+              _ -> "text-white"
             end
           ]}>
             {@value}

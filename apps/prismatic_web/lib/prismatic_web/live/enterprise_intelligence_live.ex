@@ -194,7 +194,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -216,16 +216,16 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               "flex items-center px-3 py-2 rounded-lg text-sm font-medium",
               case @operation_status do
                 :ready ->
-                  "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200"
+                  "bg-gray-100 text-gray-300 bg-white/5 text-gray-200"
 
                 :active ->
-                  "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 animate-pulse"
+                  "bg-green-100 text-green-800 bg-green-500/10 text-green-300 animate-pulse"
 
                 :completed ->
-                  "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                  "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                 :cancelled ->
-                  "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                  "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
               end
             ]}>
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             <button
               phx-click="refresh_charts"
-              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200 dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:focus:ring-indigo-800"
+              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-4 py-2 transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-800"
             >
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -255,17 +255,17 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         </div>
         
     <!-- Target and Operation Info -->
-        <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
+        <div class="mt-4 flex items-center flex-wrap gap-4 text-sm text-gray-400">
           <div class="flex items-center">
             <span class="font-semibold mr-2">Target:</span>
-            <span class="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded">
+            <span class="px-2 py-1 bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 rounded">
               {@target_name}
             </span>
           </div>
           <%= if @operation_id do %>
             <div class="flex items-center">
               <span class="font-semibold mr-2">Operation ID:</span>
-              <span class="font-mono text-indigo-600 dark:text-indigo-400">{@operation_id}</span>
+              <span class="font-mono text-indigo-400">{@operation_id}</span>
             </div>
           <% end %>
         </div>
@@ -273,19 +273,19 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Operation Progress Bar -->
         <%= if @operation_status == :active do %>
           <div class="mt-6">
-            <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+            <div class="flex items-center justify-between text-sm text-gray-400 mb-2">
               <span>Operation Progress</span>
               <span>{@operation_progress}%</span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div class="w-full bg-white/10 rounded-full h-2">
               <div
-                class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500"
+                class="bg-indigo-600 bg-indigo-500 h-2 rounded-full transition-all duration-500"
                 style={"width: #{@operation_progress}%"}
               >
               </div>
             </div>
             <%= if Map.get(assigns, :current_stage) do %>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-sm text-gray-400">
                 Current Stage: {@current_stage}
               </p>
             <% end %>
@@ -298,14 +298,14 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         
     <!-- Financial Intelligence Operational Control Panel -->
         <%= if @operation_status in [:ready, :cancelled] do %>
-          <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6 mb-8">
+            <h3 class="text-lg font-semibold text-white mb-4">
               Deploy Financial Intelligence Operation
             </h3>
             <form phx-submit="start_financial_intelligence" class="space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label for="target_name" class="block text-sm font-medium text-gray-700 mb-1">
+                  <label for="target_name" class="block text-sm font-medium text-gray-300 mb-1">
                     Target Name
                   </label>
                   <input
@@ -313,19 +313,19 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                     id="target_name"
                     name="financial[target_name]"
                     value={@target_name}
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     placeholder="e.g., Vít Kalvoda"
                     required
                   />
                 </div>
                 <div>
-                  <label for="analysis_scope" class="block text-sm font-medium text-gray-700 mb-1">
+                  <label for="analysis_scope" class="block text-sm font-medium text-gray-300 mb-1">
                     Analysis Scope
                   </label>
                   <select
                     id="analysis_scope"
                     name="financial[analysis_scope]"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="comprehensive">Comprehensive Analysis</option>
                     <option value="standard">Standard Analysis</option>
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">
                   Intelligence Modules
                 </label>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -447,7 +447,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
           <!-- Financial Intelligence Summary Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Investment Analysis Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Capital Sources</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {get_in(@intelligence_results, [:investment_analysis, :identified_sources]) || 3}
                   </p>
                   <p class="text-xs font-medium text-green-600">Verified Sources</p>
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Business Transition Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
@@ -498,7 +498,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Transition Score</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {get_in(@intelligence_results, [:business_transition, :transition_score]) || "87%"}
                   </p>
                   <p class="text-xs font-medium text-blue-600">OVB → Restaurant</p>
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Risk Assessment Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Risk Level</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {get_in(@intelligence_results, [:risk_assessment, :overall_risk]) || "Medium"}
                   </p>
                   <p class="text-xs font-medium text-yellow-600">Financial Profile</p>
@@ -537,7 +537,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Czech Registry Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Registry Entities</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {get_in(@intelligence_results, [:czech_registry_data, :entities_found]) || 2}
                   </p>
                   <p class="text-xs font-medium text-purple-600">ARES Database</p>
@@ -570,9 +570,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
     <!-- Real-time Financial Charts Dashboard -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <!-- Financial Timeline Chart -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Financial Timeline Analysis</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">Financial Timeline Analysis</h3>
                 <p class="text-sm text-gray-600">OVB employment to restaurant ownership transition</p>
               </div>
               <div class="p-6">
@@ -583,9 +583,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Investment Flow Chart -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Investment Flow Analysis</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">Investment Flow Analysis</h3>
                 <p class="text-sm text-gray-600">Capital sources and deployment patterns</p>
               </div>
               <div class="p-6">
@@ -596,9 +596,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Risk Assessment Radar -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Risk Assessment Matrix</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">Risk Assessment Matrix</h3>
                 <p class="text-sm text-gray-600">Multi-dimensional risk analysis</p>
               </div>
               <div class="p-6">
@@ -609,9 +609,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             
     <!-- Business Performance Projection -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900">Business Performance Projection</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-semibold text-white">Business Performance Projection</h3>
                 <p class="text-sm text-gray-600">Revenue forecasting and trend analysis</p>
               </div>
               <div class="p-6">
@@ -629,9 +629,9 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
         
     <!-- Active Operation Monitoring Panel -->
         <%= if @operation_status == :active do %>
-          <div class="bg-white shadow-lg rounded-lg border border-gray-200 p-6 mb-8">
+          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 p-6 mb-8">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-semibold text-gray-900">
+              <h3 class="text-lg font-semibold text-white">
                 Active Financial Intelligence Operation
               </h3>
               <button
@@ -643,20 +643,20 @@ defmodule PrismaticWeb.EnterpriseIntelligenceLive do
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div class="col-span-2">
-                <h4 class="text-sm font-medium text-gray-700 mb-2">Operation Status</h4>
-                <div class="bg-gray-50 rounded-lg p-4">
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Operation Status</h4>
+                <div class="bg-white/[0.03] rounded-lg p-4">
                   <div class="flex items-center">
                     <div class="flex-shrink-0 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span class="ml-3 text-sm text-gray-900">
+                    <span class="ml-3 text-sm text-white">
                       {Map.get(assigns, :current_stage, "Initializing financial intelligence modules...")}
                     </span>
                   </div>
                 </div>
               </div>
               <div>
-                <h4 class="text-sm font-medium text-gray-700 mb-2">Progress</h4>
+                <h4 class="text-sm font-medium text-gray-300 mb-2">Progress</h4>
                 <div class="text-3xl font-bold text-indigo-600">{@operation_progress}%</div>
-                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                <div class="w-full bg-white/10 rounded-full h-2 mt-2">
                   <div
                     class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
                     style={"width: #{@operation_progress}%"}

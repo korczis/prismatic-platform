@@ -150,16 +150,16 @@ defmodule PrismaticWeb.System.HealthLive do
     ~H"""
     <div class="space-y-6">
       <!-- Header with self-awareness status -->
-      <div class="bg-white dark:bg-gray-900 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
           <div class="flex items-center justify-between">
-            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">
+            <h2 class="text-xl font-semibold text-gray-200">
               System Health Monitor
             </h2>
 
             <div class="flex items-center space-x-4">
               <div class="flex items-center space-x-2">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Self-Aware:</span>
+                <span class="text-sm text-gray-400">Self-Aware:</span>
                 <span class={"px-2 py-1 text-xs font-medium rounded-full #{if @self_aware?, do: "bg-green-100 text-green-800", else: "bg-red-100 text-red-800"}"}>
                   {if @self_aware?, do: "YES", else: "NO"}
                 </span>
@@ -185,24 +185,24 @@ defmodule PrismaticWeb.System.HealthLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Left: Traffic Lights -->
             <div>
-              <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200 mb-4">
+              <h3 class="text-lg font-medium text-gray-200 mb-4">
                 Health Checks
               </h3>
 
               <div :if={@last_test} class="space-y-3">
                 <div
                   :for={check <- @last_test.checks}
-                  class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                  class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg"
                 >
                   <div class="flex items-center space-x-3">
                     <div class={"w-3 h-3 rounded-full #{if check.ok?, do: "bg-green-500", else: "bg-red-500"}"} />
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span class="text-sm font-medium text-gray-300">
                       {String.replace(check.name, "_", " ") |> String.capitalize()}
                     </span>
                   </div>
 
                   <div class="flex items-center space-x-2">
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {format_duration(check.duration_ms)}
                     </span>
                     <.icon
@@ -213,17 +213,17 @@ defmodule PrismaticWeb.System.HealthLive do
                 </div>
               </div>
 
-              <div :if={!@last_test} class="text-center py-8 text-gray-500 dark:text-gray-400">
+              <div :if={!@last_test} class="text-center py-8 text-gray-400">
                 No health checks have been run yet.
               </div>
               
     <!-- Overall Status -->
               <div
                 :if={@health_summary.status != :unknown}
-                class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                class="mt-4 p-4 bg-white/[0.03] rounded-lg"
               >
                 <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <span class="text-sm font-medium text-gray-300">
                     Overall Status
                   </span>
                   <div class="flex items-center space-x-2">
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.System.HealthLive do
                     </span>
                   </div>
                 </div>
-                <p class="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                <p class="mt-2 text-xs text-gray-400">
                   {@health_summary.message}
                 </p>
               </div>
@@ -244,41 +244,41 @@ defmodule PrismaticWeb.System.HealthLive do
             
     <!-- Right: Test Details -->
             <div>
-              <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200 mb-4">
+              <h3 class="text-lg font-medium text-gray-200 mb-4">
                 Last Test Details
               </h3>
 
               <div :if={@last_test} class="space-y-2">
-                <div class="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Timestamp</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-gray-200">
+                <div class="flex justify-between py-2 border-b border-white/5">
+                  <span class="text-sm text-gray-400">Timestamp</span>
+                  <span class="text-sm font-medium text-gray-200">
                     {format_timestamp(@last_test.timestamp)}
                   </span>
                 </div>
 
-                <div class="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Duration</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-gray-200">
+                <div class="flex justify-between py-2 border-b border-white/5">
+                  <span class="text-sm text-gray-400">Duration</span>
+                  <span class="text-sm font-medium text-gray-200">
                     {format_duration(@last_test.duration_ms)}
                   </span>
                 </div>
 
-                <div class="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Total Checks</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-gray-200">
+                <div class="flex justify-between py-2 border-b border-white/5">
+                  <span class="text-sm text-gray-400">Total Checks</span>
+                  <span class="text-sm font-medium text-gray-200">
                     {length(@last_test.checks)}
                   </span>
                 </div>
 
                 <div class="flex justify-between py-2">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Failed Checks</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-gray-200">
+                  <span class="text-sm text-gray-400">Failed Checks</span>
+                  <span class="text-sm font-medium text-gray-200">
                     {Enum.count(@last_test.checks, &(not &1.ok?))}
                   </span>
                 </div>
               </div>
 
-              <div :if={!@last_test} class="text-center py-8 text-gray-500 dark:text-gray-400">
+              <div :if={!@last_test} class="text-center py-8 text-gray-400">
                 No test details available.
               </div>
             </div>
@@ -287,40 +287,40 @@ defmodule PrismaticWeb.System.HealthLive do
       </div>
       
     <!-- Recent Self-Tests Table -->
-      <div class="bg-white dark:bg-gray-900 rounded-lg shadow">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-medium text-gray-800 dark:text-gray-200">
+      <div class="bg-gray-950 rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h3 class="text-lg font-medium text-gray-200">
             Recent Self-Tests
           </h3>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-800">
+            <thead class="bg-white/[0.03]">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Timestamp
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Duration
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Verdict
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Failed Checks
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Details
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr :for={test <- @test_history} class="hover:bg-gray-50 dark:hover:bg-gray-800">
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+            <tbody class="divide-y divide-white/5">
+              <tr :for={test <- @test_history} class="hover:bg-white/5">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {format_timestamp(test.timestamp)}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {format_duration(test.duration_ms)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -328,13 +328,13 @@ defmodule PrismaticWeb.System.HealthLive do
                     {String.upcase(to_string(test.verdict))}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                   {Enum.count(test.checks, &(not &1.ok?))} / {length(test.checks)}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <button
                     phx-click={JS.toggle(to: "#test-details-#{test.timestamp |> DateTime.to_unix()}")}
-                    class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                    class="text-blue-600 hover:text-blue-400 hover:text-blue-300"
                   >
                     <.icon name="hero-eye" class="w-4 h-4" />
                   </button>
@@ -343,18 +343,18 @@ defmodule PrismaticWeb.System.HealthLive do
               <tr
                 :for={test <- @test_history}
                 id={"test-details-#{test.timestamp |> DateTime.to_unix()}"}
-                class="hidden bg-gray-50 dark:bg-gray-800"
+                class="hidden bg-white/[0.03]"
               >
                 <td colspan="5" class="px-6 py-4">
                   <div class="space-y-2">
                     <div :for={check <- test.checks} class="flex items-center space-x-2 text-sm">
                       <div class={"w-2 h-2 rounded-full #{if check.ok?, do: "bg-green-500", else: "bg-red-500"}"} />
                       <span class="font-medium">{check.name}:</span>
-                      <span :if={check.ok?} class="text-green-600 dark:text-green-400">OK</span>
-                      <span :if={!check.ok?} class="text-red-600 dark:text-red-400">
+                      <span :if={check.ok?} class="text-green-400">OK</span>
+                      <span :if={!check.ok?} class="text-red-400">
                         {inspect(check.details)}
                       </span>
-                      <span class="text-gray-500 dark:text-gray-400">
+                      <span class="text-gray-400">
                         ({format_duration(check.duration_ms)})
                       </span>
                     </div>
@@ -364,7 +364,7 @@ defmodule PrismaticWeb.System.HealthLive do
             </tbody>
           </table>
 
-          <div :if={@test_history == []} class="text-center py-8 text-gray-500 dark:text-gray-400">
+          <div :if={@test_history == []} class="text-center py-8 text-gray-400">
             No test history available yet.
           </div>
         </div>

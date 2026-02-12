@@ -187,11 +187,11 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Mycelial Bridge Dashboard
           </h1>
           <.health_indicator health={get_overall_health(@bridge_health)} />
@@ -300,8 +300,8 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </div>
         
     <!-- Editor Status Grid -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-          <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Editor Connections</h2>
+        <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4 text-white">Editor Connections</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <%= for {editor, status} <- get_editors(@bridge_status) do %>
               <.editor_card
@@ -317,8 +317,8 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <!-- Two Column Layout: Emergence + History -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Emergent Patterns -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -331,7 +331,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             </h2>
             <div class="space-y-3 max-h-64 overflow-y-auto">
               <%= if Enum.empty?(@emergent_patterns) do %>
-                <p class="text-gray-500 dark:text-gray-400 text-center py-8">
+                <p class="text-gray-400 text-center py-8">
                   No emergent patterns detected yet
                 </p>
               <% else %>
@@ -343,8 +343,8 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </div>
           
     <!-- Propagation History -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
               <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
             </h2>
             <div class="space-y-2 max-h-64 overflow-y-auto">
               <%= if Enum.empty?(@propagation_history) do %>
-                <p class="text-gray-500 dark:text-gray-400 text-center py-8">
+                <p class="text-gray-400 text-center py-8">
                   No propagations recorded yet
                 </p>
               <% else %>
@@ -371,14 +371,14 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         
     <!-- Selected Editor Detail (if selected) -->
         <%= if @selected_editor do %>
-          <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="mt-6 bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 class="text-xl font-bold text-white">
                 {@selected_editor |> to_string() |> String.replace("_", " ") |> String.capitalize()} Details
               </h2>
               <button
                 phx-click="clear_selection"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -394,7 +394,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
       <% end %>
       
     <!-- Footer -->
-      <div class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+      <div class="mt-6 text-center text-sm text-gray-400">
         Last refresh: {format_time(@last_refresh)}
       </div>
     </div>
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     assigns = assign(assigns, color: color, label: label)
 
     ~H"""
-    <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
+    <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-#{@color}-100 text-#{@color}-800 bg-#{@color}-900 text-#{@color}-200"}>
       <span class={"w-2 h-2 mr-2 rounded-full bg-#{@color}-500 #{if @health == :healthy, do: "animate-pulse", else: ""}"}>
       </span>
       {@label}
@@ -425,12 +425,12 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Status Card
   defp status_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-sm text-gray-500 dark:text-gray-400">{@title}</span>
+        <span class="text-sm text-gray-400">{@title}</span>
         <.card_icon icon={@icon} color={@color} />
       </div>
-      <p class={"text-2xl font-bold text-#{@color}-600 dark:text-#{@color}-400 truncate"}>
+      <p class={"text-2xl font-bold text-#{@color}-600 text-#{@color}-400 truncate"}>
         {@value}
       </p>
     </div>
@@ -440,9 +440,9 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Metric Card
   defp metric_card(assigns) do
     ~H"""
-    <div class={"p-4 rounded-lg bg-#{@color}-50 dark:bg-#{@color}-900/20 border border-#{@color}-200 dark:border-#{@color}-800"}>
-      <div class="text-sm text-gray-600 dark:text-gray-400">{@title}</div>
-      <div class={"text-2xl font-bold text-#{@color}-600 dark:text-#{@color}-400 mt-1"}>
+    <div class={"p-4 rounded-lg bg-#{@color}-50 bg-#{@color}-900/20 border border-#{@color}-200 border-#{@color}-800"}>
+      <div class="text-sm text-gray-400">{@title}</div>
+      <div class={"text-2xl font-bold text-#{@color}-600 text-#{@color}-400 mt-1"}>
         {@value}
       </div>
     </div>
@@ -455,15 +455,15 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     <div
       phx-click={@on_click}
       phx-value-editor={@editor}
-      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 dark:bg-blue-900/20", else: "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800"}"}
+      class={"p-4 rounded-lg border-2 cursor-pointer transition-all #{if @selected, do: "border-blue-500 bg-blue-50 bg-blue-500/10/20", else: "border-white/5 hover:border-white/10 bg-white/[0.03]"}"}
     >
       <div class="flex items-center justify-between mb-2">
-        <span class="font-semibold text-gray-900 dark:text-white capitalize">
+        <span class="font-semibold text-white capitalize">
           {@editor |> to_string() |> String.replace("_", " ")}
         </span>
         <.connection_badge connected={Map.get(@status, :connected)} />
       </div>
-      <div class="text-sm text-gray-500 dark:text-gray-400">
+      <div class="text-sm text-gray-400">
         <div>Synced: {Map.get(@status, :patterns_synced, 0)} patterns</div>
         <div>
           Health: <span class={health_text_color(Map.get(@status, :health))}>{Map.get(@status, :health, "unknown")}</span>
@@ -477,11 +477,11 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp connection_badge(assigns) do
     ~H"""
     <%= if @connected do %>
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
         <span class="w-1.5 h-1.5 mr-1 rounded-full bg-green-500 animate-pulse"></span> Connected
       </span>
     <% else %>
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
         <span class="w-1.5 h-1.5 mr-1 rounded-full bg-gray-500"></span> Disconnected
       </span>
     <% end %>
@@ -491,17 +491,17 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Pattern Card
   defp pattern_card(assigns) do
     ~H"""
-    <div class="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
+    <div class="p-3 rounded-lg bg-purple-50 bg-purple-500/10/20 border border-purple-500/20">
       <div class="flex items-center justify-between">
-        <span class="font-medium text-purple-800 dark:text-purple-200 capitalize">
+        <span class="font-medium text-purple-800 text-purple-300 capitalize">
           {Map.get(@pattern, :type) |> to_string() |> String.replace("_", " ")}
         </span>
-        <span class="text-xs text-purple-600 dark:text-purple-400">
+        <span class="text-xs text-purple-400">
           {format_confidence(Map.get(@pattern, :confidence))}
         </span>
       </div>
       <%= if Map.get(@pattern, :description) do %>
-        <p class="text-sm text-purple-700 dark:text-purple-300 mt-1">
+        <p class="text-sm text-purple-300 mt-1">
           {Map.get(@pattern, :description)}
         </p>
       <% end %>
@@ -512,12 +512,12 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Propagation Entry
   defp propagation_entry(assigns) do
     ~H"""
-    <div class="p-2 rounded bg-gray-50 dark:bg-gray-700 flex items-center justify-between">
+    <div class="p-2 rounded bg-white/[0.03] flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="text-xs text-gray-500 dark:text-gray-400">
+        <span class="text-xs text-gray-400">
           {format_time(Map.get(@entry, :timestamp, Map.get(@entry, "timestamp")))}
         </span>
-        <span class="font-medium text-gray-900 dark:text-white capitalize">
+        <span class="font-medium text-white capitalize">
           {Map.get(@entry, :pattern_type, Map.get(@entry, "pattern_type")) |> to_string() |> String.replace("_", " ")}
         </span>
       </div>
@@ -533,18 +533,18 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     ~H"""
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Configuration</h3>
+        <h3 class="text-sm font-medium text-gray-400 mb-2">Configuration</h3>
         <dl class="space-y-1">
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Enabled</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :enabled) |> to_string()}</dd>
+            <dt class="text-sm text-gray-300">Enabled</dt>
+            <dd class="text-sm font-medium text-white">{Map.get(@status, :enabled) |> to_string()}</dd>
           </div>
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Connected</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :connected) |> to_string()}</dd>
+            <dt class="text-sm text-gray-300">Connected</dt>
+            <dd class="text-sm font-medium text-white">{Map.get(@status, :connected) |> to_string()}</dd>
           </div>
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Health</dt>
+            <dt class="text-sm text-gray-300">Health</dt>
             <dd class={"text-sm font-medium #{health_text_color(Map.get(@status, :health))}"}>
               {Map.get(@status, :health, "unknown")}
             </dd>
@@ -552,19 +552,19 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
         </dl>
       </div>
       <div>
-        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Statistics</h3>
+        <h3 class="text-sm font-medium text-gray-400 mb-2">Statistics</h3>
         <dl class="space-y-1">
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Patterns Synced</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :patterns_synced, 0)}</dd>
+            <dt class="text-sm text-gray-300">Patterns Synced</dt>
+            <dd class="text-sm font-medium text-white">{Map.get(@status, :patterns_synced, 0)}</dd>
           </div>
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Error Count</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">{Map.get(@status, :error_count, 0)}</dd>
+            <dt class="text-sm text-gray-300">Error Count</dt>
+            <dd class="text-sm font-medium text-white">{Map.get(@status, :error_count, 0)}</dd>
           </div>
           <div class="flex justify-between">
-            <dt class="text-sm text-gray-600 dark:text-gray-300">Last Sync</dt>
-            <dd class="text-sm font-medium text-gray-900 dark:text-white">
+            <dt class="text-sm text-gray-300">Last Sync</dt>
+            <dd class="text-sm font-medium text-white">
               {format_time(Map.get(@status, :last_sync))}
             </dd>
           </div>
@@ -577,11 +577,11 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   # Component: Card Icon
   defp card_icon(assigns) do
     ~H"""
-    <div class={"p-2 rounded-lg bg-#{@color}-100 dark:bg-#{@color}-900"}>
+    <div class={"p-2 rounded-lg bg-#{@color}-100 bg-#{@color}-900"}>
       <%= case @icon do %>
         <% "server" -> %>
           <svg
-            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </svg>
         <% "clock" -> %>
           <svg
-            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -609,7 +609,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </svg>
         <% "queue" -> %>
           <svg
-            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -618,7 +618,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </svg>
         <% "sparkles" -> %>
           <svg
-            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -632,7 +632,7 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
           </svg>
         <% _ -> %>
           <svg
-            class={"w-5 h-5 text-#{@color}-600 dark:text-#{@color}-400"}
+            class={"w-5 h-5 text-#{@color}-600 text-#{@color}-400"}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -656,12 +656,12 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
   defp get_editors(nil), do: []
   defp get_editors(status), do: Map.get(status, :editors) || []
 
-  defp health_text_color(:healthy), do: "text-green-600 dark:text-green-400"
-  defp health_text_color(:degraded), do: "text-yellow-600 dark:text-yellow-400"
-  defp health_text_color(:unhealthy), do: "text-red-600 dark:text-red-400"
-  defp health_text_color(:disabled), do: "text-gray-500 dark:text-gray-400"
-  defp health_text_color(:disconnected), do: "text-gray-500 dark:text-gray-400"
-  defp health_text_color(_), do: "text-gray-600 dark:text-gray-300"
+  defp health_text_color(:healthy), do: "text-green-400"
+  defp health_text_color(:degraded), do: "text-yellow-400"
+  defp health_text_color(:unhealthy), do: "text-red-400"
+  defp health_text_color(:disabled), do: "text-gray-400"
+  defp health_text_color(:disconnected), do: "text-gray-400"
+  defp health_text_color(_), do: "text-gray-300"
 
   defp propagation_result_class(entry) do
     results = Map.get(entry, :results) || []
@@ -669,9 +669,9 @@ defmodule PrismaticWeb.MycelialBridgeDashboardLive do
     failed = Enum.count(results, fn {_, r} -> r != :ok end)
 
     cond do
-      failed == 0 -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      failed == total -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-      true -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+      failed == 0 -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      failed == total -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      true -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
     end
   end
 

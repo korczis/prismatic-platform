@@ -50,7 +50,7 @@ defmodule PrismaticWeb.Components.SyncButton do
           "inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium text-white rounded-lg transition-all duration-200",
           @syncing && "bg-blue-400 cursor-not-allowed opacity-75",
           !@syncing &&
-            "bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            "bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
         ]}
         aria-label={if @syncing, do: "Sync in progress", else: "Start synchronization"}
       >
@@ -89,21 +89,21 @@ defmodule PrismaticWeb.Components.SyncButton do
     <!-- Progress indicator (appears below button when syncing) -->
       <div
         :if={@syncing && @progress}
-        class="mt-3 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4 animate-slide-down"
+        class="mt-3 w-80 bg-white/[0.03] border border-white/5 rounded-lg shadow-lg p-4 animate-slide-down"
         role="status"
         aria-live="polite"
       >
         <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <span class="text-sm font-medium text-gray-300">
             {@progress.status || "Processing..."}
           </span>
-          <span class="text-sm text-gray-500 dark:text-gray-400">
+          <span class="text-sm text-gray-400">
             {format_progress_text(@progress)}
           </span>
         </div>
         
     <!-- Progress bar -->
-        <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 overflow-hidden">
+        <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5 overflow-hidden">
           <div
             class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
             style={"width: #{@progress.percent || 0}%"}
@@ -118,7 +118,7 @@ defmodule PrismaticWeb.Components.SyncButton do
     <!-- Detailed stats -->
         <div
           :if={@progress.current && @progress.total}
-          class="mt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
+          class="mt-2 flex items-center justify-between text-xs text-gray-400"
         >
           <span>
             {@progress.current |> format_number()} / {@progress.total |> format_number()} items

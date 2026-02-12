@@ -470,15 +470,15 @@ defmodule PrismaticWeb.InvestigationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div class="bg-white dark:bg-gray-800 shadow">
+    <div class="min-h-screen bg-gray-950">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🔍 Investigation Platform
               </h1>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Corporate network analysis & anomaly detection
               </p>
             </div>
@@ -495,14 +495,14 @@ defmodule PrismaticWeb.InvestigationLive do
 
       <%= if @creating do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4 text-white">
               Create New Investigation
             </h2>
 
             <form id="create-investigation-form" phx-submit="create_investigation" class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">
                   Investigation Name
                 </label>
                 <input
@@ -510,13 +510,13 @@ defmodule PrismaticWeb.InvestigationLive do
                   type="text"
                   name="name"
                   required
-                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                   placeholder="e.g., Shell Company Network Analysis"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label class="block text-sm font-medium text-gray-300 mb-2">
                   Primary Subject (IČO)
                 </label>
                 <input
@@ -524,7 +524,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   type="text"
                   name="subject"
                   required
-                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  class="w-full px-3 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                   placeholder="e.g., 12345678"
                 />
               </div>
@@ -572,7 +572,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   id="create-investigation-cancel"
                   type="button"
                   phx-click="toggle_create_form"
-                  class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
+                  class="px-4 py-2 bg-gray-300 text-gray-300 rounded-lg hover:bg-gray-400"
                 >
                   Cancel
                 </button>
@@ -584,13 +584,13 @@ defmodule PrismaticWeb.InvestigationLive do
 
       <%= if @active_investigation do %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
               <div>
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+                <h2 class="text-xl font-semibold text-white">
                   Investigation: {@active_investigation}
                 </h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   {length(@findings)} findings | {length(@anomalies)} anomalies detected
                 </p>
               </div>
@@ -636,8 +636,8 @@ defmodule PrismaticWeb.InvestigationLive do
             </div>
           </div>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4 text-white">
               Investigation Phases
             </h3>
 
@@ -650,9 +650,9 @@ defmodule PrismaticWeb.InvestigationLive do
                 class={[
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "initialization", false),
-                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    do: "bg-white/5 text-gray-400 cursor-not-allowed",
                     else:
-                      "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800"
+                      "bg-blue-500/10 text-blue-300 hover:bg-blue-200 hover:bg-blue-800"
                   )
                 ]}
               >
@@ -691,9 +691,9 @@ defmodule PrismaticWeb.InvestigationLive do
                 class={[
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "ingest_normalization", false),
-                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    do: "bg-white/5 text-gray-400 cursor-not-allowed",
                     else:
-                      "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800"
+                      "bg-green-500/10 text-green-300 hover:bg-green-200 hover:bg-green-800"
                   )
                 ]}
               >
@@ -732,9 +732,9 @@ defmodule PrismaticWeb.InvestigationLive do
                 class={[
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "linkage_analysis", false),
-                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
+                    do: "bg-white/5 text-gray-400 cursor-not-allowed",
                     else:
-                      "bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800"
+                      "bg-yellow-500/10 text-yellow-300 hover:bg-yellow-200 hover:bg-yellow-800"
                   )
                 ]}
               >
@@ -773,8 +773,8 @@ defmodule PrismaticWeb.InvestigationLive do
                 class={[
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "anomaly_detection", false),
-                    do: "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed",
-                    else: "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800"
+                    do: "bg-white/5 text-gray-400 cursor-not-allowed",
+                    else: "bg-red-500/10 text-red-300 hover:bg-red-200 hover:bg-red-800"
                   )
                 ]}
               >
@@ -808,15 +808,15 @@ defmodule PrismaticWeb.InvestigationLive do
           </div>
 
           <%= if @anomalies != [] do %>
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h3 class="text-lg font-semibold mb-4 text-white">
                 🚨 Detected Anomalies
               </h3>
 
               <div class="space-y-3">
                 <%= for finding <- @anomalies do %>
                   <% anomaly = finding.content.anomaly %>
-                  <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-r-lg">
+                  <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/10/20 p-4 rounded-r-lg">
                     <div class="flex items-start justify-between">
                       <div class="flex-1">
                         <div class="flex items-center gap-2 mb-2">
@@ -826,19 +826,19 @@ defmodule PrismaticWeb.InvestigationLive do
                           ]}>
                             {anomaly.severity}
                           </span>
-                          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          <span class="text-sm font-medium text-gray-300">
                             {anomaly.type}
                           </span>
-                          <span class="text-sm text-gray-500 dark:text-gray-400">
+                          <span class="text-sm text-gray-400">
                             Score: {Float.round(anomaly.score, 2)}
                           </span>
                         </div>
 
-                        <p class="text-sm text-gray-900 dark:text-white mb-2">
+                        <p class="text-sm text-white mb-2">
                           {anomaly.description}
                         </p>
 
-                        <p class="text-xs text-gray-600 dark:text-gray-400 italic">
+                        <p class="text-xs text-gray-400 italic">
                           Alternative: {anomaly.alternative_explanation}
                         </p>
                       </div>
@@ -849,14 +849,14 @@ defmodule PrismaticWeb.InvestigationLive do
             </div>
           <% end %>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h3 class="text-lg font-semibold mb-4 text-white">
               📊 Investigation Findings Stream
             </h3>
 
             <div class="space-y-2 max-h-96 overflow-y-auto">
               <%= for finding <- Enum.take(@findings, 50) do %>
-                <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors">
+                <div class="border border-white/5 rounded-lg p-3 hover:bg-white/5 hover:bg-gray-750 transition-colors">
                   <div class="flex items-center gap-2 mb-1">
                     <span class={[
                       "px-2 py-1 text-xs font-semibold rounded",
@@ -864,12 +864,12 @@ defmodule PrismaticWeb.InvestigationLive do
                     ]}>
                       {finding.type}
                     </span>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">
+                    <span class="text-xs text-gray-400">
                       {format_timestamp(finding.created_at)}
                     </span>
                   </div>
 
-                  <p class="text-sm text-gray-900 dark:text-white">
+                  <p class="text-sm text-white">
                     {summarize_finding(finding)}
                   </p>
                 </div>
@@ -879,7 +879,7 @@ defmodule PrismaticWeb.InvestigationLive do
         </div>
       <% else %>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-gray-400">
             <p class="text-lg mb-4">No active investigation selected</p>
             <p class="text-sm">Create a new investigation to begin analysis</p>
           </div>
@@ -891,14 +891,14 @@ defmodule PrismaticWeb.InvestigationLive do
 
   defp severity_class(:critical), do: "bg-red-600 text-white"
   defp severity_class(:high), do: "bg-orange-500 text-white"
-  defp severity_class(:medium), do: "bg-yellow-500 text-gray-900"
+  defp severity_class(:medium), do: "bg-yellow-500 text-white"
   defp severity_class(:low), do: "bg-blue-500 text-white"
   defp severity_class(_), do: "bg-gray-500 text-white"
 
-  defp frame_type_class(:anomaly), do: "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300"
-  defp frame_type_class(:data), do: "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
-  defp frame_type_class(:result), do: "bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300"
-  defp frame_type_class(_), do: "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+  defp frame_type_class(:anomaly), do: "bg-red-500/10 text-red-300"
+  defp frame_type_class(:data), do: "bg-blue-500/10 text-blue-300"
+  defp frame_type_class(:result), do: "bg-green-500/10 text-green-300"
+  defp frame_type_class(_), do: "bg-white/5 text-gray-300"
 
   defp format_timestamp(dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S")

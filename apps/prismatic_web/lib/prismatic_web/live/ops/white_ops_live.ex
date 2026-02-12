@@ -203,25 +203,25 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
                 navigate="/ops"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center space-x-2">
+                <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
                   <.icon name="hero-sun" class="h-6 w-6" />
                   <span>White Ops Command</span>
                 </h1>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                <p class="text-sm text-gray-300 mt-1">
                   Ethical intelligence operations within legal frameworks
                 </p>
               </div>
@@ -235,7 +235,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                 Society: {society_status_text(@society_status)}
               </span>
 
-              <div class="text-sm text-gray-500 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 History: {@execution_history |> length()} ops
               </div>
             </div>
@@ -248,8 +248,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Applications List -->
           <div class="lg:col-span-1">
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 Applications
               </h2>
 
@@ -262,23 +262,23 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                       "w-full text-left p-3 rounded-lg transition-colors",
                       "flex items-center space-x-3",
                       if(@selected_app && @selected_app.id == app.id,
-                        do: "bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700",
-                        else: "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        do: "bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700",
+                        else: "hover:bg-white/5 border border-white/5"
                       )
                     ]}
                   >
-                    <div class={"p-2 rounded-lg bg-#{app.color}-100 dark:bg-#{app.color}-900"}>
+                    <div class={"p-2 rounded-lg bg-#{app.color}-100 bg-#{app.color}-900"}>
                       <.icon
                         name={app.icon}
-                        class={"h-5 w-5 text-#{app.color}-600 dark:text-#{app.color}-400"}
+                        class={"h-5 w-5 text-#{app.color}-600 text-#{app.color}-400"}
                       />
                     </div>
 
                     <div class="flex-1">
-                      <div class="font-medium text-gray-900 dark:text-white">
+                      <div class="font-medium text-white">
                         {app.metadata.name}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         {app.metadata.tags |> Enum.join(", ")}
                       </div>
                     </div>
@@ -291,20 +291,20 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     <!-- Prompt Selection and Execution -->
           <div class="lg:col-span-2">
             <%= if @selected_app do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+              <div class="bg-white/[0.03] rounded-lg shadow">
                 <!-- App Header -->
-                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-white/5">
                   <div class="flex items-start justify-between">
                     <div>
-                      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                      <h3 class="text-lg font-semibold text-white">
                         {@selected_app.metadata.name}
                       </h3>
-                      <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                      <p class="text-sm text-gray-300 mt-1">
                         {@selected_app.metadata.description}
                       </p>
                     </div>
 
-                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       v{@selected_app.metadata.version}
                     </div>
                   </div>
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                 
     <!-- Prompt Selection -->
                 <div class="px-6 py-4">
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label class="block text-sm font-medium text-gray-300 mb-2">
                     Select Operation
                   </label>
 
@@ -324,15 +324,15 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                         class={[
                           "p-3 rounded-lg border text-left transition-colors",
                           if(@selected_prompt && @selected_prompt.id == prompt.id,
-                            do: "border-blue-500 bg-blue-50 dark:bg-blue-900 dark:border-blue-400",
-                            else: "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                            do: "border-blue-500 bg-blue-50 bg-blue-500/10 border-blue-400",
+                            else: "border-white/5 hover:bg-white/5"
                           )
                         ]}
                       >
-                        <div class="font-medium text-gray-900 dark:text-white">
+                        <div class="font-medium text-white">
                           {prompt.name}
                         </div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        <div class="text-xs text-gray-400 mt-1">
                           {prompt.description}
                         </div>
                       </button>
@@ -342,8 +342,8 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                 
     <!-- Prompt Parameters -->
                 <%= if @selected_prompt do %>
-                  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
-                    <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">
+                  <div class="px-6 py-4 border-t border-white/5">
+                    <h4 class="text-sm font-medium text-gray-300 mb-4">
                       Operation Parameters
                     </h4>
 
@@ -351,7 +351,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                       <div class="space-y-4">
                         <%= for param <- @selected_prompt.parameters do %>
                           <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">
                               {param.name}
                               <%= if param.required do %>
                                 <span class="text-red-500">*</span>
@@ -360,7 +360,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
 
                             {render_param_input(param, @form_params)}
 
-                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            <p class="mt-1 text-xs text-gray-400">
                               {param.description}
                             </p>
                           </div>
@@ -396,21 +396,21 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                 
     <!-- Execution Results -->
                 <%= if @execution_result do %>
-                  <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+                  <div class="px-6 py-4 border-t border-white/5">
                     <div class="flex items-center justify-between mb-4">
-                      <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <h4 class="text-sm font-medium text-gray-300">
                         Operation Results
                       </h4>
 
                       <button
                         phx-click="clear_results"
-                        class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                        class="text-sm text-gray-500 hover:text-gray-400 hover:text-gray-200"
                       >
                         Clear
                       </button>
                     </div>
 
-                    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
+                    <div class="bg-gray-950 rounded-lg p-4">
                       {render_execution_result(@execution_result, @selected_app)}
                     </div>
                   </div>
@@ -418,12 +418,12 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
               </div>
             <% else %>
               <!-- No App Selected -->
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+              <div class="bg-white/[0.03] rounded-lg shadow p-12 text-center">
                 <.icon name="hero-cursor-arrow-rays" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                <h3 class="text-lg font-medium text-white mb-2">
                   Select an Application
                 </h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   Choose an application from the list to begin operations
                 </p>
               </div>
@@ -515,7 +515,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
       type="text"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white"
     />
     """
   end
@@ -528,7 +528,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
       type="number"
       name={"params[#{@param.name}]"}
       value={@value}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white"
     />
     """
   end
@@ -540,7 +540,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     <select
       multiple
       name={"params[#{@param.name}][]"}
-      class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      class="w-full rounded-lg border-white/10 bg-white/5 text-white"
     >
       <%= for option <- @param.default || [] do %>
         <option value={option} selected={option in @value}>
@@ -564,16 +564,16 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     <div>
       <%= case @rendered.type do %>
         <% :markdown -> %>
-          <div class="prose prose-sm dark:prose-invert max-w-none">
+          <div class="prose prose-sm prose-invert max-w-none">
             {raw(Earmark.as_html!(@rendered.content))}
           </div>
         <% :json -> %>
-          <pre class="text-xs bg-gray-100 dark:bg-gray-800 p-3 rounded overflow-x-auto">
+          <pre class="text-xs bg-white/[0.03] p-3 rounded overflow-x-auto">
             <code>{Jason.encode!(@rendered.content, pretty: true)}</code>
           </pre>
         <% :table -> %>
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <table class="min-w-full divide-y divide-white/5">
               <thead>
                 <tr>
                   <%= for header <- @rendered.content.headers do %>
@@ -583,11 +583,11 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
                   <% end %>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="divide-y divide-white/5">
                 <%= for row <- @rendered.content.rows do %>
                   <tr>
                     <%= for cell <- row do %>
-                      <td class="px-3 py-2 text-sm text-gray-900 dark:text-gray-100">
+                      <td class="px-3 py-2 text-sm text-white">
                         {cell}
                       </td>
                     <% end %>
@@ -597,7 +597,7 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
             </table>
           </div>
         <% _ -> %>
-          <div class="text-sm text-gray-700 dark:text-gray-300">
+          <div class="text-sm text-gray-300">
             <pre>{inspect(@result, pretty: true)}</pre>
           </div>
       <% end %>
@@ -609,14 +609,14 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     assigns = %{reason: reason}
 
     ~H"""
-    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
       <div class="flex items-start space-x-3">
-        <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-600 dark:text-red-400 mt-0.5" />
+        <.icon name="hero-exclamation-circle" class="h-5 w-5 text-red-400 mt-0.5" />
         <div>
-          <h5 class="text-sm font-medium text-red-800 dark:text-red-200">
+          <h5 class="text-sm font-medium text-red-800 text-red-300">
             Operation Failed
           </h5>
-          <p class="text-sm text-red-700 dark:text-red-300 mt-1">
+          <p class="text-sm text-red-300 mt-1">
             {inspect(@reason)}
           </p>
         </div>
@@ -625,11 +625,11 @@ defmodule PrismaticWeb.Ops.WhiteOpsLive do
     """
   end
 
-  defp society_status_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-  defp society_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-  defp society_status_class(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-  defp society_status_class(:offline), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-  defp society_status_class(_), do: "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+  defp society_status_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp society_status_class(:degraded), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp society_status_class(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp society_status_class(:offline), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+  defp society_status_class(_), do: "bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
 
   defp society_status_text(:healthy), do: "Operational"
   defp society_status_text(:degraded), do: "Degraded"

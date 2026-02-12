@@ -31,20 +31,20 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="result-panel h-full flex flex-col bg-white dark:bg-gray-800">
-      <div class="result-header px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-sm font-medium text-gray-900 dark:text-white">Execution Results</h3>
+    <div class="result-panel h-full flex flex-col bg-white/[0.03]">
+      <div class="result-header px-4 py-2 border-b border-white/5">
+        <h3 class="text-sm font-medium text-white">Execution Results</h3>
       </div>
 
       <%= if @execution do %>
         <div class="result-content flex-1 overflow-y-auto p-4 space-y-4">
           <%!-- Execution Status --%>
-          <div class="execution-status bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+          <div class="execution-status bg-white/[0.03]/50 border border-white/5 rounded-lg p-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-3">
                 <%= case @execution.status do %>
                   <% :running -> %>
-                    <div class="flex items-center space-x-2 text-blue-600 dark:text-blue-400">
+                    <div class="flex items-center space-x-2 text-blue-400">
                       <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                         <circle
                           class="opacity-25"
@@ -65,7 +65,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
                       <span class="font-semibold">Running</span>
                     </div>
                   <% :completed -> %>
-                    <div class="flex items-center space-x-2 text-green-600 dark:text-green-400">
+                    <div class="flex items-center space-x-2 text-green-400">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -77,7 +77,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
                       <span class="font-semibold">Completed</span>
                     </div>
                   <% :failed -> %>
-                    <div class="flex items-center space-x-2 text-red-600 dark:text-red-400">
+                    <div class="flex items-center space-x-2 text-red-400">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -89,7 +89,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
                       <span class="font-semibold">Failed</span>
                     </div>
                   <% :cancelled -> %>
-                    <div class="flex items-center space-x-2 text-yellow-600 dark:text-yellow-400">
+                    <div class="flex items-center space-x-2 text-yellow-400">
                       <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                         <path
                           fill-rule="evenodd"
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
               </div>
 
               <%= if @execution.progress do %>
-                <span class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {@execution.progress}%
                 </span>
               <% end %>
@@ -112,9 +112,9 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
 
             <%!-- Progress Bar --%>
             <%= if @execution.status == :running && @execution.progress do %>
-              <div class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div class="mt-2 w-full bg-white/10 rounded-full h-2">
                 <div
-                  class="bg-blue-600 dark:bg-blue-500 h-2 rounded-full transition-all duration-500"
+                  class="bg-blue-600 bg-blue-500 h-2 rounded-full transition-all duration-500"
                   style={"width: #{@execution.progress}%"}
                 >
                 </div>
@@ -125,15 +125,15 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
           <%!-- Execution Metrics --%>
           <%= if @execution.metrics do %>
             <div class="execution-metrics grid grid-cols-2 gap-2 text-sm">
-              <div class="metric-item bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-2">
-                <div class="text-gray-600 dark:text-gray-400 text-xs">Duration</div>
-                <div class="text-blue-600 dark:text-blue-400 font-semibold">
+              <div class="metric-item bg-blue-50 bg-blue-500/10/20 border border-blue-500/20 rounded-lg p-2">
+                <div class="text-gray-400 text-xs">Duration</div>
+                <div class="text-blue-400 font-semibold">
                   {format_duration(@execution.metrics.duration)}
                 </div>
               </div>
-              <div class="metric-item bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-2">
-                <div class="text-gray-600 dark:text-gray-400 text-xs">Token Usage</div>
-                <div class="text-purple-600 dark:text-purple-400 font-semibold">
+              <div class="metric-item bg-purple-50 bg-purple-500/10/20 border border-purple-500/20 rounded-lg p-2">
+                <div class="text-gray-400 text-xs">Token Usage</div>
+                <div class="text-purple-400 font-semibold">
                   {@execution.metrics.token_usage}
                 </div>
               </div>
@@ -142,12 +142,12 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
 
           <%!-- Execution Steps (Streaming) --%>
           <div class="execution-steps space-y-2">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Steps</h4>
+            <h4 class="text-sm font-medium text-gray-300 mb-2">Steps</h4>
             <div id="execution-steps-stream" phx-update="stream" class="space-y-2">
               <%= for {id, step} <- @streams.execution_steps do %>
                 <div
                   id={id}
-                  class="step-result border border-gray-200 dark:border-gray-700 rounded-lg p-3"
+                  class="step-result border border-white/5 rounded-lg p-3"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center space-x-2">
@@ -202,21 +202,21 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
                             </path>
                           </svg>
                       <% end %>
-                      <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      <span class="text-sm font-medium text-white">
                         {step.name}
                       </span>
                     </div>
-                    <span class="text-xs text-gray-500 dark:text-gray-400">{step.duration}ms</span>
+                    <span class="text-xs text-gray-400">{step.duration}ms</span>
                   </div>
 
                   <%= if step.output do %>
-                    <div class="step-output bg-gray-50 dark:bg-gray-900 rounded p-2 text-xs font-mono text-gray-700 dark:text-gray-300 overflow-x-auto">
+                    <div class="step-output bg-gray-950 rounded p-2 text-xs font-mono text-gray-300 overflow-x-auto">
                       {step.output}
                     </div>
                   <% end %>
 
                   <%= if step.error do %>
-                    <div class="step-error bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-2 text-xs text-red-700 dark:text-red-300 mt-2">
+                    <div class="step-error bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded p-2 text-xs text-red-300 mt-2">
                       <div class="font-semibold mb-1">Error:</div>
                       <div>{step.error}</div>
                     </div>
@@ -229,9 +229,9 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
           <%!-- Final Output --%>
           <%= if @execution.output do %>
             <div class="final-output">
-              <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Final Output</h4>
-              <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
-                <pre class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-mono"><%= @execution.output %></pre>
+              <h4 class="text-sm font-medium text-gray-300 mb-2">Final Output</h4>
+              <div class="bg-gray-950 border border-white/5 rounded-lg p-3">
+                <pre class="text-sm text-gray-200 whitespace-pre-wrap font-mono"><%= @execution.output %></pre>
               </div>
             </div>
           <% end %>
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
         <div class="result-empty flex-1 flex items-center justify-center text-center p-4">
           <div>
             <svg
-              class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-3"
+              class="w-16 h-16 mx-auto text-gray-300 text-gray-500 mb-3"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -253,8 +253,8 @@ defmodule PrismaticWeb.PromptIde.ResultPanelComponent do
               >
               </path>
             </svg>
-            <p class="text-gray-500 dark:text-gray-400">No execution results yet</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">
+            <p class="text-gray-400">No execution results yet</p>
+            <p class="text-sm text-gray-500 mt-1">
               Click "Execute" to run the prompt
             </p>
           </div>

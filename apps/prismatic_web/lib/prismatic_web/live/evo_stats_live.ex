@@ -68,20 +68,20 @@ defmodule PrismaticWeb.EvoStatsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <!-- Header -->
         <div class="mb-8">
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             EvoStats Dashboard
           </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-400">
+          <p class="mt-2 text-gray-400">
             Monte Carlo + Genetics Evolutionary Optimization
           </p>
         </div>
         
     <!-- Status Bar -->
-        <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="mb-6 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <div class="p-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-6">
@@ -91,16 +91,16 @@ defmodule PrismaticWeb.EvoStatsLive do
                     if(@running, do: "bg-green-500 animate-pulse", else: "bg-gray-400")
                   ]}>
                   </div>
-                  <span class="text-sm font-medium text-gray-900 dark:text-white">
+                  <span class="text-sm font-medium text-white">
                     {if @running, do: "Running", else: "Stopped"}
                   </span>
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400">
+                <div class="text-sm text-gray-400">
                   Generation: <span class="font-mono font-semibold">{@generation}</span>
                 </div>
 
-                <div class="text-sm text-gray-600 dark:text-gray-400">
+                <div class="text-sm text-gray-400">
                   Status: <span class="font-semibold">{@convergence_status}</span>
                 </div>
               </div>
@@ -132,7 +132,7 @@ defmodule PrismaticWeb.EvoStatsLive do
         
     <!-- Navigation Tabs -->
         <div class="mb-6">
-          <nav class="flex space-x-8 border-b border-gray-200 dark:border-gray-700">
+          <nav class="flex space-x-8 border-b border-white/5">
             <.tab_link tab="evolution" active_tab={@active_tab} patch_to={~p"/evo_stats?tab=evolution"}>
               <.icon name="hero-chart-bar" class="w-5 h-5 mr-2" /> Evolution Progress
             </.tab_link>
@@ -195,9 +195,9 @@ defmodule PrismaticWeb.EvoStatsLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Fitness Chart -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Fitness Evolution
           </h3>
         </div>
@@ -207,9 +207,9 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Diversity Chart -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Population Diversity
           </h3>
         </div>
@@ -219,19 +219,19 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Convergence Analysis -->
-      <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="lg:col-span-2 bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Convergence Analysis
           </h3>
         </div>
         <div class="p-4">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="text-center">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div class="text-2xl font-bold text-blue-400">
                 {@generation}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 Generation
               </div>
             </div>
@@ -240,27 +240,27 @@ defmodule PrismaticWeb.EvoStatsLive do
               <div class={[
                 "text-2xl font-bold",
                 case @convergence_status do
-                  "Converged" -> "text-green-600 dark:text-green-400"
-                  "Converging" -> "text-yellow-600 dark:text-yellow-400"
-                  "Diverging" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-600 dark:text-gray-400"
+                  "Converged" -> "text-green-400"
+                  "Converging" -> "text-yellow-400"
+                  "Diverging" -> "text-red-400"
+                  _ -> "text-gray-400"
                 end
               ]}>
                 {@convergence_status}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 Convergence Status
               </div>
             </div>
 
             <div class="text-center">
-              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+              <div class="text-2xl font-bold text-purple-400">
                 {case @fitness_data do
                   [first | _] -> Float.round(first, 4)
                   [] -> "0.0000"
                 end}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 Best Fitness
               </div>
             </div>
@@ -273,9 +273,9 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp population_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="p-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">
           Population Scatter Plot
         </h3>
       </div>
@@ -288,9 +288,9 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp pareto_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="p-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">
           Pareto Frontier
         </h3>
       </div>
@@ -305,19 +305,19 @@ defmodule PrismaticWeb.EvoStatsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Agent Performance -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             AIAD Agent Performance
           </h3>
         </div>
         <div class="p-4">
           <div class="space-y-3">
             <%= for agent_type <- [:population_reviewer, :parameter_recommender, :stagnation_diagnostician] do %>
-              <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
-                  <span class="font-medium text-gray-900 dark:text-white">
+                  <span class="font-medium text-white">
                     {agent_type
                     |> Atom.to_string()
                     |> String.replace("_", " ")
@@ -327,10 +327,10 @@ defmodule PrismaticWeb.EvoStatsLive do
                   </span>
                 </div>
                 <div class="flex items-center space-x-4">
-                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     Success: {trunc(:rand.uniform() * 100)}%
                   </span>
-                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     Avg Improvement: {Float.round(:rand.uniform() * 0.1, 3)}
                   </span>
                 </div>
@@ -341,30 +341,30 @@ defmodule PrismaticWeb.EvoStatsLive do
       </div>
       
     <!-- Recent Recommendations -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-lg font-semibold text-white">
             Recent Recommendations
           </h3>
         </div>
         <div class="p-4">
           <div class="space-y-3">
             <%= if Enum.empty?(@recommendations) do %>
-              <p class="text-gray-600 dark:text-gray-400 text-center py-4">
+              <p class="text-gray-400 text-center py-4">
                 No recommendations yet. Start evolution to see AIAD agent suggestions.
               </p>
             <% else %>
               <%= for recommendation <- @recommendations do %>
-                <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                <div class="border border-white/5 rounded-lg p-3">
                   <div class="flex items-start justify-between">
                     <div>
-                      <div class="font-medium text-gray-900 dark:text-white">
+                      <div class="font-medium text-white">
                         {recommendation.agent} - {recommendation.recommendation_type}
                       </div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      <div class="text-sm text-gray-400 mt-1">
                         {recommendation.reasoning}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                      <div class="text-xs text-gray-500 text-gray-500 mt-1">
                         Generation {recommendation.generation} • Confidence: {trunc(recommendation.confidence * 100)}%
                       </div>
                     </div>
@@ -381,9 +381,9 @@ defmodule PrismaticWeb.EvoStatsLive do
 
   defp config_tab(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="p-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">
           Evolution Configuration
         </h3>
       </div>
@@ -392,10 +392,10 @@ defmodule PrismaticWeb.EvoStatsLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Basic Parameters -->
             <div class="space-y-4">
-              <h4 class="font-medium text-gray-900 dark:text-white">Basic Parameters</h4>
+              <h4 class="font-medium text-white">Basic Parameters</h4>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Population Size
                 </label>
                 <input
@@ -405,12 +405,12 @@ defmodule PrismaticWeb.EvoStatsLive do
                   min="10"
                   max="500"
                   disabled={@running}
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Mutation Rate
                 </label>
                 <input
@@ -421,15 +421,15 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="0.5"
                   step="0.01"
                   disabled={@running}
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] disabled:opacity-50"
                 />
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {@config.mutation_rate}
                 </span>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Crossover Rate
                 </label>
                 <input
@@ -440,9 +440,9 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="1.0"
                   step="0.05"
                   disabled={@running}
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] disabled:opacity-50"
                 />
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {@config.crossover_rate}
                 </span>
               </div>
@@ -450,10 +450,10 @@ defmodule PrismaticWeb.EvoStatsLive do
             
     <!-- Monte Carlo Parameters -->
             <div class="space-y-4">
-              <h4 class="font-medium text-gray-900 dark:text-white">Monte Carlo Parameters</h4>
+              <h4 class="font-medium text-white">Monte Carlo Parameters</h4>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   MC Iterations
                 </label>
                 <input
@@ -464,18 +464,18 @@ defmodule PrismaticWeb.EvoStatsLive do
                   max="100000"
                   step="100"
                   disabled={@running}
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 />
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label class="block text-sm font-medium text-gray-300 mb-1">
                   Evaluator Type
                 </label>
                 <select
                   name="evaluator_type"
                   disabled={@running}
-                  class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
+                  class="block w-full rounded-md border-white/10 bg-white/[0.03] text-white focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50"
                 >
                   <option value="osint" selected={@config.evaluator_type == :osint}>OSINT Quality</option>
                   <option value="risk" selected={@config.evaluator_type == :risk}>Risk Assessment</option>
@@ -491,9 +491,9 @@ defmodule PrismaticWeb.EvoStatsLive do
                     name="bayesian_mode"
                     checked={@config.bayesian_mode}
                     disabled={@running}
-                    class="rounded border-gray-300 dark:border-gray-600 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+                    class="rounded border-white/10 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
                   />
-                  <span class="text-sm text-gray-700 dark:text-gray-300">
+                  <span class="text-sm text-gray-300">
                     Bayesian Genetics Mode
                   </span>
                 </label>
@@ -525,9 +525,9 @@ defmodule PrismaticWeb.EvoStatsLive do
       class={[
         "flex items-center px-1 py-4 border-b-2 font-medium text-sm transition-colors",
         if @tab == @active_tab do
-          "border-blue-500 text-blue-600 dark:text-blue-400"
+          "border-blue-500 text-blue-400"
         else
-          "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"
+          "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         end
       ]}
     >

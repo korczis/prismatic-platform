@@ -650,7 +650,7 @@ defmodule PrismaticWeb.DashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Main Content with Enhanced Navigation -->
       <div>
         <!-- 1. ENHANCED BREADCRUMBS -->
@@ -703,10 +703,10 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- 3. ENHANCED MAIN CONTENT WITH CROSS-LINKS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <!-- Quick Navigation Bar -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 mb-6">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-4">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
+                <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
                 <div class="flex items-center space-x-2">
                   <.link
                     navigate="/osint/analyze"
@@ -729,10 +729,10 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
               </div>
               <div class="flex items-center space-x-2">
-                <span class="text-xs text-gray-500 dark:text-gray-400">System Status:</span>
+                <span class="text-xs text-gray-400">System Status:</span>
                 <div class="flex items-center space-x-1">
                   <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span class="text-xs font-medium text-green-600 dark:text-green-400">
+                  <span class="text-xs font-medium text-green-400">
                     All Systems Operational
                   </span>
                 </div>
@@ -740,7 +740,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
           </div>
           <!-- Action Bar -->
-          <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-8">
+          <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-4 mb-8">
             <div class="flex items-center justify-between">
               <div></div>
               <div class="flex items-center space-x-4">
@@ -766,7 +766,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </.link>
                 <button
                   phx-click="refresh"
-                  class="inline-flex items-center text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+                  class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
                 >
                   <svg
                     class="w-4 h-4 mr-2 -ml-1"
@@ -789,7 +789,7 @@ defmodule PrismaticWeb.DashboardLive do
           <!-- System Overview Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Active Adapters Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-indigo-100 border border-indigo-200">
@@ -810,7 +810,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Active Adapters</p>
-                  <p class="text-2xl font-bold text-gray-900">{length(@adapters)}</p>
+                  <p class="text-2xl font-bold text-white">{length(@adapters)}</p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -826,7 +826,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
             
     <!-- Operations/sec Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
@@ -847,7 +847,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Operations/sec</p>
-                  <p class="text-2xl font-bold text-gray-900" id="ops-per-sec-value">
+                  <p class="text-2xl font-bold text-white" id="ops-per-sec-value">
                     {Map.get(@metrics, :ops_per_sec, 0)}
                   </p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
@@ -865,7 +865,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
             
     <!-- Average Latency Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-yellow-100 border border-yellow-200">
@@ -886,7 +886,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Avg Latency</p>
-                  <p class="text-2xl font-bold text-gray-900">
+                  <p class="text-2xl font-bold text-white">
                     {Map.get(@metrics, :avg_latency, "0ms")}
                   </p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
@@ -904,7 +904,7 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
             
     <!-- Error Rate Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-red-100 border border-red-200">
@@ -925,7 +925,7 @@ defmodule PrismaticWeb.DashboardLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Error Rate</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :error_rate, "0.02%")}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :error_rate, "0.02%")}</p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -942,18 +942,18 @@ defmodule PrismaticWeb.DashboardLive do
           </div>
           
     <!-- Storage Adapters Table -->
-          <div class="bg-white border border-gray-200 rounded-lg shadow-sm mb-8">
-            <div class="px-6 py-4 border-b border-gray-200">
+          <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-sm mb-8">
+            <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
                 <div>
-                  <h3 class="text-lg font-semibold text-gray-900">Storage Adapters</h3>
+                  <h3 class="text-lg font-semibold text-white">Storage Adapters</h3>
                   <p class="mt-1 text-sm text-gray-500">
                     Monitor the health and performance of all storage adapters
                   </p>
                 </div>
                 <button
                   phx-click="refresh_adapters"
-                  class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -983,7 +983,7 @@ defmodule PrismaticWeb.DashboardLive do
                     d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2m16-7V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4"
                   />
                 </svg>
-                <h3 class="mt-4 text-sm font-medium text-gray-900">No adapters configured</h3>
+                <h3 class="mt-4 text-sm font-medium text-white">No adapters configured</h3>
                 <p class="mt-2 text-sm text-gray-500">
                   Get started by creating your first storage adapter.
                 </p>
@@ -1006,7 +1006,7 @@ defmodule PrismaticWeb.DashboardLive do
               </div>
             <% else %>
               <div class="overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full divide-y divide-white/5">
                   <thead class="bg-gray-50">
                     <tr>
                       <th
@@ -1038,10 +1038,10 @@ defmodule PrismaticWeb.DashboardLive do
                       </th>
                     </tr>
                   </thead>
-                  <tbody class="bg-white divide-y divide-gray-200">
+                  <tbody class="bg-white divide-y divide-white/5">
                     <%= for adapter <- @adapters do %>
                       <tr
-                        class="hover:bg-gray-50 cursor-pointer transition-colors duration-150"
+                        class="hover:bg-white/5 cursor-pointer transition-colors duration-150"
                         phx-click="navigate_to_adapter"
                         phx-value-adapter_id={adapter.id}
                       >
@@ -1079,7 +1079,7 @@ defmodule PrismaticWeb.DashboardLive do
                               </div>
                             </div>
                             <div class="ml-4">
-                              <div class="text-sm font-medium text-gray-900">{adapter.name}</div>
+                              <div class="text-sm font-medium text-white">{adapter.name}</div>
                               <div class="text-sm text-gray-500">
                                 {Prismatic.Adapters.Adapter.type_display_name(adapter.type)}
                               </div>
@@ -1103,7 +1103,7 @@ defmodule PrismaticWeb.DashboardLive do
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <div class="flex items-center">
-                            <div class="text-sm font-medium text-gray-900">
+                            <div class="text-sm font-medium text-white">
                               {adapter.operations} ops/s
                             </div>
                             <div class="ml-2 flex items-center text-sm text-gray-500">
@@ -1126,7 +1126,7 @@ defmodule PrismaticWeb.DashboardLive do
                           </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                          <div class="text-sm font-medium text-gray-900">
+                          <div class="text-sm font-medium text-white">
                             {adapter.average_latency_ms}ms
                           </div>
                           <div class="text-xs text-gray-500">
@@ -1141,7 +1141,7 @@ defmodule PrismaticWeb.DashboardLive do
                           <button
                             phx-click="navigate_to_adapter"
                             phx-value-adapter_id={adapter.id}
-                            class="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-xs font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            class="inline-flex items-center px-3 py-1.5 border border-white/10 shadow-sm text-xs font-medium rounded-md text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             onclick="event.stopPropagation()"
                           >
                             View Details
@@ -1173,12 +1173,12 @@ defmodule PrismaticWeb.DashboardLive do
             <!-- Operations per Second - Enhanced BI Dashboard -->
             <.link
               navigate="/analytics/operations"
-              class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
             >
-              <div class="px-6 py-4 border-b border-gray-200">
+              <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors duration-200">
+                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
                       Operations per Second
                     </h3>
                     <p class="text-sm text-gray-600">Real-time storage operations throughput</p>
@@ -1199,7 +1199,7 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- BI Summary Stats -->
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :ops_per_sec, 0)}</div>
+                    <div class="text-2xl font-bold text-white">{Map.get(@metrics, :ops_per_sec, 0)}</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current</div>
                   </div>
                   <div class="text-center">
@@ -1216,7 +1216,7 @@ defmodule PrismaticWeb.DashboardLive do
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Yesterday</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-700">
+                    <div class="text-lg font-semibold text-gray-300">
                       {Map.get(@metrics, :peak_ops_today, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
@@ -1227,7 +1227,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <%= if @adapters == [] do %>
                   <div class="flex items-center justify-center h-48 text-gray-500">
                     <div class="text-center">
-                      <div class="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
+                      <div class="w-12 h-12 mx-auto mb-3 bg-white/5 rounded-full flex items-center justify-center">
                         <svg
                           class="w-6 h-6 text-gray-400"
                           fill="none"
@@ -1242,7 +1242,7 @@ defmodule PrismaticWeb.DashboardLive do
                           />
                         </svg>
                       </div>
-                      <h4 class="text-sm font-medium text-gray-900 mb-1">No Data Available</h4>
+                      <h4 class="text-sm font-medium text-white mb-1">No Data Available</h4>
                       <p class="text-xs text-gray-500 mb-3">
                         Connect adapters to see operations metrics
                       </p>
@@ -1300,12 +1300,12 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- Average Latency - Enhanced BI Dashboard -->
             <.link
               navigate="/analytics/latency"
-              class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
             >
-              <div class="px-6 py-4 border-b border-gray-200">
+              <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors duration-200">
+                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
                       Average Latency
                     </h3>
                     <p class="text-sm text-gray-600">Response time trends across adapters</p>
@@ -1328,7 +1328,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <% trend_direction = get_latency_trend(Map.get(@metrics, :latency_trend)) %>
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-gray-900">{current_latency}ms</div>
+                    <div class="text-2xl font-bold text-white">{current_latency}ms</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current Avg</div>
                   </div>
                   <div class="text-center">
@@ -1355,7 +1355,7 @@ defmodule PrismaticWeb.DashboardLive do
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Hour Ago</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-700">
+                    <div class="text-lg font-semibold text-gray-300">
                       {Map.get(@metrics, :best_latency_today, "0ms")}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Best Today</div>
@@ -1366,7 +1366,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <%= if @adapters == [] do %>
                   <div class="flex items-center justify-center h-48 text-gray-500">
                     <div class="text-center">
-                      <div class="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
+                      <div class="w-12 h-12 mx-auto mb-3 bg-white/5 rounded-full flex items-center justify-center">
                         <svg
                           class="w-6 h-6 text-gray-400"
                           fill="none"
@@ -1381,7 +1381,7 @@ defmodule PrismaticWeb.DashboardLive do
                           />
                         </svg>
                       </div>
-                      <h4 class="text-sm font-medium text-gray-900 mb-1">No Latency Data</h4>
+                      <h4 class="text-sm font-medium text-white mb-1">No Latency Data</h4>
                       <p class="text-xs text-gray-500 mb-3">
                         Connect adapters to see response time trends
                       </p>
@@ -1418,9 +1418,9 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- Enhanced System Health & Monitoring Section -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <!-- System Health Status - Enhanced with Clickable Metrics -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-shadow duration-300">
-              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">System Health</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-shadow duration-300">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">System Health</h3>
                 <.link
                   navigate="/system/health"
                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
@@ -1436,14 +1436,14 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- CPU Usage Metric -->
                 <.link
                   navigate="/system/cpu"
-                  class="block p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer border border-transparent hover:border-gray-200"
+                  class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center">
                       <svg class="w-4 h-4 text-gray-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                       </svg>
-                      <span class="text-sm font-medium text-gray-700">CPU Usage</span>
+                      <span class="text-sm font-medium text-gray-300">CPU Usage</span>
                     </div>
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
@@ -1459,7 +1459,7 @@ defmodule PrismaticWeb.DashboardLive do
                       {cpu_usage}%
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div class="w-full bg-white/10 rounded-full h-2.5">
                     <div
                       class={[
                         "h-2.5 rounded-full transition-all duration-500",
@@ -1481,14 +1481,14 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- Memory Usage Metric -->
                 <.link
                   navigate="/system/memory"
-                  class="block p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer border border-transparent hover:border-gray-200"
+                  class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center">
                       <svg class="w-4 h-4 text-gray-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M8 14v3m4-3v3m4-3v3M3 11l1-1m0 0l1-1m-1 1v-2a3 3 0 013-3h7a3 3 0 013 3v2m-1 1l1 1m-1-1H4m15.071-6.928a.75.75 0 00-.398-1.385l-2.867-.5a1.75 1.75 0 01-1.457-1.721V4.5a.75.75 0 00-1.5 0v.979a1.75 1.75 0 01-1.457 1.721l-2.867.5a.75.75 0 00-.398 1.385 3.472 3.472 0 002.022 1.44v.521A2.25 2.25 0 019.75 13h.5a2.25 2.25 0 012.25-2.25z" />
                       </svg>
-                      <span class="text-sm font-medium text-gray-700">Memory Usage</span>
+                      <span class="text-sm font-medium text-gray-300">Memory Usage</span>
                     </div>
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
@@ -1504,7 +1504,7 @@ defmodule PrismaticWeb.DashboardLive do
                       {memory_usage}%
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div class="w-full bg-white/10 rounded-full h-2.5">
                     <div
                       class={[
                         "h-2.5 rounded-full transition-all duration-500",
@@ -1526,14 +1526,14 @@ defmodule PrismaticWeb.DashboardLive do
     <!-- Disk Usage Metric -->
                 <.link
                   navigate="/system/storage"
-                  class="block p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 cursor-pointer border border-transparent hover:border-gray-200"
+                  class="block p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 cursor-pointer border border-transparent hover:border-white/5"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center">
                       <svg class="w-4 h-4 text-gray-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" />
                       </svg>
-                      <span class="text-sm font-medium text-gray-700">Disk Usage</span>
+                      <span class="text-sm font-medium text-gray-300">Disk Usage</span>
                     </div>
                     <span class={[
                       "text-sm font-bold px-2 py-1 rounded-full",
@@ -1542,14 +1542,14 @@ defmodule PrismaticWeb.DashboardLive do
                         else:
                           if(disk_usage > 70,
                             do: "bg-yellow-100 text-yellow-700",
-                            else: "bg-gray-100 text-gray-700"
+                            else: "bg-gray-100 text-gray-300"
                           )
                       )
                     ]}>
                       {disk_usage}%
                     </span>
                   </div>
-                  <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div class="w-full bg-white/10 rounded-full h-2.5">
                     <div
                       class={[
                         "h-2.5 rounded-full transition-all duration-500",
@@ -1571,9 +1571,9 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
             
     <!-- Top Performing Adapters - Enhanced with Rankings and Click Actions -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-shadow duration-300">
-              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Top Performers</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-shadow duration-300">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Top Performers</h3>
                 <.link
                   navigate="/adapters"
                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
@@ -1585,7 +1585,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="space-y-1">
                   <%= if @adapters == [] do %>
                     <div class="text-center py-8 text-gray-500">
-                      <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                      <div class="w-16 h-16 mx-auto mb-4 bg-white/5 rounded-full flex items-center justify-center">
                         <svg
                           class="w-8 h-8 text-gray-400"
                           fill="none"
@@ -1600,7 +1600,7 @@ defmodule PrismaticWeb.DashboardLive do
                           />
                         </svg>
                       </div>
-                      <h3 class="text-sm font-medium text-gray-900 mb-1">No adapters configured</h3>
+                      <h3 class="text-sm font-medium text-white mb-1">No adapters configured</h3>
                       <p class="text-xs text-gray-500 mb-4">
                         Get started by adding your first storage adapter
                       </p>
@@ -1628,14 +1628,14 @@ defmodule PrismaticWeb.DashboardLive do
                     <%= for {adapter, index} <- Enum.with_index(@adapters |> Enum.sort_by(& -&1.operations) |> Enum.take(4)) do %>
                       <.link
                         navigate={"/adapters/#{adapter.name}"}
-                        class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-gray-200"
+                        class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                       >
                         <div class="flex items-center">
                           <div class={[
                             "flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold mr-3",
                             case index do
                               0 -> "bg-yellow-100 text-yellow-800"
-                              1 -> "bg-gray-100 text-gray-800"
+                              1 -> "bg-gray-100 text-gray-200"
                               2 -> "bg-yellow-100 text-yellow-800"
                               _ -> "bg-gray-100 text-gray-600"
                             end
@@ -1657,12 +1657,12 @@ defmodule PrismaticWeb.DashboardLive do
                             end
                           ]}>
                           </div>
-                          <span class="text-sm font-medium text-gray-900">
+                          <span class="text-sm font-medium text-white">
                             {String.capitalize(adapter.name)}
                           </span>
                         </div>
                         <div class="text-right">
-                          <div class="text-sm font-bold text-gray-900">
+                          <div class="text-sm font-bold text-white">
                             {adapter.operations} ops/s
                           </div>
                           <div class={[
@@ -1698,9 +1698,9 @@ defmodule PrismaticWeb.DashboardLive do
             </div>
             
     <!-- Recent Activity - Enhanced with Clickable Events and Timestamps -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-shadow duration-300">
-              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Recent Activity</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-shadow duration-300">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Recent Activity</h3>
                 <.link
                   navigate="/activity"
                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium transition-colors duration-200"
@@ -1712,7 +1712,7 @@ defmodule PrismaticWeb.DashboardLive do
                 <div class="space-y-1">
                   <.link
                     navigate="/migrations/m_2024_001"
-                    class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-gray-200"
+                    class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                   >
                     <div class="flex items-center justify-center w-6 h-6 rounded-full bg-green-100 mt-1 mr-3">
                       <svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
@@ -1724,7 +1724,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900">Migration completed</p>
+                      <p class="text-sm font-medium text-white">Migration completed</p>
                       <p class="text-xs text-gray-500">ETS → PostgreSQL • 2,341 records</p>
                       <p class="text-xs text-gray-400 mt-1">2 minutes ago</p>
                     </div>
@@ -1732,7 +1732,7 @@ defmodule PrismaticWeb.DashboardLive do
 
                   <.link
                     navigate="/adapters/redis-cache/connections"
-                    class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-gray-200"
+                    class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                   >
                     <div class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 mt-1 mr-3">
                       <svg class="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
@@ -1740,7 +1740,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900">New adapter connected</p>
+                      <p class="text-sm font-medium text-white">New adapter connected</p>
                       <p class="text-xs text-gray-500">Redis Cache • Connection pool: 10</p>
                       <p class="text-xs text-gray-400 mt-1">15 minutes ago</p>
                     </div>
@@ -1748,7 +1748,7 @@ defmodule PrismaticWeb.DashboardLive do
 
                   <.link
                     navigate="/alerts/alert_001"
-                    class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-gray-200"
+                    class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                   >
                     <div class="flex items-center justify-center w-6 h-6 rounded-full bg-yellow-100 mt-1 mr-3">
                       <svg class="w-3 h-3 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
@@ -1760,7 +1760,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900">Performance alert</p>
+                      <p class="text-sm font-medium text-white">Performance alert</p>
                       <p class="text-xs text-gray-500">High latency detected • Avg: 145ms</p>
                       <p class="text-xs text-gray-400 mt-1">1 hour ago</p>
                     </div>
@@ -1768,7 +1768,7 @@ defmodule PrismaticWeb.DashboardLive do
 
                   <.link
                     navigate="/adapters/meilisearch/maintenance"
-                    class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-gray-200"
+                    class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors duration-200 border border-transparent hover:border-white/5"
                   >
                     <div class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 mt-1 mr-3">
                       <svg class="w-3 h-3 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
@@ -1776,7 +1776,7 @@ defmodule PrismaticWeb.DashboardLive do
                       </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900">Index rebuild started</p>
+                      <p class="text-sm font-medium text-white">Index rebuild started</p>
                       <p class="text-xs text-gray-500">Meilisearch • 45% complete</p>
                       <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
                     </div>
@@ -1798,7 +1798,7 @@ defmodule PrismaticWeb.DashboardLive do
               >
                 <div class="mt-3">
                   <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-medium text-gray-900">Add New Adapter</h3>
+                    <h3 class="text-lg font-medium text-white">Add New Adapter</h3>
                     <button
                       phx-click="hide_add_adapter_modal"
                       class="text-gray-400 hover:text-gray-600"
@@ -1816,7 +1816,7 @@ defmodule PrismaticWeb.DashboardLive do
 
                   <form phx-submit="create_adapter" class="space-y-4">
                     <div>
-                      <label for="adapter_name" class="block text-sm font-medium text-gray-700 mb-1">
+                      <label for="adapter_name" class="block text-sm font-medium text-gray-300 mb-1">
                         Adapter Name
                       </label>
                       <input
@@ -1826,13 +1826,13 @@ defmodule PrismaticWeb.DashboardLive do
                         value={@adapter_form.name}
                         phx-change="update_adapter_form"
                         placeholder="e.g., redis-cache, postgresql-db"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                         required
                       />
                     </div>
 
                     <div>
-                      <label for="adapter_type" class="block text-sm font-medium text-gray-700 mb-1">
+                      <label for="adapter_type" class="block text-sm font-medium text-gray-300 mb-1">
                         Adapter Type
                       </label>
                       <select
@@ -1840,7 +1840,7 @@ defmodule PrismaticWeb.DashboardLive do
                         name="type"
                         value={@adapter_form.type}
                         phx-change="update_adapter_form"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                         required
                       >
                         <option value="">Select adapter type</option>
@@ -1853,7 +1853,7 @@ defmodule PrismaticWeb.DashboardLive do
                     </div>
 
                     <div>
-                      <label for="adapter_config" class="block text-sm font-medium text-gray-700 mb-1">
+                      <label for="adapter_config" class="block text-sm font-medium text-gray-300 mb-1">
                         Configuration (JSON)
                       </label>
                       <textarea
@@ -1863,7 +1863,7 @@ defmodule PrismaticWeb.DashboardLive do
                         phx-change="update_adapter_form"
                         rows="4"
                         placeholder='{"host": "localhost", "port": 5432, "database": "mydb"}'
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        class="w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                       ></textarea>
                       <p class="mt-1 text-xs text-gray-500">
                         Enter adapter-specific configuration as JSON
@@ -1874,7 +1874,7 @@ defmodule PrismaticWeb.DashboardLive do
                       <button
                         type="button"
                         phx-click="hide_add_adapter_modal"
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-md shadow-sm hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Cancel
                       </button>

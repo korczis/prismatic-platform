@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- 1. BREADCRUMBS -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
     <.auto_breadcrumb
@@ -25,7 +25,7 @@
         <button
           type="button"
           phx-click="export_report"
-          class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          class="inline-flex items-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-200 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
         >
           <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Report
         </button>
@@ -35,7 +35,7 @@
   
 <!-- 3. TAB NAVIGATION -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-    <div class="border-b border-gray-200 dark:border-gray-700">
+    <div class="border-b border-white/5">
       <nav class="-mb-px flex space-x-8" aria-label="Tabs" role="tablist">
         <%= for tab <- ["overview", "threats", "compliance", "timeline", "mitigation"] do %>
           <button
@@ -45,9 +45,9 @@
             phx-click="select_tab"
             phx-value-tab={tab}
             class={[
-              @selected_tab == tab && "border-blue-500 text-blue-600 dark:text-blue-400",
+              @selected_tab == tab && "border-blue-500 text-blue-400",
               @selected_tab != tab &&
-                "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300",
+                "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10",
               "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm capitalize"
             ]}
           >
@@ -67,7 +67,7 @@
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
           <!-- Overall Risk Score -->
           <div
-            class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Overall risk score metric"
           >
@@ -76,24 +76,24 @@
                 <div class="flex-shrink-0">
                   <.icon
                     name="hero-shield-exclamation"
-                    class="h-6 w-6 text-red-600 dark:text-red-400"
+                    class="h-6 w-6 text-red-400"
                   />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Overall Risk Score
                     </dt>
                     <dd>
-                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                      <div class="text-2xl font-semibold text-white">
                         {:erlang.float_to_binary(@risk_metrics.overall_risk_score, decimals: 1)}/10
                       </div>
                       <div class="text-sm">
                         <span class={
                           case @risk_metrics.risk_level do
-                            "High" -> "text-red-600 dark:text-red-400 font-semibold"
-                            "Medium" -> "text-amber-600 dark:text-amber-400 font-semibold"
-                            "Low" -> "text-green-600 dark:text-green-400 font-semibold"
+                            "High" -> "text-red-400 font-semibold"
+                            "Medium" -> "text-amber-600 text-amber-400 font-semibold"
+                            "Low" -> "text-green-400 font-semibold"
                           end
                         }>
                           {@risk_metrics.risk_level} Risk
@@ -107,7 +107,7 @@
           </div>
           <!-- Financial Risk -->
           <div
-            class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Financial risk metric"
           >
@@ -116,19 +116,19 @@
                 <div class="flex-shrink-0">
                   <.icon
                     name="hero-currency-dollar"
-                    class="h-6 w-6 text-amber-600 dark:text-amber-400"
+                    class="h-6 w-6 text-amber-600 text-amber-400"
                   />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Financial Risk
                     </dt>
                     <dd>
-                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                      <div class="text-2xl font-semibold text-white">
                         {:erlang.float_to_binary(@risk_metrics.financial_risk.score, decimals: 1)}
                       </div>
-                      <div class="text-sm font-semibold text-amber-600 dark:text-amber-400">
+                      <div class="text-sm font-semibold text-amber-600 text-amber-400">
                         {@risk_metrics.financial_risk.status}
                       </div>
                     </dd>
@@ -139,27 +139,27 @@
           </div>
           <!-- Operational Risk -->
           <div
-            class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Operational risk metric"
           >
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
-                  <.icon name="hero-cog-6-tooth" class="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                  <.icon name="hero-cog-6-tooth" class="h-6 w-6 text-blue-400" />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Operational Risk
                     </dt>
                     <dd>
-                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                      <div class="text-2xl font-semibold text-white">
                         {:erlang.float_to_binary(@risk_metrics.operational_risk.score,
                           decimals: 1
                         )}
                       </div>
-                      <div class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                      <div class="text-sm font-semibold text-blue-400">
                         {@risk_metrics.operational_risk.status}
                       </div>
                     </dd>
@@ -170,7 +170,7 @@
           </div>
           <!-- Compliance Risk -->
           <div
-            class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700"
+            class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5"
             role="region"
             aria-label="Compliance risk metric"
           >
@@ -179,19 +179,19 @@
                 <div class="flex-shrink-0">
                   <.icon
                     name="hero-scale"
-                    class="h-6 w-6 text-purple-600 dark:text-purple-400"
+                    class="h-6 w-6 text-purple-400"
                   />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Compliance Risk
                     </dt>
                     <dd>
-                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                      <div class="text-2xl font-semibold text-white">
                         {:erlang.float_to_binary(@risk_metrics.compliance_risk.score, decimals: 1)}
                       </div>
-                      <div class="text-sm font-semibold text-purple-600 dark:text-purple-400">
+                      <div class="text-sm font-semibold text-purple-400">
                         {@risk_metrics.compliance_risk.status}
                       </div>
                     </dd>
@@ -202,8 +202,8 @@
           </div>
         </div>
         <!-- Risk Trend Chart -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6 mb-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6 mb-6">
+          <h3 class="text-lg font-medium text-white mb-4">
             Risk Score Trends
           </h3>
           <div
@@ -246,8 +246,8 @@
         <!-- Risk Category Details -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Financial Risk Details -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Financial Risk Factors
             </h3>
             <ul class="space-y-3">
@@ -256,7 +256,7 @@
                   <div class="flex-shrink-0">
                     <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-amber-500" />
                   </div>
-                  <p class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                  <p class="ml-3 text-sm text-gray-300">
                     {factor}
                   </p>
                 </li>
@@ -264,8 +264,8 @@
             </ul>
           </div>
           <!-- Operational Risk Details -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Operational Risk Factors
             </h3>
             <ul class="space-y-3">
@@ -274,7 +274,7 @@
                   <div class="flex-shrink-0">
                     <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-blue-500" />
                   </div>
-                  <p class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                  <p class="ml-3 text-sm text-gray-300">
                     {factor}
                   </p>
                 </li>
@@ -286,22 +286,22 @@
         <!-- Threat Analysis -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- External Threats -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               External Threats
             </h3>
             <div class="space-y-4">
               <%= for threat <- @threat_analysis.external_threats do %>
-                <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-r-lg">
+                <div class="border-l-4 border-red-500 bg-red-50 bg-red-500/10/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
-                    <h4 class="font-semibold text-gray-900 dark:text-white">
+                    <h4 class="font-semibold text-white">
                       {threat.name}
                     </h4>
-                    <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                    <span class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800 bg-red-500/10 text-red-300">
                       Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
-                  <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-2">
                     <div>
                       <span class="font-medium">Probability:</span>
                       {threat.probability}%
@@ -311,7 +311,7 @@
                       {threat.impact}%
                     </div>
                   </div>
-                  <p class="text-sm text-gray-700 dark:text-gray-300">
+                  <p class="text-sm text-gray-300">
                     <span class="font-medium">Mitigation:</span>
                     {threat.mitigation}
                   </p>
@@ -320,22 +320,22 @@
             </div>
           </div>
           <!-- Internal Threats -->
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+            <h3 class="text-lg font-medium text-white mb-4">
               Internal Threats
             </h3>
             <div class="space-y-4">
               <%= for threat <- @threat_analysis.internal_threats do %>
-                <div class="border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-900/20 p-4 rounded-r-lg">
+                <div class="border-l-4 border-amber-500 bg-amber-50 bg-amber-500/10/20 p-4 rounded-r-lg">
                   <div class="flex justify-between items-start mb-2">
-                    <h4 class="font-semibold text-gray-900 dark:text-white">
+                    <h4 class="font-semibold text-white">
                       {threat.name}
                     </h4>
-                    <span class="px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                    <span class="px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300">
                       Risk: {:erlang.float_to_binary(threat.risk_score, decimals: 1)}
                     </span>
                   </div>
-                  <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-2">
                     <div>
                       <span class="font-medium">Probability:</span>
                       {threat.probability}%
@@ -345,7 +345,7 @@
                       {threat.impact}%
                     </div>
                   </div>
-                  <p class="text-sm text-gray-700 dark:text-gray-300">
+                  <p class="text-sm text-gray-300">
                     <span class="font-medium">Mitigation:</span>
                     {threat.mitigation}
                   </p>
@@ -358,22 +358,22 @@
         <!-- Compliance Status -->
         <!-- Compliance Overview -->
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <.icon
                     name="hero-check-circle"
-                    class="h-6 w-6 text-green-600 dark:text-green-400"
+                    class="h-6 w-6 text-green-400"
                   />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Overall Compliance
                     </dt>
                     <dd>
-                      <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                      <div class="text-2xl font-semibold text-white">
                         {@compliance_status.overall_score}%
                       </div>
                     </dd>
@@ -382,19 +382,19 @@
               </div>
             </div>
           </div>
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
-                  <.icon name="hero-calendar" class="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                  <.icon name="hero-calendar" class="h-6 w-6 text-blue-400" />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Last Audit
                     </dt>
                     <dd>
-                      <div class="text-sm font-semibold text-gray-900 dark:text-white">
+                      <div class="text-sm font-semibold text-white">
                         {@compliance_status.last_audit}
                       </div>
                     </dd>
@@ -403,22 +403,22 @@
               </div>
             </div>
           </div>
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg border border-white/5">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <.icon
                     name="hero-calendar"
-                    class="h-6 w-6 text-purple-600 dark:text-purple-400"
+                    class="h-6 w-6 text-purple-400"
                   />
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Next Audit
                     </dt>
                     <dd>
-                      <div class="text-sm font-semibold text-gray-900 dark:text-white">
+                      <div class="text-sm font-semibold text-white">
                         {@compliance_status.next_audit}
                       </div>
                     </dd>
@@ -429,63 +429,63 @@
           </div>
         </div>
         <!-- Compliance Categories -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-medium text-white">
               Compliance Categories
             </h3>
           </div>
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-900">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-gray-950">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Category
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Score
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Last Review
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for category <- @compliance_status.categories do %>
                   <tr>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       {category.name}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {category.score}%
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                       <span class={[
                         "px-2 inline-flex text-xs leading-5 font-semibold rounded-full",
                         if(category.score >= 90,
-                          do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-                          else: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                          do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                          else: "bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300"
                         )
                       ]}>
                         {category.status}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                       {category.last_review}
                     </td>
                   </tr>
@@ -496,8 +496,8 @@
         </div>
       <% "timeline" -> %>
         <!-- Risk Timeline -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-6">
+        <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 p-6">
+          <h3 class="text-lg font-medium text-white mb-6">
             Risk Event Timeline
           </h3>
           <div class="flow-root">
@@ -507,7 +507,7 @@
                   <div class="relative pb-8">
                     <%= if index < length(@risk_timeline) - 1 do %>
                       <span
-                        class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
+                        class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-white/10"
                         aria-hidden="true"
                       >
                       </span>
@@ -515,7 +515,7 @@
                     <div class="relative flex space-x-3">
                       <div>
                         <span class={[
-                          "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white dark:ring-gray-800",
+                          "h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white ring-white/5",
                           case event.severity do
                             "critical" -> "bg-red-500"
                             "high" -> "bg-amber-500"
@@ -529,14 +529,14 @@
                       </div>
                       <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                         <div>
-                          <p class="text-sm font-medium text-gray-900 dark:text-white">
+                          <p class="text-sm font-medium text-white">
                             {event.title}
                           </p>
-                          <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <p class="text-sm text-gray-400">
                             {event.description}
                           </p>
                         </div>
-                        <div class="whitespace-nowrap text-right text-sm text-gray-500 dark:text-gray-400">
+                        <div class="whitespace-nowrap text-right text-sm text-gray-400">
                           {event.timestamp}
                         </div>
                       </div>
@@ -551,26 +551,26 @@
         <!-- Mitigation Strategies -->
         <div class="space-y-6">
           <%= for strategy <- @mitigation_strategies do %>
-            <div class="bg-white dark:bg-gray-800 shadow rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+            <div class="bg-white/[0.03] shadow rounded-lg border border-white/5 overflow-hidden">
+              <div class="px-6 py-4 bg-gray-950 border-b border-white/5">
                 <div class="flex justify-between items-center">
-                  <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-medium text-white">
                     {strategy.name}
                   </h3>
                   <span class={[
                     "px-3 py-1 text-sm font-semibold rounded-full",
                     case strategy.priority do
                       "critical" ->
-                        "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
                       "high" ->
-                        "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                        "bg-amber-100 text-amber-800 bg-amber-500/10 text-amber-300"
 
                       "medium" ->
-                        "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
                       _ ->
-                        "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                        "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
                     end
                   ]}>
                     {String.upcase(strategy.priority)} Priority
@@ -580,20 +580,20 @@
               <div class="px-6 py-4">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div>
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h4 class="text-sm font-medium text-white mb-2">
                       Description
                     </h4>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                    <p class="text-sm text-gray-300">
                       {strategy.description}
                     </p>
                   </div>
                   <div>
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h4 class="text-sm font-medium text-white mb-2">
                       Target Risks
                     </h4>
                     <div class="flex flex-wrap gap-2">
                       <%= for risk <- strategy.target_risks do %>
-                        <span class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                        <span class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                           {risk}
                         </span>
                       <% end %>
@@ -602,38 +602,38 @@
                 </div>
                 <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
                   <div>
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h4 class="text-sm font-medium text-white mb-2">
                       Status
                     </h4>
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       case strategy.status do
                         "implemented" ->
-                          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
                         "in_progress" ->
-                          "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                          "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
                         _ ->
-                          "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+                          "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
                       end
                     ]}>
                       {String.replace(strategy.status, "_", " ") |> String.capitalize()}
                     </span>
                   </div>
                   <div>
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h4 class="text-sm font-medium text-white mb-2">
                       Timeline
                     </h4>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                    <p class="text-sm text-gray-300">
                       {strategy.timeline}
                     </p>
                   </div>
                   <div>
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h4 class="text-sm font-medium text-white mb-2">
                       Owner
                     </h4>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                    <p class="text-sm text-gray-300">
                       {strategy.owner}
                     </p>
                   </div>

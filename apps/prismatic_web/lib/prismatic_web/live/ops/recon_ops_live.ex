@@ -41,19 +41,19 @@ defmodule PrismaticWeb.Ops.ReconOpsLive do
     ~H"""
     <div class="space-y-6">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-white">
           Reconnaissance Operations
         </h1>
-        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p class="mt-2 text-sm text-gray-400">
           Intelligence gathering and target profiling operations
         </p>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-white mb-4">
           Operations Dashboard
         </h2>
-        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+        <div class="text-center text-gray-400 py-12">
           Reconnaissance operations interface coming soon
         </div>
       </div>

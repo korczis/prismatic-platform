@@ -149,10 +149,10 @@ defmodule PrismaticWeb.OsintReportsLive do
       <!-- Header -->
       <div class="flex items-center justify-between mb-8">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             OSINT Reports
           </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300">
+          <p class="mt-2 text-gray-300">
             Manage and review intelligence gathering reports
           </p>
         </div>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Filters and Search -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Search - 1/3 -->
           <div class="col-span-1">
@@ -225,10 +225,10 @@ defmodule PrismaticWeb.OsintReportsLive do
       </div>
       
     <!-- Reports Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+      <div class="bg-white/[0.03] rounded-lg shadow">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">Target</th>
                 <th scope="col" class="px-6 py-3">Type</th>
@@ -241,19 +241,19 @@ defmodule PrismaticWeb.OsintReportsLive do
             </thead>
             <tbody>
               <%= for report <- @reports do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">
-                    <div class="font-medium text-gray-900 dark:text-white">
+                    <div class="font-medium text-white">
                       {report.target}
                     </div>
                     <%= if report.description do %>
-                      <div class="text-sm text-gray-500 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         {report.description}
                       </div>
                     <% end %>
                   </td>
                   <td class="px-6 py-4">
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300">
                       {report.type}
                     </span>
                   </td>
@@ -265,14 +265,14 @@ defmodule PrismaticWeb.OsintReportsLive do
                   <td class="px-6 py-4">
                     <%= if report.status == "running" do %>
                       <div class="flex items-center">
-                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="w-full bg-white/10 rounded-full h-2 mr-2">
                           <div
                             class="bg-blue-600 h-2 rounded-full"
                             style={"width: #{report.progress}%"}
                           >
                           </div>
                         </div>
-                        <span class="text-sm text-gray-600 dark:text-gray-300">
+                        <span class="text-sm text-gray-300">
                           {report.progress}%
                         </span>
                       </div>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                     <div class="flex space-x-2">
                       <.link
                         navigate={~p"/osint/reports/#{report.id}"}
-                        class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium"
+                        class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium"
                       >
                         View
                       </.link>
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                           phx-click="export_report"
                           phx-value-id={report.id}
                           phx-value-format="pdf"
-                          class="text-green-600 hover:text-green-700 dark:text-green-400 font-medium"
+                          class="text-green-600 hover:text-green-700 text-green-400 font-medium"
                         >
                           Export
                         </button>
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.OsintReportsLive do
                         phx-click="delete_report"
                         phx-value-id={report.id}
                         data-confirm="Are you sure you want to delete this report?"
-                        class="text-red-600 hover:text-red-700 dark:text-red-400 font-medium"
+                        class="text-red-600 hover:text-red-700 text-red-400 font-medium"
                       >
                         Delete
                       </button>
@@ -321,7 +321,7 @@ defmodule PrismaticWeb.OsintReportsLive do
         </div>
 
         <%= if @reports == [] do %>
-          <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+          <div class="text-center text-gray-400 py-12">
             <.icon name="document-text" class="w-16 h-16 mx-auto mb-4 opacity-50" />
             <h3 class="text-lg font-medium mb-2">No reports found</h3>
             <p class="mb-4">
@@ -344,17 +344,17 @@ defmodule PrismaticWeb.OsintReportsLive do
     <!-- Pagination -->
       <%= if @reports != [] do %>
         <div class="mt-6 flex items-center justify-between">
-          <div class="text-sm text-gray-700 dark:text-gray-300">
+          <div class="text-sm text-gray-300">
             Showing {(@page - 1) * @per_page + 1} to {min(@page * @per_page, length(@reports))} of {length(@reports)} results
           </div>
           <div class="flex space-x-2">
             <button
-              class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
+              class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5"
               disabled={@page == 1}
             >
               Previous
             </button>
-            <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700">
+            <button class="px-3 py-2 text-sm font-medium text-gray-500 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] border-white/5 text-gray-400 hover:bg-white/5">
               Next
             </button>
           </div>
@@ -373,14 +373,14 @@ defmodule PrismaticWeb.OsintReportsLive do
         <div>
           <.link
             navigate={~p"/osint/reports"}
-            class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+            class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
           >
             ← Back to Reports
           </.link>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             {@report.target}
           </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300">
+          <p class="mt-2 text-gray-300">
             {@report.type} analysis report
           </p>
         </div>
@@ -407,30 +407,30 @@ defmodule PrismaticWeb.OsintReportsLive do
         <!-- Main Content -->
         <div class="space-y-6">
           <!-- Summary -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Executive Summary
             </h2>
-            <p class="text-gray-600 dark:text-gray-300">
+            <p class="text-gray-300">
               {@report.summary || "No summary available yet."}
             </p>
           </div>
           
     <!-- Findings -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Key Findings
             </h2>
             <%= if @report.findings && @report.findings != [] do %>
               <div class="space-y-4">
                 <%= for finding <- @report.findings do %>
-                  <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                  <div class="border border-white/5 rounded-lg p-4">
                     <div class="flex items-start justify-between">
                       <div>
-                        <h3 class="font-medium text-gray-900 dark:text-white">
+                        <h3 class="font-medium text-white">
                           {finding.title}
                         </h3>
-                        <p class="text-gray-600 dark:text-gray-300 mt-1">
+                        <p class="text-gray-300 mt-1">
                           {finding.description}
                         </p>
                       </div>
@@ -442,16 +442,16 @@ defmodule PrismaticWeb.OsintReportsLive do
                 <% end %>
               </div>
             <% else %>
-              <p class="text-gray-500 dark:text-gray-400">No findings available.</p>
+              <p class="text-gray-400">No findings available.</p>
             <% end %>
           </div>
           
     <!-- Raw Data -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Raw Data
             </h2>
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+            <div class="bg-gray-950 rounded-lg p-4 font-mono text-sm overflow-x-auto">
               <pre><%= @report.raw_data || "No raw data available." %></pre>
             </div>
           </div>
@@ -460,13 +460,13 @@ defmodule PrismaticWeb.OsintReportsLive do
     <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Report Info -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Report Information
             </h2>
             <dl class="space-y-3">
               <div>
-                <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Status</dt>
+                <dt class="text-sm font-medium text-gray-300">Status</dt>
                 <dd>
                   <span class={"#{status_color(@report.status)} text-xs font-medium px-2.5 py-0.5 rounded"}>
                     {@report.status}
@@ -474,23 +474,23 @@ defmodule PrismaticWeb.OsintReportsLive do
                 </dd>
               </div>
               <div>
-                <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Created</dt>
-                <dd class="text-gray-900 dark:text-white">{@report.created_at}</dd>
+                <dt class="text-sm font-medium text-gray-300">Created</dt>
+                <dd class="text-white">{@report.created_at}</dd>
               </div>
               <div>
-                <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Duration</dt>
-                <dd class="text-gray-900 dark:text-white">{@report.duration}</dd>
+                <dt class="text-sm font-medium text-gray-300">Duration</dt>
+                <dd class="text-white">{@report.duration}</dd>
               </div>
               <div>
-                <dt class="text-sm font-medium text-gray-600 dark:text-gray-300">Data Sources</dt>
-                <dd class="text-gray-900 dark:text-white">{length(@report.sources || [])}</dd>
+                <dt class="text-sm font-medium text-gray-300">Data Sources</dt>
+                <dd class="text-white">{length(@report.sources || [])}</dd>
               </div>
             </dl>
           </div>
           
     <!-- Sources -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Data Sources
             </h2>
             <%= if @report.sources && @report.sources != [] do %>
@@ -498,12 +498,12 @@ defmodule PrismaticWeb.OsintReportsLive do
                 <%= for source <- @report.sources do %>
                   <div class="flex items-center text-sm">
                     <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                    <span class="text-gray-900 dark:text-white">{source.name}</span>
+                    <span class="text-white">{source.name}</span>
                   </div>
                 <% end %>
               </div>
             <% else %>
-              <p class="text-gray-500 dark:text-gray-400 text-sm">No sources listed.</p>
+              <p class="text-gray-400 text-sm">No sources listed.</p>
             <% end %>
           </div>
         </div>
@@ -521,21 +521,21 @@ defmodule PrismaticWeb.OsintReportsLive do
         <div>
           <.link
             navigate={~p"/osint/reports/#{@report.id}"}
-            class="text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium mb-2 inline-block"
+            class="text-blue-600 hover:text-blue-700 text-blue-400 font-medium mb-2 inline-block"
           >
             ← Back to Report
           </.link>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Edit Report
           </h1>
-          <p class="mt-2 text-gray-600 dark:text-gray-300">
+          <p class="mt-2 text-gray-300">
             Update report metadata and notes
           </p>
         </div>
       </div>
       
     <!-- Edit Form -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <.form for={%{}} as={:report} class="space-y-6">
           <div>
             <.input
@@ -606,23 +606,23 @@ defmodule PrismaticWeb.OsintReportsLive do
     """
   end
 
-  defp status_color("completed"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("completed"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_color("running"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_color("running"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp status_color("failed"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_color("failed"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_color("queued"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_color("queued"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp severity_color("high"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp severity_color("high"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp severity_color("medium"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp severity_color("medium"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp severity_color("low"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp severity_color("low"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp severity_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp severity_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
   defp load_reports(socket) do
     filters = %{

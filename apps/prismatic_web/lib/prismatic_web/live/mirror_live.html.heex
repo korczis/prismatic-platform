@@ -1,27 +1,27 @@
 <div class="container mx-auto px-4 py-6">
   <!-- Header -->
   <div class="mb-6">
-    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+    <h1 class="text-3xl font-bold text-white mb-2">
       🔄 Mirror Diagnostic Console
     </h1>
-    <p class="text-gray-600 dark:text-gray-400">
+    <p class="text-gray-400">
       Real-time monitoring and testing for HTTP/SSE/WebSocket mirror endpoints with chaos engineering
     </p>
   </div>
   
 <!-- Stats Cards -->
   <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">HTTP Requests</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">HTTP Requests</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.http_requests}
           </p>
         </div>
-        <div class="p-3 bg-blue-100 dark:bg-blue-900 rounded-full">
+        <div class="p-3 bg-blue-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-blue-600 dark:text-blue-300"
+            class="w-6 h-6 text-blue-600 text-blue-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -37,17 +37,17 @@
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">SSE Streams</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">SSE Streams</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.sse_connections}
           </p>
         </div>
-        <div class="p-3 bg-green-100 dark:bg-green-900 rounded-full">
+        <div class="p-3 bg-green-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-green-600 dark:text-green-300"
+            class="w-6 h-6 text-green-600 text-green-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -63,17 +63,17 @@
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">WebSockets</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">WebSockets</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.websocket_channels}
           </p>
         </div>
-        <div class="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
+        <div class="p-3 bg-purple-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-purple-600 dark:text-purple-300"
+            class="w-6 h-6 text-purple-600 text-purple-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -89,17 +89,17 @@
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Total Events</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">Total Events</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.total_events}
           </p>
         </div>
-        <div class="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-full">
+        <div class="p-3 bg-yellow-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-yellow-600 dark:text-yellow-300"
+            class="w-6 h-6 text-yellow-600 text-yellow-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -115,17 +115,17 @@
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Dropped</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">Dropped</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.dropped_messages}
           </p>
         </div>
-        <div class="p-3 bg-red-100 dark:bg-red-900 rounded-full">
+        <div class="p-3 bg-red-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-red-600 dark:text-red-300"
+            class="w-6 h-6 text-red-600 text-red-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -141,17 +141,17 @@
       </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+    <div class="bg-white/[0.03] rounded-lg shadow p-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm text-gray-600 dark:text-gray-400">Avg Latency</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">
+          <p class="text-sm text-gray-400">Avg Latency</p>
+          <p class="text-2xl font-bold text-white">
             {@stats.avg_latency_ms}ms
           </p>
         </div>
-        <div class="p-3 bg-indigo-100 dark:bg-indigo-900 rounded-full">
+        <div class="p-3 bg-indigo-500/10 rounded-full">
           <svg
-            class="w-6 h-6 text-indigo-600 dark:text-indigo-300"
+            class="w-6 h-6 text-indigo-600 text-indigo-300"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -173,8 +173,8 @@
     <!-- Left Column: Controls -->
     <div class="lg:col-span-1 space-y-6">
       <!-- Chaos Engineering Controls -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-orange-500"
             fill="none"
@@ -193,7 +193,7 @@
 
         <form phx-change="update_chaos_config" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Delay (ms)
             </label>
             <input
@@ -203,11 +203,11 @@
               max="5000"
               step="100"
               value={@chaos_config.delay_ms}
-              class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+              class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
             />
-            <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
               <span>0ms</span>
-              <span class="font-bold text-blue-600 dark:text-blue-400">
+              <span class="font-bold text-blue-400">
                 {@chaos_config.delay_ms}ms
               </span>
               <span>5000ms</span>
@@ -215,7 +215,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Jitter (ms)
             </label>
             <input
@@ -225,11 +225,11 @@
               max="2000"
               step="50"
               value={@chaos_config.jitter_ms}
-              class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+              class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
             />
-            <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
               <span>0ms</span>
-              <span class="font-bold text-green-600 dark:text-green-400">
+              <span class="font-bold text-green-400">
                 {@chaos_config.jitter_ms}ms
               </span>
               <span>2000ms</span>
@@ -237,7 +237,7 @@
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Drop Rate
             </label>
             <input
@@ -247,11 +247,11 @@
               max="1"
               step="0.05"
               value={@chaos_config.drop_rate}
-              class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+              class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer bg-white/5"
             />
-            <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mt-1">
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
               <span>0%</span>
-              <span class="font-bold text-red-600 dark:text-red-400">
+              <span class="font-bold text-red-400">
                 {trunc(@chaos_config.drop_rate * 100)}%
               </span>
               <span>100%</span>
@@ -261,8 +261,8 @@
       </div>
       
 <!-- Quick Test Buttons -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-blue-500"
             fill="none"
@@ -334,8 +334,8 @@
       </div>
       
 <!-- Active Sessions -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-bold text-white mb-4 flex items-center">
           <svg
             class="w-6 h-6 mr-2 text-green-500"
             fill="none"
@@ -356,18 +356,18 @@
         </h2>
 
         <%= if map_size(@active_sessions) == 0 do %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 italic">
+          <p class="text-sm text-gray-400 italic">
             No active sessions
           </p>
         <% else %>
           <div class="space-y-2">
             <%= for {_id, session} <- @active_sessions do %>
-              <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600">
+              <div class="p-3 bg-white/[0.03] rounded border border-white/5">
                 <div class="flex items-center justify-between">
-                  <span class="text-sm font-mono text-gray-900 dark:text-white">
+                  <span class="text-sm font-mono text-white">
                     {String.slice(session.id, 0, 12)}...
                   </span>
-                  <span class="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                  <span class="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                     {session.protocol}
                   </span>
                 </div>
@@ -380,11 +380,11 @@
     
 <!-- Right Column: Event Stream -->
     <div class="lg:col-span-2">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+      <div class="bg-white/[0.03] rounded-lg shadow">
         <!-- Header -->
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="p-6 border-b border-white/5">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center">
+            <h2 class="text-xl font-bold text-white flex items-center">
               <svg
                 class="w-6 h-6 mr-2 text-indigo-500"
                 fill="none"
@@ -408,14 +408,14 @@
               <button
                 phx-click="toggle_auto_scroll"
                 class={"px-3 py-1 text-sm font-medium rounded-lg transition-colors " <>
-                  if(@auto_scroll, do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200", else: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200")}
+                  if(@auto_scroll, do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", else: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200")}
               >
                 {if @auto_scroll, do: "Auto-scroll ON", else: "Auto-scroll OFF"}
               </button>
 
               <button
                 phx-click="clear_events"
-                class="px-3 py-1 text-sm font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors"
+                class="px-3 py-1 text-sm font-medium bg-red-100 text-red-800 bg-red-500/10 text-red-300 rounded-lg hover:bg-red-200 hover:bg-red-800 transition-colors"
               >
                 Clear
               </button>
@@ -429,7 +429,7 @@
                 phx-click="filter_protocol"
                 phx-value-protocol={protocol}
                 class={"px-4 py-2 text-sm font-medium rounded-lg transition-colors " <>
-                  if(@selected_protocol == protocol, do: "bg-blue-600 text-white", else: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600")}
+                  if(@selected_protocol == protocol, do: "bg-blue-600 text-white", else: "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10")}
               >
                 {String.capitalize(protocol)}
               </button>
@@ -454,7 +454,7 @@
                   d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
                 />
               </svg>
-              <p class="text-gray-500 dark:text-gray-400">
+              <p class="text-gray-400">
                 No events yet. Run a test to see real-time updates.
               </p>
             </div>
@@ -471,15 +471,15 @@
                         <span class={"px-2 py-1 text-xs font-medium rounded uppercase " <> protocol_badge(event.protocol)}>
                           {event.protocol}
                         </span>
-                        <span class="text-sm font-medium text-gray-900 dark:text-white">
+                        <span class="text-sm font-medium text-white">
                           {event.type}
                         </span>
                       </div>
-                      <span class="text-xs text-gray-500 dark:text-gray-400">
+                      <span class="text-xs text-gray-400">
                         {Calendar.strftime(event.timestamp, "%H:%M:%S")}
                       </span>
                     </div>
-                    <pre class="text-xs text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 p-2 rounded overflow-x-auto"><%= Jason.encode!(event.data, pretty: true) %></pre>
+                    <pre class="text-xs text-gray-300 bg-gray-950 p-2 rounded overflow-x-auto"><%= Jason.encode!(event.data, pretty: true) %></pre>
                   </div>
                 <% end %>
               <% end %>

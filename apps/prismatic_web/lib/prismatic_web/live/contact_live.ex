@@ -135,29 +135,29 @@ defmodule PrismaticWeb.ContactLive do
     assigns = assign(assigns, :form, to_form(assigns.changeset, as: "inquiry"))
 
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Contact Section -->
-      <section class="bg-gray-50 dark:bg-gray-900">
+      <section class="bg-gray-950">
         <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:min-h-screen lg:py-0">
           <!-- Logo -->
           <a
             href="/"
-            class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
+            class="flex items-center mb-6 text-2xl font-semibold text-white"
           >
             <div class="w-8 h-8 mr-2 bg-blue-600 rounded"></div>
             Prismatic Catch
           </a>
           
     <!-- Contact Card -->
-          <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-2xl xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+          <div class="w-full bg-white/[0.03] rounded-lg shadow border md:mt-0 sm:max-w-2xl xl:p-0 bg-white/[0.03] border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-              <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+              <h1 class="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-white">
                 Kontaktujte nás
               </h1>
 
               <div
                 :if={@submitted}
-                class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400"
+                class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 bg-white/[0.03] text-green-400"
               >
                 <div class="flex items-center">
                   <svg class="flex-shrink-0 w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
@@ -182,7 +182,7 @@ defmodule PrismaticWeb.ContactLive do
                 <!-- Error Messages -->
                 <div
                   :if={@check_errors and @changeset.errors != []}
-                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
+                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400"
                 >
                   Opravte prosím chyby níže.
                 </div>
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.ContactLive do
                   <div>
                     <label
                       for="inquiry_name"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                      class="block mb-2 text-sm font-medium text-white"
                     >
                       Celé jméno *
                     </label>
@@ -202,7 +202,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[name]"
                       id="inquiry_name"
                       value={Phoenix.HTML.Form.input_value(@form, :name)}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="Jan Novák"
                       required
                     />
@@ -212,7 +212,7 @@ defmodule PrismaticWeb.ContactLive do
                   <div>
                     <label
                       for="inquiry_email"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                      class="block mb-2 text-sm font-medium text-white"
                     >
                       Email *
                     </label>
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[email]"
                       id="inquiry_email"
                       value={Phoenix.HTML.Form.input_value(@form, :email)}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="jan@example.com"
                       required
                     />
@@ -234,7 +234,7 @@ defmodule PrismaticWeb.ContactLive do
                   <div>
                     <label
                       for="inquiry_company"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                      class="block mb-2 text-sm font-medium text-white"
                     >
                       Společnost
                     </label>
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[company]"
                       id="inquiry_company"
                       value={Phoenix.HTML.Form.input_value(@form, :company)}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="Vaše společnost s.r.o."
                     />
                   </div>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.ContactLive do
                   <div>
                     <label
                       for="inquiry_phone"
-                      class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                      class="block mb-2 text-sm font-medium text-white"
                     >
                       Telefon
                     </label>
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.ContactLive do
                       name="inquiry[phone]"
                       id="inquiry_phone"
                       value={Phoenix.HTML.Form.input_value(@form, :phone)}
-                      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                      class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                       placeholder="+420 123 456 789"
                     />
                   </div>
@@ -271,14 +271,14 @@ defmodule PrismaticWeb.ContactLive do
                 <div>
                   <label
                     for="inquiry_inquiry_type"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Typ dotazu *
                   </label>
                   <select
                     name="inquiry[inquiry_type]"
                     id="inquiry_inquiry_type"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     required
                   >
                     <option value="">Vyberte typ dotazu</option>
@@ -296,7 +296,7 @@ defmodule PrismaticWeb.ContactLive do
                 <div>
                   <label
                     for="inquiry_subject"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Předmět *
                   </label>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.ContactLive do
                     name="inquiry[subject]"
                     id="inquiry_subject"
                     value={Phoenix.HTML.Form.input_value(@form, :subject)}
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Stručný popis vašeho dotazu"
                     required
                   />
@@ -315,7 +315,7 @@ defmodule PrismaticWeb.ContactLive do
                 <div>
                   <label
                     for="inquiry_message"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Zpráva *
                   </label>
@@ -323,7 +323,7 @@ defmodule PrismaticWeb.ContactLive do
                     name="inquiry[message]"
                     id="inquiry_message"
                     rows="6"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Popište podrobněji váš dotaz nebo požadavek..."
                     required
                   ><%= Phoenix.HTML.Form.input_value(@form, :message) %></textarea>
@@ -333,15 +333,15 @@ defmodule PrismaticWeb.ContactLive do
                 <button
                   type="submit"
                   phx-disable-with="Odesílám..."
-                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
                 >
                   Odeslat zprávu
                 </button>
               </form>
               
     <!-- Back to Home Link -->
-              <div class="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
-                <a href="/" class="font-medium text-blue-600 hover:underline dark:text-blue-500">
+              <div class="text-sm font-light text-gray-400 text-center">
+                <a href="/" class="font-medium text-blue-600 hover:underline text-blue-400">
                   Zpět na hlavní stránku
                 </a>
               </div>

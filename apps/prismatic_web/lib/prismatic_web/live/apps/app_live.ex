@@ -249,7 +249,7 @@ defmodule PrismaticWeb.Apps.AppLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="space-y-6">
           <!-- Breadcrumb Navigation -->
@@ -258,7 +258,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               <li class="inline-flex items-center">
                 <.link
                   navigate={~p"/"}
-                  class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-white"
+                  class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-indigo-600 text-gray-400 hover:text-white"
                 >
                   <.icon name="hero-home" class="w-3 h-3 mr-2.5" /> Home
                 </.link>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   <.icon name="hero-chevron-right" class="w-3 h-3 text-gray-400 mx-1" />
                   <.link
                     navigate={~p"/apps"}
-                    class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                    class="ml-1 text-sm font-medium text-gray-300 hover:text-indigo-600 md:ml-2 text-gray-400 hover:text-white"
                   >
                     Apps
                   </.link>
@@ -277,7 +277,7 @@ defmodule PrismaticWeb.Apps.AppLive do
               <li aria-current="page">
                 <div class="flex items-center">
                   <.icon name="hero-chevron-right" class="w-3 h-3 text-gray-400 mx-1" />
-                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+                  <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
                     {@app.name}
                   </span>
                 </div>
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.Apps.AppLive do
           </nav>
           
     <!-- App Header -->
-          <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
             <div class="px-6 py-6">
               <div class="flex items-start justify-between">
                 <div class="flex-1">
@@ -301,11 +301,11 @@ defmodule PrismaticWeb.Apps.AppLive do
                       </div>
                     <% end %>
                     <div>
-                      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                      <h1 class="text-3xl font-bold text-white">
                         {@app.name}
                       </h1>
                       <%= if @app.summary do %>
-                        <p class="text-lg text-gray-600 dark:text-gray-400 mt-1">
+                        <p class="text-lg text-gray-400 mt-1">
                           {@app.summary}
                         </p>
                       <% end %>
@@ -318,12 +318,12 @@ defmodule PrismaticWeb.Apps.AppLive do
                     <AppsComponents.health_status_badge health_status={@app.health_status} />
                     <AppsComponents.classification_badge classification={@app.classification_level} />
                     <%= if @app.is_featured do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300">
                         ⭐ Featured
                       </span>
                     <% end %>
                     <%= if @app.is_beta do %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300">
                         🚧 Beta
                       </span>
                     <% end %>
@@ -347,7 +347,7 @@ defmodule PrismaticWeb.Apps.AppLive do
                   </button>
                   <button
                     phx-click="refresh"
-                    class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    class="inline-flex items-center px-4 py-2 border border-white/10 shadow-sm text-sm font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                   </button>
@@ -362,12 +362,12 @@ defmodule PrismaticWeb.Apps.AppLive do
             <div class="lg:col-span-2 space-y-6">
               <!-- Description -->
               <%= if @app.description do %>
-                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                  <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Description</h2>
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Description</h2>
                   </div>
                   <div class="px-6 py-4">
-                    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                    <p class="text-gray-300 leading-relaxed">
                       {@app.description}
                     </p>
                   </div>
@@ -375,9 +375,9 @@ defmodule PrismaticWeb.Apps.AppLive do
               <% end %>
               
     <!-- Usage Metrics -->
-              <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Usage Metrics</h2>
+              <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                <div class="px-6 py-4 border-b border-white/5">
+                  <h2 class="text-lg font-semibold text-white">Usage Metrics</h2>
                 </div>
                 <div class="px-6 py-4">
                   <AppsComponents.app_metrics_display app={@app} />
@@ -386,14 +386,14 @@ defmodule PrismaticWeb.Apps.AppLive do
               
     <!-- Tags -->
               <%= if @app.tags && @app.tags != [] do %>
-                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                  <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Tags</h2>
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Tags</h2>
                   </div>
                   <div class="px-6 py-4">
                     <div class="flex flex-wrap gap-2">
                       <%= for tag <- @app.tags do %>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-300">
                           {tag}
                         </span>
                       <% end %>
@@ -406,37 +406,37 @@ defmodule PrismaticWeb.Apps.AppLive do
     <!-- Sidebar -->
             <div class="space-y-6">
               <!-- App Information -->
-              <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                  <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Information</h2>
+              <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                <div class="px-6 py-4 border-b border-white/5">
+                  <h2 class="text-lg font-semibold text-white">Information</h2>
                 </div>
                 <div class="px-6 py-4 space-y-4">
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Version</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{@app.version}</dd>
+                    <dt class="text-sm font-medium text-gray-400">Version</dt>
+                    <dd class="mt-1 text-sm text-white">{@app.version}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Route</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white font-mono">{@app.route}</dd>
+                    <dt class="text-sm font-medium text-gray-400">Route</dt>
+                    <dd class="mt-1 text-sm text-white font-mono">{@app.route}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Created</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Created</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {format_datetime(@app.inserted_at)}
                     </dd>
                   </div>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Updated</dt>
-                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                    <dt class="text-sm font-medium text-gray-400">Last Updated</dt>
+                    <dd class="mt-1 text-sm text-white">
                       {format_datetime(@app.updated_at)}
                     </dd>
                   </div>
                   <%= if @app.last_health_check_at do %>
                     <div>
-                      <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                      <dt class="text-sm font-medium text-gray-400">
                         Last Health Check
                       </dt>
-                      <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                      <dd class="mt-1 text-sm text-white">
                         {format_datetime(@app.last_health_check_at)}
                       </dd>
                     </div>
@@ -446,12 +446,12 @@ defmodule PrismaticWeb.Apps.AppLive do
               
     <!-- Requirements -->
               <%= if @app.requires_auth do %>
-                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                  <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Requirements</h2>
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Requirements</h2>
                   </div>
                   <div class="px-6 py-4">
-                    <div class="flex items-center text-sm text-gray-700 dark:text-gray-300">
+                    <div class="flex items-center text-sm text-gray-300">
                       <.icon name="hero-lock-closed" class="w-4 h-4 mr-2 text-amber-500" /> Authentication required
                     </div>
                   </div>
@@ -460,9 +460,9 @@ defmodule PrismaticWeb.Apps.AppLive do
               
     <!-- Configuration -->
               <%= if @app.config && map_size(@app.config) > 0 do %>
-                <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg border border-gray-200 dark:border-gray-700">
-                  <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Configuration</h2>
+                <div class="bg-white/[0.03] shadow-sm rounded-lg border border-white/5">
+                  <div class="px-6 py-4 border-b border-white/5">
+                    <h2 class="text-lg font-semibold text-white">Configuration</h2>
                   </div>
                   <div class="px-6 py-4">
                     <AppsComponents.app_config_display config={@app.config} />

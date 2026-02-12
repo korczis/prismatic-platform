@@ -157,25 +157,25 @@ defmodule PrismaticWeb.Ops.NavigationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-4">
               <.link
                 navigate="/ops"
-                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
               >
                 <.icon name="hero-arrow-left" class="h-5 w-5" />
               </.link>
 
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center space-x-2">
+                <h1 class="text-2xl font-bold text-white flex items-center space-x-2">
                   <.icon name="hero-map" class="h-6 w-6" />
                   <span>Operations Navigator</span>
                 </h1>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                <p class="text-sm text-gray-300 mt-1">
                   Browse and execute operational tasks across all categories
                 </p>
               </div>
@@ -189,7 +189,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                   name="query"
                   value={@search_query}
                   placeholder="Search operations..."
-                  class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  class="w-full rounded-lg border-white/10 bg-white/5 text-white"
                 />
               </form>
             </div>
@@ -204,8 +204,8 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           <div class="lg:col-span-1">
             <!-- Favorites -->
             <%= if @favorites != [] do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-4">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow p-4 mb-4">
+                <h2 class="text-lg font-semibold text-white mb-4">
                   Favorites
                 </h2>
                 <div class="space-y-2">
@@ -214,11 +214,11 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                     <%= if category do %>
                       <.link
                         navigate={category.route}
-                        class="block p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
+                        class="block p-2 rounded-lg hover:bg-white/5"
                       >
                         <div class="flex items-center space-x-2">
                           <.icon name={category.icon} class="h-4 w-4" />
-                          <span class="text-sm text-gray-700 dark:text-gray-300">
+                          <span class="text-sm text-gray-300">
                             {category.name}
                           </span>
                         </div>
@@ -229,22 +229,22 @@ defmodule PrismaticWeb.Ops.NavigationLive do
               </div>
             <% end %>
             <!-- Recent Operations -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-4">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 Recent
               </h2>
               <div class="space-y-2">
                 <%= if @recent_operations == [] do %>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     No recent operations
                   </p>
                 <% else %>
                   <%= for op <- @recent_operations do %>
-                    <div class="p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
-                      <div class="text-sm text-gray-700 dark:text-gray-300">
+                    <div class="p-2 rounded-lg bg-white/[0.03]">
+                      <div class="text-sm text-gray-300">
                         {op.name}
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         {format_timestamp(op.timestamp)}
                       </div>
                     </div>
@@ -258,18 +258,18 @@ defmodule PrismaticWeb.Ops.NavigationLive do
           <div class="lg:col-span-3">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <%= for category <- filter_categories(@categories, @search_query) do %>
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow">
+                <div class="bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow">
                   <div class="p-6">
                     <div class="flex items-start justify-between mb-4">
                       <div class="flex items-center space-x-3">
-                        <div class={"p-3 rounded-lg bg-#{category.color}-100 dark:bg-#{category.color}-900"}>
+                        <div class={"p-3 rounded-lg bg-#{category.color}-100 bg-#{category.color}-900"}>
                           <.icon
                             name={category.icon}
-                            class={"h-6 w-6 text-#{category.color}-600 dark:text-#{category.color}-400"}
+                            class={"h-6 w-6 text-#{category.color}-600 text-#{category.color}-400"}
                           />
                         </div>
                         <div>
-                          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                          <h3 class="text-lg font-semibold text-white">
                             {category.name}
                           </h3>
                         </div>
@@ -278,7 +278,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                       <button
                         phx-click="toggle_favorite"
                         phx-value-category_id={category.id}
-                        class="text-gray-400 hover:text-yellow-500 dark:hover:text-yellow-400"
+                        class="text-gray-400 hover:text-yellow-500 hover:text-yellow-400"
                       >
                         <.icon
                           name={if category.id in @favorites, do: "hero-star-solid", else: "hero-star"}
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.Ops.NavigationLive do
                       </button>
                     </div>
 
-                    <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                    <p class="text-sm text-gray-300 mb-4">
                       {category.description}
                     </p>
 

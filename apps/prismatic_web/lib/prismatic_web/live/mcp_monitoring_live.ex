@@ -185,7 +185,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Main Content with Enhanced Navigation -->
       <div>
         <!-- 1. ENHANCED BREADCRUMBS -->
@@ -235,10 +235,10 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         </div>
         <!-- 3. ACTION BAR -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <div class="bg-white dark:bg-gray-900 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+          <div class="bg-gray-950 shadow-lg rounded-lg border border-white/5 p-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-4">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Quick Actions</h3>
+                <h3 class="text-sm font-semibold text-white">Quick Actions</h3>
                 <div class="flex items-center space-x-2">
                   <.link
                     navigate="/api/mcp/describe"
@@ -261,10 +261,10 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
               </div>
               <div class="flex items-center space-x-2">
-                <span class="text-xs text-gray-500 dark:text-gray-400">MCP Status:</span>
+                <span class="text-xs text-gray-400">MCP Status:</span>
                 <div class="flex items-center space-x-1">
                   <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span class="text-xs font-medium text-green-600 dark:text-green-400">
+                  <span class="text-xs font-medium text-green-400">
                     Operational
                   </span>
                 </div>
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Active Instances Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 border border-blue-200">
@@ -285,7 +285,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Active Instances</p>
-                  <p class="text-2xl font-bold text-gray-900">{length(@instances)}</p>
+                  <p class="text-2xl font-bold text-white">{length(@instances)}</p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
                     <.icon name="hero-arrow-trending-up" class="w-3 h-3 mr-1" /> All healthy
                   </p>
@@ -293,7 +293,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               </div>
             </div>
             <!-- Available Tools Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-purple-100 border border-purple-200">
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Available Tools</p>
-                  <p class="text-2xl font-bold text-gray-900">{length(@tools)}</p>
+                  <p class="text-2xl font-bold text-white">{length(@tools)}</p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
                     <.icon name="hero-check-circle" class="w-3 h-3 mr-1" /> Ready to execute
                   </p>
@@ -310,7 +310,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               </div>
             </div>
             <!-- Executions/min Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-green-100 border border-green-200">
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Executions/min</p>
-                  <p class="text-2xl font-bold text-gray-900" id="executions-per-min-value">
+                  <p class="text-2xl font-bold text-white" id="executions-per-min-value">
                     {Map.get(@metrics, :executions_per_min, 0)}
                   </p>
                   <p class="text-xs font-medium text-green-600 flex items-center">
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               </div>
             </div>
             <!-- Events/sec Card -->
-            <div class="bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 p-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
                   <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-amber-100 border border-amber-200">
@@ -338,7 +338,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 </div>
                 <div class="ml-4">
                   <p class="text-sm font-medium text-gray-600">Events/sec</p>
-                  <p class="text-2xl font-bold text-gray-900">{Map.get(@metrics, :events_per_sec, 0)}</p>
+                  <p class="text-2xl font-bold text-white">{Map.get(@metrics, :events_per_sec, 0)}</p>
                   <p class="text-xs font-medium text-gray-500 flex items-center">
                     <.icon name="hero-minus" class="w-3 h-3 mr-1" /> stable
                   </p>
@@ -353,12 +353,12 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             <!-- Tool Executions Chart -->
             <.link
               navigate="/mcp/tools"
-              class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
             >
-              <div class="px-6 py-4 border-b border-gray-200">
+              <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors duration-200">
+                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
                       Tool Executions
                     </h3>
                     <p class="text-sm text-gray-600">Real-time MCP tool execution throughput</p>
@@ -371,7 +371,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <!-- BI Summary Stats -->
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-gray-900">
+                    <div class="text-2xl font-bold text-white">
                       {Map.get(@metrics, :executions_per_min, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current/min</div>
@@ -383,7 +383,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-700">
+                    <div class="text-lg font-semibold text-gray-300">
                       {Map.get(@metrics, :peak_executions_today, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Peak Today</div>
@@ -425,12 +425,12 @@ defmodule PrismaticWeb.MCPMonitoringLive do
             <!-- Event Stream Chart -->
             <.link
               navigate="/mcp/events"
-              class="bg-white shadow-lg rounded-lg border border-gray-200 hover:shadow-xl transition-all duration-300 cursor-pointer group"
+              class="bg-white/[0.03]-lg rounded-lg border border-white/5 hover:shadow-xl transition-all duration-300 cursor-pointer group"
             >
-              <div class="px-6 py-4 border-b border-gray-200">
+              <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <h3 class="text-lg font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors duration-200">
+                    <h3 class="text-lg font-semibold text-white group-hover:text-indigo-600 transition-colors duration-200">
                       Event Stream Activity
                     </h3>
                     <p class="text-sm text-gray-600">PubSub events and broadcasts</p>
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <!-- BI Summary Stats -->
                 <div class="grid grid-cols-3 gap-4 mt-4">
                   <div class="text-center">
-                    <div class="text-2xl font-bold text-gray-900">
+                    <div class="text-2xl font-bold text-white">
                       {Map.get(@metrics, :events_per_sec, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Current/sec</div>
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                     <div class="text-xs text-gray-500 uppercase tracking-wide">vs Last Hour</div>
                   </div>
                   <div class="text-center">
-                    <div class="text-lg font-semibold text-gray-700">
+                    <div class="text-lg font-semibold text-gray-300">
                       {Map.get(@metrics, :total_events, 0)}
                     </div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Total Today</div>
@@ -474,9 +474,9 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Active Instances -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Active Instances</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Active Instances</h3>
                 <button
                   phx-click="refresh_instances"
                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
@@ -494,11 +494,11 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <% [_ | _] -> %>
                     <div class="space-y-2">
                       <%= for instance <- @instances do %>
-                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors">
                           <div class="flex items-center">
                             <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
                             <div>
-                              <div class="text-sm font-medium text-gray-900">{instance.name}</div>
+                              <div class="text-sm font-medium text-white">{instance.name}</div>
                               <div class="text-xs text-gray-500">{instance.instance_id}</div>
                             </div>
                           </div>
@@ -512,9 +512,9 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               </div>
             </div>
             <!-- Available Tools -->
-            <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-              <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Available Tools</h3>
+            <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+              <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Available Tools</h3>
                 <.link
                   navigate="/api/mcp/tools"
                   class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
@@ -535,11 +535,11 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                   <% [_ | _] -> %>
                     <div class="space-y-2">
                       <%= for tool <- Enum.take(@tools, 5) do %>
-                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer">
+                        <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-white/5 transition-colors cursor-pointer">
                           <div class="flex items-center">
                             <.icon name="hero-wrench-screwdriver" class="w-4 h-4 text-purple-600 mr-3" />
                             <div>
-                              <div class="text-sm font-medium text-gray-900">{tool.name}</div>
+                              <div class="text-sm font-medium text-white">{tool.name}</div>
                               <div class="text-xs text-gray-500">{tool.description}</div>
                             </div>
                           </div>
@@ -560,9 +560,9 @@ defmodule PrismaticWeb.MCPMonitoringLive do
         </div>
         <!-- 7. RECENT EVENTS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <div class="bg-white shadow-lg rounded-lg border border-gray-200">
-            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-              <h3 class="text-lg font-semibold text-gray-900">Recent Events</h3>
+          <div class="bg-white/[0.03]-lg rounded-lg border border-white/5">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Recent Events</h3>
               <.link
                 navigate="/api/mcp/events"
                 class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                 <% [_ | _] -> %>
                   <div class="space-y-1">
                     <%= for event <- Enum.take(@recent_events, 10) do %>
-                      <div class="flex items-start p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                      <div class="flex items-start p-3 rounded-lg hover:bg-white/5 transition-colors">
                         <div class={[
                           "flex items-center justify-center w-6 h-6 rounded-full mt-1 mr-3",
                           event_color_class(event.event_type)
@@ -588,7 +588,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
                           <.icon name={event_icon(event.event_type)} class="w-3 h-3" />
                         </div>
                         <div class="flex-1 min-w-0">
-                          <p class="text-sm font-medium text-gray-900">{event.event_type}</p>
+                          <p class="text-sm font-medium text-white">{event.event_type}</p>
                           <p class="text-xs text-gray-500">{format_event_data(event.data)}</p>
                           <p class="text-xs text-gray-400 mt-1">
                             {format_relative_time(event.timestamp)}

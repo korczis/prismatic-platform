@@ -154,7 +154,7 @@ defmodule PrismaticWeb.GoogleDorkLive do
   defp difficulty_badge_class("intermediate"), do: "bg-yellow-100 text-yellow-800"
   defp difficulty_badge_class("advanced"), do: "bg-orange-100 text-orange-800"
   defp difficulty_badge_class("expert"), do: "bg-red-100 text-red-800"
-  defp difficulty_badge_class(_), do: "bg-gray-100 text-gray-800"
+  defp difficulty_badge_class(_), do: "bg-gray-100 text-gray-200"
 
   defp perform_google_search(query) do
     # Simulate Google search with mock results for demonstration

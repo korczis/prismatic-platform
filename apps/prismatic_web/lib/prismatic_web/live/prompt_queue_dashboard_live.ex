@@ -150,16 +150,16 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
       page_title="Prompt Queue Dashboard"
     />
 
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="min-h-screen bg-gray-950 py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🚀 Prompt Queue Dashboard
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <p class="mt-2 text-gray-400">
                 Real-time monitoring of durable prompt queue with Postgres persistence
               </p>
             </div>
@@ -169,7 +169,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <button
                 phx-click="run_demo"
                 disabled={@demo_running}
-                class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 disabled:bg-gray-400 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                class="inline-flex items-center px-5 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 disabled:bg-gray-400 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <%= if @demo_running do %>
                   <svg
@@ -232,38 +232,38 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         <%= if not Enum.empty?(@demo_timeline) do %>
           <div class="mb-8 space-y-6">
             <!-- Demo Scoring Metrics -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+              <h2 class="text-xl font-semibold text-white mb-4">
                 🎯 Demo Scoring Metrics
               </h2>
               <%= if @demo_scores do %>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <!-- Success Rate -->
                   <div class="text-center">
-                    <div class="text-4xl font-bold text-green-600 dark:text-green-400 mb-2">
+                    <div class="text-4xl font-bold text-green-400 mb-2">
                       {Float.round(@demo_scores.overall.success_rate, 1)}%
                     </div>
-                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       Success Rate
                     </div>
                   </div>
                   
     <!-- Average Latency -->
                   <div class="text-center">
-                    <div class="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">
                       {@demo_scores.overall.avg_latency_ms}ms
                     </div>
-                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       Avg Latency
                     </div>
                   </div>
                   
     <!-- Total Cost -->
                   <div class="text-center">
-                    <div class="text-4xl font-bold text-purple-600 dark:text-purple-400 mb-2">
+                    <div class="text-4xl font-bold text-purple-400 mb-2">
                       ${@demo_scores.overall.total_cost_cents}
                     </div>
-                    <div class="text-sm text-gray-600 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       Total Cost
                     </div>
                   </div>
@@ -272,13 +272,13 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
             </div>
             
     <!-- Demo Timeline Visualization -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+              <h2 class="text-xl font-semibold text-white mb-4">
                 🔄 Demo Execution Timeline
               </h2>
               <div class="space-y-4">
                 <%= for step <- @demo_timeline do %>
-                  <div class="flex items-start gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                  <div class="flex items-start gap-4 p-4 bg-white/[0.03] rounded-lg">
                     <!-- Step Number -->
                     <div class="flex-shrink-0 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
                       {step.step}
@@ -287,7 +287,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
     <!-- Step Details -->
                     <div class="flex-grow">
                       <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                        <h3 class="text-lg font-semibold text-white">
                           {step.action}
                         </h3>
                         {render_status_badge(step.status)}
@@ -295,25 +295,25 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
 
                       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Latency:</span>
-                          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                          <span class="text-gray-400">Latency:</span>
+                          <span class="ml-1 font-semibold text-white">
                             {step.latency_ms}ms
                           </span>
                         </div>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Tokens:</span>
-                          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                          <span class="text-gray-400">Tokens:</span>
+                          <span class="ml-1 font-semibold text-white">
                             {step.metrics.tokens_used}/{step.metrics.tokens_requested}
                           </span>
                         </div>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Cost:</span>
-                          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+                          <span class="text-gray-400">Cost:</span>
+                          <span class="ml-1 font-semibold text-white">
                             ${Float.round(step.metrics.cost_cents, 2)}
                           </span>
                         </div>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Score:</span>
+                          <span class="text-gray-400">Score:</span>
                           <%= if @demo_scores && @demo_scores.individual do %>
                             <% score =
                               Enum.find(@demo_scores.individual, fn s -> s.step == step.step end) %>
@@ -334,33 +334,33 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         <% end %>
         
     <!-- Cache Info Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+          <h2 class="text-xl font-semibold text-white mb-4">
             💾 ETS Cache
           </h2>
-          <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">
+          <div class="text-3xl font-bold text-blue-400">
             {Map.get(@queue_stats, :cache_size) || 0} items
           </div>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+          <p class="text-sm text-gray-400 mt-2">
             In-memory cache for fast access
           </p>
         </div>
         
     <!-- Chart.js Visualizations (A3: Export + Visualization) -->
         <!-- Queue Activity Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+          <h2 class="text-xl font-semibold text-white mb-4">
             📈 Queue Activity Over Time
           </h2>
           <canvas id="queue-activity-chart" phx-hook="QueueActivityChart" class="w-full h-64"></canvas>
         </div>
         
     <!-- Score Trending Chart (A3) -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6 mb-8">
+          <h2 class="text-xl font-semibold text-white mb-4">
             🎯 Quality Score Trending (Last 20 Executions)
           </h2>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-sm text-gray-400 mb-4">
             Track execution quality over time. Higher scores indicate better performance across latency, reliability, token efficiency, and cost metrics.
           </p>
           <canvas
@@ -372,10 +372,10 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
         </div>
         
     <!-- Execution History (A1: Replay Minimal Loop + A3: Export/Visualization) -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
           <!-- Header with Export Buttons -->
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 sm:mb-0">
+            <h2 class="text-xl font-semibold text-white mb-4 sm:mb-0">
               🔄 Execution History (Last 50)
             </h2>
             
@@ -384,7 +384,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <a
                 href="/api/queue/export.json?limit=1000"
                 target="_blank"
-                class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-100 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 focus:ring-white/10"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -400,7 +400,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
               <a
                 href="/api/queue/export.csv?limit=1000"
                 target="_blank"
-                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
               >
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -417,13 +417,13 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
           </div>
 
           <%= if Enum.empty?(@execution_history) do %>
-            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+            <div class="text-center py-8 text-gray-400">
               No executions yet. Start running prompts to see history here.
             </div>
           <% else %>
             <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <table class="w-full text-sm text-left text-gray-400">
+                <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                   <tr>
                     <th scope="col" class="px-6 py-3">UUID</th>
                     <th scope="col" class="px-6 py-3">Source</th>
@@ -438,7 +438,7 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
                 </thead>
                 <tbody>
                   <%= for item <- @execution_history do %>
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+                    <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                       <td class="px-6 py-4 font-mono text-xs">
                         {String.slice(item.uuid, 0..7)}
                       </td>
@@ -516,16 +516,16 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
       |> assign(:icon, icon)
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
       <div class={"w-12 h-12 rounded-full #{@color_class} flex items-center justify-center mb-4"}>
         <span class="text-2xl text-white">
           {@icon}
         </span>
       </div>
-      <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+      <h3 class="text-sm font-medium text-gray-400 mb-2">
         {@label}
       </h3>
-      <div class="text-3xl font-bold text-gray-900 dark:text-white">
+      <div class="text-3xl font-bold text-white">
         {@count}
       </div>
     </div>
@@ -546,12 +546,12 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
   defp render_status_badge(status) do
     {color_class, icon} =
       case status do
-        "queued" -> {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", "⏳"}
-        "running" -> {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "⚡"}
-        "succeeded" -> {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "✅"}
-        "failed" -> {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "❌"}
-        "cancelled" -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "🚫"}
-        _ -> {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "❓"}
+        "queued" -> {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "⏳"}
+        "running" -> {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "⚡"}
+        "succeeded" -> {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "✅"}
+        "failed" -> {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "❌"}
+        "cancelled" -> {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "🚫"}
+        _ -> {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "❓"}
       end
 
     Phoenix.HTML.raw("""
@@ -603,22 +603,22 @@ defmodule PrismaticWeb.PromptQueueDashboardLive do
     {color_class, badge_text} =
       case score do
         nil ->
-          {"bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", "N/A"}
+          {"bg-gray-100 text-gray-200 bg-white/5 text-gray-300", "N/A"}
 
         score when score >= 90 ->
-          {"bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300", "#{Float.round(score, 1)} 🏆"}
+          {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "#{Float.round(score, 1)} 🏆"}
 
         score when score >= 75 ->
-          {"bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300", "#{Float.round(score, 1)} ✨"}
+          {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "#{Float.round(score, 1)} ✨"}
 
         score when score >= 60 ->
-          {"bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300", "#{Float.round(score, 1)} 👍"}
+          {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "#{Float.round(score, 1)} 👍"}
 
         score when score >= 40 ->
-          {"bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300", "#{Float.round(score, 1)} ⚠️"}
+          {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "#{Float.round(score, 1)} ⚠️"}
 
         score ->
-          {"bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300", "#{Float.round(score, 1)} ❌"}
+          {"bg-red-100 text-red-800 bg-red-500/10 text-red-300", "#{Float.round(score, 1)} ❌"}
       end
 
     Phoenix.HTML.raw("""

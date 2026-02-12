@@ -222,27 +222,27 @@ defmodule PrismaticWeb.MultiAgentChatLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-gray-900 dark:to-gray-800 p-6">
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 from-gray-950 to-gray-900 p-6">
       <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="mb-6">
-          <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 class="text-4xl font-bold text-white mb-2">
             Multi-Agent Chat
           </h1>
-          <p class="text-gray-600 dark:text-gray-300">
+          <p class="text-gray-300">
             Collaborative AI conversation with multiple specialized agents
           </p>
         </div>
         
     <!-- Society Selector -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg p-6 mb-6">
+          <label class="block text-sm font-medium text-gray-300 mb-2">
             Select Society
           </label>
           <select
             phx-change="select_society"
             name="society_id"
-            class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Select a society...</option>
             <%= for society <- @societies do %>
@@ -257,12 +257,12 @@ defmodule PrismaticWeb.MultiAgentChatLive do
 
           <%= if @selected_society do %>
             <div class="mt-4">
-              <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <h3 class="text-sm font-medium text-gray-300 mb-2">
                 Active Agents ({length(@agents)})
               </h3>
               <div class="flex flex-wrap gap-2">
                 <%= for agent <- @agents do %>
-                  <div class="inline-flex items-center px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
+                  <div class="inline-flex items-center px-3 py-1 bg-blue-500/10 text-blue-800 text-blue-300 rounded-full text-sm">
                     <span class="font-medium">{agent.configuration["name"] || agent.agent_id}</span>
                     <span class="ml-2 text-xs opacity-75">
                       ({agent.configuration["llm_provider"]})
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
 
         <%= if @selected_society && @agents != [] do %>
           <!-- Chat Interface -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg overflow-hidden">
             <!-- Messages Area -->
             <div
               id="messages-container"
@@ -297,17 +297,17 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                 <% else %>
                   <!-- Agent Message -->
                   <div class="flex justify-start">
-                    <div class="max-w-[70%] bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2">
+                    <div class="max-w-[70%] bg-white/5 rounded-lg px-4 py-2">
                       <div class="flex items-center gap-2 mb-1">
-                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                        <span class="text-xs font-semibold text-blue-400">
                           {message.agent_name}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           via {message.agent_provider}
                         </span>
                       </div>
-                      <div class="text-sm text-gray-900 dark:text-white">{message.content}</div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <div class="text-sm text-white">{message.content}</div>
+                      <div class="text-xs text-gray-400 mt-1">
                         {Calendar.strftime(message.timestamp, "%H:%M:%S")}
                       </div>
                     </div>
@@ -317,10 +317,10 @@ defmodule PrismaticWeb.MultiAgentChatLive do
 
               <%= if @loading do %>
                 <div class="flex justify-start">
-                  <div class="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2">
+                  <div class="bg-white/5 rounded-lg px-4 py-2">
                     <div class="flex items-center gap-2">
                       <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                      <span class="text-sm text-gray-600 dark:text-gray-300">Agents thinking...</span>
+                      <span class="text-sm text-gray-300">Agents thinking...</span>
                     </div>
                   </div>
                 </div>
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
             </div>
             
     <!-- Input Area -->
-            <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+            <div class="border-t border-white/5 p-4">
               <form phx-submit="send_message" class="flex gap-2">
                 <input
                   type="text"
@@ -336,7 +336,7 @@ defmodule PrismaticWeb.MultiAgentChatLive do
                   value={@user_input}
                   phx-change="update_input"
                   placeholder="Type your message..."
-                  class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                  class="flex-1 px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
                   disabled={@loading}
                 />
                 <button
@@ -351,12 +351,12 @@ defmodule PrismaticWeb.MultiAgentChatLive do
           </div>
         <% else %>
           <!-- Empty State -->
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-12 text-center">
+          <div class="bg-white/[0.03] rounded-lg shadow-lg p-12 text-center">
             <div class="text-6xl mb-4">🤖</div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 class="text-xl font-semibold text-white mb-2">
               No Society Selected
             </h3>
-            <p class="text-gray-600 dark:text-gray-400">
+            <p class="text-gray-400">
               Select a society above to start chatting with multiple AI agents
             </p>
           </div>

@@ -10,11 +10,11 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRow do
   @spec playbook_run_row(term()) :: term()
   def playbook_run_row(assigns) do
     ~H"""
-    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+    <tr class="hover:bg-white/5">
       <td class="px-6 py-4 whitespace-nowrap">
         <div class="flex items-center">
           <div class={"h-2 w-2 rounded-full mr-2 #{status_color(@run["status"])}"}></div>
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
+          <span class="text-sm font-medium text-white">
             {@run["playbook"]}
           </span>
         </div>
@@ -26,19 +26,19 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRow do
         </span>
       </td>
 
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
         {format_duration(@run["duration_ms"])}
       </td>
 
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
         {format_time(@run["started_at"])}
       </td>
 
       <td class="px-6 py-4 whitespace-nowrap text-sm">
-        <div :if={@run["error"]} class="text-red-600 dark:text-red-400">
+        <div :if={@run["error"]} class="text-red-400">
           {@run["error"]}
         </div>
-        <div :if={@run["metrics"]} class="text-gray-600 dark:text-gray-300">
+        <div :if={@run["metrics"]} class="text-gray-300">
           {format_metrics(@run["metrics"])}
         </div>
       </td>
@@ -46,7 +46,7 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRow do
       <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
         <button
           :if={@run["artifacts"]}
-          class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+          class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
         >
           View
         </button>
@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Components.Ops.PlaybookRunRow do
   defp status_badge("completed"), do: "bg-green-100 text-green-800"
   defp status_badge("running"), do: "bg-yellow-100 text-yellow-800"
   defp status_badge("failed"), do: "bg-red-100 text-red-800"
-  defp status_badge(_), do: "bg-gray-100 text-gray-800"
+  defp status_badge(_), do: "bg-gray-100 text-gray-200"
 
   defp format_duration(nil), do: "-"
 

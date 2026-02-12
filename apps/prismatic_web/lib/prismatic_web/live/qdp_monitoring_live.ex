@@ -111,25 +111,25 @@ defmodule PrismaticWeb.QdpMonitoringLive do
 
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center space-x-4">
               <div class="flex items-center space-x-2">
                 <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   QDP Monitoring
                 </h1>
               </div>
-              <div class="text-sm text-gray-500 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 ARCHER SUPREME Campaign - {@phase}
               </div>
             </div>
 
             <div class="flex items-center space-x-4">
-              <div class="text-sm text-gray-500 dark:text-gray-400">
+              <div class="text-sm text-gray-400">
                 Last updated: {Calendar.strftime(@last_update, "%H:%M:%S")}
               </div>
               <button
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           
     <!-- Current QDP Card -->
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -210,10 +210,10 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Current QDP
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {format_qdp(@current_qdp.total)}
                     </dd>
                   </dl>
@@ -223,7 +223,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Campaign Target Card -->
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -233,10 +233,10 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Campaign Target
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {@campaign_target} QDP
                     </dd>
                   </dl>
@@ -246,7 +246,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Progress Card -->
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -256,10 +256,10 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Progress
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {calculate_progress(@campaign_baseline, @current_qdp.total, @campaign_target)}%
                     </dd>
                   </dl>
@@ -269,7 +269,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
           </div>
           
     <!-- Status Card -->
-          <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+          <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
             <div class="p-5">
               <div class="flex items-center">
                 <div class="flex-shrink-0">
@@ -284,10 +284,10 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
                 <div class="ml-5 w-0 flex-1">
                   <dl>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                    <dt class="text-sm font-medium text-gray-400 truncate">
                       Campaign Status
                     </dt>
-                    <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                    <dd class="text-lg font-medium text-white">
                       {String.replace(@campaign_status, "_", " ") |> String.upcase()}
                     </dd>
                   </dl>
@@ -298,18 +298,18 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         </div>
         
     <!-- QDP Breakdown -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg mb-8">
+        <div class="bg-white/[0.03] shadow rounded-lg mb-8">
           <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
               QDP Breakdown
             </h3>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div class="text-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+              <div class="text-center p-4 bg-red-50 bg-red-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-red-400">
                   {@current_qdp.process_sleep}
                 </div>
-                <div class="text-sm text-red-500 dark:text-red-300">
+                <div class="text-sm text-red-500 text-red-300">
                   Process.sleep QDP
                 </div>
                 <div class="text-xs text-gray-500 mt-1">
@@ -317,11 +317,11 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
               </div>
 
-              <div class="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+              <div class="text-center p-4 bg-yellow-50 bg-yellow-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-yellow-400">
                   {@current_qdp.todo}
                 </div>
-                <div class="text-sm text-yellow-500 dark:text-yellow-300">
+                <div class="text-sm text-yellow-500 text-yellow-300">
                   TODO QDP
                 </div>
                 <div class="text-xs text-gray-500 mt-1">
@@ -329,11 +329,11 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 </div>
               </div>
 
-              <div class="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+              <div class="text-center p-4 bg-orange-50 bg-orange-500/10/20 rounded-lg">
+                <div class="text-2xl font-bold text-orange-600 text-orange-400">
                   {@current_qdp.credo}
                 </div>
-                <div class="text-sm text-orange-500 dark:text-orange-300">
+                <div class="text-sm text-orange-500 text-orange-300">
                   Credo QDP
                 </div>
                 <div class="text-xs text-gray-500 mt-1">
@@ -346,30 +346,30 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         
     <!-- Trend Analysis -->
         <%= if @trend_forecast do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg mb-8">
+          <div class="bg-white/[0.03] shadow rounded-lg mb-8">
             <div class="px-4 py-5 sm:p-6">
-              <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+              <h3 class="text-lg leading-6 font-medium text-white mb-4">
                 Trend Analysis & Forecast
               </h3>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">Current Trend</h4>
-                  <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <h4 class="font-medium text-white mb-2">Current Trend</h4>
+                  <div class="text-sm text-gray-300">
                     Direction: {trend_direction_icon(@trend_forecast.direction)}
                     {String.upcase(@trend_forecast.direction)}
                   </div>
-                  <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <div class="text-sm text-gray-300">
                     Rate: {@trend_forecast.rate} QDP/day
                   </div>
                 </div>
 
                 <div>
-                  <h4 class="font-medium text-gray-900 dark:text-white mb-2">Forecast</h4>
-                  <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <h4 class="font-medium text-white mb-2">Forecast</h4>
+                  <div class="text-sm text-gray-300">
                     7 days: {@trend_forecast.seven_day_prediction} QDP
                   </div>
-                  <div class="text-sm text-gray-600 dark:text-gray-300">
+                  <div class="text-sm text-gray-300">
                     Target ETA: {@trend_forecast.target_eta || "N/A"}
                   </div>
                 </div>
@@ -379,9 +379,9 @@ defmodule PrismaticWeb.QdpMonitoringLive do
         <% end %>
         
     <!-- Campaign Timeline -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+        <div class="bg-white/[0.03] shadow rounded-lg">
           <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+            <h3 class="text-lg leading-6 font-medium text-white mb-4">
               Campaign Timeline
             </h3>
 
@@ -389,8 +389,8 @@ defmodule PrismaticWeb.QdpMonitoringLive do
               <div class="flex items-center">
                 <div class="flex-shrink-0 w-4 h-4 bg-green-500 rounded-full"></div>
                 <div class="ml-4">
-                  <div class="font-medium text-gray-900 dark:text-white">Phase 1: Prevention Gates</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Week 1 - Active</div>
+                  <div class="font-medium text-white">Phase 1: Prevention Gates</div>
+                  <div class="text-sm text-gray-400">Week 1 - Active</div>
                 </div>
               </div>
 
@@ -398,7 +398,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 <div class="flex-shrink-0 w-4 h-4 bg-gray-300 rounded-full"></div>
                 <div class="ml-4">
                   <div class="font-medium text-gray-500">Phase 2: Process.sleep Elimination</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Weeks 2-3 - Pending</div>
+                  <div class="text-sm text-gray-400">Weeks 2-3 - Pending</div>
                 </div>
               </div>
 
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 <div class="flex-shrink-0 w-4 h-4 bg-gray-300 rounded-full"></div>
                 <div class="ml-4">
                   <div class="font-medium text-gray-500">Phase 3: TODO Cleanup</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Week 4 - Pending</div>
+                  <div class="text-sm text-gray-400">Week 4 - Pending</div>
                 </div>
               </div>
 
@@ -414,7 +414,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 <div class="flex-shrink-0 w-4 h-4 bg-gray-300 rounded-full"></div>
                 <div class="ml-4">
                   <div class="font-medium text-gray-500">Phase 4: Warnings & Credo</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Week 5 - Pending</div>
+                  <div class="text-sm text-gray-400">Week 5 - Pending</div>
                 </div>
               </div>
 
@@ -422,7 +422,7 @@ defmodule PrismaticWeb.QdpMonitoringLive do
                 <div class="flex-shrink-0 w-4 h-4 bg-gray-300 rounded-full"></div>
                 <div class="ml-4">
                   <div class="font-medium text-gray-500">Phase 5: Final Sweep</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">Week 6+ - Pending</div>
+                  <div class="text-sm text-gray-400">Week 6+ - Pending</div>
                 </div>
               </div>
             </div>

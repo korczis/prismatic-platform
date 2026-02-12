@@ -191,7 +191,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
@@ -222,7 +222,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               <div class="flex space-x-3">
                 <button
                   phx-click="reset_settings"
-                  class="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                  class="px-3 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
                 >
                   Reset
                 </button>
@@ -239,12 +239,12 @@ defmodule PrismaticWeb.KernelSettingsLive do
         
     <!-- Tabbed Interface -->
         <div class="mb-6">
-          <div class="border-b border-gray-200">
+          <div class="border-b border-white/5">
             <nav class="flex space-x-8" aria-label="Tabs">
               <button
                 phx-click="switch_tab"
                 phx-value-tab="general"
-                class={"#{if @active_tab == :general, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :general, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 ⚙️ General
               </button>
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="monitoring"
-                class={"#{if @active_tab == :monitoring, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :monitoring, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 📊 Monitoring
               </button>
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="safety"
-                class={"#{if @active_tab == :safety, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :safety, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 🛡️ Safety
               </button>
@@ -268,7 +268,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="notifications"
-                class={"#{if @active_tab == :notifications, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :notifications, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 🔔 Notifications
               </button>
@@ -276,7 +276,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               <button
                 phx-click="switch_tab"
                 phx-value-tab="advanced"
-                class={"#{if @active_tab == :advanced, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                class={"#{if @active_tab == :advanced, do: "border-blue-500 text-blue-600", else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
                 🔧 Advanced
               </button>
@@ -306,16 +306,16 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Operational Mode -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Operational Mode</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Operational Mode</h3>
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Current Mode</label>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Current Mode</label>
             <select
               phx-change="update_setting"
               phx-value-section="general"
               phx-value-key="mode"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             >
               <option value="auto" selected={@settings.general.mode == :auto}>
                 AUTO - Automatic healing
@@ -333,7 +333,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label class="block text-sm font-medium text-gray-300 mb-2">
               Health Check Interval (ms)
             </label>
             <input
@@ -342,7 +342,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-section="general"
               phx-value-key="health_check_interval"
               value={@settings.general.health_check_interval}
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             />
             <p class="mt-1 text-sm text-gray-500">
               How often to run comprehensive health checks
@@ -356,9 +356,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-section="general"
               phx-value-key="auto_fix_enabled"
               checked={@settings.general.auto_fix_enabled}
-              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
             />
-            <label class="ml-2 block text-sm text-gray-900">
+            <label class="ml-2 block text-sm text-white">
               Enable automatic fix application
             </label>
           </div>
@@ -370,9 +370,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-section="general"
               phx-value-key="rollback_enabled"
               checked={@settings.general.rollback_enabled}
-              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
             />
-            <label class="ml-2 block text-sm text-gray-900">
+            <label class="ml-2 block text-sm text-white">
               Enable rollback functionality
             </label>
           </div>
@@ -386,20 +386,20 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Check Configuration -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Health Check Configuration</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Health Check Configuration</h3>
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Enabled Checks</label>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Enabled Checks</label>
             <div class="space-y-2">
               <%= for check <- [:build, :test, :dependencies, :performance, :quality, :security] do %>
                 <div class="flex items-center">
                   <input
                     type="checkbox"
                     checked={check in @settings.monitoring.enabled_checks}
-                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
                   />
-                  <label class="ml-2 block text-sm text-gray-900">
+                  <label class="ml-2 block text-sm text-white">
                     {String.capitalize(to_string(check))} Health Check
                   </label>
                 </div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Warning Threshold (%)
               </label>
               <input
@@ -420,12 +420,12 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 value={@settings.monitoring.health_threshold_warning}
                 min="0"
                 max="100"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Critical Threshold (%)
               </label>
               <input
@@ -436,7 +436,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 value={@settings.monitoring.health_threshold_critical}
                 min="0"
                 max="100"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
           </div>
@@ -448,9 +448,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-section="monitoring"
               phx-value-key="auto_trigger_operations"
               checked={@settings.monitoring.auto_trigger_operations}
-              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
             />
-            <label class="ml-2 block text-sm text-gray-900">
+            <label class="ml-2 block text-sm text-white">
               Auto-trigger operations on critical health status
             </label>
           </div>
@@ -464,12 +464,12 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Safety Configuration -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Safety Configuration</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Safety Configuration</h3>
         <div class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+              <label class="block text-sm font-medium text-gray-300 mb-2">
                 Rollback Retention (days)
               </label>
               <input
@@ -480,12 +480,12 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 value={@settings.safety.rollback_retention_days}
                 min="1"
                 max="365"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Max Rollback Points</label>
+              <label class="block text-sm font-medium text-gray-300 mb-2">Max Rollback Points</label>
               <input
                 type="number"
                 phx-change="update_setting"
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 value={@settings.safety.max_rollback_points}
                 min="10"
                 max="1000"
-                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
           </div>
@@ -507,9 +507,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="safety"
                 phx-value-key="require_approval_for_critical"
                 checked={@settings.safety.require_approval_for_critical}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Require approval for critical operations
               </label>
             </div>
@@ -521,9 +521,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="safety"
                 phx-value-key="emergency_stop_enabled"
                 checked={@settings.safety.emergency_stop_enabled}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable emergency stop functionality
               </label>
             </div>
@@ -535,9 +535,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="safety"
                 phx-value-key="safety_checks_enabled"
                 checked={@settings.safety.safety_checks_enabled}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable pre-operation safety checks
               </label>
             </div>
@@ -552,8 +552,8 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Notification Configuration -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Notification Settings</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Notification Settings</h3>
         <div class="space-y-4">
           <div class="space-y-3">
             <div class="flex items-center">
@@ -563,9 +563,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="notifications"
                 phx-value-key="pubsub_enabled"
                 checked={@settings.notifications.pubsub_enabled}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable real-time PubSub notifications
               </label>
             </div>
@@ -577,9 +577,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="notifications"
                 phx-value-key="email_notifications"
                 checked={@settings.notifications.email_notifications}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable email notifications
               </label>
             </div>
@@ -591,16 +591,16 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="notifications"
                 phx-value-key="slack_notifications"
                 checked={@settings.notifications.slack_notifications}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable Slack notifications
               </label>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Webhook URL</label>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Webhook URL</label>
             <input
               type="url"
               phx-change="update_setting"
@@ -608,21 +608,21 @@ defmodule PrismaticWeb.KernelSettingsLive do
               phx-value-key="webhook_url"
               value={@settings.notifications.webhook_url}
               placeholder="https://your-webhook-endpoint.com/kernel"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Notification Levels</label>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Notification Levels</label>
             <div class="space-y-2">
               <%= for level <- ["info", "warning", "error", "critical"] do %>
                 <div class="flex items-center">
                   <input
                     type="checkbox"
                     checked={level in @settings.notifications.notification_levels}
-                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
                   />
-                  <label class="ml-2 block text-sm text-gray-900">
+                  <label class="ml-2 block text-sm text-white">
                     {String.capitalize(level)} notifications
                   </label>
                 </div>
@@ -639,8 +639,8 @@ defmodule PrismaticWeb.KernelSettingsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Advanced Configuration -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Advanced Settings</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Advanced Settings</h3>
         <div class="space-y-4">
           <div class="space-y-3">
             <div class="flex items-center">
@@ -650,9 +650,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="advanced"
                 phx-value-key="telemetry_enabled"
                 checked={@settings.advanced.telemetry_enabled}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable telemetry collection
               </label>
             </div>
@@ -664,9 +664,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="advanced"
                 phx-value-key="debug_logging"
                 checked={@settings.advanced.debug_logging}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable debug logging
               </label>
             </div>
@@ -678,9 +678,9 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="advanced"
                 phx-value-key="performance_profiling"
                 checked={@settings.advanced.performance_profiling}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable performance profiling
               </label>
             </div>
@@ -692,16 +692,16 @@ defmodule PrismaticWeb.KernelSettingsLive do
                 phx-value-section="advanced"
                 phx-value-key="cache_enabled"
                 checked={@settings.advanced.cache_enabled}
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-white/10 rounded"
               />
-              <label class="ml-2 block text-sm text-gray-900">
+              <label class="ml-2 block text-sm text-white">
                 Enable result caching
               </label>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Cache TTL (seconds)</label>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Cache TTL (seconds)</label>
             <input
               type="number"
               phx-change="update_setting"
@@ -710,19 +710,19 @@ defmodule PrismaticWeb.KernelSettingsLive do
               value={@settings.advanced.cache_ttl}
               min="60"
               max="3600"
-              class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              class="block w-full px-3 py-2 border border-white/10 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
         </div>
       </div>
       
     <!-- Export Configuration -->
-      <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Configuration Export</h3>
+      <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Configuration Export</h3>
         <div class="flex space-x-4">
           <button
             phx-click="export_config"
-            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
           >
             <.icon name="hero-document-arrow-down" class="w-4 h-4 mr-2" /> Export Configuration
           </button>

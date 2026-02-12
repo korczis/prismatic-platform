@@ -101,7 +101,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <.auto_breadcrumb
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="definitions" active_tab={@active_tab} label="Definitions" icon="📝" />
@@ -178,9 +178,9 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -228,8 +228,8 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Quick Actions
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -241,19 +241,19 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           </button>
           <.link
             navigate="/cognition/traits?tab=definitions"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-document-text" class="w-4 h-4 mr-2" /> Manage Definitions
           </.link>
           <.link
             navigate="/cognition/traits?tab=assignments"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-link" class="w-4 h-4 mr-2" /> View Assignments
           </.link>
           <button
             phx-click="refresh_data"
-            class="inline-flex items-center justify-center px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center justify-center px-4 py-3 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -274,13 +274,13 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Definitions Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Trait Definitions
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Define and configure behavioral traits for cognitive entities
             </p>
           </div>
@@ -324,35 +324,35 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     <!-- Traits Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for trait <- @available_traits do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between mb-4">
               <div class="flex-1">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+                <h4 class="text-lg font-medium text-white">
                   {trait.name}
                 </h4>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   {trait.description}
                 </p>
               </div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                 {trait.category || "General"}
               </span>
             </div>
 
             <div class="space-y-2 mb-4">
               <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Assignments:</span>
-                <span class="font-medium text-gray-900 dark:text-white">
+                <span class="text-gray-400">Assignments:</span>
+                <span class="font-medium text-white">
                   {trait.assignment_count || 0}
                 </span>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Status:</span>
+                <span class="text-gray-400">Status:</span>
                 <span class={[
                   "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
                   if(trait.active,
-                    do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                    else: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                    else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                   )
                 ]}>
                   {if trait.active, do: "Active", else: "Inactive"}
@@ -361,15 +361,15 @@ defmodule PrismaticWeb.CognitionTraitsLive do
             </div>
 
             <div class="flex items-center justify-between">
-              <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm font-medium">
+              <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm font-medium">
                 Assign
               </button>
               <div class="flex items-center space-x-2">
-                <button class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 text-sm">
+                <button class="text-gray-600 hover:text-white text-gray-400 hover:text-gray-300 text-sm">
                   Edit
                 </button>
                 <button
-                  class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm"
+                  class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300 text-sm"
                   data-confirm="Are you sure you want to delete this trait?"
                 >
                   Delete
@@ -388,11 +388,11 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Assignments Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Assignments
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Monitor and manage trait assignments across all cognitive entities
         </p>
         
@@ -426,14 +426,14 @@ defmodule PrismaticWeb.CognitionTraitsLive do
       </div>
       
     <!-- Assignment List -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">Current Assignments</h4>
+      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-base font-medium text-white">Current Assignments</h4>
         </div>
         <div class="p-6">
           <%= if Enum.empty?(@trait_assignments) do %>
             <div class="text-center py-8">
-              <div class="text-gray-500 dark:text-gray-400">
+              <div class="text-gray-400">
                 <p class="text-lg mb-2">No trait assignments found</p>
                 <p class="text-sm">Create traits and assign them to entities to get started</p>
               </div>
@@ -441,12 +441,12 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           <% else %>
             <div class="space-y-4">
               <%= for assignment <- @trait_assignments do %>
-                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg">
                   <div>
-                    <h5 class="text-sm font-medium text-gray-900 dark:text-white">
+                    <h5 class="text-sm font-medium text-white">
                       {assignment.trait_name} → {assignment.entity_type}:{assignment.entity_id}
                     </h5>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                    <p class="text-xs text-gray-400">
                       Strength: {Float.round(assignment.strength, 2)} •
                       Assigned: {format_timestamp(assignment.assigned_at)}
                     </p>
@@ -455,16 +455,16 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                     <span class={[
                       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                       if(assignment.active,
-                        do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                        else: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                        do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                        else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                       )
                     ]}>
                       {if assignment.active, do: "Active", else: "Inactive"}
                     </span>
-                    <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm">
+                    <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm">
                       Edit
                     </button>
-                    <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 text-sm">
+                    <button class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300 text-sm">
                       Remove
                     </button>
                   </div>
@@ -483,34 +483,34 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Categories Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Categories
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Organize traits into logical categories for better management
         </p>
         
     <!-- Category Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <%= for category <- @trait_categories do %>
-            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div class="bg-white/[0.03] rounded-lg p-4">
               <div class="flex items-center justify-between mb-3">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+                <h4 class="text-lg font-medium text-white">
                   {category.name}
                 </h4>
-                <span class="text-sm text-gray-500 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {category.trait_count} traits
                 </span>
               </div>
-              <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+              <p class="text-sm text-gray-300 mb-3">
                 {category.description}
               </p>
               <div class="flex items-center justify-between">
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {category.assignment_count} assignments
                 </span>
-                <button class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm">
+                <button class="text-indigo-600 hover:text-indigo-900 text-indigo-400 hover:text-indigo-300 text-sm">
                   View Traits
                 </button>
               </div>
@@ -527,12 +527,12 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     ~H"""
     <div class="space-y-6">
       <!-- Analytics Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Trait Analytics
         </h3>
         <div class="text-center py-8">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-gray-400">
             <p class="text-lg mb-2">Analytics dashboard coming soon</p>
             <p class="text-sm">
               Detailed trait usage and performance analytics will be available here
@@ -556,15 +556,15 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 Create New Trait
               </h3>
               <button
                 phx-click="hide_create_modal"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
               >
                 <.icon name="hero-x-mark" class="w-5 h-5" />
               </button>
@@ -572,35 +572,35 @@ defmodule PrismaticWeb.CognitionTraitsLive do
             <form phx-submit="create_trait">
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Trait Name
                   </label>
                   <input
                     type="text"
                     name="trait[name]"
                     required
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                     placeholder="e.g., Analytical"
                   />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Description
                   </label>
                   <textarea
                     name="trait[description]"
                     rows="3"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                     placeholder="Describe the trait's behavioral characteristics"
                   ></textarea>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label class="block text-sm font-medium text-gray-300">
                     Category
                   </label>
                   <select
                     name="trait[category]"
-                    class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                    class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="cognitive">Cognitive</option>
                     <option value="behavioral">Behavioral</option>
@@ -613,7 +613,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
                   <button
                     type="button"
                     phx-click="hide_create_modal"
-                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 hover:bg-white/5"
                   >
                     Cancel
                   </button>
@@ -643,21 +643,21 @@ defmodule PrismaticWeb.CognitionTraitsLive do
     >
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
-        <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+              <h3 class="text-lg font-medium text-white">
                 Assign Trait
               </h3>
               <button
                 phx-click="hide_assign_modal"
-                class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
               >
                 <.icon name="hero-x-mark" class="w-5 h-5" />
               </button>
             </div>
             <div class="text-center py-8">
-              <div class="text-gray-500 dark:text-gray-400">
+              <div class="text-gray-400">
                 <p class="text-lg mb-2">Trait assignment coming soon</p>
                 <p class="text-sm">This feature will be available in the next update</p>
               </div>
@@ -749,7 +749,7 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
   defp trait_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -757,25 +757,25 @@ defmodule PrismaticWeb.CognitionTraitsLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "indigo" -> "text-indigo-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}
               </dd>
               <%= if Map.get(assigns, :subtitle) do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">
+                <dd class="text-sm text-gray-400">
                   {@subtitle}
                 </dd>
               <% end %>
@@ -789,33 +789,33 @@ defmodule PrismaticWeb.CognitionTraitsLive do
 
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+    <div class="bg-white/[0.03] shadow rounded-lg">
       <div class="p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
           <%= if Enum.empty?(@items) do %>
-            <div class="text-gray-500 dark:text-gray-400 text-sm italic">
+            <div class="text-gray-400 text-sm italic">
               No recent activity
             </div>
           <% else %>
             <%= for item <- Enum.take(@items, 10) do %>
-              <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+              <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
                 <div class="flex-shrink-0">
-                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-                    <span class="text-sm font-medium text-blue-600 dark:text-blue-400">T</span>
+                  <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
+                    <span class="text-sm font-medium text-blue-400">T</span>
                   </span>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                  <p class="text-sm font-medium text-white truncate">
                     Trait Activity
                   </p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                  <p class="text-sm text-gray-400">
                     Description
                   </p>
                 </div>
-                <div class="text-xs text-gray-400 dark:text-gray-500">
+                <div class="text-xs text-gray-500">
                   Now
                 </div>
               </div>

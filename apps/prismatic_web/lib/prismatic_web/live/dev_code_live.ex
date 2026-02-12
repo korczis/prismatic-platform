@@ -103,13 +103,13 @@ defmodule PrismaticWeb.DevCodeLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-4">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+              <h1 class="text-2xl font-bold text-white flex items-center gap-3">
                 <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -121,7 +121,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 </svg>
                 DevCode Workspace
               </h1>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-gray-400 mt-1">
                 Distributed code generation with RuntimeAdapter
               </p>
             </div>
@@ -130,31 +130,31 @@ defmodule PrismaticWeb.DevCodeLive do
             <div class="flex items-center gap-4">
               <!-- Local LLM Status - Transparent indicator -->
               <%= if @provider in [:ollama, :lm_studio] do %>
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200 rounded-full text-xs font-medium border border-green-200 dark:border-green-700">
+                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-green-500/10/50 text-green-800 text-green-300 rounded-full text-xs font-medium border border-green-200 border-green-700">
                   <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
                   <span>Local LLM</span>
-                  <span class="text-green-600 dark:text-green-400">
+                  <span class="text-green-400">
                     ({provider_display_name(@provider)})
                   </span>
-                  <span class="text-green-700 dark:text-green-300 font-semibold">$0</span>
+                  <span class="text-green-300 font-semibold">$0</span>
                 </div>
               <% else %>
-                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200 rounded-full text-xs font-medium border border-blue-200 dark:border-blue-700">
+                <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-blue-500/10/50 text-blue-800 text-blue-300 rounded-full text-xs font-medium border border-blue-200 border-blue-700">
                   <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
                   <span>Cloud</span>
-                  <span class="text-blue-600 dark:text-blue-400">
+                  <span class="text-blue-400">
                     ({provider_display_name(@provider)})
                   </span>
                 </div>
               <% end %>
 
               <div class="text-sm">
-                <span class="text-gray-500 dark:text-gray-400">Node:</span>
-                <span class="font-mono text-blue-600 dark:text-blue-400">{node()}</span>
+                <span class="text-gray-400">Node:</span>
+                <span class="font-mono text-blue-400">{node()}</span>
               </div>
               <div class="flex items-center gap-2">
                 <div class="w-2 h-2 rounded-full bg-green-500"></div>
-                <span class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="text-sm text-gray-400">
                   {@cluster_stats.total_workers} workers
                 </span>
               </div>
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.DevCodeLive do
       </div>
       
     <!-- Tab Navigation -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav class="-mb-px flex space-x-8">
             <%= for tab <- ["workspace", "workers", "blackboard", "history"] do %>
@@ -174,9 +174,9 @@ defmodule PrismaticWeb.DevCodeLive do
                 class={[
                   "py-3 px-1 border-b-2 font-medium text-sm transition-colors",
                   if(@active_tab == tab,
-                    do: "border-blue-500 text-blue-600 dark:text-blue-400",
+                    do: "border-blue-500 text-blue-400",
                     else:
-                      "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300"
+                      "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
                   )
                 ]}
               >
@@ -211,8 +211,8 @@ defmodule PrismaticWeb.DevCodeLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Prompt Input -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -228,14 +228,14 @@ defmodule PrismaticWeb.DevCodeLive do
           <form phx-submit="submit_task">
             <!-- Provider Selection -->
             <div class="mb-4">
-              <label for="provider" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label for="provider" class="block text-sm font-medium text-gray-300 mb-2">
                 LLM Provider
               </label>
               <select
                 name="provider"
                 value={@provider}
                 phx-change="change_provider"
-                class="block w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
               >
                 <option value="ollama">Ollama (Local)</option>
                 <option value="openai">OpenAI</option>
@@ -245,7 +245,7 @@ defmodule PrismaticWeb.DevCodeLive do
             
     <!-- Prompt Input -->
             <div class="mb-4">
-              <label for="prompt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label for="prompt" class="block text-sm font-medium text-gray-300 mb-2">
                 Code Generation Prompt
               </label>
               <textarea
@@ -253,7 +253,7 @@ defmodule PrismaticWeb.DevCodeLive do
                 rows="8"
                 value={@prompt_form.prompt}
                 placeholder="Describe the code you want to generate...&#10;Example: Write an Elixir function to calculate fibonacci numbers with memoization"
-                class="block w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 required
               ></textarea>
             </div>
@@ -261,13 +261,13 @@ defmodule PrismaticWeb.DevCodeLive do
     <!-- Priority & Target Worker -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
-                <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label for="priority" class="block text-sm font-medium text-gray-300 mb-2">
                   Priority
                 </label>
                 <select
                   name="priority"
                   value={@prompt_form.priority}
-                  class="block w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 >
                   <option value="low">Low</option>
                   <option value="normal" selected>Normal</option>
@@ -276,13 +276,13 @@ defmodule PrismaticWeb.DevCodeLive do
               </div>
 
               <div>
-                <label for="target_worker" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label for="target_worker" class="block text-sm font-medium text-gray-300 mb-2">
                   Target Worker
                 </label>
                 <select
                   name="target_worker"
                   value={@prompt_form.target_worker}
-                  class="block w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  class="block w-full rounded-lg border border-white/10 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white/5 text-white"
                 >
                   <option value="">Auto-assign</option>
                   <%= for {worker_id, _worker} <- @workers do %>
@@ -328,54 +328,54 @@ defmodule PrismaticWeb.DevCodeLive do
     <!-- Quick Stats & Active Tasks -->
       <div class="space-y-6">
         <!-- Quick Stats -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Cluster Stats</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Cluster Stats</h3>
           <div class="space-y-4">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Total Workers:</span>
-              <span class="font-medium text-gray-900 dark:text-white">{@cluster_stats.total_workers}</span>
+              <span class="text-sm text-gray-400">Total Workers:</span>
+              <span class="font-medium text-white">{@cluster_stats.total_workers}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Active Workers:</span>
+              <span class="text-sm text-gray-400">Active Workers:</span>
               <span class="font-medium text-green-600">{@cluster_stats.active_workers}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Pending Tasks:</span>
+              <span class="text-sm text-gray-400">Pending Tasks:</span>
               <span class="font-medium text-yellow-600">{@cluster_stats.pending_tasks}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Completed Today:</span>
+              <span class="text-sm text-gray-400">Completed Today:</span>
               <span class="font-medium text-blue-600">{@cluster_stats.completed_today}</span>
             </div>
           </div>
         </div>
         
     <!-- Active Tasks -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Active Tasks</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Active Tasks</h3>
           <%= if @active_tasks == [] do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400 italic">No active tasks</p>
+            <p class="text-sm text-gray-400 italic">No active tasks</p>
           <% else %>
             <div class="space-y-3">
               <%= for task <- @active_tasks do %>
-                <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                <div class="border border-white/5 rounded-lg p-3">
                   <div class="flex justify-between items-start mb-2">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                    <span class="text-sm font-medium text-white">
                       {task.id}
                     </span>
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
                       case task.status do
-                        :pending -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                        :executing -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                        :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                        :pending -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                        :executing -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+                        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
                       end
                     ]}>
                       {task.status}
                     </span>
                   </div>
-                  <p class="text-xs text-gray-600 dark:text-gray-400 truncate">
+                  <p class="text-xs text-gray-400 truncate">
                     {task.prompt}
                   </p>
                   <div class="flex justify-between items-center mt-2">
@@ -402,15 +402,15 @@ defmodule PrismaticWeb.DevCodeLive do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <%= for {worker_id, worker} <- @workers do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex justify-between items-start mb-4">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{worker_id}</h3>
+            <h3 class="text-lg font-semibold text-white">{worker_id}</h3>
             <span class={[
               "px-2 py-1 text-xs rounded-full",
               case worker.status do
-                :idle -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                :busy -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                :idle -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
+                :busy -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+                :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
               end
             ]}>
               {worker.status}
@@ -419,17 +419,17 @@ defmodule PrismaticWeb.DevCodeLive do
 
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-gray-600 dark:text-gray-400">Node:</span>
-              <span class="font-mono text-gray-900 dark:text-white">{worker.node}</span>
+              <span class="text-gray-400">Node:</span>
+              <span class="font-mono text-white">{worker.node}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-gray-600 dark:text-gray-400">Started:</span>
-              <span class="text-gray-900 dark:text-white">{format_time(worker.started_at)}</span>
+              <span class="text-gray-400">Started:</span>
+              <span class="text-white">{format_time(worker.started_at)}</span>
             </div>
             <%= if worker.current_task do %>
-              <div class="mt-3 p-2 bg-gray-50 dark:bg-gray-700 rounded">
-                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">Current Task:</span>
-                <p class="text-xs text-gray-600 dark:text-gray-400 truncate">{worker.current_task}</p>
+              <div class="mt-3 p-2 bg-white/[0.03] rounded">
+                <span class="text-xs font-medium text-gray-300">Current Task:</span>
+                <p class="text-xs text-gray-400 truncate">{worker.current_task}</p>
               </div>
             <% end %>
           </div>
@@ -447,8 +447,8 @@ defmodule PrismaticWeb.DevCodeLive do
             >
             </path>
           </svg>
-          <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No Workers Found</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <h3 class="mt-2 text-sm font-medium text-white">No Workers Found</h3>
+          <p class="mt-1 text-sm text-gray-400">
             Start additional nodes to see distributed workers here.
           </p>
         </div>
@@ -462,22 +462,22 @@ defmodule PrismaticWeb.DevCodeLive do
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- Recent Frames -->
       <div class="lg:col-span-3">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent DevCode Frames</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Recent DevCode Frames</h3>
 
           <%= if @recent_frames == [] do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400 italic">No frames available</p>
+            <p class="text-sm text-gray-400 italic">No frames available</p>
           <% else %>
             <div class="space-y-4">
               <%= for frame <- @recent_frames do %>
-                <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                <div class="border border-white/5 rounded-lg p-4">
                   <div class="flex justify-between items-start mb-2">
-                    <span class="font-mono text-sm text-blue-600 dark:text-blue-400">{frame.id}</span>
+                    <span class="font-mono text-sm text-blue-400">{frame.id}</span>
                     <span class="text-xs text-gray-500">{format_time(frame.created_at)}</span>
                   </div>
-                  <div class="text-sm text-gray-700 dark:text-gray-300">
+                  <div class="text-sm text-gray-300">
                     <%= if is_map(frame.data) and Map.has_key?(frame.data, :result) do %>
-                      <pre class="bg-gray-50 dark:bg-gray-900 p-3 rounded text-xs overflow-x-auto"><%= frame.data.result %></pre>
+                      <pre class="bg-gray-950 p-3 rounded text-xs overflow-x-auto"><%= frame.data.result %></pre>
                     <% else %>
                       <p>{inspect(frame.data)}</p>
                     <% end %>
@@ -491,15 +491,15 @@ defmodule PrismaticWeb.DevCodeLive do
       
     <!-- Frame Stats -->
       <div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Frame Stats</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Frame Stats</h3>
           <div class="space-y-4">
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Total Frames:</span>
-              <span class="font-medium text-gray-900 dark:text-white">{@frame_count}</span>
+              <span class="text-sm text-gray-400">Total Frames:</span>
+              <span class="font-medium text-white">{@frame_count}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Recent:</span>
+              <span class="text-sm text-gray-400">Recent:</span>
               <span class="font-medium text-blue-600">{length(@recent_frames)}</span>
             </div>
           </div>
@@ -511,42 +511,42 @@ defmodule PrismaticWeb.DevCodeLive do
 
   defp render_history(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Completed Tasks</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-4">Completed Tasks</h3>
 
       <%= if @completed_tasks == [] do %>
-        <p class="text-sm text-gray-500 dark:text-gray-400 italic">No completed tasks</p>
+        <p class="text-sm text-gray-400 italic">No completed tasks</p>
       <% else %>
         <div class="overflow-x-auto">
           <table class="min-w-full">
             <thead>
-              <tr class="border-b border-gray-200 dark:border-gray-600">
-                <th class="text-left text-sm font-medium text-gray-900 dark:text-white py-2">Task ID</th>
-                <th class="text-left text-sm font-medium text-gray-900 dark:text-white py-2">Prompt</th>
-                <th class="text-left text-sm font-medium text-gray-900 dark:text-white py-2">Worker</th>
-                <th class="text-left text-sm font-medium text-gray-900 dark:text-white py-2">Status</th>
-                <th class="text-left text-sm font-medium text-gray-900 dark:text-white py-2">Completed</th>
+              <tr class="border-b border-white/5">
+                <th class="text-left text-sm font-medium text-white py-2">Task ID</th>
+                <th class="text-left text-sm font-medium text-white py-2">Prompt</th>
+                <th class="text-left text-sm font-medium text-white py-2">Worker</th>
+                <th class="text-left text-sm font-medium text-white py-2">Status</th>
+                <th class="text-left text-sm font-medium text-white py-2">Completed</th>
               </tr>
             </thead>
             <tbody>
               <%= for task <- @completed_tasks do %>
-                <tr class="border-b border-gray-100 dark:border-gray-700">
-                  <td class="py-3 text-sm font-mono text-blue-600 dark:text-blue-400">{task.id}</td>
-                  <td class="py-3 text-sm text-gray-900 dark:text-white max-w-xs truncate">{task.prompt}</td>
-                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400">{task.worker_id}</td>
+                <tr class="border-b border-white/5">
+                  <td class="py-3 text-sm font-mono text-blue-400">{task.id}</td>
+                  <td class="py-3 text-sm text-white max-w-xs truncate">{task.prompt}</td>
+                  <td class="py-3 text-sm text-gray-400">{task.worker_id}</td>
                   <td class="py-3">
                     <span class={[
                       "px-2 py-1 text-xs rounded-full",
                       case task.status do
-                        :completed -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                        :failed -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        :cancelled -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+                        :completed -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+                        :failed -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+                        :cancelled -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
                       end
                     ]}>
                       {task.status}
                     </span>
                   </td>
-                  <td class="py-3 text-sm text-gray-600 dark:text-gray-400">{format_time(task.completed_at)}</td>
+                  <td class="py-3 text-sm text-gray-400">{format_time(task.completed_at)}</td>
                 </tr>
               <% end %>
             </tbody>

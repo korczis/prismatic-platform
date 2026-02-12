@@ -691,7 +691,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     case status do
       :completed -> "bg-green-50 border-green-200"
       :in_progress -> "bg-blue-50 border-blue-200"
-      :pending -> "bg-gray-50 border-gray-200"
+      :pending -> "bg-white/[0.03] border-white/5"
       :failed -> "bg-red-50 border-red-200"
     end
   end
@@ -700,7 +700,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     case status do
       :completed -> "bg-green-100 text-green-800"
       :in_progress -> "bg-blue-100 text-blue-800"
-      :pending -> "bg-gray-100 text-gray-800"
+      :pending -> "bg-gray-100 text-gray-200"
       :failed -> "bg-red-100 text-red-800"
     end
   end
@@ -722,7 +722,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       :high -> "bg-blue-100 text-blue-800"
       :medium -> "bg-yellow-100 text-yellow-800"
       :low -> "bg-orange-100 text-orange-800"
-      _ -> "bg-gray-100 text-gray-800"
+      _ -> "bg-gray-100 text-gray-200"
     end
   end
 
@@ -742,7 +742,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <nav class="flex" aria-label="Breadcrumb">
@@ -750,7 +750,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             <li class="inline-flex items-center">
               <.link
                 navigate="/"
-                class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
               >
                 <.icon name="hero-home" class="w-4 h-4 mr-2" /> Home
               </.link>
@@ -760,7 +760,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
                 <.link
                   navigate="/archer-supreme"
-                  class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                  class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
                 >
                   ARCHER SUPREME
                 </.link>
@@ -769,7 +769,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             <li aria-current="page">
               <div class="flex items-center">
                 <.icon name="hero-chevron-right" class="w-4 h-4 text-gray-400" />
-                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
                   Mission Orchestration
                 </span>
               </div>
@@ -782,17 +782,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="md:flex md:items-center md:justify-between">
           <div class="flex-1 min-w-0">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               {@page_title}
             </h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Real-time monitoring and control for impossible mission execution across all 5 ARCHER SUPREME phases
             </p>
           </div>
           <div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
             <button
               phx-click="refresh"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
             </button>
@@ -813,7 +813,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           <div class="flex h-2 w-2 items-center">
             <div class="animate-pulse h-2 w-2 rounded-full bg-green-500"></div>
           </div>
-          <span class="text-sm text-gray-600 dark:text-gray-400">Live updates every 2 seconds</span>
+          <span class="text-sm text-gray-400">Live updates every 2 seconds</span>
         </div>
       </div>
       
@@ -822,11 +822,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         <!-- ACTIVE MISSION SECTION -->
         <%= if @active_mission do %>
           <div class="mb-8">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-xl font-semibold text-white mb-4">
               Active Mission
             </h2>
 
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <!-- Mission Header -->
               <div class="flex items-start justify-between mb-6">
                 <div class="flex-1">
@@ -834,17 +834,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <span class={"px-3 py-1 rounded-full text-sm font-medium #{get_phase_status_badge_color(@active_mission.status)}"}>
                       {String.upcase(to_string(@active_mission.status))}
                     </span>
-                    <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                    <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-200 bg-white/5 text-gray-200">
                       {get_mission_type_label(@active_mission.mission_type)}
                     </span>
                     <span class={"px-3 py-1 rounded-full text-sm font-medium #{get_confidence_level_badge(@active_mission.confidence_level)}"}>
                       Confidence: {String.upcase(to_string(@active_mission.confidence_level))}
                     </span>
                   </div>
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h3 class="text-lg font-semibold text-white">
                     {@active_mission.objective}
                   </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-gray-400 mt-1">
                     Mission ID: {@active_mission.id}
                   </p>
                 </div>
@@ -852,7 +852,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                 <button
                   phx-click="cancel_mission"
                   phx-value-mission_id={@active_mission.id}
-                  class="inline-flex items-center px-3 py-2 border border-red-300 rounded-lg shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 dark:bg-gray-800 dark:text-red-400 dark:border-red-600 dark:hover:bg-gray-700"
+                  class="inline-flex items-center px-3 py-2 border border-red-300 rounded-lg shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 bg-white/[0.03] text-red-400 border-red-600 hover:bg-white/5"
                 >
                   <.icon name="hero-x-mark" class="w-4 h-4 mr-2" /> Cancel Mission
                 </button>
@@ -861,14 +861,14 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
     <!-- Mission Progress -->
               <div class="mb-6">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <span class="text-sm font-medium text-gray-300">
                     Overall Progress: Phase {@active_mission.phases_completed}/{@active_mission.total_phases}
                   </span>
-                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     {trunc(@active_mission.phases_completed / @active_mission.total_phases * 100)}%
                   </span>
                 </div>
-                <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
+                <div class="w-full bg-white/10 rounded-full h-3 bg-white/5">
                   <div
                     class="bg-blue-600 h-3 rounded-full transition-all duration-500"
                     style={"width: #{@active_mission.phases_completed / @active_mission.total_phases * 100}%"}
@@ -879,23 +879,23 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
               
     <!-- Mission Timing -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Started</p>
-                  <p class="text-lg font-semibold text-gray-900 dark:text-white">
+                <div class="bg-white/[0.03] rounded-lg p-4">
+                  <p class="text-sm font-medium text-gray-400">Started</p>
+                  <p class="text-lg font-semibold text-white">
                     {format_datetime(@active_mission.started_at)}
                   </p>
                 </div>
 
-                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Duration</p>
-                  <p class="text-lg font-semibold text-gray-900 dark:text-white">
+                <div class="bg-white/[0.03] rounded-lg p-4">
+                  <p class="text-sm font-medium text-gray-400">Duration</p>
+                  <p class="text-lg font-semibold text-white">
                     {format_duration(@active_mission.started_at, DateTime.utc_now() |> DateTime.truncate(:second))}
                   </p>
                 </div>
 
-                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Est. Completion</p>
-                  <p class="text-lg font-semibold text-gray-900 dark:text-white">
+                <div class="bg-white/[0.03] rounded-lg p-4">
+                  <p class="text-sm font-medium text-gray-400">Est. Completion</p>
+                  <p class="text-lg font-semibold text-white">
                     {format_datetime(@active_mission.estimated_completion)}
                   </p>
                 </div>
@@ -903,7 +903,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
               
     <!-- Phase Status Cards -->
               <div class="space-y-4">
-                <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
+                <h4 class="text-sm font-semibold text-white mb-3">
                   Phase Breakdown
                 </h4>
 
@@ -912,22 +912,22 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <div class="flex items-start justify-between mb-3">
                       <div>
                         <div class="flex items-center space-x-2 mb-1">
-                          <span class="text-sm font-bold text-gray-700 dark:text-gray-300">
+                          <span class="text-sm font-bold text-gray-300">
                             Phase {phase.phase}
                           </span>
                           <span class={"px-2 py-0.5 rounded text-xs font-medium #{get_phase_status_badge_color(phase.status)}"}>
                             {String.upcase(to_string(phase.status))}
                           </span>
                         </div>
-                        <h5 class="text-base font-semibold text-gray-900 dark:text-white">
+                        <h5 class="text-base font-semibold text-white">
                           {phase.name}
                         </h5>
                       </div>
 
                       <%= if phase.confidence_score do %>
                         <div class="text-right">
-                          <p class="text-xs text-gray-600 dark:text-gray-400">Confidence</p>
-                          <p class="text-sm font-bold text-blue-600 dark:text-blue-400">
+                          <p class="text-xs text-gray-400">Confidence</p>
+                          <p class="text-sm font-bold text-blue-400">
                             {trunc(phase.confidence_score * 100)}%
                           </p>
                         </div>
@@ -938,10 +938,10 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <%= if phase.status != :pending do %>
                       <div class="mb-3">
                         <div class="flex items-center justify-between mb-1">
-                          <span class="text-xs text-gray-600 dark:text-gray-400">Progress</span>
-                          <span class="text-xs text-gray-600 dark:text-gray-400">{phase.progress}%</span>
+                          <span class="text-xs text-gray-400">Progress</span>
+                          <span class="text-xs text-gray-400">{phase.progress}%</span>
                         </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-600">
+                        <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
                           <div
                             class={"#{if phase.status == :completed, do: "bg-green-500", else: "bg-blue-500"} h-2 rounded-full transition-all duration-500"}
                             style={"width: #{phase.progress}%"}
@@ -955,28 +955,28 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
                       <%= if Map.has_key?(phase, :agents_deployed) do %>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Agents:</span>
-                          <span class="font-semibold text-gray-900 dark:text-white ml-1">{phase.agents_deployed}</span>
+                          <span class="text-gray-400">Agents:</span>
+                          <span class="font-semibold text-white ml-1">{phase.agents_deployed}</span>
                         </div>
                       <% end %>
 
                       <%= if Map.has_key?(phase, :operations_executed) do %>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Operations:</span>
-                          <span class="font-semibold text-gray-900 dark:text-white ml-1">{phase.operations_executed}</span>
+                          <span class="text-gray-400">Operations:</span>
+                          <span class="font-semibold text-white ml-1">{phase.operations_executed}</span>
                         </div>
                       <% end %>
 
                       <%= if Map.has_key?(phase, :operations_remaining) do %>
                         <div>
-                          <span class="text-gray-600 dark:text-gray-400">Remaining:</span>
-                          <span class="font-semibold text-gray-900 dark:text-white ml-1">{phase.operations_remaining}</span>
+                          <span class="text-gray-400">Remaining:</span>
+                          <span class="font-semibold text-white ml-1">{phase.operations_remaining}</span>
                         </div>
                       <% end %>
 
                       <div>
-                        <span class="text-gray-600 dark:text-gray-400">Duration:</span>
-                        <span class="font-semibold text-gray-900 dark:text-white ml-1">{phase.duration_minutes}m</span>
+                        <span class="text-gray-400">Duration:</span>
+                        <span class="font-semibold text-white ml-1">{phase.duration_minutes}m</span>
                       </div>
                     </div>
                   </div>
@@ -986,12 +986,12 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           </div>
         <% else %>
           <div class="mb-8">
-            <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-6 text-center">
-              <.icon name="hero-information-circle" class="w-12 h-12 mx-auto mb-3 text-blue-600 dark:text-blue-400" />
-              <h3 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+            <div class="bg-blue-50 bg-blue-500/10 border border-blue-200 border-blue-700 rounded-lg p-6 text-center">
+              <.icon name="hero-information-circle" class="w-12 h-12 mx-auto mb-3 text-blue-400" />
+              <h3 class="text-lg font-semibold text-blue-900 text-blue-300 mb-2">
                 No Active Mission
               </h3>
-              <p class="text-sm text-blue-700 dark:text-blue-300 mb-4">
+              <p class="text-sm text-blue-300 mb-4">
                 Start a new mission to see real-time orchestration progress
               </p>
               <button
@@ -1006,17 +1006,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         
     <!-- LIVE METRICS SECTION -->
         <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Live Metrics
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Agents Deployed -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Agents Deployed</p>
-                  <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-gray-400">Agents Deployed</p>
+                  <p class="text-3xl font-bold text-white">
                     {@live_metrics.agents_deployed}
                   </p>
                 </div>
@@ -1025,11 +1025,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </div>
             
     <!-- Operations Executed -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Operations Executed</p>
-                  <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-gray-400">Operations Executed</p>
+                  <p class="text-3xl font-bold text-white">
                     {@live_metrics.operations_executed}
                   </p>
                 </div>
@@ -1038,11 +1038,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </div>
             
     <!-- Warnings Eliminated -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Warnings Eliminated</p>
-                  <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-gray-400">Warnings Eliminated</p>
+                  <p class="text-3xl font-bold text-white">
                     {@live_metrics.warnings_eliminated}
                   </p>
                 </div>
@@ -1051,11 +1051,11 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
             </div>
             
     <!-- Average Confidence -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 p-6">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg. Confidence</p>
-                  <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                  <p class="text-sm font-medium text-gray-400">Avg. Confidence</p>
+                  <p class="text-3xl font-bold text-white">
                     {trunc(@live_metrics.average_confidence * 100)}%
                   </p>
                 </div>
@@ -1067,66 +1067,66 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
         
     <!-- MISSION HISTORY SECTION -->
         <div>
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Mission History
           </h2>
 
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+          <div class="bg-white/[0.03] rounded-lg shadow-md border border-white/5 overflow-hidden">
+            <table class="min-w-full divide-y divide-white/5">
+              <thead class="bg-white/[0.03]">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Mission ID
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Objective
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Type
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Duration
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                    class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                   >
                     Result
                   </th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody class="bg-white/[0.03] divide-y divide-white/5">
                 <%= for mission <- @mission_history do %>
                   <tr
-                    class="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                    class="hover:bg-white/5 cursor-pointer"
                     phx-click="view_mission"
                     phx-value-mission_id={mission.id}
                   >
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                       {mission.id}
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
+                    <td class="px-6 py-4 text-sm text-gray-300">
                       {mission.objective}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                       {get_mission_type_label(mission.mission_type)}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -1134,10 +1134,10 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                         {String.upcase(to_string(mission.status))}
                       </span>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                       {format_duration(mission.started_at, mission.completed_at)}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                       {String.upcase(to_string(mission.result))}
                     </td>
                   </tr>
@@ -1157,17 +1157,17 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="hide_mission_modal"></div>
           
     <!-- Modal panel -->
-          <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full dark:bg-gray-800">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 dark:bg-gray-800">
+          <div class="inline-block align-bottom bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full bg-white/[0.03]">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 bg-white/[0.03]">
               <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-lg font-semibold text-white">
                   Start New Mission
                 </h3>
 
                 <.form for={%{}} phx-submit="start_mission">
                   <div class="space-y-4">
                     <div>
-                      <label for="objective" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      <label for="objective" class="block text-sm font-medium text-gray-300 mb-1">
                         Mission Objective
                       </label>
                       <input
@@ -1176,19 +1176,19 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                         id="objective"
                         required
                         placeholder="e.g., Eliminate 100 compilation warnings"
-                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        class="block w-full rounded-lg border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                       />
                     </div>
 
                     <div>
-                      <label for="mission_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      <label for="mission_type" class="block text-sm font-medium text-gray-300 mb-1">
                         Mission Type
                       </label>
                       <select
                         name="mission_type"
                         id="mission_type"
                         required
-                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        class="block w-full rounded-lg border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 bg-white/5 border-white/5 text-white"
                       >
                         <option value="quality_gate_recovery">Quality Gate Recovery</option>
                         <option value="technical_debt_elimination">Technical Debt Elimination</option>
@@ -1202,7 +1202,7 @@ defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLive do
                       <button
                         type="button"
                         phx-click="hide_mission_modal"
-                        class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                        class="px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                       >
                         Cancel
                       </button>

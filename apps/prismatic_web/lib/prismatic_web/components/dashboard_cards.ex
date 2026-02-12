@@ -63,7 +63,7 @@ defmodule PrismaticWeb.Components.DashboardCards do
   def metric_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] transform",
+      "bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 transition-all duration-300 hover:shadow-xl hover:scale-[1.02] transform",
       @class
     ]}>
       <!-- Header with icon and title -->
@@ -78,9 +78,9 @@ defmodule PrismaticWeb.Components.DashboardCards do
             </div>
           <% end %>
           <div>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
+            <h3 class="text-lg font-semibold text-white">{@title}</h3>
             <%= if @description do %>
-              <p class="text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+              <p class="text-sm text-gray-400">{@description}</p>
             <% end %>
           </div>
         </div>
@@ -115,8 +115,8 @@ defmodule PrismaticWeb.Components.DashboardCards do
       <% end %>
       
     <!-- Footer with additional actions -->
-      <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
-        <span class="text-xs text-gray-500 dark:text-gray-400">Last updated: just now</span>
+      <div class="flex items-center justify-between pt-4 border-t border-white/5">
+        <span class="text-xs text-gray-400">Last updated: just now</span>
         <button class={[
           "text-xs font-medium px-3 py-1 rounded-full transition-colors duration-200",
           color_classes(@color)[:button_text],
@@ -162,13 +162,13 @@ defmodule PrismaticWeb.Components.DashboardCards do
       grid_columns_class(@columns)
     ]}>
       <%= for {stat, index} <- Enum.with_index(@stats) do %>
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300 hover:shadow-lg">
+        <div class="bg-white/[0.03] rounded-xl shadow-md border border-white/5 p-6 transition-all duration-300 hover:shadow-lg">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              <p class="text-sm font-medium text-gray-400 mb-1">
                 {stat.label}
               </p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              <p class="text-2xl font-bold text-white">
                 {stat.value}
               </p>
             </div>
@@ -209,13 +209,13 @@ defmodule PrismaticWeb.Components.DashboardCards do
   @spec activity_feed(term()) :: term()
   def activity_feed(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5">
+      <div class="p-6 border-b border-white/5">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{@title}</h3>
+          <h3 class="text-lg font-semibold text-white">{@title}</h3>
           <div class="flex items-center space-x-2">
             <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span class="text-xs text-gray-500 dark:text-gray-400">Live</span>
+            <span class="text-xs text-gray-400">Live</span>
           </div>
         </div>
       </div>
@@ -231,10 +231,10 @@ defmodule PrismaticWeb.Components.DashboardCards do
                 <.icon name={activity_icon(activity.type)} class="w-4 h-4" />
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200">
+                <p class="text-sm text-white group-hover:text-indigo-600 group-hover:text-indigo-400 transition-colors duration-200">
                   {activity.message}
                 </p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-xs text-gray-400 mt-1">
                   {activity.timestamp}
                 </p>
               </div>
@@ -245,8 +245,8 @@ defmodule PrismaticWeb.Components.DashboardCards do
           <% end %>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
-          <button class="w-full text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors duration-200">
+        <div class="mt-6 pt-4 border-t border-white/5">
+          <button class="w-full text-sm font-medium text-indigo-400 hover:text-indigo-500 hover:text-indigo-300 transition-colors duration-200">
             View All Activity
           </button>
         </div>
@@ -272,8 +272,8 @@ defmodule PrismaticWeb.Components.DashboardCards do
     assigns = assign(assigns, :percentage, round(assigns.value / assigns.max_value * 100))
 
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-      <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">{@title}</h3>
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
+      <h3 class="text-lg font-semibold text-white mb-6">{@title}</h3>
 
       <div class="relative h-48 flex items-center justify-center">
         <canvas
@@ -294,16 +294,16 @@ defmodule PrismaticWeb.Components.DashboardCards do
           ]}>
             {@value}<span class="text-lg"><%= @unit %></span>
           </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             of {@max_value}{@unit}
           </div>
         </div>
       </div>
       
     <!-- Performance indicator -->
-      <div class="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+      <div class="mt-6 pt-4 border-t border-white/5">
         <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Performance</span>
+          <span class="text-sm text-gray-400">Performance</span>
           <.performance_label percentage={@percentage} />
         </div>
       </div>
@@ -318,9 +318,9 @@ defmodule PrismaticWeb.Components.DashboardCards do
     <div class={[
       "flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium",
       case @trend do
-        "up" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "down" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "up" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "down" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
       end
     ]}>
       <%= case @trend do %>
@@ -362,11 +362,11 @@ defmodule PrismaticWeb.Components.DashboardCards do
     <span class={[
       "inline-flex px-2 py-1 text-xs font-medium rounded-full",
       case @status do
-        "success" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        "warning" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        "error" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        "info" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+        "success" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        "warning" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        "error" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        "info" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        _ -> "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
       end
     ]}>
       {String.capitalize(@status)}
@@ -379,10 +379,10 @@ defmodule PrismaticWeb.Components.DashboardCards do
     <span class={[
       "px-2 py-1 text-xs font-medium rounded-full",
       cond do
-        @percentage >= 90 -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-        @percentage >= 70 -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        @percentage >= 50 -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        true -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+        @percentage >= 90 -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+        @percentage >= 70 -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        @percentage >= 50 -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+        true -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
       end
     ]}>
       <%= cond do %>
@@ -403,42 +403,42 @@ defmodule PrismaticWeb.Components.DashboardCards do
     case color do
       "blue" ->
         %{
-          text: "text-blue-600 dark:text-blue-400",
-          icon_bg: "bg-blue-100 dark:bg-blue-900",
-          icon_text: "text-blue-600 dark:text-blue-400",
-          button_text: "text-blue-700 dark:text-blue-300",
-          button_bg: "bg-blue-50 dark:bg-blue-900/50",
-          button_hover: "bg-blue-100 dark:bg-blue-900"
+          text: "text-blue-400",
+          icon_bg: "bg-blue-500/10",
+          icon_text: "text-blue-400",
+          button_text: "text-blue-300",
+          button_bg: "bg-blue-50 bg-blue-500/10/50",
+          button_hover: "bg-blue-500/10"
         }
 
       "green" ->
         %{
-          text: "text-green-600 dark:text-green-400",
-          icon_bg: "bg-green-100 dark:bg-green-900",
-          icon_text: "text-green-600 dark:text-green-400",
-          button_text: "text-green-700 dark:text-green-300",
-          button_bg: "bg-green-50 dark:bg-green-900/50",
-          button_hover: "bg-green-100 dark:bg-green-900"
+          text: "text-green-400",
+          icon_bg: "bg-green-500/10",
+          icon_text: "text-green-400",
+          button_text: "text-green-300",
+          button_bg: "bg-green-50 bg-green-500/10/50",
+          button_hover: "bg-green-500/10"
         }
 
       "red" ->
         %{
-          text: "text-red-600 dark:text-red-400",
-          icon_bg: "bg-red-100 dark:bg-red-900",
-          icon_text: "text-red-600 dark:text-red-400",
-          button_text: "text-red-700 dark:text-red-300",
-          button_bg: "bg-red-50 dark:bg-red-900/50",
-          button_hover: "bg-red-100 dark:bg-red-900"
+          text: "text-red-400",
+          icon_bg: "bg-red-500/10",
+          icon_text: "text-red-400",
+          button_text: "text-red-300",
+          button_bg: "bg-red-50 bg-red-500/10/50",
+          button_hover: "bg-red-500/10"
         }
 
       "purple" ->
         %{
-          text: "text-purple-600 dark:text-purple-400",
-          icon_bg: "bg-purple-100 dark:bg-purple-900",
-          icon_text: "text-purple-600 dark:text-purple-400",
-          button_text: "text-purple-700 dark:text-purple-300",
-          button_bg: "bg-purple-50 dark:bg-purple-900/50",
-          button_hover: "bg-purple-100 dark:bg-purple-900"
+          text: "text-purple-400",
+          icon_bg: "bg-purple-500/10",
+          icon_text: "text-purple-400",
+          button_text: "text-purple-300",
+          button_bg: "bg-purple-50 bg-purple-500/10/50",
+          button_hover: "bg-purple-500/10"
         }
 
       _ ->

@@ -166,7 +166,7 @@ defmodule PrismaticWeb.MigrationLive do
 
   defp render_index(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.MigrationLive do
           <button
             type="button"
             phx-click="show_new_migration"
-            class="mt-4 md:mt-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="mt-4 md:mt-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <svg class="w-3.5 h-3.5 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -204,12 +204,12 @@ defmodule PrismaticWeb.MigrationLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Active Migrations -->
-        <div class="bg-white shadow rounded-lg mb-8">
+        <div class="bg-white/[0.03] rounded-lg mb-8">
           <div class="px-4 py-5 sm:px-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900">Active Migrations</h3>
+            <h3 class="text-lg leading-6 font-medium text-white">Active Migrations</h3>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">Currently running data migrations</p>
           </div>
-          <div class="border-t border-gray-200">
+          <div class="border-t border-white/5">
             <%= if Enum.empty?(@active_migrations) do %>
               <div class="text-center py-12">
                 <svg
@@ -225,13 +225,13 @@ defmodule PrismaticWeb.MigrationLive do
                     d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
                   />
                 </svg>
-                <h3 class="mt-2 text-sm font-medium text-gray-900">No active migrations</h3>
+                <h3 class="mt-2 text-sm font-medium text-white">No active migrations</h3>
                 <p class="mt-1 text-sm text-gray-500">Start a new migration to see it here.</p>
               </div>
             <% else %>
-              <ul class="divide-y divide-gray-200">
+              <ul class="divide-y divide-white/5">
                 <%= for migration <- @active_migrations do %>
-                  <li class="px-4 py-4 hover:bg-gray-50 transition-colors duration-200">
+                  <li class="px-4 py-4 hover:bg-white/5 transition-colors duration-200">
                     <div class="flex items-center justify-between">
                       <.link
                         patch={~p"/migrations/#{migration.id}"}
@@ -254,7 +254,7 @@ defmodule PrismaticWeb.MigrationLive do
                             </svg>
                           </div>
                           <div class="ml-4">
-                            <div class="text-sm font-medium text-gray-900">
+                            <div class="text-sm font-medium text-white">
                               {migration.source} → {migration.target}
                             </div>
                             <div class="text-sm text-gray-500">
@@ -264,11 +264,11 @@ defmodule PrismaticWeb.MigrationLive do
                         </div>
                         <div class="flex items-center space-x-4">
                           <div class="text-right">
-                            <div class="text-sm font-medium text-gray-900">{migration.progress}%</div>
+                            <div class="text-sm font-medium text-white">{migration.progress}%</div>
                             <div class="text-sm text-gray-500">ETA: {migration.eta}</div>
                           </div>
                           <div class="w-32">
-                            <div class="bg-gray-200 rounded-full h-2">
+                            <div class="bg-white/10 rounded-full h-2">
                               <div
                                 class="bg-blue-600 h-2 rounded-full"
                                 style={"width: #{migration.progress}%"}
@@ -295,17 +295,17 @@ defmodule PrismaticWeb.MigrationLive do
         </div>
         
     <!-- Migration History -->
-        <div class="bg-white shadow rounded-lg">
+        <div class="bg-white/[0.03] rounded-lg">
           <div class="px-4 py-5 sm:px-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900">Migration History</h3>
+            <h3 class="text-lg leading-6 font-medium text-white">Migration History</h3>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">
               Past migration records and their status
             </p>
           </div>
-          <div class="border-t border-gray-200">
-            <ul class="divide-y divide-gray-200">
+          <div class="border-t border-white/5">
+            <ul class="divide-y divide-white/5">
               <%= for migration <- @migration_history do %>
-                <li class="px-4 py-4 hover:bg-gray-50 transition-colors duration-200">
+                <li class="px-4 py-4 hover:bg-white/5 transition-colors duration-200">
                   <div class="flex items-center justify-between">
                     <.link
                       patch={~p"/migrations/#{migration.id}"}
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.MigrationLive do
                           </svg>
                         </div>
                         <div class="ml-4">
-                          <div class="text-sm font-medium text-gray-900">
+                          <div class="text-sm font-medium text-white">
                             {migration.source} → {migration.target}
                           </div>
                           <div class="text-sm text-gray-500">
@@ -372,7 +372,7 @@ defmodule PrismaticWeb.MigrationLive do
                         case migration.status do
                           "completed" -> "bg-green-100 text-green-800"
                           "failed" -> "bg-red-100 text-red-800"
-                          "canceled" -> "bg-gray-100 text-gray-800"
+                          "canceled" -> "bg-gray-100 text-gray-200"
                         end
                       ]}>
                         {String.capitalize(migration.status)}
@@ -401,7 +401,7 @@ defmodule PrismaticWeb.MigrationLive do
             <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
               <div class="mt-3">
                 <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-medium text-gray-900">New Migration</h3>
+                  <h3 class="text-lg font-medium text-white">New Migration</h3>
                   <button
                     type="button"
                     phx-click="hide_new_migration"
@@ -421,12 +421,12 @@ defmodule PrismaticWeb.MigrationLive do
                 <form phx-submit="start_migration">
                   <div class="space-y-4">
                     <div>
-                      <label class="block text-sm font-medium text-gray-700">Source Adapter</label>
+                      <label class="block text-sm font-medium text-gray-300">Source Adapter</label>
                       <select
                         name="source"
                         phx-change="update_migration_field"
                         phx-value-field="source"
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       >
                         <option value="">Select source...</option>
                         <%= for adapter <- @adapters do %>
@@ -438,12 +438,12 @@ defmodule PrismaticWeb.MigrationLive do
                     </div>
 
                     <div>
-                      <label class="block text-sm font-medium text-gray-700">Target Adapter</label>
+                      <label class="block text-sm font-medium text-gray-300">Target Adapter</label>
                       <select
                         name="target"
                         phx-change="update_migration_field"
                         phx-value-field="target"
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       >
                         <option value="">Select target...</option>
                         <%= for adapter <- @adapters do %>
@@ -455,7 +455,7 @@ defmodule PrismaticWeb.MigrationLive do
                     </div>
 
                     <div>
-                      <label class="block text-sm font-medium text-gray-700">Filter (optional)</label>
+                      <label class="block text-sm font-medium text-gray-300">Filter (optional)</label>
                       <input
                         type="text"
                         name="filter"
@@ -463,12 +463,12 @@ defmodule PrismaticWeb.MigrationLive do
                         phx-value-field="filter"
                         value={@new_migration.filter}
                         placeholder="e.g., user:*, status:active"
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       />
                     </div>
 
                     <div>
-                      <label class="block text-sm font-medium text-gray-700">Batch Size</label>
+                      <label class="block text-sm font-medium text-gray-300">Batch Size</label>
                       <input
                         type="number"
                         name="batch_size"
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.MigrationLive do
                         value={@new_migration.batch_size}
                         min="1"
                         max="10000"
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                       />
                     </div>
                   </div>
@@ -486,7 +486,7 @@ defmodule PrismaticWeb.MigrationLive do
                     <button
                       type="button"
                       phx-click="hide_new_migration"
-                      class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                      class="px-4 py-2 border border-white/10 rounded-md text-sm font-medium text-gray-300 bg-white hover:bg-white/5"
                     >
                       Cancel
                     </button>
@@ -512,7 +512,7 @@ defmodule PrismaticWeb.MigrationLive do
 
   defp render_show(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- 1. BREADCRUMBS -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -527,7 +527,7 @@ defmodule PrismaticWeb.MigrationLive do
         <div class="flex items-center space-x-4 mb-4">
           <.link
             patch={~p"/migrations"}
-            class="text-blue-700 hover:text-blue-800 text-sm font-medium inline-flex items-center dark:text-blue-400 dark:hover:text-blue-300"
+            class="text-blue-700 hover:text-blue-800 text-sm font-medium inline-flex items-center text-blue-400 hover:text-blue-300"
           >
             <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
@@ -549,21 +549,21 @@ defmodule PrismaticWeb.MigrationLive do
     <!-- 3. MAIN CONTENT -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <!-- Migration Overview -->
-        <div class="bg-white shadow rounded-lg mb-8">
+        <div class="bg-white/[0.03] rounded-lg mb-8">
           <div class="px-4 py-5 sm:px-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900">Migration Overview</h3>
+            <h3 class="text-lg leading-6 font-medium text-white">Migration Overview</h3>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">Migration ID: {@migration_id}</p>
           </div>
-          <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+          <div class="border-t border-white/5 px-4 py-5 sm:px-6">
             <%= if @migration_details do %>
               <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Source</dt>
-                  <dd class="mt-1 text-sm text-gray-900">{@migration_details.source}</dd>
+                  <dd class="mt-1 text-sm text-white">{@migration_details.source}</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Target</dt>
-                  <dd class="mt-1 text-sm text-gray-900">{@migration_details.target}</dd>
+                  <dd class="mt-1 text-sm text-white">{@migration_details.target}</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Status</dt>
@@ -574,7 +574,7 @@ defmodule PrismaticWeb.MigrationLive do
                         "running" -> "bg-blue-100 text-blue-800"
                         "completed" -> "bg-green-100 text-green-800"
                         "failed" -> "bg-red-100 text-red-800"
-                        "canceled" -> "bg-gray-100 text-gray-800"
+                        "canceled" -> "bg-gray-100 text-gray-200"
                       end
                     ]}>
                       {String.capitalize(@migration_details.status)}
@@ -583,7 +583,7 @@ defmodule PrismaticWeb.MigrationLive do
                 </div>
                 <div>
                   <dt class="text-sm font-medium text-gray-500">Progress</dt>
-                  <dd class="mt-1 text-sm text-gray-900">{@migration_details.progress}%</dd>
+                  <dd class="mt-1 text-sm text-white">{@migration_details.progress}%</dd>
                 </div>
               </div>
               
@@ -595,7 +595,7 @@ defmodule PrismaticWeb.MigrationLive do
                   </span>
                   <span>ETA: {@migration_details.eta}</span>
                 </div>
-                <div class="bg-gray-200 rounded-full h-2">
+                <div class="bg-white/10 rounded-full h-2">
                   <div
                     class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                     style={"width: #{@migration_details.progress}%"}
@@ -610,12 +610,12 @@ defmodule PrismaticWeb.MigrationLive do
         </div>
         
     <!-- Real-time Logs -->
-        <div class="bg-white shadow rounded-lg">
+        <div class="bg-white/[0.03] rounded-lg">
           <div class="px-4 py-5 sm:px-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900">Real-time Logs</h3>
+            <h3 class="text-lg leading-6 font-medium text-white">Real-time Logs</h3>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">Live migration progress and events</p>
           </div>
-          <div class="border-t border-gray-200">
+          <div class="border-t border-white/5">
             <div class="px-4 py-5 sm:px-6">
               <div class="bg-gray-900 rounded-md p-4 max-h-96 overflow-y-auto">
                 <div class="font-mono text-sm text-gray-300">

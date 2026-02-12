@@ -224,11 +224,11 @@ defmodule PrismaticWeb.AdapterManagementLive do
     ~H"""
     <div class="space-y-6">
       <!-- Page Header with Actions -->
-      <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
         <div class="flex justify-between items-center">
           <div>
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Storage Adapters</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <h1 class="text-2xl font-bold text-white">Storage Adapters</h1>
+            <p class="text-sm text-gray-400 mt-1">
               Manage and monitor your storage adapters
             </p>
           </div>
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <div class="flex items-center space-x-3">
             <.link
               navigate={~p"/adapters/status"}
-              class="inline-flex items-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+              class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
             >
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -250,7 +250,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
             <.link
               navigate={~p"/adapters/new"}
-              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+              class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
             >
               <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -301,7 +301,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <button
             type="button"
             phx-click="load_more_adapters"
-            class="inline-flex items-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-800 font-medium rounded-lg text-sm px-6 py-3 transition-all duration-200"
+            class="inline-flex items-center text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5 focus:ring-4 focus:ring-gray-200 focus:ring-white/10 font-medium rounded-lg text-sm px-6 py-3 transition-all duration-200"
           >
             Load More Adapters
           </button>
@@ -319,7 +319,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     <%= if @adapter do %>
       <div class="space-y-6">
         <!-- Adapter Header -->
-        <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
           <div class="flex items-start justify-between">
             <div class="flex items-center space-x-4">
               <PrismaticWeb.Components.AdapterComponents.adapter_type_icon
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
               />
 
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   {@adapter.name}
                 </h1>
                 <div class="flex items-center space-x-3 mt-2">
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
                     status={@adapter.status}
                     size="md"
                   />
-                  <span class="text-sm text-gray-500 dark:text-gray-400">
+                  <span class="text-sm text-gray-400">
                     ID: {@adapter.id}
                   </span>
                 </div>
@@ -375,10 +375,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
   defp render_adapter_creation(assigns) do
     ~H"""
     <div class="max-w-4xl mx-auto">
-      <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
         <div class="mb-6">
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Create New Adapter</h1>
-          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <h1 class="text-2xl font-bold text-white">Create New Adapter</h1>
+          <p class="text-sm text-gray-400 mt-1">
             Add a new storage adapter to your Prismatic configuration
           </p>
         </div>
@@ -399,12 +399,12 @@ defmodule PrismaticWeb.AdapterManagementLive do
     ~H"""
     <%= if @adapter do %>
       <div class="max-w-4xl mx-auto">
-        <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+        <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
           <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-white">
               Edit Adapter: {@adapter.name}
             </h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            <p class="text-sm text-gray-400 mt-1">
               Modify adapter configuration and settings
             </p>
           </div>
@@ -426,9 +426,9 @@ defmodule PrismaticWeb.AdapterManagementLive do
     ~H"""
     <div class="space-y-6">
       <!-- Status Overview Header -->
-      <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Adapter Status Overview</h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+      <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+        <h1 class="text-2xl font-bold text-white">Adapter Status Overview</h1>
+        <p class="text-sm text-gray-400 mt-1">
           Real-time health and performance monitoring for all adapters
         </p>
       </div>
@@ -453,9 +453,9 @@ defmodule PrismaticWeb.AdapterManagementLive do
     ~H"""
     <div class="space-y-6">
       <!-- Health Monitoring Header -->
-      <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Health Monitoring</h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+      <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+        <h1 class="text-2xl font-bold text-white">Health Monitoring</h1>
+        <p class="text-sm text-gray-400 mt-1">
           Detailed health checks and diagnostics for storage adapters
         </p>
       </div>
@@ -477,18 +477,18 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_filters(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+    <div class="bg-gray-950 shadow rounded-lg p-4 border border-white/5">
       <div class="flex items-center space-x-4">
         <div class="flex-1">
           <input
             type="text"
             placeholder="Search adapters..."
             value={@filters.search}
-            class="block w-full border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white sm:text-sm"
+            class="block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm"
           />
         </div>
 
-        <select class="border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white sm:text-sm">
+        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm">
           <option value="">All Types</option>
           <option value="ets">In-Memory</option>
           <option value="ecto">Database</option>
@@ -496,7 +496,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
           <option value="kuzu">Graph</option>
         </select>
 
-        <select class="border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white sm:text-sm">
+        <select class="border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white/[0.03] text-white sm:text-sm">
           <option value="">All Statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
@@ -510,13 +510,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
   defp system_overview_cards(assigns) do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-blue-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  class="w-5 h-5 text-blue-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -526,10 +526,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Total Adapters
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {map_size(@adapters)}
                 </dd>
               </dl>
@@ -538,13 +538,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-green-100 dark:bg-green-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-green-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-green-600 dark:text-green-400"
+                  class="w-5 h-5 text-green-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -558,8 +558,8 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">Healthy</dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dt class="text-sm font-medium text-gray-400 truncate">Healthy</dt>
+                <dd class="text-lg font-medium text-white">
                   {@health.adapters_online || 0}
                 </dd>
               </dl>
@@ -568,13 +568,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-indigo-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-indigo-600 dark:text-indigo-400"
+                  class="w-5 h-5 text-indigo-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -584,10 +584,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Total Ops
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {format_number(@metrics.total_operations || 0)}
                 </dd>
               </dl>
@@ -596,13 +596,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-yellow-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-yellow-600 dark:text-yellow-400"
+                  class="w-5 h-5 text-yellow-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -616,10 +616,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Avg Latency
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {@metrics.avg_response_time || 0}ms
                 </dd>
               </dl>
@@ -636,7 +636,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
     <div class="col-span-full">
       <div class="text-center py-12">
         <svg
-          class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500"
+          class="mx-auto h-12 w-12 text-gray-500"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -648,12 +648,12 @@ defmodule PrismaticWeb.AdapterManagementLive do
             d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m13-8V4a1 1 0 00-1-1H7a1 1 0 00-1 1v1m8 0V4a1 1 0 00-1-1H9a1 1 0 00-1 1v1"
           />
         </svg>
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{@title}</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{@description}</p>
+        <h3 class="mt-2 text-sm font-medium text-white">{@title}</h3>
+        <p class="mt-1 text-sm text-gray-400">{@description}</p>
         <div class="mt-6">
           <.link
             navigate={@action_path}
-            class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 dark:focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
+            class="inline-flex items-center text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 transition-all duration-200"
           >
             {@action_text}
           </.link>
@@ -673,10 +673,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp error_message(assigns) do
     ~H"""
-    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+    <div class="bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg p-4">
       <div class="flex items-center">
         <svg
-          class="w-5 h-5 text-red-600 dark:text-red-400 mr-2"
+          class="w-5 h-5 text-red-400 mr-2"
           fill="currentColor"
           viewBox="0 0 20 20"
         >
@@ -686,7 +686,7 @@ defmodule PrismaticWeb.AdapterManagementLive do
             clip-rule="evenodd"
           />
         </svg>
-        <span class="text-sm font-medium text-red-800 dark:text-red-200">{@message}</span>
+        <span class="text-sm font-medium text-red-800 text-red-300">{@message}</span>
       </div>
     </div>
     """
@@ -696,8 +696,8 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_metrics_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Performance Metrics</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">Performance Metrics</h3>
       <!-- TODO: Implement detailed metrics panel -->
       <PrismaticWeb.Components.AdapterComponents.adapter_metrics_summary metrics={@adapter.metrics} />
     </div>
@@ -706,8 +706,8 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_performance_chart(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Performance Chart</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">Performance Chart</h3>
       <div class="h-64" phx-hook="AnalyticsChart" id={"adapter-chart-#{@adapter.id}"}>
         <!-- Chart will be rendered by JavaScript hook -->
       </div>
@@ -717,16 +717,16 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_configuration_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Configuration</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">Configuration</h3>
       <!-- TODO: Implement configuration display -->
       <div class="space-y-3">
         <%= for {key, value} <- @adapter.config do %>
           <div class="flex justify-between items-center py-2">
-            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
+            <span class="text-sm font-medium text-gray-400">
               {humanize_config_key(key)}
             </span>
-            <span class="text-sm text-gray-900 dark:text-white">
+            <span class="text-sm text-white">
               {format_config_value(value)}
             </span>
           </div>
@@ -738,18 +738,18 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_health_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Health Status</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">Health Status</h3>
       <!-- TODO: Implement detailed health panel -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Overall Health</span>
+          <span class="text-sm font-medium text-gray-400">Overall Health</span>
           <PrismaticWeb.Components.AdapterComponents.adapter_status_badge status={@adapter.health} />
         </div>
 
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Check</span>
-          <span class="text-sm text-gray-900 dark:text-white">
+          <span class="text-sm font-medium text-gray-400">Last Check</span>
+          <span class="text-sm text-white">
             {relative_time(@adapter.last_updated)}
           </span>
         </div>
@@ -760,10 +760,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_operations_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Recent Operations</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">Recent Operations</h3>
       <!-- TODO: Implement operations history -->
-      <p class="text-sm text-gray-500 dark:text-gray-400">
+      <p class="text-sm text-gray-400">
         Operations history will be displayed here
       </p>
     </div>
@@ -810,9 +810,9 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp system_health_overview(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">System Health Overview</h3>
-      <p class="text-sm text-gray-500 dark:text-gray-400">Overall health: {@health.overall}</p>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">System Health Overview</h3>
+      <p class="text-sm text-gray-400">Overall health: {@health.overall}</p>
     </div>
     """
   end
@@ -829,8 +829,8 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp system_metrics_chart(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">System Metrics</h3>
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
+      <h3 class="text-lg font-medium text-white mb-4">System Metrics</h3>
       <div class="h-64" phx-hook="AnalyticsChart" id="system-metrics-chart">
         <!-- Chart will be rendered by JavaScript hook -->
       </div>
@@ -841,13 +841,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
   defp health_summary_cards(assigns) do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-green-100 dark:bg-green-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-green-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-green-600 dark:text-green-400"
+                  class="w-5 h-5 text-green-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -861,10 +861,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Overall Health
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {String.capitalize(to_string(@health.overall))}
                 </dd>
               </dl>
@@ -873,13 +873,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-blue-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  class="w-5 h-5 text-blue-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -889,10 +889,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Online Adapters
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {@health.adapters_online || 0} / {@health.adapters_total || 0}
                 </dd>
               </dl>
@@ -901,13 +901,13 @@ defmodule PrismaticWeb.AdapterManagementLive do
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-900 overflow-hidden shadow rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="bg-gray-950 overflow-hidden shadow rounded-lg border border-white/5">
         <div class="p-5">
           <div class="flex items-center">
             <div class="flex-shrink-0">
-              <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900/50 rounded-lg flex items-center justify-center">
+              <div class="w-8 h-8 bg-yellow-500/10/50 rounded-lg flex items-center justify-center">
                 <svg
-                  class="w-5 h-5 text-yellow-600 dark:text-yellow-400"
+                  class="w-5 h-5 text-yellow-400"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -921,10 +921,10 @@ defmodule PrismaticWeb.AdapterManagementLive do
             </div>
             <div class="ml-5 w-0 flex-1">
               <dl>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+                <dt class="text-sm font-medium text-gray-400 truncate">
                   Warnings
                 </dt>
-                <dd class="text-lg font-medium text-gray-900 dark:text-white">
+                <dd class="text-lg font-medium text-white">
                   {@health.warnings || 0}
                 </dd>
               </dl>
@@ -938,29 +938,29 @@ defmodule PrismaticWeb.AdapterManagementLive do
 
   defp adapter_health_report(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-900 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div class="bg-gray-950 shadow rounded-lg p-6 border border-white/5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">{@adapter.name}</h3>
+        <h3 class="text-lg font-medium text-white">{@adapter.name}</h3>
         <PrismaticWeb.Components.AdapterComponents.adapter_status_badge status={@adapter.health} />
       </div>
 
       <div class="space-y-3">
         <div class="flex justify-between items-center">
-          <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Status</span>
-          <span class="text-sm text-gray-900 dark:text-white">
+          <span class="text-sm font-medium text-gray-400">Status</span>
+          <span class="text-sm text-white">
             {String.capitalize(to_string(@adapter.status))}
           </span>
         </div>
 
         <div class="flex justify-between items-center">
-          <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Last Updated</span>
-          <span class="text-sm text-gray-900 dark:text-white">
+          <span class="text-sm font-medium text-gray-400">Last Updated</span>
+          <span class="text-sm text-white">
             {relative_time(@adapter.last_updated)}
           </span>
         </div>
 
         <%= if Map.get(@adapter, :metrics) do %>
-          <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div class="mt-4 pt-4 border-t border-white/5">
             <PrismaticWeb.Components.AdapterComponents.adapter_metrics_summary metrics={@adapter.metrics} />
           </div>
         <% end %>

@@ -270,19 +270,19 @@ defmodule PrismaticWeb.OsintRelationshipsLive do
 
   defp relationship_type_badge(type) do
     case type do
-      "family" -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-      "business" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      "political" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "social" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      "family" -> "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+      "business" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      "political" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "social" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
     end
   end
 
-  defp confidence_color(confidence) when confidence >= 0.8, do: "text-green-600 dark:text-green-400"
+  defp confidence_color(confidence) when confidence >= 0.8, do: "text-green-400"
 
-  defp confidence_color(confidence) when confidence >= 0.5, do: "text-yellow-600 dark:text-yellow-400"
+  defp confidence_color(confidence) when confidence >= 0.5, do: "text-yellow-400"
 
-  defp confidence_color(_), do: "text-red-600 dark:text-red-400"
+  defp confidence_color(_), do: "text-red-400"
 
   defp format_percentage(value) when is_number(value) do
     "#{:erlang.float_to_binary(value * 100, decimals: 0)}%"

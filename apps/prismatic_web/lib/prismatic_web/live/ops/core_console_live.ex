@@ -196,13 +196,13 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)}>
-      <div class="min-h-screen bg-gray-50">
+      <div class="min-h-screen">
         <!-- Header -->
-        <div class="bg-white shadow-sm border-b">
+        <div class="bg-white/[0.03]-sm border-b">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-4">
               <div class="flex items-center space-x-4">
-                <h1 class="text-2xl font-bold text-gray-900">OPS Core Console</h1>
+                <h1 class="text-2xl font-bold text-white">OPS Core Console</h1>
                 <.system_health_badge health={@system_health} />
               </div>
 
@@ -217,7 +217,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex">
             <!-- Left Navigation -->
-            <nav class="w-64 bg-white rounded-lg shadow-sm p-4 mr-6">
+            <nav class="w-64 bg-white/[0.03] rounded-lg shadow-sm p-4 mr-6">
               <ul class="space-y-2">
                 <li>
                   <.nav_link active={@active_tab == "commands"} href={~p"/ops/core?tab=commands"}>
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
       href={@href}
       class={[
         "flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors",
-        if(@active, do: "bg-blue-100 text-blue-700", else: "text-gray-600 hover:bg-gray-100")
+        if(@active, do: "bg-blue-100 text-blue-700", else: "text-gray-600 hover:bg-white/5")
       ]}
     >
       {render_slot(@inner_block)}
@@ -326,16 +326,16 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp commands_panel(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow-sm">
-      <div class="p-6 border-b border-gray-200">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm">
+      <div class="p-6 border-b border-white/5">
         <div class="flex justify-between items-center">
-          <h2 class="text-lg font-medium text-gray-900">Commands Queue</h2>
+          <h2 class="text-lg font-medium text-white">Commands Queue</h2>
           <.commands_filters filters={@filters} myself={@myself} />
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="min-w-full divide-y divide-white/5">
           <thead class="bg-gray-50">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -355,12 +355,12 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
+          <tbody class="bg-white divide-y divide-white/5">
             <%= for command <- @commands do %>
-              <tr class="hover:bg-gray-50">
+              <tr class="hover:bg-white/5">
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div>
-                    <div class="text-sm font-medium text-gray-900">
+                    <div class="text-sm font-medium text-white">
                       {command.intent}
                     </div>
                     <div class="text-sm text-gray-500">
@@ -397,7 +397,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         <select
           name="filters[status]"
           phx-change="filter_commands"
-          class="block w-36 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+          class="block w-36 text-sm border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
           aria-label="Filter by status"
         >
           <option value="">All Statuses</option>
@@ -413,7 +413,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
         <select
           name="filters[priority]"
           phx-change="filter_commands"
-          class="block w-28 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+          class="block w-28 text-sm border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white"
           aria-label="Filter by priority"
         >
           <option value="">Priority</option>
@@ -431,7 +431,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
           placeholder="Search..."
           phx-debounce="300"
           phx-change="filter_commands"
-          class="block w-40 text-sm border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white placeholder-gray-400"
+          class="block w-40 text-sm border-white/10 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white/5 text-white placeholder-gray-400"
           aria-label="Search commands"
         />
       </div>
@@ -461,7 +461,7 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
     <span class={[
       "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
       case @status do
-        :prepared -> "bg-gray-100 text-gray-800"
+        :prepared -> "bg-gray-100 text-gray-200"
         :awaiting_approval -> "bg-yellow-100 text-yellow-800"
         :approved -> "bg-blue-100 text-blue-800"
         :executing -> "bg-purple-100 text-purple-800"
@@ -533,10 +533,10 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
         <section class="absolute inset-y-0 right-0 pl-10 max-w-full flex">
           <div class="w-screen max-w-2xl">
-            <div class="h-full flex flex-col bg-white shadow-xl">
+            <div class="h-full flex flex-col bg-white/[0.03]-xl">
               <div class="px-4 py-6 bg-gray-50 sm:px-6">
                 <div class="flex items-center justify-between">
-                  <h2 class="text-lg font-medium text-gray-900">
+                  <h2 class="text-lg font-medium text-white">
                     Command Inspector
                   </h2>
                   <button
@@ -552,20 +552,20 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
                 <div class="px-4 py-6 sm:px-6">
                   <!-- Command details -->
                   <div class="mb-6">
-                    <h3 class="text-sm font-medium text-gray-900 mb-2">Command Details</h3>
-                    <pre class="bg-gray-100 p-4 rounded-md text-sm overflow-x-auto">
+                    <h3 class="text-sm font-medium text-white mb-2">Command Details</h3>
+                    <pre class="bg-white/5 p-4 rounded-md text-sm overflow-x-auto">
     <%= Jason.encode!(@command_data.command, pretty: true) %>
                     </pre>
                   </div>
                   
     <!-- Audit events -->
                   <div class="mb-6">
-                    <h3 class="text-sm font-medium text-gray-900 mb-2">Audit Trail</h3>
+                    <h3 class="text-sm font-medium text-white mb-2">Audit Trail</h3>
                     <div class="space-y-2">
                       <%= for event <- @command_data.audit_events do %>
-                        <div class="bg-gray-50 p-3 rounded-md">
+                        <div class="bg-white/[0.03] p-3 rounded-md">
                           <div class="flex justify-between items-start">
-                            <span class="text-sm font-medium text-gray-900">
+                            <span class="text-sm font-medium text-white">
                               {event.event_type}
                             </span>
                             <span class="text-xs text-gray-500">
@@ -604,8 +604,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp audit_panel(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-medium text-gray-900 mb-4">Audit Bundles</h2>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-medium text-white mb-4">Audit Bundles</h2>
       <p class="text-gray-500">Audit bundle management coming soon...</p>
     </div>
     """
@@ -613,8 +613,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp policies_panel(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-medium text-gray-900 mb-4">Policy Management</h2>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-medium text-white mb-4">Policy Management</h2>
       <p class="text-gray-500">Policy management interface coming soon...</p>
     </div>
     """
@@ -622,8 +622,8 @@ defmodule PrismaticWeb.Ops.CoreConsoleLive do
 
   defp rbac_panel(assigns) do
     ~H"""
-    <div class="bg-white rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-medium text-gray-900 mb-4">RBAC Management</h2>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-medium text-white mb-4">RBAC Management</h2>
       <p class="text-gray-500">RBAC management interface coming soon...</p>
     </div>
     """

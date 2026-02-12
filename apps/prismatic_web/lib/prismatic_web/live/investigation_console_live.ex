@@ -80,16 +80,16 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <div class="bg-white/[0.03] shadow-sm border-b border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between items-center py-6">
             <div class="flex items-center">
-              <.icon name="hero-magnifying-glass" class="h-8 w-8 text-blue-600 dark:text-blue-400 mr-3" />
+              <.icon name="hero-magnifying-glass" class="h-8 w-8 text-blue-400 mr-3" />
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Investigation Console</h1>
-                <p :if={@investigation_state.case} class="text-sm text-gray-600 dark:text-gray-400">
+                <h1 class="text-2xl font-bold text-white">Investigation Console</h1>
+                <p :if={@investigation_state.case} class="text-sm text-gray-400">
                   Case: {@investigation_state.case.title}
                 </p>
               </div>
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                   end
                 ]}>
                 </div>
-                <span class="text-sm text-gray-600 dark:text-gray-400 capitalize">
+                <span class="text-sm text-gray-400 capitalize">
                   {@investigation_state.crawl_status}
                 </span>
               </div>
@@ -150,7 +150,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@view_mode == :overview,
                   do: "border-blue-500 text-blue-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -164,7 +164,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@view_mode == :entities,
                   do: "border-blue-500 text-blue-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@view_mode == :graph,
                   do: "border-blue-500 text-blue-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -192,7 +192,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@view_mode == :artifacts,
                   do: "border-blue-500 text-blue-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 "py-2 px-1 border-b-2 font-medium text-sm",
                 if(@view_mode == :logs,
                   do: "border-blue-500 text-blue-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -241,54 +241,54 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Investigation Summary -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center mb-4">
-            <.icon name="hero-chart-bar" class="h-5 w-5 text-gray-600 dark:text-gray-400 mr-2" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Progress</h3>
+            <.icon name="hero-chart-bar" class="h-5 w-5 text-gray-400 mr-2" />
+            <h3 class="text-lg font-semibold text-white">Investigation Progress</h3>
           </div>
           
     <!-- Progress Metrics -->
           <div class="grid grid-cols-2 gap-4 mb-6">
-            <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-center p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+              <div class="text-2xl font-bold text-blue-400">
                 {length(@investigation_state.entities)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Entities Discovered</div>
+              <div class="text-sm text-gray-400">Entities Discovered</div>
             </div>
 
-            <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-              <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-center p-4 bg-green-50 bg-green-500/10/20 rounded-lg">
+              <div class="text-2xl font-bold text-green-400">
                 {map_size(@investigation_state.unified_entities)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Unified Entities</div>
+              <div class="text-sm text-gray-400">Unified Entities</div>
             </div>
 
-            <div class="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-              <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-center p-4 bg-purple-50 bg-purple-500/10/20 rounded-lg">
+              <div class="text-2xl font-bold text-purple-400">
                 {length(@investigation_state.relationships)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Relationships Found</div>
+              <div class="text-sm text-gray-400">Relationships Found</div>
             </div>
 
-            <div class="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-              <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+            <div class="text-center p-4 bg-orange-50 bg-orange-500/10/20 rounded-lg">
+              <div class="text-2xl font-bold text-orange-600 text-orange-400">
                 {length(@investigation_state.artifacts)}
               </div>
-              <div class="text-sm text-gray-600 dark:text-gray-400">Artifacts Collected</div>
+              <div class="text-sm text-gray-400">Artifacts Collected</div>
             </div>
           </div>
           
     <!-- Recent Activity -->
-          <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Recent Activity</h4>
+          <div class="border-t border-white/5 pt-4">
+            <h4 class="text-sm font-medium text-white mb-3">Recent Activity</h4>
             <div class="space-y-2">
               <div :for={log <- Enum.take(@investigation_state.logs, 5)} class="flex items-center text-sm">
                 <div class="h-1.5 w-1.5 bg-blue-400 rounded-full mr-3"></div>
-                <span class="text-gray-600 dark:text-gray-400 mr-2">{log.timestamp}</span>
-                <span class="text-gray-900 dark:text-white">{log.message}</span>
+                <span class="text-gray-400 mr-2">{log.timestamp}</span>
+                <span class="text-white">{log.message}</span>
               </div>
 
-              <div :if={@investigation_state.logs == []} class="text-gray-500 dark:text-gray-400 text-center py-4">
+              <div :if={@investigation_state.logs == []} class="text-gray-400 text-center py-4">
                 No activity yet. Start investigation to begin.
               </div>
             </div>
@@ -299,24 +299,24 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <!-- Quick Actions & Recommendations -->
       <div class="space-y-6">
         <!-- Recommendations -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <div class="flex items-center mb-4">
             <.icon name="hero-light-bulb" class="h-5 w-5 text-yellow-500 mr-2" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">AI Recommendations</h3>
+            <h3 class="text-lg font-semibold text-white">AI Recommendations</h3>
           </div>
 
           <div :if={@investigation_state.recommendations != []} class="space-y-3">
             <div
               :for={rec <- Enum.take(@investigation_state.recommendations, 3)}
-              class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800"
+              class="p-3 bg-yellow-50 bg-yellow-500/10/20 rounded-lg border border-yellow-500/20"
             >
               <div class="flex items-start">
                 <div class="flex-shrink-0 mr-3">
                   <div class="h-2 w-2 bg-yellow-400 rounded-full mt-2"></div>
                 </div>
                 <div class="flex-1">
-                  <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200">{rec.title}</p>
-                  <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">{rec.description}</p>
+                  <p class="text-sm font-medium text-yellow-300">{rec.title}</p>
+                  <p class="text-xs text-yellow-400 mt-1">{rec.description}</p>
                 </div>
               </div>
             </div>
@@ -324,7 +324,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
           <div
             :if={@investigation_state.recommendations == []}
-            class="text-center py-8 text-gray-500 dark:text-gray-400"
+            class="text-center py-8 text-gray-400"
           >
             <.icon name="hero-light-bulb" class="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p class="text-sm">No recommendations yet.</p>
@@ -333,27 +333,27 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
         
     <!-- Quick Actions -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
 
           <div class="space-y-2">
             <button
               phx-click="manual_entity_unification"
-              class="w-full px-3 py-2 text-left bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-arrows-right-left" class="h-4 w-4 inline mr-2" /> Unify Entities Manually
             </button>
 
             <button
               phx-click="force_graph_analysis"
-              class="w-full px-3 py-2 text-left bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-chart-bar" class="h-4 w-4 inline mr-2" /> Re-run Graph Analysis
             </button>
 
             <button
               phx-click="export_case_data"
-              class="w-full px-3 py-2 text-left bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg text-sm transition-colors"
+              class="w-full px-3 py-2 text-left bg-white/[0.03] hover:bg-white/5 rounded-lg text-sm transition-colors"
             >
               <.icon name="hero-arrow-down-tray" class="h-4 w-4 inline mr-2" /> Download Full Report
             </button>
@@ -370,11 +370,11 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
       <!-- Entity List -->
       <div class="lg:col-span-3">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
           <!-- Entity Filters -->
-          <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+          <div class="p-4 border-b border-white/5">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Discovered Entities</h3>
+              <h3 class="text-lg font-semibold text-white">Discovered Entities</h3>
               <button
                 phx-click="run_entity_unification"
                 class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
@@ -385,19 +385,19 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             
     <!-- Filter Buttons -->
             <div class="flex flex-wrap gap-2">
-              <button class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-xs hover:bg-gray-200 dark:hover:bg-gray-600">
+              <button class="px-3 py-1 bg-white/5 text-gray-300 rounded-full text-xs hover:bg-white/10">
                 All ({length(@investigation_state.entities)})
               </button>
-              <button class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs hover:bg-blue-200 dark:hover:bg-blue-900/50">
+              <button class="px-3 py-1 bg-blue-500/10/30 text-blue-300 rounded-full text-xs hover:bg-blue-200 hover:bg-blue-900/50">
                 Persons
               </button>
-              <button class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs hover:bg-green-200 dark:hover:bg-green-900/50">
+              <button class="px-3 py-1 bg-green-500/10/30 text-green-300 rounded-full text-xs hover:bg-green-200 hover:bg-green-900/50">
                 Companies
               </button>
-              <button class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-xs hover:bg-purple-200 dark:hover:bg-purple-900/50">
+              <button class="px-3 py-1 bg-purple-500/10/30 text-purple-300 rounded-full text-xs hover:bg-purple-200 hover:bg-purple-900/50">
                 Emails
               </button>
-              <button class="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full text-xs hover:bg-orange-200 dark:hover:bg-orange-900/50">
+              <button class="px-3 py-1 bg-orange-500/10/30 text-orange-300 rounded-full text-xs hover:bg-orange-200 hover:bg-orange-900/50">
                 Locations
               </button>
             </div>
@@ -409,7 +409,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
               <div
                 :for={entity <- @investigation_state.entities}
                 class={[
-                  "border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors",
+                  "border border-white/5 rounded-lg p-4 hover:bg-white/5/50 cursor-pointer transition-colors",
                   if(@selected_entity == entity.id, do: "ring-2 ring-blue-500", else: "")
                 ]}
                 phx-click="select_entity"
@@ -430,31 +430,31 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                         end
                       ]}>
                       </div>
-                      <span class="font-medium text-gray-900 dark:text-white capitalize">
+                      <span class="font-medium text-white capitalize">
                         {entity.type}
                       </span>
-                      <span class="ml-2 px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full text-xs">
+                      <span class="ml-2 px-2 py-0.5 bg-white/5 text-gray-400 rounded-full text-xs">
                         Confidence: {Float.round(entity.confidence * 100)}%
                       </span>
                     </div>
 
                     <div class="space-y-1">
                       <div :for={{key, value} <- entity.attributes} class="text-sm">
-                        <span class="text-gray-600 dark:text-gray-400 capitalize">{key}:</span>
-                        <span class="text-gray-900 dark:text-white ml-1">{value}</span>
+                        <span class="text-gray-400 capitalize">{key}:</span>
+                        <span class="text-white ml-1">{value}</span>
                       </div>
                     </div>
 
-                    <div class="mt-2 text-xs text-gray-500 dark:text-gray-500">
+                    <div class="mt-2 text-xs text-gray-500 text-gray-500">
                       Sources: {length(entity.source_urls)} URLs
                     </div>
                   </div>
 
                   <div class="flex space-x-1">
-                    <button class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+                    <button class="p-1 text-gray-400 hover:text-blue-600 hover:text-blue-400">
                       <.icon name="hero-pencil" class="h-4 w-4" />
                     </button>
-                    <button class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400">
+                    <button class="p-1 text-gray-400 hover:text-red-600 hover:text-red-400">
                       <.icon name="hero-trash" class="h-4 w-4" />
                     </button>
                   </div>
@@ -464,8 +464,8 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
             <div :if={@investigation_state.entities == []} class="text-center py-12">
               <.icon name="hero-user-group" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p class="text-gray-500 dark:text-gray-400">No entities discovered yet.</p>
-              <p class="text-sm text-gray-400 dark:text-gray-500">Start investigation to discover entities.</p>
+              <p class="text-gray-400">No entities discovered yet.</p>
+              <p class="text-sm text-gray-500">Start investigation to discover entities.</p>
             </div>
           </div>
         </div>
@@ -473,19 +473,19 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
       
     <!-- Entity Details Panel -->
       <div class="lg:col-span-1">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 sticky top-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6 sticky top-6">
           <div :if={@selected_entity} id="entity-details">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Entity Details</h3>
+            <h3 class="text-lg font-semibold text-white mb-4">Entity Details</h3>
             <!-- Entity details content -->
             <div class="space-y-4">
               <div class="text-sm">
-                <span class="text-gray-600 dark:text-gray-400">ID:</span>
-                <span class="text-gray-900 dark:text-white ml-1 font-mono text-xs">{@selected_entity}</span>
+                <span class="text-gray-400">ID:</span>
+                <span class="text-white ml-1 font-mono text-xs">{@selected_entity}</span>
               </div>
             </div>
           </div>
 
-          <div :if={!@selected_entity} class="text-center text-gray-500 dark:text-gray-400 py-8">
+          <div :if={!@selected_entity} class="text-center text-gray-400 py-8">
             <.icon name="hero-cursor-arrow-rays" class="h-8 w-8 mx-auto mb-2 opacity-50" />
             <p class="text-sm">Select an entity to view details</p>
           </div>
@@ -500,9 +500,9 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     ~H"""
     <div class="space-y-6">
       <!-- Graph Visualization -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Entity Relationship Graph</h3>
+          <h3 class="text-lg font-semibold text-white">Entity Relationship Graph</h3>
           <div class="flex space-x-2">
             <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
               Recalculate
@@ -514,11 +514,11 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
         </div>
         
     <!-- Graph Canvas Placeholder -->
-        <div class="h-96 bg-gray-50 dark:bg-gray-700 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
+        <div class="h-96 bg-white/[0.03] rounded-lg flex items-center justify-center border-2 border-dashed border-white/10">
           <div class="text-center">
             <.icon name="hero-chart-bar" class="h-12 w-12 text-gray-400 mx-auto mb-2" />
-            <p class="text-gray-500 dark:text-gray-400">Interactive Graph Visualization</p>
-            <p class="text-sm text-gray-400 dark:text-gray-500">D3.js graph will be rendered here</p>
+            <p class="text-gray-400">Interactive Graph Visualization</p>
+            <p class="text-sm text-gray-500">D3.js graph will be rendered here</p>
           </div>
         </div>
       </div>
@@ -526,28 +526,28 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
     <!-- Graph Analytics -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Communities -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Detected Communities</h4>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-lg font-semibold text-white mb-4">Detected Communities</h4>
 
           <div :if={Map.get(@investigation_state.graph_analysis, :communities)} class="space-y-3">
             <div
               :for={{community_id, members} <- @investigation_state.graph_analysis.communities}
-              class="border border-gray-200 dark:border-gray-700 rounded-lg p-3"
+              class="border border-white/5 rounded-lg p-3"
             >
               <div class="flex items-center justify-between mb-2">
-                <span class="font-medium text-gray-900 dark:text-white">Community {community_id}</span>
-                <span class="text-sm text-gray-500 dark:text-gray-400">{length(members)} members</span>
+                <span class="font-medium text-white">Community {community_id}</span>
+                <span class="text-sm text-gray-400">{length(members)} members</span>
               </div>
               <div class="flex flex-wrap gap-1">
                 <span
                   :for={member <- Enum.take(members, 5)}
-                  class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs"
+                  class="px-2 py-0.5 bg-blue-500/10/30 text-blue-300 rounded-full text-xs"
                 >
                   {member}
                 </span>
                 <span
                   :if={length(members) > 5}
-                  class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full text-xs"
+                  class="px-2 py-0.5 bg-white/5 text-gray-400 rounded-full text-xs"
                 >
                   +{length(members) - 5} more
                 </span>
@@ -557,27 +557,27 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
           <div
             :if={!Map.get(@investigation_state.graph_analysis, :communities)}
-            class="text-center py-8 text-gray-500 dark:text-gray-400"
+            class="text-center py-8 text-gray-400"
           >
             <p class="text-sm">No communities detected yet.</p>
           </div>
         </div>
         
     <!-- Top Entities -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Most Influential Entities</h4>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+          <h4 class="text-lg font-semibold text-white mb-4">Most Influential Entities</h4>
 
           <div :if={Map.get(@investigation_state.graph_analysis, :influence_scores)} class="space-y-3">
             <div
               :for={{entity_id, score} <- Enum.take(@investigation_state.graph_analysis.influence_scores, 10)}
-              class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
+              class="flex items-center justify-between py-2 border-b border-white/5 last:border-0"
             >
-              <span class="text-sm font-medium text-gray-900 dark:text-white">{entity_id}</span>
+              <span class="text-sm font-medium text-white">{entity_id}</span>
               <div class="flex items-center">
-                <div class="w-20 bg-gray-200 dark:bg-gray-700 rounded-full h-2 mr-3">
+                <div class="w-20 bg-white/10 rounded-full h-2 mr-3">
                   <div class="bg-blue-600 h-2 rounded-full" style={"width: #{Float.round(score * 100)}%"}></div>
                 </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {Float.round(score, 3)}
                 </span>
               </div>
@@ -586,7 +586,7 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
           <div
             :if={!Map.get(@investigation_state.graph_analysis, :influence_scores)}
-            class="text-center py-8 text-gray-500 dark:text-gray-400"
+            class="text-center py-8 text-gray-400"
           >
             <p class="text-sm">No influence scores calculated yet.</p>
           </div>
@@ -599,18 +599,18 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   # Artifacts View
   defp render_artifacts_view(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Collected Artifacts</h3>
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="p-4 border-b border-white/5">
+        <h3 class="text-lg font-semibold text-white">Collected Artifacts</h3>
       </div>
 
-      <div :if={@investigation_state.artifacts != []} class="divide-y divide-gray-200 dark:divide-gray-700">
-        <div :for={artifact <- @investigation_state.artifacts} class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+      <div :if={@investigation_state.artifacts != []} class="divide-y divide-white/5">
+        <div :for={artifact <- @investigation_state.artifacts} class="p-4 hover:bg-white/5/50">
           <div class="flex items-start justify-between">
             <div class="flex-1">
               <div class="flex items-center mb-2">
                 <.icon name="hero-document" class="h-4 w-4 text-gray-400 mr-2" />
-                <span class="text-sm font-medium text-gray-900 dark:text-white">
+                <span class="text-sm font-medium text-white">
                   {artifact.url || "Unknown Source"}
                 </span>
                 <span
@@ -618,8 +618,8 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                   class={[
                     "ml-2 px-2 py-0.5 rounded-full text-xs",
                     if(artifact.status == :success,
-                      do: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-                      else: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+                      do: "bg-green-500/10/30 text-green-300",
+                      else: "bg-red-500/10/30 text-red-300"
                     )
                   ]}
                 >
@@ -627,11 +627,11 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
                 </span>
               </div>
 
-              <p :if={artifact.content} class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-2">
+              <p :if={artifact.content} class="text-sm text-gray-400 line-clamp-2 mb-2">
                 {String.slice(artifact.content, 0, 200)}<span :if={String.length(artifact.content) > 200}>...</span>
               </p>
 
-              <div class="flex items-center text-xs text-gray-500 dark:text-gray-500 space-x-4">
+              <div class="flex items-center text-xs text-gray-500 text-gray-500 space-x-4">
                 <span :if={artifact.timestamp}>
                   <.icon name="hero-clock" class="h-3 w-3 inline mr-1" />
                   {artifact.timestamp}
@@ -643,10 +643,10 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
             </div>
 
             <div class="flex space-x-2 ml-4">
-              <button class="p-1 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
+              <button class="p-1 text-gray-400 hover:text-blue-600 hover:text-blue-400">
                 <.icon name="hero-eye" class="h-4 w-4" />
               </button>
-              <button class="p-1 text-gray-400 hover:text-green-600 dark:hover:text-green-400">
+              <button class="p-1 text-gray-400 hover:text-green-600 hover:text-green-400">
                 <.icon name="hero-arrow-down-tray" class="h-4 w-4" />
               </button>
             </div>
@@ -656,8 +656,8 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
 
       <div :if={@investigation_state.artifacts == []} class="text-center py-12">
         <.icon name="hero-document-text" class="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p class="text-gray-500 dark:text-gray-400">No artifacts collected yet.</p>
-        <p class="text-sm text-gray-400 dark:text-gray-500">Start investigation to collect data.</p>
+        <p class="text-gray-400">No artifacts collected yet.</p>
+        <p class="text-sm text-gray-500">Start investigation to collect data.</p>
       </div>
     </div>
     """
@@ -666,38 +666,38 @@ defmodule PrismaticWeb.InvestigationConsoleLive do
   # Live Logs View
   defp render_logs_view(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5">
+      <div class="p-4 border-b border-white/5">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Investigation Logs</h3>
+          <h3 class="text-lg font-semibold text-white">Investigation Logs</h3>
           <button class="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700">
             Clear Logs
           </button>
         </div>
       </div>
 
-      <div class="h-96 overflow-y-auto p-4 font-mono text-sm bg-gray-50 dark:bg-gray-900">
+      <div class="h-96 overflow-y-auto p-4 font-mono text-sm bg-gray-950">
         <div
           :for={log <- @investigation_state.logs}
           class={[
             "mb-2 p-2 rounded",
             case log.level do
-              :info -> "bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200"
-              :warn -> "bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200"
-              :error -> "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200"
-              _ -> "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+              :info -> "bg-blue-50 bg-blue-500/10/20 text-blue-800 text-blue-300"
+              :warn -> "bg-yellow-50 bg-yellow-500/10/20 text-yellow-300"
+              :error -> "bg-red-50 bg-red-500/10/20 text-red-800 text-red-300"
+              _ -> "bg-white/[0.03] text-gray-200"
             end
           ]}
         >
           <div class="flex items-start">
-            <span class="text-xs text-gray-500 dark:text-gray-400 mr-3 font-mono">
+            <span class="text-xs text-gray-400 mr-3 font-mono">
               {log.timestamp}
             </span>
             <span class="flex-1">{log.message}</span>
           </div>
         </div>
 
-        <div :if={@investigation_state.logs == []} class="text-center py-8 text-gray-500 dark:text-gray-400">
+        <div :if={@investigation_state.logs == []} class="text-center py-8 text-gray-400">
           <p>No logs yet. Start investigation to see live activity.</p>
         </div>
       </div>

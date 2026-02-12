@@ -63,12 +63,12 @@ defmodule PrismaticWeb.Commits.CommitsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
-            <span class="inline-flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+            <span class="inline-flex items-center text-sm font-medium text-gray-300">
               <svg
                 class="w-3 h-3 mr-2.5"
                 aria-hidden="true"
@@ -93,10 +93,10 @@ defmodule PrismaticWeb.Commits.CommitsLive do
     <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             Git Commits
           </h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             {@total} commits in repository history
           </p>
         </div>
@@ -106,7 +106,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
               <svg
-                class="w-4 h-4 text-gray-500 dark:text-gray-400"
+                class="w-4 h-4 text-gray-400"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -126,12 +126,12 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               name="search"
               value={@search}
               placeholder="Search commit messages..."
-              class="block w-64 pl-10 pr-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="block w-64 pl-10 pr-3 py-2 text-sm text-white border border-white/10 rounded-lg bg-white focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
           <button
             type="submit"
-            class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             Search
           </button>
@@ -139,7 +139,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             :if={@search != ""}
             type="button"
             phx-click="clear_search"
-            class="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+            class="px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
           >
             Clear
           </button>
@@ -147,7 +147,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
       </div>
       
     <!-- Search active indicator -->
-      <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+      <div :if={@search != ""} class="mb-4 flex items-center gap-2 text-sm text-gray-400">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
           <path
             stroke-linecap="round"
@@ -155,15 +155,15 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
           />
         </svg>
-        Filtering by: "<span class="font-medium text-gray-900 dark:text-white">{@search}</span>"
+        Filtering by: "<span class="font-medium text-white">{@search}</span>"
         ({@total} results)
       </div>
       
     <!-- Commits Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-4 py-3 w-28">SHA</th>
                 <th scope="col" class="px-4 py-3">Message</th>
@@ -174,23 +174,23 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             <tbody>
               <tr
                 :for={commit <- @commits}
-                class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                class="border-b border-white/5 hover:bg-white/5/50 transition-colors"
               >
                 <td class="px-4 py-3">
                   <.link
                     navigate={~p"/commits/#{commit.sha}"}
-                    class="font-mono text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                    class="font-mono text-xs text-blue-400 hover:underline"
                   >
                     {commit.short_sha}
                   </.link>
                 </td>
-                <td class="px-4 py-3 text-gray-900 dark:text-white truncate max-w-md">
+                <td class="px-4 py-3 text-white truncate max-w-md">
                   {commit.subject}
                 </td>
-                <td class="px-4 py-3 text-gray-600 dark:text-gray-400 truncate">
+                <td class="px-4 py-3 text-gray-400 truncate">
                   {commit.author}
                 </td>
-                <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400 whitespace-nowrap text-xs">
+                <td class="px-4 py-3 text-right text-gray-400 whitespace-nowrap text-xs">
                   {commit.date_relative}
                 </td>
               </tr>
@@ -213,8 +213,8 @@ defmodule PrismaticWeb.Commits.CommitsLive do
               d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
             />
           </svg>
-          <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No commits found</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <h3 class="mt-2 text-sm font-semibold text-white">No commits found</h3>
+          <p class="mt-1 text-sm text-gray-400">
             No commits match the current search criteria.
           </p>
         </div>
@@ -222,22 +222,22 @@ defmodule PrismaticWeb.Commits.CommitsLive do
     <!-- Pagination -->
         <div
           :if={@total_pages > 1}
-          class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t dark:border-gray-700"
+          class="flex items-center justify-between px-4 py-3 bg-white/[0.03]/50 border-t border-white/5"
         >
-          <div class="text-sm text-gray-700 dark:text-gray-300">
+          <div class="text-sm text-gray-300">
             Page <span class="font-medium">{@page}</span> of <span class="font-medium">{@total_pages}</span>
           </div>
           <div class="flex items-center gap-2">
             <.link
               :if={@page > 1}
               patch={build_path(@page - 1, @search)}
-              class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+              class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               Previous
             </.link>
             <span
               :if={@page <= 1}
-              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed"
+              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
             >
               Previous
             </span>
@@ -245,13 +245,13 @@ defmodule PrismaticWeb.Commits.CommitsLive do
             <.link
               :if={@page < @total_pages}
               patch={build_path(@page + 1, @search)}
-              class="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
+              class="px-3 py-1.5 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/[0.03] text-gray-300 border-white/5 hover:bg-white/5"
             >
               Next
             </.link>
             <span
               :if={@page >= @total_pages}
-              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 border border-gray-200 rounded-lg dark:bg-gray-800 dark:text-gray-600 dark:border-gray-700 cursor-not-allowed"
+              class="px-3 py-1.5 text-sm font-medium text-gray-400 bg-white/5 border border-white/5 rounded-lg bg-white/[0.03] text-gray-500 border-white/5 cursor-not-allowed"
             >
               Next
             </span>

@@ -89,7 +89,7 @@ defmodule PrismaticWeb.HomeLive do
             <.link
               navigate="/dashboard"
               data-test="cta-start"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white rounded-lg hover:bg-gray-100 transition-all duration-200 shadow-lg hover:shadow-xl"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -480,7 +480,7 @@ defmodule PrismaticWeb.HomeLive do
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <.link
               navigate="/dashboard"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white rounded-lg hover:bg-gray-100 transition-all duration-200"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white/[0.03] rounded-lg hover:bg-white/5 transition-all duration-200"
             >
               Open Platform
             </.link>

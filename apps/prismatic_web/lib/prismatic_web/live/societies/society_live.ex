@@ -472,7 +472,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex h-screen bg-gray-950">
       <!-- Agent Sidebar -->
       <.agent_sidebar agents={@agents} />
       
@@ -518,19 +518,19 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp agent_sidebar(assigns) do
     ~H"""
-    <div class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="w-64 bg-white/[0.03] border-r border-white/5 flex flex-col">
+      <div class="p-4 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">
           Agents
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           {map_size(@agents)} active
         </p>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-3">
         <%= if @agents == %{} do %>
-          <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
+          <p class="text-sm text-gray-400 text-center py-8">
             No agents assigned
           </p>
         <% else %>
@@ -545,9 +545,9 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp agent_card(assigns) do
     ~H"""
-    <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+    <div class="p-3 bg-white/[0.03] rounded-lg">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-sm font-medium text-gray-900 dark:text-white">
+        <span class="text-sm font-medium text-white">
           {@agent_id}
         </span>
         <.agent_status_badge status={Map.get(@agent, :status, :unknown)} />
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
       <%= if Map.get(@agent, :domain) do %>
         <div class="mt-2">
-          <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300 rounded">
+          <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300 rounded">
             {@agent.domain}
           </span>
         </div>
@@ -580,7 +580,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
-    <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-300"}>
+    <span class={"inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-#{@color}-100 text-#{@color}-800 bg-#{@color}-900 text-#{@color}-300"}>
       {@label}
     </span>
     """
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     assigns = assigns |> assign(:color, color) |> assign(:icon, icon)
 
     ~H"""
-    <span class={"inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-300"}>
+    <span class={"inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-#{@color}-100 text-#{@color}-800 bg-#{@color}-900 text-#{@color}-300"}>
       {@icon} {@role |> to_string() |> String.capitalize()}
     </span>
     """
@@ -607,13 +607,13 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp chat_header(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] border-b border-white/5 p-4">
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-xl font-bold text-white">
             Society Investigation Room
           </h1>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             ID: {@society_id}
           </p>
         </div>
@@ -623,12 +623,12 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
           <%= if @progress > 0 do %>
             <div class="flex items-center space-x-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 Progress: {@progress}%
               </span>
-              <div class="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+              <div class="w-32 h-2 bg-white/10 rounded-full">
                 <div
-                  class="h-2 bg-blue-600 dark:bg-blue-500 rounded-full transition-all"
+                  class="h-2 bg-blue-600 bg-blue-500 rounded-full transition-all"
                   style={"width: #{@progress}%"}
                 >
                 </div>
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
           <button
             phx-click={@on_refresh}
-            class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            class="p-2 text-gray-500 hover:text-gray-400 hover:text-gray-200"
             title="Refresh"
           >
             <.icon name="hero-arrow-path" class="w-5 h-5" />
@@ -663,7 +663,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     assigns = assigns |> assign(:color, color) |> assign(:label, label)
 
     ~H"""
-    <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-300"}>
+    <span class={"inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-#{@color}-100 text-#{@color}-800 bg-#{@color}-900 text-#{@color}-300"}>
       {@label}
     </span>
     """
@@ -679,9 +679,9 @@ defmodule PrismaticWeb.Societies.SocietyLive do
         "max-w-xl px-4 py-2 rounded-lg",
         case Map.get(@message, :sender_type) do
           :user -> "bg-blue-600 text-white"
-          :system -> "bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-          :agent -> "bg-green-100 dark:bg-green-900 text-gray-900 dark:text-gray-100"
-          _ -> "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+          :system -> "bg-white/10 text-white"
+          :agent -> "bg-green-500/10 text-white"
+          _ -> "bg-white/[0.03] text-white"
         end
       ]}>
         <div class="flex items-center space-x-2 mb-1">
@@ -700,7 +700,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp chat_input(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
+    <div class="bg-white/[0.03] border-t border-white/5 p-4">
       <form phx-submit={@on_send} class="flex space-x-2">
         <input
           id="society-chat-input"
@@ -710,7 +710,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           phx-change={@on_update}
           phx-hook="CommandInput"
           placeholder={@placeholder}
-          class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+          class="flex-1 px-4 py-2 border border-white/10 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white/5 text-white"
           autocomplete="off"
         />
         <button
@@ -720,7 +720,7 @@ defmodule PrismaticWeb.Societies.SocietyLive do
           Send
         </button>
       </form>
-      <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+      <p class="text-xs text-gray-400 mt-2">
         Type /help for available commands
       </p>
     </div>
@@ -729,12 +729,12 @@ defmodule PrismaticWeb.Societies.SocietyLive do
 
   defp progress_panel(assigns) do
     ~H"""
-    <div class="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col">
-      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+    <div class="w-80 bg-white/[0.03] border-l border-white/5 flex flex-col">
+      <div class="p-4 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">
           Workflow Progress
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           {@ir.name}
         </p>
       </div>
@@ -760,17 +760,17 @@ defmodule PrismaticWeb.Societies.SocietyLive do
     <div class={[
       "p-3 rounded-lg border",
       if(@completed,
-        do: "bg-green-50 border-green-200 dark:bg-green-900 dark:border-green-700",
-        else: "bg-gray-50 border-gray-200 dark:bg-gray-700 dark:border-gray-600"
+        do: "bg-green-50 border-green-200 bg-green-500/10 border-green-700",
+        else: "bg-white/[0.03] border-white/5 bg-white/5 border-white/5"
       )
     ]}>
       <div class="flex items-center space-x-2">
         <%= if @completed do %>
-          <.icon name="hero-check-circle" class="w-5 h-5 text-green-600 dark:text-green-400" />
+          <.icon name="hero-check-circle" class="w-5 h-5 text-green-400" />
         <% else %>
-          <div class="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-600"></div>
+          <div class="w-5 h-5 rounded-full border-2 border-white/10"></div>
         <% end %>
-        <span class="text-sm font-medium text-gray-900 dark:text-white">
+        <span class="text-sm font-medium text-white">
           {Map.get(@step, :name, "Step #{@index + 1}")}
         </span>
       </div>

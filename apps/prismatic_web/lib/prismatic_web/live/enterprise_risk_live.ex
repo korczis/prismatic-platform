@@ -174,34 +174,34 @@ defmodule PrismaticWeb.EnterpriseRiskLive do
   @spec risk_status_color(term()) :: term()
   def risk_status_color(status) do
     case status do
-      "Low" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "Medium" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      "High" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "Critical" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      "Low" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      "Medium" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      "High" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "Critical" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
     end
   end
 
   @spec threat_status_color(term()) :: term()
   def threat_status_color(status) do
     case status do
-      "Active" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "Critical" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "Monitoring" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      "Watch" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-      "Managed" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "Controlled" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      "Active" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "Critical" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "Monitoring" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      "Watch" -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+      "Managed" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      "Controlled" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
     end
   end
 
   @spec compliance_status_color(term()) :: term()
   def compliance_status_color(status) do
     case status do
-      "Compliant" -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-      "Non-Compliant" -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-      "Partial" -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      "Compliant" -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      "Non-Compliant" -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      "Partial" -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
     end
   end
 

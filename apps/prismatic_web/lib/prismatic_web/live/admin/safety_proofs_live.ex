@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div class="p-6 bg-gray-950 min-h-screen">
       <!-- EMERGENCY CONTROLS - ALWAYS VISIBLE AT TOP -->
       <div class={"mb-6 p-4 rounded-lg border-2 #{if @emergency_mode, do: "border-red-500 bg-red-900/30", else: "border-yellow-500 bg-yellow-900/20"}"}>
         <div class="flex items-center justify-between">
@@ -391,20 +391,20 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       <div class="mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-3xl font-bold text-white">
               Safety Proofs Dashboard
             </h1>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Generation 18 - Full Autonomy with Mathematical Safety Guarantees
             </p>
           </div>
           <div class="flex items-center gap-4">
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Last Update: {Calendar.strftime(@last_verification, "%H:%M:%S")}
             </div>
             <button
               phx-click="refresh"
-              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg px-5 py-2.5 bg-blue-600 hover:bg-blue-700"
             >
               Refresh
             </button>
@@ -414,8 +414,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       
     <!-- Safety Score Overview -->
       <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Safety Score</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Safety Score</div>
           <div class={"text-4xl font-bold #{safety_score_color(@safety_score)}"}>
             {@safety_score}%
           </div>
@@ -424,8 +424,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Multi-LLM Consensus</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Multi-LLM Consensus</div>
           <div class={"text-4xl font-bold #{if @consensus_achieved, do: "text-green-500", else: "text-yellow-500"}"}>
             {Float.round(@consensus.overall_consensus * 100, 1)}%
           </div>
@@ -434,8 +434,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Current Generation</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Current Generation</div>
           <div class="text-4xl font-bold text-purple-500">
             Gen {@current_generation}
           </div>
@@ -444,8 +444,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Safety Violations</div>
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <div class="text-sm text-gray-400 mb-1">Safety Violations</div>
           <div class="text-4xl font-bold text-green-500">
             0
           </div>
@@ -457,8 +457,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       
     <!-- Lean4 Theorem Proofs Status -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Lean4 Safety Theorem Proofs
           </h2>
           <div class="space-y-4">
@@ -469,7 +469,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
                     <div class="flex items-center gap-3">
                       <span class="text-2xl">{theorem_status_icon(theorem.status)}</span>
                       <div>
-                        <h3 class="font-semibold text-gray-900 dark:text-white">
+                        <h3 class="font-semibold text-white">
                           {theorem.name}
                           {if Map.get(theorem, :immutable),
                             do:
@@ -477,7 +477,7 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
                                 "<span class=\"ml-2 text-xs bg-purple-600 text-white px-2 py-0.5 rounded\">IMMUTABLE</span>"
                               )}
                         </h3>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                        <p class="text-sm text-gray-400">
                           {theorem.description}
                         </p>
                       </div>
@@ -511,8 +511,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
     <!-- Charts Row -->
       <div class="mb-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Safety Trend Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Safety Score Trend
           </h2>
           <div class="h-64">
@@ -526,8 +526,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
         </div>
         
     <!-- Consensus Distribution Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Multi-LLM Consensus Distribution
           </h2>
           <div class="h-64">
@@ -543,8 +543,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       
     <!-- Evolution Fitness Chart -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Genetic Evolution Fitness (Generations 1-18)
           </h2>
           <div class="h-64">
@@ -560,8 +560,8 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       
     <!-- Multi-LLM Consensus Status -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+          <h2 class="text-xl font-semibold text-white mb-4">
             Multi-LLM Consensus Providers
           </h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -592,15 +592,15 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       
     <!-- Recent Proof Verifications -->
       <div class="mb-8">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h2 class="text-xl font-semibold text-white">
               Recent Proof Verifications
             </h2>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <table class="w-full text-sm text-left text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                 <tr>
                   <th scope="col" class="px-6 py-3">Timestamp</th>
                   <th scope="col" class="px-6 py-3">Theorem</th>
@@ -610,13 +610,13 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
               </thead>
               <tbody>
                 <%= for entry <- @proof_history do %>
-                  <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5">
                     <td class="px-6 py-4 text-xs">
                       {Calendar.strftime(entry.timestamp, "%H:%M:%S")}
                     </td>
                     <td class="px-6 py-4 font-mono text-xs">{entry.theorem}</td>
                     <td class="px-6 py-4">
-                      <span class="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                      <span class="px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                         {entry.status}
                       </span>
                     </td>
@@ -633,30 +633,30 @@ defmodule PrismaticWeb.Admin.SafetyProofsLive do
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <.link
           navigate="/admin/quality-gates"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Quality Gates</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Quality Gates</h3>
+          <p class="text-sm text-gray-400">
             View quality gate status and violations
           </p>
         </.link>
 
         <.link
           navigate="/admin/observability"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Observability</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Observability</h3>
+          <p class="text-sm text-gray-400">
             Telemetry events and system monitoring
           </p>
         </.link>
 
         <.link
           navigate="/mendel"
-          class="block p-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+          class="block p-6 bg-white/[0.03] rounded-lg shadow-sm hover:shadow-md transition-shadow"
         >
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Mendel Dashboard</h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <h3 class="text-lg font-semibold text-white mb-2">Mendel Dashboard</h3>
+          <p class="text-sm text-gray-400">
             Genetic evolution metrics and population
           </p>
         </.link>

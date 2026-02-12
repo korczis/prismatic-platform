@@ -1,15 +1,15 @@
 <!-- Transcript Component -->
 <div
-  class="flex flex-col h-full bg-white dark:bg-gray-800"
+  class="flex flex-col h-full bg-white/[0.03]"
   id="transcript"
   phx-hook="IdeTranscript"
 >
   
 <!-- Transcript Header -->
-  <div class="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
+  <div class="flex items-center justify-between p-3 border-b border-white/5">
     <div class="flex items-center space-x-2">
       <h3 class="text-sm font-medium">Transcript</h3>
-      <span class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded dark:bg-gray-700 dark:text-gray-300">
+      <span class="px-2 py-1 text-xs bg-gray-100 text-gray-300 rounded bg-white/5 text-gray-300">
         {length(Map.get(assigns, :filtered_events, []))} events
       </span>
     </div>
@@ -18,7 +18,7 @@
       <!-- Auto-scroll Toggle -->
       <button
         type="button"
-        class={"p-1 rounded #{if @auto_scroll, do: "text-blue-600 bg-blue-100 dark:bg-blue-900 dark:text-blue-300", else: "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"}"}
+        class={"p-1 rounded #{if @auto_scroll, do: "text-blue-600 bg-blue-500/10 text-blue-300", else: "text-gray-400 hover:text-gray-600 hover:text-gray-300"}"}
         phx-click="auto_scroll:toggle"
         phx-target={@myself}
         title="Auto-scroll"
@@ -36,7 +36,7 @@
       <div class="relative" x-data="{ open: false }">
         <button
           type="button"
-          class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          class="p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
           @click="open = !open"
           title="Export"
         >
@@ -53,12 +53,12 @@
           x-show="open"
           @click.away="open = false"
           x-transition
-          class="absolute right-0 mt-1 w-32 bg-white rounded-md shadow-lg dark:bg-gray-700 z-10"
+          class="absolute right-0 mt-1 w-32 bg-white/[0.03] rounded-md shadow-lg bg-white/5 z-10"
         >
           <div class="py-1">
             <button
               type="button"
-              class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600"
+              class="block w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
               phx-click="export"
               phx-value-format="markdown"
               phx-target={@myself}
@@ -68,7 +68,7 @@
             </button>
             <button
               type="button"
-              class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600"
+              class="block w-full px-4 py-2 text-left text-sm text-gray-300 hover:bg-white/5 text-gray-300 hover:bg-white/5"
               phx-click="export"
               phx-value-format="ndjson"
               phx-target={@myself}
@@ -83,7 +83,7 @@
 <!-- Clear Button -->
       <button
         type="button"
-        class="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400"
+        class="p-1 text-gray-400 hover:text-red-600 hover:text-red-400"
         phx-click="clear"
         phx-target={@myself}
         title="Clear transcript"
@@ -101,11 +101,11 @@
   </div>
   
 <!-- Filters -->
-  <div class="p-3 bg-gray-50 border-b border-gray-200 dark:bg-gray-700 dark:border-gray-600">
+  <div class="p-3 bg-white/[0.03] border-b border-white/5 bg-white/5 border-white/5">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
       <!-- Type Filter -->
       <select
-        class="text-xs border border-gray-300 rounded px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
         phx-change="filter:update"
         phx-value-field="type"
         phx-target={@myself}
@@ -124,7 +124,7 @@
       
 <!-- Provider Filter -->
       <select
-        class="text-xs border border-gray-300 rounded px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
         phx-change="filter:update"
         phx-value-field="provider"
         phx-target={@myself}
@@ -138,7 +138,7 @@
       
 <!-- Model Filter -->
       <select
-        class="text-xs border border-gray-300 rounded px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
         phx-change="filter:update"
         phx-value-field="model"
         phx-target={@myself}
@@ -165,7 +165,7 @@
 <!-- Cost Filter -->
       <input
         type="number"
-        class="text-xs border border-gray-300 rounded px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        class="text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
         placeholder="Min cost ($)"
         step="0.001"
         value={@filters.min_cost}
@@ -179,7 +179,7 @@
     <div class="mt-2">
       <input
         type="text"
-        class="w-full text-xs border border-gray-300 rounded px-2 py-1 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        class="w-full text-xs border border-white/10 rounded px-2 py-1 border-white/5 bg-white/[0.03] text-white"
         placeholder="Search events... (Press F to focus)"
         value={@search_query}
         phx-change="search:update"
@@ -191,7 +191,7 @@
 <!-- Event List -->
   <div class="flex-1 overflow-auto" id="transcript-events">
     <%= if Enum.empty?(Map.get(assigns, :filtered_events, [])) do %>
-      <div class="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400">
+      <div class="flex items-center justify-center h-32 text-gray-400">
         <div class="text-center">
           <svg class="w-8 h-8 mx-auto mb-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
             <path
@@ -226,7 +226,7 @@
   icon = get_event_icon(assigns.event.type)
   color_class = get_event_color_class(assigns.event.type) %>
 
-  <div class="event-item border border-gray-200 rounded-lg p-2 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700">
+  <div class="event-item border border-white/5 rounded-lg p-2 hover:bg-white/[0.03] border-white/5 hover:bg-white/5">
     <!-- Event Header -->
     <div class="flex items-start justify-between">
       <div class="flex items-start space-x-2 flex-1">
@@ -240,7 +240,7 @@
         
 <!-- Content -->
         <div class="flex-1 min-w-0">
-          <p class="text-sm text-gray-700 dark:text-gray-300 truncate">
+          <p class="text-sm text-gray-300 truncate">
             {assigns.event.content}
           </p>
           
@@ -249,25 +249,25 @@
             <span>{format_timestamp(assigns.event.timestamp)}</span>
 
             <%= if provider = get_in(assigns.event, [:metadata, :provider]) do %>
-              <span class="px-1 bg-gray-100 rounded dark:bg-gray-600">
+              <span class="px-1 bg-white/5 rounded bg-white/5">
                 {provider}
               </span>
             <% end %>
 
             <%= if model = get_in(assigns.event, [:metadata, :model]) do %>
-              <span class="px-1 bg-gray-100 rounded dark:bg-gray-600">
+              <span class="px-1 bg-white/5 rounded bg-white/5">
                 {model}
               </span>
             <% end %>
 
             <%= if cost = get_in(assigns.event, [:metadata, :cost]) do %>
-              <span class="text-green-600 dark:text-green-400">
+              <span class="text-green-400">
                 ${:erlang.float_to_binary(cost, decimals: 4)}
               </span>
             <% end %>
 
             <%= if tokens = get_in(assigns.event, [:metadata, :total_tokens]) do %>
-              <span class="text-blue-600 dark:text-blue-400">
+              <span class="text-blue-400">
                 {tokens} tokens
               </span>
             <% end %>
@@ -279,7 +279,7 @@
       <%= if map_size(Map.get(assigns.event, :metadata, %{})) > 0 do %>
         <button
           type="button"
-          class="ml-2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          class="ml-2 p-1 text-gray-400 hover:text-gray-600 hover:text-gray-300"
           phx-click={if is_expanded, do: "event:collapse", else: "event:expand"}
           phx-value-event_id={assigns.event.id}
           phx-target={assigns.myself}
@@ -307,15 +307,15 @@
     
 <!-- Expanded Details -->
     <%= if is_expanded and map_size(Map.get(assigns.event, :metadata, %{})) > 0 do %>
-      <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
-        <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Event Details</h4>
+      <div class="mt-3 pt-3 border-t border-white/5">
+        <h4 class="text-xs font-medium text-gray-300 mb-2">Event Details</h4>
         <div class="space-y-1">
           <%= for {key, value} <- assigns.event.metadata do %>
             <div class="flex justify-between text-xs">
-              <span class="text-gray-500 dark:text-gray-400 font-mono">
+              <span class="text-gray-400 font-mono">
                 {key}:
               </span>
-              <span class="text-gray-700 dark:text-gray-300 font-mono ml-2 break-all">
+              <span class="text-gray-300 font-mono ml-2 break-all">
                 {format_metadata_value(value)}
               </span>
             </div>
@@ -324,11 +324,11 @@
         
 <!-- Full Content (if different from truncated) -->
         <%= if String.length(assigns.event.content) > 60 do %>
-          <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
-            <h4 class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <div class="mt-3 pt-3 border-t border-white/5">
+            <h4 class="text-xs font-medium text-gray-300 mb-2">
               Full Content
             </h4>
-            <pre class="text-xs text-gray-600 dark:text-gray-400 whitespace-pre-wrap bg-gray-50 dark:bg-gray-800 p-2 rounded"><%= assigns.event.content %></pre>
+            <pre class="text-xs text-gray-400 whitespace-pre-wrap bg-white/[0.03] p-2 rounded"><%= assigns.event.content %></pre>
           </div>
         <% end %>
       </div>
@@ -355,17 +355,17 @@
 
   function get_event_color_class(type) {
     const colors = {
-      'stream_started': 'text-blue-600 dark:text-blue-400',
-      'stream_chunk': 'text-gray-600 dark:text-gray-400',
-      'stream_done': 'text-green-600 dark:text-green-400',
-      'agent_run': 'text-purple-600 dark:text-purple-400',
-      'prompt_run': 'text-indigo-600 dark:text-indigo-400',
-      'thread_continue': 'text-cyan-600 dark:text-cyan-400',
-      'error': 'text-red-600 dark:text-red-400',
-      'cost_update': 'text-yellow-600 dark:text-yellow-400',
-      'blackboard_extract': 'text-pink-600 dark:text-pink-400'
+      'stream_started': 'text-blue-400',
+      'stream_chunk': 'text-gray-400',
+      'stream_done': 'text-green-400',
+      'agent_run': 'text-purple-400',
+      'prompt_run': 'text-indigo-400',
+      'thread_continue': 'text-cyan-600 text-cyan-400',
+      'error': 'text-red-400',
+      'cost_update': 'text-yellow-400',
+      'blackboard_extract': 'text-pink-600 text-pink-400'
     };
-    return colors[type] || 'text-gray-600 dark:text-gray-400';
+    return colors[type] || 'text-gray-400';
   }
 
   function format_timestamp(timestamp) {

@@ -314,31 +314,31 @@ defmodule PrismaticWeb.SocietiesLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div class="min-h-screen bg-gray-950 p-6">
       <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <div class="mb-8">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 Societies E2E Orchestration
               </h1>
-              <p class="text-gray-600 dark:text-gray-400 mt-2">
+              <p class="text-gray-400 mt-2">
                 Coordinate multi-agent A/B tests with audit trails and real-time monitoring
               </p>
             </div>
 
             <div class="flex items-center gap-4">
               <div class="text-right">
-                <div class="text-sm text-gray-500 dark:text-gray-400">Active Runs</div>
-                <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+                <div class="text-sm text-gray-400">Active Runs</div>
+                <div class="text-2xl font-bold text-green-400">
                   {length(@active_runs)}
                 </div>
               </div>
 
               <button
                 phx-click="export_audit"
-                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-800 text-sm font-medium"
+                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 focus:ring-indigo-800 text-sm font-medium"
               >
                 Export Audit Bundle
               </button>
@@ -348,7 +348,7 @@ defmodule PrismaticWeb.SocietiesLive do
         
     <!-- Tabs -->
         <div class="mb-6">
-          <nav class="flex space-x-8 border-b border-gray-200 dark:border-gray-700">
+          <nav class="flex space-x-8 border-b border-white/5">
             <button
               phx-click="change_tab"
               phx-value-tab="orchestration"
@@ -391,37 +391,37 @@ defmodule PrismaticWeb.SocietiesLive do
             
     <!-- Active Runs Status -->
             <%= if @active_runs != [] do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">
                   Active Runs ({length(@active_runs)})
                 </h3>
 
                 <div class="space-y-3">
                   <div
                     :for={run <- @active_runs}
-                    class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
+                    class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg"
                   >
                     <div class="flex items-center gap-3">
                       <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
                       <div>
-                        <div class="font-medium text-gray-900 dark:text-white">
+                        <div class="font-medium text-white">
                           {run.society} - {run.agent}
                         </div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                        <div class="text-sm text-gray-400">
                           Cohort {run.cohort} • {run.completed}/{run.total} completed
                         </div>
                       </div>
                     </div>
 
                     <div class="flex items-center gap-3">
-                      <div class="w-24 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                      <div class="w-24 bg-white/10 rounded-full h-2">
                         <div
                           class="bg-blue-600 h-2 rounded-full transition-all duration-300"
                           style={"width: #{trunc(run.completed / run.total * 100)}%"}
                         >
                         </div>
                       </div>
-                      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <span class="text-sm font-medium text-gray-300">
                         {trunc(run.completed / run.total * 100)}%
                       </span>
                     </div>
@@ -433,20 +433,20 @@ defmodule PrismaticWeb.SocietiesLive do
 
           <%= if @active_tab == "results" do %>
             <!-- A/B Results Panel -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
               <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-lg font-semibold text-white">
                   A/B Test Results
                 </h3>
 
                 <div class="flex gap-2">
-                  <select class="text-sm rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700">
+                  <select class="text-sm rounded border-white/10 bg-white/5">
                     <option>Last 24 hours</option>
                     <option>Last 7 days</option>
                     <option>All time</option>
                   </select>
 
-                  <button class="px-3 py-2 text-sm bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded hover:bg-green-200 dark:hover:bg-green-800">
+                  <button class="px-3 py-2 text-sm bg-green-500/10 text-green-800 text-green-300 rounded hover:bg-green-200 hover:bg-green-800">
                     Export JSON
                   </button>
                 </div>
@@ -454,16 +454,16 @@ defmodule PrismaticWeb.SocietiesLive do
 
               <%= if @ab_results == [] do %>
                 <div class="text-center py-12">
-                  <div class="text-gray-400 dark:text-gray-600 text-lg mb-2">📊</div>
-                  <p class="text-gray-500 dark:text-gray-400">No A/B test results yet</p>
-                  <p class="text-sm text-gray-400 dark:text-gray-500">
+                  <div class="text-gray-400 text-gray-500 text-lg mb-2">📊</div>
+                  <p class="text-gray-400">No A/B test results yet</p>
+                  <p class="text-sm text-gray-500">
                     Launch a society to see results here
                   </p>
                 </div>
               <% else %>
                 <div class="overflow-x-auto">
-                  <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                  <table class="w-full text-sm text-left text-gray-400">
+                    <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
                       <tr>
                         <th class="px-6 py-3">Society</th>
                         <th class="px-6 py-3">Agent</th>
@@ -477,9 +477,9 @@ defmodule PrismaticWeb.SocietiesLive do
                     <tbody>
                       <tr
                         :for={result <- @ab_results}
-                        class="bg-white border-b dark:bg-gray-800 dark:border-gray-700"
+                        class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5"
                       >
-                        <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                        <td class="px-6 py-4 font-medium text-white">
                           {result.society}
                         </td>
                         <td class="px-6 py-4">{result.agent}</td>
@@ -494,7 +494,7 @@ defmodule PrismaticWeb.SocietiesLive do
                         <td class="px-6 py-4">{result.latency_p95}ms</td>
                         <td class="px-6 py-4">${result.cost_est}</td>
                         <td class="px-6 py-4">
-                          <button class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 text-sm">
+                          <button class="text-blue-600 hover:text-blue-400 hover:text-blue-200 text-sm">
                             View Replay
                           </button>
                         </td>
@@ -508,40 +508,40 @@ defmodule PrismaticWeb.SocietiesLive do
 
           <%= if @active_tab == "audit" do %>
             <!-- Audit Trail Panel -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
               <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-lg font-semibold text-white">
                   Audit Trail
                 </h3>
 
-                <div class="text-sm text-gray-500 dark:text-gray-400">
+                <div class="text-sm text-gray-400">
                   {length(@audit_timeline)} events
                 </div>
               </div>
 
               <%= if @audit_timeline == [] do %>
                 <div class="text-center py-12">
-                  <div class="text-gray-400 dark:text-gray-600 text-lg mb-2">📋</div>
-                  <p class="text-gray-500 dark:text-gray-400">No audit events yet</p>
-                  <p class="text-sm text-gray-400 dark:text-gray-500">Actions will be tracked here</p>
+                  <div class="text-gray-400 text-gray-500 text-lg mb-2">📋</div>
+                  <p class="text-gray-400">No audit events yet</p>
+                  <p class="text-sm text-gray-500">Actions will be tracked here</p>
                 </div>
               <% else %>
                 <div class="space-y-4">
                   <div
                     :for={event <- Enum.take(@audit_timeline, 10)}
-                    class="flex items-start gap-4 p-3 border border-gray-200 dark:border-gray-600 rounded-lg"
+                    class="flex items-start gap-4 p-3 border border-white/5 rounded-lg"
                   >
                     <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
                     <div class="flex-1">
                       <div class="flex items-center justify-between mb-1">
-                        <span class="font-medium text-gray-900 dark:text-white">
+                        <span class="font-medium text-white">
                           {humanize_action(event.action)}
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-xs text-gray-400">
                           {relative_time(event.timestamp)}
                         </span>
                       </div>
-                      <div class="text-sm text-gray-600 dark:text-gray-400">
+                      <div class="text-sm text-gray-400">
                         User: {event.user} • {format_audit_details(event.details)}
                       </div>
                     </div>
@@ -629,15 +629,15 @@ defmodule PrismaticWeb.SocietiesLive do
 
   defp tab_classes(active_tab, current_tab) do
     if active_tab == current_tab do
-      "border-indigo-500 text-indigo-600 dark:text-indigo-400"
+      "border-indigo-500 text-indigo-400"
     else
-      "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+      "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
     end
   end
 
-  defp cohort_badge_class("A"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp cohort_badge_class("B"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp cohort_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp cohort_badge_class("A"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp cohort_badge_class("B"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp cohort_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp humanize_action("society.launch.started"), do: "Society Launch Started"
   defp humanize_action("society.run.completed"), do: "Run Completed"

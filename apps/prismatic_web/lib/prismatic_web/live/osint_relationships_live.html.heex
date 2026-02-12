@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+<div class="min-h-screen bg-gray-950">
   <!-- Page Header -->
-  <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+  <div class="bg-white/[0.03] border-b border-white/5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex items-center justify-between">
         <div>
           <div class="flex items-center gap-3">
             <.link
               navigate={~p"/osint/person/#{@investigation.id}"}
-              class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -18,16 +18,16 @@
                 />
               </svg>
             </.link>
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Relationship Map</h1>
+            <h1 class="text-3xl font-bold text-white">Relationship Map</h1>
           </div>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Interactive visualization of connections for {@investigation.target_name}
           </p>
         </div>
         <div class="flex items-center gap-2">
           <button
             phx-click="toggle_temporal"
-            class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+            class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -45,7 +45,7 @@
               type="button"
               id="export-graph-button"
               data-dropdown-toggle="export-graph-menu"
-              class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
+              class="inline-flex items-center px-4 py-2 border border-white/10 rounded-lg text-sm font-medium text-gray-300 bg-white/[0.03] hover:bg-white/5"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -60,14 +60,14 @@
 
             <div
               id="export-graph-menu"
-              class="hidden z-50 bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700 rounded-lg shadow-lg w-44 border border-gray-200 dark:border-gray-700"
+              class="hidden z-50 bg-white/[0.03] divide-y divide-white/5 rounded-lg shadow-lg w-44 border border-white/5"
             >
-              <ul class="py-2 text-sm text-gray-700 dark:text-gray-200">
+              <ul class="py-2 text-sm text-gray-200">
                 <li>
                   <button
                     phx-click="export_graph"
                     phx-value-format="json"
-                    class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    class="w-full text-left px-4 py-2 hover:bg-white/5"
                   >
                     Export as JSON
                   </button>
@@ -76,7 +76,7 @@
                   <button
                     phx-click="export_graph"
                     phx-value-format="graphml"
-                    class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    class="w-full text-left px-4 py-2 hover:bg-white/5"
                   >
                     Export as GraphML
                   </button>
@@ -85,7 +85,7 @@
                   <button
                     phx-click="export_graph"
                     phx-value-format="csv"
-                    class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    class="w-full text-left px-4 py-2 hover:bg-white/5"
                   >
                     Export as CSV
                   </button>
@@ -101,11 +101,11 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <!-- Graph Stats -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center mr-3">
+          <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center mr-3">
             <svg
-              class="w-6 h-6 text-blue-600 dark:text-blue-400"
+              class="w-6 h-6 text-blue-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -119,19 +119,19 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-2xl font-bold text-white">
               {@graph_data.stats.total_nodes}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Total Entities</p>
+            <p class="text-sm text-gray-400">Total Entities</p>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900 flex items-center justify-center mr-3">
+          <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center mr-3">
             <svg
-              class="w-6 h-6 text-green-600 dark:text-green-400"
+              class="w-6 h-6 text-green-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -145,19 +145,19 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-2xl font-bold text-white">
               {@graph_data.stats.total_edges}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Total Connections</p>
+            <p class="text-sm text-gray-400">Total Connections</p>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900 flex items-center justify-center mr-3">
+          <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center mr-3">
             <svg
-              class="w-6 h-6 text-purple-600 dark:text-purple-400"
+              class="w-6 h-6 text-purple-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -171,19 +171,19 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-2xl font-bold text-white">
               {@graph_data.stats.relationship_types}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Relationship Types</p>
+            <p class="text-sm text-gray-400">Relationship Types</p>
           </div>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4">
         <div class="flex items-center">
-          <div class="w-10 h-10 rounded-lg bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center mr-3">
+          <div class="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center mr-3">
             <svg
-              class="w-6 h-6 text-yellow-600 dark:text-yellow-400"
+              class="w-6 h-6 text-yellow-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -197,27 +197,27 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+            <p class="text-2xl font-bold text-white">
               {format_percentage(@graph_data.stats.avg_confidence)}
             </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Avg Confidence</p>
+            <p class="text-sm text-gray-400">Avg Confidence</p>
           </div>
         </div>
       </div>
     </div>
     <!-- Filter Buttons -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-4 mb-6">
       <div class="flex items-center gap-2">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">Filter by:</span>
+        <span class="text-sm font-medium text-gray-300 mr-2">Filter by:</span>
         <button
           phx-click="filter_relationships"
           phx-value-type="all"
           class={[
             "px-3 py-1 rounded-lg text-sm font-medium transition-colors",
             if(@filter_type == "all",
-              do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-2 border-blue-500",
+              do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 border-2 border-blue-500",
               else:
-                "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10"
             )
           ]}
         >
@@ -229,9 +229,9 @@
           class={[
             "px-3 py-1 rounded-lg text-sm font-medium transition-colors",
             if(@filter_type == "family",
-              do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300 border-2 border-purple-500",
+              do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300 border-2 border-purple-500",
               else:
-                "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10"
             )
           ]}
         >
@@ -243,9 +243,9 @@
           class={[
             "px-3 py-1 rounded-lg text-sm font-medium transition-colors",
             if(@filter_type == "business",
-              do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-2 border-blue-500",
+              do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300 border-2 border-blue-500",
               else:
-                "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10"
             )
           ]}
         >
@@ -257,9 +257,9 @@
           class={[
             "px-3 py-1 rounded-lg text-sm font-medium transition-colors",
             if(@filter_type == "political",
-              do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 border-2 border-red-500",
+              do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300 border-2 border-red-500",
               else:
-                "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                "bg-gray-100 text-gray-300 bg-white/5 text-gray-300 hover:bg-white/10"
             )
           ]}
         >
@@ -271,8 +271,8 @@
           class={[
             "px-3 py-1 rounded-lg text-sm font-medium transition-colors",
             if(@filter_type == "social",
-              do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border-2 border-green-500",
-              else: "bg-gray-100 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+              do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300 border-2 border-green-500",
+              else: "bg-gray-100 text-gray-300 hover:bg-white/10"
             )
           ]}
         >
@@ -284,12 +284,12 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Graph Canvas -->
       <div class="lg:col-span-2">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <canvas
             id="relationship-graph"
             phx-hook="RelationshipGraph"
             data-graph={Jason.encode!(@graph_data)}
-            class="w-full h-[600px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"
+            class="w-full h-[600px] bg-gray-950 rounded-lg border border-white/5"
           >
             <!-- Graph will be rendered here via Canvas API -->
           </canvas>
@@ -297,39 +297,39 @@
       </div>
       <!-- Details Panel -->
       <div class="lg:col-span-1">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 p-6">
           <%= if @selected_node do %>
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Node Details</h3>
+            <h3 class="text-lg font-semibold text-white mb-4">Node Details</h3>
             <dl class="space-y-3">
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Name</dt>
-                <dd class="text-base text-gray-900 dark:text-white">{@selected_node.label}</dd>
+                <dt class="text-sm font-medium text-gray-400">Name</dt>
+                <dd class="text-base text-white">{@selected_node.label}</dd>
               </div>
               <div>
-                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</dt>
-                <dd class="text-base text-gray-900 dark:text-white capitalize">
+                <dt class="text-sm font-medium text-gray-400">Type</dt>
+                <dd class="text-base text-white capitalize">
                   {@selected_node.type}
                 </dd>
               </div>
               <%= if @selected_node.properties do %>
                 <%= for {key, value} <- @selected_node.properties do %>
                   <div>
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 capitalize">
+                    <dt class="text-sm font-medium text-gray-400 capitalize">
                       {String.replace(to_string(key), "_", " ")}
                     </dt>
-                    <dd class="text-base text-gray-900 dark:text-white">{value}</dd>
+                    <dd class="text-base text-white">{value}</dd>
                   </div>
                 <% end %>
               <% end %>
             </dl>
           <% else %>
             <%= if @selected_edge do %>
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              <h3 class="text-lg font-semibold text-white mb-4">
                 Relationship Details
               </h3>
               <dl class="space-y-3">
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Type</dt>
+                  <dt class="text-sm font-medium text-gray-400">Type</dt>
                   <dd class="text-base">
                     <span class={[
                       "px-2 py-1 rounded-full text-sm",
@@ -340,10 +340,10 @@
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Strength</dt>
-                  <dd class="text-base text-gray-900 dark:text-white">
+                  <dt class="text-sm font-medium text-gray-400">Strength</dt>
+                  <dd class="text-base text-white">
                     <div class="flex items-center gap-2">
-                      <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div class="flex-1 bg-white/10 rounded-full h-2">
                         <div
                           class="bg-blue-600 h-2 rounded-full"
                           style={"width: #{@selected_edge.strength * 100}%"}
@@ -355,7 +355,7 @@
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Confidence</dt>
+                  <dt class="text-sm font-medium text-gray-400">Confidence</dt>
                   <dd class={[
                     "text-base font-semibold",
                     confidence_color(@selected_edge.confidence)
@@ -367,7 +367,7 @@
             <% else %>
               <div class="text-center py-8">
                 <svg
-                  class="w-12 h-12 text-gray-400 dark:text-gray-600 mx-auto mb-3"
+                  class="w-12 h-12 text-gray-400 text-gray-500 mx-auto mb-3"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -379,7 +379,7 @@
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <p class="text-gray-600 dark:text-gray-400">
+                <p class="text-gray-400">
                   Click on a node or edge to view details
                 </p>
               </div>

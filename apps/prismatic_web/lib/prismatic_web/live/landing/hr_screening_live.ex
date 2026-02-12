@@ -517,7 +517,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
 
           <div class="grid md:grid-cols-3 gap-8">
             <!-- Feature 1 -->
-            <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
+            <div class="bg-white/[0.03] rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-violet-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -558,7 +558,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
             
     <!-- Feature 2 -->
-            <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
+            <div class="bg-white/[0.03] rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -599,7 +599,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
             </div>
             
     <!-- Feature 3 -->
-            <div class="bg-white rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
+            <div class="bg-white/[0.03] rounded-xl p-8 shadow-sm hover:shadow-lg transition-shadow">
               <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center mb-6">
                 <svg class="w-7 h-7 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -798,7 +798,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <button
               phx-click="start_pilot_checkout"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-violet-600 bg-white rounded-lg hover:bg-violet-50 transition-colors"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-violet-600 bg-white/[0.03] rounded-lg hover:bg-violet-50 transition-colors"
             >
               Spustit HR Pilot - 29,000 Kc
             </button>
@@ -835,7 +835,7 @@ defmodule PrismaticWeb.Landing.HrScreeningLive do
           <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" phx-click="close_contact_modal"></div>
 
-            <div class="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
+            <div class="relative bg-white/[0.03] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
               <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-lg font-semibold text-slate-900">Kontaktujte nas</h3>

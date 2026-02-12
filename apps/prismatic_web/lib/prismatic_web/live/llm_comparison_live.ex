@@ -306,23 +306,23 @@ defmodule PrismaticWeb.LlmComparisonLive do
   defp provider_display_name(:ollama), do: "Ollama"
   defp provider_display_name(:lmstudio), do: "LM Studio"
 
-  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp health_badge_class(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp health_badge_class(:healthy), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp health_badge_class(:unhealthy), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp health_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp circuit_state_badge_class(:closed), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp circuit_state_badge_class(:open), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp circuit_state_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp circuit_state_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
   defp circuit_state_badge_class(:half_open),
-    do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_icon(:success), do: "hero-check-circle"
   defp status_icon(:error), do: "hero-x-circle"
   defp status_icon(_), do: "hero-question-mark-circle"
 
-  defp status_color(:success), do: "text-green-600 dark:text-green-400"
-  defp status_color(:error), do: "text-red-600 dark:text-red-400"
-  defp status_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp status_color(:success), do: "text-green-400"
+  defp status_color(:error), do: "text-red-400"
+  defp status_color(_), do: "text-gray-400"
 
   # Template Helper Functions (available in .heex)
   @spec render_provider_status(term()) :: term()

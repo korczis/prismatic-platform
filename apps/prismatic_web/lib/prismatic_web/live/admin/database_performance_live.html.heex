@@ -2,8 +2,8 @@
   <!-- Header Section -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Database Performance</h1>
-      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+      <h1 class="text-2xl font-bold text-white">Database Performance</h1>
+      <p class="text-sm text-gray-400 mt-1">
         Real-time monitoring • Updated: {Calendar.strftime(@last_updated, "%H:%M:%S")}
       </p>
     </div>
@@ -12,7 +12,7 @@
       <button
         phx-click="refresh_metrics"
         type="button"
-        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
       >
         <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
       </button>
@@ -21,7 +21,7 @@
         <button
           phx-click="clear_alerts"
           type="button"
-          class="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700"
+          class="text-white bg-white/[0.03] border border-white/10 focus:outline-none hover:bg-white/5 focus:ring-4 focus:ring-gray-200 font-medium rounded-lg text-sm px-4 py-2 bg-white/[0.03] text-white border-white/5 hover:bg-white/5 hover:border-white/10 focus:ring-white/10"
         >
           Clear Alerts
         </button>
@@ -37,9 +37,9 @@
           <div class="flex items-start">
             <.icon name={alert_icon(alert.type)} class="w-5 h-5 mr-3 mt-0.5" />
             <div class="flex-1">
-              <h3 class="font-medium text-gray-900 dark:text-white">{alert.title}</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">{alert.message}</p>
-              <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              <h3 class="font-medium text-white">{alert.title}</h3>
+              <p class="text-sm text-gray-300 mt-1">{alert.message}</p>
+              <p class="text-xs text-gray-500 mt-1">
                 {Calendar.strftime(alert.timestamp, "%H:%M:%S")}
               </p>
             </div>
@@ -52,7 +52,7 @@
 <!-- Key Metrics Grid -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
     <!-- Connection Pool Status -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -60,11 +60,11 @@
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 Connection Pool
               </dt>
               <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                <div class="text-2xl font-semibold text-white">
                   {@metrics.connection_pool.available_connections || 0}/{@metrics.connection_pool.pool_size ||
                     0}
                 </div>
@@ -79,7 +79,7 @@
     </div>
     
 <!-- Cache Hit Rate -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -87,11 +87,11 @@
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 Cache Hit Rate
               </dt>
               <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                <div class="text-2xl font-semibold text-white">
                   {format_percentage(@metrics.query_cache.hit_rate || 0.0)}
                 </div>
                 <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
@@ -105,7 +105,7 @@
     </div>
     
 <!-- Query Performance -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -113,11 +113,11 @@
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 Avg Query Time
               </dt>
               <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                <div class="text-2xl font-semibold text-white">
                   {format_duration(@metrics.performance.avg_duration || 0.0)}
                 </div>
                 <div class="ml-2 flex items-baseline text-sm font-semibold text-blue-600">
@@ -131,7 +131,7 @@
     </div>
     
 <!-- Slow Queries -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -139,14 +139,14 @@
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 Slow Queries
               </dt>
               <dd class="flex items-baseline">
-                <div class="text-2xl font-semibold text-gray-900 dark:text-white">
+                <div class="text-2xl font-semibold text-white">
                   {@metrics.performance.slow_query_count || 0}
                 </div>
-                <div class="ml-2 flex items-baseline text-sm font-semibold text-gray-500 dark:text-gray-400">
+                <div class="ml-2 flex items-baseline text-sm font-semibold text-gray-400">
                   Total: {format_number(@metrics.performance.query_count || 0)}
                 </div>
               </dd>
@@ -160,9 +160,9 @@
 <!-- Charts Section -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <!-- Connection Pool Chart -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Connection Pool Utilization
         </h3>
         <div class="h-64">
@@ -190,9 +190,9 @@
     </div>
     
 <!-- Cache Performance Chart -->
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="px-4 py-5 sm:p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cache Hit/Miss Ratio
         </h3>
         <div class="h-64">
@@ -221,9 +221,9 @@
   </div>
   
 <!-- Latency Percentiles Chart -->
-  <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+  <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
     <div class="px-4 py-5 sm:p-6">
-      <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <h3 class="text-lg leading-6 font-medium text-white mb-4">
         Query Latency Percentiles
       </h3>
       <div class="h-64">
@@ -260,52 +260,52 @@
   </div>
   
 <!-- Detailed Metrics Table -->
-  <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+  <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
     <div class="px-4 py-5 sm:p-6">
-      <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <h3 class="text-lg leading-6 font-medium text-white mb-4">
         Detailed Metrics
       </h3>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-700">
+        <table class="min-w-full divide-y divide-white/5">
+          <thead class="bg-white/[0.03]">
             <tr>
               <th
                 scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
               >
                 Component
               </th>
               <th
                 scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
               >
                 Metric
               </th>
               <th
                 scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
               >
                 Value
               </th>
               <th
                 scope="col"
-                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
               >
                 Status
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="bg-white/[0.03] divide-y divide-white/5">
             <!-- Connection Pool Metrics -->
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                 Connection Pool
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 Available Connections
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                 {@metrics.connection_pool.available_connections || 0}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
@@ -317,17 +317,17 @@
             
 <!-- Query Cache Metrics -->
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                 Query Cache
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 Hit Rate
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                 {format_percentage(@metrics.query_cache.hit_rate || 0.0)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                   ACTIVE
                 </span>
               </td>
@@ -335,17 +335,17 @@
             
 <!-- Performance Metrics -->
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">
                 Performance
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                 Average Query Duration
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                 {format_duration(@metrics.performance.avg_duration || 0.0)}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                   MONITORING
                 </span>
               </td>

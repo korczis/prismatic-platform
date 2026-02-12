@@ -34,18 +34,18 @@ defmodule PrismaticWeb.LegalCasesLive do
 
     <div class="p-6">
       <!-- Filters Section -->
-      <div class="mb-6 bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <div class="mb-6 bg-white/[0.03] rounded-lg shadow p-4">
         <div class="flex flex-wrap gap-4">
           <div>
             <label
               for="status-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Status
             </label>
             <select
               id="status-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_status"
             >
               <option value="all">All Status</option>
@@ -57,13 +57,13 @@ defmodule PrismaticWeb.LegalCasesLive do
           <div>
             <label
               for="type-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Case Type
             </label>
             <select
               id="type-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_type"
             >
               <option value="all">All Types</option>
@@ -79,10 +79,10 @@ defmodule PrismaticWeb.LegalCasesLive do
     <!-- Cases Grid -->
       <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
         <%= for case <- @cases do %>
-          <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
+          <div class="bg-white/[0.03] rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200">
             <div class="p-6">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-lg font-semibold text-white">
                   {case.title}
                 </h3>
                 <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{status_color(case.status)}"}>
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.LegalCasesLive do
                 </span>
               </div>
 
-              <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+              <div class="space-y-2 text-sm text-gray-400">
                 <div class="flex items-center">
                   <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -124,12 +124,12 @@ defmodule PrismaticWeb.LegalCasesLive do
               </div>
 
               <div class="mt-4 flex justify-between items-center">
-                <div class="text-sm text-gray-500 dark:text-gray-400">
+                <div class="text-sm text-gray-400">
                   Next Action: {case.next_action_date}
                 </div>
                 <button
                   type="button"
-                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+                  class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-2 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
                   phx-click="view_case"
                   phx-value-id={case.id}
                 >
@@ -145,7 +145,7 @@ defmodule PrismaticWeb.LegalCasesLive do
       <div class="flex justify-center">
         <button
           type="button"
-          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800"
+          class="text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-green-800"
           phx-click="new_case"
         >
           <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -243,10 +243,10 @@ defmodule PrismaticWeb.LegalCasesLive do
     Enum.filter(cases, &(&1.status == status and &1.type == type))
   end
 
-  defp status_color("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_color("closed"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp status_color(_), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+  defp status_color("closed"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp status_color(_), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 end

@@ -62,7 +62,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
     ~H"""
     <div class={["flex items-center gap-3", @class]}>
       <!-- Label -->
-      <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+      <span class="text-sm font-medium text-gray-300">
         Auto-refresh:
       </span>
       
@@ -90,7 +90,7 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
           </span>
-          <span class="text-xs text-gray-500 dark:text-gray-400">
+          <span class="text-xs text-gray-400">
             Active
           </span>
         </div>
@@ -118,13 +118,13 @@ defmodule PrismaticWeb.Components.Telemetry.RefreshControlComponent do
       # Active interval - primary color
       [
         base_classes,
-        "bg-blue-600 hover:bg-blue-700 text-white border-blue-600 dark:bg-blue-500 dark:hover:bg-blue-600"
+        "bg-blue-600 hover:bg-blue-700 text-white border-blue-600 bg-blue-500 hover:bg-blue-600"
       ]
     else
       # Inactive interval - secondary color
       [
         base_classes,
-        "bg-white hover:bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
+        "bg-white hover:bg-white/5 text-gray-300 border-white/5 bg-white/[0.03] hover:bg-white/5 text-gray-300 border-white/5"
       ]
     end
   end

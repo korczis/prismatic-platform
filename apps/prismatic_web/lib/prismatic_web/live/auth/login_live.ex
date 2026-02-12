@@ -136,22 +136,22 @@ defmodule PrismaticWeb.Auth.LoginLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Login Section -->
-      <section class="bg-gray-50 dark:bg-gray-900">
+      <section class="bg-gray-950">
         <div class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
           <!-- Logo -->
           <a
             href="/"
-            class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
+            class="flex items-center mb-6 text-2xl font-semibold text-white"
           >
             <span class="text-3xl mr-2">🦅</span> HAWKEYE
           </a>
           
     <!-- Login Card -->
-          <div class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+          <div class="w-full bg-white/[0.03] rounded-lg shadow border md:mt-0 sm:max-w-md xl:p-0 bg-white/[0.03] border-white/5">
             <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
-              <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">
+              <h1 class="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-white">
                 Sign in to your account
               </h1>
 
@@ -168,7 +168,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <!-- Error Message -->
                 <div
                   :if={@error_message}
-                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400"
+                  class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 bg-white/[0.03] text-red-400"
                 >
                   {@error_message}
                 </div>
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <div>
                   <label
                     for="email"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Email
                   </label>
@@ -186,7 +186,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     name="email"
                     id="email"
                     value={@email}
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     placeholder="jan@example.com"
                     required
                   />
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <div>
                   <label
                     for="password"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                    class="block mb-2 text-sm font-medium text-white"
                   >
                     Password
                   </label>
@@ -206,7 +206,7 @@ defmodule PrismaticWeb.Auth.LoginLive do
                     id="password"
                     value={@password}
                     placeholder="••••••••"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                    class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
                     required
                   />
                 </div>
@@ -219,18 +219,18 @@ defmodule PrismaticWeb.Auth.LoginLive do
                         id="remember"
                         aria-describedby="remember"
                         type="checkbox"
-                        class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-blue-600 dark:ring-offset-gray-800"
+                        class="w-4 h-4 border border-white/10 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 bg-white/5 border-white/5 focus:ring-blue-500/30 ring-offset-gray-950"
                       />
                     </div>
                     <div class="ml-3 text-sm">
-                      <label for="remember" class="text-gray-500 dark:text-gray-300">
+                      <label for="remember" class="text-gray-400">
                         Remember me
                       </label>
                     </div>
                   </div>
                   <a
                     href="/users/reset_password"
-                    class="text-sm font-medium text-blue-600 hover:underline dark:text-blue-500"
+                    class="text-sm font-medium text-blue-600 hover:underline text-blue-400"
                   >
                     Forgot password?
                   </a>
@@ -240,13 +240,13 @@ defmodule PrismaticWeb.Auth.LoginLive do
                 <button
                   type="submit"
                   phx-disable-with="Signing in..."
-                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                  class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
                 >
                   Sign in
                 </button>
                 
     <!-- Demo Account Info -->
-                <p class="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
+                <p class="text-sm font-light text-gray-400 text-center">
                   Demo: <code class="text-blue-600">demo@hawkeye.app</code> / <code class="text-blue-600">demo123456</code>
                 </p>
               </form>

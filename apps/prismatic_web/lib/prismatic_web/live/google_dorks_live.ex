@@ -266,23 +266,23 @@ defmodule PrismaticWeb.GoogleDorksLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Header -->
-      <div class="bg-white dark:bg-gray-800 shadow">
+      <div class="bg-white/[0.03] shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div class="flex items-center justify-between">
             <div>
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-3xl font-bold text-white">
                 🔍 Google Dorks
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-gray-300">
+              <p class="mt-2 text-gray-300">
                 Advanced search operators for OSINT investigations
               </p>
             </div>
             <div class="flex space-x-3">
               <button
                 phx-click="toggle_advanced"
-                class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+                class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
               >
                 {if @show_advanced, do: "Hide Advanced", else: "Show Advanced"}
               </button>
@@ -297,14 +297,14 @@ defmodule PrismaticWeb.GoogleDorksLive do
           <!-- Left Panel: Dork Templates -->
           <div class="lg:col-span-1 space-y-6">
             <!-- Category Filter -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 📂 Categories
               </h2>
               <select
                 phx-change="filter_category"
                 name="category"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white"
               >
                 <option value="all">All Categories</option>
                 <%= for category <- get_categories() do %>
@@ -316,9 +316,9 @@ defmodule PrismaticWeb.GoogleDorksLive do
             </div>
             
     <!-- Dork Templates -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-              <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 class="font-semibold text-gray-900 dark:text-white">
+            <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
+              <div class="p-4 border-b border-white/5">
+                <h3 class="font-semibold text-white">
                   Dork Templates ({length(@filtered_dorks)})
                 </h3>
               </div>
@@ -328,18 +328,18 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     phx-click="select_dork"
                     phx-value-id={dork.id}
                     class={[
-                      "w-full text-left p-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors",
+                      "w-full text-left p-4 border-b border-white/5 hover:bg-white/5 transition-colors",
                       @selected_dork && @selected_dork.id == dork.id &&
-                        "bg-blue-50 dark:bg-blue-900/20"
+                        "bg-blue-50 bg-blue-500/10/20"
                     ]}
                   >
-                    <div class="font-medium text-gray-900 dark:text-white text-sm">
+                    <div class="font-medium text-white text-sm">
                       {dork.name}
                     </div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <div class="text-xs text-gray-400 mt-1">
                       {dork.category} • {dork.description}
                     </div>
-                    <div class="text-xs text-blue-600 dark:text-blue-400 mt-1 font-mono">
+                    <div class="text-xs text-blue-400 mt-1 font-mono">
                       {String.slice(dork.query, 0..50)}...
                     </div>
                   </button>
@@ -351,24 +351,24 @@ defmodule PrismaticWeb.GoogleDorksLive do
     <!-- Center & Right Panel: Query Builder and Results -->
           <div class="lg:col-span-3 space-y-6">
             <!-- Query Builder -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div class="bg-white/[0.03] rounded-lg shadow p-6">
+              <h2 class="text-lg font-semibold text-white mb-4">
                 ⚙️ Query Builder
               </h2>
               
     <!-- Selected Dork Info -->
               <%= if @selected_dork do %>
-                <div class="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <h3 class="font-medium text-blue-900 dark:text-blue-100">
+                <div class="mb-4 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg">
+                  <h3 class="font-medium text-blue-900 text-blue-300">
                     {String.capitalize(@selected_dork.category)}: {@selected_dork.name}
                   </h3>
-                  <p class="text-sm text-blue-800 dark:text-blue-200 mt-1">
+                  <p class="text-sm text-blue-800 text-blue-300 mt-1">
                     {@selected_dork.description}
                   </p>
                   <%= if @selected_dork.example do %>
                     <div class="mt-2">
-                      <span class="text-xs text-blue-700 dark:text-blue-300">Example: </span>
-                      <code class="text-xs text-blue-800 dark:text-blue-200">
+                      <span class="text-xs text-blue-300">Example: </span>
+                      <code class="text-xs text-blue-800 text-blue-300">
                         {@selected_dork.example}
                       </code>
                     </div>
@@ -379,7 +379,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
     <!-- Query Input -->
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label class="block text-sm font-medium text-gray-300 mb-2">
                     Search Query
                   </label>
                   <textarea
@@ -388,7 +388,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                     name="query"
                     rows="4"
                     placeholder="Enter your Google dork query..."
-                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm"
+                    class="w-full px-4 py-3 border border-white/10 rounded-lg bg-white/[0.03] text-white font-mono text-sm"
                   >{@custom_query}</textarea>
                 </div>
                 
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.GoogleDorksLive do
                 <div class="flex justify-between items-center">
                   <button
                     phx-click="clear_results"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600"
+                    class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
                   >
                     Clear Results
                   </button>
@@ -440,20 +440,20 @@ defmodule PrismaticWeb.GoogleDorksLive do
             
     <!-- Search Results -->
             <%= if @results_count > 0 || @executing do %>
-              <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <div class="bg-white/[0.03] rounded-lg shadow p-6">
                 <div class="flex items-center justify-between mb-4">
-                  <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  <h2 class="text-lg font-semibold text-white">
                     📊 Search Results
                   </h2>
                   <%= if @results_count > 0 do %>
                     <div class="flex items-center space-x-4">
-                      <span class="text-sm text-gray-600 dark:text-gray-400">
+                      <span class="text-sm text-gray-400">
                         {length(@search_results)} results in {@execution_time}ms
                       </span>
                       <select
                         phx-change="export_results"
                         name="format"
-                        class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        class="px-3 py-1 text-sm border border-white/10 rounded bg-white/[0.03] text-white"
                       >
                         <option value="">Export as...</option>
                         <option value="json">JSON</option>
@@ -487,27 +487,27 @@ defmodule PrismaticWeb.GoogleDorksLive do
                       >
                       </path>
                     </svg>
-                    <p class="text-gray-600 dark:text-gray-400">Executing search...</p>
+                    <p class="text-gray-400">Executing search...</p>
                   </div>
                 <% else %>
                   <div class="space-y-4">
                     <%= for result <- @search_results do %>
-                      <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700">
+                      <div class="border border-white/5 rounded-lg p-4 hover:bg-white/5">
                         <div class="flex items-start justify-between">
                           <div class="flex-1">
-                            <h3 class="font-medium text-gray-900 dark:text-white">
+                            <h3 class="font-medium text-white">
                               <a
                                 href={result.url}
                                 target="_blank"
-                                class="text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                                class="text-blue-600 hover:text-blue-700 text-blue-400"
                               >
                                 {result.title}
                               </a>
                             </h3>
-                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                            <p class="text-sm text-gray-400 mt-1">
                               {result.snippet}
                             </p>
-                            <div class="flex items-center mt-2 text-xs text-gray-500 dark:text-gray-400">
+                            <div class="flex items-center mt-2 text-xs text-gray-400">
                               <span class="mr-4">{result.url}</span>
                               <span class="mr-4">Relevance: {result.relevance}%</span>
                               <span>Type: {result.type}</span>
@@ -655,10 +655,10 @@ defmodule PrismaticWeb.GoogleDorksLive do
     end
   end
 
-  defp result_type_color("webpage"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp result_type_color("file"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp result_type_color("admin"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp result_type_color("social"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
-  defp result_type_color("document"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp result_type_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp result_type_color("webpage"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp result_type_color("file"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp result_type_color("admin"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp result_type_color("social"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp result_type_color("document"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp result_type_color(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 end

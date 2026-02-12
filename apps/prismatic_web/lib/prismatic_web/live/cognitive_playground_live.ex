@@ -310,16 +310,16 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_page={@current_page}>
-      <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div class="min-h-screen bg-gray-950">
         <%!-- Header --%>
-        <div class="bg-white dark:bg-gray-800 shadow">
+        <div class="bg-white/[0.03] shadow">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center py-6">
               <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 class="text-3xl font-bold text-white">
                   🧠 Cognitive Playground
                 </h1>
-                <p class="mt-2 text-gray-600 dark:text-gray-400">
+                <p class="mt-2 text-gray-400">
                   Real-time cognitive system observation and interaction
                 </p>
               </div>
@@ -332,9 +332,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                     "inline-flex items-center px-3 py-2 border rounded-md text-sm font-medium transition-colors duration-200",
                     if(@replay_mode,
                       do:
-                        "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900 dark:text-purple-300",
+                        "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-500/10 text-purple-300",
                       else:
-                        "border-gray-300 text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
+                        "border-white/10 text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
                     )
                   ]}
                 >
@@ -345,7 +345,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                 <%!-- Refresh Button --%>
                 <button
                   phx-click="refresh_data"
-                  class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                  class="inline-flex items-center px-4 py-2 border border-white/10 rounded-md shadow-sm text-sm font-medium text-gray-300 bg-white hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 bg-white/5 text-gray-300 border-white/5 hover:bg-white/5"
                 >
                   <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
                 </button>
@@ -353,7 +353,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
             </div>
 
             <%!-- Panel Navigation --%>
-            <div class="border-t border-gray-200 dark:border-gray-700">
+            <div class="border-t border-white/5">
               <nav class="-mb-px flex space-x-8">
                 <.panel_tab
                   panel={:network}
@@ -406,7 +406,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
             <%!-- Inspector Panel (25%) --%>
             <%= if @inspector_open and @selected_entity do %>
-              <div class="w-96 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+              <div class="w-96 bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
                 <.inspector_panel
                   entity={@selected_entity}
                   replay_mode={@replay_mode}
@@ -444,15 +444,15 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
       class={[
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200",
         if(@panel == @active_panel,
-          do: "border-indigo-500 text-indigo-600 dark:text-indigo-400",
+          do: "border-indigo-500 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
     >
       <.icon
         name={@icon}
-        class={"w-5 h-5 mr-2 #{if @panel == @active_panel, do: "text-indigo-500 dark:text-indigo-400", else: "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"}"}
+        class={"w-5 h-5 mr-2 #{if @panel == @active_panel, do: "text-indigo-500 text-indigo-400", else: "text-gray-400 group-hover:text-gray-500 group-hover:text-gray-300"}"}
       />
       {@label}
     </button>
@@ -461,10 +461,10 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp agent_network_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Agent Network</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">Agent Network</h2>
+        <p class="text-sm text-gray-400">
           Interactive visualization of agent relationships and society structures
         </p>
       </div>
@@ -474,14 +474,14 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <div
           id="agent-network-container"
           phx-hook="AgentNetworkVisualization"
-          class="w-full h-96 bg-gray-50 dark:bg-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center"
+          class="w-full h-96 bg-gray-950 rounded-lg border-2 border-dashed border-white/10 flex items-center justify-center"
         >
           <div class="text-center">
             <.icon name="hero-share" class="mx-auto h-12 w-12 text-gray-400" />
-            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+            <h3 class="mt-2 text-sm font-medium text-white">
               Network Visualization
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Interactive agent network will render here
             </p>
           </div>
@@ -501,7 +501,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
             </button>
           </div>
 
-          <div class="text-xs text-gray-500 dark:text-gray-400">
+          <div class="text-xs text-gray-400">
             {Map.get(@network_data, :node_count, 0)} nodes, {Map.get(@network_data, :edge_count, 0)} connections
           </div>
         </div>
@@ -512,24 +512,24 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp modalities_heatmap_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
         <div class="flex justify-between items-center">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Modalities Heatmap</h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <h2 class="text-lg font-semibold text-white">Modalities Heatmap</h2>
+            <p class="text-sm text-gray-400">
               Real-time visualization of modality changes across entities
             </p>
           </div>
 
           <%!-- Heatmap Controls --%>
           <div class="flex space-x-2">
-            <select class="text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600">
+            <select class="text-sm border-white/10 rounded-md bg-white/5 border-white/5">
               <option>Last Hour</option>
               <option>Last Day</option>
               <option>Last Week</option>
             </select>
-            <select class="text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600">
+            <select class="text-sm border-white/10 rounded-md bg-white/5 border-white/5">
               <option>5 min bins</option>
               <option>1 hour bins</option>
               <option>1 day bins</option>
@@ -543,7 +543,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <div
           id="modalities-heatmap-container"
           phx-hook="ModalitiesHeatmap"
-          class="w-full h-96 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-600"
+          class="w-full h-96 bg-gray-950 rounded-lg border border-white/5"
         >
           <%!-- Heatmap will be rendered here by JavaScript hook --%>
         </div>
@@ -552,19 +552,19 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="flex items-center">
             <div class="w-3 h-3 bg-blue-500 rounded mr-2"></div>
-            <span class="text-xs text-gray-600 dark:text-gray-400">Focus</span>
+            <span class="text-xs text-gray-400">Focus</span>
           </div>
           <div class="flex items-center">
             <div class="w-3 h-3 bg-green-500 rounded mr-2"></div>
-            <span class="text-xs text-gray-600 dark:text-gray-400">Energy</span>
+            <span class="text-xs text-gray-400">Energy</span>
           </div>
           <div class="flex items-center">
             <div class="w-3 h-3 bg-red-500 rounded mr-2"></div>
-            <span class="text-xs text-gray-600 dark:text-gray-400">Stress</span>
+            <span class="text-xs text-gray-400">Stress</span>
           </div>
           <div class="flex items-center">
             <div class="w-3 h-3 bg-purple-500 rounded mr-2"></div>
-            <span class="text-xs text-gray-600 dark:text-gray-400">Confidence</span>
+            <span class="text-xs text-gray-400">Confidence</span>
           </div>
         </div>
       </div>
@@ -574,14 +574,14 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp blackboard_stream_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
         <div class="flex justify-between items-center">
           <div>
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h2 class="text-lg font-semibold text-white">
               Blackboard Event Stream
             </h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
+            <p class="text-sm text-gray-400">
               Live feed of cognitive system events and interactions
             </p>
           </div>
@@ -604,7 +604,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
             <button
               phx-click="clear_event_buffer"
-              class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors duration-200"
+              class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-gray-100 text-gray-200 hover:bg-gray-200 transition-colors duration-200"
             >
               <.icon name="hero-trash" class="w-4 h-4 mr-1" /> Clear
             </button>
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <%!-- Event Stream --%>
         <div class="h-96 overflow-y-auto space-y-2">
           <%= if Enum.empty?(@event_buffer) do %>
-            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+            <div class="text-center py-8 text-gray-400">
               <.icon name="hero-chat-bubble-left-right" class="mx-auto h-8 w-8 mb-2" />
               <p class="text-sm">No events in buffer</p>
               <p class="text-xs">Events will appear here as they occur</p>
@@ -629,7 +629,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         </div>
 
         <%!-- Stream Stats --%>
-        <div class="mt-4 flex justify-between text-xs text-gray-500 dark:text-gray-400">
+        <div class="mt-4 flex justify-between text-xs text-gray-400">
           <span>Buffer: {length(@event_buffer)} events</span>
           <span>Status: {if @paused, do: "Paused", else: "Live"}</span>
         </div>
@@ -640,10 +640,10 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp analytics_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-      <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">System Analytics</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
+      <div class="px-6 py-4 border-b border-white/5">
+        <h2 class="text-lg font-semibold text-white">System Analytics</h2>
+        <p class="text-sm text-gray-400">
           Aggregated metrics and behavioral pattern analysis
         </p>
       </div>
@@ -652,24 +652,24 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <%!-- Metrics Grid --%>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="text-center">
-            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div class="text-2xl font-bold text-blue-400">
               {Map.get(@metrics, :total_entities, 0)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Total Entities</div>
+            <div class="text-sm text-gray-400">Total Entities</div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+            <div class="text-2xl font-bold text-green-400">
               {Map.get(@metrics, :active_processes, 0)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Active Processes</div>
+            <div class="text-sm text-gray-400">Active Processes</div>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400">
+            <div class="text-2xl font-bold text-purple-400">
               {Map.get(@metrics, :events_per_minute, 0)}
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">Events/min</div>
+            <div class="text-sm text-gray-400">Events/min</div>
           </div>
         </div>
 
@@ -678,12 +678,12 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           <div
             id="analytics-charts-container"
             phx-hook="AnalyticsCharts"
-            class="w-full h-64 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-600 flex items-center justify-center"
+            class="w-full h-64 bg-gray-950 rounded-lg border border-white/5 flex items-center justify-center"
           >
             <div class="text-center">
               <.icon name="hero-presentation-chart-line" class="mx-auto h-12 w-12 text-gray-400" />
-              <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Analytics Charts</h3>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <h3 class="mt-2 text-sm font-medium text-white">Analytics Charts</h3>
+              <p class="mt-1 text-sm text-gray-400">
                 Real-time analytics visualization will render here
               </p>
             </div>
@@ -698,27 +698,27 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
     ~H"""
     <div class="h-full flex flex-col">
       <%!-- Inspector Header --%>
-      <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">Inspector</h3>
+      <div class="px-4 py-3 border-b border-white/5 flex justify-between items-center">
+        <h3 class="text-lg font-medium text-white">Inspector</h3>
         <button
           phx-click="close_inspector"
-          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          class="text-gray-400 hover:text-gray-600 hover:text-gray-300"
         >
           <.icon name="hero-x-mark" class="w-5 h-5" />
         </button>
       </div>
 
       <%!-- Entity Info --%>
-      <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+      <div class="px-4 py-3 border-b border-white/5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
             <.icon name={entity_icon(elem(@entity, 0))} class="h-8 w-8 text-gray-400" />
           </div>
           <div class="ml-3">
-            <p class="text-sm font-medium text-gray-900 dark:text-white">
+            <p class="text-sm font-medium text-white">
               {String.capitalize(to_string(elem(@entity, 0)))}
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               {elem(@entity, 1)}
             </p>
           </div>
@@ -730,9 +730,9 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
         <div class="p-4 space-y-4">
           <%!-- Current State --%>
           <div>
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Current State</h4>
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
-              <div class="text-xs font-mono text-gray-600 dark:text-gray-400">
+            <h4 class="text-sm font-medium text-white mb-2">Current State</h4>
+            <div class="bg-gray-950 rounded-lg p-3">
+              <div class="text-xs font-mono text-gray-400">
                 Loading entity state...
               </div>
             </div>
@@ -740,10 +740,10 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
           <%!-- Modalities --%>
           <div>
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Modalities</h4>
+            <h4 class="text-sm font-medium text-white mb-2">Modalities</h4>
             <div class="space-y-2">
               <%!-- Modality controls will be rendered here --%>
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 Modality controls loading...
               </div>
             </div>
@@ -751,10 +751,10 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
           <%!-- Traits --%>
           <div>
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Traits</h4>
+            <h4 class="text-sm font-medium text-white mb-2">Traits</h4>
             <div class="space-y-1">
               <%!-- Trait badges will be rendered here --%>
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 Traits loading...
               </div>
             </div>
@@ -763,13 +763,13 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           <%!-- History Timeline --%>
           <%= if @replay_mode do %>
             <div>
-              <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Timeline</h4>
-              <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
+              <h4 class="text-sm font-medium text-white mb-2">Timeline</h4>
+              <div class="bg-gray-950 rounded-lg p-3">
                 <input
                   type="datetime-local"
                   phx-change="set_replay_time"
                   value={if @replay_timestamp, do: DateTime.to_iso8601(@replay_timestamp), else: ""}
-                  class="w-full text-xs border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600"
+                  class="w-full text-xs border-white/10 rounded bg-white/5 border-white/5"
                 />
               </div>
             </div>
@@ -782,7 +782,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
 
   defp event_card(assigns) do
     ~H"""
-    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+    <div class="bg-gray-950 rounded-lg p-3 border border-white/5">
       <div class="flex justify-between items-start">
         <div class="flex-1">
           <div class="flex items-center space-x-2">
@@ -792,12 +792,12 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
             ]}>
               {String.capitalize(to_string(@event.type))}
             </span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-xs text-gray-400">
               {format_timestamp(@event.timestamp)}
             </span>
           </div>
 
-          <div class="mt-1 text-sm text-gray-900 dark:text-white">
+          <div class="mt-1 text-sm text-white">
             <%= case @event.type do %>
               <% :modality_changed -> %>
                 {@event.entity_type} {@event.entity_id}: {@event.modality} changed from {@event.old_value} to {@event.new_value}
@@ -813,7 +813,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
           phx-click="select_entity"
           phx-value-type={Map.get(@event, :entity_type)}
           phx-value-id={Map.get(@event, :entity_id)}
-          class="ml-2 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+          class="ml-2 text-indigo-600 hover:text-indigo-800 text-indigo-400 hover:text-indigo-300"
         >
           <.icon name="hero-magnifying-glass" class="w-4 h-4" />
         </button>
@@ -1088,7 +1088,7 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
   defp event_type_class(:modality_changed), do: "bg-blue-100 text-blue-800"
   defp event_type_class(:trait_attached), do: "bg-green-100 text-green-800"
   defp event_type_class(:trait_detached), do: "bg-red-100 text-red-800"
-  defp event_type_class(:system_event), do: "bg-gray-100 text-gray-800"
+  defp event_type_class(:system_event), do: "bg-gray-100 text-gray-200"
   defp event_type_class(_), do: "bg-purple-100 text-purple-800"
 
   defp format_timestamp(timestamp) do

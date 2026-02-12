@@ -37,17 +37,17 @@ defmodule PrismaticWeb.SettingsUsersLive do
     <div class="p-6">
       <!-- User Statistics Cards -->
       <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Total Users
               </p>
-              <p class="text-lg font-semibold text-gray-700 dark:text-gray-200">
+              <p class="text-lg font-semibold text-gray-200">
                 {length(@users)}
               </p>
             </div>
-            <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full dark:text-blue-400 dark:bg-blue-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-blue-500 bg-blue-100 rounded-full text-blue-400 bg-blue-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
               </svg>
@@ -55,17 +55,17 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Active Users
               </p>
-              <p class="text-lg font-semibold text-green-700 dark:text-green-400">
+              <p class="text-lg font-semibold text-green-700 text-green-400">
                 {@users |> Enum.count(&(&1.status == "active"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full dark:text-green-400 dark:bg-green-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-green-500 bg-green-100 rounded-full text-green-400 bg-green-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -77,17 +77,17 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Administrators
               </p>
-              <p class="text-lg font-semibold text-purple-700 dark:text-purple-400">
+              <p class="text-lg font-semibold text-purple-700 text-purple-400">
                 {@users |> Enum.count(&(&1.role == "admin"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-purple-500 bg-purple-100 rounded-full dark:text-purple-400 dark:bg-purple-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-purple-500 bg-purple-100 rounded-full text-purple-400 bg-purple-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -99,17 +99,17 @@ defmodule PrismaticWeb.SettingsUsersLive do
           </div>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="mb-2 text-sm font-medium text-gray-600 dark:text-gray-400">
+              <p class="mb-2 text-sm font-medium text-gray-400">
                 Pending Invites
               </p>
-              <p class="text-lg font-semibold text-yellow-700 dark:text-yellow-400">
+              <p class="text-lg font-semibold text-yellow-700 text-yellow-400">
                 {@users |> Enum.count(&(&1.status == "pending"))}
               </p>
             </div>
-            <div class="p-3 mr-4 text-yellow-500 bg-yellow-100 rounded-full dark:text-yellow-400 dark:bg-yellow-500 dark:bg-opacity-10">
+            <div class="p-3 mr-4 text-yellow-500 bg-yellow-100 rounded-full text-yellow-400 bg-yellow-500 bg-opacity-10">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -128,13 +128,13 @@ defmodule PrismaticWeb.SettingsUsersLive do
           <div>
             <label
               for="role-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Role
             </label>
             <select
               id="role-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_role"
             >
               <option value="all">All Roles</option>
@@ -147,13 +147,13 @@ defmodule PrismaticWeb.SettingsUsersLive do
           <div>
             <label
               for="status-filter"
-              class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              class="block text-sm font-medium text-gray-300 mb-1"
             >
               Status
             </label>
             <select
               id="status-filter"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+              class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-blue-500 focus:border-blue-500"
               phx-change="filter_by_status"
             >
               <option value="all">All Status</option>
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
         </div>
         <button
           type="button"
-          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
+          class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-blue-500/30"
           phx-click="invite_user"
         >
           <svg class="w-4 h-4 mr-2 inline" fill="currentColor" viewBox="0 0 20 20">
@@ -180,10 +180,10 @@ defmodule PrismaticWeb.SettingsUsersLive do
       </div>
       
     <!-- Users Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
               <tr>
                 <th scope="col" class="px-6 py-3">User</th>
                 <th scope="col" class="px-6 py-3">Role</th>
@@ -195,19 +195,19 @@ defmodule PrismaticWeb.SettingsUsersLive do
             </thead>
             <tbody>
               <%= for user <- @users do %>
-                <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
                   <td class="px-6 py-4">
                     <div class="flex items-center">
-                      <div class="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center">
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                      <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                        <span class="text-sm font-medium text-gray-200">
                           {String.first(user.name)}
                         </span>
                       </div>
                       <div class="ml-4">
-                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                        <div class="text-sm font-medium text-white">
                           {user.name}
                         </div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                        <div class="text-sm text-gray-400">
                           {user.email}
                         </div>
                       </div>
@@ -223,17 +223,17 @@ defmodule PrismaticWeb.SettingsUsersLive do
                       {format_status(user.status)}
                     </span>
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 text-sm text-white">
                     {user.last_login || "Never"}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 text-sm text-white">
                     {user.created_at}
                   </td>
                   <td class="px-6 py-4">
                     <div class="flex space-x-2">
                       <button
                         type="button"
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm"
+                        class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300 font-medium text-sm"
                         phx-click="edit_user"
                         phx-value-id={user.id}
                       >
@@ -242,7 +242,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
                       <%= if user.status == "active" do %>
                         <button
                           type="button"
-                          class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300 font-medium text-sm"
+                          class="text-yellow-600 hover:text-yellow-900 text-yellow-400 hover:text-yellow-300 font-medium text-sm"
                           phx-click="deactivate_user"
                           phx-value-id={user.id}
                         >
@@ -251,7 +251,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
                       <% else %>
                         <button
                           type="button"
-                          class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300 font-medium text-sm"
+                          class="text-green-600 hover:text-green-900 text-green-400 hover:text-green-300 font-medium text-sm"
                           phx-click="activate_user"
                           phx-value-id={user.id}
                         >
@@ -260,7 +260,7 @@ defmodule PrismaticWeb.SettingsUsersLive do
                       <% end %>
                       <button
                         type="button"
-                        class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm"
+                        class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300 font-medium text-sm"
                         phx-click="delete_user"
                         phx-value-id={user.id}
                         data-confirm="Are you sure you want to delete this user?"
@@ -453,20 +453,20 @@ defmodule PrismaticWeb.SettingsUsersLive do
     Enum.filter(users, &(&1.role == role and &1.status == status))
   end
 
-  defp role_color("admin"), do: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300"
+  defp role_color("admin"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp role_color("manager"), do: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
-  defp role_color("user"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp role_color("viewer"), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
-  defp role_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp role_color("manager"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp role_color("user"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp role_color("viewer"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+  defp role_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
-  defp status_color("active"), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+  defp status_color("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_color("inactive"), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+  defp status_color("inactive"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+  defp status_color("pending"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_color(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  defp status_color(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp format_role("admin"), do: "Administrator"
   defp format_role("manager"), do: "Manager"

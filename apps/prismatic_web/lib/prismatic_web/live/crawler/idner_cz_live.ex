@@ -276,10 +276,10 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <!-- Header -->
       <div class="flex justify-between items-center">
         <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 class="text-3xl font-bold text-white">
             idner.cz Crawler Dashboard
           </h1>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             Monitor and control crawling of idner.cz content
           </p>
         </div>
@@ -327,8 +327,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Quick Actions -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4 text-white">
           Quick Actions
         </h2>
 
@@ -363,8 +363,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       
     <!-- Running Jobs -->
       <%= if @running_jobs != [] do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+        <div class="bg-white/[0.03] rounded-lg shadow p-6">
+          <h2 class="text-xl font-semibold mb-4 text-white">
             Running Jobs ({length(@running_jobs)})
           </h2>
 
@@ -377,9 +377,9 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       <% end %>
       
     <!-- Queue Stats -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <div class="flex justify-between items-center mb-4">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-xl font-semibold text-white">
             Queue Status
           </h2>
 
@@ -428,8 +428,8 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Crawl History Chart -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-        <h2 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
+      <div class="bg-white/[0.03] rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4 text-white">
           Crawl History (Last 50 Jobs)
         </h2>
 
@@ -439,47 +439,47 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
       </div>
       
     <!-- Recent Jobs Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+      <div class="bg-white/[0.03] rounded-lg shadow overflow-hidden">
         <div class="p-6">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-xl font-semibold text-white">
             Recent Jobs
           </h2>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-700">
+            <thead class="bg-white/[0.03]">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Type
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Progress
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Articles
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Places
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Started
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Duration
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="divide-y divide-white/5">
               <%= for job <- @recent_jobs do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                <tr class="hover:bg-white/5">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {job.job_type}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -490,16 +490,16 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
                       <.progress_bar progress={job.progress_percent} />
                     </div>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {job.articles_created}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {job.places_created}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_datetime(job.started_at)}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_duration(job.duration_seconds)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
@@ -507,7 +507,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
                       <button
                         phx-click="cancel_job"
                         phx-value-job_id={job.id}
-                        class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                        class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300"
                       >
                         Cancel
                       </button>
@@ -527,18 +527,18 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   defp crawler_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+    <div class="bg-white/[0.03] rounded-lg shadow p-6">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+          <p class="text-sm font-medium text-gray-400">
             {@title}
           </p>
-          <p class="mt-2 text-3xl font-semibold text-gray-900 dark:text-white">
+          <p class="mt-2 text-3xl font-semibold text-white">
             {@value}
           </p>
         </div>
-        <div class={"p-3 rounded-full bg-#{@color}-100 dark:bg-#{@color}-900"}>
-          <.icon name={@icon} class={"w-6 h-6 text-#{@color}-600 dark:text-#{@color}-300"} />
+        <div class={"p-3 rounded-full bg-#{@color}-100 bg-#{@color}-900"}>
+          <.icon name={@icon} class={"w-6 h-6 text-#{@color}-600 text-#{@color}-300"} />
         </div>
       </div>
     </div>
@@ -547,14 +547,14 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   defp action_card(assigns) do
     ~H"""
-    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:border-blue-500 transition">
+    <div class="border border-white/5 rounded-lg p-4 hover:border-blue-500 transition">
       <div class="flex items-start gap-3">
-        <.icon name={@icon} class="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
+        <.icon name={@icon} class="w-6 h-6 text-blue-400 flex-shrink-0 mt-1" />
         <div class="flex-1">
-          <h3 class="font-semibold text-gray-900 dark:text-white">
+          <h3 class="font-semibold text-white">
             {@title}
           </h3>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-1 text-sm text-gray-400">
             {@description}
           </p>
           <button
@@ -572,13 +572,13 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
   defp running_job_card(assigns) do
     ~H"""
-    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+    <div class="border border-white/5 rounded-lg p-4">
       <div class="flex justify-between items-start mb-2">
         <div>
-          <h3 class="font-semibold text-gray-900 dark:text-white">
+          <h3 class="font-semibold text-white">
             {@job.job_name || @job.job_type}
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+          <p class="text-sm text-gray-400">
             Started: {format_datetime(@job.started_at)}
           </p>
         </div>
@@ -589,20 +589,20 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
 
       <div class="mt-3 grid grid-cols-3 gap-4 text-sm">
         <div>
-          <span class="text-gray-600 dark:text-gray-400">Pages:</span>
-          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+          <span class="text-gray-400">Pages:</span>
+          <span class="ml-1 font-semibold text-white">
             {@job.pages_crawled}
           </span>
         </div>
         <div>
-          <span class="text-gray-600 dark:text-gray-400">Articles:</span>
-          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+          <span class="text-gray-400">Articles:</span>
+          <span class="ml-1 font-semibold text-white">
             {@job.articles_created}
           </span>
         </div>
         <div>
-          <span class="text-gray-600 dark:text-gray-400">Places:</span>
-          <span class="ml-1 font-semibold text-gray-900 dark:text-white">
+          <span class="text-gray-400">Places:</span>
+          <span class="ml-1 font-semibold text-white">
             {@job.places_created}
           </span>
         </div>
@@ -614,10 +614,10 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
   defp queue_stat(assigns) do
     ~H"""
     <div class="text-center">
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+      <p class="text-sm text-gray-400">
         {@label}
       </p>
-      <p class={"mt-1 text-2xl font-semibold text-#{@color}-600 dark:text-#{@color}-400"}>
+      <p class={"mt-1 text-2xl font-semibold text-#{@color}-600 text-#{@color}-400"}>
         {@value}
       </p>
     </div>
@@ -638,7 +638,7 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     assigns = assign(assigns, :color, color)
 
     ~H"""
-    <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 dark:bg-#{@color}-900 dark:text-#{@color}-200"}>
+    <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-#{@color}-100 text-#{@color}-800 bg-#{@color}-900 text-#{@color}-200"}>
       {String.capitalize(@status)}
     </span>
     """
@@ -650,14 +650,14 @@ defmodule PrismaticWeb.Crawler.IdnerCzLive do
     ~H"""
     <div class="w-full">
       <div :if={@show_label} class="flex justify-between mb-1">
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <span class="text-sm font-medium text-gray-300">
           Progress
         </span>
-        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <span class="text-sm font-medium text-gray-300">
           {@progress}%
         </span>
       </div>
-      <div class="w-full bg-gray-200 rounded-full h-2 dark:bg-gray-700">
+      <div class="w-full bg-white/10 rounded-full h-2 bg-white/5">
         <div
           class="bg-blue-600 h-2 rounded-full transition-all duration-300"
           style={"width: #{@progress}%"}

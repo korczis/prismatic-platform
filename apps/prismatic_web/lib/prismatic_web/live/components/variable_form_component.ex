@@ -55,11 +55,11 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
     <div class="space-y-4">
       <div :if={@variables == %{}} class="text-center py-8">
         <.icon name="hero-variable" class="mx-auto h-12 w-12 text-gray-400" />
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No variables detected</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <h3 class="mt-2 text-sm font-medium text-white">No variables detected</h3>
+        <p class="mt-1 text-sm text-gray-400">
           Use {{VARIABLE}} syntax in your prompt to define variables
         </p>
-        <div class="mt-4 text-xs text-gray-400 dark:text-gray-500">
+        <div class="mt-4 text-xs text-gray-500">
           <p class="font-mono">Examples:</p>
           <p class="font-mono">{"{{NAME}} - Simple string variable"}</p>
           <p class="font-mono" phx-no-curly-interpolation>{{AGE:int=25}} - Integer with default</p>
@@ -71,29 +71,29 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
 
       <div
         :for={{var_name, var_spec} <- @variables}
-        class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 space-y-3"
+        class="border border-white/5 rounded-lg p-4 space-y-3"
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-2">
-            <h4 class="text-sm font-medium text-gray-900 dark:text-white">
+            <h4 class="text-sm font-medium text-white">
               {var_name}
             </h4>
             <span :if={Map.get(var_spec, "required", false)} class="text-xs text-red-500">*</span>
           </div>
           <div class="flex items-center space-x-2">
-            <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full dark:bg-blue-900 dark:text-blue-200">
+            <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full bg-blue-500/10 text-blue-300">
               {Map.get(var_spec, "type", "string")}
             </span>
             <span
               :if={Map.has_key?(var_spec, "default")}
-              class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full dark:bg-gray-700 dark:text-gray-300"
+              class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full bg-white/5 text-gray-300"
             >
               default
             </span>
           </div>
         </div>
 
-        <p :if={Map.get(var_spec, "description")} class="text-xs text-gray-500 dark:text-gray-400">
+        <p :if={Map.get(var_spec, "description")} class="text-xs text-gray-400">
           {Map.get(var_spec, "description")}
         </p>
 
@@ -108,7 +108,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
 
           <div
             :if={Map.get(@errors, var_name)}
-            class="text-xs text-red-600 dark:text-red-400 flex items-center"
+            class="text-xs text-red-400 flex items-center"
           >
             <.icon name="hero-exclamation-circle" class="w-3 h-3 mr-1" />
             {Map.get(@errors, var_name)}
@@ -200,7 +200,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-change="update_variable"
       phx-value-variable={@var_name}
       phx-target={@target}
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
       aria-label={"Value for #{@var_name}"}
     />
     """
@@ -221,7 +221,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-value-variable={@var_name}
       phx-target={@target}
       rows="3"
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
       aria-label={"Multi-line text for #{@var_name}"}
     >{@value || ""}</textarea>
     """
@@ -248,7 +248,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-change="update_variable"
       phx-value-variable={@var_name}
       phx-target={@target}
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
       aria-label={"Number value for #{@var_name}"}
     />
     """
@@ -280,10 +280,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
         phx-value-variable={@var_name}
         phx-value-value={if @checked, do: "false", else: "true"}
         phx-target={@target}
-        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+        class="w-4 h-4 text-blue-600 bg-white/5 border-white/10 rounded focus:ring-blue-500/50 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
         aria-label={"Boolean value for #{@var_name}"}
       />
-      <span class="text-sm text-gray-700 dark:text-gray-300">
+      <span class="text-sm text-gray-300">
         {if @checked, do: "True", else: "False"}
       </span>
     </label>
@@ -305,7 +305,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-change="update_variable"
       phx-value-variable={@var_name}
       phx-target={@target}
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
       aria-label={"Date value for #{@var_name}"}
     />
     """
@@ -326,7 +326,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-change="update_variable"
       phx-value-variable={@var_name}
       phx-target={@target}
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
       aria-label={"DateTime value for #{@var_name}"}
     />
     """
@@ -349,7 +349,7 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
       phx-change="update_variable"
       phx-value-variable={@var_name}
       phx-target={@target}
-      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+      class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white"
       aria-label={"Select value for #{@var_name}"}
     >
       <option value="">Select an option...</option>
@@ -385,10 +385,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
         phx-value-variable={@var_name}
         phx-target={@target}
         rows="4"
-        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+        class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
         aria-label={"List of strings for #{@var_name}"}
       >{@list_value}</textarea>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-gray-400">
         Enter one item per line. Will be converted to a JSON array.
       </p>
     </div>
@@ -420,10 +420,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
         phx-value-variable={@var_name}
         phx-target={@target}
         rows="4"
-        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+        class="w-full px-3 py-2 text-sm border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
         aria-label={"List of integers for #{@var_name}"}
       >{@list_value}</textarea>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-gray-400">
         Enter one number per line. Will be converted to a JSON array.
       </p>
     </div>
@@ -455,10 +455,10 @@ defmodule PrismaticWeb.PromptEditorLive.Components.VariableFormComponent do
         phx-value-variable={@var_name}
         phx-target={@target}
         rows="6"
-        class="w-full px-3 py-2 text-sm font-mono border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+        class="w-full px-3 py-2 text-sm font-mono border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/5 border-white/5 text-white placeholder-gray-500"
         aria-label={"JSON data for #{@var_name}"}
       >{@json_value}</textarea>
-      <p class="text-xs text-gray-500 dark:text-gray-400">
+      <p class="text-xs text-gray-400">
         Enter valid JSON. Objects and arrays are supported.
       </p>
     </div>

@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
           <div class="mx-auto h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center">
             <.icon name="hero-shield-check" class="h-10 w-10 text-white" />
           </div>
-          <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+          <h2 class="mt-6 text-3xl font-extrabold text-white">
             Two-Factor Authentication
           </h2>
           <p class="mt-2 text-sm text-gray-600">
@@ -240,7 +240,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
         <% end %>
         
     <!-- Verification Form -->
-        <div class="bg-white shadow-xl rounded-lg p-8">
+        <div class="bg-white/[0.03]-xl rounded-lg p-8">
           <form phx-submit="verify_code" class="space-y-6">
             <div>
               <label for="code" class="sr-only">
@@ -256,7 +256,7 @@ defmodule PrismaticWeb.Auth.MfaVerifyLive do
                 pattern={if @use_backup_code, do: nil, else: "[0-9]{6}"}
                 maxlength={if @use_backup_code, do: "9", else: "6"}
                 placeholder={if @use_backup_code, do: "XXXX-XXXX", else: "000000"}
-                class="appearance-none relative block w-full px-6 py-4 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-3xl tracking-widest font-mono"
+                class="appearance-none relative block w-full px-6 py-4 border border-white/10 placeholder-gray-500 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-center text-3xl tracking-widest font-mono"
                 required
                 autofocus
                 disabled={@loading or @rate_limited}

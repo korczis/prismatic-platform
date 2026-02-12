@@ -185,14 +185,14 @@ defmodule PrismaticWeb.MycelialNetworkLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900">
       <!-- Header with Organic Pulse -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
+      <div class="bg-white/[0.03] border-b border-white/5 sticky top-0 z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div class="flex items-center justify-between">
             <!-- Title with Living Network Score -->
             <div class="flex items-center space-x-4">
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 Mycelial LLM Network
               </h1>
               <div class="flex items-center space-x-2">
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                   health_color(@network_health.network_health_score)
                 ]}>
                 </div>
-                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <span class="text-sm font-medium text-gray-400">
                   Vitality: {format_vitality(@network_health.network_health_score)}
                 </span>
               </div>
@@ -215,7 +215,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
               <select
                 phx-change="select_view_mode"
                 name="mode"
-                class="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                class="px-3 py-2 text-sm border border-white/10 rounded-lg bg-white/[0.03] text-white"
               >
                 <option value="network" selected={@view_mode == :network}>Network View</option>
                 <option value="threads" selected={@view_mode == :threads}>Thread Growth</option>
@@ -232,7 +232,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                   "px-3 py-2 text-sm rounded-lg transition-colors",
                   if(@animation_enabled,
                     do: "bg-green-600 text-white",
-                    else: "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
+                    else: "bg-white/10 text-gray-300"
                   )
                 ]}
                 title="Toggle organic animations"
@@ -259,38 +259,38 @@ defmodule PrismaticWeb.MycelialNetworkLive do
           </div>
           <!-- Quick Stats -->
           <div class="mt-4 grid grid-cols-4 gap-4">
-            <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg p-3">
-              <div class="text-xs text-blue-700 dark:text-blue-300 font-medium">
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 from-blue-900 to-blue-800 rounded-lg p-3">
+              <div class="text-xs text-blue-300 font-medium">
                 Fungal Nodes
               </div>
-              <div class="text-2xl font-bold text-blue-900 dark:text-blue-100">
+              <div class="text-2xl font-bold text-blue-900 text-blue-300">
                 {map_size(@network_health.fungal_nodes)}
               </div>
             </div>
 
-            <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg p-3">
-              <div class="text-xs text-green-700 dark:text-green-300 font-medium">
+            <div class="bg-gradient-to-br from-green-50 to-green-100 from-green-900 to-green-800 rounded-lg p-3">
+              <div class="text-xs text-green-300 font-medium">
                 Active Threads
               </div>
-              <div class="text-2xl font-bold text-green-900 dark:text-green-100">
+              <div class="text-2xl font-bold text-green-900 text-green-300">
                 {@network_health.conversation_threads}
               </div>
             </div>
 
-            <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-3">
-              <div class="text-xs text-purple-700 dark:text-purple-300 font-medium">
+            <div class="bg-gradient-to-br from-purple-50 to-purple-100 from-purple-900 to-purple-800 rounded-lg p-3">
+              <div class="text-xs text-purple-300 font-medium">
                 Context Spores
               </div>
-              <div class="text-2xl font-bold text-purple-900 dark:text-purple-100">
+              <div class="text-2xl font-bold text-purple-900 text-purple-300">
                 {@network_health.context_spores}
               </div>
             </div>
 
-            <div class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900 dark:to-orange-800 rounded-lg p-3">
-              <div class="text-xs text-orange-700 dark:text-orange-300 font-medium">
+            <div class="bg-gradient-to-br from-orange-50 to-orange-100 from-orange-900 to-orange-800 rounded-lg p-3">
+              <div class="text-xs text-orange-300 font-medium">
                 Symbioses
               </div>
-              <div class="text-2xl font-bold text-orange-900 dark:text-orange-100">
+              <div class="text-2xl font-bold text-orange-900 text-orange-300">
                 {@network_health.active_symbioses}
               </div>
             </div>
@@ -315,15 +315,15 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </div>
       
     <!-- Activity Stream Sidebar -->
-      <div class="fixed bottom-0 right-0 w-80 max-h-96 bg-white dark:bg-gray-800 border-l border-t border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+      <div class="fixed bottom-0 right-0 w-80 max-h-96 bg-white/[0.03] border-l border-t border-white/5 shadow-lg overflow-hidden">
+        <div class="p-4 border-b border-white/5">
+          <h3 class="text-sm font-semibold text-white">
             Organic Activity Stream
           </h3>
         </div>
         <div class="overflow-y-auto max-h-80 p-4 space-y-2">
           <%= if Enum.empty?(@events) do %>
-            <p class="text-sm text-gray-500 dark:text-gray-400 italic">
+            <p class="text-sm text-gray-400 italic">
               No recent activity...
             </p>
           <% else %>
@@ -335,10 +335,10 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                 ]}>
                 </div>
                 <div class="flex-1">
-                  <div class="text-gray-900 dark:text-white font-medium">
+                  <div class="text-white font-medium">
                     {event.type}
                   </div>
-                  <div class="text-gray-600 dark:text-gray-400">
+                  <div class="text-gray-400">
                     {format_event_time(event.timestamp)}
                   </div>
                 </div>
@@ -359,15 +359,15 @@ defmodule PrismaticWeb.MycelialNetworkLive do
     ~H"""
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Fungal Nodes (Providers) -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+          <h2 class="text-lg font-semibold text-white">
             Fungal Nodes (Providers)
           </h2>
           <select
             phx-change="filter_health"
             name="health"
-            class="px-2 py-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            class="px-2 py-1 text-xs border border-white/10 rounded bg-white/[0.03] text-white"
           >
             <option value="all" selected={@filter_health == :all}>All Health States</option>
             <option value="thriving" selected={@filter_health == :thriving}>Thriving</option>
@@ -385,7 +385,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                 type="button"
                 phx-click="select_provider"
                 phx-value-provider={provider}
-                class="w-full text-left p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 transition-all"
+                class="w-full text-left p-4 border-2 border-white/5 rounded-lg hover:border-blue-500 hover:border-blue-400 transition-all"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center space-x-3">
@@ -399,20 +399,20 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                     ]}>
                     </div>
                     <div>
-                      <div class="font-medium text-gray-900 dark:text-white capitalize">
+                      <div class="font-medium text-white capitalize">
                         {provider}
                       </div>
-                      <div class="text-xs text-gray-600 dark:text-gray-400">
+                      <div class="text-xs text-gray-400">
                         {node_health.status} · {node_health.active_conversations} conversations
                       </div>
                     </div>
                   </div>
 
                   <div class="text-right">
-                    <div class="text-sm font-semibold text-gray-900 dark:text-white">
+                    <div class="text-sm font-semibold text-white">
                       {round(node_health.vitality * 100)}%
                     </div>
-                    <div class="text-xs text-gray-600 dark:text-gray-400">
+                    <div class="text-xs text-gray-400">
                       {node_health.symbioses} symbioses
                     </div>
                   </div>
@@ -424,14 +424,14 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </div>
       
     <!-- Network Topology Visualization Placeholder -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+        <h2 class="text-lg font-semibold text-white mb-4">
           Network Topology
         </h2>
-        <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 rounded-lg flex items-center justify-center">
+        <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900 rounded-lg flex items-center justify-center">
           <div class="text-center">
             <svg
-              class="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600"
+              class="w-16 h-16 mx-auto text-gray-400 text-gray-500"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -443,10 +443,10 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                 d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
               />
             </svg>
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            <p class="mt-2 text-sm text-gray-400">
               Interactive network graph
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-500">
+            <p class="text-xs text-gray-500 text-gray-500">
               (D3.js integration point)
             </p>
           </div>
@@ -462,14 +462,14 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_thread_growth_view(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">
         Conversation Thread Growth
       </h2>
-      <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 rounded-lg p-8 min-h-96 flex items-center justify-center">
+      <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900 rounded-lg p-8 min-h-96 flex items-center justify-center">
         <div class="text-center">
           <svg
-            class="w-20 h-20 mx-auto text-gray-400 dark:text-gray-600"
+            class="w-20 h-20 mx-auto text-gray-400 text-gray-500"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -481,10 +481,10 @@ defmodule PrismaticWeb.MycelialNetworkLive do
               d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
             />
           </svg>
-          <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-4 text-sm text-gray-400">
             Thread branching visualization
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+          <p class="text-xs text-gray-500 text-gray-500 mt-1">
             Shows organic conversation growth patterns
           </p>
         </div>
@@ -499,30 +499,30 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_spore_activity_view(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">
         Context Spore Activity
       </h2>
 
       <%= if Enum.empty?(@spores) do %>
-        <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 rounded-lg p-8 text-center">
-          <p class="text-sm text-gray-600 dark:text-gray-400">
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900 rounded-lg p-8 text-center">
+          <p class="text-sm text-gray-400">
             No spores created yet
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+          <p class="text-xs text-gray-500 text-gray-500 mt-1">
             Spores form from successful conversation patterns
           </p>
         </div>
       <% else %>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <%= for spore <- @spores do %>
-            <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg p-4">
+            <div class="bg-gradient-to-br from-purple-50 to-purple-100 from-purple-900 to-purple-800 rounded-lg p-4">
               <div class="flex items-start justify-between mb-2">
                 <div class="flex-1">
-                  <div class="text-sm font-semibold text-purple-900 dark:text-purple-100 capitalize">
+                  <div class="text-sm font-semibold text-purple-900 text-purple-300 capitalize">
                     {spore.pattern}
                   </div>
-                  <div class="text-xs text-purple-700 dark:text-purple-300">
+                  <div class="text-xs text-purple-300">
                     Quality: {round(spore.quality_score * 100)}%
                   </div>
                 </div>
@@ -536,7 +536,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
                 ]}>
                 </div>
               </div>
-              <div class="text-xs text-purple-800 dark:text-purple-200 space-y-1">
+              <div class="text-xs text-purple-800 text-purple-300 space-y-1">
                 <div>Germinated: {spore.germination_count} times</div>
                 <div>Created: {format_time_ago(spore.created_at)}</div>
               </div>
@@ -554,14 +554,14 @@ defmodule PrismaticWeb.MycelialNetworkLive do
 
   defp render_symbioses_view(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+    <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-white mb-4">
         Symbiotic Relationships
       </h2>
-      <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 rounded-lg p-8 min-h-96 flex items-center justify-center">
+      <div class="bg-gradient-to-br from-gray-50 to-gray-100 from-gray-950 to-gray-900 rounded-lg p-8 min-h-96 flex items-center justify-center">
         <div class="text-center">
           <svg
-            class="w-20 h-20 mx-auto text-gray-400 dark:text-gray-600"
+            class="w-20 h-20 mx-auto text-gray-400 text-gray-500"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -573,10 +573,10 @@ defmodule PrismaticWeb.MycelialNetworkLive do
               d="M13 10V3L4 14h7v7l9-11h-7z"
             />
           </svg>
-          <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          <p class="mt-4 text-sm text-gray-400">
             Agent-LLM partnership visualization
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+          <p class="text-xs text-gray-500 text-gray-500 mt-1">
             Shows mutualistic relationship strength
           </p>
         </div>
@@ -596,7 +596,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       <button
         type="button"
         phx-click="clear_selection"
-        class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+        class="flex items-center text-sm text-gray-400 hover:text-white"
       >
         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -605,7 +605,7 @@ defmodule PrismaticWeb.MycelialNetworkLive do
       </button>
       
     <!-- Provider Detail Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+      <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center space-x-3">
             <div class={[
@@ -614,53 +614,53 @@ defmodule PrismaticWeb.MycelialNetworkLive do
               vitality_color(@selected_node.health.vitality)
             ]}>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white capitalize">
+            <h2 class="text-2xl font-bold text-white capitalize">
               {@selected_provider}
             </h2>
           </div>
           <div class="text-right">
-            <div class="text-3xl font-bold text-gray-900 dark:text-white">
+            <div class="text-3xl font-bold text-white">
               {round(@selected_node.health.vitality * 100)}%
             </div>
-            <div class="text-sm text-gray-600 dark:text-gray-400">
+            <div class="text-sm text-gray-400">
               Vitality Score
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-600 dark:text-gray-400 font-medium mb-1">
+          <div class="bg-gray-950 rounded-lg p-4">
+            <div class="text-xs text-gray-400 font-medium mb-1">
               Health Status
             </div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white capitalize">
+            <div class="text-lg font-semibold text-white capitalize">
               {@selected_node.health.status}
             </div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-600 dark:text-gray-400 font-medium mb-1">
+          <div class="bg-gray-950 rounded-lg p-4">
+            <div class="text-xs text-gray-400 font-medium mb-1">
               Active Conversations
             </div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {@selected_node.load.active_conversations}
             </div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-600 dark:text-gray-400 font-medium mb-1">
+          <div class="bg-gray-950 rounded-lg p-4">
+            <div class="text-xs text-gray-400 font-medium mb-1">
               Symbiotic Partnerships
             </div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {length(@selected_node.symbioses)}
             </div>
           </div>
 
-          <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
-            <div class="text-xs text-gray-600 dark:text-gray-400 font-medium mb-1">
+          <div class="bg-gray-950 rounded-lg p-4">
+            <div class="text-xs text-gray-400 font-medium mb-1">
               Recovery Rate
             </div>
-            <div class="text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="text-lg font-semibold text-white">
               {round(@selected_node.health.recovery_rate * 100)}%
             </div>
           </div>

@@ -543,7 +543,7 @@ defmodule PrismaticWeb.CoreComponents do
   def stat_card(assigns) do
     ~H"""
     <div class={[
-      "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700",
+      "bg-gray-950 border border-white/5",
       "rounded-lg shadow-sm p-6",
       @class
     ]}>
@@ -557,8 +557,8 @@ defmodule PrismaticWeb.CoreComponents do
           </div>
         </div>
         <div class="ml-6">
-          <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{@label}</p>
-          <p class="text-2xl font-bold text-gray-900 dark:text-white">{@value}</p>
+          <p class="text-sm font-medium text-gray-400">{@label}</p>
+          <p class="text-2xl font-bold text-white">{@value}</p>
         </div>
       </div>
     </div>
@@ -566,22 +566,22 @@ defmodule PrismaticWeb.CoreComponents do
   end
 
   # Helper function for icon background classes
-  defp icon_bg_class("blue"), do: "bg-blue-100 dark:bg-blue-900/50"
-  defp icon_bg_class("green"), do: "bg-green-100 dark:bg-green-900/50"
-  defp icon_bg_class("yellow"), do: "bg-yellow-100 dark:bg-yellow-900/50"
-  defp icon_bg_class("red"), do: "bg-red-100 dark:bg-red-900/50"
-  defp icon_bg_class("purple"), do: "bg-purple-100 dark:bg-purple-900/50"
-  defp icon_bg_class("gray"), do: "bg-gray-100 dark:bg-gray-900/50"
-  defp icon_bg_class(_), do: "bg-blue-100 dark:bg-blue-900/50"
+  defp icon_bg_class("blue"), do: "bg-blue-500/10/50"
+  defp icon_bg_class("green"), do: "bg-green-500/10/50"
+  defp icon_bg_class("yellow"), do: "bg-yellow-500/10/50"
+  defp icon_bg_class("red"), do: "bg-red-500/10/50"
+  defp icon_bg_class("purple"), do: "bg-purple-500/10/50"
+  defp icon_bg_class("gray"), do: "bg-gray-100 bg-gray-950/50"
+  defp icon_bg_class(_), do: "bg-blue-500/10/50"
 
   # Helper function for icon text color classes
-  defp icon_color_class("blue"), do: "text-blue-600 dark:text-blue-400"
-  defp icon_color_class("green"), do: "text-green-600 dark:text-green-400"
-  defp icon_color_class("yellow"), do: "text-yellow-600 dark:text-yellow-400"
-  defp icon_color_class("red"), do: "text-red-600 dark:text-red-400"
-  defp icon_color_class("purple"), do: "text-purple-600 dark:text-purple-400"
-  defp icon_color_class("gray"), do: "text-gray-600 dark:text-gray-400"
-  defp icon_color_class(_), do: "text-blue-600 dark:text-blue-400"
+  defp icon_color_class("blue"), do: "text-blue-400"
+  defp icon_color_class("green"), do: "text-green-400"
+  defp icon_color_class("yellow"), do: "text-yellow-400"
+  defp icon_color_class("red"), do: "text-red-400"
+  defp icon_color_class("purple"), do: "text-purple-400"
+  defp icon_color_class("gray"), do: "text-gray-400"
+  defp icon_color_class(_), do: "text-blue-400"
 
   @doc """
   Renders a simple form.
@@ -675,7 +675,7 @@ defmodule PrismaticWeb.CoreComponents do
               phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
-              class="shadow-gray-700/10 ring-gray-700/10 relative hidden bg-white dark:bg-gray-800 p-8 shadow-lg ring-1 transition rounded-2xl"
+              class="shadow-gray-700/10 ring-gray-700/10 relative hidden bg-white/[0.03] p-8 shadow-lg ring-1 transition rounded-2xl"
             >
               <div class="absolute top-6 right-5">
                 <button
@@ -689,10 +689,10 @@ defmodule PrismaticWeb.CoreComponents do
               </div>
               <div id={"#{@id}-content"}>
                 <header :if={@title != []} class="mb-4">
-                  <h1 id={"#{@id}-title"} class="text-lg font-semibold leading-8 text-gray-800 dark:text-white">
+                  <h1 id={"#{@id}-title"} class="text-lg font-semibold leading-8 text-white">
                     {render_slot(@title)}
                   </h1>
-                  <p :if={@subtitle != []} class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                  <p :if={@subtitle != []} class="mt-2 text-sm text-gray-400">
                     {render_slot(@subtitle)}
                   </p>
                 </header>
@@ -701,7 +701,7 @@ defmodule PrismaticWeb.CoreComponents do
                   <.link
                     :for={cancel <- @cancel}
                     phx-click={JS.exec("data-cancel", to: "##{@id}")}
-                    class="text-sm font-semibold text-gray-900 dark:text-white hover:underline"
+                    class="text-sm font-semibold text-white hover:underline"
                   >
                     {render_slot(cancel)}
                   </.link>

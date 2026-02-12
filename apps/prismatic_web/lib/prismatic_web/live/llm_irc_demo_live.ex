@@ -157,12 +157,12 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="flex flex-col h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex flex-col h-screen bg-gray-950">
       <!-- Top toolbar -->
-      <div class="flex-none bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="flex-none bg-white/[0.03] border-b border-white/5">
         <div class="p-4 flex items-center justify-between">
           <div class="flex items-center gap-4">
-            <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+            <h1 class="text-xl font-bold text-white">
               LLM IRC Demo
             </h1>
             <.provider_switcher
@@ -175,7 +175,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
           <button
             type="button"
             phx-click="new_conversation"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
           >
             <.icon name="hero-plus" class="w-4 h-4 mr-2" /> New Chat
           </button>
@@ -185,7 +185,7 @@ defmodule PrismaticWeb.LlmIrcDemoLive do
     <!-- Main content area -->
       <div class="flex-1 flex overflow-hidden">
         <!-- Left sidebar: Societies & Channels -->
-        <div class="w-80 flex-none border-r border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
+        <div class="w-80 flex-none border-r border-white/5 overflow-hidden flex flex-col">
           <.society_list
             societies={filtered_societies(@societies, @search_query)}
             current_society={@current_society}

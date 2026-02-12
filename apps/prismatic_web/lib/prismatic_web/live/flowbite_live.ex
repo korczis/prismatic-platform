@@ -135,18 +135,18 @@ defmodule PrismaticWeb.FlowbiteLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 py-8">
+    <div class="min-h-screen py-8">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="text-center mb-8">
-          <h1 class="text-3xl font-bold text-gray-900">Flowbite AI Assistant</h1>
+          <h1 class="text-3xl font-bold text-white">Flowbite AI Assistant</h1>
           <p class="mt-2 text-lg text-gray-600">
             AI-powered UI component generation and analysis using Flowbite design system
           </p>
         </div>
         
     <!-- Navigation Tabs with Enhanced Accessibility -->
-        <div class="border-b border-gray-200 mb-8">
+        <div class="border-b border-white/5 mb-8">
           <nav class="-mb-px flex space-x-8" aria-label="Flowbite AI Assistant Tabs" role="tablist">
             <button
               phx-click="tab_change"
@@ -159,7 +159,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "generate",
                   do: "border-indigo-500 text-indigo-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -176,7 +176,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "analyze",
                   do: "border-indigo-500 text-indigo-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -193,7 +193,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 "py-2 px-1 border-b-2 font-medium text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
                 if(@current_tab == "browse",
                   do: "border-indigo-500 text-indigo-600",
-                  else: "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  else: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10"
                 )
               ]}
             >
@@ -212,19 +212,19 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="generate-panel"
             aria-labelledby="generate-tab"
           >
-            <div class="bg-white shadow rounded-lg p-6">
-              <h2 class="text-lg font-medium text-gray-900 mb-4">Generate New Component</h2>
+            <div class="bg-white/[0.03] rounded-lg p-6">
+              <h2 class="text-lg font-medium text-white mb-4">Generate New Component</h2>
 
               <form id="generate-form" phx-submit="generate_component" class="space-y-4">
                 <div>
-                  <label for="description" class="block text-sm font-medium text-gray-700">
+                  <label for="description" class="block text-sm font-medium text-gray-300">
                     Component Description
                   </label>
                   <textarea
                     id="description"
                     name="description"
                     rows="3"
-                    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     placeholder="Describe the component you want to generate (e.g., 'responsive dashboard card with metrics')"
                     phx-change="update_description"
                     value={@description}
@@ -232,13 +232,13 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
 
                 <div>
-                  <label for="provider" class="block text-sm font-medium text-gray-700">
+                  <label for="provider" class="block text-sm font-medium text-gray-300">
                     AI Provider
                   </label>
                   <select
                     id="provider"
                     name="provider"
-                    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     phx-change="update_provider"
                   >
                     <option value="anthropic" selected={@provider == :anthropic}>
@@ -296,19 +296,19 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="analyze-panel"
             aria-labelledby="analyze-tab"
           >
-            <div class="bg-white shadow rounded-lg p-6">
-              <h2 class="text-lg font-medium text-gray-900 mb-4">Analyze Existing Component</h2>
+            <div class="bg-white/[0.03] rounded-lg p-6">
+              <h2 class="text-lg font-medium text-white mb-4">Analyze Existing Component</h2>
 
               <form phx-submit="analyze_component" class="space-y-4">
                 <div>
-                  <label for="existing_html" class="block text-sm font-medium text-gray-700">
+                  <label for="existing_html" class="block text-sm font-medium text-gray-300">
                     HTML Content
                   </label>
                   <textarea
                     id="existing_html"
                     name="html"
                     rows="6"
-                    class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono text-xs"
+                    class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono text-xs"
                     placeholder="Paste your HTML content here..."
                     phx-change="update_existing_html"
                     value={@existing_html}
@@ -362,15 +362,15 @@ defmodule PrismaticWeb.FlowbiteLive do
             id="browse-panel"
             aria-labelledby="browse-tab"
           >
-            <div class="bg-white shadow rounded-lg p-6">
-              <h2 class="text-lg font-medium text-gray-900 mb-4">Component Categories</h2>
+            <div class="bg-white/[0.03] rounded-lg p-6">
+              <h2 class="text-lg font-medium text-white mb-4">Component Categories</h2>
 
               <div class="space-y-4">
                 <div
                   :for={{category, components} <- @component_categories}
                   class="border rounded-lg p-4"
                 >
-                  <h3 class="font-medium text-gray-900 capitalize mb-2">{category}</h3>
+                  <h3 class="font-medium text-white capitalize mb-2">{category}</h3>
                   <div class="flex flex-wrap gap-2">
                     <span
                       :for={component <- components}
@@ -387,10 +387,10 @@ defmodule PrismaticWeb.FlowbiteLive do
     <!-- Results Panel -->
           <div class="space-y-6">
             <!-- Generated Component Result -->
-            <div :if={@generated_component} class="bg-white shadow rounded-lg overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-200">
+            <div :if={@generated_component} class="bg-white/[0.03] rounded-lg overflow-hidden">
+              <div class="px-6 py-4 border-b border-white/5">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-lg font-medium text-gray-900">Generated Component</h3>
+                  <h3 class="text-lg font-medium text-white">Generated Component</h3>
                   <button
                     phx-click="copy_component"
                     phx-value-html={@generated_component.html}
@@ -403,12 +403,12 @@ defmodule PrismaticWeb.FlowbiteLive do
 
               <div class="p-6 space-y-4">
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">Description</h4>
+                  <h4 class="text-sm font-medium text-white mb-2">Description</h4>
                   <p class="text-sm text-gray-600">{@generated_component.description}</p>
                 </div>
 
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">Components Used</h4>
+                  <h4 class="text-sm font-medium text-white mb-2">Components Used</h4>
                   <div class="flex flex-wrap gap-2">
                     <span
                       :for={component <- @generated_component.components_used}
@@ -420,28 +420,28 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
 
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">Preview</h4>
-                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                  <h4 class="text-sm font-medium text-white mb-2">Preview</h4>
+                  <div class="border border-white/5 rounded-lg p-4 bg-gray-50">
                     {Phoenix.HTML.raw(@generated_component.html)}
                   </div>
                 </div>
 
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">HTML Code</h4>
+                  <h4 class="text-sm font-medium text-white mb-2">HTML Code</h4>
                   <pre class="text-xs bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><%= @generated_component.html %></pre>
                 </div>
               </div>
             </div>
             
     <!-- Analysis Result -->
-            <div :if={@analysis_result} class="bg-white shadow rounded-lg overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">Analysis Results</h3>
+            <div :if={@analysis_result} class="bg-white/[0.03] rounded-lg overflow-hidden">
+              <div class="px-6 py-4 border-b border-white/5">
+                <h3 class="text-lg font-medium text-white">Analysis Results</h3>
               </div>
 
               <div class="p-6 space-y-4">
                 <div class="flex items-center justify-between">
-                  <span class="text-sm font-medium text-gray-900">Flowbite Score</span>
+                  <span class="text-sm font-medium text-white">Flowbite Score</span>
                   <span class={[
                     "text-sm font-bold",
                     if(@analysis_result.flowbite_score >= 80,
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
 
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">Suggested Improvements</h4>
+                  <h4 class="text-sm font-medium text-white mb-2">Suggested Improvements</h4>
                   <ul class="text-sm text-gray-600 space-y-1">
                     <li :for={improvement <- @analysis_result.improvements} class="flex items-start">
                       <svg
@@ -478,8 +478,8 @@ defmodule PrismaticWeb.FlowbiteLive do
                 </div>
 
                 <div>
-                  <h4 class="text-sm font-medium text-gray-900 mb-2">Improved Version</h4>
-                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50 mb-4">
+                  <h4 class="text-sm font-medium text-white mb-2">Improved Version</h4>
+                  <div class="border border-white/5 rounded-lg p-4 bg-gray-50 mb-4">
                     {Phoenix.HTML.raw(@analysis_result.improved_html)}
                   </div>
                   <pre class="text-xs bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><%= @analysis_result.improved_html %></pre>
@@ -490,7 +490,7 @@ defmodule PrismaticWeb.FlowbiteLive do
     <!-- Default help text -->
             <div
               :if={!@generated_component and !@analysis_result and !@loading}
-              class="bg-white shadow rounded-lg p-6"
+              class="bg-white/[0.03] rounded-lg p-6"
             >
               <div class="text-center text-gray-500">
                 <svg
@@ -506,7 +506,7 @@ defmodule PrismaticWeb.FlowbiteLive do
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
-                <h3 class="text-lg font-medium text-gray-900 mb-2">AI-Powered UI Generation</h3>
+                <h3 class="text-lg font-medium text-white mb-2">AI-Powered UI Generation</h3>
                 <p class="text-sm">
                   Generate beautiful Flowbite components or analyze existing HTML for improvements using AI.
                 </p>

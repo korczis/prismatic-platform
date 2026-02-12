@@ -117,34 +117,34 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
       []
   end
 
-  defp risk_level_color(:low), do: "text-green-600 dark:text-green-400"
-  defp risk_level_color(:medium), do: "text-yellow-600 dark:text-yellow-400"
-  defp risk_level_color(:high), do: "text-orange-600 dark:text-orange-400"
-  defp risk_level_color(:critical), do: "text-red-600 dark:text-red-400"
-  defp risk_level_color(_), do: "text-gray-600 dark:text-gray-400"
+  defp risk_level_color(:low), do: "text-green-400"
+  defp risk_level_color(:medium), do: "text-yellow-400"
+  defp risk_level_color(:high), do: "text-orange-600 text-orange-400"
+  defp risk_level_color(:critical), do: "text-red-400"
+  defp risk_level_color(_), do: "text-gray-400"
 
-  defp risk_level_bg(:low), do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-  defp risk_level_bg(:medium), do: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-  defp risk_level_bg(:high), do: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300"
-  defp risk_level_bg(:critical), do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
-  defp risk_level_bg(_), do: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+  defp risk_level_bg(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp risk_level_bg(:medium), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp risk_level_bg(:high), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp risk_level_bg(:critical), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+  defp risk_level_bg(_), do: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
 
-  defp confidence_color(confidence) when confidence >= 0.8, do: "text-green-600 dark:text-green-400"
-  defp confidence_color(confidence) when confidence >= 0.6, do: "text-yellow-600 dark:text-yellow-400"
-  defp confidence_color(_), do: "text-red-600 dark:text-red-400"
+  defp confidence_color(confidence) when confidence >= 0.8, do: "text-green-400"
+  defp confidence_color(confidence) when confidence >= 0.6, do: "text-yellow-400"
+  defp confidence_color(_), do: "text-red-400"
 
   @impl true
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="p-6 bg-gray-950">
       <!-- Breadcrumb -->
       <nav class="mb-6 flex" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">
           <li class="inline-flex items-center">
             <.link
               navigate={~p"/investigations/cases"}
-              class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+              class="inline-flex items-center text-sm font-medium text-gray-300 hover:text-blue-600 text-gray-400 hover:text-white"
             >
               Cases
             </.link>
@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                 </svg>
                 <.link
                   navigate={~p"/investigations/cases/#{@case.id}"}
-                  class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                  class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
                 >
                   {@case.identifier}
                 </.link>
@@ -178,7 +178,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                 </svg>
                 <.link
                   navigate={~p"/investigations/runs/#{@run.id}"}
-                  class="ml-1 text-sm font-medium text-gray-700 hover:text-blue-600 md:ml-2 dark:text-gray-400 dark:hover:text-white"
+                  class="ml-1 text-sm font-medium text-gray-300 hover:text-blue-600 md:ml-2 text-gray-400 hover:text-white"
                 >
                   Run #{String.slice(@run.id, 0, 8)}
                 </.link>
@@ -194,7 +194,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                   clip-rule="evenodd"
                 />
               </svg>
-              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">
+              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 text-gray-400">
                 Report
               </span>
             </div>
@@ -205,20 +205,20 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
       <%= if @loading do %>
         <div class="flex items-center justify-center p-12">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span class="ml-3 text-gray-600 dark:text-gray-400">Loading report...</span>
+          <span class="ml-3 text-gray-400">Loading report...</span>
         </div>
       <% else %>
         <!-- Report Header -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 class="text-2xl font-bold text-white">
                 Epistemic OSINT Report
               </h1>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              <p class="mt-1 text-sm text-gray-400">
                 Generated {Calendar.strftime(@report.generated_at, "%Y-%m-%d %H:%M:%S")}
               </p>
-              <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              <p class="mt-1 text-sm text-gray-300">
                 Target: {@case.identifier} ({@case.identifier_type})
               </p>
             </div>
@@ -243,7 +243,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               <button
                 phx-click="export"
                 phx-value-format="json"
-                class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600"
+                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -259,7 +259,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               <button
                 phx-click="export"
                 phx-value-format="csv"
-                class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600"
+                class="inline-flex items-center justify-center px-4 py-2 border border-white/10 text-sm font-medium rounded-md text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
               >
                 <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -276,13 +276,13 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         </div>
         
     <!-- Executive Summary -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
-          <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+          <h2 class="text-lg font-medium text-white mb-4">
             Executive Summary
           </h2>
 
-          <div class="prose dark:prose-invert max-w-none">
-            <p class="text-gray-700 dark:text-gray-300">
+          <div class="prose prose-invert max-w-none">
+            <p class="text-gray-300">
               {Map.get(@report, :summary, "No summary available")}
             </p>
           </div>
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
           <% confidence = get_confidence_score(@report) %>
           <%= if confidence do %>
             <div class="mt-4 flex items-center gap-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">
+              <span class="text-sm text-gray-400">
                 Overall Confidence:
               </span>
               <span class={"text-sm font-semibold #{confidence_color(confidence)}"}>
@@ -302,15 +302,15 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Risk Assessment -->
         <%= if @report.risk_assessment do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+            <h2 class="text-lg font-medium text-white mb-4">
               Risk Assessment
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <div class="flex items-center justify-between mb-4">
-                  <span class="text-sm font-medium text-gray-600 dark:text-gray-400">
+                  <span class="text-sm font-medium text-gray-400">
                     Risk Level
                   </span>
                   <% # Valid risk levels whitelist for memory safety
@@ -333,14 +333,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                 <%= if risk_score do %>
                   <div class="mb-4">
                     <div class="flex items-center justify-between mb-2">
-                      <span class="text-sm text-gray-600 dark:text-gray-400">
+                      <span class="text-sm text-gray-400">
                         Risk Score
                       </span>
                       <span class={"text-sm font-semibold #{risk_level_color(risk_level)}"}>
                         {Float.round(risk_score * 100, 1)}/100
                       </span>
                     </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                    <div class="w-full bg-white/10 rounded-full h-2.5 bg-white/5">
                       <div
                         class={"h-2.5 rounded-full #{if risk_score >= 0.7, do: "bg-red-600", else: if(risk_score >= 0.4, do: "bg-yellow-500", else: "bg-green-500")}"}
                         style={"width: #{risk_score * 100}%"}
@@ -351,12 +351,12 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
 
                 <%= if Map.get(@report.risk_assessment, "factors") do %>
                   <div>
-                    <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <h3 class="text-sm font-medium text-white mb-2">
                       Risk Factors
                     </h3>
                     <ul class="space-y-1">
                       <%= for factor <- Map.get(@report.risk_assessment, "factors", []) do %>
-                        <li class="text-sm text-gray-700 dark:text-gray-300 flex items-start">
+                        <li class="text-sm text-gray-300 flex items-start">
                           <svg class="h-4 w-4 text-red-500 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fill-rule="evenodd"
@@ -375,12 +375,12 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
               <% mitigation_list = get_mitigation(@report.risk_assessment) %>
               <%= if mitigation_list != [] do %>
                 <div>
-                  <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                  <h3 class="text-sm font-medium text-white mb-2">
                     Recommended Mitigation
                   </h3>
                   <ul class="space-y-1">
                     <%= for mitigation <- mitigation_list do %>
-                      <li class="text-sm text-gray-700 dark:text-gray-300 flex items-start">
+                      <li class="text-sm text-gray-300 flex items-start">
                         <svg class="h-4 w-4 text-green-500 mr-2 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fill-rule="evenodd"
@@ -400,25 +400,25 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Evidence Grid -->
         <%= if @report.evidence && @report.evidence != [] do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+            <h2 class="text-lg font-medium text-white mb-4">
               Evidence
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <%= for evidence <- @report.evidence do %>
-                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                <div class="bg-white/[0.03] rounded-lg p-4">
                   <div class="flex items-start justify-between">
                     <div class="flex-1">
-                      <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                      <h3 class="text-sm font-medium text-white">
                         {Map.get(evidence, "type", "Unknown")}
                       </h3>
-                      <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                      <p class="text-xs text-gray-400 mt-1">
                         Source: {Map.get(evidence, "source", "—")}
                       </p>
 
                       <%= if Map.get(evidence, "severity") do %>
-                        <span class={"mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{if Map.get(evidence, "severity") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(evidence, "severity") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800")}"}>
+                        <span class={"mt-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium #{if Map.get(evidence, "severity") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(evidence, "severity") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-200")}"}>
                           {Map.get(evidence, "severity")}
                         </span>
                       <% end %>
@@ -432,42 +432,42 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
         
     <!-- Sources List -->
         <%= if @report.sources && @report.sources != [] do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 mb-6">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 mb-6">
+            <h2 class="text-lg font-medium text-white mb-4">
               Sources
             </h2>
 
             <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg">
-              <table class="min-w-full divide-y divide-gray-300 dark:divide-gray-700">
-                <thead class="bg-gray-50 dark:bg-gray-700">
+              <table class="min-w-full divide-y divide-white/5">
+                <thead class="bg-white/[0.03]">
                   <tr>
                     <th
                       scope="col"
-                      class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                      class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                     >
                       Type
                     </th>
                     <th
                       scope="col"
-                      class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                      class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                     >
                       URL
                     </th>
                     <th
                       scope="col"
-                      class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                      class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
                     >
                       Timestamp
                     </th>
                   </tr>
                 </thead>
-                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <tbody class="bg-white/[0.03] divide-y divide-white/5">
                   <%= for source <- @report.sources do %>
                     <tr>
-                      <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                      <td class="px-4 py-3 whitespace-nowrap text-sm text-white">
                         {Map.get(source, "type", "—")}
                       </td>
-                      <td class="px-4 py-3 text-sm text-blue-600 dark:text-blue-400">
+                      <td class="px-4 py-3 text-sm text-blue-400">
                         <%= if Map.get(source, "url") do %>
                           <a
                             href={Map.get(source, "url")}
@@ -481,7 +481,7 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                           —
                         <% end %>
                       </td>
-                      <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-400">
                         {Map.get(source, "timestamp", "—")}
                       </td>
                     </tr>
@@ -495,14 +495,14 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
     <!-- Recommendations -->
         <% recommendations = get_recommendations(@report) %>
         <%= if recommendations != [] do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-            <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6">
+            <h2 class="text-lg font-medium text-white mb-4">
               Recommendations
             </h2>
 
             <div class="space-y-3">
               <%= for rec <- recommendations do %>
-                <div class="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4">
+                <div class="bg-blue-50 bg-blue-500/10/20 border-l-4 border-blue-400 p-4">
                   <div class="flex items-start">
                     <div class="flex-shrink-0">
                       <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -515,10 +515,10 @@ defmodule PrismaticWeb.Investigation.ReportDetailLive do
                     </div>
                     <div class="ml-3 flex-1">
                       <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        <p class="text-sm font-medium text-blue-800 text-blue-300">
                           {Map.get(rec, "action", "")}
                         </p>
-                        <span class={"ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{if Map.get(rec, "priority") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(rec, "priority") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-800")}"}>
+                        <span class={"ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium #{if Map.get(rec, "priority") == "high", do: "bg-red-100 text-red-800", else: if(Map.get(rec, "priority") == "medium", do: "bg-yellow-100 text-yellow-800", else: "bg-gray-100 text-gray-200")}"}>
                           {Map.get(rec, "priority", "normal")}
                         </span>
                       </div>

@@ -108,7 +108,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
       ...>   temperature: 0.3
       ...> )
       {:ok, %{
-        html: "<div class=\\"bg-white rounded-lg shadow-md p-6\\">...</div>",
+        html: "<div class=\\"bg-white/[0.03] rounded-lg shadow-md p-6\\">...</div>",
         description: "Responsive dashboard card featuring key metrics...",
         components_used: ["card", "badge", "button"]
       }}
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
       iex> PrismaticWeb.Flowbite.LLM.analyze_and_improve(html)
       {:ok, %{
         improvements: ["Add Flowbite card classes", "Improve responsive design"],
-        improved_html: "<div class=\\"bg-white rounded-lg shadow p-6\\">...</div>"
+        improved_html: "<div class=\\"bg-white/[0.03] rounded-lg shadow p-6\\">...</div>"
       }}
   """
   @spec analyze_and_improve(String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
@@ -322,7 +322,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
   defp generate_dashboard_card_html do
     """
-    <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -335,7 +335,7 @@ defmodule PrismaticWeb.Flowbite.LLM do
           <div class="ml-5 w-0 flex-1">
             <dl>
               <dt class="text-sm font-medium text-gray-500 truncate">Total Revenue</dt>
-              <dd class="text-lg font-medium text-gray-900">$24,780</dd>
+              <dd class="text-lg font-medium text-white">$24,780</dd>
             </dl>
           </div>
           <div class="ml-5 flex-shrink-0">
@@ -356,17 +356,17 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
   defp generate_form_html do
     """
-    <div class="bg-white shadow-md rounded-lg">
+    <div class="bg-white/[0.03]-md rounded-lg">
       <div class="px-6 py-4">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">User Information</h3>
+        <h3 class="text-lg font-medium text-white mb-4">User Information</h3>
         <form class="space-y-4">
           <div>
-            <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
-            <input type="text" id="name" name="name" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            <label for="name" class="block text-sm font-medium text-gray-300">Name</label>
+            <input type="text" id="name" name="name" class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
           </div>
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-            <input type="email" id="email" name="email" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            <label for="email" class="block text-sm font-medium text-gray-300">Email</label>
+            <input type="email" id="email" name="email" class="mt-1 block w-full border-white/10 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
           </div>
           <div class="flex justify-end">
             <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
@@ -381,8 +381,8 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
   defp generate_table_html do
     """
-    <div class="bg-white shadow overflow-hidden sm:rounded-md">
-      <table class="min-w-full divide-y divide-gray-200">
+    <div class="bg-white/[0.03] overflow-hidden sm:rounded-md">
+      <table class="min-w-full divide-y divide-white/5">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
@@ -391,9 +391,9 @@ defmodule PrismaticWeb.Flowbite.LLM do
             <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
+        <tbody class="bg-white divide-y divide-white/5">
           <tr>
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">John Doe</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">John Doe</td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
             </td>
@@ -410,15 +410,15 @@ defmodule PrismaticWeb.Flowbite.LLM do
 
   defp generate_generic_component_html(description) do
     """
-    <div class="bg-white shadow rounded-lg p-6">
-      <h3 class="text-lg font-medium text-gray-900 mb-4">#{String.capitalize(description)}</h3>
+    <div class="bg-white/[0.03] rounded-lg p-6">
+      <h3 class="text-lg font-medium text-white mb-4">#{String.capitalize(description)}</h3>
       <div class="text-gray-600">
         <p>This is a generated Flowbite component based on: "#{description}"</p>
         <div class="mt-4 flex space-x-3">
           <button class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700">
             Primary Action
           </button>
-          <button class="bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50">
+          <button class="bg-white text-gray-300 border border-white/10 px-4 py-2 rounded-md text-sm font-medium hover:bg-white/5">
             Secondary Action
           </button>
         </div>

@@ -129,7 +129,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
               name="query"
               value={@search_query}
               placeholder="Search jobs by ID, name, or workflow..."
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500"
+              class="w-full px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500"
             />
           </form>
         </div>
@@ -138,7 +138,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
           <select
             phx-change="filter_status"
             name="status"
-            class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            class="px-4 py-2 border border-white/10 rounded-lg bg-white/[0.03] text-white focus:ring-2 focus:ring-blue-500"
           >
             <option value="all" selected={@filter_status == "all"}>All Status</option>
             <option value="pending" selected={@filter_status == "pending"}>Pending</option>
@@ -149,8 +149,8 @@ defmodule PrismaticWeb.JobMonitoringLive do
           </select>
 
           <%= if MapSet.size(@selected_jobs) > 0 do %>
-            <div class="flex items-center gap-2 px-3 py-1 bg-blue-100 dark:bg-blue-900 rounded-lg">
-              <span class="text-sm font-medium text-blue-800 dark:text-blue-200">
+            <div class="flex items-center gap-2 px-3 py-1 bg-blue-500/10 rounded-lg">
+              <span class="text-sm font-medium text-blue-800 text-blue-300">
                 {MapSet.size(@selected_jobs)} selected
               </span>
               <button
@@ -177,7 +177,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
               <button
                 phx-click="deselect_all"
                 phx-target={@myself}
-                class="text-blue-800 dark:text-blue-200 hover:text-blue-900 dark:hover:text-blue-100"
+                class="text-blue-800 text-blue-300 hover:text-blue-900 hover:text-blue-100"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -196,7 +196,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
       
     <!-- Jobs Table -->
       <%= if @filtered_jobs == [] do %>
-        <div class="text-center py-12 text-gray-600 dark:text-gray-400">
+        <div class="text-center py-12 text-gray-400">
           <svg
             class="mx-auto h-12 w-12 text-gray-400"
             fill="none"
@@ -216,8 +216,8 @@ defmodule PrismaticWeb.JobMonitoringLive do
         </div>
       <% else %>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-800">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-white/[0.03]">
               <tr>
                 <th class="px-3 py-3 text-left">
                   <input
@@ -228,7 +228,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                         else: "select_all"
                     }
                     phx-target={@myself}
-                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    class="rounded border-white/10 text-blue-600 focus:ring-blue-500"
                   />
                 </th>
                 <.sortable_header field={:id} current_sort={@sort_by} order={@sort_order} target={@myself}>
@@ -246,14 +246,14 @@ defmodule PrismaticWeb.JobMonitoringLive do
                 <.sortable_header field={:created_at} current_sort={@sort_by} order={@sort_order} target={@myself}>
                   Created
                 </.sortable_header>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for job <- @filtered_jobs do %>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <tr class="hover:bg-white/5 transition-colors">
                   <td class="px-3 py-4">
                     <input
                       type="checkbox"
@@ -261,19 +261,19 @@ defmodule PrismaticWeb.JobMonitoringLive do
                       phx-click="toggle_select"
                       phx-value-job_id={job.id}
                       phx-target={@myself}
-                      class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      class="rounded border-white/10 text-blue-600 focus:ring-blue-500"
                     />
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <button
                       phx-click="select_job"
                       phx-value-job_id={job.id}
-                      class="font-mono text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                      class="font-mono text-sm text-blue-400 hover:underline"
                     >
                       {String.slice(job.id, 0..7)}
                     </button>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {job.workflow_name || "N/A"}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -286,7 +286,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                       show_eta={false}
                     />
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-400">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                     {format_timestamp(job.created_at)}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -295,7 +295,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                         <button
                           phx-click="pause_job"
                           phx-value-job_id={job.id}
-                          class="text-yellow-600 hover:text-yellow-900 dark:text-yellow-400 dark:hover:text-yellow-300"
+                          class="text-yellow-600 hover:text-yellow-900 text-yellow-400 hover:text-yellow-300"
                           title="Pause"
                         >
                           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -312,7 +312,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                         <button
                           phx-click="resume_job"
                           phx-value-job_id={job.id}
-                          class="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                          class="text-green-600 hover:text-green-900 text-green-400 hover:text-green-300"
                           title="Resume"
                         >
                           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -328,7 +328,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                       <button
                         phx-click="select_job"
                         phx-value-job_id={job.id}
-                        class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                        class="text-blue-600 hover:text-blue-900 text-blue-400 hover:text-blue-300"
                         title="View Details"
                       >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -359,7 +359,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
     <!-- Pagination -->
         <%= if @total_jobs > @per_page do %>
           <div class="mt-4 flex items-center justify-between">
-            <div class="text-sm text-gray-700 dark:text-gray-300">
+            <div class="text-sm text-gray-300">
               Showing <span class="font-medium">{(@page - 1) * @per_page + 1}</span>
               to <span class="font-medium">{min(@page * @per_page, @total_jobs)}</span>
               of <span class="font-medium">{@total_jobs}</span>
@@ -375,7 +375,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
                     if page_num == @page,
                       do: "px-3 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium",
                       else:
-                        "px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm font-medium hover:bg-gray-300 dark:hover:bg-gray-600"
+                        "px-3 py-2 bg-white/10 text-white rounded-lg text-sm font-medium hover:bg-gray-300 hover:bg-white/5"
                   }
                 >
                   {page_num}
@@ -396,7 +396,7 @@ defmodule PrismaticWeb.JobMonitoringLive do
       phx-click="sort"
       phx-value-field={@field}
       phx-target={@target}
-      class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+      class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-white/5"
     >
       <div class="flex items-center gap-2">
         <span>{render_slot(@inner_block)}</span>

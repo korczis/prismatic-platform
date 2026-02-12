@@ -128,7 +128,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   @spec render(term()) :: term()
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="min-h-screen bg-gray-950">
       <!-- Breadcrumbs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <%!-- <.auto_breadcrumb
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
       
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg rounded-lg border border-white/5">
           <nav class="flex gap-x-6 px-6 -mb-px" aria-label="Tabs">
             <.tab_button tab="overview" active_tab={@active_tab} label="Overview" icon="🏠" />
             <.tab_button tab="sessions" active_tab={@active_tab} label="Sessions" icon="🔗" />
@@ -203,9 +203,9 @@ defmodule PrismaticWeb.MCPDashboardLive do
       class={[
         "border-b-2 py-3 px-1 text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center",
         if(@tab == @active_tab,
-          do: "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400",
+          do: "border-indigo-600 text-indigo-600 border-indigo-400 text-indigo-400",
           else:
-            "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300"
+            "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
         )
       ]}
       aria-current={if @tab == @active_tab, do: "page", else: false}
@@ -259,21 +259,21 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Server Capabilities -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Server Capabilities
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <%= for {capability, enabled} <- @server_capabilities do %>
-            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <span class="text-sm font-medium text-gray-900 dark:text-white">
+            <div class="flex items-center justify-between p-3 bg-white/[0.03] rounded-lg">
+              <span class="text-sm font-medium text-white">
                 {String.capitalize(to_string(capability))}
               </span>
               <span class={[
                 "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium",
                 if(enabled,
-                  do: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-                  else: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+                  do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300",
+                  else: "bg-gray-100 text-gray-200 bg-gray-950 text-gray-300"
                 )
               ]}>
                 {if enabled, do: "Enabled", else: "Disabled"}
@@ -291,20 +291,20 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Sessions Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               Active MCP Sessions
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Monitor and manage client connections to the MCP server
             </p>
           </div>
           <button
             type="button"
             phx-click="refresh_data"
-            class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+            class="inline-flex items-center px-3 py-2 border border-white/10 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-300 bg-white/[0.03] hover:bg-white/5"
           >
             <.icon name="hero-arrow-path" class="w-4 h-4 mr-2" /> Refresh
           </button>
@@ -340,61 +340,61 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Sessions Table -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white">Session Details</h4>
+      <div class="bg-white/[0.03] shadow rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/5">
+          <h4 class="text-base font-medium text-white">Session Details</h4>
         </div>
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead class="bg-gray-50 dark:bg-gray-700">
+          <table class="min-w-full divide-y divide-white/5">
+            <thead class="bg-white/[0.03]">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Session
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Client
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Duration
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Requests
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Status
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <tbody class="bg-white/[0.03] divide-y divide-white/5">
               <%= for session <- @active_sessions do %>
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                    <div class="text-sm font-medium text-white">
                       {String.slice(session.id, 0, 12)}...
                     </div>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       {format_timestamp(session.initialized_at)}
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-gray-900 dark:text-white">
+                    <div class="text-sm text-white">
                       {session.client_info.name || "Unknown"}
                     </div>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <div class="text-sm text-gray-400">
                       {session.client_info.version || "N/A"}
                     </div>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {calculate_duration(session.initialized_at)}
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
                     {session.request_count || 0}
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 bg-green-500/10 text-green-300">
                       Active
                     </span>
                   </td>
@@ -402,7 +402,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
                     <button
                       phx-click="terminate_session"
                       phx-value-session_id={session.id}
-                      class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                      class="text-red-600 hover:text-red-900 text-red-400 hover:text-red-300"
                     >
                       Terminate
                     </button>
@@ -422,11 +422,11 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Tools Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           MCP Tools Registry
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Available tools for MCP clients with execution capabilities
         </p>
         
@@ -462,24 +462,24 @@ defmodule PrismaticWeb.MCPDashboardLive do
     <!-- Tools Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <%= for tool <- @available_tools do %>
-          <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+          <div class="bg-white/[0.03] shadow rounded-lg p-6 border border-white/5">
             <div class="flex items-start justify-between">
               <div class="flex-1">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white">
+                <h4 class="text-lg font-medium text-white">
                   {tool.name}
                 </h4>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-400 mt-1">
                   {tool.description}
                 </p>
               </div>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300">
                 {tool.category || "General"}
               </span>
             </div>
             
     <!-- Tool Actions -->
             <div class="mt-4 flex items-center justify-between">
-              <div class="text-xs text-gray-500 dark:text-gray-400">
+              <div class="text-xs text-gray-400">
                 Executed: {tool.execution_count || 0} times
               </div>
               <button
@@ -501,11 +501,11 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Introspection Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           BEAM VM Introspection
         </h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           Deep introspection capabilities for the Elixir/BEAM virtual machine
         </p>
         
@@ -535,19 +535,19 @@ defmodule PrismaticWeb.MCPDashboardLive do
     <!-- Introspection Tools -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Module Analysis -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h4 class="text-base font-medium text-white mb-4">
             Module Analysis
           </h4>
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label class="block text-sm font-medium text-gray-300">
                 Module Name
               </label>
               <input
                 type="text"
                 placeholder="e.g., Prismatic.Blackboard"
-                class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
             <button
@@ -560,19 +560,19 @@ defmodule PrismaticWeb.MCPDashboardLive do
         </div>
         
     <!-- Process Inspector -->
-        <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-          <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+        <div class="bg-white/[0.03] shadow rounded-lg p-6">
+          <h4 class="text-base font-medium text-white mb-4">
             Process Inspector
           </h4>
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label class="block text-sm font-medium text-gray-300">
                 Process PID or Name
               </label>
               <input
                 type="text"
                 placeholder="e.g., Prismatic.Blackboard"
-                class="mt-1 block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                class="mt-1 block w-full border-white/10 bg-white/5 text-white rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
             <button
@@ -593,20 +593,20 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Events Header -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white">
+            <h3 class="text-lg leading-6 font-medium text-white">
               MCP Event Stream
             </h3>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 text-sm text-gray-400">
               Real-time monitoring of MCP server events and activities
             </p>
           </div>
           <div class="flex items-center space-x-4">
             <div class="flex items-center">
               <div class="h-3 w-3 rounded-full bg-green-500 animate-pulse mr-2"></div>
-              <span class="text-sm text-gray-500 dark:text-gray-400">Live</span>
+              <span class="text-sm text-gray-400">Live</span>
             </div>
           </div>
         </div>
@@ -641,27 +641,27 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Event Stream -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h4 class="text-base font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h4 class="text-base font-medium text-white mb-4">
           Live Event Stream
         </h4>
         <div class="space-y-3 max-h-96 overflow-y-auto">
           <%= for event <- Enum.take(@recent_events, 20) do %>
-            <div class="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div class="flex items-start space-x-3 p-3 bg-white/[0.03] rounded-lg">
               <div class="flex-shrink-0">
-                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-                  <span class="text-sm font-medium text-blue-600 dark:text-blue-400">E</span>
+                <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
+                  <span class="text-sm font-medium text-blue-400">E</span>
                 </span>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-gray-900 dark:text-white">
+                <p class="text-sm font-medium text-white">
                   {event.type}: {event.method || event.action}
                 </p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
+                <p class="text-sm text-gray-400">
                   {event.description || "No description"}
                 </p>
               </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500">
+              <div class="text-xs text-gray-500">
                 {format_timestamp(event.timestamp)}
               </div>
             </div>
@@ -677,8 +677,8 @@ defmodule PrismaticWeb.MCPDashboardLive do
     ~H"""
     <div class="space-y-6">
       <!-- Performance Overview -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           MCP Gateway Performance Metrics
         </h3>
         
@@ -712,38 +712,38 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Client Metrics -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Client Operation Metrics
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Execute Tool -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Tool Execution
             </h4>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                <span class="text-xs text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-white">
                   {Map.get(@gateway_metrics.client.execute_tool, :total, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
-                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                <span class="text-xs text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-400">
                   {Map.get(@gateway_metrics.client.execute_tool, :success, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
-                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                <span class="text-xs text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-400">
                   {Map.get(@gateway_metrics.client.execute_tool, :error, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
-                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <span class="text-xs text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-400">
                   {Map.get(@gateway_metrics.client.execute_tool, :avg_duration_ms, 0)}ms
                 </span>
               </div>
@@ -751,32 +751,32 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- List Tools -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Tool List Requests
             </h4>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                <span class="text-xs text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-white">
                   {Map.get(@gateway_metrics.client.list_tools, :total, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
-                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                <span class="text-xs text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-400">
                   {Map.get(@gateway_metrics.client.list_tools, :success, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
-                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                <span class="text-xs text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-400">
                   {Map.get(@gateway_metrics.client.list_tools, :error, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
-                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <span class="text-xs text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-400">
                   {Map.get(@gateway_metrics.client.list_tools, :avg_duration_ms, 0)}ms
                 </span>
               </div>
@@ -784,32 +784,32 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- Describe -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Server Description
             </h4>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                <span class="text-xs text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-white">
                   {Map.get(@gateway_metrics.client.describe, :total, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
-                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                <span class="text-xs text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-400">
                   {Map.get(@gateway_metrics.client.describe, :success, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
-                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                <span class="text-xs text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-400">
                   {Map.get(@gateway_metrics.client.describe, :error, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
-                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <span class="text-xs text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-400">
                   {Map.get(@gateway_metrics.client.describe, :avg_duration_ms, 0)}ms
                 </span>
               </div>
@@ -819,44 +819,44 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Worker Metrics -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Worker Pool & Circuit Breaker
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <!-- HTTP Worker Metrics -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               HTTP Worker Requests
             </h4>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Total Requests</span>
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">
+                <span class="text-xs text-gray-400">Total Requests</span>
+                <span class="text-sm font-semibold text-white">
                   {Map.get(@gateway_metrics.worker.requests, :total, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Success</span>
-                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                <span class="text-xs text-gray-400">Success</span>
+                <span class="text-sm font-semibold text-green-400">
                   {Map.get(@gateway_metrics.worker.requests, :success, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Errors</span>
-                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                <span class="text-xs text-gray-400">Errors</span>
+                <span class="text-sm font-semibold text-red-400">
                   {Map.get(@gateway_metrics.worker.requests, :error, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Circuit Open</span>
-                <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                <span class="text-xs text-gray-400">Circuit Open</span>
+                <span class="text-sm font-semibold text-yellow-400">
                   {Map.get(@gateway_metrics.worker.requests, :circuit_open, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Avg Duration</span>
-                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <span class="text-xs text-gray-400">Avg Duration</span>
+                <span class="text-sm font-semibold text-blue-400">
                   {Map.get(@gateway_metrics.worker.requests, :avg_duration_ms, 0)}ms
                 </span>
               </div>
@@ -864,26 +864,26 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           
     <!-- Circuit Breaker Status -->
-          <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <div class="bg-white/[0.03] rounded-lg p-4">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Circuit Breaker Events
             </h4>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Success Events</span>
-                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                <span class="text-xs text-gray-400">Success Events</span>
+                <span class="text-sm font-semibold text-green-400">
                   {Map.get(@gateway_metrics.worker.circuit_breaker, :success, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Failure Events</span>
-                <span class="text-sm font-semibold text-red-600 dark:text-red-400">
+                <span class="text-xs text-gray-400">Failure Events</span>
+                <span class="text-sm font-semibold text-red-400">
                   {Map.get(@gateway_metrics.worker.circuit_breaker, :failure, 0)}
                 </span>
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-xs text-gray-600 dark:text-gray-400">Circuit Opens</span>
-                <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                <span class="text-xs text-gray-400">Circuit Opens</span>
+                <span class="text-sm font-semibold text-yellow-400">
                   {Map.get(@gateway_metrics.worker.circuit_breaker, :open, 0)}
                 </span>
               </div>
@@ -893,8 +893,8 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Cache Metrics -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Cache Performance
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -926,25 +926,25 @@ defmodule PrismaticWeb.MCPDashboardLive do
         
     <!-- Cache by Type -->
         <div class="mt-6">
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <h4 class="text-sm font-medium text-gray-300 mb-3">
             Cache Performance by Type
           </h4>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <%= for {type, stats} <- Map.get(@gateway_metrics.cache, :by_type, %{}) do %>
-              <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                <h5 class="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+              <div class="bg-white/[0.03] rounded-lg p-4">
+                <h5 class="text-xs font-medium text-gray-400 mb-2">
                   {String.capitalize(to_string(type))}
                 </h5>
                 <div class="space-y-1">
                   <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-500 dark:text-gray-400">Hits</span>
-                    <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                    <span class="text-xs text-gray-400">Hits</span>
+                    <span class="text-sm font-semibold text-green-400">
                       {Map.get(stats, :hits, 0)}
                     </span>
                   </div>
                   <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-500 dark:text-gray-400">Misses</span>
-                    <span class="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
+                    <span class="text-xs text-gray-400">Misses</span>
+                    <span class="text-sm font-semibold text-yellow-400">
                       {Map.get(stats, :misses, 0)}
                     </span>
                   </div>
@@ -956,8 +956,8 @@ defmodule PrismaticWeb.MCPDashboardLive do
       </div>
       
     <!-- Discovery Metrics -->
-      <div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+      <div class="bg-white/[0.03] shadow rounded-lg p-6">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           Instance Discovery & Health
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1010,7 +1010,7 @@ defmodule PrismaticWeb.MCPDashboardLive do
   # MCP Stat Card Component
   defp mcp_stat_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 overflow-hidden shadow rounded-lg">
+    <div class="bg-white/[0.03] overflow-hidden shadow rounded-lg">
       <div class="p-5">
         <div class="flex items-center">
           <div class="flex-shrink-0">
@@ -1018,25 +1018,25 @@ defmodule PrismaticWeb.MCPDashboardLive do
           </div>
           <div class="ml-5 w-0 flex-1">
             <dl>
-              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
+              <dt class="text-sm font-medium text-gray-400 truncate">
                 {@title}
               </dt>
               <dd class={[
                 "text-lg font-medium",
                 case @color do
-                  "green" -> "text-green-600 dark:text-green-400"
-                  "blue" -> "text-blue-600 dark:text-blue-400"
-                  "purple" -> "text-purple-600 dark:text-purple-400"
-                  "yellow" -> "text-yellow-600 dark:text-yellow-400"
-                  "indigo" -> "text-indigo-600 dark:text-indigo-400"
-                  "red" -> "text-red-600 dark:text-red-400"
-                  _ -> "text-gray-900 dark:text-white"
+                  "green" -> "text-green-400"
+                  "blue" -> "text-blue-400"
+                  "purple" -> "text-purple-400"
+                  "yellow" -> "text-yellow-400"
+                  "indigo" -> "text-indigo-400"
+                  "red" -> "text-red-400"
+                  _ -> "text-white"
                 end
               ]}>
                 {@value}
               </dd>
               <%= if Map.get(assigns, :subtitle) do %>
-                <dd class="text-sm text-gray-500 dark:text-gray-400">
+                <dd class="text-sm text-gray-400">
                   {@subtitle}
                 </dd>
               <% end %>
@@ -1051,14 +1051,14 @@ defmodule PrismaticWeb.MCPDashboardLive do
   # Activity Card Component
   defp activity_card(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 shadow rounded-lg">
+    <div class="bg-white/[0.03] shadow rounded-lg">
       <div class="p-6">
-        <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">
+        <h3 class="text-lg leading-6 font-medium text-white mb-4">
           {@title}
         </h3>
         <div class="space-y-3 max-h-64 overflow-y-auto">
           <%= if Enum.empty?(@items) do %>
-            <div class="text-gray-500 dark:text-gray-400 text-sm italic">
+            <div class="text-gray-400 text-sm italic">
               No recent activity
             </div>
           <% else %>
@@ -1074,21 +1074,21 @@ defmodule PrismaticWeb.MCPDashboardLive do
 
   defp activity_item(assigns) do
     ~H"""
-    <div class="flex items-center space-x-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-700">
+    <div class="flex items-center space-x-3 p-2 rounded-lg bg-white/[0.03]">
       <div class="flex-shrink-0">
-        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900">
-          <span class="text-sm font-medium text-blue-600 dark:text-blue-400">A</span>
+        <span class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-blue-500/10">
+          <span class="text-sm font-medium text-blue-400">A</span>
         </span>
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+        <p class="text-sm font-medium text-white truncate">
           Activity Item
         </p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-sm text-gray-400">
           Description
         </p>
       </div>
-      <div class="text-xs text-gray-400 dark:text-gray-500">
+      <div class="text-xs text-gray-500">
         Now
       </div>
     </div>

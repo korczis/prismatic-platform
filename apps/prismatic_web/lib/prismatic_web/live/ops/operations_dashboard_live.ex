@@ -294,24 +294,24 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={Map.get(assigns, :current_scope)} current_user={@current_user}>
-      <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-slate-900">
+      <div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 from-gray-950 to-slate-900">
         <!-- Header with Real-time Status -->
-        <div class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="bg-white/[0.03] shadow-lg border-b border-white/5">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
               <div class="flex items-center space-x-4">
                 <.link
                   navigate="/ops"
-                  class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  class="text-gray-500 hover:text-gray-400 hover:text-gray-200"
                 >
                   <.icon name="hero-arrow-left" class="h-5 w-5" />
                 </.link>
                 <div class="flex items-center space-x-3">
                   <.icon
                     name="hero-chart-bar-square"
-                    class="h-8 w-8 text-blue-600 dark:text-blue-400"
+                    class="h-8 w-8 text-blue-400"
                   />
-                  <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  <h1 class="text-2xl font-bold text-white">
                     Operations Dashboard
                   </h1>
                   <div class="flex items-center space-x-2">
@@ -320,7 +320,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                       if(@auto_refresh, do: "bg-green-500 animate-pulse", else: "bg-gray-400")
                     ]}>
                     </div>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                    <span class="text-sm text-gray-400">
                       {if @auto_refresh, do: "Live", else: "Paused"}
                     </span>
                   </div>
@@ -329,7 +329,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               
     <!-- Dashboard Controls -->
               <div class="flex items-center space-x-4">
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   Last updated: {format_datetime(@last_updated)}
                 </div>
 
@@ -339,9 +339,9 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                     "inline-flex items-center px-3 py-2 border text-sm font-medium rounded-md transition-colors",
                     if(@auto_refresh,
                       do:
-                        "border-green-300 text-green-700 bg-green-50 hover:bg-green-100 dark:bg-green-900 dark:text-green-200 dark:border-green-700",
+                        "border-green-300 text-green-700 bg-green-50 hover:bg-green-500/10 text-green-300 border-green-700",
                       else:
-                        "border-gray-300 text-gray-700 bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600"
+                        "border-white/10 text-gray-300 bg-gray-50 hover:bg-white/5 text-gray-300 border-white/5"
                     )
                   ]}
                 >
@@ -354,7 +354,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
                 <button
                   phx-click="refresh_dashboard"
-                  class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+                  class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 bg-blue-500 hover:bg-blue-600"
                 >
                   <.icon name="hero-arrow-path" class="h-4 w-4 mr-2" /> Refresh
                 </button>
@@ -420,24 +420,24 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: System Health Heatmap
   defp system_health_heatmap(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 h-full">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 h-full">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+          <h3 class="text-lg font-semibold text-white flex items-center">
             <.icon name="hero-heart" class="h-5 w-5 mr-2 text-red-500" /> System Health Heatmap
           </h3>
           <div class="flex space-x-2">
             <div class="flex items-center space-x-1">
               <div class="w-3 h-3 bg-green-500 rounded"></div>
-              <span class="text-xs text-gray-600 dark:text-gray-400">Healthy</span>
+              <span class="text-xs text-gray-400">Healthy</span>
             </div>
             <div class="flex items-center space-x-1">
               <div class="w-3 h-3 bg-yellow-500 rounded"></div>
-              <span class="text-xs text-gray-600 dark:text-gray-400">Warning</span>
+              <span class="text-xs text-gray-400">Warning</span>
             </div>
             <div class="flex items-center space-x-1">
               <div class="w-3 h-3 bg-red-500 rounded"></div>
-              <span class="text-xs text-gray-600 dark:text-gray-400">Critical</span>
+              <span class="text-xs text-gray-400">Critical</span>
             </div>
           </div>
         </div>
@@ -451,7 +451,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           <%= for {service, status} <- @system_health do %>
             <div
               class={[
-                "w-12 h-12 rounded-lg border-2 border-white dark:border-gray-700 cursor-pointer transition-all duration-200 hover:scale-105",
+                "w-12 h-12 rounded-lg border-2 border-white border-white/5 cursor-pointer transition-all duration-200 hover:scale-105",
                 health_status_color(status.health)
               ]}
               title={"#{service}: #{status.health}"}
@@ -470,24 +470,24 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         </div>
         
     <!-- Health Summary Stats -->
-        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/5">
           <div class="text-center">
             <div class="text-2xl font-bold text-green-600">
               {@system_health |> Enum.count(fn {_, s} -> s.health == :healthy end)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Healthy Services</div>
+            <div class="text-sm text-gray-400">Healthy Services</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-yellow-600">
               {@system_health |> Enum.count(fn {_, s} -> s.health == :warning end)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Warning Services</div>
+            <div class="text-sm text-gray-400">Warning Services</div>
           </div>
           <div class="text-center">
             <div class="text-2xl font-bold text-red-600">
               {@system_health |> Enum.count(fn {_, s} -> s.health == :critical end)}
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Critical Services</div>
+            <div class="text-sm text-gray-400">Critical Services</div>
           </div>
         </div>
       </div>
@@ -498,17 +498,17 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Active Incidents Panel
   defp active_incidents_panel(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 h-full">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 h-full">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+          <h3 class="text-lg font-semibold text-white flex items-center">
             <.icon name="hero-exclamation-triangle" class="h-5 w-5 mr-2 text-red-600" /> Active Incidents
           </h3>
           <span class={[
             "px-3 py-1 text-xs font-medium rounded-full",
             if(@incidents != [],
-              do: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-              else: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+              do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300",
+              else: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
             )
           ]}>
             {length(@incidents)} Active
@@ -523,8 +523,8 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           <% else %>
             <div class="text-center py-8">
               <.icon name="hero-check-circle" class="h-12 w-12 mx-auto mb-4 text-green-500" />
-              <p class="text-gray-500 dark:text-gray-400">No active incidents</p>
-              <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">All systems operational</p>
+              <p class="text-gray-400">No active incidents</p>
+              <p class="text-sm text-gray-500 mt-1">All systems operational</p>
             </div>
           <% end %>
         </div>
@@ -538,11 +538,11 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     ~H"""
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <%= for kpi <- @kpi_metrics do %>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5 p-6">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">{kpi.label}</p>
-              <p class="text-2xl font-bold text-gray-900 dark:text-white">{format_kpi_value(kpi)}</p>
+              <p class="text-sm font-medium text-gray-400">{kpi.label}</p>
+              <p class="text-2xl font-bold text-white">{format_kpi_value(kpi)}</p>
             </div>
             <div class={["p-3 rounded-full", kpi_background_color(kpi.trend)]}>
               <.icon name={kpi.icon} class="h-6 w-6 text-white" />
@@ -551,7 +551,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
           <div class="mt-4 flex items-center">
             <.trend_indicator trend={kpi.trend} />
-            <span class="text-sm text-gray-600 dark:text-gray-400 ml-2">
+            <span class="text-sm text-gray-400 ml-2">
               {kpi.change_description}
             </span>
           </div>
@@ -576,10 +576,10 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Operations Queue Viewer
   defp ops_queue_viewer(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
+          <h3 class="text-lg font-semibold text-white flex items-center">
             <.icon name="hero-queue-list" class="h-5 w-5 mr-2 text-blue-600" /> Operations Queue
           </h3>
           <div class="flex items-center space-x-3">
@@ -591,7 +591,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
             </span>
             <button
               phx-click={if @queue_status == :active, do: "pause_queue", else: "resume_queue"}
-              class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+              class="p-2 text-gray-400 hover:text-gray-600 hover:text-gray-300"
             >
               <.icon
                 name={if @queue_status == :active, do: "hero-pause", else: "hero-play"}
@@ -608,25 +608,25 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         >
           <%= for {operation, index} <- Enum.with_index(@queue) do %>
             <div
-              class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border-l-4 border-blue-500"
+              class="flex items-center justify-between p-4 bg-white/[0.03] rounded-lg border-l-4 border-blue-500"
               data-operation-id={operation.id}
               data-index={index}
               draggable="true"
             >
               <div class="flex items-center space-x-3">
-                <div class="text-sm font-mono text-gray-500 dark:text-gray-400">
+                <div class="text-sm font-mono text-gray-400">
                   #{index + 1}
                 </div>
-                <.icon name={operation.icon} class="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <.icon name={operation.icon} class="h-5 w-5 text-blue-400" />
                 <div>
-                  <div class="font-medium text-gray-900 dark:text-white">{operation.name}</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">{operation.description}</div>
+                  <div class="font-medium text-white">{operation.name}</div>
+                  <div class="text-sm text-gray-400">{operation.description}</div>
                 </div>
               </div>
 
               <div class="flex items-center space-x-3">
                 <.operation_status_badge status={operation.status} />
-                <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-xs text-gray-400">
                   ETA: {operation.estimated_duration || "~"}
                 </div>
                 <.icon name="hero-bars-3" class="h-4 w-4 text-gray-400 cursor-move" />
@@ -642,9 +642,9 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Resource Allocation Console
   defp resource_allocation_console(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+        <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-cpu-chip" class="h-5 w-5 mr-2 text-purple-600" /> Resource Allocation
         </h3>
 
@@ -652,12 +652,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           <!-- CPU Allocation -->
           <div>
             <div class="flex justify-between mb-2">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">CPU Usage</span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm font-medium text-gray-300">CPU Usage</span>
+              <span class="text-sm text-gray-400">
                 {format_percentage(@resource_usage.cpu_percentage)}%
               </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
+            <div class="w-full bg-white/10 rounded-full h-3">
               <div
                 class="bg-blue-600 h-3 rounded-full transition-all duration-300"
                 style={"width: #{@resource_usage.cpu_percentage}%"}
@@ -669,12 +669,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <!-- Memory Allocation -->
           <div>
             <div class="flex justify-between mb-2">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Memory Usage</span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm font-medium text-gray-300">Memory Usage</span>
+              <span class="text-sm text-gray-400">
                 {format_bytes(@resource_usage.memory_used)} / {format_bytes(@resource_usage.memory_total)}
               </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
+            <div class="w-full bg-white/10 rounded-full h-3">
               <div
                 class="bg-green-600 h-3 rounded-full transition-all duration-300"
                 style={"width: #{@resource_usage.memory_percentage}%"}
@@ -686,12 +686,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <!-- Storage Usage -->
           <div>
             <div class="flex justify-between mb-2">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Storage Usage</span>
-              <span class="text-sm text-gray-500 dark:text-gray-400">
+              <span class="text-sm font-medium text-gray-300">Storage Usage</span>
+              <span class="text-sm text-gray-400">
                 {format_percentage(@resource_usage.storage_percentage)}%
               </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3">
+            <div class="w-full bg-white/10 rounded-full h-3">
               <div
                 class="bg-yellow-600 h-3 rounded-full transition-all duration-300"
                 style={"width: #{@resource_usage.storage_percentage}%"}
@@ -702,7 +702,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           
     <!-- Resource Allocation Chart -->
           <div class="mt-6">
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Resource Distribution
             </h4>
             <canvas
@@ -716,14 +716,14 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           
     <!-- Active Operations by Category -->
           <div>
-            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h4 class="text-sm font-medium text-gray-300 mb-3">
               Active Operations by Category
             </h4>
             <div class="grid grid-cols-2 gap-3">
               <%= for {category, count} <- @active_operations do %>
-                <div class="text-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white">{count}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                <div class="text-center p-3 bg-white/[0.03] rounded-lg">
+                  <div class="text-lg font-bold text-white">{count}</div>
+                  <div class="text-xs text-gray-400">
                     {category |> to_string() |> String.replace("_", " ") |> String.capitalize()}
                   </div>
                 </div>
@@ -739,21 +739,21 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Cost & Quota Monitor
   defp cost_quota_monitor(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+        <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-currency-dollar" class="h-5 w-5 mr-2 text-green-600" /> Cost & Quota Monitor
         </h3>
         
     <!-- Budget Overview -->
         <div class="mb-6">
           <div class="flex justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Monthly Budget</span>
-            <span class="text-sm text-gray-500 dark:text-gray-400">
+            <span class="text-sm font-medium text-gray-300">Monthly Budget</span>
+            <span class="text-sm text-gray-400">
               ${@cost_data.current_spend} / ${@cost_data.budget_limit}
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-4">
+          <div class="w-full bg-white/10 rounded-full h-4">
             <div
               class={[
                 "h-4 rounded-full transition-all duration-300",
@@ -765,14 +765,14 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
           </div>
 
           <%= if @cost_data.usage_percentage > 80 do %>
-            <div class="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900 border border-yellow-200 dark:border-yellow-700 rounded-lg">
+            <div class="mt-3 p-3 bg-yellow-50 bg-yellow-500/10 border border-yellow-200 border-yellow-700 rounded-lg">
               <div class="flex items-start">
                 <.icon name="hero-exclamation-triangle" class="h-5 w-5 text-yellow-600 mt-0.5 mr-3" />
                 <div>
-                  <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                  <p class="text-sm font-medium text-yellow-300">
                     Budget Alert
                   </p>
-                  <p class="text-xs text-yellow-700 dark:text-yellow-300 mt-1">
+                  <p class="text-xs text-yellow-300 mt-1">
                     You've used {format_percentage(@cost_data.usage_percentage)}% of your monthly budget
                   </p>
                 </div>
@@ -783,7 +783,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         
     <!-- Cost Breakdown Chart -->
         <div class="mb-6">
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Cost Breakdown</h4>
+          <h4 class="text-sm font-medium text-gray-300 mb-3">Cost Breakdown</h4>
           <canvas
             id="cost-breakdown-chart"
             phx-hook="CostTrendChart"
@@ -795,19 +795,19 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         
     <!-- Quota Usage -->
         <div>
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Quota Usage</h4>
+          <h4 class="text-sm font-medium text-gray-300 mb-3">Quota Usage</h4>
           <div class="grid grid-cols-2 gap-4">
             <%= for {quota_type, usage} <- @cost_data.quota_usage do %>
-              <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div class="p-3 bg-white/[0.03] rounded-lg">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <span class="text-sm font-medium text-gray-300">
                     {quota_type |> to_string() |> String.capitalize()}
                   </span>
-                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                  <span class="text-xs text-gray-400">
                     {format_percentage(usage.percentage)}%
                   </span>
                 </div>
-                <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                <div class="w-full bg-white/10 rounded-full h-2">
                   <div
                     class={[
                       "h-2 rounded-full transition-all duration-300",
@@ -817,7 +817,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                   >
                   </div>
                 </div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <div class="text-xs text-gray-400 mt-1">
                   {usage.used} / {usage.limit}
                 </div>
               </div>
@@ -832,16 +832,16 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
   # Dashboard Component: Compliance Snapshot
   defp compliance_snapshot(assigns) do
     ~H"""
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="bg-white/[0.03] rounded-lg shadow-lg border border-white/5">
       <div class="p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+        <h3 class="text-lg font-semibold text-white mb-6 flex items-center">
           <.icon name="hero-shield-check" class="h-5 w-5 mr-2 text-green-600" /> Compliance Snapshot
         </h3>
         
     <!-- Overall Compliance Score -->
-        <div class="text-center p-6 bg-gray-50 dark:bg-gray-700 rounded-lg mb-6">
+        <div class="text-center p-6 bg-white/[0.03] rounded-lg mb-6">
           <div class="text-4xl font-bold text-green-600">{@compliance_data.overall_score}%</div>
-          <div class="text-sm text-gray-600 dark:text-gray-400">Overall Compliance Score</div>
+          <div class="text-sm text-gray-400">Overall Compliance Score</div>
           <canvas
             id="compliance-gauge"
             phx-hook="ComplianceGauge"
@@ -854,17 +854,17 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <!-- Compliance Categories -->
         <div class="space-y-3 mb-6">
           <%= for category <- @compliance_data.categories do %>
-            <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+            <div class="flex items-center justify-between p-3 border border-white/5 rounded-lg">
               <div class="flex items-center space-x-3">
                 <.compliance_status_icon status={category.status} />
                 <div>
-                  <div class="font-medium text-gray-900 dark:text-white">{category.name}</div>
-                  <div class="text-sm text-gray-500 dark:text-gray-400">{category.description}</div>
+                  <div class="font-medium text-white">{category.name}</div>
+                  <div class="text-sm text-gray-400">{category.description}</div>
                 </div>
               </div>
               <div class="text-right">
-                <div class="text-sm font-medium text-gray-900 dark:text-white">{category.score}%</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{category.last_audit}</div>
+                <div class="text-sm font-medium text-white">{category.score}%</div>
+                <div class="text-xs text-gray-400">{category.last_audit}</div>
               </div>
             </div>
           <% end %>
@@ -872,17 +872,17 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         
     <!-- Recent Audit Events -->
         <div>
-          <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+          <h4 class="text-sm font-medium text-gray-300 mb-3">
             Recent Audit Events
           </h4>
           <div class="space-y-2 max-h-40 overflow-y-auto">
             <%= for event <- Enum.take(@recent_events, 5) do %>
-              <div class="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-700 rounded">
+              <div class="flex items-center justify-between p-2 bg-white/[0.03] rounded">
                 <div class="flex items-center space-x-2">
                   <.audit_event_icon type={event.event_type} />
-                  <span class="text-sm text-gray-700 dark:text-gray-300">{event.description}</span>
+                  <span class="text-sm text-gray-300">{event.description}</span>
                 </div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-xs text-gray-400">
                   {format_relative_time(event.timestamp)}
                 </span>
               </div>
@@ -905,12 +905,12 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <div class="flex-1">
           <div class="flex items-center space-x-2 mb-2">
             <.severity_badge severity={@incident.severity} />
-            <span class="text-xs text-gray-500 dark:text-gray-400">#{@incident.id}</span>
+            <span class="text-xs text-gray-400">#{@incident.id}</span>
           </div>
-          <h4 class="font-medium text-gray-900 dark:text-white text-sm">{@incident.title}</h4>
-          <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{@incident.description}</p>
+          <h4 class="font-medium text-white text-sm">{@incident.title}</h4>
+          <p class="text-xs text-gray-400 mt-1">{@incident.description}</p>
         </div>
-        <div class="text-xs text-gray-500 dark:text-gray-400">
+        <div class="text-xs text-gray-400">
           {format_relative_time(@incident.created_at)}
         </div>
       </div>
@@ -919,7 +919,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       <%= if @incident.sla_deadline do %>
         <div class="mb-3">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-gray-500 dark:text-gray-400">SLA Deadline:</span>
+            <span class="text-gray-400">SLA Deadline:</span>
             <span class={[
               "font-medium",
               sla_status_color(@incident.sla_status)
@@ -927,7 +927,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
               {format_sla_countdown(@incident.sla_deadline)}
             </span>
           </div>
-          <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1 mt-1">
+          <div class="w-full bg-white/10 rounded-full h-1 mt-1">
             <div
               class={[
                 "h-1 rounded-full transition-all duration-300",
@@ -945,21 +945,21 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
         <button
           phx-click="acknowledge_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-200"
+          class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200 bg-blue-500/10 text-blue-300"
         >
           Acknowledge
         </button>
         <button
           phx-click="escalate_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200 dark:bg-yellow-900 dark:text-yellow-200"
+          class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200 bg-yellow-500/10 text-yellow-300"
         >
           Escalate
         </button>
         <button
           phx-click="resolve_incident"
           phx-value-incident_id={@incident.id}
-          class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded hover:bg-green-200 dark:bg-green-900 dark:text-green-200"
+          class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded hover:bg-green-200 bg-green-500/10 text-green-300"
         >
           Resolve
         </button>
@@ -973,11 +973,11 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
     <span class={[
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @severity do
-        :critical -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-        :high -> "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-        :medium -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-        :low -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+        :critical -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+        :high -> "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+        :medium -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+        :low -> "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+        _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
       end
     ]}>
       <.icon name={severity_icon(@severity)} class="h-3 w-3 mr-1" />
@@ -992,19 +992,19 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
       "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
       case @status do
         :completed ->
-          "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+          "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
         :in_progress ->
-          "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 animate-pulse"
+          "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300 animate-pulse"
 
         :failed ->
-          "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+          "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
         :pending ->
-          "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
 
         _ ->
-          "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+          "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
       end
     ]}>
       {String.capitalize(to_string(@status))}
@@ -1486,11 +1486,11 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   defp incident_border_color(severity) do
     case severity do
-      :critical -> "border-red-500 bg-red-50 dark:bg-red-900"
-      :high -> "border-orange-500 bg-orange-50 dark:bg-orange-900"
-      :medium -> "border-yellow-500 bg-yellow-50 dark:bg-yellow-900"
-      :low -> "border-blue-500 bg-blue-50 dark:bg-blue-900"
-      _ -> "border-gray-300 bg-gray-50 dark:bg-gray-700"
+      :critical -> "border-red-500 bg-red-50 bg-red-500/10"
+      :high -> "border-orange-500 bg-orange-50 bg-orange-500/10"
+      :medium -> "border-yellow-500 bg-yellow-50 bg-yellow-500/10"
+      :low -> "border-blue-500 bg-blue-50 bg-blue-500/10"
+      _ -> "border-white/10 bg-white/[0.03]"
     end
   end
 
@@ -1524,10 +1524,10 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
 
   defp queue_status_color(status) do
     case status do
-      :active -> "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      :paused -> "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-      :error -> "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-      _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+      :active -> "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+      :paused -> "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+      :error -> "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
+      _ -> "bg-gray-100 text-gray-200 bg-gray-950 text-gray-200"
     end
   end
 

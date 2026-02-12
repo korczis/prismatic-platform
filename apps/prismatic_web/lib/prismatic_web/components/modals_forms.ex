@@ -86,7 +86,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           <div
             id={"#{@id}-container"}
             class={[
-              "relative transform overflow-hidden rounded-lg bg-white dark:bg-gray-800 text-left shadow-xl transition-all sm:my-8 w-full",
+              "relative transform overflow-hidden rounded-lg bg-white/[0.03] text-left shadow-xl transition-all sm:my-8 w-full",
               modal_size_class(@size)
             ]}
             phx-click-away={@closable && JS.exec("data-cancel", to: "##{@id}")}
@@ -94,16 +94,16 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
             phx-key="escape"
           >
             <!-- Header -->
-            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4 border-b border-white/5">
               <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                <h3 class="text-lg font-semibold text-white">
                   {@title}
                 </h3>
                 <%= if @closable do %>
                   <button
                     phx-click={JS.exec("data-cancel", to: "##{@id}")}
                     type="button"
-                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white transition-colors duration-200"
+                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-white rounded-lg text-sm p-1.5 ml-auto inline-flex items-center hover:bg-white/5 hover:text-white transition-colors duration-200"
                   >
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -126,13 +126,13 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
             
     <!-- Footer -->
             <%= if @footer do %>
-              <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
+              <div class="px-6 py-4 bg-white/[0.03] border-t border-white/5">
                 <div class="flex items-center justify-end space-x-3">
                   <%= if @closable do %>
                     <button
                       phx-click={JS.exec("data-cancel", to: "##{@id}")}
                       type="button"
-                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700 transition-colors duration-200"
+                      class="px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5 focus:ring-4 focus:ring-gray-200 bg-white/[0.03] text-gray-400 border-white/5 hover:bg-white/5 hover:text-white focus:ring-white/10 transition-colors duration-200"
                     >
                       Cancel
                     </button>
@@ -170,14 +170,14 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         <div class={[
           "mx-auto flex items-center justify-center h-12 w-12 rounded-full mb-4",
           if @danger do
-            "bg-red-100 dark:bg-red-900"
+            "bg-red-500/10"
           else
-            "bg-blue-100 dark:bg-blue-900"
+            "bg-blue-500/10"
           end
         ]}>
           <%= if @danger do %>
             <svg
-              class="h-6 w-6 text-red-600 dark:text-red-400"
+              class="h-6 w-6 text-red-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -191,7 +191,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
             </svg>
           <% else %>
             <svg
-              class="h-6 w-6 text-blue-600 dark:text-blue-400"
+              class="h-6 w-6 text-blue-400"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -205,7 +205,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
             </svg>
           <% end %>
         </div>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+        <p class="text-sm text-gray-400 mb-6">
           {@message}
         </p>
       </div>
@@ -217,9 +217,9 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           class={[
             "px-4 py-2 text-sm font-medium rounded-lg focus:ring-4 transition-colors duration-200",
             if @danger do
-              "text-white bg-red-600 hover:bg-red-700 focus:ring-red-300 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
+              "text-white bg-red-600 hover:bg-red-700 focus:ring-red-300 bg-red-600 hover:bg-red-700 focus:ring-red-800"
             else
-              "text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+              "text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
             end
           ]}
         >
@@ -308,11 +308,11 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           required={@required}
           disabled={@disabled}
           readonly={@readonly}
-          class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+          class="w-4 h-4 text-indigo-600 bg-white/5 border-white/10 rounded focus:ring-indigo-500 focus:ring-indigo-600 ring-offset-gray-950 focus:ring-2 bg-white/5 border-white/5"
           {@rest}
         />
         <%= if @label do %>
-          <label for={@id} class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+          <label for={@id} class="ml-2 text-sm font-medium text-white text-gray-300">
             {@label}
             <%= if @required do %>
               <span class="text-red-500">*</span>
@@ -337,7 +337,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         multiple={@multiple}
         required={@required}
         disabled={@disabled}
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+        class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       >
         <option :if={@prompt} value="">{@prompt}</option>
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         disabled={@disabled}
         readonly={@readonly}
         placeholder={@placeholder}
-        class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+        class="block p-2.5 w-full text-sm text-white bg-white/[0.03] rounded-lg border border-white/10 focus:ring-indigo-500 focus:border-indigo-500 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       ><%= Phoenix.HTML.Form.normalize_value("textarea", @value) %></textarea>
       <.input_help help={@help} />
@@ -378,10 +378,10 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
       <div class="flex items-center justify-center w-full">
         <label
           for={@id}
-          class="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:hover:bg-bray-800 dark:bg-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:hover:border-gray-500 dark:hover:bg-gray-600 transition-colors duration-200"
+          class="flex flex-col items-center justify-center w-full h-64 border-2 border-white/10 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-bray-800 bg-white/5 hover:bg-white/5 border-white/5 hover:border-gray-500 hover:bg-white/5 transition-colors duration-200"
         >
           <div class="flex flex-col items-center justify-center pt-5 pb-6">
-            <svg class="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 20 16">
+            <svg class="w-8 h-8 mb-4 text-gray-400" fill="none" viewBox="0 0 20 16">
               <path
                 stroke="currentColor"
                 stroke-linecap="round"
@@ -390,10 +390,10 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
                 d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
               />
             </svg>
-            <p class="mb-2 text-sm text-gray-500 dark:text-gray-400">
+            <p class="mb-2 text-sm text-gray-400">
               <span class="font-semibold">Click to upload</span> or drag and drop
             </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-gray-400">
               SVG, PNG, JPG or GIF (MAX. 800x400px)
             </p>
           </div>
@@ -428,7 +428,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
         disabled={@disabled}
         readonly={@readonly}
         placeholder={@placeholder}
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500"
+        class="bg-white/[0.03] border border-white/10 text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5 bg-white/5 border-white/5 placeholder-gray-500 text-white focus:ring-indigo-500 focus:border-indigo-500"
         {@rest}
       />
       <.input_help help={@help} />
@@ -458,7 +458,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
     >
       <div
         class={[
-          "flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow dark:text-gray-400 dark:bg-gray-800 border-l-4",
+          "flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white/[0.03] rounded-lg shadow text-gray-400 bg-white/[0.03] border-l-4",
           toast_border_color(@type)
         ]}
         role="alert"
@@ -470,17 +470,17 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
           <.toast_icon type={@type} />
         </div>
         <div class="ml-3 text-sm font-normal">
-          <div class="text-sm font-semibold text-gray-900 dark:text-white">
+          <div class="text-sm font-semibold text-white">
             {@title}
           </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
+          <div class="text-sm text-gray-400">
             {@message}
           </div>
         </div>
         <button
           type="button"
           phx-click={hide_toast(@id)}
-          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700"
+          class="ml-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-white rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-white/5 inline-flex h-8 w-8 text-gray-500 hover:text-white bg-white/[0.03] hover:bg-white/5"
         >
           <span class="sr-only">Close</span>
           <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14">
@@ -503,7 +503,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   defp input_label(assigns) do
     ~H"""
     <%= if @label do %>
-      <label for={@for} class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+      <label for={@for} class="block mb-2 text-sm font-medium text-white">
         {@label}
         <%= if @required do %>
           <span class="text-red-500">*</span>
@@ -516,7 +516,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   defp input_help(assigns) do
     ~H"""
     <%= if @help do %>
-      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+      <p class="mt-2 text-sm text-gray-400">
         {@help}
       </p>
     <% end %>
@@ -526,7 +526,7 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
   defp input_errors(assigns) do
     ~H"""
     <%= for error <- @errors do %>
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+      <p class="mt-2 text-sm text-red-600 text-red-500">
         <svg class="inline w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
           <path
             fill-rule="evenodd"
@@ -614,10 +614,10 @@ defmodule PrismaticWeb.Components.ModalsAndForms do
 
   defp toast_icon_color(type) do
     case type do
-      "success" -> "text-green-500 bg-green-100 dark:bg-green-800 dark:text-green-200"
-      "error" -> "text-red-500 bg-red-100 dark:bg-red-800 dark:text-red-200"
-      "warning" -> "text-yellow-500 bg-yellow-100 dark:bg-yellow-800 dark:text-yellow-200"
-      _ -> "text-blue-500 bg-blue-100 dark:bg-blue-800 dark:text-blue-200"
+      "success" -> "text-green-500 bg-green-500/10 text-green-300"
+      "error" -> "text-red-500 bg-red-500/10 text-red-300"
+      "warning" -> "text-yellow-500 bg-yellow-500/10 text-yellow-300"
+      _ -> "text-blue-500 bg-blue-500/10 text-blue-300"
     end
   end
 
