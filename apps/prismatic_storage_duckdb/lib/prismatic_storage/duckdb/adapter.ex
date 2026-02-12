@@ -876,16 +876,22 @@ defmodule PrismaticStorage.DuckDB.Adapter do
 
   defp build_where_clause([]), do: {"", []}
 
-  defp build_where_clause(filters) do
-    {conditions, params} =
-      Enum.reduce(filters, {[], []}, fn {key, value}, {conds, params} ->
-        condition = "#{key} = ?"
-        {[condition | conds], [value | params]}
-      end)
+  defp build_where_clause(filters) when is_list(filters) do
+    if Keyword.keyword?(filters) do
+      {conditions, params} =
+        Enum.reduce(filters, {[], []}, fn {key, value}, {conds, params} ->
+          condition = "#{key} = ?"
+          {[condition | conds], [value | params]}
+        end)
 
-    where_clause = "WHERE " <> Enum.join(Enum.reverse(conditions), " AND ")
-    {where_clause, Enum.reverse(params)}
+      where_clause = "WHERE " <> Enum.join(Enum.reverse(conditions), " AND ")
+      {where_clause, Enum.reverse(params)}
+    else
+      {"", []}
+    end
   end
+
+  defp build_where_clause(_non_list_filters), do: {"", []}
 
   # Helper function to generate unique IDs using Elixir's built-in crypto module
   defp generate_id do
