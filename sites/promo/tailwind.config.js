@@ -6,6 +6,13 @@ module.exports = {
     './static/js/**/*.js',
     './node_modules/flowbite/**/*.js',
   ],
+  safelist: [
+    'lg:grid-cols-4',
+    'lg:col-span-3',
+    'lg:col-span-1',
+    'lg:block',
+    'lg:sticky',
+  ],
   darkMode: 'class',
   theme: {
     extend: {
