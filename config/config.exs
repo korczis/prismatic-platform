@@ -970,6 +970,16 @@ import_config "reference_data.exs"
 import_config "ops.exs"
 import_config "phases.exs"
 
+config :app_ide, AppIdeWeb.Endpoint,
+  url: [host: "localhost"],
+  adapter: Bandit.PhoenixAdapter,
+  render_errors: [
+    formats: [html: AppIdeWeb.ErrorHTML, json: AppIdeWeb.ErrorJSON],
+    layout: false
+  ],
+  pubsub_server: AppIde.PubSub,
+  live_view: [signing_salt: "kJ9xH2mP"]
+
 # ============================================================================
 # APP IDE CONFIGURATION - Browser-based Claude Code IDE
 # ============================================================================
@@ -980,15 +990,5 @@ config :app_ide,
   max_job_duration_ms: 300_000,
   max_concurrent_jobs: 5,
   audit_enabled: true
-
-config :app_ide, AppIdeWeb.Endpoint,
-  url: [host: "localhost"],
-  adapter: Bandit.PhoenixAdapter,
-  render_errors: [
-    formats: [html: AppIdeWeb.ErrorHTML, json: AppIdeWeb.ErrorJSON],
-    layout: false
-  ],
-  pubsub_server: AppIde.PubSub,
-  live_view: [signing_salt: "kJ9xH2mP"]
 
 import_config "#{config_env()}.exs"

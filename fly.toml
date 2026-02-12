@@ -87,9 +87,26 @@ primary_region = 'fra'
   APM_ENABLED = 'true'
 
   # ==========================================================================
-  # Performance Tuning
+  # Performance Tuning (ARCHER SUPREME - Maximum Performance)
   # ==========================================================================
+  # BEAM VM Scheduler Configuration
+  ERL_SCHEDULERS = '4'
+  ERL_DIRTY_SCHEDULERS = '4'
+  ERL_DIRTY_IO_SCHEDULERS = '20'
+  # Process and Port Limits
+  ERL_MAX_PROCESSES = '1048576'
   ERL_MAX_PORTS = '65536'
+  ERL_MAX_ETS_TABLES = '50000'
+  # Async Thread Pool for I/O
+  ERL_ASYNC_THREADS = '32'
+  # GC Tuning - fullsweep after 20 generations for web workloads
+  ERL_FULLSWEEP_AFTER = '20'
+  # Distribution buffer busy limit (128KB)
+  ERL_DIST_BUF_BUSY_LIMIT = '128000'
+  # Limit crash dump size to 100MB (prevent disk fill)
+  ERL_CRASH_DUMP_BYTES = '104857600'
+  # Disable crash dump in production (use logger instead)
+  ERL_CRASH_DUMP = '/dev/null'
 
 # =============================================================================
 # Persistent Volume Configuration
@@ -112,12 +129,14 @@ primary_region = 'fra'
   processes = ['app']
 
   # ---------------------------------------------------------------------------
-  # Concurrency Limits
+  # Concurrency Limits (ARCHER SUPREME - Tuned for BEAM concurrency model)
   # ---------------------------------------------------------------------------
+  # BEAM can handle 100K+ concurrent connections per node
+  # Fly.io limits apply at the proxy level
   [http_service.concurrency]
     type = 'connections'
-    hard_limit = 1000
-    soft_limit = 750
+    hard_limit = 2500
+    soft_limit = 2000
 
   # ---------------------------------------------------------------------------
   # Health Checks (Dual-Check Strategy)

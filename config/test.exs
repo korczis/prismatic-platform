@@ -19,6 +19,20 @@ config :app_ai_drift, AppAiDrift.Repo,
 config :app_ai_drift,
   ecto_repos: [AppAiDrift.Repo]
 
+# ============================================================================
+# APP IDE TEST CONFIGURATION
+# ============================================================================
+config :app_ide, AppIdeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4016],
+  secret_key_base: "test_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_testing",
+  server: false
+
+config :app_ide,
+  workspace_allowlist: ["/tmp/test_workspace"],
+  max_sessions: 10,
+  session_timeout_ms: 60_000,
+  audit_enabled: false
+
 # Configure ChromicPDF for test environment (disable or use test-friendly config)
 config :chromic_pdf,
   on_demand: true,
@@ -389,17 +403,3 @@ config :wallaby,
   endpoint: PrismaticWeb.Endpoint,
   # Enable SQL sandbox for E2E tests
   sql_sandbox: true
-
-# ============================================================================
-# APP IDE TEST CONFIGURATION
-# ============================================================================
-config :app_ide, AppIdeWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: 4016],
-  secret_key_base: "test_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_testing",
-  server: false
-
-config :app_ide,
-  workspace_allowlist: ["/tmp/test_workspace"],
-  max_sessions: 10,
-  session_timeout_ms: 60_000,
-  audit_enabled: false

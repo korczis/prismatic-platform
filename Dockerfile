@@ -6,6 +6,7 @@
 # - Fast builds with cache mounts (60% faster)
 # - Security hardening (non-root user, minimal attack surface)
 # - Fly.io clustering with long names (RELEASE_DISTRIBUTION=name)
+# - Auto-discovery of umbrella apps (no manual COPY per app)
 # =============================================================================
 
 # Use Elixir 1.19 with Erlang 27 on Debian Trixie for GLIBC 2.38+ (KuzuDB NIF compatibility)
@@ -39,109 +40,17 @@ COPY escript/build/mix_helpers.exs escript/build/
 COPY config/config.exs config/prod.exs config/reference_data.exs config/runtime.exs config/ops.exs config/oban.exs config/hawkeye_circuit_breakers.exs config/phases.exs config/
 COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
-# Copy ALL app mix.exs files for dependency resolution (100 apps)
-# Each app's mix.exs in its own directory for umbrella project structure
-COPY apps/app_ai_drift/mix.exs apps/app_ai_drift/
-COPY apps/app_ai_drift_web/mix.exs apps/app_ai_drift_web/
-COPY apps/app_ai_evo_monitor/mix.exs apps/app_ai_evo_monitor/
-COPY apps/app_ai_interpretability/mix.exs apps/app_ai_interpretability/
-COPY apps/app_ai_metacognitive/mix.exs apps/app_ai_metacognitive/
-COPY apps/app_ai_safety/mix.exs apps/app_ai_safety/
-COPY apps/app_ai_transparency/mix.exs apps/app_ai_transparency/
-COPY apps/app_ai_value_align/mix.exs apps/app_ai_value_align/
-COPY apps/app_social_agents/mix.exs apps/app_social_agents/
-COPY apps/app_social_driver/mix.exs apps/app_social_driver/
-COPY apps/app_social_fb/mix.exs apps/app_social_fb/
-COPY apps/prismatic/mix.exs apps/prismatic/
-COPY apps/prismatic_3nl/mix.exs apps/prismatic_3nl/
-COPY apps/prismatic_academy/mix.exs apps/prismatic_academy/
-COPY apps/prismatic_agents/mix.exs apps/prismatic_agents/
-COPY apps/prismatic_ai_alignment_core/mix.exs apps/prismatic_ai_alignment_core/
-COPY apps/prismatic_algorithms/mix.exs apps/prismatic_algorithms/
-COPY apps/prismatic_annihilation/mix.exs apps/prismatic_annihilation/
-COPY apps/prismatic_api/mix.exs apps/prismatic_api/
-COPY apps/prismatic_audio/mix.exs apps/prismatic_audio/
-COPY apps/prismatic_audit/mix.exs apps/prismatic_audit/
-COPY apps/prismatic_auth/mix.exs apps/prismatic_auth/
-COPY apps/prismatic_bifurcation/mix.exs apps/prismatic_bifurcation/
-COPY apps/prismatic_blackboard/mix.exs apps/prismatic_blackboard/
-COPY apps/prismatic_browser/mix.exs apps/prismatic_browser/
-COPY apps/prismatic_cer/mix.exs apps/prismatic_cer/
-COPY apps/prismatic_claude/mix.exs apps/prismatic_claude/
-COPY apps/prismatic_compliance/mix.exs apps/prismatic_compliance/
-COPY apps/prismatic_compression/mix.exs apps/prismatic_compression/
-COPY apps/prismatic_core/mix.exs apps/prismatic_core/
-COPY apps/prismatic_crawler/mix.exs apps/prismatic_crawler/
-COPY apps/prismatic_crawler_core/mix.exs apps/prismatic_crawler_core/
-COPY apps/prismatic_credo/mix.exs apps/prismatic_credo/
-COPY apps/prismatic_czech_autocrawler/mix.exs apps/prismatic_czech_autocrawler/
-COPY apps/prismatic_czech_courts/mix.exs apps/prismatic_czech_courts/
-COPY apps/prismatic_dark/mix.exs apps/prismatic_dark/
-COPY apps/prismatic_dd/mix.exs apps/prismatic_dd/
-COPY apps/prismatic_deduction/mix.exs apps/prismatic_deduction/
-COPY apps/prismatic_detection_engine/mix.exs apps/prismatic_detection_engine/
-COPY apps/prismatic_embodiment/mix.exs apps/prismatic_embodiment/
-COPY apps/prismatic_evil/mix.exs apps/prismatic_evil/
-COPY apps/prismatic_hawkeye/mix.exs apps/prismatic_hawkeye/
-COPY apps/prismatic_hawkeye_web/mix.exs apps/prismatic_hawkeye_web/
-COPY apps/prismatic_influence/mix.exs apps/prismatic_influence/
-COPY apps/prismatic_ir_pvm/mix.exs apps/prismatic_ir_pvm/
-COPY apps/prismatic_ir_pvm_web/mix.exs apps/prismatic_ir_pvm_web/
-COPY apps/prismatic_kernel/mix.exs apps/prismatic_kernel/
-COPY apps/prismatic_labs/mix.exs apps/prismatic_labs/
-COPY apps/prismatic_lean/mix.exs apps/prismatic_lean/
-COPY apps/prismatic_lean4/mix.exs apps/prismatic_lean4/
-COPY apps/prismatic_logic_prolog/mix.exs apps/prismatic_logic_prolog/
-COPY apps/prismatic_manipulation/mix.exs apps/prismatic_manipulation/
-COPY apps/prismatic_mcp/mix.exs apps/prismatic_mcp/
-COPY apps/prismatic_modalities/mix.exs apps/prismatic_modalities/
-COPY apps/prismatic_monte_carlo/mix.exs apps/prismatic_monte_carlo/
-COPY apps/prismatic_mycelial_nx/mix.exs apps/prismatic_mycelial_nx/
-COPY apps/prismatic_nabla/mix.exs apps/prismatic_nabla/
-COPY apps/prismatic_narrative/mix.exs apps/prismatic_narrative/
-COPY apps/prismatic_ollama/mix.exs apps/prismatic_ollama/
-COPY apps/prismatic_osint_business_financial/mix.exs apps/prismatic_osint_business_financial/
-COPY apps/prismatic_osint_core/mix.exs apps/prismatic_osint_core/
-COPY apps/prismatic_osint_czech_legal/mix.exs apps/prismatic_osint_czech_legal/
-COPY apps/prismatic_osint_eu_institutions/mix.exs apps/prismatic_osint_eu_institutions/
-COPY apps/prismatic_osint_monitoring/mix.exs apps/prismatic_osint_monitoring/
-COPY apps/prismatic_osint_network/mix.exs apps/prismatic_osint_network/
-COPY apps/prismatic_osint_social_media/mix.exs apps/prismatic_osint_social_media/
-COPY apps/prismatic_osint_sources/mix.exs apps/prismatic_osint_sources/
-COPY apps/prismatic_override/mix.exs apps/prismatic_override/
-COPY apps/prismatic_perimeter/mix.exs apps/prismatic_perimeter/
-COPY apps/prismatic_perimeter_core/mix.exs apps/prismatic_perimeter_core/
-COPY apps/prismatic_perimeter_web/mix.exs apps/prismatic_perimeter_web/
-COPY apps/prismatic_presales/mix.exs apps/prismatic_presales/
-COPY apps/prismatic_prisc/mix.exs apps/prismatic_prisc/
-COPY apps/prismatic_property_intelligence/mix.exs apps/prismatic_property_intelligence/
-COPY apps/prismatic_quality_intelligence/mix.exs apps/prismatic_quality_intelligence/
-COPY apps/prismatic_safety/mix.exs apps/prismatic_safety/
-COPY apps/prismatic_signals/mix.exs apps/prismatic_signals/
-COPY apps/prismatic_social_core/mix.exs apps/prismatic_social_core/
-COPY apps/prismatic_storage/mix.exs apps/prismatic_storage/
-COPY apps/prismatic_storage_core/mix.exs apps/prismatic_storage_core/
-COPY apps/prismatic_storage_duckdb/mix.exs apps/prismatic_storage_duckdb/
-COPY apps/prismatic_storage_ecto/mix.exs apps/prismatic_storage_ecto/
-COPY apps/prismatic_storage_ets/mix.exs apps/prismatic_storage_ets/
-COPY apps/prismatic_storage_kuzudb/mix.exs apps/prismatic_storage_kuzudb/
-COPY apps/prismatic_storage_meilisearch/mix.exs apps/prismatic_storage_meilisearch/
-COPY apps/prismatic_storage_redis/mix.exs apps/prismatic_storage_redis/
-COPY apps/prismatic_supervisor/mix.exs apps/prismatic_supervisor/
-COPY apps/prismatic_suppression/mix.exs apps/prismatic_suppression/
-COPY apps/prismatic_telemetry/mix.exs apps/prismatic_telemetry/
-COPY apps/prismatic_test_versioning/mix.exs apps/prismatic_test_versioning/
-COPY apps/prismatic_tidewave/mix.exs apps/prismatic_tidewave/
-COPY apps/prismatic_tooling/mix.exs apps/prismatic_tooling/
-COPY apps/prismatic_tracking/mix.exs apps/prismatic_tracking/
-COPY apps/prismatic_traits/mix.exs apps/prismatic_traits/
-COPY apps/prismatic_transcendence/mix.exs apps/prismatic_transcendence/
-COPY apps/prismatic_visitor_intelligence/mix.exs apps/prismatic_visitor_intelligence/
-COPY apps/prismatic_web/mix.exs apps/prismatic_web/
-COPY apps/social_test_support/mix.exs apps/social_test_support/
-COPY apps/social_ui/mix.exs apps/social_ui/
-COPY apps/social_vault/mix.exs apps/social_vault/
-COPY apps/sparkline/mix.exs apps/sparkline/
+# Auto-discover and copy ALL app mix.exs files for dependency resolution
+# Uses BuildKit bind mount to avoid bloating the layer with full source code
+# This replaces 100+ individual COPY lines and auto-maintains as apps are added/removed
+RUN --mount=type=bind,source=apps,target=/tmp/apps \
+    for dir in /tmp/apps/*/; do \
+      app=$(basename "$dir"); \
+      if [ -f "$dir/mix.exs" ]; then \
+        mkdir -p "apps/$app" && \
+        cp "$dir/mix.exs" "apps/$app/mix.exs"; \
+      fi; \
+    done
 
 # Dependencies are compatible with Debian Trixie GLIBC 2.38
 
@@ -151,13 +60,15 @@ RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
     mix deps.get --only $MIX_ENV
 
 # =============================================================================
-# STAGE 2: Build Assets (esbuild)
+# STAGE 2: Build Assets (esbuild + TailwindCSS)
 # =============================================================================
 FROM node:20-bookworm-slim AS assets
 
 WORKDIR /app
 
-# Copy Elixir deps (needed for heroicons and other Elixir-based assets)
+# Copy Elixir deps (needed for Phoenix JS packages via esbuild aliases)
+# build.js uses alias: { phoenix: '../../../deps/phoenix/...' } to resolve
+# Phoenix packages from Elixir deps instead of npm, ensuring version sync
 COPY --from=deps /app/deps deps
 
 # Install npm dependencies with cache mount
@@ -202,10 +113,10 @@ RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
     --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
     mix deps.get --only $MIX_ENV
 
-# Compile application
-RUN mix compile
+# Compile application with maximum optimizations
+RUN mix compile --no-debug-info
 
-# Generate static assets digest
+# Generate static assets digest with gzip compression
 RUN mix phx.digest
 
 # =============================================================================
@@ -218,9 +129,6 @@ COPY rel rel
 
 # Build production release
 RUN mix release prismatic
-
-# Release is compatible with Debian Trixie GLIBC 2.38
-RUN ls -la _build/prod/rel/prismatic/lib/ | head -10
 
 # =============================================================================
 # STAGE 6: Production Runtime (Minimal)
@@ -272,9 +180,9 @@ ENV HOME=/app \
 # Expose application port
 EXPOSE 8080
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8080/health || exit 1
+# Health check - optimized intervals for faster detection
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -sf http://localhost:8080/health/live || exit 1
 
 # Use custom server script that runs release in foreground mode
 CMD ["/app/bin/server"]
@@ -283,9 +191,9 @@ CMD ["/app/bin/server"]
 # Build Metadata
 # =============================================================================
 LABEL maintainer="Prismatic Platform Team" \
-      version="2.0.0" \
+      version="2.1.0" \
       description="Production-ready Prismatic Platform with Phoenix Releases + esbuild" \
       org.opencontainers.image.source="https://github.com/prismatic/platform" \
-      build.optimization="Phoenix Releases + esbuild + Cache Mounts" \
-      build.size="~80MB (84% smaller than webpack)" \
+      build.optimization="Phoenix Releases + esbuild + Cache Mounts + Auto-discovery" \
+      build.size="~80MB final image" \
       build.speed="60% faster builds with cache mounts"

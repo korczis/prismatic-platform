@@ -53,8 +53,8 @@ config :logger, :console,
 # Set to :debug for verbose debugging when needed
 config :logger,
   level: :info,
-  # Don't truncate log messages
-  truncate: :infinity,
+  # Truncate at 8KB (was :infinity - causes memory issues with large log messages)
+  truncate: 8192,
   compile_time_purge_matching: [
     [level_lower_than: :debug]
   ]
@@ -454,6 +454,19 @@ if System.get_env("STANDALONE") == "true" do
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
 
+# AppIde development configuration
+config :app_ide, AppIdeWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("APP_IDE_PORT") || "4007")],
+  check_origin: false,
+  secret_key_base: "dev_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_security",
+  watchers: []
+
+config :app_ide,
+  workspace_allowlist: [
+    Path.expand("../", __DIR__)
+  ],
+  aiad_project_root: Path.expand("../", __DIR__)
+
 # PrismaticApi development endpoint
 config :prismatic_api, PrismaticApi.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4004],
@@ -679,19 +692,6 @@ config :stripity_stripe,
 # Enable Swoosh mailbox preview in development
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
-
-# AppIde development configuration
-config :app_ide, AppIdeWeb.Endpoint,
-  http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("APP_IDE_PORT") || "4007")],
-  check_origin: false,
-  secret_key_base: "dev_only_app_ide_secret_key_base_must_be_at_least_64_bytes_long_for_security",
-  watchers: []
-
-config :app_ide,
-  workspace_allowlist: [
-    Path.expand("../", __DIR__)
-  ],
-  aiad_project_root: Path.expand("../", __DIR__)
 
 # Enterprise-scale telemetry configuration
 config :telemetry_poller, :default,

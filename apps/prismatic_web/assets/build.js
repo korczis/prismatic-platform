@@ -46,6 +46,17 @@ const config = {
   sourcemap: isDev ? 'inline' : false,
   logLevel: 'info',
 
+  // Resolve Phoenix packages from Elixir deps (not npm)
+  // This ensures JS versions match server versions exactly
+  alias: {
+    phoenix: path.join(__dirname, '../../../deps/phoenix/priv/static/phoenix.min.js'),
+    phoenix_html: path.join(__dirname, '../../../deps/phoenix_html/priv/static/phoenix_html.js'),
+    phoenix_live_view: path.join(
+      __dirname,
+      '../../../deps/phoenix_live_view/priv/static/phoenix_live_view.esm.js'
+    ),
+  },
+
   // External dependencies (Phoenix LiveView expects these globally)
   external: ['/fonts/*', '/images/*'],
 

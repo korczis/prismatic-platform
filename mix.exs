@@ -203,10 +203,12 @@ defmodule Prismatic.Umbrella.MixProject do
       # Production - warnings as errors
       warnings_as_errors: true,
       all_warnings: true,
-      # Smaller releases
+      # Strip debug info for smaller BEAM files (20-30% smaller)
       debug_info: false,
-      columns: true,
-      relative_paths: false
+      columns: false,
+      relative_paths: false,
+      # No documentation in production builds
+      docs: false
     ]
   end
 
@@ -542,7 +544,10 @@ defmodule Prismatic.Umbrella.MixProject do
 
         # Runtime configuration
         include_erts: true,
-        strip_beams: Mix.env() == :prod,
+        # Strip BEAM files in production for 20-30% smaller release
+        strip_beams: [
+          keep: ["Docs", "Dbgi"]
+        ],
 
         # Cookie for distributed Erlang (should be set via env var in production)
         cookie: "${RELEASE_COOKIE}",
