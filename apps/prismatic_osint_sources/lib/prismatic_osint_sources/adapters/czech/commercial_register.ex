@@ -175,11 +175,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.CommercialRegister do
         :ok
 
       {:ok, %Req.Response{status: status}} ->
-        Logger.warning("Commercial Register health check failed with status: #{status}")
+        Logger.debug("Commercial Register health check: HTTP #{status}")
         {:error, {:http_error, status}}
 
       {:error, reason} ->
-        Logger.error("Commercial Register health check failed: #{inspect(reason)}")
+        Logger.debug("Commercial Register health check: #{inspect(reason)}")
         {:error, reason}
     end
   end

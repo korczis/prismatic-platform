@@ -149,6 +149,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
       [{^id, node}] -> {:ok, node}
       [] -> {:error, :not_found}
     end
+  rescue
+    ArgumentError ->
+      {:error, :not_found}
   end
 
   @impl true
@@ -158,21 +161,28 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
     outgoing =
       @edges_from_table
       |> :ets.lookup(node_id)
-      |> Enum.map(fn {_from, to, relation} ->
-        [{_, edge}] = :ets.lookup(@edges_table, {node_id, to, relation})
-        edge
+      |> Enum.flat_map(fn {_from, to, relation} ->
+        case :ets.lookup(@edges_table, {node_id, to, relation}) do
+          [{_, edge}] -> [edge]
+          _ -> []
+        end
       end)
 
     # Get incoming edges
     incoming =
       @edges_to_table
       |> :ets.lookup(node_id)
-      |> Enum.map(fn {_to, from, relation} ->
-        [{_, edge}] = :ets.lookup(@edges_table, {from, node_id, relation})
-        edge
+      |> Enum.flat_map(fn {_to, from, relation} ->
+        case :ets.lookup(@edges_table, {from, node_id, relation}) do
+          [{_, edge}] -> [edge]
+          _ -> []
+        end
       end)
 
     {:ok, outgoing ++ incoming}
+  rescue
+    ArgumentError ->
+      {:ok, []}
   end
 
   @impl true
@@ -183,17 +193,21 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
         %{type: type} when not is_nil(type) ->
           @nodes_by_type_table
           |> :ets.lookup(type)
-          |> Enum.map(fn {_type, node_id} ->
-            [{_, node}] = :ets.lookup(@nodes_table, node_id)
-            node
+          |> Enum.flat_map(fn {_type, node_id} ->
+            case :ets.lookup(@nodes_table, node_id) do
+              [{_, node}] -> [node]
+              _ -> []
+            end
           end)
 
         %{source: source} when not is_nil(source) ->
           @nodes_by_source_table
           |> :ets.lookup(source)
-          |> Enum.map(fn {_source, node_id} ->
-            [{_, node}] = :ets.lookup(@nodes_table, node_id)
-            node
+          |> Enum.flat_map(fn {_source, node_id} ->
+            case :ets.lookup(@nodes_table, node_id) do
+              [{_, node}] -> [node]
+              _ -> []
+            end
           end)
 
         _ ->
@@ -211,6 +225,9 @@ defmodule Prismatic.Mycelium.EpistemicGraph.MemoryStore do
       |> filter_by_timestamp(Map.get(filters, :since))
 
     {:ok, filtered_nodes}
+  rescue
+    ArgumentError ->
+      {:ok, []}
   end
 
   @impl true

@@ -398,36 +398,38 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   end
 
   defp execute_request(request) do
-    # Publish request to Mycelium system via PubSub
-    topic = "#{@pubsub_topic_prefix}:#{request.type}"
-    response_topic = "#{@pubsub_topic_prefix}:response:#{request.correlation_id}"
+    # Check PubSub availability before attempting request
+    case Process.whereis(PrismaticWeb.PubSub) do
+      nil ->
+        {:error, :pubsub_unavailable}
 
-    try do
-      # Subscribe to response
-      PubSub.subscribe(PrismaticWeb.PubSub, response_topic)
+      _pid ->
+        topic = "#{@pubsub_topic_prefix}:#{request.type}"
+        response_topic = "#{@pubsub_topic_prefix}:response:#{request.correlation_id}"
 
-      # Publish request
-      PubSub.broadcast(PrismaticWeb.PubSub, topic, {:mycelium_request, request})
-
-      # Wait for response
-      receive do
-        {:mycelium_response, response} ->
-          PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
-          {:ok, response}
-      after
-        @request_timeout ->
-          PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
-          {:error, :timeout}
-      end
-    catch
-      error ->
         try do
-          PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
-        catch
-          _ -> :ok
-        end
+          PubSub.subscribe(PrismaticWeb.PubSub, response_topic)
+          PubSub.broadcast(PrismaticWeb.PubSub, topic, {:mycelium_request, request})
 
-        {:error, error}
+          receive do
+            {:mycelium_response, response} ->
+              PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
+              {:ok, response}
+          after
+            @request_timeout ->
+              PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
+              {:error, :timeout}
+          end
+        catch
+          _, error ->
+            try do
+              PubSub.unsubscribe(PrismaticWeb.PubSub, response_topic)
+            catch
+              _, _ -> :ok
+            end
+
+            {:error, error}
+        end
     end
   end
 
@@ -449,14 +451,19 @@ defmodule PrismaticIrPvm.MyceliumIntegration do
   end
 
   defp perform_health_check do
-    try do
-      # Test PubSub connectivity
-      test_topic = "#{@pubsub_topic_prefix}:health_check"
-      PubSub.broadcast(PrismaticWeb.PubSub, test_topic, :health_check)
-      :healthy
-    catch
-      _ ->
+    case Process.whereis(PrismaticWeb.PubSub) do
+      nil ->
         :unhealthy
+
+      _pid ->
+        try do
+          test_topic = "#{@pubsub_topic_prefix}:health_check"
+          PubSub.broadcast(PrismaticWeb.PubSub, test_topic, :health_check)
+          :healthy
+        catch
+          _, _ ->
+            :unhealthy
+        end
     end
   end
 

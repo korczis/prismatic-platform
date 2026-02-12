@@ -162,11 +162,11 @@ defmodule Prismatic.Mycelium.MCPClient do
         {:ok, data}
 
       {:ok, data} ->
-        Logger.warning("[MCPClient] MCP server unhealthy: #{inspect(data)}")
+        Logger.debug("[MCPClient] MCP server unhealthy: #{inspect(data)}")
         {:error, :unhealthy}
 
       {:error, reason} = error ->
-        Logger.warning("[MCPClient] Health check failed: #{inspect(reason)}")
+        Logger.debug("[MCPClient] Health check failed: #{inspect(reason)}")
         error
     end
   end

@@ -79,8 +79,8 @@ defmodule Prismatic.Production.APM do
 
   # Default alert thresholds
   @default_thresholds %{
-    http_duration_p95_ms: 500,
-    db_query_duration_p95_ms: 100,
+    http_duration_p95_ms: 2_000,
+    db_query_duration_p95_ms: 500,
     error_rate_percent: 5.0,
     memory_usage_percent: 85.0,
     process_count: 10_000

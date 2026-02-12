@@ -591,7 +591,7 @@ config :prismatic_perimeter,
     isolation_level: :standard,
     rate_limit: 100,
     rate_window_ms: 60_000,
-    memory_limit_mb: 512,
+    memory_limit_mb: 4096,
     cpu_limit_percent: 80,
     max_operations: 1000
   ]

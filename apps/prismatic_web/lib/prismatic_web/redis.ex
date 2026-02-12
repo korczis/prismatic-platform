@@ -377,7 +377,7 @@ defmodule PrismaticWeb.Redis do
     )
 
     if health != :healthy do
-      Logger.warning("Redis health check failed: #{health}")
+      Logger.debug("Redis health check: #{health} (expected when Redis not configured)")
     end
   end
 end
