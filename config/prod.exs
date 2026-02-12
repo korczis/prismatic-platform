@@ -431,12 +431,10 @@ config :prismatic_web, PrismaticWeb.Endpoint,
     ],
     # Thousand island (transport layer) options
     thousand_island_options: [
-      # Backlog for pending connections
-      backlog: 2048,
       # Number of acceptor processes
       num_acceptors: 100,
-      # Max connections (BEAM can handle millions)
-      max_connections: 50_000,
+      # Max concurrent connections
+      num_connections: 50_000,
       # Read timeout (30s)
       read_timeout: 30_000
     ]
