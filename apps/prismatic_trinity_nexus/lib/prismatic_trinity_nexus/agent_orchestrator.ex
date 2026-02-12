@@ -482,9 +482,7 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
   end
 
   defp count_deployed_agents(deployed_agents) do
-    Enum.reduce(deployed_agents, 0, fn {_, agent_map}, acc ->
-      acc + map_size(agent_map)
-    end)
+    map_size(deployed_agents)
   end
 
   defp build_domain_status(state) do
@@ -502,11 +500,8 @@ defmodule PrismaticTrinityNexus.AgentOrchestrator do
 
   defp get_domain_agents(domain, deployed_agents) do
     deployed_agents
-    |> Enum.flat_map(fn {_investigation_id, agent_map} ->
-      agent_map
-      |> Enum.filter(fn {_agent_id, agent} -> agent.domain == domain end)
-      |> Enum.map(fn {_agent_id, agent} -> agent end)
-    end)
+    |> Enum.filter(fn {_agent_id, agent} -> is_map(agent) and agent[:domain] == domain end)
+    |> Enum.map(fn {_agent_id, agent} -> agent end)
   end
 
   defp calculate_capacity_utilization(domain, state) do
