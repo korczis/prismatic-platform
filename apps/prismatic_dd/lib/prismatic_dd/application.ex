@@ -1,13 +1,13 @@
 defmodule PrismaticDd.Application do
   @moduledoc """
-  Minimal OTP Application for Due Diligence.
+  OTP Application for Due Diligence.
 
   Supervision tree:
   - EntityStore (GenServer) - manages entity persistence
   - GraphStore (GenServer) - manages relationship graph
   - CaseStore (GenServer) - manages case metadata
-
-  All stores are file-backed with ETS cache for fast reads.
+  - SessionRegistry (Registry) - process registry for investigation sessions
+  - SessionSupervisor (DynamicSupervisor) - manages investigation session processes
   """
 
   use Application
@@ -22,7 +22,13 @@ defmodule PrismaticDd.Application do
       {PrismaticDd.Graph.Store, name: PrismaticDd.Graph.Store},
 
       # Case storage - case metadata and entity collections
-      {PrismaticDd.Case.Store, name: PrismaticDd.Case.Store}
+      {PrismaticDd.Case.Store, name: PrismaticDd.Case.Store},
+
+      # Session registry for looking up sessions by ID
+      {Registry, keys: :unique, name: PrismaticDd.SessionRegistry},
+
+      # Dynamic supervisor for investigation sessions
+      PrismaticDd.SessionSupervisor
     ]
 
     opts = [strategy: :one_for_one, name: PrismaticDd.Supervisor]

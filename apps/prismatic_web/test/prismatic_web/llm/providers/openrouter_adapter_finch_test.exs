@@ -8,8 +8,8 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterFinchTest do
   alias PrismaticWeb.LLM.Providers.Behaviour
   alias PrismaticWeb.LLM.Providers.OpenRouterAdapter
 
-  # Mock for Finch HTTP client
-  defmock(HTTPClientMock, for: Finch)
+  # Mock for Finch HTTP client (disabled: Finch is not a behaviour, Mox requires behaviour)
+  # defmock(HTTPClientMock, for: Finch)
 
   # Test data and fixtures
   @valid_messages [

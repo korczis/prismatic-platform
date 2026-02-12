@@ -38,6 +38,7 @@ defmodule PrismaticDd.MixProject do
     [
       {:jason, "~> 1.4"},
       {:ecto, "~> 3.11"},
+      {:phoenix_pubsub, "~> 2.1"},
       {:prismatic_osint_core, in_umbrella: true},
       {:prismatic_osint_sources, in_umbrella: true},
       {:stream_data, "~> 1.1", only: [:test, :dev]}

@@ -946,6 +946,9 @@ defmodule PrismaticWeb.Router do
     # Using PrismaticDd OTP application for persistence
     live "/dd", DD.DashboardLive, :index
 
+    # DD Quick Investigate - Generic investigation entry point (any target)
+    live "/dd/investigate", DD.QuickInvestigateLive, :index
+
     # DD Cases - Investigation case management
     live "/dd/cases", DD.CasesLiveNew, :index
     live "/dd/cases/new", DD.CasesLiveNew, :new

@@ -16,6 +16,7 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
 
   use PrismaticWeb.ConnCase
 
+  import Mock
   import Phoenix.LiveViewTest
 
   @valid_agent_id "agent_1234567890abcdef"
@@ -138,13 +139,16 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
         clusters: []
       }
 
+      expected_nodes = new_network_data.nodes
+      expected_edges = new_network_data.edges
+
       with_mock PrismaticWeb.AgentCoordination,
         get_network_topology: fn -> new_network_data end do
         send(view.pid, :refresh_network_topology)
 
         assert_push_event(view, "update_network_topology", %{
-          nodes: new_network_data.nodes,
-          edges: new_network_data.edges
+          nodes: ^expected_nodes,
+          edges: ^expected_edges
         })
       end
     end
@@ -764,13 +768,16 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
         clusters: []
       }
 
+      expected_init_nodes = initial_network.nodes
+      expected_init_edges = initial_network.edges
+
       with_mock PrismaticWeb.AgentCoordination,
         get_network_topology: fn -> initial_network end do
         send(view.pid, :refresh_network_topology)
 
         assert_push_event(view, "update_network_topology", %{
-          nodes: initial_network.nodes,
-          edges: initial_network.edges
+          nodes: ^expected_init_nodes,
+          edges: ^expected_init_edges
         })
       end
 

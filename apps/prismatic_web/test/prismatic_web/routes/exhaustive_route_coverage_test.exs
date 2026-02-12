@@ -1,6 +1,5 @@
 defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
   # TODO: Fix extract_routes/0 - function not defined at compile time
-  @moduletag :skip
 
   @moduledoc """
   EXHAUSTIVE Route Coverage Test Suite - 100% Coverage Guarantee
@@ -32,6 +31,8 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
 
   use PrismaticWeb.ConnCase, async: true
   use ExUnitProperties
+
+  @moduletag :skip
 
   import Phoenix.LiveViewTest
 

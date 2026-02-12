@@ -459,4 +459,87 @@ defmodule PrismaticDd do
   def available_osint_sources(entity_type) do
     Investigation.available_sources(entity_type)
   end
+
+  # ============================================================================
+  # Quick Investigation (Generic, Interactive)
+  # ============================================================================
+
+  @doc """
+  Starts an interactive investigation session for any target.
+
+  Resolves the input, creates a DD entity, and launches OSINT queries
+  in parallel with real-time PubSub streaming.
+
+  ## Parameters
+
+  - `input` - Raw input string (ICO, company name, domain, email, etc.)
+  - `opts` - Options passed to TargetResolver and SessionSupervisor
+
+  ## Options
+
+  - `:type` - Force target type (`:company`, `:person`, `:domain`, etc.)
+  - `:sources` - List of source modules (auto-selected if omitted)
+  - `:case_id` - Attach to existing case
+  - `:identifiers` - Extra identifiers map
+
+  ## Returns
+
+  - `{:ok, session_id, pid}` - Session started, subscribe to PubSub for updates
+  - `{:error, reason}` - Failed to start
+
+  ## Examples
+
+      # Investigate a Czech company by ICO
+      {:ok, session_id, _pid} = PrismaticDd.quick_investigate("12345678")
+
+      # Investigate a person
+      {:ok, session_id, _pid} = PrismaticDd.quick_investigate("Jan Novak", type: :person)
+
+      # Subscribe to real-time findings
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, PrismaticDd.Session.topic(session_id))
+  """
+  @spec quick_investigate(String.t(), keyword()) :: {:ok, String.t(), pid()} | {:error, term()}
+  def quick_investigate(input, opts \\ []) do
+    resolver_opts = Keyword.take(opts, [:type, :identifiers])
+    session_opts = Keyword.take(opts, [:sources, :case_id])
+
+    with {:ok, target} <- PrismaticDd.TargetResolver.resolve(input, resolver_opts),
+         {:ok, pid, session_id} <-
+           PrismaticDd.SessionSupervisor.start_session(
+             Keyword.merge(session_opts, target: target)
+           ),
+         :ok <- PrismaticDd.Session.run(pid) do
+      {:ok, session_id, pid}
+    end
+  end
+
+  @doc """
+  Resolves an input string into a typed investigation target without starting an investigation.
+
+  Useful for UI preview of what will be investigated.
+  """
+  @spec resolve_target(String.t(), keyword()) ::
+          {:ok, PrismaticDd.TargetResolver.resolved_target()} | {:error, term()}
+  def resolve_target(input, opts \\ []) do
+    PrismaticDd.TargetResolver.resolve(input, opts)
+  end
+
+  @doc """
+  Returns available sources for a given target type from the SourceRegistry.
+  """
+  @spec sources_for_target(atom()) :: [map()]
+  def sources_for_target(target_type) do
+    PrismaticDd.SourceRegistry.sources_for(target_type)
+  end
+
+  @doc """
+  Returns the current state of an investigation session.
+  """
+  @spec session_state(String.t()) :: {:ok, map()} | {:error, :not_found}
+  def session_state(session_id) do
+    case PrismaticDd.Session.lookup(session_id) do
+      {:ok, pid} -> {:ok, PrismaticDd.Session.get_state(pid)}
+      {:error, :not_found} -> {:error, :not_found}
+    end
+  end
 end

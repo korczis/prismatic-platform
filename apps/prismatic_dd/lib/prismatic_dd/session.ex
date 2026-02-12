@@ -378,6 +378,21 @@ defmodule PrismaticDd.Session do
     DateTime.diff(completed, started, :millisecond)
   end
 
+  @spec persist_async(session_state()) :: :ok
+  defp persist_async(state) do
+    Task.start(fn ->
+      case PrismaticDd.Persistence.persist_session(state) do
+        {:ok, _record} ->
+          Logger.info("[DD.Session] Persisted session #{state.id} to database")
+
+        {:error, reason} ->
+          Logger.warning("[DD.Session] Failed to persist session #{state.id}: #{inspect(reason)}")
+      end
+    end)
+
+    :ok
+  end
+
   @spec broadcast(String.t(), term()) :: :ok
   defp broadcast(session_id, message) do
     Phoenix.PubSub.broadcast(Prismatic.PubSub, topic(session_id), message)

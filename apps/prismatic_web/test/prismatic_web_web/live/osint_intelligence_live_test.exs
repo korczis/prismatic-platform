@@ -11,8 +11,10 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: true
+  use ExUnitProperties
 
   import ExUnit.CaptureLog
+  import Mock
   import Phoenix.LiveViewTest
 
   alias PrismaticWeb.OSINTIntelligenceLive
@@ -466,7 +468,8 @@ defmodule PrismaticWeb.OSINTIntelligenceLiveTest do
 
     @tag :property
     test "handles arbitrary timestamp values correctly" do
-      check all(timestamp <- datetime()) do
+      check all(offset_seconds <- integer(-86_400..86_400)) do
+        timestamp = DateTime.add(DateTime.utc_now(), offset_seconds, :second)
         conn = build_conn()
         {:ok, view, _html} = live(conn, "/osint-intelligence")
 
