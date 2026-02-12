@@ -1,6 +1,6 @@
 +++
 title = "Glossary"
-description = "Comprehensive terminology reference with 216+ defined terms covering architecture, doctrine, agents, intelligence, security, epistemic frameworks, distributed systems, and formal verification"
+description = "Comprehensive terminology reference with 225+ defined terms covering architecture, doctrine, agents, intelligence, security, epistemic frameworks, distributed systems, and formal verification"
 sort_by = "title"
 template = "glossary/list.html"
 page_template = "glossary/detail.html"
@@ -21,15 +21,15 @@ quality_score = 98
 related_articles = ["3nl", "aiad", "nabla"]
 glossary_terms = ["glossary", "terminology", "cross-reference"]
 see_also = ["architecture", "capabilities", "agents"]
-total_terms = 217
+total_terms = 225
 categories_count = 7
 +++
 
-Comprehensive terminology reference for the Prismatic Platform. 216+ defined terms spanning architecture, doctrine, agents, intelligence, security, epistemic frameworks, and core technologies -- each with formal definitions, contextual usage, and cross-references to related concepts.
+Comprehensive terminology reference for the Prismatic Platform. 225+ defined terms spanning architecture, doctrine, agents, intelligence, security, epistemic frameworks, and core technologies -- each with formal definitions, contextual usage, and cross-references to related concepts.
 
 ## Abstract
 
-The Prismatic Platform operates at the intersection of multiple technical domains: distributed systems engineering, open-source intelligence, epistemic reasoning, autonomous agent orchestration, and external attack surface management. Each domain brings its own vocabulary, and the platform itself introduces novel concepts that have no established definitions elsewhere. This glossary serves as the authoritative terminology reference, providing precise definitions for 216+ terms organized across seven categories. Every term page follows a uniform structure -- Definition, Context, See Also -- ensuring that readers can navigate from any entry point to a coherent understanding of the platform's conceptual landscape.
+The Prismatic Platform operates at the intersection of multiple technical domains: distributed systems engineering, open-source intelligence, epistemic reasoning, autonomous agent orchestration, and external attack surface management. Each domain brings its own vocabulary, and the platform itself introduces novel concepts that have no established definitions elsewhere. This glossary serves as the authoritative terminology reference, providing precise definitions for 225+ terms organized across seven categories. Every term page follows a uniform structure -- Definition, Context, See Also -- ensuring that readers can navigate from any entry point to a coherent understanding of the platform's conceptual landscape.
 
 The glossary is not a static dictionary. It is a living reference that evolves alongside the platform. New terms are added as capabilities emerge, existing definitions are refined as understanding deepens, and cross-references are maintained to preserve the semantic network that connects individual concepts into a unified whole.
 
@@ -51,7 +51,7 @@ The relationship between the glossary and other documentation sections is bidire
 
 ## Term Categories
 
-The 127+ glossary terms are organized into seven categories. Each category represents a distinct conceptual domain within the platform, though significant cross-referencing exists between categories.
+The 225+ glossary terms are organized into seven categories. Each category represents a distinct conceptual domain within the platform, though significant cross-referencing exists between categories.
 
 ### 1. Architecture (22 terms)
 
@@ -283,7 +283,7 @@ A well-written glossary entry satisfies four criteria:
 
 The Prismatic Platform glossary is a structured knowledge artifact that serves three audiences simultaneously. For newcomers, it provides a curated entry point into the platform's conceptual landscape -- start with any term and navigate outward through cross-references until the relevant domain is understood. For active contributors, it provides a shared vocabulary that eliminates ambiguity in architectural discussions, code reviews, and documentation. For the platform itself, it provides the terminological foundation on which all other documentation is built.
 
-The 127+ terms across seven categories represent the current state of the platform's vocabulary. As the platform continues to evolve -- new applications, new agents, new epistemic capabilities -- the glossary evolves in parallel, ensuring that the gap between what the platform does and what its documentation explains remains as close to zero as possible.
+The 225+ terms across seven categories represent the current state of the platform's vocabulary. As the platform continues to evolve -- new applications, new agents, new epistemic capabilities -- the glossary evolves in parallel, ensuring that the gap between what the platform does and what its documentation explains remains as close to zero as possible.
 
 ## References
 
@@ -302,4 +302,4 @@ The 127+ terms across seven categories represent the current state of the platfo
 
 ---
 
-*Glossary maintained as of 2026-02-06. Term count: 127. Categories: 7. All cross-references verified against existing term pages.*
+*Glossary maintained as of 2026-02-12. Term count: 225. Categories: 7. All cross-references verified against existing term pages.*
