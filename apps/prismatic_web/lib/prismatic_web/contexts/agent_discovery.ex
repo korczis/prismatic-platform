@@ -8,14 +8,34 @@ defmodule PrismaticWeb.AgentDiscovery do
 
   ## Capabilities
 
-  - Context-aware agent recommendation
-  - Agent capability matching
-  - Priority ranking based on case attributes
-  - Filtering by availability and performance
+  - Context-aware agent recommendation with multi-factor scoring
+  - Agent capability matching (osint, investigation, analysis, intelligence, security)
+  - Text search by agent name, description, and capabilities
+  - Priority ranking based on case attributes and DD relevance
+  - Filtering by availability, confidence, execution time, and capabilities
   - Integration with AIAD agent registry
   """
 
   require Logger
+
+  @capability_categories %{
+    osint: ["multi_engine_search", "dns_intelligence", "whois_lookup", "ssl_analysis",
+            "comprehensive_osint", "target_profiling", "source_validation",
+            "email_verification", "breach_analysis", "communication_patterns",
+            "social_analysis", "network_mapping", "digital_profiling",
+            "identity_verification", "footprint_analysis"],
+    investigation: ["deep_investigation", "evidence_correlation", "case_analysis",
+                    "pattern_detection", "anomaly_detection", "behavioral_analysis",
+                    "timeline_reconstruction"],
+    analysis: ["financial_analysis", "business_intelligence", "strategic_reporting",
+               "financial_modeling", "valuation_analysis", "merger_assessment",
+               "economic_assessment", "trend_analysis", "market_intelligence"],
+    intelligence: ["intelligence_routing", "capability_matching", "agent_selection",
+                   "reputation_assessment", "regulatory_analysis", "sanctions_screening",
+                   "political_risk"],
+    security: ["security_assessment", "vulnerability_analysis", "attack_surface_mapping",
+               "cyber_risk_assessment", "infrastructure_review", "compliance_review"]
+  }
 
   @doc """
   Recommends agents for a due diligence investigation based on context.
@@ -92,6 +112,84 @@ defmodule PrismaticWeb.AgentDiscovery do
     get_all_agents()
     |> filter_by_category(%{category_filter: category})
     |> Enum.sort_by(& &1.name)
+  end
+
+  @doc """
+  Searches agents by text query across name, description, and capabilities.
+
+  ## Examples
+
+      iex> AgentDiscovery.search_agents("financial")
+      [%{agent_id: "business-financial-intelligence-commander", ...}, ...]
+  """
+  @spec search_agents(String.t(), keyword()) :: list(map())
+  def search_agents(query, opts \\ []) do
+    query_lower = String.downcase(query)
+
+    get_all_agents()
+    |> Enum.filter(fn agent ->
+      String.contains?(String.downcase(agent.name), query_lower) or
+        String.contains?(String.downcase(agent.description), query_lower) or
+        Enum.any?(agent.capabilities, &String.contains?(String.downcase(&1), query_lower)) or
+        Enum.any?(agent.keywords, &String.contains?(String.downcase(&1), query_lower))
+    end)
+    |> Enum.sort_by(fn agent ->
+      # Score text match quality: exact name match > description > capability
+      cond do
+        String.contains?(String.downcase(agent.name), query_lower) -> 0
+        Enum.any?(agent.keywords, &(String.downcase(&1) == query_lower)) -> 1
+        Enum.any?(agent.capabilities, &String.contains?(String.downcase(&1), query_lower)) -> 2
+        true -> 3
+      end
+    end)
+    |> limit_results(opts[:limit] || 20)
+  end
+
+  @doc """
+  Filters agents by capability category.
+
+  ## Capability Categories
+
+  - `:osint` - Open source intelligence capabilities
+  - `:investigation` - Investigation and evidence analysis
+  - `:analysis` - Financial and business analysis
+  - `:intelligence` - Intelligence routing and assessment
+  - `:security` - Security assessment and compliance
+
+  ## Examples
+
+      iex> AgentDiscovery.filter_by_capabilities(:security)
+      [%{agent_id: "cyber-security-analyst", ...}, ...]
+  """
+  @spec filter_by_capabilities(atom(), keyword()) :: list(map())
+  def filter_by_capabilities(capability_category, opts \\ []) do
+    target_capabilities = Map.get(@capability_categories, capability_category, [])
+
+    get_all_agents()
+    |> Enum.filter(fn agent ->
+      Enum.any?(agent.capabilities, fn cap ->
+        cap in target_capabilities
+      end)
+    end)
+    |> Enum.sort_by(fn agent ->
+      # Rank by number of matching capabilities (more = more relevant)
+      -Enum.count(agent.capabilities, &(&1 in target_capabilities))
+    end)
+    |> limit_results(opts[:limit] || 20)
+  end
+
+  @doc """
+  Returns the available capability categories and their descriptions.
+  """
+  @spec capability_categories() :: map()
+  def capability_categories do
+    %{
+      osint: %{label: "OSINT", description: "Open source intelligence gathering"},
+      investigation: %{label: "Investigation", description: "Deep investigation and evidence analysis"},
+      analysis: %{label: "Analysis", description: "Financial and business analysis"},
+      intelligence: %{label: "Intelligence", description: "Intelligence routing and assessment"},
+      security: %{label: "Security", description: "Security assessment and compliance"}
+    }
   end
 
   @doc """
@@ -298,6 +396,89 @@ defmodule PrismaticWeb.AgentDiscovery do
         execution_time: "20-35 minutes",
         confidence: 0.8,
         description: "Digital footprint and profile analysis"
+      },
+
+      # Investigation Agents
+      %{
+        agent_id: "debug-investigation-specialist",
+        name: "Debug Investigation Specialist",
+        category: :investigation,
+        keywords: ["investigation", "debug", "analysis", "evidence", "correlation"],
+        capabilities: ["deep_investigation", "evidence_correlation", "case_analysis",
+                       "pattern_detection", "anomaly_detection"],
+        execution_time: "20-45 minutes",
+        confidence: 0.9,
+        description: "Specialized investigation and evidence correlation for DD cases"
+      },
+      %{
+        agent_id: "behavioral-analysis-specialist",
+        name: "Behavioral Analysis Specialist",
+        category: :investigation,
+        keywords: ["behavioral", "analysis", "pattern", "anomaly", "investigation"],
+        capabilities: ["behavioral_analysis", "pattern_detection", "anomaly_detection",
+                       "timeline_reconstruction"],
+        execution_time: "25-40 minutes",
+        confidence: 0.85,
+        description: "Behavioral pattern detection and timeline analysis"
+      },
+
+      # Security Assessment Agents
+      %{
+        agent_id: "cyber-security-analyst",
+        name: "Cyber Security Analyst",
+        category: :security,
+        keywords: ["security", "cyber", "vulnerability", "assessment", "risk"],
+        capabilities: ["security_assessment", "vulnerability_analysis",
+                       "cyber_risk_assessment", "infrastructure_review"],
+        execution_time: "20-40 minutes",
+        confidence: 0.85,
+        description: "Cybersecurity risk assessment and vulnerability analysis"
+      },
+      %{
+        agent_id: "attack-surface-mapper",
+        name: "Attack Surface Mapper",
+        category: :security,
+        keywords: ["attack", "surface", "mapping", "exposure", "perimeter"],
+        capabilities: ["attack_surface_mapping", "security_assessment",
+                       "infrastructure_review"],
+        execution_time: "15-30 minutes",
+        confidence: 0.8,
+        description: "External attack surface discovery and mapping"
+      },
+      %{
+        agent_id: "compliance-security-reviewer",
+        name: "Compliance Security Reviewer",
+        category: :security,
+        keywords: ["compliance", "security", "audit", "nis2", "gdpr"],
+        capabilities: ["compliance_review", "security_assessment",
+                       "regulatory_analysis"],
+        execution_time: "25-45 minutes",
+        confidence: 0.85,
+        description: "Security compliance assessment against NIS2, GDPR, and industry standards"
+      },
+
+      # Technical Analysis Agents
+      %{
+        agent_id: "technical-infrastructure-analyst",
+        name: "Technical Infrastructure Analyst",
+        category: :technical,
+        keywords: ["technical", "infrastructure", "analysis", "architecture"],
+        capabilities: ["infrastructure_review", "vulnerability_analysis",
+                       "trend_analysis"],
+        execution_time: "20-35 minutes",
+        confidence: 0.8,
+        description: "Technical infrastructure assessment and architecture review"
+      },
+      %{
+        agent_id: "market-intelligence-analyst",
+        name: "Market Intelligence Analyst",
+        category: :financial,
+        keywords: ["market", "intelligence", "competitive", "analysis", "industry"],
+        capabilities: ["market_intelligence", "trend_analysis", "business_intelligence",
+                       "strategic_reporting"],
+        execution_time: "20-40 minutes",
+        confidence: 0.85,
+        description: "Market intelligence gathering and competitive landscape analysis"
       }
     ]
   end
@@ -305,8 +486,20 @@ defmodule PrismaticWeb.AgentDiscovery do
   defp filter_by_category(agents, %{category_filter: nil}), do: agents
   defp filter_by_category(agents, %{category_filter: :all}), do: agents
   defp filter_by_category(agents, %{category_filter: category}) do
-    Enum.filter(agents, fn agent -> agent.category == category end)
+    # Map UI filter names to internal categories
+    target_categories = category_mapping(category)
+    Enum.filter(agents, fn agent -> agent.category in target_categories end)
   end
+
+  defp category_mapping(:financial), do: [:financial]
+  defp category_mapping(:osint), do: [:osint]
+  defp category_mapping(:risk), do: [:risk]
+  defp category_mapping(:legal), do: [:legal]
+  defp category_mapping(:technical), do: [:technical]
+  defp category_mapping(:coordination), do: [:coordination]
+  defp category_mapping(:security), do: [:security]
+  defp category_mapping(:investigation), do: [:investigation]
+  defp category_mapping(category), do: [category]
 
   defp score_relevance(agents, context) do
     Enum.map(agents, fn agent ->
@@ -356,7 +549,13 @@ defmodule PrismaticWeb.AgentDiscovery do
       {:financial, "merger"} -> 0.95
       {:financial, "acquisition"} -> 0.95
       {:risk, "due_diligence"} -> 0.85
+      {:risk, "merger"} -> 0.9
+      {:investigation, "due_diligence"} -> 0.95
+      {:investigation, _} -> 0.85
       {:osint, _} -> 0.8
+      {:security, "due_diligence"} -> 0.8
+      {:security, "compliance"} -> 0.9
+      {:technical, "due_diligence"} -> 0.75
       {:coordination, _} -> 0.7
       {:legal, "compliance"} -> 0.9
       {:legal, "due_diligence"} -> 0.75
@@ -367,11 +566,17 @@ defmodule PrismaticWeb.AgentDiscovery do
   defp calculate_subject_relevance(agent, context) do
     case {agent.category, context.subject_type} do
       {:financial, :organization} -> 0.9
+      {:investigation, :organization} -> 0.9
+      {:investigation, :person} -> 0.85
       {:osint, :person} -> 0.8
       {:osint, :organization} -> 0.85
       {:osint, :domain} -> 0.9
       {:osint, :email} -> 0.8
       {:risk, :organization} -> 0.85
+      {:security, :organization} -> 0.8
+      {:security, :domain} -> 0.9
+      {:technical, :organization} -> 0.8
+      {:technical, :domain} -> 0.85
       {:coordination, _} -> 0.7
       {_, _} -> 0.6
     end

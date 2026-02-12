@@ -1124,7 +1124,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
               {:all, "All"},
               {:financial, "Financial"},
               {:osint, "OSINT"},
+              {:investigation, "Investigation"},
               {:risk, "Risk"},
+              {:security, "Security"},
               {:legal, "Legal"},
               {:technical, "Technical"},
               {:coordination, "Coordination"}
@@ -1456,18 +1458,32 @@ defmodule PrismaticWeb.DueDiligenceLive do
     end
   end
 
+  defp agent_category_badge(:financial), do: "bg-green-500/10 text-green-300"
   defp agent_category_badge(:financial_analysis), do: "bg-green-500/10 text-green-300"
+  defp agent_category_badge(:osint), do: "bg-blue-500/10 text-blue-300"
   defp agent_category_badge(:osint_intelligence), do: "bg-blue-500/10 text-blue-300"
+  defp agent_category_badge(:investigation), do: "bg-indigo-500/10 text-indigo-300"
+  defp agent_category_badge(:risk), do: "bg-orange-500/10 text-orange-300"
   defp agent_category_badge(:risk_assessment), do: "bg-orange-500/10 text-orange-300"
+  defp agent_category_badge(:security), do: "bg-red-500/10 text-red-300"
+  defp agent_category_badge(:legal), do: "bg-purple-500/10 text-purple-300"
   defp agent_category_badge(:legal_compliance), do: "bg-purple-500/10 text-purple-300"
+  defp agent_category_badge(:technical), do: "bg-cyan-500/10 text-cyan-300"
   defp agent_category_badge(:technical_analysis), do: "bg-cyan-500/10 text-cyan-300"
   defp agent_category_badge(:coordination), do: "bg-yellow-500/10 text-yellow-300"
   defp agent_category_badge(_), do: "bg-gray-500/10 text-gray-300"
 
+  defp format_agent_category(:financial), do: "Financial"
   defp format_agent_category(:financial_analysis), do: "Financial"
+  defp format_agent_category(:osint), do: "OSINT"
   defp format_agent_category(:osint_intelligence), do: "OSINT"
+  defp format_agent_category(:investigation), do: "Investigation"
+  defp format_agent_category(:risk), do: "Risk"
   defp format_agent_category(:risk_assessment), do: "Risk"
+  defp format_agent_category(:security), do: "Security"
+  defp format_agent_category(:legal), do: "Legal"
   defp format_agent_category(:legal_compliance), do: "Legal"
+  defp format_agent_category(:technical), do: "Technical"
   defp format_agent_category(:technical_analysis), do: "Technical"
   defp format_agent_category(:coordination), do: "Coordination"
   defp format_agent_category(cat), do: cat |> to_string() |> String.replace("_", " ") |> String.capitalize()

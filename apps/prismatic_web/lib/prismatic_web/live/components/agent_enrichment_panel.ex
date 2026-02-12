@@ -412,14 +412,29 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
         agents: Enum.filter(recommended_agents, &(&1.category == :osint))
       },
       %{
+        name: "Investigation",
+        color: "#6366F1",
+        agents: Enum.filter(recommended_agents, &(&1.category == :investigation))
+      },
+      %{
         name: "Risk Assessment",
         color: "#EF4444",
         agents: Enum.filter(recommended_agents, &(&1.category == :risk))
       },
       %{
+        name: "Security",
+        color: "#DC2626",
+        agents: Enum.filter(recommended_agents, &(&1.category == :security))
+      },
+      %{
         name: "Legal & Compliance",
         color: "#F59E0B",
         agents: Enum.filter(recommended_agents, &(&1.category == :legal))
+      },
+      %{
+        name: "Technical Analysis",
+        color: "#06B6D4",
+        agents: Enum.filter(recommended_agents, &(&1.category == :technical))
       },
       %{
         name: "Coordination",
