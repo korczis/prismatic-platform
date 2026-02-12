@@ -28,7 +28,7 @@ defmodule PrismaticDd do
       PrismaticDd.related_entities(person.id, depth: 2)
   """
 
-  alias PrismaticDd.{Case, Entity}
+  alias PrismaticDd.{Case, Entity, Investigation}
   alias PrismaticDd.Case.Store, as: CaseStore
   alias PrismaticDd.Entity.Store, as: EntityStore
   alias PrismaticDd.Graph.{Relationship, Store}
@@ -424,5 +424,39 @@ defmodule PrismaticDd do
 
       {:ok, relationships}
     end
+  end
+
+  # ============================================================================
+  # OSINT Investigation Operations
+  # ============================================================================
+
+  @doc """
+  Runs OSINT investigation for an entity using specified sources.
+
+  If no source modules are given, uses recommended sources for the entity type.
+  """
+  @spec investigate_entity(String.t(), [module()], keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def investigate_entity(entity_id, source_modules \\ [], opts \\ []) do
+    Investigation.run_for_entity(entity_id, source_modules, opts)
+  end
+
+  @doc """
+  Runs OSINT investigation for all entities in a case.
+
+  Returns a map of entity_id => investigation results.
+  """
+  @spec investigate_case(String.t(), [module()], keyword()) ::
+          {:ok, %{String.t() => map()}} | {:error, term()}
+  def investigate_case(case_id, source_modules \\ [], opts \\ []) do
+    Investigation.run_for_case(case_id, source_modules, opts)
+  end
+
+  @doc """
+  Returns available OSINT source modules for a given entity type.
+  """
+  @spec available_osint_sources(atom()) :: [map()]
+  def available_osint_sources(entity_type) do
+    Investigation.available_sources(entity_type)
   end
 end
