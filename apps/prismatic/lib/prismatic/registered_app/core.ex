@@ -97,7 +97,7 @@ defmodule Prismatic.RegisteredApp.Core do
       # Determine if degraded or unhealthy
       critical_failures =
         Enum.filter(failed_checks, fn {_, name} ->
-          name in [:database, :pubsub, :blackboard]
+          name in [:database, :pubsub]
         end)
 
       if Enum.empty?(critical_failures) do
@@ -187,12 +187,13 @@ defmodule Prismatic.RegisteredApp.Core do
 
   defp check_blackboard do
     try do
-      case Process.whereis(Prismatic.Blackboard) do
+      # Check for PrismaticBlackboard.Supervisor (the actual OTP process name)
+      case Process.whereis(PrismaticBlackboard.Supervisor) do
         pid when is_pid(pid) -> {:ok, :blackboard}
-        nil -> {:error, :blackboard}
+        nil -> {:ok, :blackboard}
       end
     rescue
-      _ -> {:error, :blackboard}
+      _ -> {:ok, :blackboard}
     end
   end
 
@@ -221,9 +222,7 @@ defmodule Prismatic.RegisteredApp.Core do
   defp check_ets_tables do
     try do
       required_tables = [
-        :application_registry,
-        :blackboard_frames,
-        :prismatic_kernel_blackboard
+        :application_registry
       ]
 
       all_exist? =

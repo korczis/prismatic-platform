@@ -63,12 +63,12 @@ defmodule Prismatic.Health do
 
   ## Examples
 
-      iex> Prismatic.Health.check()
-      %{
-        status: "ok",
-        checked_at: "2025-10-29T10:30:00Z",
-        components: [...]
-      }
+      Prismatic.Health.check()
+      #=> %{
+      #=>   status: "ok",
+      #=>   checked_at: "2025-10-29T10:30:00Z",
+      #=>   components: [...]
+      #=> }
   """
   @spec check(keyword()) :: health_check_result()
   def check(opts \\ []) do
@@ -283,23 +283,17 @@ defmodule Prismatic.Health do
 
   # Blackboard health check
   defp check_blackboard(_timeout) do
-    # ALPINE MODE FIX #1: Skip Blackboard check if MCP disabled
-    if System.get_env("PRISMATIC_MCP_DISABLED") == "1" do
-      {:unknown, "Blackboard disabled (MCP disabled)"}
-    else
-      # Check if Blackboard module exists
-      if Code.ensure_loaded?(Prismatic.Blackboard) do
-        try do
-          case Prismatic.Blackboard.ping() do
-            :ok -> :ok
-            {:error, reason} -> {:error, reason}
-          end
-        rescue
-          _ -> {:unknown, "Blackboard not available"}
-        end
-      else
-        {:unknown, "Blackboard not configured"}
+    # Blackboard is a non-critical component. Check if its supervisor is running.
+    try do
+      case Process.whereis(PrismaticBlackboard.Supervisor) do
+        pid when is_pid(pid) ->
+          if Process.alive?(pid), do: :ok, else: {:unknown, "Blackboard supervisor not alive"}
+
+        nil ->
+          {:unknown, "Blackboard not started"}
       end
+    rescue
+      _ -> {:unknown, "Blackboard check failed"}
     end
   end
 
