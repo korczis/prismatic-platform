@@ -90,6 +90,14 @@ defmodule Sparkline.Jobs.SubscriptionSync do
       }
     )
     |> Sparkline.Repo.all()
+  rescue
+    e in Postgrex.Error ->
+      if e.postgres[:code] == :undefined_table do
+        Logger.warning("[SubscriptionSync] workspaces table does not exist, skipping")
+        []
+      else
+        reraise e, __STACKTRACE__
+      end
   end
 
   defp sync_single_workspace(workspace) do
@@ -127,6 +135,14 @@ defmodule Sparkline.Jobs.SubscriptionSync do
       limit: 1
     )
     |> Sparkline.Repo.one()
+  rescue
+    e in Postgrex.Error ->
+      if e.postgres[:code] == :undefined_table do
+        Logger.warning("[SubscriptionSync] subscriptions table does not exist, skipping")
+        nil
+      else
+        reraise e, __STACKTRACE__
+      end
   end
 
   defp maybe_create_subscription(workspace_id) do
