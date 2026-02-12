@@ -413,14 +413,13 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   ],
   # Bandit HTTP server performance tuning
   http: [
-    # HTTP/2 for multiplexed connections
+    # HTTP/2 options
     http_2_options: [
-      # Max concurrent streams per connection
-      max_concurrent_streams: 250,
-      # Initial window size (1MB)
-      initial_window_size: 1_048_576,
-      # Max frame size (64KB)
-      max_frame_size: 65_536
+      default_local_settings: [
+        max_concurrent_streams: 250,
+        initial_window_size: 1_048_576,
+        max_frame_size: 65_536
+      ]
     ],
     # HTTP/1 options
     http_1_options: [
