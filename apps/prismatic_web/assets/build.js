@@ -48,8 +48,9 @@ const config = {
 
   // Resolve Phoenix packages from Elixir deps (not npm)
   // This ensures JS versions match server versions exactly
+  // CRITICAL: Must use .mjs (ESM) for phoenix - .min.js is IIFE and breaks named imports
   alias: {
-    phoenix: path.join(__dirname, '../../../deps/phoenix/priv/static/phoenix.min.js'),
+    phoenix: path.join(__dirname, '../../../deps/phoenix/priv/static/phoenix.mjs'),
     phoenix_html: path.join(__dirname, '../../../deps/phoenix_html/priv/static/phoenix_html.js'),
     phoenix_live_view: path.join(
       __dirname,
