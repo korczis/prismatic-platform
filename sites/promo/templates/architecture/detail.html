@@ -101,9 +101,9 @@
 <!-- Content Section -->
 <section class="bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-8 lg:grid-cols-3">
+        <div class="grid gap-8 lg:grid-cols-4">
             <!-- Main Content -->
-            <div class="lg:col-span-2">
+            <div class="lg:col-span-3">
                 <article class="prose prose-lg prose-invert max-w-none
                     prose-headings:text-white
                     prose-p:text-gray-300
@@ -116,230 +116,231 @@
                     prose-td:border-gray-700">
                     {{ page.content | safe }}
                 </article>
+
+                <!-- Related Content -->
+                <div class="mt-16 pt-8 border-t border-gray-700">
+                    <h2 class="text-2xl font-bold text-white mb-6">Related Content</h2>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                            <h3 class="font-bold text-white mb-1">Applications</h3>
+                            <p class="text-sm text-gray-400">{{ config.extra.app_count }} umbrella apps powering the Prismatic Platform ecosystem.</p>
+                        </a>
+                        <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                            <h3 class="font-bold text-white mb-1">Agent Ecosystem</h3>
+                            <p class="text-sm text-gray-400">{{ config.extra.agent_count }} autonomous agents across 14 specialized domains.</p>
+                        </a>
+                        <a href="{{ config.base_url }}/teams/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                            <h3 class="font-bold text-white mb-1">Color Teams</h3>
+                            <p class="text-sm text-gray-400">6 adversarial-defensive security teams with 20 specialized agents.</p>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Back Button -->
+                <div class="mt-8 pt-8 border-t border-gray-700">
+                    <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        Back to Architecture
+                    </a>
+                </div>
             </div>
 
             <!-- Sidebar -->
             <div class="space-y-6">
-                <!-- Info Card -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)"
-                     x-show="shown" x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 transform translate-x-4"
-                     x-transition:enter-end="opacity-100 transform translate-x-0">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+
+                <!-- 1. Architecture Overview (expanded by default) -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden"
+                     x-data="{ expanded: true }"
+                     x-init="setTimeout(() => $el.classList.add('sidebar-visible'), 150)">
+                    <button @click="expanded = !expanded"
+                            class="w-full flex items-center justify-between p-4 text-left">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                            Architecture Overview
+                        </h3>
+                        <svg :class="expanded ? 'rotate-180' : ''" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
-                        Architecture Info
-                    </h3>
-                    <dl class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <dt class="text-sm text-gray-400">Category</dt>
-                            <dd class="text-sm font-semibold text-gray-300">Architecture</dd>
+                    </button>
+                    <div x-show="expanded" x-collapse>
+                        <div class="px-4 pb-4">
+                            <dl class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-xs text-gray-400">Total Components</dt>
+                                    <dd class="text-xs font-semibold text-emerald-400">6,652 modules</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-xs text-gray-400">Umbrella Apps</dt>
+                                    <dd class="text-xs font-semibold text-emerald-400">99</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-xs text-gray-400">Quality Score</dt>
+                                    <dd class="text-xs font-semibold text-emerald-400">100/100</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-xs text-gray-400">Evolution</dt>
+                                    <dd class="text-xs font-semibold text-emerald-400">Gen 18</dd>
+                                </div>
+                            </dl>
                         </div>
-                        {% if page.extra.icon %}
-                        <div class="flex justify-between items-center">
-                            <dt class="text-sm text-gray-400">Type</dt>
-                            <dd class="text-sm font-semibold text-gray-300 capitalize">{{ page.extra.icon }}</dd>
-                        </div>
-                        {% endif %}
-                        <div class="flex justify-between items-center">
-                            <dt class="text-sm text-gray-400">Platform</dt>
-                            <dd class="text-sm font-semibold text-gray-300">Prismatic v7.5</dd>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <dt class="text-sm text-gray-400">Doctrine</dt>
-                            <dd class="text-sm font-semibold text-gray-300">NM/ND</dd>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <dt class="text-sm text-gray-400">Stack</dt>
-                            <dd class="text-sm font-semibold text-gray-300">Elixir/OTP + BEAM</dd>
-                        </div>
-                    </dl>
+                    </div>
                 </div>
 
-                <!-- Paginated Section Navigation -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="architectureSectionNav()" x-init="setTimeout(() => shown = true, 400)">
-                    <div x-show="shown" x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 transform translate-x-4"
-                         x-transition:enter-end="opacity-100 transform translate-x-0">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- 2. Related Articles (expanded by default) -->
+                {% set arch_section = get_section(path="architecture/_index.md") %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden"
+                     x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded"
+                            class="w-full flex items-center justify-between p-4 text-left">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
                             </svg>
-                            Architecture Topics
-                            <span class="text-xs font-normal text-gray-400" x-text="'(' + totalItems + ' topics)'"></span>
+                            Related Articles
+                            <span class="text-xs font-normal text-gray-500">({{ arch_section.pages | length }})</span>
                         </h3>
-                        <ul class="space-y-1.5">
-                            <template x-for="item in paginatedItems" :key="item.url">
-                                <li><a :href="item.url"
-                                       :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
-                                       class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title"></a></li>
-                            </template>
-                        </ul>
-                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-700" x-show="totalPages > 1">
-                            <button @click="prevPage()" :disabled="currentPage === 1"
-                                    :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
-                                    class="text-xs font-medium text-gray-400 transition-colors">Previous</button>
-                            <span class="text-xs text-gray-500" x-text="currentPage + ' / ' + totalPages"></span>
-                            <button @click="nextPage()" :disabled="currentPage === totalPages"
-                                    :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
-                                    class="text-xs font-medium text-gray-400 transition-colors">Next</button>
+                        <svg :class="expanded ? 'rotate-180' : ''" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse>
+                        <div class="px-4 pb-4">
+                            <ul class="space-y-1">
+                                {% for sibling in arch_section.pages %}
+                                <li>
+                                    <a href="{{ sibling.permalink }}"
+                                       class="block text-xs px-2 py-1.5 rounded-lg transition-all {% if sibling.permalink == page.permalink %}text-emerald-400 font-semibold bg-emerald-900/20{% else %}text-gray-400 hover:text-white hover:bg-gray-700/50{% endif %}">
+                                        {{ sibling.title }}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- Related Glossary Terms -->
-                {% if page.extra.glossary_terms is defined %}
-                {% set glossary_section = get_section(path="glossary/_index.md") %}
-                <div class="p-6 bg-gray-700 rounded-xl border border-white/10"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 700)"
-                     x-show="shown"
-                     x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 transform translate-x-4"
-                     x-transition:enter-end="opacity-100 transform translate-x-0">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                <!-- 3. Quick Navigation (expanded by default) -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden"
+                     x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded"
+                            class="w-full flex items-center justify-between p-4 text-left">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                            Quick Navigation
+                        </h3>
+                        <svg :class="expanded ? 'rotate-180' : ''" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
-                        Related Glossary
-                    </h3>
-                    <div class="flex flex-wrap gap-2">
-                        {% for term in page.extra.glossary_terms %}
-                        {% set_global found = false %}
-                        {% for gp in glossary_section.pages %}
-                        {% if gp.slug == term %}
-                        <a href="{{ gp.permalink }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800/80 text-amber-400 rounded-lg border border-white/10 hover:bg-amber-900/40 hover:border-amber-500 transition-all">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                            {{ gp.title }}
-                        </a>
-                        {% set_global found = true %}
-                        {% endif %}
-                        {% endfor %}
-                        {% if not found %}
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
-                            {{ term | replace(from="-", to=" ") | title }}
-                        </span>
-                        {% endif %}
-                        {% endfor %}
+                    </button>
+                    <div x-show="expanded" x-collapse>
+                        <div class="px-4 pb-4">
+                            <ul class="space-y-1">
+                                <li>
+                                    <a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span>
+                                        Agents
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0"></span>
+                                        Capabilities
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>
+                                        Apps
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span>
+                                        Technologies
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></span>
+                                        Glossary
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                {% endif %}
 
-                <!-- Explore Platform -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 800)"
-                     x-show="shown"
-                     x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 transform translate-x-4"
-                     x-transition:enter-end="opacity-100 transform translate-x-0">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                <!-- 4. Explore Platform (collapsed by default) -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden"
+                     x-data="{ expanded: false }">
+                    <button @click="expanded = !expanded"
+                            class="w-full flex items-center justify-between p-4 text-left">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                            Explore Platform
+                        </h3>
+                        <svg :class="expanded ? 'rotate-180' : ''" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
-                        Explore Platform
-                    </h3>
-                    <ul class="space-y-1.5">
-                        <li><a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Agent Ecosystem<span class="ml-auto text-xs text-gray-500">434 agents</span></a></li>
-                        <li><a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Applications<span class="ml-auto text-xs text-gray-500">88 apps</span></a></li>
-                        <li><a href="{{ config.base_url }}/commands/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Commands<span class="ml-auto text-xs text-gray-500">217 cmds</span></a></li>
-                        <li><a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Architecture</a></li>
-                        <li><a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Color Teams<span class="ml-auto text-xs text-gray-500">6 teams</span></a></li>
-                        <li><a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Technologies</a></li>
-                        <li><a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Glossary<span class="ml-auto text-xs text-gray-500">217 terms</span></a></li>
-                        <li><a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>OSINT Sources</a></li>
-                        <li><a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>Capabilities</a></li>
-                    </ul>
+                    </button>
+                    <div x-show="expanded" x-collapse>
+                        <div class="px-4 pb-4">
+                            <ul class="space-y-1">
+                                <li><a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span>Agent Ecosystem<span class="ml-auto text-xs text-gray-500">434 agents</span></a></li>
+                                <li><a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span>Applications<span class="ml-auto text-xs text-gray-500">88 apps</span></a></li>
+                                <li><a href="{{ config.base_url }}/commands/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span>Commands<span class="ml-auto text-xs text-gray-500">217 cmds</span></a></li>
+                                <li><a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>Architecture</a></li>
+                                <li><a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span>Color Teams<span class="ml-auto text-xs text-gray-500">6 teams</span></a></li>
+                                <li><a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span>Technologies</a></li>
+                                <li><a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></span>Glossary<span class="ml-auto text-xs text-gray-500">217 terms</span></a></li>
+                                <li><a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-green-400 flex-shrink-0"></span>OSINT Sources</a></li>
+                                <li><a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-xs text-gray-400 hover:text-white px-2 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0"></span>Capabilities</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
-            
-                <!-- Want to Know More? (ALWAYS LAST) -->
-                <div class="bg-gradient-to-br from-indigo-900/40 to-purple-900/40 rounded-xl border border-indigo-500/20 overflow-hidden">
+
+                <!-- 5. Want to Know More? (ALWAYS LAST) -->
+                <div class="bg-gradient-to-br from-emerald-900/40 to-cyan-900/40 rounded-xl border border-emerald-500/20 overflow-hidden">
                     <div class="p-4">
                         <div class="flex items-center gap-2 mb-3">
-                            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                             <span class="font-semibold text-white text-sm">Want to Know More?</span>
                         </div>
-                        <p class="text-xs text-gray-400 mb-3">Dive deeper into the Prismatic Platform — explore our architecture, agents, and epistemic framework.</p>
+                        <p class="text-xs text-gray-400 mb-3">Dive deeper into the Prismatic Platform -- explore our architecture, agents, and epistemic framework.</p>
                         <nav class="space-y-1">
-                            <a href="/about/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-indigo-300 hover:text-white hover:bg-indigo-900/30 rounded-lg transition-colors">
+                            <a href="/about/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-emerald-300 hover:text-white hover:bg-emerald-900/30 rounded-lg transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 About Prismatic
                             </a>
-                            <a href="/about/qeve-deep-dive/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-indigo-300 hover:text-white hover:bg-indigo-900/30 rounded-lg transition-colors">
+                            <a href="/about/qeve-deep-dive/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-emerald-300 hover:text-white hover:bg-emerald-900/30 rounded-lg transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                 QEVE Deep Dive
                             </a>
-                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-indigo-300 hover:text-white hover:bg-indigo-900/30 rounded-lg transition-colors">
+                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-emerald-300 hover:text-white hover:bg-emerald-900/30 rounded-lg transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                 Glossary (225+ terms)
                             </a>
-                            <a href="/academy/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-indigo-300 hover:text-white hover:bg-indigo-900/30 rounded-lg transition-colors">
+                            <a href="/academy/" class="flex items-center gap-2 px-3 py-1.5 text-xs text-emerald-300 hover:text-white hover:bg-emerald-900/30 rounded-lg transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
                                 Academy
                             </a>
                         </nav>
                     </div>
                 </div>
-</div>
-        </div>
 
-        <!-- Related Content -->
-        <div class="mt-16 pt-8 border-t border-gray-700">
-            <h2 class="text-2xl font-bold text-white mb-6">Related Content</h2>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-white mb-1">Applications</h3>
-                    <p class="text-sm text-gray-400">{{ config.extra.app_count }} umbrella apps powering the Prismatic Platform ecosystem.</p>
-                </a>
-                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-white mb-1">Agent Ecosystem</h3>
-                    <p class="text-sm text-gray-400">{{ config.extra.agent_count }} autonomous agents across 14 specialized domains.</p>
-                </a>
-                <a href="{{ config.base_url }}/teams/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-white mb-1">Color Teams</h3>
-                    <p class="text-sm text-gray-400">6 adversarial-defensive security teams with 20 specialized agents.</p>
-                </a>
             </div>
-        </div>
-
-        <!-- Back Button -->
-        <div class="mt-8 pt-8 border-t border-gray-700">
-            <a href="{{ config.base_url }}/architecture/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-white/20 transition-all shadow-lg hover:shadow-xl">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                </svg>
-                Back to Architecture
-            </a>
         </div>
     </div>
 </section>
-<!-- Architecture Section: Paginated Navigation (Alpine.js) -->
-<script>
-function architectureSectionNav() {
-    var allItems = [
-        {% set section = get_section(path="architecture/_index.md") %}
-        {% for sibling in section.pages %}
-        {title: "{{ sibling.title | safe }}", url: "{{ sibling.permalink | safe }}", isCurrent: {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}},
-        {% endfor %}
-    ];
-    var perPage = 20;
-    return {
-        shown: false,
-        allItems: allItems,
-        currentPage: Math.max(1, Math.ceil((allItems.findIndex(function(i) { return i.isCurrent; }) + 1) / perPage)),
-        perPage: perPage,
-        get totalItems() { return this.allItems.length; },
-        get totalPages() { return Math.ceil(this.allItems.length / this.perPage); },
-        get paginatedItems() {
-            var start = (this.currentPage - 1) * this.perPage;
-            return this.allItems.slice(start, start + this.perPage);
-        },
-        nextPage: function() { if (this.currentPage < this.totalPages) this.currentPage++; },
-        prevPage: function() { if (this.currentPage > 1) this.currentPage--; }
-    };
-}
-</script>
 {% endblock content %}
