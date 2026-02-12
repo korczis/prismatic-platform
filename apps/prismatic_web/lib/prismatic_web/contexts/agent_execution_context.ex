@@ -104,7 +104,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       target: build_target(case_data),
       scope: build_scope(case_data, opts),
       intelligence: build_intelligence(case_data),
-      parameters: build_parameters(case_data, agent),
+      parameters: build_parameters(case_data, agent, opts),
       constraints: build_constraints(agent, opts),
       built_at: DateTime.utc_now() |> DateTime.truncate(:second)
     }
@@ -301,14 +301,14 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   # Parameters Building (Agent-Category Specific)
   # ============================================================================
 
-  defp build_parameters(case_data, agent) do
+  defp build_parameters(case_data, agent, opts) do
     category = agent[:category] || :unknown
     priority = Map.get(case_data, :priority, :normal)
 
     base_params = %{
-      search_depth: priority_to_depth(priority),
-      focus_areas: build_focus_areas(case_data, category),
-      exclusions: []
+      search_depth: Keyword.get(opts, :search_depth, priority_to_depth(priority)),
+      focus_areas: Keyword.get(opts, :focus_areas, build_focus_areas(case_data, category)),
+      exclusions: Keyword.get(opts, :exclusions, [])
     }
 
     merge_category_params(base_params, category, case_data)

@@ -47,19 +47,18 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
 
   Broadcasts progress updates on the `investigation:{id}:agents` PubSub channel.
   """
-  @spec execute(String.t(), String.t(), map()) :: {:ok, execution_id()} | {:error, String.t()}
-  def execute(investigation_id, agent_id, case_data) do
+  @spec execute(String.t(), String.t(), map(), keyword()) :: {:ok, execution_id()} | {:error, String.t()}
+  def execute(investigation_id, agent_id, case_data, custom_params \\ []) do
     if is_nil(investigation_id) or investigation_id == "" do
       {:error, "Missing investigation ID"}
     else
       execution_id = "exec_#{System.unique_integer([:positive])}"
       topic = "investigation:#{investigation_id}:agents"
 
-      # Build structured execution context from case data
+      # Build structured execution context from case data, merging custom params
       agent_meta = resolve_agent_meta(agent_id)
-      exec_context = AgentExecutionContext.build(case_data, agent_meta,
-        investigation_id: investigation_id
-      )
+      context_opts = Keyword.merge([investigation_id: investigation_id], custom_params)
+      exec_context = AgentExecutionContext.build(case_data, agent_meta, context_opts)
 
       case Task.start(fn ->
         run_agent_phases(topic, agent_id, execution_id, exec_context)

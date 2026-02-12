@@ -26,8 +26,14 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
   use PrismaticWeb, :live_component
 
   alias PrismaticWeb.Contexts.AgentExecutionTracker
+  alias PrismaticWeb.Contexts.AgentExecutionContext
 
   @phases [:initializing, :collecting, :analyzing, :synthesizing, :completing]
+  @search_depth_options [
+    {"Quick", "quick"},
+    {"Standard", "standard"},
+    {"Comprehensive", "comprehensive"}
+  ]
   @phase_labels %{
     initializing: "Initialize",
     collecting: "Collect",
@@ -109,6 +115,130 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
             </button>
           </div>
         </div>
+      </div>
+
+      <%!-- Parameter Customization (shown in idle state) --%>
+      <div :if={@execution_status == :idle && @show_params} class="p-4 bg-white/[0.03] rounded-lg border border-white/5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-medium text-gray-300">Execution Parameters</span>
+          <button
+            type="button"
+            phx-click="toggle_params"
+            phx-target={@myself}
+            class="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+          >
+            Collapse
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <%!-- Search Depth --%>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Search Depth</label>
+            <select
+              phx-change="update_param"
+              phx-target={@myself}
+              name="search_depth"
+              class="w-full bg-gray-900 border border-white/10 rounded-lg text-sm text-white px-3 py-1.5 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <%= for {label, value} <- search_depth_options() do %>
+                <option value={value} selected={to_string(@custom_params.search_depth) == value}>
+                  {label}
+                </option>
+              <% end %>
+            </select>
+          </div>
+
+          <%!-- Max Findings --%>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Max Findings</label>
+            <input
+              type="number"
+              name="max_findings"
+              value={@custom_params.max_findings}
+              min="1"
+              max="200"
+              phx-change="update_param"
+              phx-target={@myself}
+              class="w-full bg-gray-900 border border-white/10 rounded-lg text-sm text-white px-3 py-1.5 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+
+          <%!-- Min Confidence --%>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">
+              Min Confidence: <span class="text-blue-400">{Float.round(@custom_params.min_confidence * 100, 0)}%</span>
+            </label>
+            <input
+              type="range"
+              name="min_confidence"
+              value={@custom_params.min_confidence}
+              min="0.0"
+              max="1.0"
+              step="0.05"
+              phx-change="update_param"
+              phx-target={@myself}
+              class="w-full accent-blue-500"
+            />
+          </div>
+
+          <%!-- Timeout Minutes --%>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Timeout (minutes)</label>
+            <input
+              type="number"
+              name="timeout_minutes"
+              value={@custom_params.timeout_minutes}
+              min="1"
+              max="120"
+              phx-change="update_param"
+              phx-target={@myself}
+              class="w-full bg-gray-900 border border-white/10 rounded-lg text-sm text-white px-3 py-1.5 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+
+          <%!-- Focus Areas (full width) --%>
+          <div class="col-span-2">
+            <label class="block text-xs text-gray-400 mb-1">Focus Areas (comma-separated)</label>
+            <input
+              type="text"
+              name="focus_areas"
+              value={Enum.join(@custom_params.focus_areas, ", ")}
+              placeholder="e.g. revenue, compliance, market_risk"
+              phx-change="update_param"
+              phx-target={@myself}
+              class="w-full bg-gray-900 border border-white/10 rounded-lg text-sm text-white px-3 py-1.5 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder-gray-600"
+            />
+          </div>
+        </div>
+
+        <%!-- Reset to defaults --%>
+        <div class="mt-3 flex justify-end">
+          <button
+            type="button"
+            phx-click="reset_params"
+            phx-target={@myself}
+            class="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+          >
+            Reset to defaults
+          </button>
+        </div>
+      </div>
+
+      <%!-- Collapsed params toggle --%>
+      <div :if={@execution_status == :idle && !@show_params} class="px-4 py-2 bg-white/[0.02] rounded-lg border border-white/5">
+        <button
+          type="button"
+          phx-click="toggle_params"
+          phx-target={@myself}
+          class="flex items-center gap-2 text-xs text-gray-500 hover:text-gray-300 transition-colors w-full"
+        >
+          <.icon name="hero-adjustments-horizontal" class="w-3.5 h-3.5" />
+          <span>Customize parameters</span>
+          <span class="ml-auto text-gray-600">
+            {to_string(@custom_params.search_depth)} depth · {Float.round(@custom_params.min_confidence * 100, 0)}% confidence · max {@custom_params.max_findings}
+          </span>
+        </button>
       </div>
 
       <%!-- Phase Progress --%>
@@ -331,6 +461,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       |> assign_new(:error_message, fn -> nil end)
       |> assign_new(:timer_ref, fn -> nil end)
       |> assign_new(:phases, fn -> @phases end)
+      |> assign_new(:show_params, fn -> false end)
+      |> assign_new(:custom_params, fn -> build_default_params(assigns) end)
 
     {:ok, socket}
   end
@@ -347,8 +479,17 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
     agent = socket.assigns.agent
     investigation_id = socket.assigns.investigation_id
     case_data = socket.assigns.case_data
+    custom = socket.assigns.custom_params
 
-    case AgentExecutionTracker.execute(investigation_id, agent.agent_id, case_data) do
+    custom_opts = [
+      search_depth: custom.search_depth,
+      focus_areas: custom.focus_areas,
+      min_confidence: custom.min_confidence,
+      max_findings: custom.max_findings,
+      timeout_minutes: custom.timeout_minutes
+    ]
+
+    case AgentExecutionTracker.execute(investigation_id, agent.agent_id, case_data, custom_opts) do
       {:ok, execution_id} ->
         now = DateTime.utc_now() |> DateTime.truncate(:second)
         timer_ref = start_timer(socket)
@@ -399,6 +540,51 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
 
     # Trigger start immediately
     handle_event("start_execution", %{}, socket)
+  end
+
+  def handle_event("toggle_params", _params, socket) do
+    {:noreply, assign(socket, :show_params, !socket.assigns.show_params)}
+  end
+
+  def handle_event("update_param", params, socket) do
+    custom = socket.assigns.custom_params
+
+    updated =
+      cond do
+        Map.has_key?(params, "search_depth") ->
+          depth = String.to_existing_atom(params["search_depth"])
+          %{custom | search_depth: depth}
+
+        Map.has_key?(params, "max_findings") ->
+          val = parse_integer(params["max_findings"], custom.max_findings, 1, 200)
+          %{custom | max_findings: val}
+
+        Map.has_key?(params, "min_confidence") ->
+          val = parse_float(params["min_confidence"], custom.min_confidence, 0.0, 1.0)
+          %{custom | min_confidence: val}
+
+        Map.has_key?(params, "timeout_minutes") ->
+          val = parse_integer(params["timeout_minutes"], custom.timeout_minutes, 1, 120)
+          %{custom | timeout_minutes: val}
+
+        Map.has_key?(params, "focus_areas") ->
+          areas =
+            params["focus_areas"]
+            |> String.split(",")
+            |> Enum.map(&String.trim/1)
+            |> Enum.reject(&(&1 == ""))
+
+          %{custom | focus_areas: areas}
+
+        true ->
+          custom
+      end
+
+    {:noreply, assign(socket, :custom_params, updated)}
+  end
+
+  def handle_event("reset_params", _params, socket) do
+    {:noreply, assign(socket, :custom_params, build_default_params(socket.assigns))}
   end
 
   def handle_event("close_monitor", _params, socket) do
@@ -546,4 +732,47 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
   defp phase_short(:synthesizing), do: "SYNTH"
   defp phase_short(:completing), do: "DONE"
   defp phase_short(_), do: "—"
+
+  # ============================================================================
+  # Parameter Customization Helpers
+  # ============================================================================
+
+  defp search_depth_options, do: @search_depth_options
+
+  defp build_default_params(assigns) do
+    case_data = Map.get(assigns, :case_data, %{})
+    agent = Map.get(assigns, :agent, %{})
+    priority = Map.get(case_data, :priority, :normal)
+
+    # Build defaults from AgentExecutionContext logic
+    context = AgentExecutionContext.build(case_data, agent)
+
+    %{
+      search_depth: get_in(context, [:parameters, :search_depth]) || priority_to_default_depth(priority),
+      focus_areas: get_in(context, [:parameters, :focus_areas]) || [],
+      min_confidence: get_in(context, [:constraints, :min_confidence]) || 0.7,
+      max_findings: get_in(context, [:constraints, :max_findings]) || 50,
+      timeout_minutes: get_in(context, [:constraints, :timeout_minutes]) || 60
+    }
+  end
+
+  defp priority_to_default_depth(:critical), do: :comprehensive
+  defp priority_to_default_depth(:high), do: :comprehensive
+  defp priority_to_default_depth(:normal), do: :standard
+  defp priority_to_default_depth(:low), do: :quick
+  defp priority_to_default_depth(_), do: :standard
+
+  defp parse_integer(value, default, min, max) do
+    case Integer.parse(to_string(value)) do
+      {n, _} -> n |> max(min) |> min(max)
+      :error -> default
+    end
+  end
+
+  defp parse_float(value, default, min_val, max_val) do
+    case Float.parse(to_string(value)) do
+      {n, _} -> n |> max(min_val) |> min(max_val)
+      :error -> default
+    end
+  end
 end
