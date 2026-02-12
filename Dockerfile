@@ -90,15 +90,21 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled
 # XLA cache prevents re-downloading 200MB+ archive on every build
-# NOTE: --force ensures ALL umbrella app source files are recompiled even when
-# _build cache mount retains stale BEAM files from previous builds.
-# Deps remain cached (--force only affects project source, not deps).
+# NOTE: Clear umbrella app ebin/consolidated dirs AND use --force to guarantee
+# new source files are always compiled. The cache mount can retain stale BEAM
+# files that prevent detection of newly added modules. Deps remain cached.
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
     --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
     --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
     --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
     mix deps.get --only $MIX_ENV && \
     mix deps.compile && \
+    for dir in apps/*/; do \
+      app=$(basename "$dir"); \
+      rm -f "_build/prod/lib/$app/.mix/compile.elixir"; \
+      rm -rf "_build/prod/lib/$app/ebin"; \
+      rm -rf "_build/prod/lib/$app/consolidated"; \
+    done && \
     mix compile --force --no-debug-info --no-warnings-as-errors && \
     mix phx.digest && \
     mix release prismatic && \
