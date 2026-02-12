@@ -329,8 +329,8 @@ sites/
 # Claude session context and memory (large)
 .claude/
 
-# AIAD directory (NOT needed at runtime - only development tooling)
-.aiad/
+# AIAD directory - kept for Dockerfile COPY .aiad .aiad (compile-time reference)
+# .aiad/
 
 # Lean4 proofs (not needed at runtime)
 lean4/
@@ -390,7 +390,9 @@ integration_test_data/
 !Dockerfile
 !.dockerignore
 
-# AIAD directory NOT needed for production build
+# AIAD directory (required for mix compilation)
+!.aiad/
+!.aiad/**
 
 # ------------------------------------------------------------------------------
 # PERFORMANCE OPTIMIZATION NOTES
