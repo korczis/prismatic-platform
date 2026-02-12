@@ -56,11 +56,107 @@
         Intelligence
       </span>
       <ul class="mt-2 space-y-1">
+        <%!-- OSINT with sub-items --%>
+        <li>
+          <button
+            type="button"
+            class={sidebar_collapse_button_classes(assigns, ["/osint"], [:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb])}
+            aria-controls="sidebar-osint-submenu"
+            data-collapse-toggle="sidebar-osint-submenu"
+          >
+            <.icon name="hero-globe-alt" class="w-5 h-5" />
+            <span class="flex-1 ms-3 text-left whitespace-nowrap">OSINT</span>
+            <svg class="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 10 6">
+              <path
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="m1 1 4 4 4-4"
+              />
+            </svg>
+          </button>
+          <ul id="sidebar-osint-submenu" class={sidebar_submenu_classes(assigns, ["/osint"], [:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb])}>
+            <li>
+              <.link
+                navigate="/osint"
+                class={sidebar_sublink_classes(assigns, "/osint", [:osint])}
+              >
+                Hub
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/analyze"
+                class={sidebar_sublink_classes(assigns, "/osint/analyze", [:osint_analyze])}
+              >
+                Analyze
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/cases"
+                class={sidebar_sublink_classes(assigns, "/osint/cases", [:osint_cases])}
+              >
+                Cases
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/investigations"
+                class={sidebar_sublink_classes(assigns, "/osint/investigations", [:osint_investigations])}
+              >
+                Investigations
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/email"
+                class={sidebar_sublink_classes(assigns, "/osint/email", [:osint_email])}
+              >
+                Email
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/reports"
+                class={sidebar_sublink_classes(assigns, "/osint/reports", [:osint_reports])}
+              >
+                Reports
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/graph"
+                class={sidebar_sublink_classes(assigns, "/osint/graph", [:osint_graph])}
+              >
+                Graph
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/eu/providers"
+                class={sidebar_sublink_classes(assigns, "/osint/eu", [:osint_eu_providers])}
+              >
+                EU Providers
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/osint/google-dorks"
+                class={sidebar_sublink_classes(assigns, "/osint/google-dorks", [:osint_google_dorks])}
+              >
+                Google Dorks
+              </.link>
+            </li>
+          </ul>
+        </li>
+
         <%!-- DD Platform with sub-items --%>
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence])}
+            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_entities, :dd_graph])}
             aria-controls="sidebar-dd-submenu"
             data-collapse-toggle="sidebar-dd-submenu"
           >
@@ -76,7 +172,7 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence])}>
+          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_entities, :dd_graph])}>
             <li>
               <.link
                 navigate="/dd"
@@ -121,16 +217,6 @@
             <span class="ms-3">Investigations</span>
           </.link>
         </li>
-
-        <li>
-          <.link
-            navigate="/osint/demo"
-            class={sidebar_link_classes(assigns, "/osint", [:osint, :osint_providers, :osint_investigations])}
-          >
-            <.icon name="hero-globe-alt" class="w-5 h-5" />
-            <span class="ms-3">OSINT</span>
-          </.link>
-        </li>
       </ul>
     </div>
 
@@ -144,7 +230,7 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/academy"], [:academy])}
+            class={sidebar_collapse_button_classes(assigns, ["/academy"], [:academy, :academy_cases])}
             aria-controls="sidebar-academy-submenu"
             data-collapse-toggle="sidebar-academy-submenu"
           >
@@ -160,7 +246,7 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-academy-submenu" class={sidebar_submenu_classes(assigns, ["/academy"], [:academy])}>
+          <ul id="sidebar-academy-submenu" class={sidebar_submenu_classes(assigns, ["/academy"], [:academy, :academy_cases])}>
             <li>
               <.link
                 navigate="/academy"
@@ -202,7 +288,7 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/perimeter"], [:perimeter])}
+            class={sidebar_collapse_button_classes(assigns, ["/perimeter"], [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
             aria-controls="sidebar-perimeter-submenu"
             data-collapse-toggle="sidebar-perimeter-submenu"
           >
@@ -218,7 +304,7 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-perimeter-submenu" class={sidebar_submenu_classes(assigns, ["/perimeter"], [:perimeter])}>
+          <ul id="sidebar-perimeter-submenu" class={sidebar_submenu_classes(assigns, ["/perimeter"], [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}>
             <li>
               <.link
                 navigate="/perimeter"
@@ -264,6 +350,15 @@
       <ul class="mt-2 space-y-1">
         <li>
           <.link
+            navigate="/agents"
+            class={sidebar_link_classes(assigns, "/agents", [:agents])}
+          >
+            <.icon name="hero-user-group" class="w-5 h-5" />
+            <span class="ms-3">Agents</span>
+          </.link>
+        </li>
+        <li>
+          <.link
             navigate="/kernel"
             class={sidebar_link_classes(assigns, "/kernel", [:kernel])}
           >
@@ -273,11 +368,11 @@
         </li>
         <li>
           <.link
-            navigate="/commits"
-            class={sidebar_link_classes(assigns, "/commits", [:commits])}
+            navigate="/mcp"
+            class={sidebar_link_classes(assigns, "/mcp", [:mcp])}
           >
-            <.icon name="hero-code-bracket" class="w-5 h-5" />
-            <span class="ms-3">Commits</span>
+            <.icon name="hero-server-stack" class="w-5 h-5" />
+            <span class="ms-3">MCP</span>
           </.link>
         </li>
         <li>
@@ -296,6 +391,15 @@
           >
             <.icon name="hero-chart-pie" class="w-5 h-5" />
             <span class="ms-3">Analytics</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/commits"
+            class={sidebar_link_classes(assigns, "/commits", [:commits])}
+          >
+            <.icon name="hero-code-bracket" class="w-5 h-5" />
+            <span class="ms-3">Commits</span>
           </.link>
         </li>
       </ul>

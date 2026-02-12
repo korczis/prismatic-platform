@@ -23,7 +23,6 @@ defmodule PrismaticWeb.PromptEditorLive do
   use PrismaticWeb, :live_view
 
   alias Phoenix.LiveView.Socket
-  alias PrismaticWeb.Components.CrossDomainNavigation
   alias PrismaticWeb.Contexts.Prompts
   alias PrismaticWeb.PromptEditorLive.Components.PromptMetadataComponent
   alias PrismaticWeb.PromptEditorLive.Components.PromptPreviewComponent
@@ -330,12 +329,6 @@ defmodule PrismaticWeb.PromptEditorLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_user}>
       <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <!-- Cross-domain navigation -->
-        <CrossDomainNavigation.cross_domain_sidebar
-          current_page={:prompts}
-          current_path={~p"/prompts/editor"}
-        />
-        
     <!-- Main editor container -->
         <div class="container mx-auto px-4 py-6">
           <!-- Header -->

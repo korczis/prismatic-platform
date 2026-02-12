@@ -2,7 +2,7 @@ defmodule PrismaticWeb.DashboardLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.CrossDomainNavigation
+  import PrismaticWeb.Components.Navigation, only: [auto_breadcrumb: 1]
 
   alias Phoenix.LiveView.Socket
   alias Prismatic.Adapters
@@ -655,11 +655,10 @@ defmodule PrismaticWeb.DashboardLive do
       <div>
         <!-- 1. ENHANCED BREADCRUMBS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <.enhanced_breadcrumb
+          <.auto_breadcrumb
             current_page={:dashboard}
             current_path="/dashboard"
             page_title="System Overview"
-            show_cross_links={true}
           />
         </div>
         
@@ -673,17 +672,30 @@ defmodule PrismaticWeb.DashboardLive do
               />
             </div>
             <div class="ml-6 w-80">
-              <.cross_system_metrics
-                current_page={:dashboard}
-                metrics={
-                  %{
-                    active_adapters: length(@adapters),
-                    active_agents: get_active_agents_count(),
-                    osint_reports: get_osint_reports_count(),
-                    investigations: get_investigations_count()
-                  }
-                }
-              />
+              <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-semibold text-white">System Overview</h3>
+                  <.icon name="hero-chart-bar-square" class="w-4 h-4 text-gray-400" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="text-center p-2 bg-indigo-500/10 rounded">
+                    <div class="text-lg font-bold text-indigo-400">{length(@adapters)}</div>
+                    <div class="text-xs text-gray-400">Adapters</div>
+                  </div>
+                  <div class="text-center p-2 bg-purple-500/10 rounded">
+                    <div class="text-lg font-bold text-purple-400">{get_active_agents_count()}</div>
+                    <div class="text-xs text-gray-400">Agents</div>
+                  </div>
+                  <div class="text-center p-2 bg-emerald-500/10 rounded">
+                    <div class="text-lg font-bold text-emerald-400">{get_osint_reports_count()}</div>
+                    <div class="text-xs text-gray-400">Reports</div>
+                  </div>
+                  <div class="text-center p-2 bg-amber-500/10 rounded">
+                    <div class="text-lg font-bold text-amber-400">{get_investigations_count()}</div>
+                    <div class="text-xs text-gray-400">Cases</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

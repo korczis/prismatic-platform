@@ -15,7 +15,7 @@ defmodule PrismaticWeb.MCPMonitoringLive do
   """
   use PrismaticWeb, :live_view
 
-  import PrismaticWeb.Components.CrossDomainNavigation
+  import PrismaticWeb.Components.Navigation, only: [auto_breadcrumb: 1]
 
   require Logger
 
@@ -190,11 +190,10 @@ defmodule PrismaticWeb.MCPMonitoringLive do
       <div>
         <!-- 1. ENHANCED BREADCRUMBS -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <.enhanced_breadcrumb
+          <.auto_breadcrumb
             current_page={:mcp_monitoring}
             current_path="/mcp/monitoring"
             page_title="MCP Monitoring"
-            show_cross_links={true}
           />
         </div>
         <!-- 2. PAGE HEADER WITH CROSS-SYSTEM METRICS -->
@@ -207,17 +206,30 @@ defmodule PrismaticWeb.MCPMonitoringLive do
               />
             </div>
             <div class="ml-6 w-80">
-              <.cross_system_metrics
-                current_page={:mcp_monitoring}
-                metrics={
-                  %{
-                    active_instances: length(@instances),
-                    active_tools: length(@tools),
-                    total_events: Map.get(@metrics, :total_events, 0),
-                    subscriptions: length(@subscriptions)
-                  }
-                }
-              />
+              <div class="bg-white/[0.03] rounded-lg border border-white/5 p-4">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-semibold text-white">MCP Overview</h3>
+                  <.icon name="hero-server-stack" class="w-4 h-4 text-gray-400" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="text-center p-2 bg-indigo-500/10 rounded">
+                    <div class="text-lg font-bold text-indigo-400">{length(@instances)}</div>
+                    <div class="text-xs text-gray-400">Instances</div>
+                  </div>
+                  <div class="text-center p-2 bg-purple-500/10 rounded">
+                    <div class="text-lg font-bold text-purple-400">{length(@tools)}</div>
+                    <div class="text-xs text-gray-400">Tools</div>
+                  </div>
+                  <div class="text-center p-2 bg-emerald-500/10 rounded">
+                    <div class="text-lg font-bold text-emerald-400">{Map.get(@metrics, :total_events, 0)}</div>
+                    <div class="text-xs text-gray-400">Events</div>
+                  </div>
+                  <div class="text-center p-2 bg-amber-500/10 rounded">
+                    <div class="text-lg font-bold text-amber-400">{length(@subscriptions)}</div>
+                    <div class="text-xs text-gray-400">Subscriptions</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
