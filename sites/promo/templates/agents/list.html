@@ -134,7 +134,8 @@
                     <div class="flex flex-wrap gap-1">
                         <template x-for="cmd in item.commands.slice(0, 3)" :key="cmd">
                             <span
-                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
+                                @click.prevent.stop="window.location.href='/commands/' + cmd.replace(/^\//, '') + '/'"
+                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded cursor-pointer hover:text-white hover:bg-gray-600 transition-colors"
                                 x-text="cmd"></span>
                         </template>
                         <span x-show="item.commands.length > 3"
@@ -205,9 +206,9 @@
                             <td class="px-6 py-4">
                                 <div class="flex flex-wrap gap-1">
                                     <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
-                                        <span
-                                            class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
-                                            x-text="cmd"></span>
+                                        <a :href="'/commands/' + cmd.replace(/^\//, '') + '/'"
+                                            class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
+                                            x-text="cmd"></a>
                                     </template>
                                     <span x-show="item.commands.length > 2" class="px-2 py-0.5 text-xs text-gray-400"
                                         x-text="'+' + (item.commands.length - 2)"></span>

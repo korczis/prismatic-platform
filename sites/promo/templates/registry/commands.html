@@ -149,8 +149,8 @@
         <!-- Card View -->
         <div x-show="viewMode==='cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <template x-for="cmd in paginatedCommands" :key="cmd.name">
-                <div
-                    class="group p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5">
+                <div @click="window.location.href='/commands/' + cmd.name.replace(/^\//, '') + '/'"
+                    class="group p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
                     <div class="flex items-start justify-between mb-3">
                         <code class="text-lg font-bold text-gray-300 dark:text-gray-400 font-mono"
                             x-text="cmd.name"></code>
@@ -224,8 +224,8 @@
                 </thead>
                 <tbody>
                     <template x-for="cmd in paginatedCommands" :key="cmd.name">
-                        <tr
-                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <tr @click="window.location.href='/commands/' + cmd.name.replace(/^\//, '') + '/'"
+                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
                             <td class="px-4 py-3"><code
                                     class="font-semibold text-gray-300 dark:text-gray-400 font-mono text-xs"
                                     x-text="cmd.name"></code></td>

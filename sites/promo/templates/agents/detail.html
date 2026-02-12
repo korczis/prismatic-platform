@@ -80,9 +80,10 @@
                 <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Available Commands</h3>
                 <div class="flex flex-wrap gap-2">
                     {% for cmd in page.extra.commands %}
-                    <span class="bg-gray-900 text-gray-400 text-sm font-mono font-medium px-4 py-2 rounded-lg dark:bg-gray-700 dark:text-gray-300">
+                    <a href="{{ config.base_url }}/commands/{{ cmd | trim_start_matches(pat='/') }}/"
+                       class="bg-gray-900 text-gray-400 text-sm font-mono font-medium px-4 py-2 rounded-lg dark:bg-gray-700 dark:text-gray-300 hover:text-white hover:bg-gray-600 dark:hover:bg-gray-600 transition-colors no-underline">
                         {{ cmd }}
-                    </span>
+                    </a>
                     {% endfor %}
                 </div>
             </div>

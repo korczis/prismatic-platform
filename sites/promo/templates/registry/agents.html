@@ -166,9 +166,10 @@
                     <p class="text-xs text-gray-300 dark:text-gray-400 font-medium mb-2" x-text="a.domain"></p>
                     <p class="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 mb-3" x-text="a.description"></p>
                     <div class="flex flex-wrap gap-1">
-                        <template x-for="c in a.commands.slice(0,2)" :key="c"><span
-                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
-                                x-text="c"></span></template>
+                        <template x-for="c in a.commands.slice(0,2)" :key="c"><a
+                                :href="'/commands/' + c.replace(/^\//, '') + '/'"
+                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
+                                x-text="c"></a></template>
                         <span x-show="a.commands.length>2" class="px-2 py-0.5 text-xs text-gray-400"
                             x-text="'+'+(a.commands.length-2)"></span>
                     </div>
@@ -246,9 +247,10 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap gap-1"><template x-for="c in a.commands.slice(0,2)"
-                                        :key="c"><span
-                                            class="px-1.5 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded"
-                                            x-text="c"></span></template><span x-show="a.commands.length>2"
+                                        :key="c"><a
+                                            :href="'/commands/' + c.replace(/^\//, '') + '/'"
+                                            class="px-1.5 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
+                                            x-text="c"></a></template><span x-show="a.commands.length>2"
                                         class="text-xs text-gray-400" x-text="'+'+(a.commands.length-2)"></span></div>
                             </td>
                             <td class="px-4 py-3 text-center"><template x-if="a.detailUrl"><a :href="a.detailUrl"
