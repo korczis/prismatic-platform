@@ -2,7 +2,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
-  import PrismaticWeb.TestHelpers
+  # import PrismaticWeb.TestHelpers  # module not available
 
   @moduletag :system_command_center
 

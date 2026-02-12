@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.osintDashboardLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.OsintDashboardLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.osintDashboardLive LiveView
 

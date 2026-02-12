@@ -1,5 +1,5 @@
 defmodule PrismaticWebWeb.Webhooks.DodoControllerTest do
-  use PrismaticWebWeb.ConnCase
+  use PrismaticWeb.ConnCase
   use ExUnit.Case
 
   alias PrismaticWeb.Billing.WebhookHandler

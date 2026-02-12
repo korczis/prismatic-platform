@@ -5,8 +5,6 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
 
   doctest StreamParser
 
-  doctest StreamParser
-
   describe "parse_openai_chunk/1" do
     test "parses valid chunk with content" do
       chunk = ~s(data: {"choices":[{"delta":{"content":"Hello"}}]})

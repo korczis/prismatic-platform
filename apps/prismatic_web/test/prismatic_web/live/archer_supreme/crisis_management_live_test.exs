@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.crisisManagementLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.CrisisManagementLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.crisisManagementLive LiveView
 

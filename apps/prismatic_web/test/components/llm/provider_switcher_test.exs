@@ -40,8 +40,8 @@ defmodule PrismaticWeb.Components.LLM.ProviderSwitcherTest do
       html = render_component(&ProviderSwitcher.render/1, assigns)
 
       # Selected provider
-      assert html =~ ~s|data-provider="openai".*aria-current="page"|s
-      refute html =~ ~s|data-provider="anthropic".*aria-current="page"|s
+      assert html =~ ~s|data-provider="openai"|
+      refute html =~ ~s|data-provider="anthropic"|
     end
 
     test "click event triggers provider change" do

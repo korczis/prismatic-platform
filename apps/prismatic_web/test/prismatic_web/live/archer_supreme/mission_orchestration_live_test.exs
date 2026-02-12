@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.missionOrchestrationLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.MissionOrchestrationLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.missionOrchestrationLive LiveView
 

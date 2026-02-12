@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.multiAgentCoordinationLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.MultiAgentCoordinationLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.multiAgentCoordinationLive LiveView
 

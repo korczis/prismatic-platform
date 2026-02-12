@@ -18,7 +18,6 @@ defmodule PrismaticWeb.Auth.MfaSetupLiveTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  import PrismaticWeb.AuthFixtures
 
   setup [:register_and_log_in_user]
 

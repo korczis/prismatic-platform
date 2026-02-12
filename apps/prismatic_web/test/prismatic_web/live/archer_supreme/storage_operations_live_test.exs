@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.storageOperationsLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.StorageOperationsLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.storageOperationsLive LiveView
 

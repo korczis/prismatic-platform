@@ -17,7 +17,6 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
             id: "00000000-0000-0000-0000-000000000001",
             email: "guest@prismatic.local",
             hashed_password: nil,
-            password_reset_required: false,
             confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second),
             inserted_at: DateTime.utc_now(),
             updated_at: DateTime.utc_now()
@@ -38,7 +37,6 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
             id: "00000000-0000-0000-0000-000000000001",
             email: "guest@prismatic.local",
             hashed_password: nil,
-            password_reset_required: false,
             confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second),
             inserted_at: DateTime.utc_now(),
             updated_at: DateTime.utc_now()
@@ -51,7 +49,6 @@ defmodule PrismaticWeb.Seeds.GuestUserSeedsTest do
             id: "00000000-0000-0000-0000-000000000001",
             email: "guest@prismatic.local",
             hashed_password: nil,
-            password_reset_required: false,
             confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second) |> NaiveDateTime.truncate(:second),
             inserted_at: DateTime.utc_now(),
             updated_at: DateTime.utc_now()

@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.riskMatrixLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.RiskMatrixLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.riskMatrixLive LiveView
 

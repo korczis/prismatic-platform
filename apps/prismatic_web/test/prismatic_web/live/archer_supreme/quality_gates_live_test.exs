@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.ArcherSupreme.qualityGatesLiveTest() do
+defmodule PrismaticWeb.ArcherSupreme.QualityGatesLiveTest do
   @moduledoc """
   Comprehensive tests for PrismaticWeb.ArcherSupreme.qualityGatesLive LiveView
 
