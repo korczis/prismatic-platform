@@ -315,7 +315,7 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
 
       # Clean up sessions explicitly
       Enum.each(conversations, fn conv ->
-        clear_session(conv.id)
+        cleanup_session(conv.id)
       end)
 
       # Force garbage collection
@@ -457,7 +457,7 @@ defmodule PrismaticWeb.LLM.ConcurrencyTest do
     {:error, :provider_unavailable}
   end
 
-  defp clear_session(conversation_id) do
+  defp cleanup_session(conversation_id) do
     # Clean up session state
     # In production, this would terminate the ChatSession GenServer
     :ok

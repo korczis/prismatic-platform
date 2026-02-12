@@ -145,7 +145,7 @@
 
         {% set all_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" | split(pat="") %}
         {% for letter in all_letters %}
-        {% set has_terms = false %}
+        {% set_global has_terms = false %}
         {% for page in section.pages %}
         {% set first_letter = page.title | upper | truncate(length=1, end="") %}
         {% if first_letter == letter %}
