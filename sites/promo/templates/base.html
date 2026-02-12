@@ -8,7 +8,6 @@
     <title>{% block title %}{{ config.title }}{% endblock %}</title>
 
     {% block meta %}
-    <meta name="description" content="{{ config.description }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ current_url | default(value=config.base_url ~ '/') }}">
 
@@ -23,7 +22,22 @@
     <meta name="twitter:title" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
     {% endif %}
 
+    {# Dynamic Description Logic #}
+    {% if page.extra.description %}
+    <meta property="og:description" content="{{ page.extra.description }}">
+    <meta name="description" content="{{ page.extra.description }}">
+    {% elif page.description %}
+    <meta property="og:description" content="{{ page.description }}">
+    <meta name="description" content="{{ page.description }}">
+    {% elif section.extra.description %}
+    <meta property="og:description" content="{{ section.extra.description }}">
+    <meta name="description" content="{{ section.extra.description }}">
+    {% elif section.description %}
+    <meta property="og:description" content="{{ section.description }}">
+    <meta name="description" content="{{ section.description }}">
+    {% else %}
     <meta property="og:description" content="{{ config.description }}">
+    {% endif %}
 
     {# Dynamic Social Image Logic #}
     {% if page.extra.image %}
@@ -43,7 +57,17 @@
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ current_url | default(value=config.base_url ~ '/') }}">
+    {% if page.extra.description %}
+    <meta name="twitter:description" content="{{ page.extra.description }}">
+    {% elif page.description %}
+    <meta name="twitter:description" content="{{ page.description }}">
+    {% elif section.extra.description %}
+    <meta name="twitter:description" content="{{ section.extra.description }}">
+    {% elif section.description %}
+    <meta name="twitter:description" content="{{ section.description }}">
+    {% else %}
     <meta name="twitter:description" content="{{ config.description }}">
+    {% endif %}
     <meta name="twitter:creator" content="@korczis">
     {% endblock meta %}
 

@@ -60,19 +60,19 @@
     </section>
 
     <!-- Category Filters -->
-    <section class="sticky top-16 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-700">
+    <section class="sticky top-16 z-40 bg-gray-900/80 backdrop-blur-lg border-b border-gray-700">
         <div class="max-w-screen-xl mx-auto px-4 py-3">
             <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
                 <button
                     @click="activeCategory = 'all'"
                     :class="activeCategory === 'all'
-                        ? 'bg-rose-600 text-white border-rose-600'
-                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400'"
+                        ? 'bg-amber-600 text-white border-amber-600'
+                        : 'bg-gray-800 text-gray-300 border-gray-600 hover:border-amber-400 hover:text-amber-400'"
                     class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium border rounded-full whitespace-nowrap transition-all duration-200"
                 >
                     All
                     <span
-                        :class="activeCategory === 'all' ? 'bg-rose-700 text-rose-100' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'"
+                        :class="activeCategory === 'all' ? 'bg-amber-700 text-amber-100' : 'bg-gray-700 text-gray-400'"
                         class="px-1.5 py-0.5 text-xs font-bold rounded-full"
                         x-text="allItems.length"
                     ></span>
@@ -83,12 +83,12 @@
                         @click="activeCategory = cat.id"
                         :class="activeCategory === cat.id
                             ? cat.activeClass
-                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-400'"
+                            : 'bg-gray-800 text-gray-300 border-gray-600 hover:border-amber-400 hover:text-amber-400'"
                         class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium border rounded-full whitespace-nowrap transition-all duration-200"
                     >
                         <span x-text="cat.label"></span>
                         <span
-                            :class="activeCategory === cat.id ? cat.badgeActiveClass : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'"
+                            :class="activeCategory === cat.id ? cat.badgeActiveClass : 'bg-gray-700 text-gray-400'"
                             class="px-1.5 py-0.5 text-xs font-bold rounded-full"
                             x-text="getCategoryCount(cat.id)"
                         ></span>
@@ -99,19 +99,22 @@
     </section>
 
     <!-- FAQ Content -->
-    <section class="py-12 bg-gray-50 dark:bg-gray-900 min-h-screen">
-        <div class="max-w-4xl mx-auto px-4">
+    <section class="py-12 bg-gray-900 min-h-screen">
+        <div class="max-w-screen-xl mx-auto px-4">
+            <div class="grid gap-8 lg:grid-cols-4">
+                <!-- Main Content (3/4) -->
+                <div class="lg:col-span-3">
 
             <!-- No Results -->
             <div x-show="filteredItems.length === 0" class="text-center py-20">
-                <div class="w-20 h-20 mx-auto mb-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                <div class="w-20 h-20 mx-auto mb-6 bg-gray-700 rounded-full flex items-center justify-center">
                     <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No questions match your search</h3>
-                <p class="text-gray-500 dark:text-gray-400 mb-6">Try adjusting your search terms or clearing filters.</p>
-                <button @click="searchQuery = ''; activeCategory = 'all'" class="px-6 py-2.5 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition-colors font-medium">
+                <h3 class="text-xl font-bold text-gray-300 mb-2">No questions match your search</h3>
+                <p class="text-gray-400 mb-6">Try adjusting your search terms or clearing filters.</p>
+                <button @click="searchQuery = ''; activeCategory = 'all'" class="px-6 py-2.5 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium">
                     Clear all filters
                 </button>
             </div>
@@ -119,7 +122,7 @@
             <!-- Accordion Items -->
             <div class="space-y-3" x-show="filteredItems.length > 0">
                 <template x-for="item in filteredItems" :key="item.id">
-                    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
+                    <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
                         <!-- Question Header -->
                         <button
                             @click="toggleItem(item.id)"
@@ -132,13 +135,13 @@
                                         :class="getCategoryStyle(item.category)"
                                         x-text="getCategoryLabel(item.category)"
                                     ></span>
-                                    <span class="text-xs text-gray-400 dark:text-gray-500" x-text="'#' + item.id"></span>
+                                    <span class="text-xs text-gray-500" x-text="'#' + item.id"></span>
                                 </div>
-                                <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white" x-text="item.question"></h3>
+                                <h3 class="text-base md:text-lg font-semibold text-white" x-text="item.question"></h3>
                             </div>
                             <div class="flex-shrink-0 mt-1">
                                 <svg
-                                    class="w-5 h-5 text-gray-500 dark:text-gray-400 transition-transform duration-300"
+                                    class="w-5 h-5 text-gray-400 transition-transform duration-300"
                                     :class="openItem === item.id ? 'rotate-180' : ''"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                 >
@@ -158,26 +161,26 @@
                             x-transition:leave-end="opacity-0 -translate-y-2"
                             class="px-6 pb-6"
                         >
-                            <div class="border-t border-gray-100 dark:border-gray-700 pt-4">
-                                <div class="prose prose-sm dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 leading-relaxed" x-html="item.answer"></div>
+                            <div class="border-t border-gray-700 pt-4">
+                                <div class="prose prose-sm prose-invert max-w-none text-gray-300 leading-relaxed" x-html="item.answer"></div>
 
                                 <!-- Tags -->
-                                <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+                                <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-gray-700">
                                     <template x-for="tag in item.tags" :key="tag">
                                         <button
                                             @click="searchQuery = tag"
-                                            class="px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-md hover:bg-rose-100 hover:text-rose-700 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                                            class="px-2.5 py-1 text-xs font-medium bg-gray-700 text-gray-400 rounded-md hover:bg-amber-900/30 hover:text-amber-400 transition-colors cursor-pointer"
                                             x-text="tag"
                                         ></button>
                                     </template>
                                 </div>
 
                                 <!-- Was this helpful? -->
-                                <div class="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-                                    <span class="text-sm text-gray-500 dark:text-gray-400">Was this helpful?</span>
+                                <div class="flex items-center gap-4 mt-4 pt-4 border-t border-gray-700">
+                                    <span class="text-sm text-gray-400">Was this helpful?</span>
                                     <button
                                         @click="markHelpful(item.id, true)"
-                                        :class="helpfulness[item.id] === true ? 'bg-white/10 dark:bg-green-900/30 text-green-700 dark:text-gray-400 border-green-300 border-white/10' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-green-400 hover:text-gray-300'"
+                                        :class="helpfulness[item.id] === true ? 'bg-green-900/30 text-green-400 border-green-700' : 'bg-gray-700 text-gray-400 border-gray-600 hover:border-green-400 hover:text-green-400'"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border rounded-lg transition-all duration-200"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +190,7 @@
                                     </button>
                                     <button
                                         @click="markHelpful(item.id, false)"
-                                        :class="helpfulness[item.id] === false ? 'bg-white/10 bg-white/10 text-gray-300 dark:text-gray-400 border-red-300 border-white/10' : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-600 hover:border-red-400 hover:text-gray-300'"
+                                        :class="helpfulness[item.id] === false ? 'bg-red-900/30 text-red-400 border-red-700' : 'bg-gray-700 text-gray-400 border-gray-600 hover:border-red-400 hover:text-red-400'"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium border rounded-lg transition-all duration-200"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -203,23 +206,86 @@
             </div>
 
             <!-- Stats Bar -->
-            <div x-show="filteredItems.length > 0" class="mt-12 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <div x-show="filteredItems.length > 0" class="mt-12 p-6 bg-gray-800 rounded-xl border border-gray-700">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                     <div>
-                        <div class="text-2xl font-bold text-rose-600 dark:text-rose-400" x-text="allItems.length"></div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Questions</div>
+                        <div class="text-2xl font-bold text-amber-400" x-text="allItems.length"></div>
+                        <div class="text-sm text-gray-400 mt-1">Total Questions</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400" x-text="categories.length"></div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Categories</div>
+                        <div class="text-2xl font-bold text-gray-400" x-text="categories.length"></div>
+                        <div class="text-sm text-gray-400 mt-1">Categories</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400" x-text="getAllTags().length"></div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Unique Tags</div>
+                        <div class="text-2xl font-bold text-gray-400" x-text="getAllTags().length"></div>
+                        <div class="text-sm text-gray-400 mt-1">Unique Tags</div>
                     </div>
                     <div>
-                        <div class="text-2xl font-bold text-gray-300 dark:text-gray-400">24/7</div>
-                        <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Always Available</div>
+                        <div class="text-2xl font-bold text-gray-400">24/7</div>
+                        <div class="text-sm text-gray-400 mt-1">Always Available</div>
+                    </div>
+                </div>
+            </div>
+
+                </div>
+
+                <!-- Right Sidebar (1/4) -->
+                <div class="space-y-6">
+                    <!-- Section Topics Card -->
+                    <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                        <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                                </svg>
+                                <span class="font-semibold text-white text-sm">FAQ Categories</span>
+                            </div>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div x-show="expanded" x-transition class="px-4 pb-4">
+                            <div class="space-y-1">
+                                <template x-for="cat in categories" :key="cat.id">
+                                    <button @click="activeCategory = cat.id"
+                                            :class="activeCategory === cat.id ? 'text-amber-400 bg-gray-700/50' : 'text-gray-400 hover:text-amber-400 hover:bg-gray-700/50'"
+                                            class="block w-full text-left px-3 py-1.5 text-xs rounded-lg transition-colors truncate"
+                                            x-text="cat.label">
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explore Platform Card -->
+                    <div x-data="{ expanded: false }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                        <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                                <span class="font-semibold text-white text-sm">Explore Platform</span>
+                            </div>
+                            <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div x-show="expanded" x-transition class="px-4 pb-4">
+                            <nav class="space-y-1">
+                                <a href="/agents/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Agents</a>
+                                <a href="/apps/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Applications</a>
+                                <a href="/commands/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Commands</a>
+                                <a href="/glossary/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Glossary</a>
+                                <a href="/capabilities/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Capabilities</a>
+                                <a href="/architecture/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Architecture</a>
+                                <a href="/technologies/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>Technologies</a>
+                                <a href="/osint/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>OSINT</a>
+                                <a href="/teams/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Teams</a>
+                                <a href="/lab/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>Lab</a>
+                                <a href="/academy/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Academy</a>
+                                <a href="/api/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>API Reference</a>
+                            </nav>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -439,7 +505,7 @@ function faqApp() {
             {
                 id: 27,
                 question: 'What are Color Teams?',
-                answer: 'Six specialized security teams with <strong>20 agents</strong> total:<ul class="list-disc ml-5 mt-2 space-y-1"><li><strong class="text-gray-600 dark:text-gray-300">Gray</strong> &mdash; Boundary exploration and edge case discovery</li><li><strong class="text-gray-300 dark:text-gray-400">Red</strong> &mdash; Adversarial simulation (synthetic data only)</li><li><strong class="text-gray-300 dark:text-gray-400">Blue</strong> &mdash; Defensive posture and drift detection</li><li><strong class="text-gray-300 dark:text-gray-400">Purple</strong> &mdash; Synthesis, Red-Blue loop closure</li><li><strong>White</strong> &mdash; Constructive verification and formal proofs</li><li><strong>Black</strong> &mdash; Theoretical threat modeling (maximum isolation)</li></ul>',
+                answer: 'Six specialized security teams with <strong>20 agents</strong> total:<ul class="list-disc ml-5 mt-2 space-y-1"><li><strong class="text-gray-300">Gray</strong> &mdash; Boundary exploration and edge case discovery</li><li><strong class="text-red-400">Red</strong> &mdash; Adversarial simulation (synthetic data only)</li><li><strong class="text-blue-400">Blue</strong> &mdash; Defensive posture and drift detection</li><li><strong class="text-purple-400">Purple</strong> &mdash; Synthesis, Red-Blue loop closure</li><li><strong>White</strong> &mdash; Constructive verification and formal proofs</li><li><strong>Black</strong> &mdash; Theoretical threat modeling (maximum isolation)</li></ul>',
                 category: 'security',
                 tags: ['color-teams', 'security', 'red-team', 'blue-team', 'adversarial']
             },
@@ -719,16 +785,16 @@ function faqApp() {
 
         getCategoryStyle(categoryId) {
             const styles = {
-                'general': 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400',
-                'architecture': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
-                'ai-agents': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
-                'security': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
-                'data': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
-                'development': 'bg-white/10 text-amber-700 dark:bg-amber-900/30 dark:text-gray-400',
-                'deployment': 'bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400',
-                'advanced': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-gray-400',
+                'general': 'bg-amber-900/30 text-amber-400',
+                'architecture': 'bg-white/10 text-gray-400',
+                'ai-agents': 'bg-white/10 text-gray-400',
+                'security': 'bg-white/10 text-gray-400',
+                'data': 'bg-white/10 text-gray-400',
+                'development': 'bg-amber-900/30 text-amber-400',
+                'deployment': 'bg-white/10 text-gray-400',
+                'advanced': 'bg-indigo-900/30 text-indigo-400',
             };
-            return styles[categoryId] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
+            return styles[categoryId] || 'bg-gray-700 text-gray-300';
         },
 
         getAllTags() {

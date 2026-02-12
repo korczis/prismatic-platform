@@ -5,8 +5,7 @@
 <section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="mb-8">
-            <div
-                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -24,319 +23,565 @@
 </section>
 
 <!-- Registry Section -->
-<section class="bg-white dark:bg-gray-900 py-12 lg:py-16" x-data="agentRegistry()">
+<section class="bg-gray-900 py-12 lg:py-16" x-data="agentRegistry()">
     <div class="max-w-screen-xl px-4 mx-auto">
-
-        <!-- Stats Summary -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="items.length">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Domains</div>
-            </div>
-            <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="totalAgents">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Agents</div>
-            </div>
-            <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="totalCommands">0</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Commands</div>
-            </div>
-            <div
-                class="p-4 bg-white/[0.03] rounded-xl border border-white/10 dark:border-white/5 text-center">
-                <div class="text-3xl font-black text-gray-300 dark:text-gray-400" x-text="filteredItems.length">0
-                </div>
-                <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">Showing</div>
-            </div>
-        </div>
-
-        <!-- Controls Bar -->
-        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-            <div class="flex flex-col lg:flex-row gap-4">
-                <!-- Search -->
-                <div class="flex-1">
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-                        <input type="text" x-model="searchTerm" @input="currentPage = 1"
-                            class="block w-full pl-10 pr-4 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-white/20 dark:focus:border-white/20"
-                            placeholder="Search agent domains, descriptions, commands...">
+        <div class="grid gap-8 lg:grid-cols-4">
+            <!-- Main Content (3/4) -->
+            <div class="lg:col-span-3">
+                <!-- Stats Summary -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                        <div class="text-3xl font-black text-gray-400" x-text="items.length">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Total Domains</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                        <div class="text-3xl font-black text-gray-400" x-text="totalAgents">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Total Agents</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                        <div class="text-3xl font-black text-gray-400" x-text="totalCommands">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Total Commands</div>
+                    </div>
+                    <div class="p-4 bg-white/[0.03] rounded-xl border border-white/5 text-center">
+                        <div class="text-3xl font-black text-gray-400" x-text="filteredItems.length">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Showing</div>
                     </div>
                 </div>
 
-                <!-- Sort -->
-                <div class="w-full lg:w-48">
-                    <select x-model="sortField"
-                        class="block w-full py-2.5 px-4 text-sm text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-white/20 focus:border-white/20 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                        <option value="title">Sort: Alphabetical</option>
-                        <option value="agent_count">Sort: Agent Count</option>
-                    </select>
-                </div>
-
-                <!-- View Toggle -->
-                <div
-                    class="flex items-center bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
-                    <button @click="viewMode = 'cards'"
-                        :class="viewMode === 'cards' ? 'bg-white text-gray-950' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
-                        class="px-3 py-2.5 text-sm font-medium transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                        </svg>
-                    </button>
-                    <button @click="viewMode = 'table'"
-                        :class="viewMode === 'table' ? 'bg-white text-gray-950' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'"
-                        class="px-3 py-2.5 text-sm font-medium transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Reset -->
-                <button @click="searchTerm = ''; sortField = 'title'; currentPage = 1"
-                    class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
-                    Reset
-                </button>
-            </div>
-
-            <div class="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                Showing <span class="font-semibold text-gray-300 dark:text-gray-400"
-                    x-text="paginatedItems.length"></span> of <span class="font-semibold"
-                    x-text="filteredItems.length"></span> domains
-            </div>
-        </div>
-
-        <!-- Card View -->
-        <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <template x-for="item in paginatedItems" :key="item.title">
-                <a :href="item.url"
-                    class="group block p-5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 hover:shadow-xl hover:border-white/20 dark:hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div
-                            class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm bg-gray-700">
-                            <span x-text="item.title.substring(0,2).toUpperCase()"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="font-semibold text-gray-900 dark:text-white group-hover:text-gray-300 dark:group-hover:text-gray-400 transition-colors truncate"
-                                x-text="item.title"></h3>
-                            <span class="text-xs text-gray-500" x-text="item.agent_count + ' agents'"></span>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2" x-text="item.description"></p>
-                    <div class="flex flex-wrap gap-1">
-                        <template x-for="cmd in item.commands.slice(0, 3)" :key="cmd">
-                            <span
-                                @click.prevent.stop="window.location.href='/commands/' + cmd.replace(/^\//, '') + '/'"
-                                class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded cursor-pointer hover:text-white hover:bg-gray-600 transition-colors"
-                                x-text="cmd"></span>
-                        </template>
-                        <span x-show="item.commands.length > 3"
-                            class="px-2 py-0.5 text-xs font-mono bg-gray-50 dark:bg-gray-800 text-gray-400 rounded"
-                            x-text="'+' + (item.commands.length - 3)"></span>
-                    </div>
-                </a>
-            </template>
-        </div>
-
-        <!-- Table View -->
-        <div x-show="viewMode === 'table'" x-transition
-            class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-800 dark:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
-                            @click="toggleSort('title')">
-                            <div class="flex items-center gap-2">
-                                Domain
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'title' && sortDesc}"
-                                    fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd" />
-                                </svg>
+                <!-- Controls Bar -->
+                <div class="mb-6 p-4 bg-gray-800 rounded-xl border border-gray-700">
+                    <div class="flex flex-col lg:flex-row gap-4">
+                        <!-- Search -->
+                        <div class="flex-1">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                                <input type="text" x-model="searchTerm" @input="currentPage = 1"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50"
+                                    placeholder="Search agents by name, domain, description, commands...">
                             </div>
-                        </th>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
-                            @click="toggleSort('agent_count')">
-                            <div class="flex items-center gap-2">
-                                Agents
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'agent_count' && sortDesc}"
-                                    fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd" />
+                        </div>
+
+                        <!-- Domain Filter (mobile) -->
+                        <div class="w-full lg:w-48 lg:hidden">
+                            <select x-model="selectedDomain" @change="currentPage = 1"
+                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
+                                <option value="">All Domains</option>
+                                <template x-for="dom in domains" :key="dom">
+                                    <option :value="dom" x-text="dom"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <!-- Sort -->
+                        <div class="w-full lg:w-48">
+                            <select x-model="sortField" @change="currentPage = 1"
+                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
+                                <option value="title">Sort: Alphabetical</option>
+                                <option value="agent_count">Sort: Agent Count</option>
+                                <option value="domain_normalized">Sort: Domain</option>
+                                <option value="level">Sort: Level</option>
+                            </select>
+                        </div>
+
+                        <!-- View Toggle -->
+                        <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
+                            <button @click="viewMode = 'cards'"
+                                :class="viewMode === 'cards' ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                                 </svg>
-                            </div>
-                        </th>
-                        <th scope="col" class="px-6 py-4">Description</th>
-                        <th scope="col" class="px-6 py-4">Commands</th>
-                        <th scope="col" class="px-6 py-4 text-center">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
+                            </button>
+                            <button @click="viewMode = 'table'"
+                                :class="viewMode === 'table' ? 'bg-purple-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Reset -->
+                        <button @click="searchTerm = ''; sortField = 'title'; selectedDomain = ''; currentPage = 1"
+                            class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600 transition-colors">
+                            Reset
+                        </button>
+                    </div>
+
+                    <div class="mt-3 flex items-center justify-between text-sm text-gray-400">
+                        <span>Showing <span class="font-semibold text-white" x-text="paginatedItems.length"></span> of <span class="font-semibold text-white" x-text="filteredItems.length"></span> agents</span>
+                        <span x-show="selectedDomain" class="flex items-center gap-2">
+                            <span class="text-purple-400 font-medium" x-text="'Domain: ' + selectedDomain"></span>
+                            <button @click="selectedDomain = ''; currentPage = 1" class="text-gray-500 hover:text-white transition-colors">&times;</button>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card View -->
+                <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                     <template x-for="item in paginatedItems" :key="item.title">
-                        <tr
-                            class="bg-white border-b dark:bg-gray-900 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-sm">
-                                        <span x-text="item.title.substring(0,2).toUpperCase()"></span>
+                        <a :href="item.url"
+                            class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-purple-500/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                    :class="domainColor(item.domain_normalized)">
+                                    <span x-text="item.title.substring(0,2).toUpperCase()"></span>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-semibold text-white group-hover:text-purple-400 transition-colors truncate"
+                                        x-text="item.title"></h3>
+                                    <div class="flex items-center gap-2">
+                                        <button @click.prevent="selectedDomain = item.domain_normalized; currentPage = 1"
+                                            class="text-xs text-purple-400 hover:text-purple-300 transition-colors"
+                                            x-text="item.domain_normalized"></button>
+                                        <span class="text-xs text-gray-500" x-text="'L' + item.level.replace('L','')"></span>
                                     </div>
-                                    <span class="font-semibold text-gray-900 dark:text-white"
-                                        x-text="item.title"></span>
                                 </div>
-                            </td>
-                            <td class="px-6 py-4">
-                                <span
-                                    class="px-2.5 py-1 text-xs font-bold rounded-full bg-white/10 text-gray-300 bg-white/10 dark:text-gray-400"
-                                    x-text="item.agent_count"></span>
-                            </td>
-                            <td class="px-6 py-4 max-w-xs">
-                                <p class="truncate" x-text="item.description"></p>
-                            </td>
-                            <td class="px-6 py-4">
-                                <div class="flex flex-wrap gap-1">
-                                    <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
-                                        <a :href="'/commands/' + cmd.replace(/^\//, '') + '/'"
-                                            class="px-2 py-0.5 text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded hover:text-white hover:bg-gray-600 transition-colors no-underline"
-                                            x-text="cmd"></a>
-                                    </template>
-                                    <span x-show="item.commands.length > 2" class="px-2 py-0.5 text-xs text-gray-400"
-                                        x-text="'+' + (item.commands.length - 2)"></span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-center">
-                                <a :href="item.url"
-                                    class="font-medium text-gray-300 dark:text-gray-400 hover:underline">View</a>
-                            </td>
-                        </tr>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="item.description"></p>
+                            <div class="flex flex-wrap gap-1">
+                                <template x-for="cmd in item.commands.slice(0, 3)" :key="cmd">
+                                    <span @click.prevent.stop="window.location.href='/commands/' + cmd.replace(/^\//, '') + '/'"
+                                        class="px-2 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded cursor-pointer hover:text-purple-300 hover:bg-gray-600 transition-colors"
+                                        x-text="cmd"></span>
+                                </template>
+                                <span x-show="item.commands.length > 3"
+                                    class="px-2 py-0.5 text-xs font-mono bg-gray-800 text-gray-500 rounded"
+                                    x-text="'+' + (item.commands.length - 3)"></span>
+                            </div>
+                        </a>
                     </template>
-                </tbody>
-            </table>
-        </div>
+                </div>
 
-        <!-- Empty State -->
-        <div x-show="filteredItems.length === 0" class="text-center py-16">
-            <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <p class="text-gray-500 dark:text-gray-400 text-lg">No agent domains match your search.</p>
-        </div>
+                <!-- Table View -->
+                <div x-show="viewMode === 'table'" x-transition
+                    class="overflow-x-auto rounded-xl border border-gray-700 shadow-lg">
+                    <table class="w-full text-sm text-left text-gray-400">
+                        <thead class="text-xs text-gray-400 uppercase bg-gray-800">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                    @click="toggleSort('title')">
+                                    <div class="flex items-center gap-2">
+                                        Agent
+                                        <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'title' && sortDesc}"
+                                            fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                    @click="toggleSort('domain_normalized')">
+                                    <div class="flex items-center gap-2">
+                                        Domain
+                                        <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'domain_normalized' && sortDesc}"
+                                            fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4">Level</th>
+                                <th scope="col" class="px-6 py-4">Description</th>
+                                <th scope="col" class="px-6 py-4">Commands</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="item in paginatedItems" :key="item.title">
+                                <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs"
+                                                :class="domainColor(item.domain_normalized)">
+                                                <span x-text="item.title.substring(0,2).toUpperCase()"></span>
+                                            </div>
+                                            <a :href="item.url" class="font-semibold text-white hover:text-purple-400 font-mono transition-colors" x-text="item.title"></a>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <button @click.prevent="selectedDomain = item.domain_normalized; currentPage = 1"
+                                            class="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 transition-colors cursor-pointer"
+                                            x-text="item.domain_normalized"></button>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-700 text-gray-300" x-text="item.level"></span>
+                                    </td>
+                                    <td class="px-6 py-4 max-w-xs">
+                                        <p class="truncate" x-text="item.description"></p>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex flex-wrap gap-1">
+                                            <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
+                                                <a :href="'/commands/' + cmd.replace(/^\//, '') + '/'"
+                                                    class="px-2 py-0.5 text-xs font-mono bg-gray-700 text-gray-300 rounded hover:text-purple-300 hover:bg-gray-600 transition-colors no-underline"
+                                                    x-text="cmd"></a>
+                                            </template>
+                                            <span x-show="item.commands.length > 2" class="px-2 py-0.5 text-xs text-gray-500"
+                                                x-text="'+' + (item.commands.length - 2)"></span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
 
-        <!-- Pagination -->
-        <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
-            <div class="text-sm text-gray-500 dark:text-gray-400">
-                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
-                    x-text="totalPages"></span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button @click="currentPage = Math.max(1, currentPage - 1)" :disabled="currentPage === 1"
-                    :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-                    Previous
-                </button>
-                <template x-for="page in visiblePages" :key="page">
-                    <button @click="currentPage = page"
-                        :class="currentPage === page ? 'bg-purple-600 text-white border-white' : 'bg-white text-gray-700 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600'"
-                        class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                        x-text="page">
+                <!-- Empty State -->
+                <div x-show="filteredItems.length === 0" class="text-center py-16">
+                    <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <p class="text-gray-400 text-lg">No agents match your search.</p>
+                    <button @click="searchTerm = ''; selectedDomain = ''; currentPage = 1"
+                        class="mt-4 px-4 py-2 text-sm text-purple-400 hover:text-purple-300 transition-colors">
+                        Clear filters
                     </button>
-                </template>
-                <button @click="currentPage = Math.min(totalPages, currentPage + 1)"
-                    :disabled="currentPage === totalPages"
-                    :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-                    Next
-                </button>
+                </div>
+
+                <!-- Pagination -->
+                <div x-show="totalPages > 1" class="flex flex-col md:flex-row items-center justify-between mt-8 gap-4">
+                    <div class="text-sm text-gray-400">
+                        Page <span class="font-semibold text-white" x-text="currentPage"></span> of <span class="font-semibold text-white" x-text="totalPages"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button @click="currentPage = Math.max(1, currentPage - 1)" :disabled="currentPage === 1"
+                            :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            Previous
+                        </button>
+                        <template x-for="page in visiblePages" :key="page">
+                            <button @click="currentPage = page"
+                                :class="currentPage === page ? 'bg-purple-600 text-white border-purple-500' : 'bg-gray-800 text-gray-300 border-gray-600 hover:bg-gray-700'"
+                                class="px-4 py-2 text-sm font-medium border rounded-lg"
+                                x-text="page">
+                            </button>
+                        </template>
+                        <button @click="currentPage = Math.min(totalPages, currentPage + 1)"
+                            :disabled="currentPage === totalPages"
+                            :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar (1/4) -->
+            <div class="space-y-6">
+                <!-- Domain Categories Card -->
+                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Domain Categories</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-transition class="px-4 pb-4">
+                        <!-- All button -->
+                        <button @click="selectedDomain = ''; currentPage = 1"
+                            :class="selectedDomain === '' ? 'bg-purple-600 text-white border-purple-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:border-purple-500/30 hover:text-purple-400'"
+                            class="w-full flex items-center justify-between px-3 py-2 mb-2 text-sm font-medium border rounded-lg transition-all">
+                            <span>All Domains</span>
+                            <span class="px-2 py-0.5 text-xs rounded-full bg-white/10" x-text="items.length"></span>
+                        </button>
+                        <!-- Scrollable domain list -->
+                        <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                            <template x-for="dom in domainStats" :key="dom.name">
+                                <button @click="selectedDomain = dom.name; currentPage = 1"
+                                    :class="selectedDomain === dom.name ? 'bg-purple-600/20 text-purple-300 border-purple-500/50' : 'bg-gray-700/50 text-gray-400 border-transparent hover:border-gray-600 hover:text-gray-300'"
+                                    class="w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium border rounded-lg transition-all">
+                                    <span class="truncate" x-text="dom.name"></span>
+                                    <span class="flex-shrink-0 px-1.5 py-0.5 text-xs rounded bg-white/5" x-text="dom.count"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Statistics Card -->
+                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Agent Statistics</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-transition class="px-4 pb-4 space-y-3">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-400">Total Agents</span>
+                            <span class="font-bold text-white" x-text="totalAgents">0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-400">Domains</span>
+                            <span class="font-bold text-white" x-text="domains.length">0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-400">Commands</span>
+                            <span class="font-bold text-white" x-text="totalCommands">0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-400">Avg per Domain</span>
+                            <span class="font-bold text-white" x-text="items.length ? Math.round(totalAgents / items.length) : 0">0</span>
+                        </div>
+                        <div class="pt-2 border-t border-gray-700">
+                            <div class="flex justify-between items-center text-sm mb-1">
+                                <span class="text-gray-400">Largest Domain</span>
+                                <span class="font-bold text-purple-400" x-text="domainStats.length ? domainStats[0].name : '-'">-</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Agents in Largest</span>
+                                <span class="font-bold text-white" x-text="domainStats.length ? domainStats[0].count : 0">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level Distribution Card -->
+                <div x-data="{ expanded: false }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Authority Levels</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-transition class="px-4 pb-4 space-y-2">
+                        <template x-for="lvl in levelStats" :key="lvl.name">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-400" x-text="lvl.name"></span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                                        <div class="h-full bg-purple-500 rounded-full" :style="'width:' + (lvl.count / items.length * 100) + '%'"></div>
+                                    </div>
+                                    <span class="font-bold text-white text-xs w-6 text-right" x-text="lvl.count">0</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Explore Platform Card -->
+                <div x-data="{ expanded: false }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Explore Platform</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-transition class="px-4 pb-4">
+                        <nav class="space-y-1">
+                            <a href="/apps/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                Applications
+                            </a>
+                            <a href="/commands/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                Commands
+                            </a>
+                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                Glossary
+                            </a>
+                            <a href="/capabilities/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                Capabilities
+                            </a>
+                            <a href="/architecture/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                Architecture
+                            </a>
+                            <a href="/technologies/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                Technologies
+                            </a>
+                            <a href="/osint/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                OSINT
+                            </a>
+                            <a href="/teams/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                Teams
+                            </a>
+                            <a href="/lab/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                                Lab
+                            </a>
+                            <a href="/academy/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                                Academy
+                            </a>
+                            <a href="/api/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                                API Reference
+                            </a>
+                        </nav>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Registry Data via Template -->
-
 <script>
-    function agentRegistry() {
-        return {
-            searchTerm: '',
-            sortField: 'title',
-            sortDesc: false,
-            viewMode: 'cards',
-            currentPage: 1,
-            perPage: 12,
-            items: [
-                {% for page in section.pages %}
-        {
-            title: "{{ page.title | safe }}",
+function agentRegistry() {
+    return {
+        searchTerm: '',
+        sortField: 'title',
+        sortDesc: false,
+        viewMode: 'cards',
+        selectedDomain: '',
+        currentPage: 1,
+        perPage: 12,
+        items: [
+            {% for page in section.pages %}
+            {
+                title: "{{ page.title | safe }}",
                 url: "{{ page.permalink | safe }}",
-                    description: "{{ page.extra.description | default(value='') | safe }}",
-                        agent_count: {{ page.extra.agent_count | default(value=0) }},
-            color: "{{ page.extra.color | default(value='purple') | safe }}",
-                commands: [{% if page.extra.commands %} {% for cmd in page.extra.commands %} "{{ cmd | safe }}"{% if not loop.last %}, {% endif %} {% endfor %} {% endif %}]
-    } {% if not loop.last %}, {% endif %}
-    {% endfor %}
+                description: "{{ page.extra.description | default(value='') | safe }}",
+                agent_count: {{ page.extra.agent_count | default(value=0) }},
+                level: "{{ page.extra.level | default(value='L4') | safe }}",
+                domain_normalized: "{{ page.extra.domain_normalized | default(value='general') | safe }}",
+                color: "{{ page.extra.color | default(value='purple') | safe }}",
+                commands: [{% if page.extra.commands %}{% for cmd in page.extra.commands %}"{{ cmd | safe }}"{% if not loop.last %},{% endif %}{% endfor %}{% endif %}]
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
         ],
 
         get totalAgents() {
-        return this.items.reduce((sum, i) => sum + i.agent_count, 0);
-    },
+            return this.items.reduce((sum, i) => sum + i.agent_count, 0);
+        },
         get totalCommands() {
-        return this.items.reduce((sum, i) => sum + i.commands.length, 0);
-    },
+            return this.items.reduce((sum, i) => sum + i.commands.length, 0);
+        },
+        get domains() {
+            return [...new Set(this.items.map(i => i.domain_normalized))].sort();
+        },
+        get domainStats() {
+            const counts = {};
+            this.items.forEach(i => {
+                counts[i.domain_normalized] = (counts[i.domain_normalized] || 0) + 1;
+            });
+            return Object.entries(counts)
+                .map(([name, count]) => ({name, count}))
+                .sort((a, b) => b.count - a.count);
+        },
+        get levelStats() {
+            const counts = {};
+            this.items.forEach(i => {
+                counts[i.level] = (counts[i.level] || 0) + 1;
+            });
+            return Object.entries(counts)
+                .map(([name, count]) => ({name, count}))
+                .sort((a, b) => a.name.localeCompare(b.name));
+        },
         get filteredItems() {
-        let result = [...this.items];
-        if (this.searchTerm) {
-            const q = this.searchTerm.toLowerCase();
-            result = result.filter(i =>
-                i.title.toLowerCase().includes(q) ||
-                i.description.toLowerCase().includes(q) ||
-                i.commands.some(c => c.toLowerCase().includes(q))
-            );
-        }
-        result.sort((a, b) => {
-            let av = a[this.sortField], bv = b[this.sortField];
-            if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
-            if (this.sortDesc) return bv > av ? 1 : bv < av ? -1 : 0;
-            return av > bv ? 1 : av < bv ? -1 : 0;
-        });
-        return result;
-    },
+            let result = [...this.items];
+            if (this.selectedDomain) {
+                result = result.filter(i => i.domain_normalized === this.selectedDomain);
+            }
+            if (this.searchTerm) {
+                const q = this.searchTerm.toLowerCase();
+                result = result.filter(i =>
+                    i.title.toLowerCase().includes(q) ||
+                    i.description.toLowerCase().includes(q) ||
+                    i.domain_normalized.toLowerCase().includes(q) ||
+                    i.level.toLowerCase().includes(q) ||
+                    i.commands.some(c => c.toLowerCase().includes(q))
+                );
+            }
+            result.sort((a, b) => {
+                let av = a[this.sortField], bv = b[this.sortField];
+                if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+                if (this.sortDesc) return bv > av ? 1 : bv < av ? -1 : 0;
+                return av > bv ? 1 : av < bv ? -1 : 0;
+            });
+            return result;
+        },
         get paginatedItems() {
-        const start = (this.currentPage - 1) * this.perPage;
-        return this.filteredItems.slice(start, start + this.perPage);
-    },
+            const start = (this.currentPage - 1) * this.perPage;
+            return this.filteredItems.slice(start, start + this.perPage);
+        },
         get totalPages() {
-        return Math.ceil(this.filteredItems.length / this.perPage) || 1;
-    },
+            return Math.ceil(this.filteredItems.length / this.perPage) || 1;
+        },
         get visiblePages() {
-        const pages = [];
-        const total = this.totalPages;
-        const current = this.currentPage;
-        let start = Math.max(1, current - 2);
-        let end = Math.min(total, current + 2);
-        if (end - start < 4) {
-            if (start === 1) end = Math.min(total, 5);
-            else start = Math.max(1, total - 4);
+            const pages = [];
+            const total = this.totalPages;
+            const current = this.currentPage;
+            let start = Math.max(1, current - 2);
+            let end = Math.min(total, current + 2);
+            if (end - start < 4) {
+                if (start === 1) end = Math.min(total, 5);
+                else start = Math.max(1, total - 4);
+            }
+            for (let i = start; i <= end; i++) pages.push(i);
+            return pages;
+        },
+        domainColor(domain) {
+            const colors = {
+                'supreme': 'bg-red-600',
+                'predator': 'bg-red-700',
+                'primary': 'bg-blue-600',
+                'infrastructure': 'bg-emerald-600',
+                'quality': 'bg-amber-600',
+                'development': 'bg-cyan-600',
+                'intelligence': 'bg-violet-600',
+                'epistemic': 'bg-fuchsia-600',
+                'aiad': 'bg-indigo-600',
+                'ecosystem': 'bg-teal-600',
+                'czech': 'bg-sky-600',
+                'financial': 'bg-yellow-600',
+                'social': 'bg-pink-600',
+                'llm': 'bg-orange-600',
+                'architecture': 'bg-slate-600',
+                'strategic': 'bg-rose-600',
+                'performance': 'bg-lime-600',
+                'orchestration': 'bg-purple-600',
+                'security': 'bg-red-500',
+                'osint': 'bg-emerald-500',
+                'evolution': 'bg-green-600',
+                'compliance': 'bg-blue-500',
+                'verification': 'bg-cyan-500',
+                'risk': 'bg-orange-500',
+                'documentation': 'bg-gray-600',
+                'enforcement': 'bg-red-800',
+            };
+            return colors[domain] || 'bg-purple-600';
+        },
+        toggleSort(field) {
+            if (this.sortField === field) this.sortDesc = !this.sortDesc;
+            else { this.sortField = field; this.sortDesc = false; }
+            this.currentPage = 1;
         }
-        for (let i = start; i <= end; i++) pages.push(i);
-        return pages;
-    },
-    toggleSort(field) {
-        if (this.sortField === field) this.sortDesc = !this.sortDesc;
-        else { this.sortField = field; this.sortDesc = false; }
-        this.currentPage = 1;
-    }
     };
 }
 </script>

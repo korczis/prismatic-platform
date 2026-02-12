@@ -133,9 +133,9 @@
             </p>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <!-- OSINT -->
-            <a href="{{ config.base_url }}/agents/osint/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <a href="{{ config.base_url }}/osint/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -143,67 +143,139 @@
                 </div>
                 <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">OSINT Intelligence</h3>
                 <p class="text-sm text-gray-500 mb-3 leading-relaxed">Multi-source intelligence gathering across 27 EU countries. Email OSINT, Google Hacking, breach correlation.</p>
-                <span class="text-xs text-gray-600">62 agents</span>
+                <span class="text-xs text-gray-600">106 sources</span>
             </a>
 
-            <!-- Security -->
-            <a href="{{ config.base_url }}/agents/security/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <!-- Security / Perimeter -->
+            <a href="{{ config.base_url }}/capabilities/easm/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
                 </div>
                 <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Prismatic Perimeter</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">External Attack Surface Management (EASM). Security ratings A-F, NIS2/ZKB compliance.</p>
-                <span class="text-xs text-gray-600">38 agents</span>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">External Attack Surface Management. Security ratings A-F, asset discovery, vulnerability scanning.</p>
+                <span class="text-xs text-gray-600">EASM MVP</span>
             </a>
 
             <!-- M&A -->
-            <a href="{{ config.base_url }}/agents/ma-intelligence/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <a href="{{ config.base_url }}/capabilities/ma-intelligence/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
                 </div>
                 <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">M&A Due Diligence</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Comprehensive M&A intelligence. Deal tracking, supplier vetting, ownership analysis.</p>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Comprehensive M&A intelligence. Deal tracking, supplier vetting, ownership graph analysis.</p>
                 <span class="text-xs text-gray-600">28 agents</span>
             </a>
 
+            <!-- Compliance -->
+            <a href="{{ config.base_url }}/capabilities/compliance/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Compliance & Governance</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">NIS2 Directive, ZKB 264/2025 Sb., GDPR. Automated compliance assessment with evidence trails.</p>
+                <span class="text-xs text-gray-600">EU frameworks</span>
+            </a>
+
             <!-- Quality -->
-            <a href="{{ config.base_url }}/agents/quality/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <a href="{{ config.base_url }}/capabilities/no-mercy/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
                 <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Quality Assurance</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Autonomous quality monitoring, self-healing, 100/100 quality score maintenance.</p>
-                <span class="text-xs text-gray-600">45 agents</span>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Autonomous quality monitoring, self-healing, 100/100 score. Zero warnings, zero debt.</p>
+                <span class="text-xs text-gray-600">100/100 score</span>
             </a>
 
             <!-- Development -->
-            <a href="{{ config.base_url }}/agents/development/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <a href="{{ config.base_url }}/capabilities/cross-domain-flexibility/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
                     </svg>
                 </div>
                 <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Development Automation</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Intelligent code generation, refactoring, testing. Production-ready from the start.</p>
-                <span class="text-xs text-gray-600">58 agents</span>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Intelligent code generation, refactoring, testing. 210+ commands, production-ready from the start.</p>
+                <span class="text-xs text-gray-600">210 commands</span>
             </a>
 
-            <!-- Strategic -->
-            <a href="{{ config.base_url }}/agents/strategic/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+            <!-- Agent Orchestration -->
+            <a href="{{ config.base_url }}/agents/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Agent Orchestration</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">434 autonomous agents across 27 domains. Supreme orchestration, multi-agent coordination.</p>
+                <span class="text-xs text-gray-600">434 agents</span>
+            </a>
+
+            <!-- Architecture -->
+            <a href="{{ config.base_url }}/architecture/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Platform Architecture</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">OTP umbrella with 99 apps, compositional supervision, dependency-aware startup, domain isolation.</p>
+                <span class="text-xs text-gray-600">99 apps</span>
+            </a>
+
+            <!-- Epistemic Framework -->
+            <a href="{{ config.base_url }}/glossary/nabla-infinity/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Epistemic Framework</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">NABLA Infinity with Trinity Gate verification. 7 axioms, 16-level pipeline, contradiction preservation.</p>
+                <span class="text-xs text-gray-600">7 axioms</span>
+            </a>
+
+            <!-- AIAD Standard -->
+            <a href="{{ config.base_url }}/glossary/aiad/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 8a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zm12 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">AIAD Standard</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">AI-Augmented Development standard. Agents, commands, pipelines, policies, and self-evolving ecosystems.</p>
+                <span class="text-xs text-gray-600">Gen 18</span>
+            </a>
+
+            <!-- Color Team Security -->
+            <a href="{{ config.base_url }}/teams/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
+                <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Color Team Security</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">6 adversarial-defensive teams: Red, Blue, Purple, Gray, White, Black. Epistemic security synthesis.</p>
+                <span class="text-xs text-gray-600">20 agents</span>
+            </a>
+
+            <!-- Technologies -->
+            <a href="{{ config.base_url }}/technologies/" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/20 hover:bg-white/[0.05] transition-all duration-200">
                 <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center mb-4">
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                 </div>
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">AI Agent Orchestration</h3>
-                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Supreme orchestration, multi-agent coordination, NABLA Infinity epistemic framework.</p>
-                <span class="text-xs text-gray-600">47 agents</span>
+                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">Technology Stack</h3>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">Elixir/OTP, Phoenix LiveView, PostgreSQL, ETS, Meilisearch, KuzuDB, Lean4, Ollama.</p>
+                <span class="text-xs text-gray-600">45 technologies</span>
             </a>
         </div>
 
