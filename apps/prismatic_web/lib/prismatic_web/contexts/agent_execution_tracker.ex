@@ -11,6 +11,8 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
   Uses Phoenix.PubSub for real-time progress broadcasting to LiveView components.
   """
 
+  alias PrismaticWeb.Contexts.AgentExecutionContext
+
   require Logger
 
   @type execution_id :: String.t()
@@ -52,8 +54,14 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       execution_id = "exec_#{System.unique_integer([:positive])}"
       topic = "investigation:#{investigation_id}:agents"
 
+      # Build structured execution context from case data
+      agent_meta = resolve_agent_meta(agent_id)
+      exec_context = AgentExecutionContext.build(case_data, agent_meta,
+        investigation_id: investigation_id
+      )
+
       case Task.start(fn ->
-        run_agent_phases(topic, agent_id, execution_id, case_data)
+        run_agent_phases(topic, agent_id, execution_id, exec_context)
       end) do
         {:ok, _pid} ->
           {:ok, execution_id}
@@ -68,29 +76,37 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
   # Agent Execution Phases
   # ============================================================================
 
-  defp run_agent_phases(topic, agent_id, execution_id, case_data) do
+  defp run_agent_phases(topic, agent_id, execution_id, exec_context) do
+    target_name = get_in(exec_context, [:target, :name]) || "target"
+    focus_areas = get_in(exec_context, [:parameters, :focus_areas]) || []
+    search_depth = get_in(exec_context, [:parameters, :search_depth]) || :standard
+    gaps = get_in(exec_context, [:intelligence, :gaps]) || []
+
     try do
       # Phase 1: Initialization (0-15%)
       broadcast_log(topic, agent_id, :initializing, :info, "Agent starting up")
       broadcast_progress(topic, agent_id, 5, "Initializing agent runtime...")
       Process.sleep(500)
-      broadcast_log(topic, agent_id, :initializing, :info, "Loading agent configuration")
-      broadcast_progress(topic, agent_id, 10, "Configuration loaded")
+      broadcast_log(topic, agent_id, :initializing, :info, "Context loaded — target: #{target_name}")
+      broadcast_progress(topic, agent_id, 10, "Context validated (#{search_depth} depth)")
       Process.sleep(300)
       broadcast_log(topic, agent_id, :initializing, :success, "Agent initialized successfully")
       broadcast_progress(topic, agent_id, 15, "Ready to collect data")
 
       # Phase 2: Data Collection (15-45%)
-      broadcast_log(topic, agent_id, :collecting, :info, "Starting data collection")
+      broadcast_log(topic, agent_id, :collecting, :info, "Starting data collection for #{target_name}")
       broadcast_progress(topic, agent_id, 20, "Querying primary sources...")
       Process.sleep(800)
 
-      source_count = determine_source_count(case_data)
+      source_count = determine_source_count(exec_context)
       broadcast_log(topic, agent_id, :collecting, :info, "Found #{source_count} data sources")
       broadcast_progress(topic, agent_id, 30, "Processing #{source_count} sources...")
       Process.sleep(1000)
 
-      broadcast_log(topic, agent_id, :collecting, :info, "Cross-referencing data points")
+      if length(focus_areas) > 0 do
+        focus_preview = focus_areas |> Enum.take(3) |> Enum.join(", ")
+        broadcast_log(topic, agent_id, :collecting, :info, "Focus areas: #{focus_preview}")
+      end
       broadcast_progress(topic, agent_id, 40, "Cross-referencing data...")
       Process.sleep(600)
       broadcast_log(topic, agent_id, :collecting, :success, "Data collection complete")
@@ -100,6 +116,11 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :analyzing, :info, "Beginning analysis phase")
       broadcast_progress(topic, agent_id, 50, "Analyzing collected data...")
       Process.sleep(700)
+
+      if length(gaps) > 0 do
+        gap_preview = gaps |> Enum.take(3) |> Enum.map(&to_string/1) |> Enum.join(", ")
+        broadcast_log(topic, agent_id, :analyzing, :info, "Intelligence gaps detected: #{gap_preview}")
+      end
 
       broadcast_log(topic, agent_id, :analyzing, :info, "Running pattern detection")
       broadcast_progress(topic, agent_id, 60, "Pattern detection in progress...")
@@ -115,7 +136,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_progress(topic, agent_id, 75, "Analysis phase finished")
 
       # Phase 4: Synthesis (75-90%)
-      broadcast_log(topic, agent_id, :synthesizing, :info, "Synthesizing findings")
+      broadcast_log(topic, agent_id, :synthesizing, :info, "Synthesizing findings for #{target_name}")
       broadcast_progress(topic, agent_id, 80, "Generating findings...")
       Process.sleep(600)
 
@@ -191,9 +212,38 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
   # Helpers
   # ============================================================================
 
-  defp determine_source_count(case_data) do
+  defp determine_source_count(exec_context) do
     base = 3
-    keyword_bonus = min(length(Map.get(case_data, :keywords, [])), 5)
-    base + keyword_bonus + :rand.uniform(4)
+
+    keyword_bonus =
+      exec_context
+      |> get_in([:target, :keywords])
+      |> List.wrap()
+      |> length()
+      |> min(5)
+
+    identifier_bonus =
+      exec_context
+      |> get_in([:target, :identifiers])
+      |> List.wrap()
+      |> length()
+
+    depth_bonus =
+      case get_in(exec_context, [:parameters, :search_depth]) do
+        :comprehensive -> 4
+        :standard -> 2
+        :quick -> 0
+        _ -> 2
+      end
+
+    base + keyword_bonus + identifier_bonus + depth_bonus + :rand.uniform(4)
+  end
+
+  defp resolve_agent_meta(agent_id) do
+    case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
+      {:ok, agent} -> agent
+      {:error, :not_found} ->
+        %{agent_id: agent_id, category: :unknown, execution_time: "30-60 minutes"}
+    end
   end
 end
