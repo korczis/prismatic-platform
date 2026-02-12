@@ -155,21 +155,21 @@
 </section>
 
 <!-- Content Section -->
-<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+<section class="bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-3">
             <!-- Main Content -->
             <div class="lg:col-span-2">
-                <article class="prose prose-lg dark:prose-invert max-w-none
-                    prose-headings:text-gray-900 dark:prose-headings:text-white
-                    prose-p:text-gray-600 dark:prose-p:text-gray-300
-                    prose-a:text-gray-300 dark:prose-a:text-gray-400
-                    prose-strong:text-gray-900 dark:prose-strong:text-white
-                    prose-code:text-gray-300 dark:prose-code:text-gray-400
-                    prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
-                    prose-table:text-gray-600 dark:prose-table:text-gray-300
-                    prose-th:text-gray-900 dark:prose-th:text-white
-                    prose-td:border-gray-200 dark:prose-td:border-gray-700">
+                <article class="prose prose-lg prose-invert max-w-none
+                    prose-headings:text-white
+                    prose-p:text-gray-300
+                    prose-a:text-gray-400
+                    prose-strong:text-white
+                    prose-code:text-gray-400
+                    prose-pre:bg-gray-800
+                    prose-table:text-gray-300
+                    prose-th:text-white
+                    prose-td:border-gray-700">
                     {{ page.content | safe }}
                 </article>
             </div>
@@ -346,27 +346,27 @@
         </div>
 
         <!-- Related Content -->
-        <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Related Content</h2>
+        <div class="mt-16 pt-8 border-t border-gray-700">
+            <h2 class="text-2xl font-bold text-white mb-6">Related Content</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <a href="{{ config.base_url }}/architecture/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Architecture</h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Platform architecture and system design documentation.</p>
+                <a href="{{ config.base_url }}/architecture/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-white mb-1">Architecture</h3>
+                    <p class="text-sm text-gray-400">Platform architecture and system design documentation.</p>
                 </a>
-                <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Applications</h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ config.extra.app_count }} umbrella apps powering the Prismatic Platform ecosystem.</p>
+                <a href="{{ config.base_url }}/apps/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-white mb-1">Applications</h3>
+                    <p class="text-sm text-gray-400">{{ config.extra.app_count }} umbrella apps powering the Prismatic Platform ecosystem.</p>
                 </a>
-                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
-                    <h3 class="font-bold text-gray-900 dark:text-white mb-1">Agent Ecosystem</h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ config.extra.agent_count }} autonomous agents across 14 operational domains.</p>
+                <a href="{{ config.base_url }}/agents/" class="p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-white mb-1">Agent Ecosystem</h3>
+                    <p class="text-sm text-gray-400">{{ config.extra.agent_count }} autonomous agents across 14 operational domains.</p>
                 </a>
             </div>
         </div>
 
         <!-- Back Button -->
-        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/technologies/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-teal-300 dark:focus:ring-teal-800 transition-all shadow-lg hover:shadow-xl">
+        <div class="mt-8 pt-8 border-t border-gray-700">
+            <a href="{{ config.base_url }}/technologies/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-teal-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>

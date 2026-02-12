@@ -4,13 +4,13 @@
 
 {% block content %}
 <!-- Hero Header -->
-<section class="bg-gray-900 py-12 lg:py-16 border-b border-gray-200 dark:border-gray-700">
+<section class="bg-gray-900 py-12 lg:py-16 border-b border-gray-700">
     <div class="max-w-screen-xl px-4 mx-auto">
         <!-- Breadcrumb -->
         <nav class="flex mb-8" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-3">
                 <li class="inline-flex items-center">
-                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-rose-600 dark:text-gray-400 dark:hover:text-white">
+                    <a href="{{ config.base_url }}" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
                         <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
                         Home
                     </a>
@@ -18,7 +18,7 @@
                 <li>
                     <div class="flex items-center">
                         <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-                        <a href="{{ config.base_url }}/applications/" class="ml-1 text-sm font-medium text-gray-500 hover:text-rose-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">Applications</a>
+                        <a href="{{ config.base_url }}/applications/" class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">Applications</a>
                     </div>
                 </li>
                 {% if page.ancestors | length > 2 %}
@@ -26,21 +26,21 @@
                     <div class="flex items-center">
                         <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
                         {% set parent = get_section(path=page.ancestors | last) %}
-                        <a href="{{ parent.permalink }}" class="ml-1 text-sm font-medium text-gray-500 hover:text-rose-600 md:ml-2 dark:text-gray-400 dark:hover:text-white">{{ parent.title }}</a>
+                        <a href="{{ parent.permalink }}" class="ml-1 text-sm font-medium text-gray-400 hover:text-white md:ml-2">{{ parent.title }}</a>
                     </div>
                 </li>
                 {% endif %}
                 <li aria-current="page">
                     <div class="flex items-center">
                         <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-                        <span class="ml-1 text-sm font-medium text-gray-700 md:ml-2 dark:text-gray-200">{{ page.title }}</span>
+                        <span class="ml-1 text-sm font-medium text-gray-200 md:ml-2">{{ page.title }}</span>
                     </div>
                 </li>
             </ol>
         </nav>
 
         <!-- Header Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div class="bg-gray-800 rounded-2xl shadow-xl border border-gray-700 overflow-hidden">
             <div class="p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center gap-6">
                     <div class="flex-shrink-0">
@@ -51,9 +51,9 @@
                         </div>
                     </div>
                     <div class="flex-grow">
-                        <h1 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">{{ page.title }}</h1>
+                        <h1 class="text-3xl md:text-4xl font-black text-white mb-3">{{ page.title }}</h1>
                         {% if page.description %}
-                        <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{{ page.description }}</p>
+                        <p class="text-lg text-gray-400 leading-relaxed">{{ page.description }}</p>
                         {% endif %}
                     </div>
                 </div>
@@ -63,21 +63,21 @@
 </section>
 
 <!-- Content Section -->
-<section class="bg-white dark:bg-gray-900 py-12 lg:py-16">
+<section class="bg-gray-900 py-12 lg:py-16">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid gap-8 lg:grid-cols-3">
             <!-- Main Content -->
             <div class="lg:col-span-2">
-                <article class="prose prose-lg dark:prose-invert max-w-none
-                    prose-headings:text-gray-900 dark:prose-headings:text-white
-                    prose-p:text-gray-600 dark:prose-p:text-gray-300
-                    prose-a:text-rose-600 dark:prose-a:text-rose-400
-                    prose-strong:text-gray-900 dark:prose-strong:text-white
-                    prose-code:text-rose-600 dark:prose-code:text-rose-400
-                    prose-pre:bg-gray-50 dark:prose-pre:bg-gray-800
-                    prose-table:text-gray-600 dark:prose-table:text-gray-300
-                    prose-th:text-gray-900 dark:prose-th:text-white
-                    prose-td:border-gray-200 dark:prose-td:border-gray-700">
+                <article class="prose prose-lg prose-invert max-w-none
+                    prose-headings:text-white
+                    prose-p:text-gray-300
+                    prose-a:text-rose-400
+                    prose-strong:text-white
+                    prose-code:text-rose-400
+                    prose-pre:bg-gray-800
+                    prose-table:text-gray-300
+                    prose-th:text-white
+                    prose-td:border-gray-700">
                     {{ page.content | safe }}
                 </article>
             </div>
@@ -271,8 +271,8 @@
         </div>
 
         <!-- Back Button -->
-        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-            <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-white text-gray-950 rounded-xl focus:ring-4 focus:ring-rose-300 dark:focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
+        <div class="mt-8 pt-8 border-t border-gray-700">
+            <a href="{{ config.base_url }}/applications/" class="inline-flex items-center px-6 py-3 text-sm font-semibold text-gray-950 bg-white rounded-xl focus:ring-4 focus:ring-rose-800 transition-all shadow-lg hover:shadow-xl">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
