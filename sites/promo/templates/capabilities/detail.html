@@ -137,138 +137,144 @@
             <!-- Sidebar -->
             <div class="space-y-6">
                 <!-- Info Card -->
-                {% call sidebar::card() %}
-                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Capability Info
-                </h3>
-                <dl class="space-y-3">
-                    <div class="flex justify-between items-center">
-                        <dt class="text-sm text-gray-400">Category</dt>
-                        <dd class="text-sm font-semibold text-gray-300">Capability/Doctrine</dd>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <dt class="text-sm text-gray-400">Platform</dt>
-                        <dd class="text-sm font-semibold text-gray-300">Prismatic v7.5</dd>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <dt class="text-sm text-gray-400">Doctrine</dt>
-                        <dd class="text-sm font-semibold text-gray-300">NM/ND</dd>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <dt class="text-sm text-gray-400">Enforcement</dt>
-                        <dd class="text-sm font-semibold text-gray-300">Mandatory</dd>
-                    </div>
-                </dl>
-                {% endcall %}
-
-                <!-- Paginated Section Navigation -->
-                {% call sidebar::card() %}
-                <div x-data="capabilitiesSectionNav()">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                        </svg>
-                        Capabilities
-                        <span class="text-xs font-normal text-gray-400"
-                            x-text="'(' + totalItems + ' capabilities)'"></span>
-                    </h3>
-                    <ul class="space-y-1.5">
-                        <template x-for="item in paginatedItems" :key="item.url">
-                            <li><a :href="item.url"
-                                    :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
-                                    class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title"></a>
-                            </li>
-                        </template>
-                    </ul>
-                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-700"
-                        x-show="totalPages > 1">
-                        <button @click="prevPage()" :disabled="currentPage === 1"
-                            :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
-                            class="text-xs font-medium text-gray-400 transition-colors">Previous</button>
-                        <span class="text-xs text-gray-500" x-text="currentPage + ' / ' + totalPages"></span>
-                        <button @click="nextPage()" :disabled="currentPage === totalPages"
-                            :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
-                            class="text-xs font-medium text-gray-400 transition-colors">Next</button>
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6">
+                    <div class="p-4">
+                        <div class="mt-4">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Capability Info
+                            </h3>
+                            <dl class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-sm text-gray-400">Category</dt>
+                                    <dd class="text-sm font-semibold text-gray-300">Capability/Doctrine</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-sm text-gray-400">Platform</dt>
+                                    <dd class="text-sm font-semibold text-gray-300">Prismatic v7.5</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-sm text-gray-400">Doctrine</dt>
+                                    <dd class="text-sm font-semibold text-gray-300">NM/ND</dd>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <dt class="text-sm text-gray-400">Enforcement</dt>
+                                    <dd class="text-sm font-semibold text-gray-300">Mandatory</dd>
+                                </div>
+                            </dl>
+                        </div>
                     </div>
                 </div>
-                {% endcall %}
+
+                <!-- Paginated Section Navigation -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6">
+                    <div class="p-4">
+                        <div class="mt-4">
+                            <div x-data="capabilitiesSectionNav()">
+                                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                                    </svg>
+                                    Capabilities
+                                    <span class="text-xs font-normal text-gray-400"
+                                        x-text="'(' + totalItems + ' capabilities)'"></span>
+                                </h3>
+                                <ul class="space-y-1.5">
+                                    <template x-for="item in paginatedItems" :key="item.url">
+                                        <li><a :href="item.url"
+                                                :class="item.isCurrent ? 'text-amber-400 font-semibold bg-amber-900/20' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'"
+                                                class="block text-sm px-3 py-1.5 rounded-lg transition-all" x-text="item.title"></a>
+                                        </li>
+                                    </template>
+                                </ul>
+                                <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-700"
+                                    x-show="totalPages > 1">
+                                    <button @click="prevPage()" :disabled="currentPage === 1"
+                                        :class="currentPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
+                                        class="text-xs font-medium text-gray-400 transition-colors">Previous</button>
+                                    <span class="text-xs text-gray-500" x-text="currentPage + ' / ' + totalPages"></span>
+                                    <button @click="nextPage()" :disabled="currentPage === totalPages"
+                                        :class="currentPage === totalPages ? 'opacity-30 cursor-not-allowed' : 'hover:text-white'"
+                                        class="text-xs font-medium text-gray-400 transition-colors">Next</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Related Glossary Terms -->
                 {% if page.extra.glossary_terms is defined %}
                 {% set glossary_section = get_section(path="glossary/_index.md") %}
-                {% call sidebar::card() %}
-                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
-                    </svg>
-                    Related Glossary
-                </h3>
-                <div class="flex flex-wrap gap-2">
-                    {% for term in page.extra.glossary_terms %}
-                    {% set_global found = false %}
-                    {% for gp in glossary_section.pages %}
-                    {% if gp.slug == term %}
-                    <a href="{{ gp.permalink }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800/80 text-amber-400 rounded-lg border border-white/10 hover:bg-amber-900/40 hover:border-amber-500 transition-all">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                        </svg>
-                        {{ gp.title }}
-                    </a>
-                    {% set_global found = true %}
-                    {% endif %}
-                    {% endfor %}
-                    {% if not found %}
-                    <span
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
-                        {{ term | replace(from="-", to=" ") | title }}
-                    </span>
-                    {% endif %}
-                    {% endfor %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6">
+                    <div class="p-4">
+                        <div class="mt-4">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                                </svg>
+                                Related Glossary
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                {% for term in page.extra.glossary_terms %}
+                                {% set_global found = false %}
+                                {% for gp in glossary_section.pages %}
+                                {% if gp.slug == term %}
+                                <a href="{{ gp.permalink }}"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800/80 text-amber-400 rounded-lg border border-white/10 hover:bg-amber-900/40 hover:border-amber-500 transition-all">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
+                                    {{ gp.title }}
+                                </a>
+                                {% set_global found = true %}
+                                {% endif %}
+                                {% endfor %}
+                                {% if not found %}
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-gray-800 text-gray-400 rounded-lg border border-gray-700">
+                                    {{ term | replace(from="-", to=" ") | title }}
+                                </span>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                {% endcall %}
                 {% endif %}
-
-                <!-- Explore Platform -->
-                {% set explore_items = [
-                {"label": "Agent Ecosystem", "url": "/agents/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>', "count": "434 agents"},
-                {"label": "Applications", "url": "/apps/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>', "count": "88 apps"},
-                {"label": "Commands", "url": "/commands/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>', "count": "217 cmds"},
-                {"label": "Architecture", "url": "/architecture/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>'},
-                {"label": "Technologies", "url": "/technologies/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>'},
-                {"label": "Glossary", "url": "/glossary/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>', "count": "217 terms"},
-                {"label": "OSINT Sources", "url": "/osint/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-green-400"></span>'},
-                {"label": "Teams", "url": "/teams/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-red-400"></span>'},
-                {"label": "Lab", "url": "/lab/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>'},
-                {"label": "Academy", "url": "/academy/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>'},
-                {"label": "API Reference", "url": "/api/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>'}
-                ] %}
-                {{ sidebar::collapsible_card(
-                title="Explore Platform",
-                icon_path='<svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>',
-                items=explore_items
-                ) }}
+                <!-- Explore Platform Card -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: false }">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Explore Platform</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <nav class="space-y-1">
+                            <a href="/agents/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span><span>Agents</span><span class="ml-auto text-xs text-gray-600">434</span></a>
+                            <a href="/apps/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span><span>Applications</span><span class="ml-auto text-xs text-gray-600">90</span></a>
+                            <a href="/commands/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span><span>Commands</span><span class="ml-auto text-xs text-gray-600">217</span></a>
+                            <a href="/architecture/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span><span>Architecture</span></a>
+                            <a href="/teams/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span><span>Color Teams</span><span class="ml-auto text-xs text-gray-600">6</span></a>
+                            <a href="/technologies/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span><span>Technologies</span></a>
+                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></span><span>Glossary</span><span class="ml-auto text-xs text-gray-600">225+</span></a>
+                            <a href="/osint/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-green-400 flex-shrink-0"></span><span>OSINT Sources</span></a>
+                            <a href="/capabilities/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0"></span><span>Capabilities</span></a>
+                            <a href="/lab/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span><span>Lab</span></a>
+                        </nav>
+                    </div>
+                </div>
 
                 {{ sidebar::want_to_know_more(current_path=current_path) }}
             </div>

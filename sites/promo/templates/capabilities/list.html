@@ -319,152 +319,178 @@
             <!-- Right Sidebar (1/4) -->
             <div class="space-y-6">
                 <!-- Card 1: Section Topics -->
-                {% call sidebar::collapsible_card(
-                title="Section Topics",
-                icon_path='<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>'
-                ) %}
-                <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                    {% for page in section.pages %}
-                    <a href="{{ page.permalink }}"
-                        class="block px-3 py-1.5 text-xs text-gray-400 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
-                        {{ page.title }}
-                    </a>
-                    {% endfor %}
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
+                    x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded"
+                        class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Section Topics</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                            {% for page in section.pages %}
+                            <a href="{{ page.permalink }}"
+                                class="block px-3 py-1.5 text-xs text-gray-400 hover:text-emerald-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
+                                {{ page.title }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
-                {% endcall %}
 
                 <!-- Card 2: Section Statistics -->
-                {% call sidebar::collapsible_card(
-                title="Section Statistics",
-                icon_path='<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>'
-                ) %}
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-400">Total Doctrines</span>
-                        <span class="font-bold text-white" x-text="items.length">0</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-400">Categories</span>
-                        <span class="font-bold text-white" x-text="uniqueColors">0</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-400">Priority Level</span>
-                        <span class="font-bold text-emerald-400">P0 Absolute</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-gray-400">Enforcement</span>
-                        <span class="font-bold text-white">Mandatory</span>
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
+                    x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded"
+                        class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Section Statistics</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Total Doctrines</span>
+                                <span class="font-bold text-white" x-text="items.length">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Categories</span>
+                                <span class="font-bold text-white" x-text="uniqueColors">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Priority Level</span>
+                                <span class="font-bold text-emerald-400">P0 Absolute</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Enforcement</span>
+                                <span class="font-bold text-white">Mandatory</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                {% endcall %}
 
                 <!-- Card 3: Quick Navigation -->
-                {% call sidebar::collapsible_card(
-                title="Quick Navigation",
-                icon_path='<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                </svg>'
-                ) %}
-                <div class="space-y-1">
-                    <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
+                    x-data="{ expanded: true }">
+                    <button @click="expanded = !expanded"
+                        class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
                         <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                             </svg>
-                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Architecture</span>
+                            <span class="font-semibold text-white text-sm">Quick Navigation</span>
                         </div>
-                        <p class="text-xs text-gray-500 mt-0.5 ml-6">OTP supervision trees, umbrella structure, and
-                            system design</p>
-                    </a>
-                    <a href="/technologies/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
-                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Technologies</span>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <div class="space-y-1">
+                            <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white">Architecture</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">OTP supervision trees, umbrella structure, and
+                                    system design</p>
+                            </a>
+                            <a href="/technologies/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white">Technologies</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">Elixir, Phoenix, PostgreSQL, and platform tech
+                                    stack</p>
+                            </a>
+                            <a href="/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white">Agents</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">434 autonomous agents enforcing platform doctrines
+                                </p>
+                            </a>
+                            <a href="/apps/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10l8 4" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white">Applications</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">99 umbrella apps implementing capability modules
+                                </p>
+                            </a>
+                            <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-gray-300 group-hover:text-white">Glossary</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-0.5 ml-6">225+ terms defining doctrines, axioms, and
+                                    framework concepts</p>
+                            </a>
                         </div>
-                        <p class="text-xs text-gray-500 mt-0.5 ml-6">Elixir, Phoenix, PostgreSQL, and platform tech
-                            stack</p>
-                    </a>
-                    <a href="/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Agents</span>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-0.5 ml-6">434 autonomous agents enforcing platform doctrines
-                        </p>
-                    </a>
-                    <a href="/apps/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10l8 4" />
-                            </svg>
-                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Applications</span>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-0.5 ml-6">99 umbrella apps implementing capability modules
-                        </p>
-                    </a>
-                    <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                            </svg>
-                            <span class="text-sm font-medium text-gray-300 group-hover:text-white">Glossary</span>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-0.5 ml-6">225+ terms defining doctrines, axioms, and
-                            framework concepts</p>
-                    </a>
+                    </div>
                 </div>
-                {% endcall %}
-
-                <!-- Card 4: Explore Platform -->
-                {% set explore_items = [
-                {"label": "Agent Ecosystem", "url": "/agents/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>', "count": "434 agents"},
-                {"label": "Applications", "url": "/apps/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>', "count": "88 apps"},
-                {"label": "Commands", "url": "/commands/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>', "count": "217 cmds"},
-                {"label": "Architecture", "url": "/architecture/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>'},
-                {"label": "Technologies", "url": "/technologies/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>'},
-                {"label": "Glossary", "url": "/glossary/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>', "count": "217 terms"},
-                {"label": "OSINT Sources", "url": "/osint/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-green-400"></span>'},
-                {"label": "Teams", "url": "/teams/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-red-400"></span>'},
-                {"label": "Lab", "url": "/lab/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>'},
-                {"label": "Academy", "url": "/academy/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>'},
-                {"label": "API Reference", "url": "/api/", "current": false, "icon": '<span
-                    class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>'}
-                ] %}
-                {{ sidebar::collapsible_card(
-                title="Explore Platform",
-                icon_path='<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                </svg>',
-                items=explore_items,
-                expanded=false
-                ) }}
+                <!-- Explore Platform Card -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: false }">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Explore Platform</span>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <nav class="space-y-1">
+                            <a href="/agents/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span><span>Agents</span><span class="ml-auto text-xs text-gray-600">434</span></a>
+                            <a href="/apps/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span><span>Applications</span><span class="ml-auto text-xs text-gray-600">90</span></a>
+                            <a href="/commands/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span><span>Commands</span><span class="ml-auto text-xs text-gray-600">217</span></a>
+                            <a href="/architecture/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span><span>Architecture</span></a>
+                            <a href="/teams/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span><span>Color Teams</span><span class="ml-auto text-xs text-gray-600">6</span></a>
+                            <a href="/technologies/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span><span>Technologies</span></a>
+                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></span><span>Glossary</span><span class="ml-auto text-xs text-gray-600">225+</span></a>
+                            <a href="/osint/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-green-400 flex-shrink-0"></span><span>OSINT Sources</span></a>
+                            <a href="/capabilities/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0"></span><span>Capabilities</span></a>
+                            <a href="/lab/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span><span>Lab</span></a>
+                        </nav>
+                    </div>
+                </div>
 
                 {{ sidebar::want_to_know_more(current_path=current_path) }}
             </div>
@@ -533,9 +559,9 @@
     {
         "title": {{ page.title | json_encode | safe }},
         "url": {{ page.permalink | json_encode | safe }},
-        "description": {{ (page.extra.description | default(value='')) | json_encode | safe }},
-        "icon": {{ (page.extra.icon | default(value='shield')) | json_encode | safe }},
-        "color": {{ (page.extra.color | default(value='blue')) | json_encode | safe }}
+        "description": {{ page.extra.description | default(value='') | json_encode | safe }},
+        "icon": {{ page.extra.icon | default(value='shield') | json_encode | safe }},
+        "color": {{ page.extra.color | default(value='blue') | json_encode | safe }}
     }{% if not loop.last %},{% endif %}
     {% endfor %}
 ]

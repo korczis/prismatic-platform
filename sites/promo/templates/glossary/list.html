@@ -106,216 +106,34 @@
 
             <!-- Alphabet Navigation -->
             <div class="flex flex-wrap gap-1 mt-4 justify-center">
-                {% set active_letters = [] %}
-                {% for page in section.pages %}
-                {% set fl = page.title | upper | truncate(length=1, end="") %}
-                {% if fl not in active_letters %}
-                {% set_global active_letters = active_letters | concat(with=[fl]) %}
-                {% endif %}
-                {% endfor %}
-                {% set letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" %}
-                {% for letter in letters | split(pat="") %}
-                {% if letter in active_letters %}
-                <a href="#letter-{{ letter }}"
-                    class="w-8 h-8 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-teal-400 hover:bg-teal-900/20 rounded transition-colors">{{
-                    letter }}</a>
-                {% else %}
-                <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-gray-600 rounded">{{
-                    letter }}</span>
-                {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-    </section>
-
-    <!-- Terms Grid -->
-    <section class="bg-gray-900 py-12">
-        <div class="max-w-screen-xl px-4 mx-auto">
-            <div class="grid gap-8 lg:grid-cols-4">
-                <!-- Main Content (3/4) -->
-                <div class="lg:col-span-3">
-                    {% set defined_letters = [] %}
-                    {% for page in section.pages %}
-                    {% set first_letter = page.title | upper | truncate(length=1, end="") %}
-                    {% if first_letter not in defined_letters %}
-                    {% set_global defined_letters = defined_letters | concat(with=[first_letter]) %}
-                    {% endif %}
-                    {% endfor %}
-
-                    {% set all_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" | split(pat="") %}
-                    {% for letter in all_letters %}
-                    {% set_global has_terms = false %}
-                    {% for page in section.pages %}
-                    {% set first_letter = page.title | upper | truncate(length=1, end="") %}
-                    {% if first_letter == letter %}
-                    {% set_global has_terms = true %}
-                    {% endif %}
-                    {% endfor %}
-
-                    {% if has_terms %}
-                    <div id="letter-{{ letter }}" class="mb-10" x-show="matchesFilter('{{ letter }}')">
-                        <div class="flex items-center gap-4 mb-6">
-                            <span class="text-4xl font-black text-teal-400 font-mono">{{ letter }}</span>
-                            <div class="flex-1 h-px bg-white/10"></div>
+                <!-- Explore Platform Card -->
+                <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: false }">
+                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            <span class="font-semibold text-white text-sm">Explore Platform</span>
                         </div>
-
-                        <div class="grid gap-4 md:grid-cols-2">
-                            {% for page in section.pages %}
-                            {% set first_letter = page.title | upper | truncate(length=1, end="") %}
-                            {% if first_letter == letter %}
-                            <a href="{{ page.permalink }}"
-                                class="group block p-5 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-lg hover:border-white/20 transition-all duration-300"
-                                x-show="matchesTerm('{{ page.title | lower }}', '{{ page.extra.category | default(value='') | lower }}')">
-                                <div class="flex items-start justify-between mb-2">
-                                    <h3
-                                        class="text-base font-bold text-white group-hover:text-teal-400 transition-colors font-mono">
-                                        {{ page.title }}</h3>
-                                    {% if page.extra.category %}
-                                    <span class="shrink-0 ml-2 px-2 py-0.5 text-xs font-medium rounded
-                                    {% if page.extra.category == 'doctrine' %}bg-red-900/30 text-red-300
-                                    {% elif page.extra.category == 'architecture' %}bg-blue-900/30 text-blue-300
-                                    {% elif page.extra.category == 'agents' %}bg-purple-900/30 text-purple-300
-                                    {% elif page.extra.category == 'security' %}bg-amber-900/30 text-amber-300
-                                    {% elif page.extra.category == 'osint' %}bg-emerald-900/30 text-emerald-300
-                                    {% elif page.extra.category == 'epistemic' %}bg-indigo-900/30 text-indigo-300
-                                    {% elif page.extra.category == 'elixir' %}bg-violet-900/30 text-violet-300
-                                    {% elif page.extra.category == 'storage' %}bg-green-900/30 text-green-300
-                                    {% elif page.extra.category == 'quality' %}bg-yellow-900/30 text-yellow-300
-                                    {% elif page.extra.category == 'evolution' %}bg-emerald-900/30 text-emerald-300
-                                    {% else %}bg-gray-700 text-gray-300
-                                    {% endif %}
-                                ">{{ page.extra.category }}</span>
-                                    {% endif %}
-                                </div>
-                                <p class="text-sm text-gray-400 line-clamp-2">{{ page.extra.description |
-                                    default(value="") }}</p>
-                            </a>
-                            {% endif %}
-                            {% endfor %}
-                        </div>
+                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
+                        <nav class="space-y-1">
+                            <a href="/agents/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-purple-400 flex-shrink-0"></span><span>Agents</span><span class="ml-auto text-xs text-gray-600">434</span></a>
+                            <a href="/apps/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0"></span><span>Applications</span><span class="ml-auto text-xs text-gray-600">90</span></a>
+                            <a href="/commands/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0"></span><span>Commands</span><span class="ml-auto text-xs text-gray-600">217</span></a>
+                            <a href="/architecture/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span><span>Architecture</span></a>
+                            <a href="/teams/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span><span>Color Teams</span><span class="ml-auto text-xs text-gray-600">6</span></a>
+                            <a href="/technologies/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0"></span><span>Technologies</span></a>
+                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0"></span><span>Glossary</span><span class="ml-auto text-xs text-gray-600">225+</span></a>
+                            <a href="/osint/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-green-400 flex-shrink-0"></span><span>OSINT Sources</span></a>
+                            <a href="/capabilities/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 flex-shrink-0"></span><span>Capabilities</span></a>
+                            <a href="/lab/" class="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg transition-colors"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span><span>Lab</span></a>
+                        </nav>
                     </div>
-                    {% endif %}
-                    {% endfor %}
                 </div>
-
-                <!-- Right Sidebar (1/4) -->
-                <div class="space-y-6">
-                    <!-- Section Topics Card -->
-                    {% call sidebar::collapsible_card(
-                    title="Section Topics",
-                    icon_path='<svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>',
-                    expanded=true
-                    ) %}
-                    <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                        {% for page in section.pages %}
-                        <a href="{{ page.permalink }}"
-                            class="block px-3 py-1.5 text-xs text-gray-400 hover:text-teal-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
-                            {{ page.title }}
-                        </a>
-                        {% endfor %}
-                    </div>
-                    {% endcall %}
-
-                    <!-- Glossary Statistics Card -->
-                    {% call sidebar::collapsible_card(
-                    title="Glossary Statistics",
-                    icon_path='<svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>',
-                    expanded=true
-                    ) %}
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Total Terms</span>
-                            <span class="font-bold text-white">{{ section.pages | length }}</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Categories</span>
-                            <span class="font-bold text-white">12</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Apps Referenced</span>
-                            <span class="font-bold text-teal-400">90</span>
-                        </div>
-                    </div>
-                    {% endcall %}
-
-                    <!-- Explore Platform Card -->
-                    {% set explore_items = [
-                    {"label": "Agents", "url": "/agents/", "current": false, "icon": '<svg class="w-4 h-4" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>'},
-                    {"label": "Applications", "url": "/apps/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>'},
-                    {"label": "Commands", "url": "/commands/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>'},
-                    {"label": "Glossary", "url": "/glossary/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>'},
-                    {"label": "Capabilities", "url": "/capabilities/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>'},
-                    {"label": "Architecture", "url": "/architecture/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>'},
-                    {"label": "Technologies", "url": "/technologies/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>'},
-                    {"label": "OSINT", "url": "/osint/", "current": false, "icon": '<svg class="w-4 h-4" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>'},
-                    {"label": "Teams", "url": "/teams/", "current": false, "icon": '<svg class="w-4 h-4" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>'},
-                    {"label": "Lab", "url": "/lab/", "current": false, "icon": '<svg class="w-4 h-4" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                    </svg>'},
-                    {"label": "Academy", "url": "/academy/", "current": false, "icon": '<svg class="w-4 h-4" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                    </svg>'},
-                    {"label": "API Reference", "url": "/api/", "current": false, "icon": '<svg class="w-4 h-4"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                    </svg>'}
-                    ] %}
-                    {{ sidebar::collapsible_card(
-                    title="Explore Platform",
-                    icon_path='<svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                    </svg>',
-                    items=explore_items,
-                    expanded=false
-                    ) }}
 
                     {{ sidebar::want_to_know_more(current_path=current_path) }}
                 </div>
