@@ -12,8 +12,6 @@ difficulty = "intermediate"
 tags = ["pubsub", "phoenix", "distributed", "events", "real-time", "beam", "otp"]
 related_articles = ["phoenix-liveview", "graphql", "telemetry", "supervision-trees"]
 authors = ["Prismatic Platform Team"]
-[taxonomies]
-tags = ["architecture", "real-time", "distributed-systems"]
 +++
 
 ## Overview

@@ -12,8 +12,6 @@ difficulty = "advanced"
 tags = ["postgresql", "kuzudb", "graph-database", "hybrid-storage", "ecto", "cypher", "entity-resolution"]
 related_articles = ["storage-adapters", "meilisearch", "telemetry", "supervision-trees"]
 maturity = "production"
-[taxonomies]
-tags = ["architecture", "database", "postgresql", "kuzudb", "graph"]
 +++
 
 ## Overview
