@@ -493,10 +493,6 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         /> --%>
       </div>
       
-    <!-- Cross-link Dense Navigation -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <PrismaticWeb.Components.Navigation.cross_link_navigation current_page={:osint_analyze} />
-      </div>
       
     <!-- 2. PAGE HEADER -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

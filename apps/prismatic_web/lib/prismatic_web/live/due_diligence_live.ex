@@ -379,7 +379,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="p-6">
       <!-- Cross-link Dense Navigation -->
-      <PrismaticWeb.Components.Navigation.cross_link_navigation current_page={:due_diligence} />
 
       <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Due Diligence Investigations</h1>
@@ -526,7 +525,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
     ~H"""
     <div class="p-6">
       <!-- Cross-link Dense Navigation -->
-      <PrismaticWeb.Components.Navigation.cross_link_navigation current_page={:due_diligence} />
 
       <%!-- Header --%>
       <div class="mb-6">

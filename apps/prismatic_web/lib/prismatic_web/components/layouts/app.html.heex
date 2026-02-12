@@ -4,7 +4,7 @@
   data-drawer-toggle="sidebar-navigation"
   aria-controls="sidebar-navigation"
   type="button"
-  class="inline-flex items-center p-2 mt-2 ms-3 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
+  class="inline-flex items-center p-2 mt-2 ms-3 text-sm text-gray-400 rounded-lg sm:hidden hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-white/10"
 >
   <span class="sr-only">Open sidebar</span>
   <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
@@ -22,10 +22,10 @@
   class="fixed top-16 left-0 z-40 w-64 h-[calc(100vh-4rem)] transition-transform -translate-x-full sm:translate-x-0"
   aria-label="Sidebar"
 >
-  <div class="h-full px-3 py-4 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+  <div class="h-full px-3 py-4 overflow-y-auto bg-gray-950 border-r border-white/5">
     <%!-- MAIN --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Main
       </span>
       <ul class="mt-2 space-y-1">
@@ -52,7 +52,7 @@
 
     <%!-- INTELLIGENCE --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Intelligence
       </span>
       <ul class="mt-2 space-y-1">
@@ -136,7 +136,7 @@
 
     <%!-- LEARNING --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Learning
       </span>
       <ul class="mt-2 space-y-1">
@@ -194,7 +194,7 @@
 
     <%!-- SECURITY --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Security
       </span>
       <ul class="mt-2 space-y-1">
@@ -258,7 +258,7 @@
 
     <%!-- PLATFORM --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Platform
       </span>
       <ul class="mt-2 space-y-1">
@@ -303,7 +303,7 @@
 
     <%!-- TOOLS --%>
     <div class="mb-4">
-      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
         Tools
       </span>
       <ul class="mt-2 space-y-1">
@@ -341,7 +341,7 @@
 
 <%!-- Main Content Area (offset by sidebar width) --%>
 <div class="sm:ml-64">
-  <div class="p-4">
+  <div class="p-4 bg-gray-950 min-h-screen">
     {@inner_content}
   </div>
 </div>

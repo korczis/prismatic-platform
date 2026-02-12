@@ -100,14 +100,14 @@ defmodule PrismaticWeb.Layouts do
   # ---------------------------------------------------------------------------
 
   @sidebar_link_base "flex items-center p-2 rounded-lg transition-colors duration-150 group"
-  @sidebar_link_active "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 font-medium"
-  @sidebar_link_inactive "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+  @sidebar_link_active "text-white bg-white/10 font-medium"
+  @sidebar_link_inactive "text-gray-400 hover:text-white hover:bg-white/5"
 
   @sidebar_collapse_base "flex items-center w-full p-2 text-base rounded-lg transition-colors duration-150 group"
 
   @sidebar_sublink_base "flex items-center w-full p-2 pl-11 text-sm rounded-lg transition-colors duration-150"
-  @sidebar_sublink_active "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/50 font-medium"
-  @sidebar_sublink_inactive "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+  @sidebar_sublink_active "text-white bg-white/10 font-medium"
+  @sidebar_sublink_inactive "text-gray-400 hover:text-white hover:bg-white/5"
 
   @doc """
   Returns CSS classes for a top-level sidebar navigation link.

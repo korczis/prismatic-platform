@@ -1,110 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="dark scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="HAWKEYE" suffix=" · Visitor Intelligence Platform">
+    <.live_title default="Prismatic Platform" suffix=" · Enterprise AI Orchestration">
       {assigns[:page_title]}
     </.live_title>
 
     <%= if assigns[:social_meta] do %>
-      <!-- Open Graph Tags -->
       <meta property="og:title" content={@social_meta.title} />
       <meta property="og:description" content={@social_meta.description} />
       <meta property="og:image" content={@social_meta.image} />
       <meta property="og:type" content={@social_meta.type} />
-      <meta property="og:site_name" content="HAWKEYE Visitor Intelligence" />
-      <meta property="og:url" content={assigns[:current_url] || "https://hawkeye.app"} />
-      
-<!-- Twitter Card Tags -->
+      <meta property="og:site_name" content="Prismatic Platform" />
+      <meta property="og:url" content={assigns[:current_url] || "https://prismatic.io"} />
       <meta name="twitter:card" content={@social_meta.twitter_card} />
       <meta name="twitter:site" content={@social_meta.twitter_site} />
       <meta name="twitter:title" content={@social_meta.title} />
       <meta name="twitter:description" content={@social_meta.description} />
       <meta name="twitter:image" content={@social_meta.image} />
-      
-<!-- Standard Meta Tags -->
       <meta name="description" content={@social_meta.description} />
     <% else %>
-      <!-- Default Meta Tags -->
       <meta
         name="description"
-        content="Visitor Intelligence Platform - Identify high-intent visitors, understand behavior, convert anonymous traffic into qualified leads."
+        content="Enterprise-grade AI orchestration platform with autonomous agents, epistemic security, and real-time intelligence capabilities."
       />
-      <meta
-        property="og:title"
-        content="HAWKEYE - Visitor Intelligence Platform"
-      />
+      <meta property="og:title" content="Prismatic Platform - Enterprise AI Orchestration" />
       <meta
         property="og:description"
-        content="Identify companies and individuals visiting your website in real-time. Track behavior, score intent, get instant notifications."
+        content="Enterprise-grade AI orchestration platform with 434 autonomous agents, 16-level epistemic pipeline, and real-time intelligence."
       />
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="HAWKEYE Visitor Intelligence" />
+      <meta property="og:site_name" content="Prismatic Platform" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:site" content="@HAWKEYEIntel" />
     <% end %>
-    
-<!-- Favicons - TODO: Add favicon files to priv/static/images/ -->
-    <%!-- <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" /> --%>
-    <%!-- <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" /> --%>
-    <%!-- <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" /> --%>
-    
-<!-- Preload critical assets -->
+
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
-    
-<!-- Flowbite theme and dark mode -->
-    <script>
-      (() => {
-        const setTheme = (theme) => {
-          if (document.documentElement && document.documentElement.classList) {
-            if (theme === "dark") {
-              document.documentElement.classList.add("dark");
-              localStorage.setItem("color-theme", "dark");
-            } else if (theme === "light") {
-              document.documentElement.classList.remove("dark");
-              localStorage.setItem("color-theme", "light");
-            } else {
-              localStorage.removeItem("color-theme");
-              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-                document.documentElement.classList.add("dark");
-              } else {
-                document.documentElement.classList.remove("dark");
-              }
-            }
-          }
-        };
-
-        // Initialize theme
-        const savedTheme = localStorage.getItem("color-theme");
-        if (savedTheme) {
-          setTheme(savedTheme);
-        } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-          setTheme("dark");
-        }
-
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.theme));
-      })();
-    </script>
   </head>
-  <body class="bg-gray-50 dark:bg-gray-900 h-full antialiased">
-    <!-- Navigation Component -->
+  <body class="bg-gray-950 text-white antialiased">
     <.main_navbar current_page={assigns[:current_page]} current_user={assigns[:current_user]} />
-    
-<!-- Degraded Mode Banner (storage failover notifications) -->
     <.degraded_mode_banner />
-    
-<!-- Main Content Area -->
     <main>
-      <!-- Flash Messages -->
       <.flash_group flash={@flash} />
-
       {@inner_content}
     </main>
   </body>

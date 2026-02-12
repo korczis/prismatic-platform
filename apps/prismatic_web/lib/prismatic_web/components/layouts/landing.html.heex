@@ -1,78 +1,81 @@
 <!DOCTYPE html>
-<html lang="cs" class="h-full scroll-smooth">
+<html lang="en" class="dark scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Prismatic - AI-Powered OSINT Intelligence Platform">
+    <.live_title default="Prismatic Platform - Enterprise AI Orchestration">
       {assigns[:page_title]}
     </.live_title>
-    
-<!-- SEO Meta Tags -->
+
+    <!-- SEO Meta Tags -->
     <meta
       name="description"
       content={
         assigns[:meta_description] ||
-          "AI-powered OSINT intelligence platform. Due diligence za minuty, ne dny. 233 AI agentu, napojeni na ceske registry, real-time monitoring. Compliance, AML, investigace."
+          "Prismatic Platform - Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps. Self-evolving, deterministic, unstoppable."
       }
     />
     <meta
       name="keywords"
-      content="OSINT, due diligence, intelligence, AI, compliance, AML, KYC, investigace, ceske registry, ARES, Justice.cz"
+      content="AI orchestration, Elixir, OSINT, security, intelligence platform, autonomous agents, Phoenix LiveView, enterprise AI, self-evolving systems"
     />
-    
-<!-- Open Graph Tags -->
-    <meta property="og:title" content={assigns[:og_title] || "Prismatic - AI-Powered OSINT Intelligence Platform"} />
+    <meta name="author" content="Prismatic Platform" />
+    <meta name="theme-color" content="#030712" />
+
+    <!-- Open Graph Tags -->
+    <meta
+      property="og:title"
+      content={assigns[:og_title] || "Prismatic Platform - Enterprise AI Orchestration"}
+    />
     <meta
       property="og:description"
       content={
         assigns[:og_description] ||
-          "Due diligence za minuty, ne dny. 233 AI agentu automatizuje proverovani z 50+ zdroju. OSINT, compliance, AML na jednom miste."
+          "Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps. Self-evolving, deterministic, unstoppable."
       }
     />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Prismatic" />
-    <meta property="og:locale" content="cs_CZ" />
-    <meta property="og:url" content={assigns[:og_url] || "https://prismatic.fly.dev"} />
-    <meta property="og:image" content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"} />
+    <meta property="og:site_name" content="Prismatic Platform" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:url"
+      content={assigns[:og_url] || "https://prismatic.fly.dev"}
+    />
+    <meta
+      property="og:image"
+      content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"}
+    />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    
-<!-- Twitter Card Tags -->
+
+    <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={assigns[:og_title] || "Prismatic - AI-Powered OSINT Intelligence"} />
+    <meta
+      name="twitter:title"
+      content={assigns[:og_title] || "Prismatic Platform - Enterprise AI Orchestration"}
+    />
     <meta
       name="twitter:description"
       content={
-        assigns[:og_description] || "Due diligence za minuty. 233 AI agentu, ceske registry, real-time monitoring."
+        assigns[:og_description] ||
+          "Enterprise-grade AI orchestration. 434 autonomous agents across 90 umbrella apps."
       }
     />
-    <meta name="twitter:image" content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"} />
-    
-<!-- Favicons - TODO: Add favicon files to priv/static/images/ -->
-    <%!-- <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" /> --%>
-    <%!-- <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" /> --%>
-    <%!-- <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" /> --%>
-    
-<!-- Preload critical assets -->
+    <meta
+      name="twitter:image"
+      content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"}
+    />
+
+    <!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
     <script defer phx-track-static src={~p"/assets/app.js"}>
     </script>
-    
-<!-- Flowbite theme (always light for landing) -->
-    <script>
-      (() => {
-        // Landing page - always use light theme for consistency
-        if (document.documentElement && document.documentElement.classList) {
-          document.documentElement.classList.remove("dark");
-        }
-      })();
-    </script>
   </head>
-  <body class="bg-white antialiased">
+  <body class="bg-gray-950 text-white antialiased">
     <!-- NO NAVIGATION - Clean landing page -->
 
     <!-- Main Content Area (full width, no container) -->
