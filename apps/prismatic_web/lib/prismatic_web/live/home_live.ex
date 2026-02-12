@@ -2,13 +2,13 @@ defmodule PrismaticWeb.HomeLive do
   @moduledoc """
   Landing page for Prismatic Platform.
 
-  Sleek single-page design with:
+  Sleek single-page design matching the promo site dark theme:
   - Hero section with main CTA
   - Features grid showcasing platform capabilities
   - Stats section with key metrics
   - Final CTA section
 
-  Uses TailwindCSS + Flowbite components only.
+  Uses TailwindCSS dark-only palette: bg-gray-950, text-white, text-gray-400.
   """
   use PrismaticWeb, :live_view
 
@@ -25,21 +25,21 @@ defmodule PrismaticWeb.HomeLive do
 
   defp fetch_stats do
     %{
-      ai_agents: 233,
-      slash_commands: 70,
-      umbrella_apps: 43,
-      elixir_files: 6000
+      ai_agents: 434,
+      slash_commands: 210,
+      umbrella_apps: 90,
+      elixir_files: 6652
     }
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-white dark:bg-gray-900">
-      <!-- Hero Section -->
-      <section class="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-purple-700 overflow-hidden">
-        <!-- Background pattern -->
-        <div class="absolute inset-0 opacity-10">
+    <div class="min-h-screen bg-gray-950">
+      <%!-- Hero Section --%>
+      <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <%!-- Background grid pattern --%>
+        <div class="absolute inset-0 opacity-[0.03]">
           <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -50,10 +50,14 @@ defmodule PrismaticWeb.HomeLive do
           </svg>
         </div>
 
+        <%!-- Gradient glow --%>
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[120px]">
+        </div>
+
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <!-- Logo/Brand -->
+          <%!-- Logo --%>
           <div class="mb-8">
-            <span class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm mb-6">
+            <span class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 mb-6">
               <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
@@ -64,28 +68,28 @@ defmodule PrismaticWeb.HomeLive do
               </svg>
             </span>
           </div>
-          
-    <!-- Main headline -->
+
+          <%!-- Main headline --%>
           <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
             PRISMATIC
           </h1>
-          
-    <!-- Subtitle -->
-          <p class="text-xl md:text-2xl lg:text-3xl text-blue-100 mb-4 font-light">
+
+          <%!-- Subtitle --%>
+          <p class="text-xl md:text-2xl lg:text-3xl text-gray-400 mb-4 font-light">
             AI-Powered OSINT Intelligence Platform
           </p>
 
-          <p class="text-lg text-blue-200 mb-12 max-w-2xl mx-auto">
-            Due diligence za minuty, ne dny. 233 AI agent&uuml;,
-            napojen&iacute; na cesk&eacute; registry, real-time monitoring.
+          <p class="text-lg text-gray-500 mb-12 max-w-2xl mx-auto">
+            Due diligence za minuty, ne dny. 434 AI agentu,
+            napojeni na ceske registry, real-time monitoring.
           </p>
-          
-    <!-- CTA buttons -->
+
+          <%!-- CTA buttons --%>
           <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a
-              href="/investigations"
+            <.link
+              navigate="/dashboard"
               data-test="cta-start"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-blue-700 bg-white rounded-lg hover:bg-blue-50 focus:ring-4 focus:ring-blue-300 transition-all duration-200 shadow-lg hover:shadow-xl"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white rounded-lg hover:bg-gray-100 transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -95,61 +99,67 @@ defmodule PrismaticWeb.HomeLive do
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                 />
               </svg>
-              Zacit Investigate
-            </a>
+              Open Platform
+            </.link>
 
-            <a
-              href="/contact"
-              data-test="cta-demo"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border-2 border-white/30 rounded-lg hover:bg-white/10 focus:ring-4 focus:ring-white/30 transition-all duration-200"
+            <.link
+              navigate="/osint"
+              data-test="cta-osint"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/20 rounded-lg hover:bg-white/5 transition-all duration-200"
             >
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                 />
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                 />
               </svg>
-              Sjednat Demo
-            </a>
+              OSINT Hub
+            </.link>
           </div>
-          
-    <!-- Scroll indicator -->
+
+          <%!-- Scroll indicator --%>
           <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <svg class="w-6 h-6 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 14l-7 7m0 0l-7-7m7 7V3"
+              />
             </svg>
           </div>
         </div>
       </section>
-      
-    <!-- Features Section -->
-      <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-800">
+
+      <%!-- Features Section --%>
+      <section class="py-16 md:py-24 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
               Kompletni Intelligence Platform
             </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">
               Vsechno co potrebujete pro due diligence, compliance a investigace na jednom miste.
             </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Feature 1: OSINT -->
-            <div
+            <%!-- Feature 1: OSINT --%>
+            <.link
+              navigate="/osint"
               data-test="feature-osint"
-              class="group bg-white dark:bg-gray-700 rounded-xl p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-indigo-500/30 transition-all duration-300"
             >
-              <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <svg class="w-7 h-7 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-14 h-14 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -158,16 +168,16 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+              <h3 class="text-xl font-bold text-white mb-3">
                 OSINT Intelligence
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 mb-4">
-                233 AI agentu automatizuje proverovan&iacute; z 50+ zdroju.
+              <p class="text-gray-400 mb-4">
+                434 AI agentu automatizuje proverovani z 50+ zdroju.
                 Deep web, social media, public records.
               </p>
-              <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -177,7 +187,7 @@ defmodule PrismaticWeb.HomeLive do
                   Email Intelligence
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -187,7 +197,7 @@ defmodule PrismaticWeb.HomeLive do
                   Domain Analysis
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -197,16 +207,17 @@ defmodule PrismaticWeb.HomeLive do
                   Social Mapping
                 </li>
               </ul>
-            </div>
-            
-    <!-- Feature 2: Compliance -->
-            <div
+            </.link>
+
+            <%!-- Feature 2: Compliance --%>
+            <.link
+              navigate="/perimeter"
               data-test="feature-compliance"
-              class="group bg-white dark:bg-gray-700 rounded-xl p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-300"
             >
-              <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div class="w-14 h-14 bg-purple-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg
-                  class="w-7 h-7 text-purple-600 dark:text-purple-400"
+                  class="w-7 h-7 text-purple-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -219,16 +230,16 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+              <h3 class="text-xl font-bold text-white mb-3">
                 Compliance &amp; AML
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 mb-4">
-                Real-time monitoring sankcn&iacute;ch seznamu, PEP databaz&iacute;.
-                Automatick&eacute; KYC/AML kontroly.
+              <p class="text-gray-400 mb-4">
+                Real-time monitoring sankcnich seznamu, PEP databazi.
+                Automaticke KYC/AML kontroly.
               </p>
-              <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -238,7 +249,7 @@ defmodule PrismaticWeb.HomeLive do
                   Sanctions Screening
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -248,7 +259,7 @@ defmodule PrismaticWeb.HomeLive do
                   PEP Detection
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -258,16 +269,17 @@ defmodule PrismaticWeb.HomeLive do
                   Audit Trail
                 </li>
               </ul>
-            </div>
-            
-    <!-- Feature 3: Czech Registries -->
-            <div
+            </.link>
+
+            <%!-- Feature 3: Czech Registries --%>
+            <.link
+              navigate="/dd"
               data-test="feature-diligence"
-              class="group bg-white dark:bg-gray-700 rounded-xl p-8 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+              class="group bg-white/[0.03] rounded-xl p-8 border border-white/5 hover:bg-white/[0.06] hover:border-emerald-500/30 transition-all duration-300"
             >
-              <div class="w-14 h-14 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div class="w-14 h-14 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg
-                  class="w-7 h-7 text-green-600 dark:text-green-400"
+                  class="w-7 h-7 text-emerald-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -280,16 +292,16 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+              <h3 class="text-xl font-bold text-white mb-3">
                 Ceske Registry
               </h3>
-              <p class="text-gray-600 dark:text-gray-300 mb-4">
-                P&rcaron;&iacute;me napojen&iacute; na ARES, Justice.cz, Insolvent&iacute; rejst&rcaron;&iacute;k
-                a dal&scaron;&iacute;ch 20+ ceskych zdroju.
+              <p class="text-gray-400 mb-4">
+                Prime napojeni na ARES, Justice.cz, Insolventni rejstrik
+                a dalsich 20+ ceskych zdroju.
               </p>
-              <ul class="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+              <ul class="space-y-2 text-sm text-gray-500">
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -299,7 +311,7 @@ defmodule PrismaticWeb.HomeLive do
                   ARES Integration
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -309,7 +321,7 @@ defmodule PrismaticWeb.HomeLive do
                   Justice.cz
                 </li>
                 <li class="flex items-center">
-                  <svg class="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="w-4 h-4 mr-2 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -319,90 +331,67 @@ defmodule PrismaticWeb.HomeLive do
                   Insolventni Rejstrik
                 </li>
               </ul>
-            </div>
+            </.link>
           </div>
         </div>
       </section>
-      
-    <!-- Stats Section -->
-      <section class="py-16 md:py-20 bg-white dark:bg-gray-900">
+
+      <%!-- Stats Section --%>
+      <section class="py-16 md:py-20 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div class="p-6">
-              <div class="text-4xl md:text-5xl font-bold text-blue-600 dark:text-blue-400 mb-2">
+              <div class="text-4xl md:text-5xl font-bold text-indigo-400 mb-2">
                 {@stats.ai_agents}
               </div>
-              <div class="text-gray-600 dark:text-gray-400 font-medium">
+              <div class="text-gray-500 font-medium">
                 AI Agentu
               </div>
             </div>
 
-            <div class="p-6 border-l border-gray-200 dark:border-gray-700">
-              <div class="text-4xl md:text-5xl font-bold text-purple-600 dark:text-purple-400 mb-2">
+            <div class="p-6 border-l border-white/5">
+              <div class="text-4xl md:text-5xl font-bold text-purple-400 mb-2">
                 {@stats.slash_commands}+
               </div>
-              <div class="text-gray-600 dark:text-gray-400 font-medium">
+              <div class="text-gray-500 font-medium">
                 Slash Commands
               </div>
             </div>
 
-            <div class="p-6 border-l border-gray-200 dark:border-gray-700">
-              <div class="text-4xl md:text-5xl font-bold text-green-600 dark:text-green-400 mb-2">
+            <div class="p-6 border-l border-white/5">
+              <div class="text-4xl md:text-5xl font-bold text-emerald-400 mb-2">
                 {@stats.umbrella_apps}
               </div>
-              <div class="text-gray-600 dark:text-gray-400 font-medium">
+              <div class="text-gray-500 font-medium">
                 Umbrella Apps
               </div>
             </div>
 
-            <div class="p-6 border-l border-gray-200 dark:border-gray-700">
-              <div class="text-4xl md:text-5xl font-bold text-orange-600 dark:text-orange-400 mb-2">
+            <div class="p-6 border-l border-white/5">
+              <div class="text-4xl md:text-5xl font-bold text-amber-400 mb-2">
                 {@stats.elixir_files |> Integer.to_string() |> String.slice(0, 1)}K+
               </div>
-              <div class="text-gray-600 dark:text-gray-400 font-medium">
+              <div class="text-gray-500 font-medium">
                 Elixir Files
               </div>
             </div>
           </div>
         </div>
       </section>
-      
-    <!-- Charts Section -->
-      <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-800">
+
+      <%!-- Use Cases Section --%>
+      <section class="py-16 md:py-24 border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              Platform Analytics
-            </h2>
-            <p class="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Real-time insights into platform usage and performance.
-            </p>
-          </div>
-          <div
-            id="chart-container"
-            class="bg-white dark:bg-gray-700 rounded-xl p-8 shadow-sm"
-            phx-hook="Chart"
-            data-chart-data={Jason.encode!(@stats)}
-          >
-            <canvas id="myChart"></canvas>
-          </div>
-        </div>
-      </section>
-      
-    <!-- Use Cases Section -->
-      <section class="py-16 md:py-24 bg-white dark:bg-gray-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
               Pro Koho Je Prismatic
             </h2>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Use Case 1 -->
-            <div class="bg-white dark:bg-gray-700 rounded-lg p-6 text-center">
-              <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+              <div class="w-12 h-12 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -411,15 +400,14 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="font-bold text-gray-900 dark:text-white mb-2">Advokati</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300">M&amp;A due diligence, KYC klientu</p>
+              <h3 class="font-bold text-white mb-2">Advokati</h3>
+              <p class="text-sm text-gray-400">M&amp;A due diligence, KYC klientu</p>
             </div>
-            
-    <!-- Use Case 2 -->
-            <div class="bg-white dark:bg-gray-700 rounded-lg p-6 text-center">
-              <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-4">
+
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+              <div class="w-12 h-12 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
-                  class="w-6 h-6 text-purple-600 dark:text-purple-400"
+                  class="w-6 h-6 text-purple-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -432,15 +420,14 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="font-bold text-gray-900 dark:text-white mb-2">Compliance</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300">AML audity, risk assessment</p>
+              <h3 class="font-bold text-white mb-2">Compliance</h3>
+              <p class="text-sm text-gray-400">AML audity, risk assessment</p>
             </div>
-            
-    <!-- Use Case 3 -->
-            <div class="bg-white dark:bg-gray-700 rounded-lg p-6 text-center">
-              <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
+
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+              <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
-                  class="w-6 h-6 text-green-600 dark:text-green-400"
+                  class="w-6 h-6 text-emerald-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -453,15 +440,14 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="font-bold text-gray-900 dark:text-white mb-2">Investigatori</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300">OSINT, background checks</p>
+              <h3 class="font-bold text-white mb-2">Investigatori</h3>
+              <p class="text-sm text-gray-400">OSINT, background checks</p>
             </div>
-            
-    <!-- Use Case 4 -->
-            <div class="bg-white dark:bg-gray-700 rounded-lg p-6 text-center">
-              <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center mx-auto mb-4">
+
+            <div class="bg-white/[0.03] border border-white/5 rounded-lg p-6 text-center">
+              <div class="w-12 h-12 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
-                  class="w-6 h-6 text-orange-600 dark:text-orange-400"
+                  class="w-6 h-6 text-amber-400"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -474,15 +460,15 @@ defmodule PrismaticWeb.HomeLive do
                   />
                 </svg>
               </div>
-              <h3 class="font-bold text-gray-900 dark:text-white mb-2">Korporaty</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300">Vendor screening, fraud detection</p>
+              <h3 class="font-bold text-white mb-2">Korporaty</h3>
+              <p class="text-sm text-gray-400">Vendor screening, fraud detection</p>
             </div>
           </div>
         </div>
       </section>
-      
-    <!-- Final CTA Section -->
-      <section class="py-16 md:py-24 bg-gray-900">
+
+      <%!-- Final CTA Section --%>
+      <section class="py-16 md:py-24 border-t border-white/5">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
             Pripraveni transformovat vase investigace?
@@ -492,34 +478,40 @@ defmodule PrismaticWeb.HomeLive do
           </p>
 
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/investigations"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-900 bg-white rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 transition-all duration-200"
+            <.link
+              navigate="/dashboard"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-gray-950 bg-white rounded-lg hover:bg-gray-100 transition-all duration-200"
             >
-              Zacit Zdarma
-            </a>
+              Open Platform
+            </.link>
 
-            <a
-              href="/contact"
-              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-gray-600 rounded-lg hover:bg-gray-800 focus:ring-4 focus:ring-gray-700 transition-all duration-200"
+            <.link
+              navigate="/dd"
+              class="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white border border-white/20 rounded-lg hover:bg-white/5 transition-all duration-200"
             >
-              Kontaktovat Sales
-            </a>
+              Due Diligence
+            </.link>
           </div>
         </div>
       </section>
-      
-    <!-- Footer -->
-      <footer class="bg-gray-950 py-12">
+
+      <%!-- Footer --%>
+      <footer class="border-t border-white/5 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col md:flex-row justify-between items-center">
-            <div class="text-gray-500 text-sm mb-4 md:mb-0">
-              &copy; 2025 Prismatic. Vsechna prava vyhrazena.
+            <div class="text-gray-600 text-sm mb-4 md:mb-0">
+              &copy; 2026 Prismatic. Vsechna prava vyhrazena.
             </div>
             <div class="flex space-x-6 text-sm">
-              <a href="/contact" class="text-gray-500 hover:text-white transition-colors">Kontakt</a>
-              <a href="#" class="text-gray-500 hover:text-white transition-colors">Privacy</a>
-              <a href="#" class="text-gray-500 hover:text-white transition-colors">Terms</a>
+              <.link navigate="/dashboard" class="text-gray-500 hover:text-white transition-colors">
+                Dashboard
+              </.link>
+              <.link navigate="/osint" class="text-gray-500 hover:text-white transition-colors">
+                OSINT
+              </.link>
+              <.link navigate="/dd" class="text-gray-500 hover:text-white transition-colors">
+                DD Platform
+              </.link>
             </div>
           </div>
         </div>
