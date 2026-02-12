@@ -4,11 +4,13 @@
 {% block title %}Technologies - Prismatic Platform{% endblock %}
 
 {% block meta %}
-<meta name="description" content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
+<meta name="description"
+    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ config.base_url }}/technologies/">
 <meta property="og:title" content="Technologies - Prismatic Platform">
-<meta property="og:description" content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
+<meta property="og:description"
+    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
 <meta property="og:image" content="{{ config.base_url }}/images/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,7 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="{{ config.base_url }}/technologies/">
 <meta name="twitter:title" content="Technologies - Prismatic Platform">
-<meta name="twitter:description" content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
+<meta name="twitter:description"
+    content="44 technologies powering the Prismatic Platform - from Elixir/OTP to AI, databases, and infrastructure.">
 <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
 <meta name="twitter:creator" content="@korczis">
 {% endblock meta %}
@@ -27,10 +30,13 @@
 <section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 Technology Stack
             </div>
@@ -43,7 +49,8 @@
             </div>
             {% else %}
             <p class="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                The complete technology stack powering the Prismatic Platform -- from Elixir/OTP and Phoenix LiveView to AI integrations, graph databases, and formal verification.
+                The complete technology stack powering the Prismatic Platform -- from Elixir/OTP and Phoenix LiveView to
+                AI integrations, graph databases, and formal verification.
             </p>
             {% endif %}
         </div>
@@ -101,393 +108,442 @@
             <!-- Main Content (3/4) -->
             <div class="lg:col-span-3">
 
-        <!-- Interactive Analytics Panel -->
-        <div x-data="{ chartsOpen: false }" class="mb-8">
-            <button @click="chartsOpen = !chartsOpen; if(chartsOpen) $nextTick(() => window.dispatchEvent(new Event('init-tech-charts')))"
-                    class="w-full flex items-center justify-between p-4 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-all">
-                <div class="flex items-center gap-3">
-                    <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                    </svg>
-                    <span class="text-sm font-bold text-white">Technology Stack Analytics</span>
-                    <span class="px-2 py-0.5 text-xs font-semibold bg-white/5 text-teal-300 rounded-full">Chart.js</span>
-                </div>
-                <svg class="w-5 h-5 text-gray-400 transition-transform" :class="chartsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
-            <div x-show="chartsOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-cloak
-                 class="mt-4 grid gap-4 lg:grid-cols-2">
-                <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
-                    <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
-                        Technology Category Distribution
-                    </h4>
-                    <div style="height: 280px;"><canvas id="techCategoryPie"></canvas></div>
-                </div>
-                <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
-                    <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        Stack Capability Radar
-                    </h4>
-                    <div style="height: 280px;"><canvas id="techCapabilityRadar"></canvas></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Controls Bar -->
-        <div class="mb-6 p-4 bg-gray-800 rounded-xl border border-gray-700">
-            <div class="flex flex-col lg:flex-row gap-4">
-                <!-- Search -->
-                <div class="flex-1">
-                    <label for="search" class="sr-only">Search</label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                <!-- Interactive Analytics Panel -->
+                <div x-data="{ chartsOpen: false }" class="mb-8">
+                    <button
+                        @click="chartsOpen = !chartsOpen; if(chartsOpen) $nextTick(() => window.dispatchEvent(new Event('init-tech-charts')))"
+                        class="w-full flex items-center justify-between p-4 bg-gray-800 rounded-xl border border-gray-700 hover:shadow-md transition-all">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
+                            <span class="text-sm font-bold text-white">Technology Stack Analytics</span>
+                            <span
+                                class="px-2 py-0.5 text-xs font-semibold bg-white/5 text-teal-300 rounded-full">Chart.js</span>
                         </div>
-                        <input type="text"
-                               id="search"
-                               x-model="searchQuery"
-                               @input="filterTech()"
-                               class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500"
-                               placeholder="Search technologies... (fuzzy search enabled)">
-                    </div>
-                </div>
-
-                <!-- Category Filter -->
-                <div class="w-full lg:w-48">
-                    <select x-model="categoryFilter"
-                            @change="filterTech()"
-                            class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500">
-                        <option value="">All Categories</option>
-                        <option value="language">Language</option>
-                        <option value="web-framework">Web Framework</option>
-                        <option value="frontend">Frontend</option>
-                        <option value="database">Database</option>
-                        <option value="ai-ml">AI/ML</option>
-                        <option value="infrastructure">Infrastructure</option>
-                        <option value="testing">Testing</option>
-                        <option value="protocol">Protocol</option>
-                        <option value="security">Security</option>
-                        <option value="tools">Tools</option>
-                    </select>
-                </div>
-
-                <!-- View Toggle -->
-                <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
-                    <button @click="viewMode = 'cards'"
-                            :class="viewMode === 'cards' ? 'bg-sky-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
-                            class="px-3 py-2.5 text-sm font-medium transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform" :class="chartsOpen ? 'rotate-180' : ''"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
-                    <button @click="viewMode = 'table'"
-                            :class="viewMode === 'table' ? 'bg-sky-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
-                            class="px-3 py-2.5 text-sm font-medium transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
-                        </svg>
-                    </button>
+                    <div x-show="chartsOpen" x-transition:enter="transition ease-out duration-300"
+                        x-transition:enter-start="opacity-0 -translate-y-2"
+                        x-transition:enter-end="opacity-100 translate-y-0" x-cloak
+                        class="mt-4 grid gap-4 lg:grid-cols-2">
+                        <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
+                            <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-teal-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                                </svg>
+                                Technology Category Distribution
+                            </h4>
+                            <div style="height: 280px;"><canvas id="techCategoryPie"></canvas></div>
+                        </div>
+                        <div class="bg-gray-800 rounded-xl border border-gray-700 p-4 shadow-sm">
+                            <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                                Stack Capability Radar
+                            </h4>
+                            <div style="height: 280px;"><canvas id="techCapabilityRadar"></canvas></div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Reset -->
-                <button @click="resetFilters()"
-                        class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600">
-                    Reset
-                </button>
-            </div>
-
-            <!-- Results count -->
-            <div class="mt-3 text-sm text-gray-400">
-                Showing <span class="font-semibold text-gray-300" x-text="filteredTech.length"></span> of <span x-text="allTech.length"></span> technologies
-            </div>
-        </div>
-
-        <!-- Card View -->
-        <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <template x-for="tech in paginatedTech" :key="tech.id">
-                <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
-                   class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-                             :class="getCategoryColor(tech.category)">
-                            <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="font-semibold text-white group-hover:text-sky-400 transition-colors truncate" x-text="tech.name"></h3>
-                            <span class="text-xs text-gray-500" x-text="tech.version"></span>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="tech.description"></p>
-                    <div class="flex items-center justify-between">
-                        <a :href="'{{ config.base_url | safe }}/technologies/?category=' + encodeURIComponent(tech.category)"
-                           @click.stop.prevent="categoryFilter = tech.category; currentPage = 1; filterTech()"
-                           :title="'Filter by category: ' + getCategoryLabel(tech.category)"
-                           class="px-2 py-0.5 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-current transition-all"
-                              :class="getCategoryBadge(tech.category)"
-                              x-text="getCategoryLabel(tech.category)"></a>
-                        <svg class="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </div>
-                </a>
-            </template>
-        </div>
-
-        <!-- Table View -->
-        <div x-show="viewMode === 'table'" x-transition class="overflow-x-auto rounded-xl border border-gray-700 shadow-lg">
-            <table class="w-full text-sm text-left text-gray-400">
-                <thead class="text-xs text-gray-400 uppercase bg-gray-800">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700" @click="sortBy('name')">
-                            <div class="flex items-center gap-2">
-                                Technology
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'name' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700" @click="sortBy('category')">
-                            <div class="flex items-center gap-2">
-                                Category
-                                <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'category' && sortDesc}" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                </svg>
-                            </div>
-                        </th>
-                        <th scope="col" class="px-6 py-4">Version</th>
-                        <th scope="col" class="px-6 py-4">Description</th>
-                        <th scope="col" class="px-6 py-4 text-center">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="tech in paginatedTech" :key="tech.id">
-                        <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-                                         :class="getCategoryColor(tech.category)">
-                                        <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
-                                    </div>
-                                    <div>
-                                        <div class="font-semibold text-white" x-text="tech.name"></div>
-                                        <a :href="tech.url" target="_blank" rel="noopener" class="text-xs text-teal-500 hover:underline" x-text="tech.url" x-show="tech.url"></a>
-                                    </div>
+                <!-- Controls Bar -->
+                <div class="mb-6 p-4 bg-gray-800 rounded-xl border border-gray-700">
+                    <div class="flex flex-col lg:flex-row gap-4">
+                        <!-- Search -->
+                        <div class="flex-1">
+                            <label for="search" class="sr-only">Search</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
                                 </div>
-                            </td>
-                            <td class="px-6 py-4">
-                                <a :href="'{{ config.base_url | safe }}/technologies/?category=' + encodeURIComponent(tech.category)"
-                                   @click.stop="categoryFilter = tech.category; currentPage = 1; filterTech()"
-                                   :title="'Filter by category: ' + getCategoryLabel(tech.category)"
-                                   class="px-2.5 py-1 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-current transition-all"
-                                      :class="getCategoryBadge(tech.category)"
-                                      x-text="getCategoryLabel(tech.category)"></a>
-                            </td>
-                            <td class="px-6 py-4">
-                                <span class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-700 text-gray-300"
-                                      x-text="tech.version"></span>
-                            </td>
-                            <td class="px-6 py-4 max-w-xs">
-                                <p class="truncate" x-text="tech.description"></p>
-                            </td>
-                            <td class="px-6 py-4 text-center">
-                                <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
-                                   class="font-medium text-sky-400 hover:underline">
-                                    Details
-                                </a>
-                            </td>
-                        </tr>
-                    </template>
-                </tbody>
-            </table>
-        </div>
+                                <input type="text" id="search" x-model="searchQuery" @input="filterTech()"
+                                    class="block w-full pl-10 pr-4 py-2.5 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500"
+                                    placeholder="Search technologies... (fuzzy search enabled)">
+                            </div>
+                        </div>
 
-        <!-- Pagination -->
-        <div class="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
-            <div class="text-sm text-gray-400">
-                Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold" x-text="totalPages"></span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button @click="prevPage()"
-                        :disabled="currentPage === 1"
-                        :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
-                        class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
-                    Previous
-                </button>
-                <template x-for="page in visiblePages" :key="page">
-                    <button @click="goToPage(page)"
-                            :class="{'bg-sky-600 text-white border-sky-600': currentPage === page, 'bg-gray-800 text-gray-300 border-gray-600': currentPage !== page}"
-                            class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-700"
-                            x-text="page">
-                    </button>
-                </template>
-                <button @click="nextPage()"
-                        :disabled="currentPage === totalPages"
-                        :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
-                        class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
-                    Next
-                </button>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="text-sm text-gray-400">Per page:</span>
-                <select x-model.number="perPage" @change="currentPage = 1; filterTech()"
-                        class="py-1 px-2 text-sm border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
-                    <option value="20">20</option>
-                    <option value="44">44</option>
-                </select>
-            </div>
-        </div>
+                        <!-- Category Filter -->
+                        <div class="w-full lg:w-48">
+                            <select x-model="categoryFilter" @change="filterTech()"
+                                class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500">
+                                <option value="">All Categories</option>
+                                <option value="language">Language</option>
+                                <option value="web-framework">Web Framework</option>
+                                <option value="frontend">Frontend</option>
+                                <option value="database">Database</option>
+                                <option value="ai-ml">AI/ML</option>
+                                <option value="infrastructure">Infrastructure</option>
+                                <option value="testing">Testing</option>
+                                <option value="protocol">Protocol</option>
+                                <option value="security">Security</option>
+                                <option value="tools">Tools</option>
+                            </select>
+                        </div>
+
+                        <!-- View Toggle -->
+                        <div class="flex items-center bg-gray-700 border border-gray-600 rounded-lg overflow-hidden">
+                            <button @click="viewMode = 'cards'"
+                                :class="viewMode === 'cards' ? 'bg-sky-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                </svg>
+                            </button>
+                            <button @click="viewMode = 'table'"
+                                :class="viewMode === 'table' ? 'bg-sky-600 text-white' : 'text-gray-300 hover:bg-gray-600'"
+                                class="px-3 py-2.5 text-sm font-medium transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Reset -->
+                        <button @click="resetFilters()"
+                            class="px-4 py-2.5 text-sm font-medium text-gray-300 bg-gray-700 border border-gray-600 rounded-lg hover:bg-gray-600">
+                            Reset
+                        </button>
+                    </div>
+
+                    <!-- Results count -->
+                    <div class="mt-3 text-sm text-gray-400">
+                        Showing <span class="font-semibold text-gray-300" x-text="filteredTech.length"></span> of <span
+                            x-text="allTech.length"></span> technologies
+                    </div>
+                </div>
+
+                <!-- Card View -->
+                <div x-show="viewMode === 'cards'" x-transition class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <template x-for="tech in paginatedTech" :key="tech.id">
+                        <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
+                            class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-white/20 hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                    :class="getCategoryColor(tech.category)">
+                                    <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-semibold text-white group-hover:text-sky-400 transition-colors truncate"
+                                        x-text="tech.name"></h3>
+                                    <span class="text-xs text-gray-500" x-text="tech.version"></span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-3 line-clamp-2" x-text="tech.description"></p>
+                            <div class="flex items-center justify-between">
+                                <a :href="'{{ config.base_url | safe }}/technologies/?category=' + encodeURIComponent(tech.category)"
+                                    @click.stop.prevent="categoryFilter = tech.category; currentPage = 1; filterTech()"
+                                    :title="'Filter by category: ' + getCategoryLabel(tech.category)"
+                                    class="px-2 py-0.5 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-current transition-all"
+                                    :class="getCategoryBadge(tech.category)"
+                                    x-text="getCategoryLabel(tech.category)"></a>
+                                <svg class="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5l7 7-7 7" />
+                                </svg>
+                            </div>
+                        </a>
+                    </template>
+                </div>
+
+                <!-- Table View -->
+                <div x-show="viewMode === 'table'" x-transition
+                    class="overflow-x-auto rounded-xl border border-gray-700 shadow-lg">
+                    <table class="w-full text-sm text-left text-gray-400">
+                        <thead class="text-xs text-gray-400 uppercase bg-gray-800">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                    @click="sortBy('name')">
+                                    <div class="flex items-center gap-2">
+                                        Technology
+                                        <svg class="w-3 h-3" :class="{'rotate-180': sortField === 'name' && sortDesc}"
+                                            fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                    @click="sortBy('category')">
+                                    <div class="flex items-center gap-2">
+                                        Category
+                                        <svg class="w-3 h-3"
+                                            :class="{'rotate-180': sortField === 'category' && sortDesc}"
+                                            fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </th>
+                                <th scope="col" class="px-6 py-4">Version</th>
+                                <th scope="col" class="px-6 py-4">Description</th>
+                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="tech in paginatedTech" :key="tech.id">
+                                <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                                :class="getCategoryColor(tech.category)">
+                                                <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
+                                            </div>
+                                            <div>
+                                                <div class="font-semibold text-white" x-text="tech.name"></div>
+                                                <a :href="tech.url" target="_blank" rel="noopener"
+                                                    class="text-xs text-teal-500 hover:underline" x-text="tech.url"
+                                                    x-show="tech.url"></a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a :href="'{{ config.base_url | safe }}/technologies/?category=' + encodeURIComponent(tech.category)"
+                                            @click.stop="categoryFilter = tech.category; currentPage = 1; filterTech()"
+                                            :title="'Filter by category: ' + getCategoryLabel(tech.category)"
+                                            class="px-2.5 py-1 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-offset-1 hover:ring-current transition-all"
+                                            :class="getCategoryBadge(tech.category)"
+                                            x-text="getCategoryLabel(tech.category)"></a>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span
+                                            class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-700 text-gray-300"
+                                            x-text="tech.version"></span>
+                                    </td>
+                                    <td class="px-6 py-4 max-w-xs">
+                                        <p class="truncate" x-text="tech.description"></p>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
+                                            class="font-medium text-sky-400 hover:underline">
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex flex-col md:flex-row items-center justify-between mt-6 gap-4">
+                    <div class="text-sm text-gray-400">
+                        Page <span class="font-semibold" x-text="currentPage"></span> of <span class="font-semibold"
+                            x-text="totalPages"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button @click="prevPage()" :disabled="currentPage === 1"
+                            :class="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            Previous
+                        </button>
+                        <template x-for="page in visiblePages" :key="page">
+                            <button @click="goToPage(page)"
+                                :class="{'bg-sky-600 text-white border-sky-600': currentPage === page, 'bg-gray-800 text-gray-300 border-gray-600': currentPage !== page}"
+                                class="px-4 py-2 text-sm font-medium border rounded-lg hover:bg-gray-700" x-text="page">
+                            </button>
+                        </template>
+                        <button @click="nextPage()" :disabled="currentPage === totalPages"
+                            :class="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                            class="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800 border border-gray-600 rounded-lg hover:bg-gray-700">
+                            Next
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-400">Per page:</span>
+                        <select x-model.number="perPage" @change="currentPage = 1; filterTech()"
+                            class="py-1 px-2 text-sm border border-gray-600 rounded-lg bg-gray-800 text-gray-300">
+                            <option value="20">20</option>
+                            <option value="44">44</option>
+                        </select>
+                    </div>
+                </div>
 
             </div>
 
             <!-- Right Sidebar (1/4) -->
             <div class="space-y-6">
                 <!-- Section Topics Card -->
-                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                            </svg>
-                            <span class="font-semibold text-white text-sm">Section Topics</span>
-                        </div>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="expanded" x-transition class="px-4 pb-4">
-                        <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
-                            {% for page in section.pages %}
-                            <a href="{{ page.permalink }}" class="block px-3 py-1.5 text-xs text-gray-400 hover:text-sky-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
-                                {{ page.title }}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
+                {% call sidebar::collapsible_card(title="Section Topics", icon_path='<svg class="w-5 h-5 text-sky-400"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>', expanded=true) %}
+                <div class="max-h-[400px] overflow-y-auto space-y-1 pr-1 scrollbar-thin">
+                    {% for page in section.pages %}
+                    <a href="{{ page.permalink }}"
+                        class="block px-3 py-1.5 text-xs text-gray-400 hover:text-sky-400 hover:bg-gray-700/50 rounded-lg transition-colors truncate">
+                        {{ page.title }}
+                    </a>
+                    {% endfor %}
                 </div>
+                {% endcall %}
 
                 <!-- Technology Statistics Card -->
-                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                            </svg>
-                            <span class="font-semibold text-white text-sm">Technology Statistics</span>
-                        </div>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="expanded" x-transition class="px-4 pb-4 space-y-3">
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Total Technologies</span>
-                            <span class="font-bold text-white" x-text="allTech.length">44</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Categories</span>
-                            <span class="font-bold text-white">10</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Currently Showing</span>
-                            <span class="font-bold text-sky-400" x-text="filteredTech.length">0</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-400">Active Filter</span>
-                            <span class="font-bold text-white" x-text="categoryFilter || 'All'">All</span>
-                        </div>
+                {% call sidebar::collapsible_card(title="Technology Statistics", icon_path='<svg
+                    class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>', expanded=true) %}
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Total Technologies</span>
+                        <span class="font-bold text-white" x-text="allTech.length">44</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Categories</span>
+                        <span class="font-bold text-white">10</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Currently Showing</span>
+                        <span class="font-bold text-sky-400" x-text="filteredTech.length">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-400">Active Filter</span>
+                        <span class="font-bold text-white" x-text="categoryFilter || 'All'">All</span>
                     </div>
                 </div>
+                {% endcall %}
 
                 <!-- Quick Navigation Card -->
-                <div x-data="{ expanded: true }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                            </svg>
-                            <span class="font-semibold text-white text-sm">Quick Navigation</span>
-                        </div>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="expanded" x-transition class="px-4 pb-4 space-y-1">
-                        <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                <span class="text-sm font-medium text-gray-300 group-hover:text-white">Architecture</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">System design patterns and OTP supervision trees</p>
-                        </a>
-                        <a href="/apps/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                <span class="text-sm font-medium text-gray-300 group-hover:text-white">Applications</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">90 umbrella apps built with these technologies</p>
-                        </a>
-                        <a href="/api/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-                                <span class="text-sm font-medium text-gray-300 group-hover:text-white">API Reference</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">Auto-introspecting OpenAPI REST gateway documentation</p>
-                        </a>
-                        <a href="/lab/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                                <span class="text-sm font-medium text-gray-300 group-hover:text-white">Lab</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">Experimental features and technology prototypes</p>
-                        </a>
-                        <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                                <span class="text-sm font-medium text-gray-300 group-hover:text-white">Glossary</span>
-                            </div>
-                            <p class="text-xs text-gray-500 mt-0.5 ml-6">225+ technical terms and platform terminology</p>
-                        </a>
-                    </div>
-                </div>
+                {% set quick_nav_items = [
+                {"label": "Architecture", "description": "System design patterns and OTP supervision trees", "url":
+                "/architecture/", "icon": '<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>'},
+                {"label": "Applications", "description": "90 umbrella apps built with these technologies", "url":
+                "/apps/", "icon": '<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>'},
+                {"label": "API Reference", "description": "Auto-introspecting OpenAPI REST gateway documentation",
+                "url": "/api/", "icon": '<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>'},
+                {"label": "Lab", "description": "Experimental features and technology prototypes", "url": "/lab/",
+                "icon": '<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>'},
+                {"label": "Glossary", "description": "225+ technical terms and platform terminology", "url":
+                "/glossary/", "icon": '<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>'}
+                ] %}
+                {{ sidebar::collapsible_card(
+                title="Quick Navigation",
+                icon_path='<svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>',
+                items=quick_nav_items,
+                expanded=true
+                ) }}
 
                 <!-- Explore Platform Card -->
-                <div x-data="{ expanded: false }" class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                    <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <span class="font-semibold text-white text-sm">Explore Platform</span>
-                        </div>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform" :class="{'rotate-180': !expanded}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <div x-show="expanded" x-transition class="px-4 pb-4">
-                        <nav class="space-y-1">
-                            <a href="/agents/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Agents</a>
-                            <a href="/apps/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Applications</a>
-                            <a href="/commands/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Commands</a>
-                            <a href="/glossary/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Glossary</a>
-                            <a href="/capabilities/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Capabilities</a>
-                            <a href="/architecture/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>Architecture</a>
-                            <a href="/technologies/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>Technologies</a>
-                            <a href="/osint/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>OSINT</a>
-                            <a href="/teams/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>Teams</a>
-                            <a href="/registry/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>Registry</a>
-                            <a href="/lab/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>Lab</a>
-                            <a href="/academy/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>Academy</a>
-                            <a href="/api/" class="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>API Reference</a>
-                        </nav>
-                    </div>
-                </div>
+                {% set explore_items = [
+                {"label": "Agents", "url": "/agents/", "icon": '<svg class="w-4 h-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>'},
+                {"label": "Applications", "url": "/apps/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>'},
+                {"label": "Commands", "url": "/commands/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>'},
+                {"label": "Glossary", "url": "/glossary/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>'},
+                {"label": "Capabilities", "url": "/capabilities/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>'},
+                {"label": "Architecture", "url": "/architecture/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>'},
+                {"label": "Technologies", "url": "/technologies/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>'},
+                {"label": "OSINT", "url": "/osint/", "icon": '<svg class="w-4 h-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>'},
+                {"label": "Teams", "url": "/teams/", "icon": '<svg class="w-4 h-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>'},
+                {"label": "Registry", "url": "/registry/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                </svg>'},
+                {"label": "Lab", "url": "/lab/", "icon": '<svg class="w-4 h-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>'},
+                {"label": "Academy", "url": "/academy/", "icon": '<svg class="w-4 h-4" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>'},
+                {"label": "API Reference", "url": "/api/", "icon": '<svg class="w-4 h-4" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>'}
+                ] %}
+                {{ sidebar::collapsible_card(
+                title="Explore Platform",
+                icon_path='<svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>',
+                items=explore_items
+                ) }}
 
                 {{ sidebar::want_to_know_more(current_path=current_path) }}
-</div>
+            </div>
         </div>
     </div>
 </section>
@@ -501,7 +557,8 @@
             <div class="p-6 bg-gray-900 rounded-xl border border-gray-700">
                 <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-2">Core Language</h3>
@@ -513,7 +570,8 @@
             <div class="p-6 bg-gray-900 rounded-xl border border-gray-700">
                 <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-2">Web Framework</h3>
@@ -525,7 +583,8 @@
             <div class="p-6 bg-gray-900 rounded-xl border border-gray-700">
                 <div class="w-12 h-12 bg-white/10 bg-white/10 rounded-xl flex items-center justify-center mb-4">
                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-2">Databases</h3>
@@ -537,7 +596,8 @@
             <div class="p-6 bg-gray-900 rounded-xl border border-gray-700">
                 <div class="w-12 h-12 bg-yellow-900/30 rounded-xl flex items-center justify-center mb-4">
                     <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-2">AI & ML</h3>
@@ -549,7 +609,8 @@
             <div class="p-6 bg-gray-900 rounded-xl border border-gray-700">
                 <div class="w-12 h-12 bg-rose-900/30 rounded-xl flex items-center justify-center mb-4">
                     <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-2">Security</h3>
@@ -561,298 +622,298 @@
 </section>
 
 <script>
-function techTable() {
-    return {
-        searchQuery: '',
-        categoryFilter: '',
-        sortField: 'name',
-        sortDesc: false,
-        viewMode: 'cards',
-        currentPage: 1,
-        perPage: 20,
-        allTech: [],
-        filteredTech: [],
+    function techTable() {
+        return {
+            searchQuery: '',
+            categoryFilter: '',
+            sortField: 'name',
+            sortDesc: false,
+            viewMode: 'cards',
+            currentPage: 1,
+            perPage: 20,
+            allTech: [],
+            filteredTech: [],
 
-        init() {
-            this.allTech = this.generateTech();
-            // Handle URL query-param filtering (e.g., ?category=language)
-            var params = new URLSearchParams(window.location.search);
-            if (params.get('category')) { this.categoryFilter = params.get('category'); }
-            if (params.get('search')) { this.searchQuery = params.get('search'); }
-            this.filterTech();
-        },
+            init() {
+                this.allTech = this.generateTech();
+                // Handle URL query-param filtering (e.g., ?category=language)
+                var params = new URLSearchParams(window.location.search);
+                if (params.get('category')) { this.categoryFilter = params.get('category'); }
+                if (params.get('search')) { this.searchQuery = params.get('search'); }
+                this.filterTech();
+            },
 
-        generateTech() {
-            return [
-                { id: 'elixir', name: 'Elixir', category: 'language', description: 'Dynamic, functional language for building scalable applications on the BEAM VM', url: 'https://elixir-lang.org', version: '1.19+', hasPage: true },
-                { id: 'erlang-otp', name: 'Erlang/OTP', category: 'language', description: 'Battle-tested runtime for fault-tolerant distributed systems', url: 'https://www.erlang.org', version: '27+', hasPage: true },
-                { id: 'beam', name: 'BEAM VM', category: 'language', description: 'Virtual machine powering Erlang and Elixir with lightweight process concurrency', url: 'https://www.erlang.org/blog/a-brief-beam-primer/', version: 'OTP 27', hasPage: true },
-                { id: 'phoenix', name: 'Phoenix Framework', category: 'web-framework', description: 'High-performance web framework for Elixir with real-time capabilities', url: 'https://www.phoenixframework.org', version: '1.7+', hasPage: true },
-                { id: 'phoenix-liveview', name: 'Phoenix LiveView', category: 'web-framework', description: 'Server-rendered real-time UI without JavaScript complexity', url: 'https://hexdocs.pm/phoenix_live_view/', version: '1.0+', hasPage: true },
-                { id: 'ecto', name: 'Ecto', category: 'web-framework', description: 'Database wrapper and query generator with composable changesets', url: 'https://hexdocs.pm/ecto/', version: '3.12+', hasPage: true },
-                { id: 'plug', name: 'Plug', category: 'web-framework', description: 'Composable middleware specification and connection adapter for web applications', url: 'https://hexdocs.pm/plug/', version: '1.16+', hasPage: true },
-                { id: 'absinthe', name: 'Absinthe', category: 'web-framework', description: 'Full-featured GraphQL implementation for Elixir', url: 'https://hexdocs.pm/absinthe/', version: '1.7+', hasPage: true },
-                { id: 'tailwindcss', name: 'TailwindCSS', category: 'frontend', description: 'Utility-first CSS framework for rapid UI development', url: 'https://tailwindcss.com', version: '3.4+', hasPage: true },
-                { id: 'flowbite', name: 'Flowbite', category: 'frontend', description: 'Open-source UI component library built on TailwindCSS', url: 'https://flowbite.com', version: '2.3+', hasPage: true },
-                { id: 'alpinejs', name: 'Alpine.js', category: 'frontend', description: 'Lightweight reactive JavaScript framework for composing behavior', url: 'https://alpinejs.dev', version: '3.13+', hasPage: true },
-                { id: 'chartjs', name: 'Chart.js', category: 'frontend', description: 'Flexible charting library for beautiful data visualizations', url: 'https://www.chartjs.org', version: '4.4+', hasPage: true },
-                { id: 'threejs', name: 'Three.js', category: 'frontend', description: '3D graphics library for creating immersive WebGL experiences', url: 'https://threejs.org', version: '0.160+', hasPage: true },
-                { id: 'mermaidjs', name: 'Mermaid.js', category: 'frontend', description: 'Markdown-driven diagramming and charting tool', url: 'https://mermaid.js.org', version: '10+', hasPage: true },
-                { id: 'postgresql', name: 'PostgreSQL', category: 'database', description: 'Advanced open-source relational database with extensions ecosystem', url: 'https://www.postgresql.org', version: '16+', hasPage: true },
-                { id: 'ets', name: 'ETS', category: 'database', description: 'Erlang Term Storage for high-performance in-memory data', url: 'https://www.erlang.org/doc/man/ets.html', version: 'Built-in', hasPage: true },
-                { id: 'redis', name: 'Redis', category: 'database', description: 'In-memory data store for caching, sessions, and pub/sub', url: 'https://redis.io', version: '7+', hasPage: true },
-                { id: 'meilisearch', name: 'Meilisearch', category: 'database', description: 'Lightning-fast full-text search engine with typo tolerance', url: 'https://www.meilisearch.com', version: '1.6+', hasPage: true },
-                { id: 'kuzudb', name: 'KuzuDB', category: 'database', description: 'Embedded graph database for relationship-heavy data models', url: 'https://kuzudb.com', version: '0.3+', hasPage: true },
-                { id: 'timescaledb', name: 'TimescaleDB', category: 'database', description: 'Time-series database extension for PostgreSQL', url: 'https://www.timescale.com', version: '2.14+', hasPage: true },
-                { id: 'ollama', name: 'Ollama', category: 'ai-ml', description: 'Local AI model runner for privacy-first inference', url: 'https://ollama.com', version: '0.3+', hasPage: true },
-                { id: 'claude', name: 'Claude (Anthropic)', category: 'ai-ml', description: 'Advanced AI assistant for code generation and analysis', url: 'https://www.anthropic.com', version: 'Opus 4.5', hasPage: true },
-                { id: 'lean4', name: 'Lean 4', category: 'ai-ml', description: 'Theorem prover and programming language for formal verification', url: 'https://lean-lang.org', version: '4.x', hasPage: true },
-                { id: 'openai', name: 'OpenAI', category: 'ai-ml', description: 'GPT integration for natural language processing tasks', url: 'https://openai.com', version: 'GPT-4+', hasPage: true },
-                { id: 'docker', name: 'Docker', category: 'infrastructure', description: 'Container platform for consistent development and deployment', url: 'https://www.docker.com', version: '25+', hasPage: true },
-                { id: 'flyio', name: 'Fly.io', category: 'infrastructure', description: 'Global application deployment platform with edge computing', url: 'https://fly.io', version: 'Latest', hasPage: true },
-                { id: 'gitlab-ci', name: 'GitLab CI/CD', category: 'infrastructure', description: 'Integrated CI/CD pipelines for automated testing and deployment', url: 'https://docs.gitlab.com/ee/ci/', version: '16+', hasPage: true },
-                { id: 'nginx', name: 'Nginx', category: 'infrastructure', description: 'High-performance reverse proxy and load balancer', url: 'https://nginx.org', version: '1.25+', hasPage: true },
-                { id: 'dialyzer', name: 'Dialyzer', category: 'testing', description: 'Static analysis tool for finding type discrepancies in Erlang/Elixir', url: 'https://www.erlang.org/doc/man/dialyzer.html', version: 'Built-in', hasPage: true },
-                { id: 'credo', name: 'Credo', category: 'testing', description: 'Static code analysis tool for consistent Elixir code quality', url: 'https://hexdocs.pm/credo/', version: '1.7+', hasPage: true },
-                { id: 'exunit', name: 'ExUnit', category: 'testing', description: 'Built-in test framework for Elixir with async support', url: 'https://hexdocs.pm/ex_unit/', version: 'Built-in', hasPage: true },
-                { id: 'mix', name: 'Mix', category: 'testing', description: 'Build tool for compiling, testing, and managing Elixir projects', url: 'https://hexdocs.pm/mix/', version: 'Built-in', hasPage: true },
-                { id: 'openapi', name: 'OpenAPI/Swagger', category: 'protocol', description: 'API specification standard for RESTful services documentation', url: 'https://www.openapis.org', version: '3.0', hasPage: true },
-                { id: 'graphql', name: 'GraphQL', category: 'protocol', description: 'Query language for APIs with type system and runtime', url: 'https://graphql.org', version: 'Oct 2021', hasPage: true },
-                { id: 'websockets', name: 'WebSockets', category: 'protocol', description: 'Full-duplex communication protocol for real-time data exchange', url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API', version: 'RFC 6455', hasPage: true },
-                { id: 'genserver', name: 'GenServer', category: 'protocol', description: 'Generic server OTP behaviour for stateful process management', url: 'https://hexdocs.pm/elixir/GenServer.html', version: 'OTP', hasPage: true },
-                { id: 'supervisor', name: 'Supervisor', category: 'protocol', description: 'OTP behaviour for building fault-tolerant supervision trees', url: 'https://hexdocs.pm/elixir/Supervisor.html', version: 'OTP', hasPage: true },
-                { id: 'pubsub', name: 'Phoenix PubSub', category: 'protocol', description: 'Distributed publish-subscribe system for real-time messaging', url: 'https://hexdocs.pm/phoenix_pubsub/', version: '2.1+', hasPage: true },
-                { id: 'jose', name: 'JOSE', category: 'security', description: 'JSON Object Signing and Encryption for JWT/JWS/JWE', url: 'https://hexdocs.pm/jose/', version: '1.11+', hasPage: true },
-                { id: 'argon2', name: 'Argon2', category: 'security', description: 'Memory-hard password hashing algorithm for secure credential storage', url: 'https://hexdocs.pm/argon2_elixir/', version: '4.0+', hasPage: true },
-                { id: 'ssl-tls', name: 'SSL/TLS', category: 'security', description: 'Transport layer encryption for secure communications', url: 'https://www.erlang.org/doc/man/ssl.html', version: 'TLS 1.3', hasPage: true },
-                { id: 'zola', name: 'Zola', category: 'tools', description: 'Fast static site generator written in Rust', url: 'https://www.getzola.org', version: '0.19+', hasPage: true },
-                { id: 'git', name: 'Git', category: 'tools', description: 'Distributed version control for source code management', url: 'https://git-scm.com', version: '2.43+', hasPage: true },
-                { id: 'asdf', name: 'asdf', category: 'tools', description: 'Extendable version manager for multiple runtime versions', url: 'https://asdf-vm.com', version: '0.14+', hasPage: true },
-            ];
-        },
+            generateTech() {
+                return [
+                    { id: 'elixir', name: 'Elixir', category: 'language', description: 'Dynamic, functional language for building scalable applications on the BEAM VM', url: 'https://elixir-lang.org', version: '1.19+', hasPage: true },
+                    { id: 'erlang-otp', name: 'Erlang/OTP', category: 'language', description: 'Battle-tested runtime for fault-tolerant distributed systems', url: 'https://www.erlang.org', version: '27+', hasPage: true },
+                    { id: 'beam', name: 'BEAM VM', category: 'language', description: 'Virtual machine powering Erlang and Elixir with lightweight process concurrency', url: 'https://www.erlang.org/blog/a-brief-beam-primer/', version: 'OTP 27', hasPage: true },
+                    { id: 'phoenix', name: 'Phoenix Framework', category: 'web-framework', description: 'High-performance web framework for Elixir with real-time capabilities', url: 'https://www.phoenixframework.org', version: '1.7+', hasPage: true },
+                    { id: 'phoenix-liveview', name: 'Phoenix LiveView', category: 'web-framework', description: 'Server-rendered real-time UI without JavaScript complexity', url: 'https://hexdocs.pm/phoenix_live_view/', version: '1.0+', hasPage: true },
+                    { id: 'ecto', name: 'Ecto', category: 'web-framework', description: 'Database wrapper and query generator with composable changesets', url: 'https://hexdocs.pm/ecto/', version: '3.12+', hasPage: true },
+                    { id: 'plug', name: 'Plug', category: 'web-framework', description: 'Composable middleware specification and connection adapter for web applications', url: 'https://hexdocs.pm/plug/', version: '1.16+', hasPage: true },
+                    { id: 'absinthe', name: 'Absinthe', category: 'web-framework', description: 'Full-featured GraphQL implementation for Elixir', url: 'https://hexdocs.pm/absinthe/', version: '1.7+', hasPage: true },
+                    { id: 'tailwindcss', name: 'TailwindCSS', category: 'frontend', description: 'Utility-first CSS framework for rapid UI development', url: 'https://tailwindcss.com', version: '3.4+', hasPage: true },
+                    { id: 'flowbite', name: 'Flowbite', category: 'frontend', description: 'Open-source UI component library built on TailwindCSS', url: 'https://flowbite.com', version: '2.3+', hasPage: true },
+                    { id: 'alpinejs', name: 'Alpine.js', category: 'frontend', description: 'Lightweight reactive JavaScript framework for composing behavior', url: 'https://alpinejs.dev', version: '3.13+', hasPage: true },
+                    { id: 'chartjs', name: 'Chart.js', category: 'frontend', description: 'Flexible charting library for beautiful data visualizations', url: 'https://www.chartjs.org', version: '4.4+', hasPage: true },
+                    { id: 'threejs', name: 'Three.js', category: 'frontend', description: '3D graphics library for creating immersive WebGL experiences', url: 'https://threejs.org', version: '0.160+', hasPage: true },
+                    { id: 'mermaidjs', name: 'Mermaid.js', category: 'frontend', description: 'Markdown-driven diagramming and charting tool', url: 'https://mermaid.js.org', version: '10+', hasPage: true },
+                    { id: 'postgresql', name: 'PostgreSQL', category: 'database', description: 'Advanced open-source relational database with extensions ecosystem', url: 'https://www.postgresql.org', version: '16+', hasPage: true },
+                    { id: 'ets', name: 'ETS', category: 'database', description: 'Erlang Term Storage for high-performance in-memory data', url: 'https://www.erlang.org/doc/man/ets.html', version: 'Built-in', hasPage: true },
+                    { id: 'redis', name: 'Redis', category: 'database', description: 'In-memory data store for caching, sessions, and pub/sub', url: 'https://redis.io', version: '7+', hasPage: true },
+                    { id: 'meilisearch', name: 'Meilisearch', category: 'database', description: 'Lightning-fast full-text search engine with typo tolerance', url: 'https://www.meilisearch.com', version: '1.6+', hasPage: true },
+                    { id: 'kuzudb', name: 'KuzuDB', category: 'database', description: 'Embedded graph database for relationship-heavy data models', url: 'https://kuzudb.com', version: '0.3+', hasPage: true },
+                    { id: 'timescaledb', name: 'TimescaleDB', category: 'database', description: 'Time-series database extension for PostgreSQL', url: 'https://www.timescale.com', version: '2.14+', hasPage: true },
+                    { id: 'ollama', name: 'Ollama', category: 'ai-ml', description: 'Local AI model runner for privacy-first inference', url: 'https://ollama.com', version: '0.3+', hasPage: true },
+                    { id: 'claude', name: 'Claude (Anthropic)', category: 'ai-ml', description: 'Advanced AI assistant for code generation and analysis', url: 'https://www.anthropic.com', version: 'Opus 4.5', hasPage: true },
+                    { id: 'lean4', name: 'Lean 4', category: 'ai-ml', description: 'Theorem prover and programming language for formal verification', url: 'https://lean-lang.org', version: '4.x', hasPage: true },
+                    { id: 'openai', name: 'OpenAI', category: 'ai-ml', description: 'GPT integration for natural language processing tasks', url: 'https://openai.com', version: 'GPT-4+', hasPage: true },
+                    { id: 'docker', name: 'Docker', category: 'infrastructure', description: 'Container platform for consistent development and deployment', url: 'https://www.docker.com', version: '25+', hasPage: true },
+                    { id: 'flyio', name: 'Fly.io', category: 'infrastructure', description: 'Global application deployment platform with edge computing', url: 'https://fly.io', version: 'Latest', hasPage: true },
+                    { id: 'gitlab-ci', name: 'GitLab CI/CD', category: 'infrastructure', description: 'Integrated CI/CD pipelines for automated testing and deployment', url: 'https://docs.gitlab.com/ee/ci/', version: '16+', hasPage: true },
+                    { id: 'nginx', name: 'Nginx', category: 'infrastructure', description: 'High-performance reverse proxy and load balancer', url: 'https://nginx.org', version: '1.25+', hasPage: true },
+                    { id: 'dialyzer', name: 'Dialyzer', category: 'testing', description: 'Static analysis tool for finding type discrepancies in Erlang/Elixir', url: 'https://www.erlang.org/doc/man/dialyzer.html', version: 'Built-in', hasPage: true },
+                    { id: 'credo', name: 'Credo', category: 'testing', description: 'Static code analysis tool for consistent Elixir code quality', url: 'https://hexdocs.pm/credo/', version: '1.7+', hasPage: true },
+                    { id: 'exunit', name: 'ExUnit', category: 'testing', description: 'Built-in test framework for Elixir with async support', url: 'https://hexdocs.pm/ex_unit/', version: 'Built-in', hasPage: true },
+                    { id: 'mix', name: 'Mix', category: 'testing', description: 'Build tool for compiling, testing, and managing Elixir projects', url: 'https://hexdocs.pm/mix/', version: 'Built-in', hasPage: true },
+                    { id: 'openapi', name: 'OpenAPI/Swagger', category: 'protocol', description: 'API specification standard for RESTful services documentation', url: 'https://www.openapis.org', version: '3.0', hasPage: true },
+                    { id: 'graphql', name: 'GraphQL', category: 'protocol', description: 'Query language for APIs with type system and runtime', url: 'https://graphql.org', version: 'Oct 2021', hasPage: true },
+                    { id: 'websockets', name: 'WebSockets', category: 'protocol', description: 'Full-duplex communication protocol for real-time data exchange', url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API', version: 'RFC 6455', hasPage: true },
+                    { id: 'genserver', name: 'GenServer', category: 'protocol', description: 'Generic server OTP behaviour for stateful process management', url: 'https://hexdocs.pm/elixir/GenServer.html', version: 'OTP', hasPage: true },
+                    { id: 'supervisor', name: 'Supervisor', category: 'protocol', description: 'OTP behaviour for building fault-tolerant supervision trees', url: 'https://hexdocs.pm/elixir/Supervisor.html', version: 'OTP', hasPage: true },
+                    { id: 'pubsub', name: 'Phoenix PubSub', category: 'protocol', description: 'Distributed publish-subscribe system for real-time messaging', url: 'https://hexdocs.pm/phoenix_pubsub/', version: '2.1+', hasPage: true },
+                    { id: 'jose', name: 'JOSE', category: 'security', description: 'JSON Object Signing and Encryption for JWT/JWS/JWE', url: 'https://hexdocs.pm/jose/', version: '1.11+', hasPage: true },
+                    { id: 'argon2', name: 'Argon2', category: 'security', description: 'Memory-hard password hashing algorithm for secure credential storage', url: 'https://hexdocs.pm/argon2_elixir/', version: '4.0+', hasPage: true },
+                    { id: 'ssl-tls', name: 'SSL/TLS', category: 'security', description: 'Transport layer encryption for secure communications', url: 'https://www.erlang.org/doc/man/ssl.html', version: 'TLS 1.3', hasPage: true },
+                    { id: 'zola', name: 'Zola', category: 'tools', description: 'Fast static site generator written in Rust', url: 'https://www.getzola.org', version: '0.19+', hasPage: true },
+                    { id: 'git', name: 'Git', category: 'tools', description: 'Distributed version control for source code management', url: 'https://git-scm.com', version: '2.43+', hasPage: true },
+                    { id: 'asdf', name: 'asdf', category: 'tools', description: 'Extendable version manager for multiple runtime versions', url: 'https://asdf-vm.com', version: '0.14+', hasPage: true },
+                ];
+            },
 
-        filterTech() {
-            let results = [...this.allTech];
+            filterTech() {
+                let results = [...this.allTech];
 
-            if (this.searchQuery) {
-                const query = this.searchQuery.toLowerCase();
-                results = results.filter(t =>
-                    t.name.toLowerCase().includes(query) ||
-                    t.description.toLowerCase().includes(query) ||
-                    t.category.toLowerCase().includes(query) ||
-                    t.version.toLowerCase().includes(query)
-                );
-            }
-
-            if (this.categoryFilter) {
-                results = results.filter(t => t.category === this.categoryFilter);
-            }
-
-            results.sort((a, b) => {
-                let aVal = a[this.sortField];
-                let bVal = b[this.sortField];
-                if (typeof aVal === 'string') {
-                    aVal = aVal.toLowerCase();
-                    bVal = bVal.toLowerCase();
+                if (this.searchQuery) {
+                    const query = this.searchQuery.toLowerCase();
+                    results = results.filter(t =>
+                        t.name.toLowerCase().includes(query) ||
+                        t.description.toLowerCase().includes(query) ||
+                        t.category.toLowerCase().includes(query) ||
+                        t.version.toLowerCase().includes(query)
+                    );
                 }
-                if (this.sortDesc) {
-                    return bVal > aVal ? 1 : -1;
+
+                if (this.categoryFilter) {
+                    results = results.filter(t => t.category === this.categoryFilter);
                 }
-                return aVal > bVal ? 1 : -1;
-            });
 
-            this.filteredTech = results;
-        },
+                results.sort((a, b) => {
+                    let aVal = a[this.sortField];
+                    let bVal = b[this.sortField];
+                    if (typeof aVal === 'string') {
+                        aVal = aVal.toLowerCase();
+                        bVal = bVal.toLowerCase();
+                    }
+                    if (this.sortDesc) {
+                        return bVal > aVal ? 1 : -1;
+                    }
+                    return aVal > bVal ? 1 : -1;
+                });
 
-        sortBy(field) {
-            if (this.sortField === field) {
-                this.sortDesc = !this.sortDesc;
-            } else {
-                this.sortField = field;
-                this.sortDesc = false;
-            }
-            this.filterTech();
-        },
+                this.filteredTech = results;
+            },
 
-        resetFilters() {
-            this.searchQuery = '';
-            this.categoryFilter = '';
-            this.sortField = 'name';
-            this.sortDesc = false;
-            this.currentPage = 1;
-            this.filterTech();
-        },
-
-        get paginatedTech() {
-            const start = (this.currentPage - 1) * this.perPage;
-            return this.filteredTech.slice(start, start + this.perPage);
-        },
-
-        get totalPages() {
-            return Math.ceil(this.filteredTech.length / this.perPage) || 1;
-        },
-
-        get visiblePages() {
-            const pages = [];
-            const total = this.totalPages;
-            const current = this.currentPage;
-            let start = Math.max(1, current - 2);
-            let end = Math.min(total, current + 2);
-
-            if (end - start < 4) {
-                if (start === 1) {
-                    end = Math.min(total, 5);
+            sortBy(field) {
+                if (this.sortField === field) {
+                    this.sortDesc = !this.sortDesc;
                 } else {
-                    start = Math.max(1, total - 4);
+                    this.sortField = field;
+                    this.sortDesc = false;
                 }
+                this.filterTech();
+            },
+
+            resetFilters() {
+                this.searchQuery = '';
+                this.categoryFilter = '';
+                this.sortField = 'name';
+                this.sortDesc = false;
+                this.currentPage = 1;
+                this.filterTech();
+            },
+
+            get paginatedTech() {
+                const start = (this.currentPage - 1) * this.perPage;
+                return this.filteredTech.slice(start, start + this.perPage);
+            },
+
+            get totalPages() {
+                return Math.ceil(this.filteredTech.length / this.perPage) || 1;
+            },
+
+            get visiblePages() {
+                const pages = [];
+                const total = this.totalPages;
+                const current = this.currentPage;
+                let start = Math.max(1, current - 2);
+                let end = Math.min(total, current + 2);
+
+                if (end - start < 4) {
+                    if (start === 1) {
+                        end = Math.min(total, 5);
+                    } else {
+                        start = Math.max(1, total - 4);
+                    }
+                }
+
+                for (let i = start; i <= end; i++) {
+                    pages.push(i);
+                }
+                return pages;
+            },
+
+            prevPage() {
+                if (this.currentPage > 1) this.currentPage--;
+            },
+
+            nextPage() {
+                if (this.currentPage < this.totalPages) this.currentPage++;
+            },
+
+            goToPage(page) {
+                this.currentPage = page;
+            },
+
+            getCategoryColor(category) {
+                const colors = {
+                    'language': 'bg-purple-600',
+                    'web-framework': 'bg-blue-600',
+                    'frontend': 'bg-cyan-600',
+                    'database': 'bg-emerald-600',
+                    'ai-ml': 'bg-yellow-600',
+                    'infrastructure': 'bg-orange-600',
+                    'testing': 'bg-red-600',
+                    'protocol': 'bg-indigo-600',
+                    'security': 'bg-rose-600',
+                    'tools': 'bg-teal-600'
+                };
+                return colors[category] || 'bg-gray-600';
+            },
+
+            getCategoryBadge(category) {
+                const badges = {
+                    'language': 'bg-white/10 text-gray-400',
+                    'web-framework': 'bg-white/10 text-gray-400',
+                    'frontend': 'bg-white/10 text-gray-400',
+                    'database': 'bg-white/10 text-gray-400',
+                    'ai-ml': 'bg-yellow-900/30 text-yellow-400',
+                    'infrastructure': 'bg-orange-900/30 text-orange-400',
+                    'testing': 'bg-white/10 text-gray-400',
+                    'protocol': 'bg-indigo-900/30 text-indigo-400',
+                    'security': 'bg-rose-900/30 text-rose-400',
+                    'tools': 'bg-white/10 text-teal-400'
+                };
+                return badges[category] || 'bg-gray-700 text-gray-300';
+            },
+
+            getCategoryLabel(category) {
+                const labels = {
+                    'language': 'Language',
+                    'web-framework': 'Web Framework',
+                    'frontend': 'Frontend',
+                    'database': 'Database',
+                    'ai-ml': 'AI/ML',
+                    'infrastructure': 'Infrastructure',
+                    'testing': 'Testing',
+                    'protocol': 'Protocol',
+                    'security': 'Security',
+                    'tools': 'Tools'
+                };
+                return labels[category] || category;
             }
-
-            for (let i = start; i <= end; i++) {
-                pages.push(i);
-            }
-            return pages;
-        },
-
-        prevPage() {
-            if (this.currentPage > 1) this.currentPage--;
-        },
-
-        nextPage() {
-            if (this.currentPage < this.totalPages) this.currentPage++;
-        },
-
-        goToPage(page) {
-            this.currentPage = page;
-        },
-
-        getCategoryColor(category) {
-            const colors = {
-                'language': 'bg-purple-600',
-                'web-framework': 'bg-blue-600',
-                'frontend': 'bg-cyan-600',
-                'database': 'bg-emerald-600',
-                'ai-ml': 'bg-yellow-600',
-                'infrastructure': 'bg-orange-600',
-                'testing': 'bg-red-600',
-                'protocol': 'bg-indigo-600',
-                'security': 'bg-rose-600',
-                'tools': 'bg-teal-600'
-            };
-            return colors[category] || 'bg-gray-600';
-        },
-
-        getCategoryBadge(category) {
-            const badges = {
-                'language': 'bg-white/10 text-gray-400',
-                'web-framework': 'bg-white/10 text-gray-400',
-                'frontend': 'bg-white/10 text-gray-400',
-                'database': 'bg-white/10 text-gray-400',
-                'ai-ml': 'bg-yellow-900/30 text-yellow-400',
-                'infrastructure': 'bg-orange-900/30 text-orange-400',
-                'testing': 'bg-white/10 text-gray-400',
-                'protocol': 'bg-indigo-900/30 text-indigo-400',
-                'security': 'bg-rose-900/30 text-rose-400',
-                'tools': 'bg-white/10 text-teal-400'
-            };
-            return badges[category] || 'bg-gray-700 text-gray-300';
-        },
-
-        getCategoryLabel(category) {
-            const labels = {
-                'language': 'Language',
-                'web-framework': 'Web Framework',
-                'frontend': 'Frontend',
-                'database': 'Database',
-                'ai-ml': 'AI/ML',
-                'infrastructure': 'Infrastructure',
-                'testing': 'Testing',
-                'protocol': 'Protocol',
-                'security': 'Security',
-                'tools': 'Tools'
-            };
-            return labels[category] || category;
-        }
-    };
-}
+        };
+    }
 </script>
 <!-- Technology Analytics Charts -->
 <script>
-(function() {
-    var techChartsInit = false;
-    function initTechCharts() {
-        if (techChartsInit || typeof Chart === 'undefined') return;
-        techChartsInit = true;
-        var isDark = document.documentElement.classList.contains('dark');
-        Chart.defaults.color = isDark ? '#d1d5db' : '#374151';
-        Chart.defaults.font.family = "'Inter', sans-serif";
-        var gridColor = isDark ? 'rgba(75,85,99,0.3)' : 'rgba(209,213,219,0.5)';
-        var catLabels = ['Frontend', 'Database', 'Web Framework', 'Protocol', 'AI/ML', 'Infrastructure', 'Testing', 'Language', 'Security', 'Tools'];
-        var catData = [6, 6, 5, 6, 4, 4, 4, 3, 3, 3];
-        var catColors = ['rgba(6,182,212,0.8)','rgba(16,185,129,0.8)','rgba(59,130,246,0.8)','rgba(99,102,241,0.8)','rgba(234,179,8,0.8)','rgba(249,115,22,0.8)','rgba(239,68,68,0.8)','rgba(168,85,247,0.8)','rgba(244,63,94,0.8)','rgba(20,184,166,0.8)'];
-        var pieCtx = document.getElementById('techCategoryPie');
-        if (pieCtx) {
-            new Chart(pieCtx, {
-                type: 'doughnut',
-                data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: catColors, borderWidth: 0, hoverOffset: 8 }] },
-                options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '50%',
-                    onClick: function(event, elements) {
-                        if (elements.length > 0) {
-                            var slugMap = {'Frontend':'frontend','Database':'database','Web Framework':'web-framework','Protocol':'protocol','AI/ML':'ai-ml','Infrastructure':'infrastructure','Testing':'testing','Language':'language','Security':'security','Tools':'tools'};
-                            var cat = catLabels[elements[0].index];
-                            if (slugMap[cat]) {
-                                var sel = document.querySelector('[x-model="categoryFilter"]');
-                                if (sel) { sel.value = slugMap[cat]; sel.dispatchEvent(new Event('change')); }
+    (function () {
+        var techChartsInit = false;
+        function initTechCharts() {
+            if (techChartsInit || typeof Chart === 'undefined') return;
+            techChartsInit = true;
+            var isDark = document.documentElement.classList.contains('dark');
+            Chart.defaults.color = isDark ? '#d1d5db' : '#374151';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            var gridColor = isDark ? 'rgba(75,85,99,0.3)' : 'rgba(209,213,219,0.5)';
+            var catLabels = ['Frontend', 'Database', 'Web Framework', 'Protocol', 'AI/ML', 'Infrastructure', 'Testing', 'Language', 'Security', 'Tools'];
+            var catData = [6, 6, 5, 6, 4, 4, 4, 3, 3, 3];
+            var catColors = ['rgba(6,182,212,0.8)', 'rgba(16,185,129,0.8)', 'rgba(59,130,246,0.8)', 'rgba(99,102,241,0.8)', 'rgba(234,179,8,0.8)', 'rgba(249,115,22,0.8)', 'rgba(239,68,68,0.8)', 'rgba(168,85,247,0.8)', 'rgba(244,63,94,0.8)', 'rgba(20,184,166,0.8)'];
+            var pieCtx = document.getElementById('techCategoryPie');
+            if (pieCtx) {
+                new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: catColors, borderWidth: 0, hoverOffset: 8 }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '50%',
+                        onClick: function (event, elements) {
+                            if (elements.length > 0) {
+                                var slugMap = { 'Frontend': 'frontend', 'Database': 'database', 'Web Framework': 'web-framework', 'Protocol': 'protocol', 'AI/ML': 'ai-ml', 'Infrastructure': 'infrastructure', 'Testing': 'testing', 'Language': 'language', 'Security': 'security', 'Tools': 'tools' };
+                                var cat = catLabels[elements[0].index];
+                                if (slugMap[cat]) {
+                                    var sel = document.querySelector('[x-model="categoryFilter"]');
+                                    if (sel) { sel.value = slugMap[cat]; sel.dispatchEvent(new Event('change')); }
+                                }
                             }
+                        },
+                        plugins: {
+                            legend: { position: 'right', labels: { padding: 8, usePointStyle: true, pointStyleWidth: 8, font: { size: 10 } } },
+                            tooltip: { backgroundColor: 'rgba(17,24,39,0.9)', padding: 10, cornerRadius: 8, callbacks: { label: function (c) { return c.label + ': ' + c.raw + ' technologies (' + Math.round(c.raw / 44 * 100) + '%)'; } } }
                         }
-                    },
-                    plugins: {
-                        legend: { position: 'right', labels: { padding: 8, usePointStyle: true, pointStyleWidth: 8, font: { size: 10 } } },
-                        tooltip: { backgroundColor: 'rgba(17,24,39,0.9)', padding: 10, cornerRadius: 8, callbacks: { label: function(c) { return c.label + ': ' + c.raw + ' technologies (' + Math.round(c.raw / 44 * 100) + '%)'; } } }
                     }
-                }
-            });
-        }
-        var radarCtx = document.getElementById('techCapabilityRadar');
-        if (radarCtx) {
-            new Chart(radarCtx, {
-                type: 'radar',
-                data: {
-                    labels: ['Real-Time', 'Scalability', 'AI/ML', 'Security', 'Search', 'Graph DB', 'Testing', 'Observability', 'Formal Verification'],
-                    datasets: [{
-                        label: 'Current Stack',
-                        data: [98, 95, 92, 90, 88, 85, 96, 82, 78],
-                        fill: true,
-                        backgroundColor: 'rgba(20,184,166,0.15)',
-                        borderColor: 'rgba(20,184,166,0.8)',
-                        pointBackgroundColor: 'rgba(20,184,166,1)',
-                        pointBorderColor: '#fff',
-                        borderWidth: 2,
-                        pointRadius: 4
-                    }, {
-                        label: 'Industry Average',
-                        data: [70, 75, 65, 72, 68, 40, 70, 60, 25],
-                        fill: true,
-                        backgroundColor: 'rgba(156,163,175,0.08)',
-                        borderColor: 'rgba(156,163,175,0.4)',
-                        borderWidth: 1,
-                        borderDash: [4, 4],
-                        pointRadius: 2
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 25, font: { size: 9 }, backdropColor: 'transparent' }, grid: { color: gridColor }, angleLines: { color: gridColor }, pointLabels: { font: { size: 9, weight: '500' } } } },
-                    plugins: {
-                        legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, font: { size: 10 } } },
-                        tooltip: { backgroundColor: 'rgba(17,24,39,0.9)', padding: 10, cornerRadius: 8 }
+                });
+            }
+            var radarCtx = document.getElementById('techCapabilityRadar');
+            if (radarCtx) {
+                new Chart(radarCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Real-Time', 'Scalability', 'AI/ML', 'Security', 'Search', 'Graph DB', 'Testing', 'Observability', 'Formal Verification'],
+                        datasets: [{
+                            label: 'Current Stack',
+                            data: [98, 95, 92, 90, 88, 85, 96, 82, 78],
+                            fill: true,
+                            backgroundColor: 'rgba(20,184,166,0.15)',
+                            borderColor: 'rgba(20,184,166,0.8)',
+                            pointBackgroundColor: 'rgba(20,184,166,1)',
+                            pointBorderColor: '#fff',
+                            borderWidth: 2,
+                            pointRadius: 4
+                        }, {
+                            label: 'Industry Average',
+                            data: [70, 75, 65, 72, 68, 40, 70, 60, 25],
+                            fill: true,
+                            backgroundColor: 'rgba(156,163,175,0.08)',
+                            borderColor: 'rgba(156,163,175,0.4)',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 2
+                        }]
                     },
-                    animation: { duration: 1200 }
-                }
-            });
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 25, font: { size: 9 }, backdropColor: 'transparent' }, grid: { color: gridColor }, angleLines: { color: gridColor }, pointLabels: { font: { size: 9, weight: '500' } } } },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, font: { size: 10 } } },
+                            tooltip: { backgroundColor: 'rgba(17,24,39,0.9)', padding: 10, cornerRadius: 8 }
+                        },
+                        animation: { duration: 1200 }
+                    }
+                });
+            }
         }
-    }
-    window.addEventListener('init-tech-charts', initTechCharts);
-})();
+        window.addEventListener('init-tech-charts', initTechCharts);
+    })();
 </script>
 {% endblock content %}
