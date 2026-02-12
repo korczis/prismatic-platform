@@ -542,36 +542,41 @@ defmodule Prismatic.OSINT.SourcesLoader do
   defp get_or_create_adapter do
     config = Application.get_env(:prismatic, :meilisearch, [])
 
-    adapter =
-      PrismaticStorageMeilisearch.new(
-        host: Keyword.get(config, :host, "http://localhost:7700"),
-        api_key: Keyword.get(config, :api_key),
-        index_name: @index_name,
-        primary_key: "id",
-        searchable_attributes: [
-          "source_name",
-          "category_name",
-          "subcategory_name",
-          "country_name",
-          "content"
-        ],
-        filterable_attributes: [
-          "country_code",
-          "category_id",
-          "subcategory_id",
-          "application_id",
-          "status",
-          "access_level",
-          "reliability",
-          "data_formats"
-        ],
-        sortable_attributes: ["country_code", "category_id", "indexed_at"]
-      )
+    # Pass validate: false since check_meilisearch_health handles retries
+    case PrismaticStorageMeilisearch.new(
+           host: Keyword.get(config, :host, "http://localhost:7700"),
+           api_key: Keyword.get(config, :api_key),
+           index_name: @index_name,
+           primary_key: "id",
+           searchable_attributes: [
+             "source_name",
+             "category_name",
+             "subcategory_name",
+             "country_name",
+             "content"
+           ],
+           filterable_attributes: [
+             "country_code",
+             "category_id",
+             "subcategory_id",
+             "application_id",
+             "status",
+             "access_level",
+             "reliability",
+             "data_formats"
+           ],
+           sortable_attributes: ["country_code", "category_id", "indexed_at"],
+           validate: false
+         ) do
+      {:ok, adapter} ->
+        # Verify Meilisearch connection health before proceeding
+        case check_meilisearch_health(adapter, 3) do
+          :ok ->
+            {:ok, adapter}
 
-    # Verify Meilisearch connection health before proceeding
-    case check_meilisearch_health(adapter, 3) do
-      :ok ->
-        {:ok, adapter}
+          {:error, reason} ->
+            {:error, {:meilisearch_unavailable, reason}}
+        end
 
       {:error, reason} ->
         {:error, {:meilisearch_unavailable, reason}}
@@ -587,13 +592,13 @@ defmodule Prismatic.OSINT.SourcesLoader do
   end
 
   defp check_meilisearch_health(adapter, attempts, delay) do
-    # Try to get index stats as a health check
-    case PrismaticStorageMeilisearch.get_metrics(adapter) do
-      metrics when is_map(metrics) ->
+    # Use the /health endpoint directly instead of get_metrics
+    case PrismaticStorageMeilisearch.health() do
+      :ok ->
         Logger.info("[OSINT Sources] Meilisearch connection healthy")
         :ok
 
-      {:error, %Req.TransportError{reason: reason}} when attempts > 1 ->
+      {:error, reason} when attempts > 1 ->
         attempt_num = 4 - attempts
 
         Logger.warning("""
@@ -601,35 +606,6 @@ defmodule Prismatic.OSINT.SourcesLoader do
         Retrying in #{delay}ms...
         """)
 
-        # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
-        receive do
-          :retry_now ->
-            check_meilisearch_health(adapter, attempts - 1, delay * 2)
-        after
-          delay ->
-            check_meilisearch_health(adapter, attempts - 1, delay * 2)
-        end
-
-      {:error, %Req.TransportError{reason: reason}} ->
-        Logger.error("""
-        [OSINT Sources] Meilisearch unavailable after 3 attempts: #{inspect(reason)}
-        Possible causes:
-        - Meilisearch service not running (start with: meilisearch)
-        - Incorrect host configuration (current: #{adapter.host})
-        - Network connectivity issues
-        """)
-
-        {:error, reason}
-
-      {:error, reason} when attempts > 1 ->
-        attempt_num = 4 - attempts
-
-        Logger.warning("""
-        [OSINT Sources] Meilisearch health check failed (attempt #{attempt_num}/3): #{inspect(reason)}
-        Retrying in #{delay}ms...
-        """)
-
-        # ARCHER SUPREME FIX: Use receive/after instead of blocking sleep
         receive do
           :retry_now ->
             check_meilisearch_health(adapter, attempts - 1, delay * 2)
@@ -639,18 +615,17 @@ defmodule Prismatic.OSINT.SourcesLoader do
         end
 
       {:error, reason} ->
-        Logger.error(
-          "[OSINT Sources] Meilisearch health check failed after 3 attempts: #{inspect(reason)}"
-        )
+        host = get_in(adapter, [:config, :base_url]) || "unknown"
+
+        Logger.error("""
+        [OSINT Sources] Meilisearch unavailable after 3 attempts: #{inspect(reason)}
+        Possible causes:
+        - Meilisearch service not running (start with: meilisearch)
+        - Incorrect host configuration (current: #{host})
+        - Network connectivity issues
+        """)
 
         {:error, reason}
-
-      unexpected ->
-        Logger.error(
-          "[OSINT Sources] Meilisearch health check returned unexpected result: #{inspect(unexpected)}"
-        )
-
-        {:error, {:unexpected_response, unexpected}}
     end
   end
 
