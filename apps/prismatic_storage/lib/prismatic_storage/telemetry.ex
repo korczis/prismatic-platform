@@ -445,9 +445,9 @@ defmodule PrismaticStorage.Telemetry do
     require Logger
 
     Logger.info("Storage operation completed",
-      adapter: metadata.adapter,
-      operation: metadata.operation,
-      key: inspect(metadata.key),
+      adapter: Map.get(metadata, :adapter, :unknown),
+      operation: Map.get(metadata, :operation, :unknown),
+      key: metadata |> Map.get(:key, :unknown) |> inspect(),
       duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond)
     )
   end
@@ -461,11 +461,11 @@ defmodule PrismaticStorage.Telemetry do
     require Logger
 
     Logger.error("Storage operation failed",
-      adapter: metadata.adapter,
-      operation: metadata.operation,
-      key: inspect(metadata.key),
+      adapter: Map.get(metadata, :adapter, :unknown),
+      operation: Map.get(metadata, :operation, :unknown),
+      key: metadata |> Map.get(:key, :unknown) |> inspect(),
       duration_ms: System.convert_time_unit(measurements.duration, :native, :millisecond),
-      error: inspect(metadata.reason)
+      error: metadata |> Map.get(:reason, :unknown) |> inspect()
     )
   end
 

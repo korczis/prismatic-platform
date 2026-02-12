@@ -15,6 +15,8 @@ defmodule PrismaticWeb.Billing do
   alias PrismaticWeb.Billing.Subscription
   alias PrismaticWeb.Repo
 
+  require Logger
+
   # ARCHER SUPREME SECURITY: Secure billing status validation
   alias PrismaticWeb.Security.BillingStatusValidator
 
@@ -144,7 +146,7 @@ defmodule PrismaticWeb.Billing do
   def list_active_subscriptions do
     Subscription
     |> where([s], s.status in ["trialing", "active"])
-    |> Repo.all()
+    |> safe_repo_all()
   end
 
   @doc """
@@ -161,7 +163,7 @@ defmodule PrismaticWeb.Billing do
     |> where([s], s.status == "trialing")
     |> where([s], s.trial_end >= ^now)
     |> where([s], s.trial_end <= ^cutoff_date)
-    |> Repo.all()
+    |> safe_repo_all()
   end
 
   @doc """
@@ -171,7 +173,7 @@ defmodule PrismaticWeb.Billing do
   def list_subscriptions_with_payment_issues do
     Subscription
     |> where([s], s.status in ["past_due", "incomplete"])
-    |> Repo.all()
+    |> safe_repo_all()
   end
 
   @doc """
@@ -540,5 +542,19 @@ defmodule PrismaticWeb.Billing do
       true ->
         false
     end
+  end
+
+  # Safely queries the repo, returning [] if the table doesn't exist.
+  # This prevents periodic workers from crashing when migrations haven't run.
+  defp safe_repo_all(queryable) do
+    Repo.all(queryable)
+  rescue
+    e in Postgrex.Error ->
+      if e.postgres[:code] == :undefined_table do
+        Logger.warning("[Billing] Table does not exist, returning empty list. Run migrations.")
+        []
+      else
+        reraise e, __STACKTRACE__
+      end
   end
 end

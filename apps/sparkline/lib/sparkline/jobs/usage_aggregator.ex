@@ -75,12 +75,19 @@ defmodule Sparkline.Jobs.UsageAggregator do
   end
 
   defp get_active_workspaces do
-    # Placeholder query - needs actual implementation
     from(w in "workspaces",
       where: is_nil(w.archived_at),
       select: %{id: w.id}
     )
     |> Sparkline.Repo.all()
+  rescue
+    e in Postgrex.Error ->
+      if e.postgres[:code] == :undefined_table do
+        Logger.warning("[UsageAggregator] workspaces table does not exist, skipping")
+        []
+      else
+        reraise e, __STACKTRACE__
+      end
   end
 
   defp aggregate_workspace_usage(workspace, billing_period) do
