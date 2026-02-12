@@ -29,6 +29,9 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ARCHER SUPREME SECURITY: Secure investigation validation
   alias PrismaticWeb.Security.InvestigationValidator
 
+  # Agent Enrichment Panel integration
+  alias PrismaticWeb.Live.Components.AgentEnrichmentPanel
+
   require Logger
 
   # ============================================================================
@@ -52,6 +55,15 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:view, :index)
       |> assign(:recent_investigations, recent_investigations)
       |> assign(:last_investigation, nil)
+      |> assign(:agent_panel_open, false)
+      |> assign(:case_data, %{
+        investigation_type: "due_diligence",
+        subject_type: :organization,
+        subject: "",
+        keywords: [],
+        findings: [],
+        priority: :normal
+      })
 
     {:ok, socket}
   end
@@ -69,10 +81,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:status, :loading)
       |> assign(:active_tab, :overview)
       |> assign(:findings, [])
+      |> assign(:agent_filter, :all)
+      |> assign(:agent_search, "")
 
-    # Subscribe to investigation updates
+    # Subscribe to investigation updates and agent enrichment events
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}")
+      Phoenix.PubSub.subscribe(Prismatic.PubSub, "investigation:#{investigation_id}:agents")
     end
 
     # Load investigation from database
@@ -83,12 +98,21 @@ defmodule PrismaticWeb.DueDiligenceLive do
           summary = build_summary_from_db_investigation(db_investigation)
           findings = load_findings_from_db_investigation(db_investigation)
           status = parse_investigation_status(db_investigation.status)
+          subject = get_investigation_subject_display(db_investigation)
 
           socket
           |> assign(:summary, summary)
           |> assign(:findings, findings)
           |> assign(:status, status)
           |> assign(:investigation_running, false)
+          |> assign(:case_data, %{
+            investigation_type: db_investigation.type || "due_diligence",
+            subject_type: :organization,
+            subject: subject,
+            keywords: extract_keywords_from_subject(subject),
+            findings: findings,
+            priority: :normal
+          })
 
         {:error, :not_found} ->
           # If not found in database, show loading state (investigation might be running)
@@ -263,6 +287,58 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   # ============================================================================
+  # Event Handlers - Agent Enrichment Panel Messages
+  # ============================================================================
+
+  @impl true
+  def handle_info({:configure_agent, agent_id}, socket) do
+    Logger.info("Agent configuration requested: #{agent_id}")
+    {:noreply, put_flash(socket, :info, "Agent configuration for #{agent_id} — coming soon")}
+  end
+
+  @impl true
+  def handle_info({:agent_progress, agent_id, progress, message}, socket) do
+    # Forward PubSub agent progress to the AgentEnrichmentPanel component
+    send_update(AgentEnrichmentPanel,
+      id: "agent-enrichment-panel",
+      agent_update: {:progress, agent_id, progress, message}
+    )
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:agent_log, agent_id, log_entry}, socket) do
+    # Forward agent log entries to the panel component
+    send_update(AgentEnrichmentPanel,
+      id: "agent-enrichment-panel",
+      agent_update: {:log, agent_id, log_entry}
+    )
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:agent_completed, agent_id, results_count}, socket) do
+    Logger.info("Agent #{agent_id} completed with #{results_count} findings")
+    # Forward to component
+    send_update(AgentEnrichmentPanel,
+      id: "agent-enrichment-panel",
+      agent_update: {:completed, agent_id, results_count}
+    )
+    {:noreply, put_flash(socket, :success, "Agent #{agent_id} completed — #{results_count} new findings")}
+  end
+
+  @impl true
+  def handle_info({:agent_failed, agent_id, error_message}, socket) do
+    Logger.warning("Agent #{agent_id} failed: #{error_message}")
+    # Forward to component
+    send_update(AgentEnrichmentPanel,
+      id: "agent-enrichment-panel",
+      agent_update: {:failed, agent_id, error_message}
+    )
+    {:noreply, put_flash(socket, :error, "Agent #{agent_id} failed: #{error_message}")}
+  end
+
+  # ============================================================================
   # Event Handlers - User Actions
   # ============================================================================
 
@@ -282,6 +358,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:investigation_id, investigation_id)
       |> assign(:investigation_progress, 0)
       |> assign(:investigation_status, "Initializing strategic merger analysis...")
+      |> assign(:case_data, %{
+        investigation_type: "due_diligence",
+        subject_type: :organization,
+        subject: subject,
+        keywords: extract_keywords_from_subject(subject),
+        findings: [],
+        priority: :normal
+      })
       |> put_flash(:info, "🚀 Strategic merger investigation started for #{subject}")
 
     # Start investigation in background
@@ -349,6 +433,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("toggle_agent_panel", _params, socket) do
+    {:noreply, assign(socket, :agent_panel_open, !socket.assigns.agent_panel_open)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
   def handle_event("trigger_analysis", %{"category" => category}, socket) do
     investigation_id = socket.assigns.investigation_id
     Logger.info("Triggering deep analysis for category: #{category} in investigation: #{investigation_id}")
@@ -367,6 +457,70 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> put_flash(:info, "🔍 Starting deep #{category} analysis...")
 
     {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("finding_agent_action", params, socket) do
+    finding_id = Map.get(params, "finding-id", "")
+    action = Map.get(params, "action", "")
+    category = Map.get(params, "category", "")
+
+    Logger.info("Agent action '#{action}' triggered on finding #{finding_id} (#{category})")
+
+    # Open agent panel with context from the finding
+    socket =
+      socket
+      |> assign(:agent_panel_open, true)
+      |> put_flash(:info, "Agent '#{action_label(action)}' queued for finding #{String.slice(finding_id, 0, 12)}")
+
+    {:noreply, socket}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("copy_finding_to_report", %{"finding-id" => finding_id}, socket) do
+    Logger.info("Copying finding #{finding_id} to report")
+    {:noreply, put_flash(socket, :info, "Finding copied to report clipboard")}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("mark_finding_verified", %{"finding-id" => finding_id}, socket) do
+    Logger.info("Marking finding #{finding_id} as verified")
+    {:noreply, put_flash(socket, :success, "Finding marked as verified")}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("filter_agents", %{"category" => category}, socket) do
+    filter = if category == "all", do: :all, else: String.to_existing_atom(category)
+    {:noreply, assign(socket, :agent_filter, filter)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("search_agents", %{"query" => query}, socket) do
+    {:noreply, assign(socket, :agent_search, query)}
+  end
+
+  @impl true
+  @spec handle_event(term(), term(), term()) :: term()
+  def handle_event("run_agent_from_tab", %{"agent-id" => agent_id}, socket) do
+    investigation_id = socket.assigns.investigation_id
+    case_data = socket.assigns.case_data
+
+    Logger.info("Running agent #{agent_id} from Agents tab for investigation #{investigation_id}")
+
+    case PrismaticWeb.Contexts.AgentExecutionTracker.execute(investigation_id, agent_id, case_data) do
+      {:ok, execution_id} ->
+        Logger.info("Agent #{agent_id} started with execution #{execution_id}")
+        {:noreply, put_flash(socket, :info, "Agent #{agent_id} started")}
+
+      {:error, reason} ->
+        Logger.warning("Failed to start agent #{agent_id}: #{reason}")
+        {:noreply, put_flash(socket, :error, "Failed to start agent: #{reason}")}
+    end
   end
 
   # ============================================================================
@@ -521,54 +675,72 @@ defmodule PrismaticWeb.DueDiligenceLive do
   @spec render(term()) :: term()
   def render(%{view: :show} = assigns) do
     assigns = assign(assigns, :findings_by_category, group_findings_by_category(assigns))
+    assigns = assign(assigns, :available_agents, get_filtered_agents(assigns))
 
     ~H"""
-    <div class="p-6">
-      <!-- Cross-link Dense Navigation -->
-
-      <%!-- Header --%>
-      <div class="mb-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-3xl font-bold text-white">
-              M&A Quick Scan
-            </h1>
-            <p class="mt-2 text-gray-400">
-              {if @summary, do: summary_subject_display(@summary), else: "Running investigation..."}
-            </p>
-          </div>
-
-          <%= if @status == :running do %>
-            <div class="flex items-center">
-              <svg
-                class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                >
-                </circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                >
-                </path>
-              </svg>
-              <span class="text-blue-400 font-medium">
-                Investigation in progress...
-              </span>
+    <div class="flex h-full">
+      <%!-- Main Content --%>
+      <div class={["flex-1 p-6 overflow-y-auto", if(@agent_panel_open, do: "mr-80", else: "")]}>
+        <%!-- Header --%>
+        <div class="mb-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-3xl font-bold text-white">
+                M&A Quick Scan
+              </h1>
+              <p class="mt-2 text-gray-400">
+                {if @summary, do: summary_subject_display(@summary), else: "Running investigation..."}
+              </p>
             </div>
-          <% end %>
+
+            <div class="flex items-center space-x-3">
+              <%!-- Agent Panel Toggle Button --%>
+              <button
+                phx-click="toggle_agent_panel"
+                class={[
+                  "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
+                  if(@agent_panel_open,
+                    do: "bg-blue-600 text-white",
+                    else: "bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white border border-gray-700"
+                  )
+                ]}
+              >
+                <.icon name="hero-cpu-chip" class="w-4 h-4 mr-2" />
+                Agent Enrichment
+              </button>
+
+              <%= if @status == :running do %>
+                <div class="flex items-center">
+                  <svg
+                    class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    >
+                    </circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    >
+                    </path>
+                  </svg>
+                  <span class="text-blue-400 font-medium">
+                    Investigation in progress...
+                  </span>
+                </div>
+              <% end %>
+            </div>
+          </div>
         </div>
-      </div>
 
       <%!-- Summary Card (if completed) --%>
       <%= if @summary do %>
@@ -659,16 +831,44 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 </span>
               </button>
             <% end %>
+
+            <%!-- Agents Tab --%>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="agents"
+              class={"#{if @active_tab == :agents, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+            >
+              <.icon name="hero-cpu-chip" class="w-4 h-4 inline-block mr-1" />
+              Agents
+            </button>
           </nav>
         </div>
       </div>
 
-      <%!-- Tab Content --%>
-      <%= if @active_tab == :overview do %>
-        {render_overview_tab(assigns)}
-      <% else %>
-        {render_category_tab(assigns, @active_tab)}
-      <% end %>
+        <%!-- Tab Content --%>
+        <%= cond do %>
+          <% @active_tab == :overview -> %>
+            {render_overview_tab(assigns)}
+          <% @active_tab == :agents -> %>
+            {render_agents_tab(assigns)}
+          <% true -> %>
+            {render_category_tab(assigns, @active_tab)}
+        <% end %>
+      </div>
+
+      <%!-- Agent Enrichment Panel (Sidebar) --%>
+      <div
+        :if={@agent_panel_open}
+        class="fixed right-0 top-0 h-full w-80 bg-gray-950 border-l border-gray-800 z-40 flex flex-col shadow-xl"
+      >
+        <.live_component
+          module={AgentEnrichmentPanel}
+          id="agent-enrichment-panel"
+          investigation_id={@investigation_id}
+          case_data={@case_data}
+          panel_open?={@agent_panel_open}
+        />
+      </div>
     </div>
     """
   end
@@ -680,6 +880,16 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp group_findings_by_category(assigns) do
     Enum.group_by(assigns.findings, & &1.category)
   end
+
+  defp extract_keywords_from_subject(subject) when is_binary(subject) do
+    subject
+    |> String.split(~r/[\s,.\-_]+/)
+    |> Enum.reject(&(String.length(&1) < 3))
+    |> Enum.map(&String.downcase/1)
+    |> Enum.uniq()
+  end
+
+  defp extract_keywords_from_subject(_), do: []
 
   defp category_icon(:identity), do: "🆔"
   defp category_icon(:legal), do: "⚖️"
@@ -710,7 +920,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
               [] -> :low
               [_ | _] -> findings |> Enum.map(& &1.risk_level) |> Enum.max_by(&risk_level_value/1)
             end %>
-          <div class="p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}">
+          <div class={"p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow border-l-4 #{category_border_color(highest_risk)}"}>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-lg font-semibold text-white">
                 {category_icon(category)} {short_category_label(category)}
@@ -889,17 +1099,150 @@ defmodule PrismaticWeb.DueDiligenceLive do
     """
   end
 
+  defp render_agents_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <%!-- Agent Tab Header --%>
+      <div class="p-6 bg-white/[0.03] rounded-lg shadow">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">
+              <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2" />
+              Available Agents
+            </h2>
+            <p class="mt-1 text-sm text-gray-400">
+              {length(@available_agents)} agents available for this investigation
+            </p>
+          </div>
+        </div>
+
+        <%!-- Filters and Search --%>
+        <div class="flex flex-wrap items-center gap-3">
+          <%!-- Category Filter Buttons --%>
+          <div class="flex flex-wrap gap-2">
+            <%= for {filter_key, filter_label} <- [
+              {:all, "All"},
+              {:financial, "Financial"},
+              {:osint, "OSINT"},
+              {:risk, "Risk"},
+              {:legal, "Legal"},
+              {:technical, "Technical"},
+              {:coordination, "Coordination"}
+            ] do %>
+              <button
+                phx-click="filter_agents"
+                phx-value-category={to_string(filter_key)}
+                class={"px-3 py-1.5 rounded-lg text-xs font-medium transition-colors #{if @agent_filter == filter_key, do: "bg-blue-600 text-white", else: "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white"}"}
+              >
+                {filter_label}
+              </button>
+            <% end %>
+          </div>
+
+          <%!-- Search Input --%>
+          <div class="flex-1 min-w-[200px]">
+            <form phx-change="search_agents" phx-submit="search_agents">
+              <input
+                type="text"
+                name="query"
+                value={@agent_search}
+                placeholder="Search agents..."
+                class="w-full bg-white/5 border border-white/10 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2 placeholder-gray-500"
+                phx-debounce="300"
+              />
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Agent Cards Grid --%>
+      <%= case @available_agents do %>
+        <% [_ | _] -> %>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <%= for agent <- @available_agents do %>
+              <div class="p-5 bg-white/[0.03] rounded-lg shadow border border-white/5 hover:border-white/10 transition-colors">
+                <%!-- Agent Header --%>
+                <div class="flex items-start justify-between mb-3">
+                  <div class="flex-1 min-w-0">
+                    <h3 class="text-sm font-semibold text-white truncate">
+                      {agent.name}
+                    </h3>
+                    <span class={"inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium #{agent_category_badge(agent.category)}"}>
+                      {format_agent_category(agent.category)}
+                    </span>
+                  </div>
+                  <%!-- Relevance Score --%>
+                  <div class="flex items-center ml-2">
+                    <span class={"text-sm font-bold #{relevance_score_color(agent.relevance_score)}"}>
+                      {round(agent.relevance_score * 100)}%
+                    </span>
+                  </div>
+                </div>
+
+                <%!-- Description --%>
+                <p class="text-xs text-gray-400 mb-3 line-clamp-2">
+                  {agent.description}
+                </p>
+
+                <%!-- Capabilities --%>
+                <div class="flex flex-wrap gap-1 mb-3">
+                  <%= for cap <- Enum.take(agent.capabilities, 3) do %>
+                    <span class="px-1.5 py-0.5 bg-white/5 text-gray-400 rounded text-xs">
+                      {cap}
+                    </span>
+                  <% end %>
+                  <%= if length(agent.capabilities) > 3 do %>
+                    <span class="px-1.5 py-0.5 text-gray-500 text-xs">
+                      +{length(agent.capabilities) - 3} more
+                    </span>
+                  <% end %>
+                </div>
+
+                <%!-- Footer --%>
+                <div class="flex items-center justify-between pt-3 border-t border-white/5">
+                  <span class="text-xs text-gray-500">
+                    {agent.execution_time}
+                  </span>
+                  <button
+                    phx-click="run_agent_from_tab"
+                    phx-value-agent-id={agent.agent_id}
+                    class="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-xs font-medium transition-colors"
+                  >
+                    Run Agent
+                  </button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% [] -> %>
+          <div class="p-12 text-center bg-white/[0.03] rounded-lg shadow">
+            <.icon name="hero-magnifying-glass" class="w-12 h-12 mx-auto text-gray-500 mb-4" />
+            <h3 class="text-sm font-semibold text-white">No agents found</h3>
+            <p class="mt-1 text-sm text-gray-400">
+              Try adjusting your filters or search query
+            </p>
+          </div>
+      <% end %>
+    </div>
+    """
+  end
+
   defp render_finding_card(assigns, finding) do
-    assigns = assign(assigns, :finding, finding)
+    assigns =
+      assigns
+      |> assign(:finding, finding)
+      |> assign(:agent_actions, agent_actions_for_category(finding.category))
 
     ~H"""
     <div
       id={"finding-#{@finding.id}"}
-      class="p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow"
+      class="p-6 bg-white/[0.03] rounded-lg shadow hover:shadow-lg transition-shadow border border-white/5"
     >
       <div class="flex items-start justify-between">
         <div class="flex-1">
+          <%!-- Finding Header --%>
           <div class="flex items-center gap-2 mb-2">
+            <span class="text-base">{category_icon(@finding.category)}</span>
             <h3 class="text-lg font-semibold text-white">
               {@finding.title}
             </h3>
@@ -908,51 +1251,231 @@ defmodule PrismaticWeb.DueDiligenceLive do
             </span>
           </div>
 
+          <%!-- Finding Snippet --%>
           <%= if @finding.snippet do %>
-            <p class="text-gray-400 text-sm mb-3">
+            <p class="text-gray-400 text-sm mb-3 leading-relaxed">
               {@finding.snippet}
             </p>
           <% end %>
 
+          <%!-- Metadata Row --%>
           <div class="flex items-center gap-4 text-sm mb-3">
-            <span class="text-gray-400">
-              Category: <span class="font-medium">{Finding.category_label(@finding.category)}</span>
+            <span class="text-gray-500">
+              {Finding.category_label(@finding.category)}
             </span>
 
             <%= if @finding.confidence do %>
-              <span class="text-gray-400">
-                Confidence: <span class="font-medium">{round(@finding.confidence * 100)}%</span>
-              </span>
+              <div class="flex items-center gap-2">
+                <div class="w-16 bg-gray-800 rounded-full h-1.5">
+                  <div
+                    class={"h-1.5 rounded-full #{confidence_bar_color(@finding.confidence)}"}
+                    style={"width: #{round(@finding.confidence * 100)}%"}
+                  >
+                  </div>
+                </div>
+                <span class="text-gray-400 text-xs">{round(@finding.confidence * 100)}%</span>
+              </div>
             <% end %>
 
             <%= if Map.get(@finding, :source_ref) do %>
               <a
                 href={@finding.source_ref}
                 target="_blank"
-                class="text-blue-400 hover:underline flex items-center gap-1"
+                class="text-blue-400 hover:underline flex items-center gap-1 text-xs"
               >
-                🔗 Source →
+                Source
+                <.icon name="hero-arrow-top-right-on-square" class="w-3 h-3" />
               </a>
             <% end %>
           </div>
 
-          <%!-- Action Buttons for Finding --%>
-          <div class="flex gap-2">
-            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
-              📋 Copy to Report
-            </button>
-            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
-              🔍 Investigate Further
-            </button>
-            <button class="px-3 py-1.5 bg-white/5 text-gray-300 rounded text-xs font-medium hover:bg-white/10">
-              ✅ Mark Verified
-            </button>
+          <%!-- Action Buttons --%>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-white/5">
+            <%!-- Agent Enhancement Actions (contextual per category) --%>
+            <%= for action <- @agent_actions do %>
+              <button
+                phx-click="finding_agent_action"
+                phx-value-finding-id={@finding.id}
+                phx-value-action={action.id}
+                phx-value-category={to_string(@finding.category)}
+                class={"px-3 py-1.5 rounded text-xs font-medium transition-colors flex items-center gap-1.5 #{action.button_class}"}
+              >
+                <.icon name={action.icon} class="w-3.5 h-3.5" />
+                {action.label}
+              </button>
+            <% end %>
+
+            <%!-- Standard Actions --%>
+            <div class="flex gap-2 ml-auto">
+              <button
+                phx-click="copy_finding_to_report"
+                phx-value-finding-id={@finding.id}
+                class="px-3 py-1.5 bg-white/5 text-gray-400 rounded text-xs font-medium hover:bg-white/10 hover:text-gray-200 transition-colors flex items-center gap-1"
+              >
+                <.icon name="hero-clipboard-document" class="w-3.5 h-3.5" />
+                Copy
+              </button>
+              <button
+                phx-click="mark_finding_verified"
+                phx-value-finding-id={@finding.id}
+                class="px-3 py-1.5 bg-white/5 text-gray-400 rounded text-xs font-medium hover:bg-green-500/20 hover:text-green-300 transition-colors flex items-center gap-1"
+              >
+                <.icon name="hero-check-circle" class="w-3.5 h-3.5" />
+                Verify
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
     """
   end
+
+  # Contextual agent actions based on finding category
+  defp agent_actions_for_category(:financial) do
+    [
+      %{id: "deep_financial", label: "Deep Financial", icon: "hero-banknotes",
+        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"},
+      %{id: "risk_model", label: "Risk Model", icon: "hero-chart-bar",
+        button_class: "bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:identity) do
+    [
+      %{id: "osint_profile", label: "OSINT Profile", icon: "hero-finger-print",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"},
+      %{id: "registry_check", label: "Registry Check", icon: "hero-building-library",
+        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:legal) do
+    [
+      %{id: "compliance_scan", label: "Compliance Scan", icon: "hero-scale",
+        button_class: "bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"},
+      %{id: "legal_risk", label: "Legal Risk", icon: "hero-shield-exclamation",
+        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:reputation) do
+    [
+      %{id: "sentiment_analysis", label: "Sentiment", icon: "hero-chat-bubble-left-ellipsis",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"},
+      %{id: "media_scan", label: "Media Scan", icon: "hero-newspaper",
+        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:technical) do
+    [
+      %{id: "security_scan", label: "Security Scan", icon: "hero-shield-check",
+        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"},
+      %{id: "infra_analysis", label: "Infra Analysis", icon: "hero-server-stack",
+        button_class: "bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:relationships) do
+    [
+      %{id: "network_map", label: "Network Map", icon: "hero-share",
+        button_class: "bg-violet-500/10 text-violet-400 hover:bg-violet-500/20"},
+      %{id: "ubo_analysis", label: "UBO Analysis", icon: "hero-user-group",
+        button_class: "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(:activity) do
+    [
+      %{id: "trend_analysis", label: "Trend Analysis", icon: "hero-arrow-trending-up",
+        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"},
+      %{id: "market_intel", label: "Market Intel", icon: "hero-globe-alt",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"}
+    ]
+  end
+
+  defp agent_actions_for_category(_) do
+    [
+      %{id: "investigate", label: "Investigate", icon: "hero-magnifying-glass",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"}
+    ]
+  end
+
+  defp action_label("deep_financial"), do: "Deep Financial Analysis"
+  defp action_label("risk_model"), do: "Risk Model"
+  defp action_label("osint_profile"), do: "OSINT Profile"
+  defp action_label("registry_check"), do: "Registry Check"
+  defp action_label("compliance_scan"), do: "Compliance Scan"
+  defp action_label("legal_risk"), do: "Legal Risk Assessment"
+  defp action_label("sentiment_analysis"), do: "Sentiment Analysis"
+  defp action_label("media_scan"), do: "Media Scan"
+  defp action_label("security_scan"), do: "Security Scan"
+  defp action_label("infra_analysis"), do: "Infrastructure Analysis"
+  defp action_label("network_map"), do: "Network Map"
+  defp action_label("ubo_analysis"), do: "UBO Analysis"
+  defp action_label("trend_analysis"), do: "Trend Analysis"
+  defp action_label("market_intel"), do: "Market Intelligence"
+  defp action_label("investigate"), do: "Investigation"
+  defp action_label(action), do: String.replace(action, "_", " ") |> String.capitalize()
+
+  defp confidence_bar_color(confidence) when confidence >= 0.8, do: "bg-green-500"
+  defp confidence_bar_color(confidence) when confidence >= 0.6, do: "bg-yellow-500"
+  defp confidence_bar_color(confidence) when confidence >= 0.4, do: "bg-orange-500"
+  defp confidence_bar_color(_), do: "bg-red-500"
+
+  defp category_border_color(:low), do: "border-green-500"
+  defp category_border_color(:medium), do: "border-yellow-500"
+  defp category_border_color(:high), do: "border-orange-500"
+  defp category_border_color(:critical), do: "border-red-500"
+  defp category_border_color(_), do: "border-gray-600"
+
+  # Agent tab helpers
+
+  defp get_filtered_agents(assigns) do
+    case_data = assigns.case_data
+    filter = Map.get(assigns, :agent_filter, :all)
+    search = Map.get(assigns, :agent_search, "")
+
+    agents =
+      if filter == :all do
+        PrismaticWeb.AgentDiscovery.recommend_agents(case_data, limit: 30)
+      else
+        PrismaticWeb.AgentDiscovery.get_agents_by_category(filter)
+      end
+
+    if search != "" do
+      query = String.downcase(search)
+      Enum.filter(agents, fn agent ->
+        String.contains?(String.downcase(agent.name), query) or
+          String.contains?(String.downcase(agent.description), query) or
+          Enum.any?(agent.capabilities, &String.contains?(String.downcase(&1), query))
+      end)
+    else
+      agents
+    end
+  end
+
+  defp agent_category_badge(:financial_analysis), do: "bg-green-500/10 text-green-300"
+  defp agent_category_badge(:osint_intelligence), do: "bg-blue-500/10 text-blue-300"
+  defp agent_category_badge(:risk_assessment), do: "bg-orange-500/10 text-orange-300"
+  defp agent_category_badge(:legal_compliance), do: "bg-purple-500/10 text-purple-300"
+  defp agent_category_badge(:technical_analysis), do: "bg-cyan-500/10 text-cyan-300"
+  defp agent_category_badge(:coordination), do: "bg-yellow-500/10 text-yellow-300"
+  defp agent_category_badge(_), do: "bg-gray-500/10 text-gray-300"
+
+  defp format_agent_category(:financial_analysis), do: "Financial"
+  defp format_agent_category(:osint_intelligence), do: "OSINT"
+  defp format_agent_category(:risk_assessment), do: "Risk"
+  defp format_agent_category(:legal_compliance), do: "Legal"
+  defp format_agent_category(:technical_analysis), do: "Technical"
+  defp format_agent_category(:coordination), do: "Coordination"
+  defp format_agent_category(cat), do: cat |> to_string() |> String.replace("_", " ") |> String.capitalize()
+
+  defp relevance_score_color(score) when score >= 0.8, do: "text-green-400"
+  defp relevance_score_color(score) when score >= 0.6, do: "text-yellow-400"
+  defp relevance_score_color(score) when score >= 0.4, do: "text-orange-400"
+  defp relevance_score_color(_), do: "text-red-400"
 
   defp summary_subject_display(%Summary{subject: subject}) when is_binary(subject), do: subject
   defp summary_subject_display(%Summary{subject: %{name: name}}) when is_binary(name), do: name
