@@ -685,4 +685,52 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       {:ok, _summary} = HistoryManager.get_all_metrics_summary()
     end
   end
+
+  # Regression: enforce_buffer_limit/3 FunctionClauseError (production 2026-02-12)
+  # The ETS select with :"$$" returns [timestamp, entry] (flat list), not [{key, entry}].
+  # The old code tried to pattern match [{_key, entry}] which caused FunctionClauseError
+  # in a tight loop, crashing WarningAggregator self-healing cascade.
+  describe "enforce_buffer_limit regression" do
+    test "buffer enforcement works when entries exceed buffer_size" do
+      metric_name = :regression_buffer_limit_test
+
+      # Record multiple entries — since ETS key includes second-precision timestamp,
+      # entries within the same second overwrite each other in `:set` table.
+      # The key test is that no FunctionClauseError occurs during enforce_buffer_limit.
+      Enum.each(1..50, fn i ->
+        result = HistoryManager.record_metric(metric_name, i * 1.0, %{index: i})
+        assert result == :ok, "record_metric failed on iteration #{i}"
+      end)
+
+      {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 100)
+      # At least 1 entry present (may be fewer than 50 due to same-second key collision)
+      assert length(history) >= 1
+    end
+
+    test "buffer limit evicts oldest entries without FunctionClauseError" do
+      metric_name = :regression_eviction_test
+
+      # Directly test the internal buffer enforcement by inserting entries
+      # into ETS manually past the buffer limit, then recording one more
+      # which triggers enforce_buffer_limit.
+      ets_table = :metrics_history
+
+      # Insert entries with distinct second-precision timestamps
+      base_time = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      Enum.each(0..5, fn i ->
+        ts = DateTime.add(base_time, -100 + i, :second)
+        key = {metric_name, ts}
+        entry = %{timestamp: ts, value: i * 1.0, context: %{}}
+        :ets.insert(ets_table, {key, entry})
+      end)
+
+      # Now record via GenServer — this triggers enforce_buffer_limit internally.
+      # If the bug is present, this would crash with FunctionClauseError.
+      assert :ok == HistoryManager.record_metric(metric_name, 999.0, %{trigger: true})
+
+      {:ok, history} = HistoryManager.get_recent_history(metric_name, limit: 100)
+      assert length(history) > 0
+    end
+  end
 end

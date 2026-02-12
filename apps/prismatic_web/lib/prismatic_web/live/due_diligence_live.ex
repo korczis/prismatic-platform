@@ -29,8 +29,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # ARCHER SUPREME SECURITY: Secure investigation validation
   alias PrismaticWeb.Security.InvestigationValidator
 
-  # Agent Enrichment Panel integration
+  # Agent Enrichment components
+  alias PrismaticWeb.Contexts.AgentResultsIntegrator
   alias PrismaticWeb.Live.Components.AgentEnrichmentPanel
+  alias PrismaticWeb.Live.Components.AgentExecutionMonitor
 
   require Logger
 
@@ -83,6 +85,8 @@ defmodule PrismaticWeb.DueDiligenceLive do
       |> assign(:findings, [])
       |> assign(:agent_filter, :all)
       |> assign(:agent_search, "")
+      |> assign(:monitored_agent, nil)
+      |> assign(:execution_history, [])
 
     # Subscribe to investigation updates and agent enrichment events
     if connected?(socket) do
@@ -297,45 +301,89 @@ defmodule PrismaticWeb.DueDiligenceLive do
   end
 
   @impl true
+  def handle_info({:close_execution_monitor, _agent_id}, socket) do
+    {:noreply, assign(socket, :monitored_agent, nil)}
+  end
+
+  @impl true
   def handle_info({:agent_progress, agent_id, progress, message}, socket) do
-    # Forward PubSub agent progress to the AgentEnrichmentPanel component
+    # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
       id: "agent-enrichment-panel",
       agent_update: {:progress, agent_id, progress, message}
     )
+    # Forward to execution monitor if active
+    maybe_forward_to_monitor(socket, agent_id, {:progress, agent_id, progress, message})
     {:noreply, socket}
   end
 
   @impl true
   def handle_info({:agent_log, agent_id, log_entry}, socket) do
-    # Forward agent log entries to the panel component
+    # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
       id: "agent-enrichment-panel",
       agent_update: {:log, agent_id, log_entry}
     )
+    # Forward to execution monitor if active
+    maybe_forward_to_monitor(socket, agent_id, {:log, agent_id, log_entry})
     {:noreply, socket}
   end
 
   @impl true
-  def handle_info({:agent_completed, agent_id, results_count}, socket) do
-    Logger.info("Agent #{agent_id} completed with #{results_count} findings")
-    # Forward to component
+  def handle_info({:agent_completed, agent_id, %{findings: new_findings} = execution_result}, socket) do
+    findings_count = execution_result.findings_count
+    duration_ms = execution_result.duration_ms
+    Logger.info("Agent #{agent_id} completed with #{findings_count} findings in #{duration_ms}ms")
+
+    # Merge agent findings into investigation findings
+    updated_findings =
+      AgentResultsIntegrator.merge_findings(socket.assigns.findings, new_findings)
+
+    # Store execution result in history
+    execution_history = Map.get(socket.assigns, :execution_history, [])
+    updated_history = [execution_result | execution_history]
+
+    # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
       id: "agent-enrichment-panel",
-      agent_update: {:completed, agent_id, results_count}
+      agent_update: {:completed, agent_id, findings_count}
     )
-    {:noreply, put_flash(socket, :success, "Agent #{agent_id} completed — #{results_count} new findings")}
+
+    # Forward to execution monitor if active
+    maybe_forward_to_monitor(socket, agent_id, {:completed, agent_id, findings_count})
+
+    socket =
+      socket
+      |> assign(:findings, updated_findings)
+      |> assign(:execution_history, updated_history)
+      |> put_flash(:success, "Agent #{agent_id} completed — #{findings_count} new findings integrated")
+
+    {:noreply, socket}
   end
 
   @impl true
-  def handle_info({:agent_failed, agent_id, error_message}, socket) do
+  def handle_info({:agent_failed, agent_id, %{error: error_message} = failure_result}, socket) do
     Logger.warning("Agent #{agent_id} failed: #{error_message}")
-    # Forward to component
+
+    # Store failure in execution history
+    execution_history = Map.get(socket.assigns, :execution_history, [])
+    updated_history = [failure_result | execution_history]
+
+    # Forward to sidebar panel
     send_update(AgentEnrichmentPanel,
       id: "agent-enrichment-panel",
       agent_update: {:failed, agent_id, error_message}
     )
-    {:noreply, put_flash(socket, :error, "Agent #{agent_id} failed: #{error_message}")}
+
+    # Forward to execution monitor if active
+    maybe_forward_to_monitor(socket, agent_id, {:failed, agent_id, error_message})
+
+    socket =
+      socket
+      |> assign(:execution_history, updated_history)
+      |> put_flash(:error, "Agent #{agent_id} failed: #{error_message}")
+
+    {:noreply, socket}
   end
 
   # ============================================================================
@@ -507,20 +555,18 @@ defmodule PrismaticWeb.DueDiligenceLive do
   @impl true
   @spec handle_event(term(), term(), term()) :: term()
   def handle_event("run_agent_from_tab", %{"agent-id" => agent_id}, socket) do
-    investigation_id = socket.assigns.investigation_id
-    case_data = socket.assigns.case_data
+    Logger.info("Opening execution monitor for agent #{agent_id}")
 
-    Logger.info("Running agent #{agent_id} from Agents tab for investigation #{investigation_id}")
+    # Resolve agent metadata for the monitor
+    agent =
+      case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
+        {:ok, agent} -> Map.put_new(agent, :id, agent.agent_id)
+        {:error, :not_found} ->
+          %{agent_id: agent_id, id: agent_id, name: agent_id,
+            description: "Agent", category: :unknown, execution_time: "30-60 minutes"}
+      end
 
-    case PrismaticWeb.Contexts.AgentExecutionTracker.execute(investigation_id, agent_id, case_data) do
-      {:ok, execution_id} ->
-        Logger.info("Agent #{agent_id} started with execution #{execution_id}")
-        {:noreply, put_flash(socket, :info, "Agent #{agent_id} started")}
-
-      {:error, reason} ->
-        Logger.warning("Failed to start agent #{agent_id}: #{reason}")
-        {:noreply, put_flash(socket, :error, "Failed to start agent: #{reason}")}
-    end
+    {:noreply, assign(socket, :monitored_agent, agent)}
   end
 
   # ============================================================================
@@ -1102,6 +1148,17 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp render_agents_tab(assigns) do
     ~H"""
     <div class="space-y-6">
+      <%!-- Execution Monitor (shown when agent selected) --%>
+      <div :if={@monitored_agent}>
+        <.live_component
+          module={AgentExecutionMonitor}
+          id="agent-execution-monitor"
+          investigation_id={@investigation_id}
+          agent={@monitored_agent}
+          case_data={@case_data}
+        />
+      </div>
+
       <%!-- Agent Tab Header --%>
       <div class="p-6 bg-white/[0.03] rounded-lg shadow">
         <div class="flex items-center justify-between mb-4">
@@ -1433,6 +1490,18 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp category_border_color(_), do: "border-gray-600"
 
   # Agent tab helpers
+
+  defp maybe_forward_to_monitor(socket, agent_id, update) do
+    case socket.assigns[:monitored_agent] do
+      %{agent_id: ^agent_id} ->
+        send_update(AgentExecutionMonitor,
+          id: "agent-execution-monitor",
+          agent_update: update
+        )
+      _ ->
+        :ok
+    end
+  end
 
   defp get_filtered_agents(assigns) do
     case_data = assigns.case_data

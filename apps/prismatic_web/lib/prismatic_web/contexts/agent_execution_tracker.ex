@@ -12,6 +12,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
   """
 
   alias PrismaticWeb.Contexts.AgentExecutionContext
+  alias PrismaticWeb.Contexts.AgentResultsIntegrator
 
   require Logger
 
@@ -81,6 +82,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
     focus_areas = get_in(exec_context, [:parameters, :focus_areas]) || []
     search_depth = get_in(exec_context, [:parameters, :search_depth]) || :standard
     gaps = get_in(exec_context, [:intelligence, :gaps]) || []
+    started_at = DateTime.utc_now() |> DateTime.truncate(:second)
 
     try do
       # Phase 1: Initialization (0-15%)
@@ -151,15 +153,23 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :completing, :info, "Finalizing execution")
       broadcast_progress(topic, agent_id, 95, "Writing results...")
       Process.sleep(300)
-      broadcast_log(topic, agent_id, :completing, :success, "Agent execution completed successfully")
 
-      broadcast_completion(topic, agent_id, execution_id, results_count)
+      # Generate structured findings via integrator
+      {:ok, execution_result} =
+        AgentResultsIntegrator.generate_results(exec_context, execution_id, started_at, results_count)
+
+      broadcast_log(topic, agent_id, :completing, :success, "Agent execution completed successfully")
+      broadcast_completion(topic, agent_id, execution_id, execution_result)
     rescue
       error ->
         error_message = Exception.message(error)
         Logger.error("Agent #{agent_id} execution failed: #{error_message}")
         broadcast_log(topic, agent_id, :completing, :error, "Execution failed: #{error_message}")
-        broadcast_failure(topic, agent_id, execution_id, error_message)
+
+        {:ok, failure_result} =
+          AgentResultsIntegrator.generate_failure(exec_context, execution_id, started_at, error_message)
+
+        broadcast_failure(topic, agent_id, execution_id, failure_result)
     end
   end
 
@@ -188,24 +198,29 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
     )
   end
 
-  defp broadcast_completion(topic, agent_id, execution_id, results_count) do
+  defp broadcast_completion(topic, agent_id, execution_id, execution_result) do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       topic,
-      {:agent_completed, agent_id, results_count}
+      {:agent_completed, agent_id, execution_result}
     )
 
-    Logger.info("Agent #{agent_id} (#{execution_id}) completed with #{results_count} findings")
+    Logger.info(
+      "Agent #{agent_id} (#{execution_id}) completed with " <>
+        "#{execution_result.findings_count} findings in #{execution_result.duration_ms}ms"
+    )
   end
 
-  defp broadcast_failure(topic, agent_id, execution_id, error_message) do
+  defp broadcast_failure(topic, agent_id, execution_id, failure_result) do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       topic,
-      {:agent_failed, agent_id, error_message}
+      {:agent_failed, agent_id, failure_result}
     )
 
-    Logger.warning("Agent #{agent_id} (#{execution_id}) failed: #{error_message}")
+    Logger.warning(
+      "Agent #{agent_id} (#{execution_id}) failed: #{failure_result.error}"
+    )
   end
 
   # ============================================================================

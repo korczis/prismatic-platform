@@ -715,14 +715,17 @@ defmodule PrismaticWeb.Metrics.HistoryManager do
       # Remove oldest entries
       entries_to_remove = current_count - buffer_size
 
+      # :"$$" returns bound variables as a flat list [timestamp, entry],
+      # NOT as [{key, entry}]. Sort by timestamp ($1) which is the same
+      # DateTime used in both the key and the entry.
       oldest_entries =
         state.ets_table
         |> :ets.select([{pattern, [], [:"$$"]}])
-        |> Enum.sort_by(fn [{_key, entry}] -> entry.timestamp end, {:asc, DateTime})
+        |> Enum.sort_by(fn [timestamp, _entry] -> timestamp end, {:asc, DateTime})
         |> Enum.take(entries_to_remove)
 
-      Enum.each(oldest_entries, fn [{key, _entry}] ->
-        :ets.delete(state.ets_table, key)
+      Enum.each(oldest_entries, fn [timestamp, _entry] ->
+        :ets.delete(state.ets_table, {metric_name, timestamp})
       end)
 
       Logger.debug("[HistoryManager] Removed #{entries_to_remove} old entries for #{metric_name}")
