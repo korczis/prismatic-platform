@@ -9,11 +9,14 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
   use PrismaticWeb.ConnCase, async: false
 
   import Ecto.Query
+  import Mox
 
   alias Prismatic.Hawkeye.Billing.EntitlementEnforcerMock
   alias Prismatic.Repo
   alias PrismaticVisitorIntelligence.Enrichment.IpInfoClientMock
   alias PrismaticVisitorIntelligence.Enrichment.IpIntelligence
+  alias PrismaticVisitorIntelligence.Schemas.VisitorEnrichment
+  alias PrismaticVisitorIntelligence.Schemas.VisitorSession
 
   describe "POST /api/beacon - Beacon Ingestion Flow" do
     test "successfully ingests beacon event and persists to database", %{conn: conn} do
@@ -421,10 +424,10 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
         ip_address: "192.168.1.1",
         user_agent: "Test Browser",
         first_seen_at: DateTime.utc_now(),
-        last_seen_at: DateTime.utc_now(),
+        last_activity_at: DateTime.utc_now(),
         page_views: 1,
-        total_time_spent: 30_000,
-        referrer: "https://google.com",
+        total_duration_ms: 30_000,
+        referrer_url: "https://google.com",
         metadata: %{
           "screen_resolution" => "1920x1080",
           "timezone" => "UTC"
@@ -448,29 +451,28 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           ip_address: "8.8.8.8",
           user_agent: "Test Browser",
           first_seen_at: DateTime.utc_now(),
-          last_seen_at: DateTime.utc_now()
+          last_activity_at: DateTime.utc_now()
         })
 
       enrichment = %VisitorEnrichment{
         session_id: session.session_id,
-        ip_address: "8.8.8.8",
-        enrichment_type: "ip_info",
-        provider: "ipinfo",
-        data: %{
+        enrichment_status: :completed,
+        providers_used: ["ipinfo"],
+        ip_data: %{
           "city" => "Mountain View",
           "region" => "California",
           "country" => "US",
           "org" => "Google LLC"
         },
         confidence_score: 0.95,
-        enriched_at: DateTime.utc_now()
+        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
       }
 
       {:ok, persisted} = Repo.insert(enrichment)
 
       assert persisted.id
       assert persisted.session_id == session.session_id
-      assert persisted.data["city"] == "Mountain View"
+      assert persisted.ip_data["city"] == "Mountain View"
       assert persisted.confidence_score == 0.95
     end
 
@@ -485,7 +487,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           ip_address: "10.0.0.1",
           user_agent: "Test",
           first_seen_at: DateTime.utc_now(),
-          last_seen_at: DateTime.utc_now(),
+          last_activity_at: DateTime.utc_now(),
           page_views: 1
         })
 
@@ -499,7 +501,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
             changeset =
               Ecto.Changeset.change(current, %{
                 page_views: current.page_views + 1,
-                last_seen_at: DateTime.utc_now()
+                last_activity_at: DateTime.utc_now()
               })
 
             Repo.update(changeset)
@@ -526,7 +528,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           ip_address: "10.0.0.1",
           user_agent: "Test",
           first_seen_at: DateTime.utc_now(),
-          last_seen_at: DateTime.utc_now()
+          last_activity_at: DateTime.utc_now()
         })
 
       # Attempt duplicate session_id
@@ -537,7 +539,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           ip_address: "10.0.0.2",
           user_agent: "Test",
           first_seen_at: DateTime.utc_now(),
-          last_seen_at: DateTime.utc_now()
+          last_activity_at: DateTime.utc_now()
         })
 
       assert {:error, changeset} = result
@@ -555,7 +557,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           ip_address: "10.0.0.#{rem(i, 256)}",
           user_agent: "Test Browser #{i}",
           first_seen_at: DateTime.utc_now(),
-          last_seen_at: DateTime.utc_now(),
+          last_activity_at: DateTime.utc_now(),
           page_views: i
         })
       end
@@ -751,7 +753,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
         ip_address: "10.0.0.1",
         user_agent: "Test",
         first_seen_at: DateTime.utc_now(),
-        last_seen_at: DateTime.utc_now()
+        last_activity_at: DateTime.utc_now()
       }
 
       # Should safely handle malicious input

@@ -93,9 +93,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> click(button("Refresh"))
       |> assert_has(css(".inline-flex", text: "Refresh"))
       # Verify flash message appears
-      |> assert_has(css("[role='alert']", text: "Dashboard refreshed successfully"),
-        timeout: @default_timeout
-      )
+      |> assert_has(css("[role='alert']", text: "Dashboard refreshed successfully"))
     end
   end
 
@@ -519,7 +517,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
   @doc """
   Simulates waiting for chart rendering.
   """
-  defp wait_for_chart_render(session, chart_id, _timeout \\ @chart_timeout) do
+  defp wait_for_chart_render(session, chart_id, _timeout \\ 5000) do
     assert_has(session, css("##{chart_id} canvas"))
   end
 

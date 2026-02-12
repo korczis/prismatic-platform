@@ -10,6 +10,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
 
   use PrismaticWeb.FeatureCase, async: false
 
+  import Ecto.Query
   import Wallaby.Browser
   import Wallaby.Query, except: [text: 1]
 
@@ -408,10 +409,8 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
         PrismaticWeb.TestRepo.insert!(%User{
           id: user.id,
           email: user.email,
-          password_hash: hash_password(user.password),
-          role: user.role,
-          permissions: user.permissions,
-          session_token: user.session_token
+          hashed_password: hash_password(user.password),
+          role: user.role
         })
 
       :memory ->

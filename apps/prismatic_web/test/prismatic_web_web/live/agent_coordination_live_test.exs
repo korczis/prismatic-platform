@@ -267,8 +267,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
     test "selects agent for details", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/agents/coordination")
 
+      valid_aid = @valid_agent_id
+
       with_mock PrismaticWeb.AgentCoordination,
-        get_agent_details: fn ^@valid_agent_id ->
+        get_agent_details: fn ^valid_aid ->
           %{
             id: @valid_agent_id,
             status: "active",
@@ -321,8 +323,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
     test "pauses task successfully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/agents/coordination")
 
+      valid_tid = @valid_task_id
+
       with_mock PrismaticWeb.AgentCoordination,
-        pause_task: fn ^@valid_task_id -> {:ok, %{id: @valid_task_id, status: "paused"}} end do
+        pause_task: fn ^valid_tid -> {:ok, %{id: @valid_task_id, status: "paused"}} end do
         render_hook(view, "pause_task", %{"task_id" => @valid_task_id})
         assert_patched(view, ~p"/agents/coordination")
         flash = assert_flash(view, :info, "Task #{@valid_task_id} paused successfully")
@@ -332,8 +336,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
     test "handles task pause failure", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/agents/coordination")
 
+      valid_tid = @valid_task_id
+
       with_mock PrismaticWeb.AgentCoordination,
-        pause_task: fn ^@valid_task_id -> {:error, "Task not found"} end do
+        pause_task: fn ^valid_tid -> {:error, "Task not found"} end do
         render_hook(view, "pause_task", %{"task_id" => @valid_task_id})
         assert_flash(view, :error, "Failed to pause task: Task not found")
       end
@@ -342,8 +348,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
     test "resumes task successfully", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/agents/coordination")
 
+      valid_tid = @valid_task_id
+
       with_mock PrismaticWeb.AgentCoordination,
-        resume_task: fn ^@valid_task_id -> {:ok, %{id: @valid_task_id, status: "running"}} end do
+        resume_task: fn ^valid_tid -> {:ok, %{id: @valid_task_id, status: "running"}} end do
         render_hook(view, "resume_task", %{"task_id" => @valid_task_id})
         assert_flash(view, :info, "Task #{@valid_task_id} resumed successfully")
       end
@@ -352,8 +360,10 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
     test "handles task resume failure", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/agents/coordination")
 
+      valid_tid = @valid_task_id
+
       with_mock PrismaticWeb.AgentCoordination,
-        resume_task: fn ^@valid_task_id -> {:error, "Cannot resume"} end do
+        resume_task: fn ^valid_tid -> {:error, "Cannot resume"} end do
         render_hook(view, "resume_task", %{"task_id" => @valid_task_id})
         assert_flash(view, :error, "Failed to resume task: Cannot resume")
       end
@@ -791,5 +801,17 @@ defmodule PrismaticWeb.AgentCoordinationLiveTest do
         timestamp: _
       })
     end
+  end
+
+  # Helper: assert_flash checks if a flash message is set on the view
+  defp assert_flash(view, level, expected_message) do
+    flash = Phoenix.LiveViewTest.render(view)
+    level_str = to_string(level)
+
+    assert flash =~ expected_message ||
+             (is_map(view.assigns[:flash]) && Map.get(view.assigns.flash, level_str) == expected_message),
+           "Expected flash #{level}: #{expected_message}"
+
+    expected_message
   end
 end

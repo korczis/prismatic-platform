@@ -227,7 +227,7 @@ defmodule PrismaticWeb.Tenants.TenantTest do
 
   describe "update_changeset/2" do
     setup do
-      tenant = insert(:tenant)
+      tenant = build_tenant()
       {:ok, tenant: tenant}
     end
 
@@ -267,7 +267,7 @@ defmodule PrismaticWeb.Tenants.TenantTest do
 
   describe "tier_changeset/2" do
     setup do
-      tenant = insert(:tenant, subscription_tier: :starter)
+      tenant = build_tenant(subscription_tier: :starter)
       {:ok, tenant: tenant}
     end
 
@@ -302,7 +302,7 @@ defmodule PrismaticWeb.Tenants.TenantTest do
 
   describe "lifecycle_changeset/3" do
     setup do
-      tenant = insert(:tenant, lifecycle_state: :trial)
+      tenant = build_tenant(lifecycle_state: :trial)
       {:ok, tenant: tenant}
     end
 
@@ -344,7 +344,7 @@ defmodule PrismaticWeb.Tenants.TenantTest do
 
   describe "usage_changeset/2" do
     setup do
-      tenant = insert(:tenant)
+      tenant = build_tenant()
       {:ok, tenant: tenant}
     end
 
@@ -516,5 +516,37 @@ defmodule PrismaticWeb.Tenants.TenantTest do
 
       refute Tenant.trial_expired?(tenant)
     end
+  end
+
+  # Helper to build a Tenant struct with defaults (replaces ExMachina insert/1,2)
+  defp build_tenant(overrides \\ []) do
+    overrides = Map.new(overrides)
+    unique = System.unique_integer([:positive])
+
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    defaults = %{
+      id: Ecto.UUID.generate(),
+      name: Map.get(overrides, :name, "Test Tenant #{unique}"),
+      slug: Map.get(overrides, :slug, "test-tenant-#{unique}"),
+      schema_name: Map.get(overrides, :schema_name, "tenant_test-tenant-#{unique}"),
+      contact_email: Map.get(overrides, :contact_email, "tenant#{unique}@example.com"),
+      subscription_tier: Map.get(overrides, :subscription_tier, :starter),
+      lifecycle_state: Map.get(overrides, :lifecycle_state, :trial),
+      trial_started_at: Map.get(overrides, :trial_started_at, now),
+      trial_ends_at: Map.get(overrides, :trial_ends_at, DateTime.add(now, 14, :day)),
+      max_users: Map.get(overrides, :max_users, 5),
+      max_cases: Map.get(overrides, :max_cases, 100),
+      max_storage_bytes: Map.get(overrides, :max_storage_bytes, 1_073_741_824),
+      api_rate_limit: Map.get(overrides, :api_rate_limit, 1000),
+      current_users: Map.get(overrides, :current_users, 0),
+      current_cases: Map.get(overrides, :current_cases, 0),
+      current_storage_bytes: Map.get(overrides, :current_storage_bytes, 0),
+      features: Map.get(overrides, :features, %{"investigations" => true, "audit_logs" => true}),
+      inserted_at: now,
+      updated_at: now
+    }
+
+    struct(Tenant, defaults)
   end
 end

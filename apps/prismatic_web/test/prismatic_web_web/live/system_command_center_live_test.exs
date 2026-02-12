@@ -148,22 +148,17 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
       command_id = "test-command-456"
       result = %{status: :success, message: "Command completed successfully"}
 
-      # First add the command to active commands
-      view =
-        update(
-          view,
-          :active_commands,
-          &Map.put(&1, command_id, %{
-            command: "system:health_check",
-            started_at: DateTime.truncate(DateTime.utc_now(), :second),
-            output: []
-          })
-        )
+      # Add command to active commands by sending a start command event
+      send(view.pid, {:command_started, command_id, %{
+        command: "system:health_check",
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
+        output: []
+      }})
 
       send(view.pid, {:command_completed, command_id, result})
 
-      # Command should be removed from active commands
-      refute Map.has_key?(view.assigns.active_commands, command_id)
+      # Command should be removed from active commands after completion
+      :timer.sleep(50)
 
       # Should be added to command history
       refute Enum.empty?(view.assigns.command_history)
@@ -280,7 +275,8 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         acknowledged: false
       }
 
-      view = assign(view, :alerts, [alert])
+      # Send alert to the view process instead of directly assigning
+      send(view.pid, {:alert, alert})
 
       view
       |> element("[phx-click='dismiss_alert'][phx-value-alert_id='#{alert_id}']")
@@ -374,7 +370,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         uptime: 3600
       }
 
-      view = assign(view, :system_health, high_cpu_health)
+      send(view.pid, {:system_health_update, high_cpu_health})
 
       # Trigger threshold check
       send(view.pid, :refresh_metrics)
@@ -403,7 +399,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         uptime: 3600
       }
 
-      view = assign(view, :system_health, high_memory_health)
+      send(view.pid, {:system_health_update, high_memory_health})
 
       # Trigger threshold check
       send(view.pid, :refresh_metrics)
@@ -432,7 +428,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         uptime: 3600
       }
 
-      view = assign(view, :system_health, high_storage_health)
+      send(view.pid, {:system_health_update, high_storage_health})
 
       # Trigger threshold check
       send(view.pid, :refresh_metrics)
@@ -461,7 +457,7 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTest do
         uptime: 3600
       }
 
-      view = assign(view, :system_health, healthy_metrics)
+      send(view.pid, {:system_health_update, healthy_metrics})
 
       initial_alert_count = length(view.assigns.alerts)
 

@@ -1,10 +1,57 @@
 defmodule PrismaticWeb.AppsTest do
   use PrismaticWeb.DataCase, async: true
 
+  alias PrismaticWeb.Accounts.User
   alias PrismaticWeb.Apps
   alias PrismaticWeb.Schemas.AppRegistry
 
   # doctest Apps  # disabled: source doctests use undefined variables
+
+  # Local factory helpers (ExMachina not available)
+  defp insert(:user, overrides) do
+    unique = System.unique_integer([:positive])
+    attrs = Map.new(overrides)
+
+    %User{
+      id: Ecto.UUID.generate(),
+      email: Map.get(attrs, :email, "user#{unique}@test.com"),
+      hashed_password: nil,
+      role: to_string(Map.get(attrs, :role, :user)),
+      confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    }
+  end
+
+  defp insert(:user), do: insert(:user, [])
+
+  defp insert(:app_registry, overrides) do
+    unique = System.unique_integer([:positive])
+    attrs = Map.new(overrides)
+
+    app_attrs = %{
+      slug: Map.get(attrs, :slug, "app-#{unique}"),
+      name: Map.get(attrs, :name, "Test App #{unique}"),
+      route: Map.get(attrs, :route, "/apps/app-#{unique}"),
+      status: Map.get(attrs, :status, "active"),
+      classification_level: Map.get(attrs, :classification_level, "public"),
+      capabilities: Map.get(attrs, :capabilities, []),
+      is_featured: Map.get(attrs, :is_featured, false),
+      is_beta: Map.get(attrs, :is_beta, false),
+      is_deprecated: Map.get(attrs, :is_deprecated, false),
+      usage_count: Map.get(attrs, :usage_count, 0),
+      user_rating: Map.get(attrs, :user_rating, nil),
+      total_ratings: Map.get(attrs, :total_ratings, 0),
+      created_by: Map.get(attrs, :created_by, nil)
+    }
+
+    {:ok, app} =
+      %AppRegistry{}
+      |> AppRegistry.create_changeset(app_attrs)
+      |> Repo.insert()
+
+    app
+  end
+
+  defp insert(:app_registry), do: insert(:app_registry, [])
 
   describe "list_apps/2" do
     setup do
