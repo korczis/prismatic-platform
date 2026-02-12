@@ -950,6 +950,7 @@ defmodule PrismaticWeb.Router do
     live "/dd/cases", DD.CasesLiveNew, :index
     live "/dd/cases/new", DD.CasesLiveNew, :new
     live "/dd/cases/:id", DD.CasesLiveNew, :show
+    live "/dd/cases/:case_id/investigate", DD.InvestigateLive, :investigate
 
     # DD Entities - Person, company, domain management
     live "/dd/entities", DD.EntitiesLive, :index

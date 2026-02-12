@@ -776,6 +776,20 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
         <div class="flex gap-2">
+          <.link
+            navigate={~p"/dd/cases/#{@case_data.id}/investigate"}
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            Investigate
+          </.link>
           <button
             phx-click="export_case_json"
             class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
