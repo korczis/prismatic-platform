@@ -1,16 +1,25 @@
 {% extends "base.html" %}
 
+{% block title %}Lab - Prismatic Platform{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Experimental sandbox for prototyping agent workflows and validating hypotheses">
+<meta property="og:title" content="Lab - Prismatic Platform">
+<meta property="og:description" content="Experimental sandbox for prototyping agent workflows and validating hypotheses">
+{% endblock meta %}
+
 {% block content %}
+<!-- Hero Section -->
 <section class="py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="mb-8">
-            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-medium tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/30 rounded-full uppercase border border-emerald-700/30">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
                 </svg>
                 Experimental Sandbox
             </div>
-            <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 tracking-tight">
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
                 {{ section.title }}
             </h1>
             <div class="prose prose-invert prose-lg max-w-3xl leading-relaxed text-gray-400">
@@ -21,17 +30,115 @@
 </section>
 
 {% if section.pages %}
-<section class="py-12 lg:py-16">
+<section class="py-12 lg:py-16" x-data="labFilter()">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {% for page in section.pages %}
-            <a href="{{ page.permalink }}" class="group p-6 bg-white/[0.03] rounded-xl border border-white/5 hover:border-white/15 hover:bg-white/[0.05] transition-all duration-200">
-                <h3 class="text-base font-semibold text-white mb-2 group-hover:text-gray-200 transition-colors">{{ page.title }}</h3>
-                {% if page.extra.description %}
-                <p class="text-sm text-gray-500 leading-relaxed">{{ page.extra.description }}</p>
-                {% endif %}
-            </a>
-            {% endfor %}
+        <div class="grid gap-8 lg:grid-cols-4">
+            <!-- Main Content (3/4) -->
+            <div class="lg:col-span-3">
+                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {% for page in section.pages %}
+                    <a href="{{ page.permalink }}"
+                       class="group p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-emerald-700/50 hover:bg-gray-800/80 transition-all duration-200"
+                       x-show="matchesSearch('{{ page.title | lower }}', '{{ page.extra.description | default(value='') | lower }}')"
+                       x-transition:enter="transition ease-out duration-200"
+                       x-transition:enter-start="opacity-0"
+                       x-transition:enter-end="opacity-100">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-base font-semibold text-white group-hover:text-emerald-400 transition-colors">{{ page.title }}</h3>
+                            {% if page.extra.status %}
+                            <span class="shrink-0 ml-2 px-2 py-0.5 text-xs font-medium rounded
+                                {% if page.extra.status == 'active' %}bg-emerald-900/50 text-emerald-400
+                                {% elif page.extra.status == 'completed' %}bg-blue-900/50 text-blue-400
+                                {% elif page.extra.status == 'planned' %}bg-amber-900/50 text-amber-400
+                                {% else %}bg-gray-700 text-gray-300
+                                {% endif %}">{{ page.extra.status }}</span>
+                            {% endif %}
+                        </div>
+                        {% if page.extra.description %}
+                        <p class="text-sm text-gray-400 leading-relaxed line-clamp-2">{{ page.extra.description }}</p>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sidebar (1/4) -->
+            <div class="space-y-6">
+                <!-- Section Stats Card -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 200)"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        Lab Stats
+                    </h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <dt class="text-sm text-gray-400">Total Experiments</dt>
+                            <dd class="text-lg font-bold text-white">{{ section.pages | length }}</dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-sm text-gray-400">Section</dt>
+                            <dd class="text-sm font-semibold text-emerald-400">Experimental</dd>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-sm text-gray-400">Platform</dt>
+                            <dd class="text-sm font-semibold text-gray-300">Prismatic v7.5</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Quick Filter -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 300)"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        Quick Filter
+                    </h3>
+                    <div class="relative">
+                        <input type="text" x-model="search" placeholder="Search experiments..."
+                               class="block w-full pl-3 pr-4 py-2.5 text-sm text-white border border-gray-600 rounded-lg bg-gray-900 focus:ring-emerald-500 focus:border-emerald-500 placeholder-gray-500">
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500">Filter by title or description</p>
+                </div>
+
+                <!-- Explore Platform -->
+                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
+                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 400)"
+                     x-show="shown"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 transform translate-x-4"
+                     x-transition:enter-end="opacity-100 transform translate-x-0">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        Explore Platform
+                    </h3>
+                    <ul class="space-y-1.5">
+                        <li><a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Agent Ecosystem<span class="ml-auto text-xs text-gray-500">434 agents</span></a></li>
+                        <li><a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Applications<span class="ml-auto text-xs text-gray-500">88 apps</span></a></li>
+                        <li><a href="{{ config.base_url }}/commands/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Commands<span class="ml-auto text-xs text-gray-500">217 cmds</span></a></li>
+                        <li><a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Architecture</a></li>
+                        <li><a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Color Teams<span class="ml-auto text-xs text-gray-500">6 teams</span></a></li>
+                        <li><a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Technologies</a></li>
+                        <li><a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Glossary<span class="ml-auto text-xs text-gray-500">217 terms</span></a></li>
+                        <li><a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>OSINT Sources</a></li>
+                        <li><a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>Capabilities</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -40,15 +147,28 @@
 <section class="py-12 border-t border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
         <div class="grid md:grid-cols-2 gap-6">
-            <a href="{{ config.base_url }}/academy/" class="p-6 bg-white/[0.02] rounded-xl border border-white/5 hover:border-white/15 transition-all">
-                <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">Lab &rarr; Academy</p>
+            <a href="{{ config.base_url }}/academy/" class="p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-blue-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; Academy</p>
                 <p class="text-sm text-gray-400">Validated experiments become Academy learning materials</p>
             </a>
-            <a href="{{ config.base_url }}/api/" class="p-6 bg-white/[0.02] rounded-xl border border-white/5 hover:border-white/15 transition-all">
-                <p class="text-xs text-gray-600 uppercase tracking-wider mb-2">Lab &rarr; API</p>
+            <a href="{{ config.base_url }}/api/" class="p-6 bg-gray-800 rounded-xl border border-gray-700 hover:border-cyan-700/50 transition-all">
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-2">Lab &rarr; API</p>
                 <p class="text-sm text-gray-400">Graduated experiments are exposed as API endpoints</p>
             </a>
         </div>
     </div>
 </section>
+
+<script>
+function labFilter() {
+    return {
+        search: '',
+        matchesSearch: function(title, description) {
+            if (!this.search) return true;
+            var s = this.search.toLowerCase();
+            return title.includes(s) || description.includes(s);
+        }
+    };
+}
+</script>
 {% endblock content %}

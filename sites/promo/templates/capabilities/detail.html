@@ -284,7 +284,7 @@ function capabilitiesSectionNav() {
     var allItems = [
         {% set section = get_section(path="capabilities/_index.md") %}
         {% for sibling in section.pages %}
-        {title: "{{ sibling.title | safe }}", url: "{{ sibling.permalink }}", isCurrent: {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}},
+        {title: "{{ sibling.title | safe }}", url: "{{ sibling.permalink | safe }}", isCurrent: {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}},
         {% endfor %}
     ];
     var perPage = 20;
