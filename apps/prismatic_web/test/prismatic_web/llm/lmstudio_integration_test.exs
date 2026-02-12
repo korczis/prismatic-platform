@@ -274,7 +274,7 @@ defmodule PrismaticWeb.LLM.LMStudioIntegrationTest do
 
       case ProviderManager.chat("lmstudio", model, messages, config, opts) do
         {:error, reason} ->
-          assert reason in [:timeout, :econnrefused, {:http, _}]
+          assert reason in [:timeout, :econnrefused] or match?({:http, _}, reason)
           IO.puts("\n✓ LM Studio connection error handling: #{inspect(reason)}")
 
         {:ok, _} ->

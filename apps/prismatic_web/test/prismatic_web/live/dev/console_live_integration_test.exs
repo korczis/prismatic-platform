@@ -1,4 +1,4 @@
-defmodule PrismaticWebWeb.Dev.ConsoleLiveIntegrationTest do
+defmodule PrismaticWeb.Dev.ConsoleLiveIntegrationTest do
   @moduledoc """
   Comprehensive end-to-end integration tests for ConsoleLive with real LLM providers.
 
@@ -14,7 +14,7 @@ defmodule PrismaticWebWeb.Dev.ConsoleLiveIntegrationTest do
   ARCHER SUPREME REQUIREMENT: 100% test coverage with real provider connections.
   """
 
-  use PrismaticWebWeb.ConnCase, async: false
+  use PrismaticWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
 

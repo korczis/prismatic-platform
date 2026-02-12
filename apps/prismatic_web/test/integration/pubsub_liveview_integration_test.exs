@@ -7,7 +7,6 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
-  use Phoenix.LiveViewTest
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest

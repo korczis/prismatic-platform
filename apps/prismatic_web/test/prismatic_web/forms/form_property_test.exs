@@ -51,7 +51,7 @@ defmodule PrismaticWeb.Forms.FormPropertyTest do
   # Domain generators
   defp valid_domain do
     gen all(
-          subdomain <- optional(string(:alphanumeric, min_length: 1, max_length: 20)),
+          subdomain <- one_of([constant(nil), string(:alphanumeric, min_length: 1, max_length: 20)]),
           domain <- string(:alphanumeric, min_length: 1, max_length: 63),
           tld <- member_of(["com", "net", "org", "io", "cz", "eu", "app"])
         ) do

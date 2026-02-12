@@ -4,7 +4,7 @@ defmodule PrismaticWeb.Live.VisitorIntelligence.DashboardLiveTest do
   import Phoenix.LiveViewTest
 
   alias Prismatic.Repo
-  alias Prismatic.VisitorIntelligence.VisitorSession
+  alias Prismatic.VisitorIntelligence.Schemas.VisitorSession
 
   describe "Dashboard LiveView" do
     setup %{conn: conn} do

@@ -7,7 +7,7 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
-  use Phoenix.LiveViewTest
+  import Phoenix.LiveViewTest
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest

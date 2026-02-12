@@ -93,7 +93,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
   use PrismaticWeb.FeatureCase, async: false
 
   import Wallaby.Browser
-  import Wallaby.Query
+  import Wallaby.Query, except: [text: 1]
 
   alias Prismatic.MCP.Blackboard
 
@@ -116,49 +116,49 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     feature "user visits /catch and sees landing page", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("h1", text: "Prismatic Catch"), timeout: @default_timeout)
-      |> assert_has(css("h1", text: "Trust Verification"), timeout: @default_timeout)
+      |> assert_has(css("h1", text: "Prismatic Catch"))
+      |> assert_has(css("h1", text: "Trust Verification"))
     end
 
     feature "page title is correct", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("title", text: "Prismatic Catch"), timeout: @default_timeout)
+      |> assert_has(css("title", text: "Prismatic Catch"))
     end
 
     feature "breadcrumb navigation displays", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("nav[aria-label='Breadcrumb']"), timeout: @default_timeout)
+      |> assert_has(css("nav[aria-label='Breadcrumb']"))
     end
 
     feature "hero section with trust score demo renders", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
       # CircularProgress for trust score
-      |> assert_has(css("button", text: "Run Demo"), timeout: @default_timeout)
+      |> assert_has(css("button", text: "Run Demo"))
     end
 
     feature "AI assistant chat interface renders", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("#chat-messages"), timeout: @default_timeout)
-      |> assert_has(css("textarea[placeholder]"), timeout: @default_timeout)
-      |> assert_has(css("button[type='submit']", text: "Send"), timeout: @default_timeout)
+      |> assert_has(css("#chat-messages"))
+      |> assert_has(css("textarea[placeholder]"))
+      |> assert_has(css("button[type='submit']", text: "Send"))
     end
 
     feature "features section displays", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("h2", text: "How It Works"), timeout: @default_timeout)
+      |> assert_has(css("h2", text: "How It Works"))
     end
 
     feature "pricing section displays", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("h2", text: "Pricing"), timeout: @default_timeout)
-      |> assert_has(css(".pricing-card", count: 3), timeout: @default_timeout)
+      |> assert_has(css("h2", text: "Pricing"))
+      |> assert_has(css(".pricing-card", count: 3))
     end
   end
 
@@ -170,9 +170,9 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     feature "initial assistant message displays in Czech", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("#chat-messages"), timeout: @default_timeout)
-      |> assert_has(css(".chat-message", text: "Dobrý den"), timeout: @default_timeout)
-      |> assert_has(css(".chat-message", text: "AI asistent"), timeout: @default_timeout)
+      |> assert_has(css("#chat-messages"))
+      |> assert_has(css(".chat-message", text: "Dobrý den"))
+      |> assert_has(css(".chat-message", text: "AI asistent"))
     end
 
     feature "user can type in chat input", %{session: session} do
@@ -195,7 +195,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Hello assistant")
       |> click(css("button[type='submit']"))
       # User message should appear
-      |> assert_has(css(".chat-message", text: "Hello assistant"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "Hello assistant"))
     end
 
     feature "loading indicator appears while waiting for response", %{session: session} do
@@ -204,7 +204,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Test message")
       |> click(css("button[type='submit']"))
       # Loading state should appear briefly
-      |> assert_has(css(".animate-spin"), timeout: 2000)
+      |> assert_has(css(".animate-spin"))
     end
 
     feature "chat input clears after sending message", %{session: session} do
@@ -213,7 +213,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Test message")
       |> click(css("button[type='submit']"))
       # Input should be cleared
-      |> assert_has(css("textarea[value='']"), timeout: @default_timeout)
+      |> assert_has(css("textarea[value='']"))
     end
 
     feature "multiple messages can be sent sequentially", %{session: session} do
@@ -222,25 +222,25 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       # First message
       |> fill_in(css("textarea[name='message']"), with: "First message")
       |> click(css("button[type='submit']"))
-      |> assert_has(css(".chat-message", text: "First message"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "First message"))
       # Wait for response to complete
       # Removed: # Removed: Process.sleep(3000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       # Second message
       |> fill_in(css("textarea[name='message']"), with: "Second message")
       |> click(css("button[type='submit']"))
-      |> assert_has(css(".chat-message", text: "Second message"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "Second message"))
     end
 
     feature "chat messages display timestamps", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css(".chat-message .timestamp"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message .timestamp"))
     end
 
     feature "chat container is scrollable", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("#chat-messages[style*='overflow']"), timeout: @default_timeout)
+      |> assert_has(css("#chat-messages[style*='overflow']"))
     end
   end
 
@@ -252,7 +252,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     feature "trust score starts at initial value", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("[role='progressbar'][aria-valuenow='72']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar'][aria-valuenow='72']"))
     end
 
     feature "run demo button triggers trust score animation", %{session: session} do
@@ -261,7 +261,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(button("Run Demo"))
       # Score should change from initial value
       # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
 
     feature "trust score updates during demo", %{session: session} do
@@ -271,7 +271,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       # Wait for demo to progress
       # Removed: # Removed: Process.sleep(2000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
       # Score should have changed
-      |> assert_has(css("[role='progressbar'][aria-valuenow]"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar'][aria-valuenow]"))
     end
 
     feature "demo completes and score stabilizes", %{session: session} do
@@ -281,7 +281,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       # Wait for full demo cycle (~7 * 500ms = 3.5 seconds)
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Demo should be complete
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
 
     feature "CircularProgress component updates color based on score", %{session: session} do
@@ -290,7 +290,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(button("Run Demo"))
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Should have color class for score range
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
 
     feature "contradictions counter updates during demo", %{session: session} do
@@ -299,7 +299,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(button("Run Demo"))
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Contradictions should have increased
-      |> assert_has(css(".text-red-600"), timeout: @default_timeout)
+      |> assert_has(css(".text-red-600"))
     end
 
     feature "days counter increases during demo", %{session: session} do
@@ -308,7 +308,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(button("Run Demo"))
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Days should have increased from 0
-      |> assert_has(css("dd", text: ~r/[1-9]/), timeout: @default_timeout)
+      |> assert_has(css("dd", text: ~r/[1-9]/))
     end
   end
 
@@ -340,7 +340,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
         |> fill_in(css("textarea[name='message']"), with: "Hello, respond with just 'Hi'")
         |> click(css("button[type='submit']"))
         # User message appears
-        |> assert_has(css(".chat-message", text: "Hello"), timeout: @default_timeout)
+        |> assert_has(css(".chat-message", text: "Hello"))
         # Wait for LLM response
         |> assert_has(css(".chat-message", text: ~r/Hi|Ahoj|Hello/i),
           timeout: @chat_response_timeout
@@ -368,13 +368,13 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
         # First message establishes context
         |> fill_in(css("textarea[name='message']"), with: "My name is Bob")
         |> click(css("button[type='submit']"))
-        |> assert_has(css(".chat-message", text: "Bob"), timeout: @chat_response_timeout)
+        |> assert_has(css(".chat-message", text: "Bob"))
         # Wait for response to complete
         # Removed: Process.sleep - ARCHER SUPREME elimination
         # Second message tests context retention
         |> fill_in(css("textarea[name='message']"), with: "What is my name?")
         |> click(css("button[type='submit']"))
-        |> assert_has(css(".chat-message", text: ~r/Bob/i), timeout: @chat_response_timeout)
+        |> assert_has(css(".chat-message", text: ~r/Bob/i))
       end
 
       feature "Ollama error handling displays user-friendly message", %{session: session} do
@@ -401,13 +401,13 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
         |> fill_in(css("textarea[name='message']"), with: "First question")
         |> click(css("button[type='submit']"))
         # Wait for first response
-        |> assert_has(css(".chat-message", count: 3), timeout: @chat_response_timeout)
+        |> assert_has(css(".chat-message", count: 3))
         # 1 initial + 1 user + 1 assistant
         # Removed: Process.sleep - ARCHER SUPREME elimination
         |> fill_in(css("textarea[name='message']"), with: "Second question")
         |> click(css("button[type='submit']"))
         # Should have 5 messages total now
-        |> assert_has(css(".chat-message", count: 5), timeout: @chat_response_timeout)
+        |> assert_has(css(".chat-message", count: 5))
       end
     end
   end
@@ -443,7 +443,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
         |> fill_in(css("textarea[name='message']"), with: "Say hello in one word")
         |> click(css("button[type='submit']"))
         # User message appears
-        |> assert_has(css(".chat-message", text: "hello"), timeout: @default_timeout)
+        |> assert_has(css(".chat-message", text: "hello"))
         # Wait for LLM response
         |> assert_has(css(".chat-message", text: ~r/Hello|Hi|Ahoj/i),
           timeout: @chat_response_timeout
@@ -485,7 +485,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
         |> fill_in(css("textarea[name='message']"), with: "Count to five")
         |> click(css("button[type='submit']"))
         # Loading indicator should appear
-        |> assert_has(css(".animate-spin"), timeout: 2000)
+        |> assert_has(css(".animate-spin"))
         # Response should eventually appear
         |> assert_has(css(".chat-message", text: ~r/1|one|jeden/i),
           timeout: @chat_response_timeout
@@ -502,46 +502,46 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     feature "chat messages have proper ARIA labels", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("#chat-messages[role='log']"), timeout: @default_timeout)
-      |> assert_has(css("#chat-messages[aria-live]"), timeout: @default_timeout)
+      |> assert_has(css("#chat-messages[role='log']"))
+      |> assert_has(css("#chat-messages[aria-live]"))
     end
 
     feature "CircularProgress has ARIA progressbar role", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("[role='progressbar'][aria-valuenow]"), timeout: @default_timeout)
-      |> assert_has(css("[role='progressbar'][aria-valuemin='0']"), timeout: @default_timeout)
-      |> assert_has(css("[role='progressbar'][aria-valuemax='100']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar'][aria-valuenow]"))
+      |> assert_has(css("[role='progressbar'][aria-valuemin='0']"))
+      |> assert_has(css("[role='progressbar'][aria-valuemax='100']"))
     end
 
     feature "form elements have proper labels", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("textarea[name='message'][placeholder]"), timeout: @default_timeout)
-      |> assert_has(css("button[type='submit']"), timeout: @default_timeout)
+      |> assert_has(css("textarea[name='message'][placeholder]"))
+      |> assert_has(css("button[type='submit']"))
     end
 
     feature "responsive grid layout for features", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css(".grid"), timeout: @default_timeout)
-      |> assert_has(css(".grid-cols-1"), timeout: @default_timeout)
+      |> assert_has(css(".grid"))
+      |> assert_has(css(".grid-cols-1"))
     end
 
     feature "dark mode classes present", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css(".dark\\:bg-gray-900", visible: false), timeout: @default_timeout)
-      |> assert_has(css(".dark\\:text-white", visible: false), timeout: @default_timeout)
+      |> assert_has(css(".dark\\:bg-gray-900", visible: false))
+      |> assert_has(css(".dark\\:text-white", visible: false))
     end
 
     feature "semantic HTML elements used correctly", %{session: session} do
       session
       |> visit("/catch")
-      |> assert_has(css("h1"), timeout: @default_timeout)
-      |> assert_has(css("nav"), timeout: @default_timeout)
-      |> assert_has(css("main"), timeout: @default_timeout)
-      |> assert_has(css("form"), timeout: @default_timeout)
+      |> assert_has(css("h1"))
+      |> assert_has(css("nav"))
+      |> assert_has(css("main"))
+      |> assert_has(css("form"))
     end
   end
 
@@ -557,7 +557,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> visit("/catch")
       |> fill_in(css("textarea[name='message']"), with: "Test tracking")
       |> click(css("button[type='submit']"))
-      |> assert_has(css(".chat-message", text: "Test tracking"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "Test tracking"))
 
       # Verify event was tracked in Blackboard system
       assert_blackboard_event_tracked("chat_message_sent", %{
@@ -616,7 +616,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
 
       session
       |> visit("/catch")
-      |> assert_has(css("h1"), timeout: @default_timeout)
+      |> assert_has(css("h1"))
 
       load_time = System.monotonic_time(:millisecond) - start_time
       # Page should load in under 5 seconds
@@ -629,10 +629,10 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Long processing test")
       |> click(css("button[type='submit']"))
       # UI should remain interactive
-      |> assert_has(css("button[type='submit']"), timeout: @default_timeout)
+      |> assert_has(css("button[type='submit']"))
       # Can still interact with demo button
       |> click(button("Run Demo"))
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
 
     feature "multiple chat messages don't block UI", %{session: session} do
@@ -645,8 +645,8 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Second")
       |> click(css("button[type='submit']"))
       # Both messages should be queued and processed
-      |> assert_has(css(".chat-message", text: "First"), timeout: @default_timeout)
-      |> assert_has(css(".chat-message", text: "Second"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "First"))
+      |> assert_has(css(".chat-message", text: "Second"))
     end
 
     feature "CircularProgress animation is smooth", %{session: session} do
@@ -656,7 +656,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       # Let animation run for a bit
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Should still be animating smoothly
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
   end
 
@@ -670,7 +670,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> visit("/catch")
       |> click(css("button[type='submit']"))
       # Should not create new user message
-      |> assert_has(css(".chat-message", count: 1), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", count: 1))
 
       # Only initial assistant message
     end
@@ -684,7 +684,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: "Test timeout handling")
       |> click(css("button[type='submit']"))
       # Should get some response or error message eventually
-      |> assert_has(css(".chat-message", count: 3), timeout: @chat_response_timeout)
+      |> assert_has(css(".chat-message", count: 3))
     end
 
     feature "handles rapid button clicks gracefully", %{session: session} do
@@ -694,7 +694,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> click(button("Run Demo"))
       |> click(button("Run Demo"))
       # Should handle multiple clicks without crashing
-      |> assert_has(css("[role='progressbar']"), timeout: @default_timeout)
+      |> assert_has(css("[role='progressbar']"))
     end
 
     feature "handles very long user messages", %{session: session} do
@@ -705,7 +705,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: long_message)
       |> click(css("button[type='submit']"))
       # Should handle long message gracefully
-      |> assert_has(css(".chat-message", text: "Test"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "Test"))
     end
 
     feature "handles special characters in messages", %{session: session} do
@@ -716,7 +716,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> fill_in(css("textarea[name='message']"), with: special_message)
       |> click(css("button[type='submit']"))
       # Should escape special characters properly
-      |> assert_has(css(".chat-message", text: "special"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "special"))
     end
 
     feature "chat history survives page refresh", %{session: session} do
@@ -724,11 +724,11 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
       |> visit("/catch")
       |> fill_in(css("textarea[name='message']"), with: "Persistent message")
       |> click(css("button[type='submit']"))
-      |> assert_has(css(".chat-message", text: "Persistent"), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", text: "Persistent"))
       # Refresh page
       |> visit("/catch")
       # History is reset (expected behavior for stateless LiveView)
-      |> assert_has(css(".chat-message", count: 1), timeout: @default_timeout)
+      |> assert_has(css(".chat-message", count: 1))
     end
   end
 
@@ -765,7 +765,7 @@ defmodule PrismaticWeb.E2E.CatchLiveTest do
     # Removed: # Removed: Process.sleep(1000) - ARCHER SUPREME elimination - ARCHER SUPREME elimination
 
     # Check for response or error message
-    assert_has(session, css(".chat-message"), timeout: timeout)
+    assert_has(session, css(".chat-message"))
   end
 
   @doc """

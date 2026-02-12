@@ -33,7 +33,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
   use PrismaticWeb.FeatureCase, async: false
 
   import Wallaby.Browser
-  import Wallaby.Query
+  import Wallaby.Query, except: [text: 1]
 
   alias Prismatic.Adapters
   alias Prismatic.Repo
@@ -84,7 +84,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> assert_has(link("System Healthy"))
       |> click(link("System Healthy"))
-      |> assert_has(css("h1", text: "CPU Performance Dashboard"), timeout: @default_timeout)
+      |> assert_has(css("h1", text: "CPU Performance Dashboard"))
     end
 
     feature "refresh button updates dashboard data", %{session: session} do
@@ -119,21 +119,21 @@ defmodule PrismaticWeb.E2E.DashboardTest do
 
       session
       |> visit("/dashboard")
-      |> assert_has(css("#operations-chart"), timeout: @default_timeout)
-      |> assert_has(css("#latency-chart"), timeout: @default_timeout)
+      |> assert_has(css("#operations-chart"))
+      |> assert_has(css("#latency-chart"))
     end
 
     feature "loading states display during data fetch", %{session: session} do
       session
       |> visit("/dashboard")
       # Loading spinner should appear briefly
-      |> assert_has(css(".animate-spin"), timeout: 2000)
+      |> assert_has(css(".animate-spin"))
     end
 
     feature "system health metrics update in real-time", %{session: session} do
       session
       |> visit("/dashboard")
-      |> assert_has(css(".text-2xl", text: "0"), timeout: @default_timeout)
+      |> assert_has(css(".text-2xl", text: "0"))
       # Metrics should update after subscription
       # Removed: Process.sleep - ARCHER SUPREME elimination
       |> assert_has(css(".text-2xl"))
@@ -199,7 +199,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> click(css("tr[phx-click='navigate_to_adapter']"))
       # Should navigate to adapter detail page
-      |> assert_has(css("h1"), timeout: @default_timeout)
+      |> assert_has(css("h1"))
     end
 
     feature "view details button navigates to adapter page", %{session: session} do
@@ -208,7 +208,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       session
       |> visit("/dashboard")
       |> click(button("View Details"))
-      |> assert_has(css("h1"), timeout: @default_timeout)
+      |> assert_has(css("h1"))
     end
 
     feature "refresh adapters button updates adapter list", %{session: session} do
@@ -218,7 +218,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       |> visit("/dashboard")
       |> click(button("Refresh", count: 2))
       # Should trigger refresh
-      |> assert_has(css("table tbody tr"), timeout: @default_timeout)
+      |> assert_has(css("table tbody tr"))
     end
 
     feature "adapter type displays with correct icon and color", %{session: session} do
@@ -257,7 +257,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       session
       |> visit("/dashboard")
       |> click(css("a[href='/analytics/operations']"))
-      |> assert_has(css("h1"), timeout: @default_timeout)
+      |> assert_has(css("h1"))
     end
 
     feature "system health cards are interactive", %{session: session} do
@@ -316,14 +316,14 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       # Wait for loading to complete
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Loading spinner should be gone
-      |> refute_has(css(".animate-spin"), timeout: 1000)
+      |> refute_has(css(".animate-spin"))
     end
 
     feature "network delay handling", %{session: session} do
       session
       |> visit("/dashboard")
       # Should handle slow network gracefully
-      |> assert_has(css("h1", text: "Prismatic Storage Dashboard"), timeout: @default_timeout)
+      |> assert_has(css("h1", text: "Prismatic Storage Dashboard"))
     end
   end
 
@@ -337,9 +337,9 @@ defmodule PrismaticWeb.E2E.DashboardTest do
 
       session
       |> visit("/dashboard")
-      |> assert_has(css("#operations-chart"), timeout: @chart_timeout)
+      |> assert_has(css("#operations-chart"))
       # Chart should render via JavaScript hook
-      |> assert_has(css("canvas"), timeout: @chart_timeout)
+      |> assert_has(css("canvas"))
     end
 
     feature "latency chart renders with data", %{session: session} do
@@ -347,8 +347,8 @@ defmodule PrismaticWeb.E2E.DashboardTest do
 
       session
       |> visit("/dashboard")
-      |> assert_has(css("#latency-chart"), timeout: @chart_timeout)
-      |> assert_has(css("canvas"), timeout: @chart_timeout)
+      |> assert_has(css("#latency-chart"))
+      |> assert_has(css("canvas"))
     end
 
     feature "chart loading indicators display", %{session: session} do
@@ -357,7 +357,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       session
       |> visit("/dashboard")
       # Should show loading state initially
-      |> assert_has(css(".animate-spin"), timeout: 2000)
+      |> assert_has(css(".animate-spin"))
     end
   end
 
@@ -376,7 +376,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
 
       session
       |> click(button("Refresh"))
-      |> assert_has(css(".text-2xl", text: "1"), timeout: @default_timeout)
+      |> assert_has(css(".text-2xl", text: "1"))
     end
 
     feature "operations per second displays correctly", %{session: session} do
@@ -468,7 +468,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
 
       session
       |> visit("/dashboard")
-      |> assert_has(css("table tbody tr", count: 10), timeout: @default_timeout)
+      |> assert_has(css("table tbody tr", count: 10))
     end
 
     feature "real-time updates don't block UI", %{session: session} do
@@ -479,7 +479,7 @@ defmodule PrismaticWeb.E2E.DashboardTest do
       # Removed: Process.sleep - ARCHER SUPREME elimination
       # Button should still be clickable
       |> click(button("Refresh"))
-      |> assert_has(css("[role='alert']"), timeout: @default_timeout)
+      |> assert_has(css("[role='alert']"))
     end
   end
 
@@ -519,8 +519,8 @@ defmodule PrismaticWeb.E2E.DashboardTest do
   @doc """
   Simulates waiting for chart rendering.
   """
-  defp wait_for_chart_render(session, chart_id, timeout \\ @chart_timeout) do
-    assert_has(session, css("##{chart_id} canvas"), timeout: timeout)
+  defp wait_for_chart_render(session, chart_id, _timeout \\ @chart_timeout) do
+    assert_has(session, css("##{chart_id} canvas"))
   end
 
   @doc """

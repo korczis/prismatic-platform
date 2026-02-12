@@ -16,7 +16,7 @@ defmodule Stripe.SessionTest do
   """
 
   use ExUnit.Case, async: true
-  use PropCheck
+  use ExUnitProperties
 
   alias Stripe.Session
 
@@ -390,9 +390,9 @@ defmodule Stripe.SessionTest do
     property "session creation params are always validated" do
       check all(
               line_items <- list_of(map_of(atom(:alphanumeric), term()), min_length: 1),
-              mode <- oneof(["subscription", "payment", "setup"]),
-              success_url <- oneof(["https://example.com/success", "http://localhost/success"]),
-              cancel_url <- oneof(["https://example.com/cancel", "http://localhost/cancel"])
+              mode <- member_of(["subscription", "payment", "setup"]),
+              success_url <- member_of(["https://example.com/success", "http://localhost/success"]),
+              cancel_url <- member_of(["https://example.com/cancel", "http://localhost/cancel"])
             ) do
         params = %{
           line_items: line_items,
@@ -411,12 +411,11 @@ defmodule Stripe.SessionTest do
 
     property "session IDs always follow Stripe format" do
       check all(
-              session_id <-
-                oneof([
-                  string("cs_test_", alphanumeric()),
-                  string("cs_live_", alphanumeric())
-                ])
+              prefix <- member_of(["cs_test_", "cs_live_"]),
+              suffix <- string(:alphanumeric, min_length: 5, max_length: 20)
             ) do
+        session_id = prefix <> suffix
+
         assert String.starts_with?(session_id, "cs_test_") or
                  String.starts_with?(session_id, "cs_live_")
       end

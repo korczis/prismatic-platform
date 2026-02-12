@@ -374,11 +374,5 @@ defmodule PrismaticWeb.E2E.SwaggerUITest do
   end
 
   # Helper functions
-
-  defp refute_has(session, query) do
-    case Browser.find(session, query, wait: 100) do
-      {:ok, _} -> flunk("Expected not to find #{inspect(query)}")
-      {:error, _} -> session
-    end
-  end
+  # Note: refute_has/2 is already imported from Wallaby.Browser via Wallaby.Feature
 end

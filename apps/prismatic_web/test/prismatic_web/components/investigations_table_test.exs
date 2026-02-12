@@ -4,12 +4,10 @@ defmodule PrismaticWeb.Components.InvestigationsTableTest do
   import Phoenix.LiveViewTest
   import PrismaticWeb.Components.InvestigationsTable
 
-  alias Prismatic.OSINT.Investigation
-
   describe "investigations_table/1" do
     setup do
       investigations = [
-        %Investigation{
+        %{
           id: "inv-1",
           case_number: "CASE-2025-000001",
           target_type: :email,
@@ -21,7 +19,7 @@ defmodule PrismaticWeb.Components.InvestigationsTableTest do
           inserted_at: ~U[2025-10-01 10:00:00Z],
           updated_at: ~U[2025-10-01 10:00:00Z]
         },
-        %Investigation{
+        %{
           id: "inv-2",
           case_number: "CASE-2025-000002",
           target_type: :person,
@@ -33,7 +31,7 @@ defmodule PrismaticWeb.Components.InvestigationsTableTest do
           inserted_at: ~U[2025-10-02 12:00:00Z],
           updated_at: ~U[2025-10-02 12:00:00Z]
         },
-        %Investigation{
+        %{
           id: "inv-3",
           case_number: "CASE-2025-000003",
           target_type: :domain,

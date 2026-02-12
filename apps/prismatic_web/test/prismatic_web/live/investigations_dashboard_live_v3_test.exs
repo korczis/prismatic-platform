@@ -2,7 +2,7 @@ defmodule PrismaticWeb.InvestigationsDashboardLiveV3Test do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  import Prismatic.Factory
+  # import Prismatic.Factory  # module not available
 
   alias Prismatic.OSINT.Investigation
   alias Prismatic.OSINT.Investigations

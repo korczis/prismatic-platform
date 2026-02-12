@@ -13,7 +13,7 @@ defmodule PrismaticWeb.EuOsintProviderApiControllerTest do
 
   use PrismaticWeb.ConnCase
 
-  import PrismaticWeb.TestHelpers
+  # import PrismaticWeb.TestHelpers  # module not available
 
   alias PrismaticWeb.Contexts.EuOsintProviders
 
@@ -474,7 +474,7 @@ defmodule PrismaticWeb.EuOsintProviderApiControllerTest do
         conn
         |> put_req_header("user-agent", "test-client")
         |> put_req_header("content-type", "application/json")
-        |> put_req_body("invalid json")
+        |> Map.put(:body_params, "invalid json")
         |> post(~p"/api/osint/eu/providers/#{provider.id}/test")
 
       # Should handle malformed JSON gracefully

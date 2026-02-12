@@ -1,6 +1,7 @@
 defmodule PrismaticWeb.MCP.AuthTest do
   use PrismaticWeb.ConnCase
 
+  import Mox
   import PrismaticWeb.MCP.Auth
 
   alias Prismatic.MCP.Audit

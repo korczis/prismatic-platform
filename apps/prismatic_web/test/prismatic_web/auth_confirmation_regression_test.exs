@@ -101,12 +101,13 @@ defmodule PrismaticWeb.AuthConfirmationRegressionTest do
   defp assert_raise_not_match(exception_type, fun) do
     fun.()
   rescue
-    ^exception_type ->
-      flunk("Expected function not to raise #{exception_type}, but it did")
-
-    _other ->
-      # Other exceptions are fine, we specifically don't want KeyError
-      :ok
+    e ->
+      if e.__struct__ == exception_type do
+        flunk("Expected function not to raise #{exception_type}, but it did: #{inspect(e)}")
+      else
+        # Other exceptions are fine, we specifically don't want the target exception
+        :ok
+      end
   else
     _result ->
       # Function executed successfully, which is what we want

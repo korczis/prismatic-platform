@@ -13,7 +13,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
   use PrismaticWeb.AcceptanceCase, async: false
 
   import Wallaby.Browser
-  import Wallaby.Query
+  import Wallaby.Query, except: [text: 1]
 
   @auth_email Application.compile_env(:prismatic_web, :test_auth_email, "test@example.com")
   @auth_password Application.compile_env(:prismatic_web, :test_auth_password, "test_password_123")
@@ -274,7 +274,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
       |> assert_has(text("error"))
       |> click(button("Retry"))
       |> assert_has(css("[data-testid='loading-spinner']"))
-      |> refute_has(css("[data-testid='error-message']"), wait: 5000)
+      |> refute_has(css("[data-testid='error-message']"))
     end
   end
 
@@ -294,7 +294,7 @@ defmodule PrismaticWeb.VisitorsDashboardE2ETest do
     session
     |> click(css("[phx-click='refresh']"))
     |> assert_has(css("[data-testid='loading-indicator']"))
-    |> refute_has(css("[data-testid='loading-indicator']"), wait: 3000)
+    |> refute_has(css("[data-testid='loading-indicator']"))
 
     # Check if list updated (first visitor might change)
     current_first_visitor =

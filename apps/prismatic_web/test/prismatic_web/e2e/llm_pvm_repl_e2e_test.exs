@@ -11,7 +11,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
   use PrismaticWeb.FeatureCase, async: false
 
   import Wallaby.Browser
-  import Wallaby.Query
+  import Wallaby.Query, except: [text: 1]
 
   alias Prismatic.MCP.Blackboard
   alias PrismaticWeb.Accounts.User
@@ -69,7 +69,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> assert_has(css("[data-test='editor']", text: "HYGIENE_CHECK"))
       |> click(button("Compile to IR"))
       |> assert_has(css("[data-test='loading-indicator']"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
       |> assert_has(css("[data-test='compilation-success'][data-user='#{user.id}']"))
     end
 
@@ -80,7 +80,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> assert_has(css("[data-test='user-authenticated'][data-user-id='#{user.id}']"))
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
       |> assert_has(css("[data-test='token-savings']"))
       |> assert_has(css("[data-test='token-savings-percentage']"))
       |> assert_has(css("[data-test='user-context'][data-user='#{user.id}']"))
@@ -92,7 +92,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> visit("/admin/llm-pvm-repl")
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
       |> click(button("Export JSON"))
       # Download should trigger
       |> assert_has(css("[data-test='export-success-notification']"))
@@ -104,7 +104,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> visit("/admin/llm-pvm-repl")
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
       |> click(button("View Macro Expansions"))
       |> assert_has(css("[data-test='macro-expansions-panel']"))
       |> assert_has(css("[data-test='macro-expansion-item']"))
@@ -126,7 +126,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> visit("/admin/llm-pvm-repl")
       |> fill_in(css("[data-test='editor']"), with: "INVALID SYNTAX ]] {{ ")
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-error']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-error']"))
       |> assert_has(css("[role='alert']"))
     end
 
@@ -165,7 +165,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> visit("/admin/llm-pvm-repl")
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
       |> click(button("Show History"))
       |> assert_has(css("[data-test='compilation-history']"))
       |> assert_has(css("[data-test='history-entry']", count: 1))
@@ -209,8 +209,8 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> click(button("Compile to IR"))
 
       # Both should complete successfully
-      assert_has(session1, css("[data-test='compilation-result']"), timeout: 35_000)
-      assert_has(session2, css("[data-test='compilation-result']"), timeout: 35_000)
+      assert_has(session1, css("[data-test='compilation-result']"))
+      assert_has(session2, css("[data-test='compilation-result']"))
       close_session(session2)
     end
 
@@ -236,7 +236,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> visit("/admin/llm-pvm-repl")
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
 
       end_time = System.monotonic_time(:millisecond)
       duration = end_time - start_time
@@ -283,7 +283,7 @@ defmodule PrismaticWeb.E2E.LlmPvmReplTest do
       |> assert_has(css("[data-test='user-authenticated'][data-user-id='#{user.id}']"))
       |> click(css("[data-test='example-basic-hygiene-check']"))
       |> click(button("Compile to IR"))
-      |> assert_has(css("[data-test='compilation-result']"), timeout: 35_000)
+      |> assert_has(css("[data-test='compilation-result']"))
 
       # Verify Blackboard events were posted
       events = get_blackboard_events(event_listener_id)

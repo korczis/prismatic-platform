@@ -13,8 +13,8 @@ defmodule PrismaticWeb.Scripts.OsintBatchOperationsTest do
 
   alias PrismaticWeb.Contexts.Osint
 
-  # Load the script module
-  Code.require_file("apps/prismatic_web/priv/scripts/osint_batch_operations.exs")
+  # Load the script module (path relative to umbrella root or app root)
+  Code.require_file(Path.join([__DIR__, "..", "..", "..", "priv", "scripts", "osint_batch_operations.exs"]))
 
   setup do
     # Clean storage before each test

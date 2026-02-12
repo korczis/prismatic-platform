@@ -15,6 +15,7 @@ defmodule PrismaticWeb.Components.Flowbite.CircularProgressTest do
 
   use PrismaticWeb.ConnCase, async: true
 
+  import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
   import PrismaticWeb.LLMTestHelpers
 

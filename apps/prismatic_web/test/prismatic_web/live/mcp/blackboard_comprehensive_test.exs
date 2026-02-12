@@ -521,7 +521,8 @@ defmodule PrismaticWeb.MCP.BlackboardComprehensiveTest do
         |> element("[data-test^='blackboard-entry-']")
         |> render()
         |> String.split("blackboard-entry-")
-        |> (length() - 1)
+        |> length()
+        |> Kernel.-(1)
 
       assert entries_on_page <= 25
 

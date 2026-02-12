@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.Docs.ScannerTest do
   use ExUnit.Case, async: false
+  import Mox
 
   alias PrismaticWeb.Docs.Scanner
 
