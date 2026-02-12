@@ -90,22 +90,24 @@ COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/s
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled
 # XLA cache prevents re-downloading 200MB+ archive on every build
-# NOTE: Clear umbrella app ebin/consolidated dirs AND use --force to guarantee
-# new source files are always compiled. The cache mount can retain stale BEAM
-# files that prevent detection of newly added modules. Deps remain cached.
+# NOTE: Docker cache mount retains stale BEAM files causing "redefining module" warnings.
+# With per-app warnings_as_errors: true, these become fatal. We use sed to temporarily
+# disable warnings_as_errors in mix.exs during Docker builds only (doesn't affect source).
+# --force ensures all umbrella apps recompile. Deps remain cached.
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
     --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
     --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
     --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
     mix deps.get --only $MIX_ENV && \
     mix deps.compile && \
+    find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
     for dir in apps/*/; do \
       app=$(basename "$dir"); \
       rm -f "_build/prod/lib/$app/.mix/compile.elixir"; \
       rm -rf "_build/prod/lib/$app/ebin"; \
       rm -rf "_build/prod/lib/$app/consolidated"; \
     done && \
-    mix compile --force --no-debug-info --no-warnings-as-errors && \
+    mix compile --force --no-debug-info && \
     mix phx.digest && \
     mix release prismatic && \
     cp -r _build/prod/rel/prismatic /app/_release

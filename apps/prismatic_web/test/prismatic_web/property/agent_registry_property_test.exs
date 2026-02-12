@@ -2,6 +2,8 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
   use ExUnit.Case, async: true
   use PropCheck
 
+  import Mock
+
   alias PrismaticWeb.Contexts.AgentRegistry
 
   property "agent names are always strings" do
@@ -203,15 +205,15 @@ defmodule PrismaticWeb.Property.AgentRegistryPropertyTest do
       tier <-
         frequency([
           {3, integer(1, 10)},
-          {1, nil}
+          {1, exactly(nil)}
         ]),
       authority_level <- authority_level_generator(),
       specialization <- specialization_generator(),
-      capabilities <- list(capability_generator(), min_length: 1, max_length: 10),
-      primary_sources <- list(source_generator(), max_length: 5),
-      languages <- non_empty(list(language_generator(), max_length: 5)),
+      capabilities <- non_empty(list(capability_generator())),
+      primary_sources <- list(source_generator()),
+      languages <- non_empty(list(language_generator())),
       clearance_level <- clearance_level_generator(),
-      success_metrics <- list(metric_generator(), max_length: 5),
+      success_metrics <- list(metric_generator()),
       mission_statement <- utf8(),
       file_path <- file_path_generator(),
       last_updated <- date_generator()

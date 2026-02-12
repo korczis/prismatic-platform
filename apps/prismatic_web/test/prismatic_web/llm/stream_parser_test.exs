@@ -97,6 +97,7 @@ defmodule PrismaticWeb.LLM.StreamParserTest do
     end
 
     test "handles special characters" do
+      chunk = ~s(data: {"choices":[{"delta":{"content":"line1\\nline2"}}]})
       assert {:ok, content} = StreamParser.parse_openai_chunk(chunk)
       assert String.contains?(content, "\\n") or String.contains?(content, "\n")
     end

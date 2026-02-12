@@ -10,6 +10,7 @@ defmodule PrismaticWeb.Cer.CerDashboardEnhancedTest do
 
   use PrismaticWeb.EnhancedConnCase, async: false
 
+  import Mox
   import Phoenix.LiveViewTest
 
   alias Phoenix.PubSub

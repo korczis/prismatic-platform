@@ -114,10 +114,8 @@ defmodule PrismaticWeb.Webhooks.StripeSecurityPropertyTest do
         result = process_webhook(payload, invalid_timestamp, signature)
 
         # Should reject due to timestamp
-        match?(
-          {:error, :timestamp_too_old} | {:error, :timestamp_in_future},
-          result
-        )
+        assert match?({:error, :timestamp_too_old}, result) or
+                 match?({:error, :timestamp_in_future}, result)
       end
     end
   end
@@ -249,10 +247,8 @@ defmodule PrismaticWeb.Webhooks.StripeSecurityPropertyTest do
       result = process_webhook(payload, timestamp, signature)
 
       # Should reject malformed payloads
-      assert match?(
-               {:error, :invalid_payload} | {:error, :invalid_signature},
-               result
-             )
+      assert match?({:error, :invalid_payload}, result) or
+               match?({:error, :invalid_signature}, result)
     end
   end
 

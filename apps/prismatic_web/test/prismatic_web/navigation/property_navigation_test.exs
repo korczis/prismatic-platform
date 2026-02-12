@@ -72,7 +72,7 @@ defmodule PrismaticWeb.Navigation.PropertyNavigationTest do
 
   # Generate navigation sequences
   def navigation_sequence_generator do
-    list(navigation_route_generator(), 1, 5)
+    non_empty(list(navigation_route_generator()))
   end
 
   # Generate theme states

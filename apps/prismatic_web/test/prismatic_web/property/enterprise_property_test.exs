@@ -22,6 +22,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
               margin <- float(min: 0.0, max: 100.0),
               growth <- float(min: -100.0, max: 1000.0)
             ) do
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/financial")
 
         # Send generated financial data
@@ -45,6 +46,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
               probability <- integer(0..100),
               impact <- integer(0..100)
             ) do
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/risk")
 
         # Send generated risk data
@@ -77,6 +79,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
         normalized_shares =
           if total > 0, do: Enum.map(market_shares, &(&1 / total * 100)), else: market_shares
 
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/market")
 
         # Generate competitive analysis with normalized shares
@@ -117,6 +120,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
         critical_count = trunc(total_deps * critical_ratio)
         high_risk_count = trunc(total_deps * high_risk_ratio)
 
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/dependencies")
 
         dependency_data = %{
@@ -225,6 +229,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
             }
           end)
 
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/consolidation")
 
         # Measure processing time
@@ -245,6 +250,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
 
     property "memory usage remains bounded under load" do
       check all(operation_count <- integer(1..50)) do
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/revenue")
 
         # Perform multiple operations
@@ -299,6 +305,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
         ]
 
         route = Enum.random(routes)
+        conn = build_conn()
         {:ok, view, _html} = live(conn, route)
 
         # Send invalid data
@@ -320,6 +327,7 @@ defmodule PrismaticWeb.EnterprisePropertyTest do
               operation_count <- integer(2..20),
               delay_range <- integer(10..100)
             ) do
+        conn = build_conn()
         {:ok, view, _html} = live(conn, ~p"/enterprise/market")
 
         # Start multiple concurrent operations

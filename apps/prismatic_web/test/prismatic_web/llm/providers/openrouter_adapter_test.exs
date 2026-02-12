@@ -3,6 +3,7 @@ defmodule PrismaticWeb.LLM.Providers.OpenRouterAdapterTest do
   use ExUnitProperties
 
   import ExUnit.CaptureLog
+  import Tesla.Mock
 
   alias PrismaticWeb.LLM.Providers.Behaviour
   alias PrismaticWeb.LLM.Providers.OpenRouterAdapter

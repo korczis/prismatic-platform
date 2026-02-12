@@ -13,6 +13,7 @@ defmodule PrismaticWeb.Components.LearnButtonTest do
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.Component
+  import Phoenix.LiveViewTest
   import PrismaticWeb.Components.LearnButton
 
   describe "learn_button/1 rendering" do

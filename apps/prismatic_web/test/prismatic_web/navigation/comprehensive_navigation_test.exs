@@ -822,4 +822,10 @@ defmodule PrismaticWeb.Navigation.ComprehensiveNavigationTest do
   # HELPER FUNCTIONS
   # ============================================================================
   # NOTE: register_and_log_in_user/1 is provided by PrismaticWeb.ConnCase
+
+  # Local arity-2 wrapper for register_and_log_in_user with role/options
+  defp register_and_log_in_user(_opts, conn) do
+    %{conn: authenticated_conn} = register_and_log_in_user(%{conn: conn})
+    authenticated_conn
+  end
 end

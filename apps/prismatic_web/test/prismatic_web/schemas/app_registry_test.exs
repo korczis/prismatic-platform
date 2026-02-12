@@ -3,6 +3,31 @@ defmodule PrismaticWeb.Schemas.AppRegistryTest do
 
   alias PrismaticWeb.Schemas.AppRegistry
 
+  # Local factory helper (replaces ExMachina insert/2)
+  defp insert(:app_registry, attrs \\ []) do
+    attrs = Map.new(attrs)
+    unique = System.unique_integer([:positive])
+
+    defaults = %{
+      slug: Map.get(attrs, :slug, "app-#{unique}"),
+      name: Map.get(attrs, :name, "Test App #{unique}"),
+      route: Map.get(attrs, :route, "/apps/app-#{unique}"),
+      status: Map.get(attrs, :status, "active"),
+      classification_level: Map.get(attrs, :classification_level, "internal"),
+      deployment_status: Map.get(attrs, :deployment_status, "deployed"),
+      is_featured: Map.get(attrs, :is_featured, false),
+      capabilities: Map.get(attrs, :capabilities, []),
+      tags: Map.get(attrs, :tags, [])
+    }
+
+    {:ok, app} =
+      %AppRegistry{}
+      |> AppRegistry.create_changeset(defaults)
+      |> Repo.insert()
+
+    app
+  end
+
   @valid_attrs %{
     slug: "test-app",
     name: "Test Application",

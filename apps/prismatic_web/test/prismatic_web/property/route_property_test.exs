@@ -15,6 +15,8 @@ defmodule PrismaticWeb.Property.RoutePropertyTest do
   use PrismaticWeb.ConnCase, async: true
   use ExUnitProperties
 
+  import Phoenix.LiveViewTest
+
   # Import modules if they exist - comment out for now to avoid compilation errors
   # import PrismaticWeb.PropertyGenerators
   # import PrismaticWeb.RouteTestHelpers

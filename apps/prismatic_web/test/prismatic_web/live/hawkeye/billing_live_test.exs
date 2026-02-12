@@ -7,6 +7,7 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLiveTest do
 
   use PrismaticWeb.ConnCase
 
+  import Mox
   import Phoenix.LiveViewTest
 
   alias Hawkeye.Billing
