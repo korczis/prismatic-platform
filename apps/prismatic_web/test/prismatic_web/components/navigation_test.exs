@@ -1,317 +1,195 @@
 defmodule PrismaticWeb.Components.NavigationTest do
   @moduledoc """
-  Comprehensive tests for navigation components to prevent regressions.
+  Tests for the simplified navigation components.
 
-  Tests cover:
-  - Main navbar rendering and functionality
-  - Dropdown navigation components
-  - Cross-link navigation system
-  - Mobile navigation drawer
-  - Responsive behavior
-  - Active state management
+  Covers:
+  - Main navbar rendering (brand, MCP status, auth controls)
+  - Breadcrumb components (auto and custom)
+  - Helper functions (user initials)
   """
 
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  import PrismaticWeb.Components.Navigation
 
   alias PrismaticWeb.Components.Navigation
 
   describe "main_navbar/1" do
-    test "renders main navigation bar with logo and brand" do
-      assigns = %{current_page: :dashboard, class: ""}
+    test "renders brand with Prismatic name" do
+      html = render_component(&Navigation.main_navbar/1, %{})
 
-      html = render_component(&main_navbar/1, assigns)
+      assert html =~ "Prismatic"
+      assert html =~ "Intelligence Platform"
+    end
 
-      # Test logo and brand presence
-      assert html =~ "PRISMATIC"
-      assert html =~ "Prismatic crystal icon"
+    test "renders sticky header with dark theme" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ "bg-gray-950"
+      assert html =~ "backdrop-blur"
+      assert html =~ "sticky top-0"
+      assert html =~ "z-50"
+    end
+
+    test "renders brand logo with gradient" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
       assert html =~ "bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600"
-
-      # Test navigation structure
-      assert html =~ "nav"
-      assert html =~ "aria-label=\"Global\""
-      assert html =~ "sticky top-0 z-50"
     end
 
-    test "renders all dropdown navigation items" do
-      assigns = %{current_page: :dashboard, class: ""}
+    test "renders navigation landmark" do
+      html = render_component(&Navigation.main_navbar/1, %{})
 
-      html = render_component(&main_navbar/1, assigns)
-
-      # Test all main dropdown categories
-      assert html =~ "Dashboard"
-      assert html =~ "Intelligence"
-      assert html =~ "Enterprise"
-      assert html =~ "AI"
-      assert html =~ "Platform"
-      assert html =~ "Settings"
-
-      # Test badges
-      assert html =~ "27k"
-      assert html =~ "27k+"
+      assert html =~ ~s(aria-label="Global")
     end
 
-    test "renders mobile menu button" do
-      assigns = %{current_page: :dashboard, class: ""}
+    test "renders home link on brand" do
+      html = render_component(&Navigation.main_navbar/1, %{})
 
-      html = render_component(&main_navbar/1, assigns)
-
-      assert html =~ "data-drawer-target=\"drawer-navigation\""
-      assert html =~ "data-drawer-show=\"drawer-navigation\""
-      assert html =~ "Open main menu"
-      assert html =~ "lg:hidden"
+      assert html =~ ~s(href="/")
     end
 
-    test "applies custom CSS classes" do
-      assigns = %{current_page: :dashboard, class: "custom-class"}
+    test "renders sign in link when no user" do
+      html = render_component(&Navigation.main_navbar/1, %{current_user: nil})
 
-      html = render_component(&main_navbar/1, assigns)
+      assert html =~ "Sign In"
+      assert html =~ ~s(href="/login")
+    end
 
-      assert html =~ "custom-class"
+    test "renders user avatar and sign out when user present" do
+      user = %{email: "alice@example.com"}
+      html = render_component(&Navigation.main_navbar/1, %{current_user: user})
+
+      assert html =~ "A"
+      assert html =~ "Sign out"
+      assert html =~ ~s(href="/logout")
+    end
+
+    test "accepts optional class attribute" do
+      html = render_component(&Navigation.main_navbar/1, %{class: "extra-class"})
+
+      assert html =~ "extra-class"
+    end
+
+    test "renders MCP status link" do
+      html = render_component(&Navigation.main_navbar/1, %{})
+
+      assert html =~ ~s(href="/mcp")
+      assert html =~ "MCP"
     end
   end
 
-  describe "nav_dropdown/1" do
-    test "renders dropdown button with proper attributes" do
-      assigns = %{
-        id: "test-dropdown",
-        label: "Test Menu",
-        icon: "chart-bar",
-        current_page: :dashboard,
-        items: [
-          %{label: "Item 1", href: "/item1", description: "First item"},
-          %{label: "Item 2", href: "/item2", description: "Second item"}
-        ]
-      }
+  describe "mcp_status_indicator/1" do
+    test "renders MCP link to dashboard" do
+      html = render_component(&Navigation.mcp_status_indicator/1, %{})
 
-      html = render_component(&nav_dropdown/1, assigns)
-
-      # Test dropdown button (actual ID format from component)
-      assert html =~ "data-dropdown-toggle=\"test-dropdown-menu\""
-      assert html =~ "Test Menu"
-
-      # Test dropdown menu
-      assert html =~ "id=\"test-dropdown-menu\""
-      assert html =~ "Test Menu Navigation"
-      assert html =~ "Quick access to test menu features"
+      assert html =~ ~s(href="/mcp")
+      assert html =~ "MCP Status"
     end
 
-    test "renders dropdown items with descriptions" do
-      assigns = %{
-        id: "test-dropdown",
-        label: "Test Menu",
-        icon: "chart-bar",
-        current_page: :dashboard,
-        items: [
-          %{label: "Dashboard Overview", href: "/dashboard", description: "Main dashboard"},
-          %{label: "Analytics", href: "/analytics", description: "Data analytics"}
-        ]
-      }
+    test "renders terminal icon" do
+      html = render_component(&Navigation.mcp_status_indicator/1, %{})
 
-      html = render_component(&nav_dropdown/1, assigns)
-
-      # Test dropdown items
-      assert html =~ "Dashboard Overview"
-      assert html =~ "Main dashboard"
-      assert html =~ "Analytics"
-      assert html =~ "Data analytics"
-      assert html =~ "href=\"/dashboard\""
-      assert html =~ "href=\"/analytics\""
+      assert html =~ "<svg"
+      assert html =~ "w-5 h-5"
     end
+  end
 
-    test "renders badge when provided" do
-      assigns = %{
-        id: "test-dropdown",
-        label: "Intelligence",
-        icon: "search-circle",
-        current_page: :osint,
-        badge: "27k",
-        badge_color: "red",
-        items: []
-      }
-
-      html = render_component(&nav_dropdown/1, assigns)
-
-      assert html =~ "27k"
-      assert html =~ "text-red-800 bg-red-100"
-    end
-
-    test "handles different badge colors" do
-      colors = ["red", "blue", "indigo", "green", "yellow", "purple"]
-
-      Enum.each(colors, fn color ->
-        assigns = %{
-          id: "test-dropdown",
-          label: "Test",
-          icon: "chart-bar",
+  describe "auto_breadcrumb/1" do
+    test "renders breadcrumb with home and page title" do
+      html =
+        render_component(&Navigation.auto_breadcrumb/1, %{
           current_page: :dashboard,
-          badge: "test",
-          badge_color: color,
-          items: []
-        }
+          current_path: "/dashboard",
+          page_title: "Dashboard"
+        })
 
-        html = render_component(&nav_dropdown/1, assigns)
-        assert html =~ "text-#{color}-800 bg-#{color}-100"
-      end)
-    end
-  end
-
-  describe "cross_link_navigation/1" do
-    test "renders quick navigation grid" do
-      assigns = %{current_page: :dashboard, class: ""}
-
-      html = render_component(&cross_link_navigation/1, assigns)
-
-      # Test header
-      assert html =~ "Quick Navigation"
-
-      # Test grid structure
-      assert html =~ "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-8"
-
-      # Test core navigation links
+      assert html =~ "Home"
       assert html =~ "Dashboard"
-      assert html =~ "System"
-      assert html =~ "Analytics"
-      assert html =~ "Due Diligence"
-      assert html =~ "Investigations"
-      assert html =~ "OSINT Hub"
-      assert html =~ "AI Hub"
-      assert html =~ "Prompt IDE"
-      assert html =~ "Agents"
-      assert html =~ "Financial"
-      assert html =~ "Risk"
-      assert html =~ "Legal"
-      assert html =~ "Storage"
-      assert html =~ "Knowledge"
-      assert html =~ "Settings"
+      assert html =~ ~s(aria-label="Breadcrumb")
     end
 
-    test "applies custom CSS classes" do
-      assigns = %{current_page: :dashboard, class: "custom-nav-class"}
+    test "home link navigates to root" do
+      html =
+        render_component(&Navigation.auto_breadcrumb/1, %{
+          current_page: :settings,
+          current_path: "/settings",
+          page_title: "Settings"
+        })
 
-      html = render_component(&cross_link_navigation/1, assigns)
-
-      assert html =~ "custom-nav-class"
+      assert html =~ ~s(href="/")
     end
 
-    test "renders responsive grid correctly" do
-      assigns = %{current_page: :dashboard, class: ""}
+    test "displays custom page title" do
+      html =
+        render_component(&Navigation.auto_breadcrumb/1, %{
+          current_page: :agents,
+          current_path: "/agents",
+          page_title: "Agent Registry"
+        })
 
-      html = render_component(&cross_link_navigation/1, assigns)
-
-      # Test responsive classes
-      # mobile
-      assert html =~ "grid-cols-3"
-      # small
-      assert html =~ "sm:grid-cols-4"
-      # medium
-      assert html =~ "md:grid-cols-6"
-      # large
-      assert html =~ "lg:grid-cols-6"
-      # extra large
-      assert html =~ "xl:grid-cols-8"
+      assert html =~ "Agent Registry"
     end
   end
 
-  describe "quick_nav_link/1" do
-    test "renders basic navigation link" do
-      assigns = %{
-        href: "/dashboard",
-        icon: "📊",
-        label: "Dashboard",
-        current_page: :other
-      }
+  describe "nav_breadcrumb/1" do
+    test "renders breadcrumb with multiple items" do
+      items = [
+        %{label: "OSINT", href: "/osint"},
+        %{label: "EU Providers", href: "/osint/eu/providers", current: true}
+      ]
 
-      html = render_component(&quick_nav_link/1, assigns)
+      html = render_component(&Navigation.nav_breadcrumb/1, %{items: items})
 
-      assert html =~ "href=\"/dashboard\""
-      assert html =~ "📊"
-      assert html =~ "Dashboard"
-      assert html =~ "text-gray-600 dark:text-gray-400"
+      assert html =~ "Home"
+      assert html =~ "OSINT"
+      assert html =~ "EU Providers"
     end
 
-    test "highlights active navigation link" do
-      assigns = %{
-        href: "/dashboard",
-        icon: "📊",
-        label: "Dashboard",
-        current_page: :dashboard
-      }
+    test "renders links for non-current items" do
+      items = [
+        %{label: "OSINT", href: "/osint"},
+        %{label: "Detail", href: "/osint/detail", current: true}
+      ]
 
-      html = render_component(&quick_nav_link/1, assigns)
+      html = render_component(&Navigation.nav_breadcrumb/1, %{items: items})
 
-      # Test active state styling
-      assert html =~ "text-indigo-600 dark:text-indigo-400"
-      assert html =~ "bg-indigo-50 dark:bg-indigo-900/50"
-      assert html =~ "ring-2 ring-indigo-200"
-      assert html =~ "scale-110"
-      assert html =~ "bg-indigo-500 rounded-full"
+      assert html =~ ~s(href="/osint")
     end
 
-    test "applies hover effects for inactive links" do
-      assigns = %{
-        href: "/analytics",
-        icon: "📈",
-        label: "Analytics",
-        current_page: :dashboard
-      }
+    test "renders span (not link) for current item" do
+      items = [%{label: "Current Page", href: "/current", current: true}]
 
-      html = render_component(&quick_nav_link/1, assigns)
+      html = render_component(&Navigation.nav_breadcrumb/1, %{items: items})
 
-      assert html =~ "hover:text-indigo-600 dark:hover:text-indigo-400"
-      assert html =~ "hover:bg-gray-50 dark:hover:bg-gray-700"
-      assert html =~ "group-hover:scale-110"
+      # Current item should be in a span, not a link
+      assert html =~ "Current Page"
+      refute html =~ ~s(href="/current")
     end
 
-    test "renders responsive text sizes" do
-      assigns = %{
-        href: "/test",
-        icon: "🔧",
-        label: "Test",
-        current_page: :other
-      }
+    test "renders empty items list" do
+      html = render_component(&Navigation.nav_breadcrumb/1, %{items: []})
 
-      html = render_component(&quick_nav_link/1, assigns)
-
-      assert html =~ "text-base sm:text-lg"
-      assert html =~ "text-[10px] sm:text-xs"
+      assert html =~ "Home"
     end
   end
 
-  describe "active page detection" do
-    test "correctly identifies active pages" do
-      # Test various page combinations
-      assert Navigation.is_current_nav_page?(:dashboard, "/dashboard") == true
-      assert Navigation.is_current_nav_page?(:due_diligence, "/dd") == true
-      assert Navigation.is_current_nav_page?(:osint, "/osint") == true
-      assert Navigation.is_current_nav_page?(:llm, "/llm") == true
-
-      # Test non-matching pages
-      assert Navigation.is_current_nav_page?(:dashboard, "/osint") == false
-      assert Navigation.is_current_nav_page?(:osint, "/dashboard") == false
-    end
-  end
-
-  describe "responsive behavior" do
-    test "navigation shows on medium screens and up" do
-      assigns = %{current_page: :dashboard, class: ""}
-
-      html = render_component(&main_navbar/1, assigns)
-
-      # Should show on medium screens and up
-      assert html =~ "hidden md:flex md:items-center"
+  describe "get_user_initials/1" do
+    test "returns ? for nil user" do
+      assert Navigation.get_user_initials(nil) == "?"
     end
 
-    test "mobile drawer is available for small screens" do
-      assigns = %{current_page: :dashboard, class: ""}
+    test "returns first letter of email username" do
+      assert Navigation.get_user_initials(%{email: "alice@example.com"}) == "A"
+      assert Navigation.get_user_initials(%{email: "bob@test.org"}) == "B"
+    end
 
-      html = render_component(&main_navbar/1, assigns)
+    test "uppercases the initial" do
+      assert Navigation.get_user_initials(%{email: "charlie@example.com"}) == "C"
+    end
 
-      # Mobile menu button should be visible on small screens
-      assert html =~ "flex lg:hidden"
-      assert html =~ "data-drawer-target=\"drawer-navigation\""
+    test "handles single-character username" do
+      assert Navigation.get_user_initials(%{email: "z@test.com"}) == "Z"
     end
   end
 end
