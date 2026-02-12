@@ -178,6 +178,12 @@ case "$HOOK_NAME" in
         trinity_coordination
         ;;
 
+    "commit-msg")
+        trinity_log "COMMIT-MSG: ANSI stripping already applied above"
+        # commit-msg should NOT run trinity_coordination as it creates
+        # race conditions with auto-commits modifying HEAD during commit
+        ;;
+
     *)
         trinity_log "STANDARD HOOK: Basic integration"
         # Standard integration for all other hooks
