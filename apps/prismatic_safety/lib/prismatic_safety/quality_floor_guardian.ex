@@ -502,7 +502,10 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
     # In production releases, mix is not available. Skip quality gate checks
     # and return a cached/assumed score to avoid :enoent crashes.
     if production_release?() do
-      Logger.debug("Quality Floor Guardian: Skipping mix-based quality gates in production release")
+      Logger.debug(
+        "Quality Floor Guardian: Skipping mix-based quality gates in production release"
+      )
+
       %{score: 100, details: %{quality_gates: :skipped_production, checks_run: %{}, output: ""}}
     else
       run_quality_gates_dev()
@@ -1189,7 +1192,8 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
       try do
         dna_state = load_quality_dna_state()
 
-        {result, _exit_code} = System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true)
+        {result, _exit_code} =
+          System.cmd("mix", ["quality.memory_safety"], stderr_to_stdout: true)
 
         memory_violations =
           if String.contains?(result, "No String.to_atom violations found"), do: 0, else: 1
@@ -1225,7 +1229,8 @@ defmodule Prismatic.Safety.QualityFloorGuardian do
         {agents_result, 0} = System.cmd("find", [".", "-name", "*.agent.md", "-type", "f"])
         {commands_result, 0} = System.cmd("find", [".", "-name", "*.cmd.md", "-type", "f"])
 
-        actual_agents = agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
+        actual_agents =
+          agents_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()
 
         actual_commands =
           commands_result |> String.split("\n") |> Enum.filter(&(&1 != "")) |> length()

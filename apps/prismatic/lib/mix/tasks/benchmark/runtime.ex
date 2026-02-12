@@ -468,7 +468,12 @@ defmodule Mix.Tasks.Benchmark.Runtime do
   defp compute_trend([]), do: %{direction: :stable, samples: 0}
 
   defp compute_trend(values) when length(values) < 2 do
-    %{direction: :stable, samples: length(values), min: List.first(values), max: List.first(values)}
+    %{
+      direction: :stable,
+      samples: length(values),
+      min: List.first(values),
+      max: List.first(values)
+    }
   end
 
   defp compute_trend(values) do
@@ -682,8 +687,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
               size: info[:size],
               memory_words: info[:memory],
               memory_bytes: info[:memory] * :erlang.system_info(:wordsize),
-              memory_human:
-                format_bytes(info[:memory] * :erlang.system_info(:wordsize)),
+              memory_human: format_bytes(info[:memory] * :erlang.system_info(:wordsize)),
               owner: inspect(info[:owner]),
               protection: info[:protection],
               compressed: info[:compressed],
@@ -1172,6 +1176,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
   @spec print_metadata(map()) :: :ok
   defp print_metadata(meta) do
     IO.puts("")
+
     IO.puts(
       "  OTP #{meta.otp_release} | " <>
         "#{meta.schedulers_online} schedulers | " <>
@@ -1331,17 +1336,11 @@ defmodule Mix.Tasks.Benchmark.Runtime do
     IO.puts("\e[1m  IO THROUGHPUT\e[0m")
     IO.puts("\e[90m  " <> String.duplicate("-", 66) <> "\e[0m")
 
-    IO.puts(
-      "  Input:  #{io.input_bytes_human} total (#{io.input_per_second_human})"
-    )
+    IO.puts("  Input:  #{io.input_bytes_human} total (#{io.input_per_second_human})")
 
-    IO.puts(
-      "  Output: #{io.output_bytes_human} total (#{io.output_per_second_human})"
-    )
+    IO.puts("  Output: #{io.output_bytes_human} total (#{io.output_per_second_human})")
 
-    IO.puts(
-      "  Total:  #{io.total_throughput_human}"
-    )
+    IO.puts("  Total:  #{io.total_throughput_human}")
 
     :ok
   end
@@ -1574,6 +1573,7 @@ defmodule Mix.Tasks.Benchmark.Runtime do
 
   @spec truncate(String.t() | nil, pos_integer()) :: String.t()
   defp truncate(nil, _max), do: ""
+
   defp truncate(str, max) when is_binary(str) do
     if String.length(str) > max do
       String.slice(str, 0, max - 3) <> "..."

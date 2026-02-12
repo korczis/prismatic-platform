@@ -17,7 +17,9 @@ defmodule AppIde.Claude.StreamParserTest do
   describe "feed/2" do
     test "parses complete JSON text event" do
       state = StreamParser.new()
-      json = ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "Hello"}]}}\n)
+
+      json =
+        ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "Hello"}]}}\n)
 
       {events, _state} = StreamParser.feed(state, json)
 
@@ -59,8 +61,11 @@ defmodule AppIde.Claude.StreamParserTest do
     test "accumulates text into full_text" do
       state = StreamParser.new()
 
-      json1 = ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "Hello "}]}}\n)
-      json2 = ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "World"}]}}\n)
+      json1 =
+        ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "Hello "}]}}\n)
+
+      json2 =
+        ~s({"type": "assistant", "message": {"content": [{"type": "text", "text": "World"}]}}\n)
 
       {_events, state} = StreamParser.feed(state, json1)
       {_events, state} = StreamParser.feed(state, json2)
@@ -70,7 +75,9 @@ defmodule AppIde.Claude.StreamParserTest do
 
     test "parses result events with cost and duration" do
       state = StreamParser.new()
-      json = ~s({"type": "result", "result": "analysis complete", "cost_usd": 0.05, "duration_ms": 1500}\n)
+
+      json =
+        ~s({"type": "result", "result": "analysis complete", "cost_usd": 0.05, "duration_ms": 1500}\n)
 
       {events, _state} = StreamParser.feed(state, json)
 
@@ -262,9 +269,10 @@ defmodule AppIde.Claude.StreamParserTest do
       summaries = StreamParser.extract_summaries(text)
 
       assert summaries != []
+
       assert Enum.any?(summaries, fn s ->
-        String.contains?(s.content, "Analysis Results")
-      end)
+               String.contains?(s.content, "Analysis Results")
+             end)
     end
 
     test "ignores short sections" do

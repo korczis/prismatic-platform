@@ -17,6 +17,7 @@ defmodule AppIdeWeb.AIADLiveTest do
         Process.exit(pid, :kill)
       end
     end
+
     # Wait for supervisors to restart them
     Process.sleep(100)
 

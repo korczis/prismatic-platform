@@ -142,12 +142,14 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("")
     IO.puts("FPROF SUMMARY (top #{top_n} by own time)")
     IO.puts(String.duplicate("-", 90))
+
     IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Own (ms)", 12) <>
         String.pad_leading("ACC (ms)", 12) <>
         String.pad_leading("Calls", 11)
     )
+
     IO.puts(String.duplicate("-", 90))
 
     Enum.each(summary, fn {func_name, own_ms, acc_ms, calls} ->
@@ -302,12 +304,14 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("")
     IO.puts("EPROF SUMMARY (top #{top_n} by time)")
     IO.puts(String.duplicate("-", 80))
+
     IO.puts(
       String.pad_trailing("Function", 50) <>
         String.pad_leading("Time (ms)", 12) <>
         String.pad_leading("Calls", 10) <>
         String.pad_leading("us/call", 8)
     )
+
     IO.puts(String.duplicate("-", 80))
 
     Enum.each(summary, fn {func_name, time_us, calls} ->
@@ -467,10 +471,12 @@ defmodule Mix.Tasks.Profile.Startup do
     IO.puts("")
     IO.puts("CPROF SUMMARY (top #{top_n} functions by call count)")
     IO.puts(String.duplicate("-", 70))
+
     IO.puts(
       String.pad_trailing("Function", 55) <>
         String.pad_leading("Calls", 15)
     )
+
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(top_entries, fn {func_name, count} ->
@@ -486,10 +492,12 @@ defmodule Mix.Tasks.Profile.Startup do
 
     IO.puts("TOP MODULES BY CALL COUNT")
     IO.puts(String.duplicate("-", 70))
+
     IO.puts(
       String.pad_trailing("Module", 55) <>
         String.pad_leading("Calls", 15)
     )
+
     IO.puts(String.duplicate("-", 70))
 
     Enum.each(module_summary, fn {mod_name, count} ->

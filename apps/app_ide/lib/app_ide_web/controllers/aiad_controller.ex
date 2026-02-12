@@ -195,7 +195,10 @@ defmodule AppIdeWeb.AIADController do
   defp stringify_value(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
   defp stringify_value(%NaiveDateTime{} = dt), do: NaiveDateTime.to_iso8601(dt)
   defp stringify_value(v) when is_map(v), do: stringify_keys(v)
-  defp stringify_value(v) when is_atom(v) and not is_nil(v) and not is_boolean(v), do: Atom.to_string(v)
+
+  defp stringify_value(v) when is_atom(v) and not is_nil(v) and not is_boolean(v),
+    do: Atom.to_string(v)
+
   defp stringify_value(v), do: v
 
   defp format_datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
@@ -210,6 +213,7 @@ defmodule AppIdeWeb.AIADController do
   end
 
   defp parse_int(nil), do: nil
+
   defp parse_int(str) when is_binary(str) do
     case Integer.parse(str) do
       {int, ""} -> int

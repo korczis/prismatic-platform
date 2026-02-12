@@ -60,7 +60,12 @@ defmodule AppIde.Tunnel.AuthTest do
 
       # Also ensure no endpoint secret fallback
       prev_endpoint = Application.get_env(:app_ide, AppIdeWeb.Endpoint)
-      Application.put_env(:app_ide, AppIdeWeb.Endpoint, Keyword.delete(prev_endpoint || [], :secret_key_base))
+
+      Application.put_env(
+        :app_ide,
+        AppIdeWeb.Endpoint,
+        Keyword.delete(prev_endpoint || [], :secret_key_base)
+      )
 
       result = Auth.generate_token("session_no_secret")
 

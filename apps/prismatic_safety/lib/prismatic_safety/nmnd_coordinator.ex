@@ -369,9 +369,7 @@ defmodule Prismatic.Safety.NMNDCoordinator do
             Map.put(acc_status, module, status)
 
           {:error, reason} ->
-            Logger.debug(
-              "[NMNDCoordinator] Subsystem #{name} unavailable: #{inspect(reason)}"
-            )
+            Logger.debug("[NMNDCoordinator] Subsystem #{name} unavailable: #{inspect(reason)}")
 
             Map.put(acc_status, module, %{initialized: false, reason: reason})
         end

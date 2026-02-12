@@ -284,7 +284,8 @@ defmodule AppIde.Tunnel.ConfigTest do
     test "writes configuration to file" do
       {:ok, config} = Config.new(provider: :tailscale, listen_port: 443)
 
-      output_path = Path.join(System.tmp_dir!(), "appide_test_#{System.unique_integer([:positive])}.json")
+      output_path =
+        Path.join(System.tmp_dir!(), "appide_test_#{System.unique_integer([:positive])}.json")
 
       on_exit(fn -> File.rm(output_path) end)
 

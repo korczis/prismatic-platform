@@ -180,9 +180,7 @@ defmodule AppIde.AIAD.QualityDNA do
         end
 
       {:error, reason} ->
-        Logger.debug(
-          "[AppIde.AIAD.QualityDNA] Quality DNA file not found: #{inspect(reason)}"
-        )
+        Logger.debug("[AppIde.AIAD.QualityDNA] Quality DNA file not found: #{inspect(reason)}")
 
         state
     end

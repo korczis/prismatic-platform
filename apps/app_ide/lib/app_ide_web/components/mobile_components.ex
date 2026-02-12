@@ -101,7 +101,8 @@ defmodule AppIdeWeb.MobileComponents do
         "active:scale-95 active:bg-ide-surface/50",
         if(@active,
           do: "text-indigo-400",
-          else: "text-ide-text-dim hover:text-ide-text-secondary")
+          else: "text-ide-text-dim hover:text-ide-text-secondary"
+        )
       ]}
       aria-label={@label}
       aria-current={if @active, do: "page"}
@@ -200,8 +201,17 @@ defmodule AppIdeWeb.MobileComponents do
             class="p-2 rounded-lg text-ide-text-muted hover:text-ide-text hover:bg-ide-surface transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close drawer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
@@ -230,7 +240,10 @@ defmodule AppIdeWeb.MobileComponents do
 
   def mobile_tab_bar(assigns) do
     ~H"""
-    <div class={"flex items-center gap-1 overflow-x-auto px-2 py-1.5 bg-ide-bg border-b border-ide-border scrollbar-none #{@class}"} role="tablist">
+    <div
+      class={"flex items-center gap-1 overflow-x-auto px-2 py-1.5 bg-ide-bg border-b border-ide-border scrollbar-none #{@class}"}
+      role="tablist"
+    >
       <button
         :for={tab <- @tabs}
         phx-click="mobile_set_tab"
@@ -241,7 +254,8 @@ defmodule AppIdeWeb.MobileComponents do
           "active:scale-95",
           if(tab.id == @active,
             do: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
-            else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface")
+            else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
+          )
         ]}
         role="tab"
         aria-selected={tab.id == @active}
@@ -283,8 +297,17 @@ defmodule AppIdeWeb.MobileComponents do
         class="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-ide-text-muted hover:bg-ide-surface transition-colors min-h-[44px] active:bg-ide-active"
         role="treeitem"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"
+            clip-rule="evenodd"
+          />
         </svg>
         <span class="truncate">.. (parent directory)</span>
       </button>
@@ -299,13 +322,27 @@ defmodule AppIdeWeb.MobileComponents do
           role="treeitem"
         >
           <span class="shrink-0 w-6 h-6 rounded bg-amber-500/10 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-3.5 w-3.5 text-amber-400"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
               <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
             </svg>
           </span>
           <span class="truncate flex-1">{entry.name}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-ide-text-dim shrink-0" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4 text-ide-text-dim shrink-0"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd"
+            />
           </svg>
         </button>
 
@@ -317,13 +354,16 @@ defmodule AppIdeWeb.MobileComponents do
             "flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors min-h-[44px] active:bg-ide-active",
             if(@selected_file == entry.name,
               do: "bg-indigo-500/10 text-indigo-200 border-l-2 border-indigo-400",
-              else: "text-ide-text-secondary hover:bg-ide-surface border-l-2 border-transparent")
+              else: "text-ide-text-secondary hover:bg-ide-surface border-l-2 border-transparent"
+            )
           ]}
           role="treeitem"
           aria-selected={@selected_file == entry.name}
         >
           <span class="shrink-0 w-6 h-6 rounded bg-ide-surface flex items-center justify-center">
-            <span class={"text-xs font-semibold #{file_icon_color(entry.name)}"}>{file_icon_char(entry.name)}</span>
+            <span class={"text-xs font-semibold #{file_icon_color(entry.name)}"}>
+              {file_icon_char(entry.name)}
+            </span>
           </span>
           <span class="truncate flex-1">{entry.name}</span>
           <span class="text-[10px] text-ide-text-dim shrink-0">{file_ext(entry.name)}</span>
@@ -358,7 +398,7 @@ defmodule AppIdeWeb.MobileComponents do
       class={"relative overflow-hidden touch-pan-y #{@class}"}
       x-data="{ startX: 0, startY: 0, dragging: false }"
       x-on:touchstart="startX = $event.touches[0].clientX; startY = $event.touches[0].clientY; dragging = true"
-      x-on:touchend={"
+      x-on:touchend="
         if (!dragging) return;
         dragging = false;
         const dx = $event.changedTouches[0].clientX - startX;
@@ -367,7 +407,7 @@ defmodule AppIdeWeb.MobileComponents do
           if (dx > 0) { $dispatch('swipe-right') }
           else { $dispatch('swipe-left') }
         }
-      "}
+      "
     >
       {render_slot(@inner_block)}
     </div>
@@ -390,7 +430,10 @@ defmodule AppIdeWeb.MobileComponents do
 
   def adaptive_shortcuts(assigns) do
     ~H"""
-    <span class={"hidden lg:inline-flex items-center gap-0.5 #{@class}"} aria-label={"Keyboard shortcut: #{Enum.join(@keys, " + ")}"}>
+    <span
+      class={"hidden lg:inline-flex items-center gap-0.5 #{@class}"}
+      aria-label={"Keyboard shortcut: #{Enum.join(@keys, " + ")}"}
+    >
       <span :if={@label} class="text-xs text-ide-text-dim mr-1">{@label}</span>
       <kbd
         :for={key <- @keys}
@@ -420,7 +463,10 @@ defmodule AppIdeWeb.MobileComponents do
 
   def responsive_header(assigns) do
     ~H"""
-    <header class="flex items-center justify-between px-2 sm:px-3 h-11 sm:h-10 bg-ide-bg border-b border-ide-border shrink-0 select-none" role="banner">
+    <header
+      class="flex items-center justify-between px-2 sm:px-3 h-11 sm:h-10 bg-ide-bg border-b border-ide-border shrink-0 select-none"
+      role="banner"
+    >
       <div class="flex items-center gap-2 min-w-0">
         <%!-- Mobile menu button --%>
         <button
@@ -428,8 +474,17 @@ defmodule AppIdeWeb.MobileComponents do
           x-on:click="$dispatch('drawer-open')"
           aria-label="Open file explorer"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
         </button>
 
@@ -439,13 +494,25 @@ defmodule AppIdeWeb.MobileComponents do
           class="hidden lg:flex p-1.5 rounded-md text-ide-text-muted hover:text-ide-text hover:bg-ide-surface transition-colors items-center justify-center"
           aria-label="Toggle sidebar"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
         </button>
 
         <%!-- File name (mobile) --%>
-        <span :if={@selected_file} class="sm:hidden text-xs font-medium text-ide-text truncate max-w-[150px]">
+        <span
+          :if={@selected_file}
+          class="sm:hidden text-xs font-medium text-ide-text truncate max-w-[150px]"
+        >
           {Path.basename(@selected_file)}
         </span>
 
@@ -455,7 +522,12 @@ defmodule AppIdeWeb.MobileComponents do
         </div>
 
         <%!-- App name fallback --%>
-        <span :if={!@selected_file} class="text-xs font-semibold text-ide-text-secondary tracking-wide">AppIde</span>
+        <span
+          :if={!@selected_file}
+          class="text-xs font-semibold text-ide-text-secondary tracking-wide"
+        >
+          AppIde
+        </span>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5">
@@ -467,12 +539,14 @@ defmodule AppIdeWeb.MobileComponents do
             "active:scale-95",
             if(@claude_panel_open,
               do: "bg-violet-600/20 text-violet-300 border border-violet-500/30",
-              else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface")
+              else: "text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface"
+            )
           ]}
           aria-label="Toggle Claude panel"
         >
           <span class="font-semibold">Claude</span>
-          <span :if={@claude_streaming} class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-pulse"></span>
+          <span :if={@claude_streaming} class="w-1.5 h-1.5 bg-violet-400 rounded-full animate-pulse">
+          </span>
         </button>
 
         <%!-- Session info (desktop only) --%>
@@ -518,7 +592,8 @@ defmodule AppIdeWeb.MobileComponents do
       <span class={[
         "w-2 h-2 rounded-full shrink-0",
         tunnel_status_color(@status)
-      ]}></span>
+      ]}>
+      </span>
       <span class="text-[10px] text-ide-text-dim hidden sm:inline">
         {tunnel_status_label(@status)}
       </span>
@@ -544,7 +619,11 @@ defmodule AppIdeWeb.MobileComponents do
   defp nav_icon(%{name: "code"} = assigns) do
     ~H"""
     <svg xmlns="http://www.w3.org/2000/svg" class={@class} viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end
@@ -552,7 +631,11 @@ defmodule AppIdeWeb.MobileComponents do
   defp nav_icon(%{name: "terminal"} = assigns) do
     ~H"""
     <svg xmlns="http://www.w3.org/2000/svg" class={@class} viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end
@@ -560,7 +643,11 @@ defmodule AppIdeWeb.MobileComponents do
   defp nav_icon(%{name: "claude"} = assigns) do
     ~H"""
     <svg xmlns="http://www.w3.org/2000/svg" class={@class} viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end
@@ -568,7 +655,11 @@ defmodule AppIdeWeb.MobileComponents do
   defp nav_icon(assigns) do
     ~H"""
     <svg xmlns="http://www.w3.org/2000/svg" class={@class} viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd" />
+      <path
+        fill-rule="evenodd"
+        d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z"
+        clip-rule="evenodd"
+      />
     </svg>
     """
   end

@@ -262,9 +262,7 @@ defmodule Prismatic.Mycelium.StartupValidator do
           )
 
         {:warning, reason} ->
-          Logger.debug(
-            "#{IO.ANSI.yellow()}  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}"
-          )
+          Logger.debug("#{IO.ANSI.yellow()}  #{component}: WARNING#{IO.ANSI.reset()} - #{reason}")
 
         {:warning, reason, details} ->
           Logger.debug(

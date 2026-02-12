@@ -92,6 +92,7 @@ defmodule PrismaticWeb.Docs.LinkValidator do
       if summary.total_links > 0 do
         Logger.info("Link validation completed: #{summary.total_links} links checked")
       end
+
       {:ok, result}
     rescue
       error ->

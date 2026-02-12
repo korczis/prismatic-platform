@@ -169,7 +169,8 @@ defmodule Sparkline.Application do
 
           {:error, reason} ->
             if @dev_or_test do
-              Logger.debug("Payment system validation skipped (billing not configured in dev/test)",
+              Logger.debug(
+                "Payment system validation skipped (billing not configured in dev/test)",
                 reason: inspect(reason)
               )
             else

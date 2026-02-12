@@ -300,8 +300,17 @@ defmodule AppIdeWeb.AIADLive do
       <header class="flex items-center justify-between px-4 h-12 bg-ide-bg border-b border-ide-border shrink-0">
         <div class="flex items-center gap-3">
           <a href={~p"/ide"} class="text-ide-text-muted hover:text-ide-text transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"
+                clip-rule="evenodd"
+              />
             </svg>
           </a>
           <h1 class="text-sm font-bold tracking-tight">AIAD Command Center</h1>
@@ -325,8 +334,17 @@ defmodule AppIdeWeb.AIADLive do
             phx-click="toggle_command_palette"
             class="flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-ide-surface border border-ide-border text-ide-text-muted hover:text-ide-text hover:border-indigo-500/30 transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-3.5 w-3.5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                clip-rule="evenodd"
+              />
             </svg>
             <span class="hidden sm:inline">Search</span>
             <kbd class="hidden sm:inline-flex items-center justify-center min-w-[1.25rem] h-[1.125rem] px-1 rounded text-2xs font-mono bg-ide-bg border border-ide-border">
@@ -340,8 +358,17 @@ defmodule AppIdeWeb.AIADLive do
             class="p-1.5 rounded-md text-ide-text-dim hover:text-ide-text hover:bg-ide-surface transition-colors"
             title="Rescan AIAD resources"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
@@ -356,7 +383,10 @@ defmodule AppIdeWeb.AIADLive do
               phx-click="back_to_dashboard"
               class={[
                 "w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs transition-colors",
-                if(!@active_type, do: "bg-indigo-500/15 text-indigo-200", else: "text-ide-text-muted hover:bg-ide-surface hover:text-ide-text")
+                if(!@active_type,
+                  do: "bg-indigo-500/15 text-indigo-200",
+                  else: "text-ide-text-muted hover:bg-ide-surface hover:text-ide-text"
+                )
               ]}
             >
               <span class="text-xs font-semibold text-indigo-400 w-4 text-center">*</span>
@@ -364,7 +394,9 @@ defmodule AppIdeWeb.AIADLive do
             </button>
 
             <div class="pt-2 pb-1 px-3">
-              <span class="text-[10px] font-semibold text-ide-text-dim uppercase tracking-wider">AIAD</span>
+              <span class="text-[10px] font-semibold text-ide-text-dim uppercase tracking-wider">
+                AIAD
+              </span>
             </div>
 
             <button
@@ -373,7 +405,10 @@ defmodule AppIdeWeb.AIADLive do
               phx-value-type={type}
               class={[
                 "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
-                if(@active_type == type, do: "bg-indigo-500/15 text-indigo-200", else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text")
+                if(@active_type == type,
+                  do: "bg-indigo-500/15 text-indigo-200",
+                  else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
+                )
               ]}
             >
               <div class="flex items-center gap-2">
@@ -388,7 +423,9 @@ defmodule AppIdeWeb.AIADLive do
             </button>
 
             <div class="pt-2 pb-1 px-3">
-              <span class="text-[10px] font-semibold text-ide-text-dim uppercase tracking-wider">Claude</span>
+              <span class="text-[10px] font-semibold text-ide-text-dim uppercase tracking-wider">
+                Claude
+              </span>
             </div>
 
             <button
@@ -397,7 +434,10 @@ defmodule AppIdeWeb.AIADLive do
               phx-value-type={type}
               class={[
                 "w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-md text-xs transition-colors",
-                if(@active_type == type, do: "bg-indigo-500/15 text-indigo-200", else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text")
+                if(@active_type == type,
+                  do: "bg-indigo-500/15 text-indigo-200",
+                  else: "text-ide-text-secondary hover:bg-ide-surface hover:text-ide-text"
+                )
               ]}
             >
               <div class="flex items-center gap-2">
@@ -418,8 +458,17 @@ defmodule AppIdeWeb.AIADLive do
           <%!-- Search Bar --%>
           <div class="px-4 py-2 border-b border-ide-border shrink-0">
             <div class="relative">
-              <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ide-text-dim" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ide-text-dim"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clip-rule="evenodd"
+                />
               </svg>
               <input
                 type="text"
@@ -435,8 +484,17 @@ defmodule AppIdeWeb.AIADLive do
                 phx-click="clear_search"
                 class="absolute right-2 top-1/2 -translate-y-1/2 text-ide-text-dim hover:text-ide-text"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </button>
             </div>
@@ -458,7 +516,9 @@ defmodule AppIdeWeb.AIADLive do
                     <span class={"text-sm font-bold #{type_color(type)}"}>
                       {type_icon(type)}
                     </span>
-                    <span class="text-xs text-ide-text-muted group-hover:text-ide-text-secondary transition-colors">{label}</span>
+                    <span class="text-xs text-ide-text-muted group-hover:text-ide-text-secondary transition-colors">
+                      {label}
+                    </span>
                   </div>
                   <span class="text-lg font-bold text-ide-text font-mono">
                     {Map.get(@stats.by_type, type, 0)}
@@ -468,16 +528,22 @@ defmodule AppIdeWeb.AIADLive do
 
               <%!-- Quality DNA Panel --%>
               <div class="bg-ide-surface rounded-lg border border-ide-border p-4">
-                <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider mb-3">Quality DNA</h3>
+                <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider mb-3">
+                  Quality DNA
+                </h3>
                 <div class="flex items-center gap-6">
                   <div>
-                    <span class="text-3xl font-bold text-ide-text font-mono">{@quality.quality_score}</span>
+                    <span class="text-3xl font-bold text-ide-text font-mono">
+                      {@quality.quality_score}
+                    </span>
                     <span class="text-xs text-ide-text-dim">/100</span>
                   </div>
                   <div class="flex-1 space-y-1">
                     <div class="flex justify-between text-xs">
                       <span class="text-ide-text-muted">Enforcement</span>
-                      <span class="text-ide-text-secondary font-mono">{@quality.enforcement_level}</span>
+                      <span class="text-ide-text-secondary font-mono">
+                        {@quality.enforcement_level}
+                      </span>
                     </div>
                     <div class="flex justify-between text-xs">
                       <span class="text-ide-text-muted">Checks</span>
@@ -485,21 +551,35 @@ defmodule AppIdeWeb.AIADLive do
                     </div>
                     <div class="flex justify-between text-xs">
                       <span class="text-ide-text-muted">Emergency</span>
-                      <span class={if @quality.emergency_blocks_active, do: "text-red-400 font-bold", else: "text-emerald-400"}>
+                      <span class={
+                        if @quality.emergency_blocks_active,
+                          do: "text-red-400 font-bold",
+                          else: "text-emerald-400"
+                      }>
                         {if @quality.emergency_blocks_active, do: "ACTIVE", else: "None"}
                       </span>
                     </div>
                   </div>
-                  <div class="w-20 h-20 rounded-full border-4 flex items-center justify-center" style={"border-color: #{quality_ring_color(@quality.quality_score)}"}>
-                    <span class="text-sm font-bold text-ide-text">{quality_grade(@quality.quality_score)}</span>
+                  <div
+                    class="w-20 h-20 rounded-full border-4 flex items-center justify-center"
+                    style={"border-color: #{quality_ring_color(@quality.quality_score)}"}
+                  >
+                    <span class="text-sm font-bold text-ide-text">
+                      {quality_grade(@quality.quality_score)}
+                    </span>
                   </div>
                 </div>
               </div>
 
               <%!-- Recent Sessions --%>
-              <div :if={@recent_sessions != []} class="bg-ide-surface rounded-lg border border-ide-border">
+              <div
+                :if={@recent_sessions != []}
+                class="bg-ide-surface rounded-lg border border-ide-border"
+              >
                 <div class="flex items-center justify-between px-4 py-2 border-b border-ide-border">
-                  <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">Recent Sessions</h3>
+                  <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">
+                    Recent Sessions
+                  </h3>
                   <button
                     phx-click="select_type"
                     phx-value-type="session_context"
@@ -509,8 +589,13 @@ defmodule AppIdeWeb.AIADLive do
                   </button>
                 </div>
                 <div class="divide-y divide-ide-border">
-                  <div :for={session <- @recent_sessions} class="px-4 py-2 hover:bg-ide-bg/50 transition-colors">
-                    <div class="text-xs text-ide-text-secondary font-mono truncate">{session.name}</div>
+                  <div
+                    :for={session <- @recent_sessions}
+                    class="px-4 py-2 hover:bg-ide-bg/50 transition-colors"
+                  >
+                    <div class="text-xs text-ide-text-secondary font-mono truncate">
+                      {session.name}
+                    </div>
                     <div class="text-[10px] text-ide-text-dim mt-0.5">
                       {format_file_size(session.size)} - {format_datetime(session.modified_at)}
                     </div>
@@ -542,14 +627,23 @@ defmodule AppIdeWeb.AIADLive do
                       <span class="text-sm text-ide-text-secondary font-medium truncate group-hover:text-ide-text transition-colors">
                         {resource.name}
                       </span>
-                      <span :if={Map.get(resource.metadata, :version)} class="text-[10px] text-ide-text-dim font-mono">
+                      <span
+                        :if={Map.get(resource.metadata, :version)}
+                        class="text-[10px] text-ide-text-dim font-mono"
+                      >
                         v{Map.get(resource.metadata, :version)}
                       </span>
-                      <span :if={Map.get(resource.metadata, :status)} class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                      <span
+                        :if={Map.get(resource.metadata, :status)}
+                        class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+                      >
                         {Map.get(resource.metadata, :status)}
                       </span>
                     </div>
-                    <p :if={resource.description != ""} class="text-xs text-ide-text-dim mt-0.5 truncate max-w-lg">
+                    <p
+                      :if={resource.description != ""}
+                      class="text-xs text-ide-text-dim mt-0.5 truncate max-w-lg"
+                    >
                       {String.slice(resource.description, 0, 120)}
                     </p>
                   </div>
@@ -571,8 +665,17 @@ defmodule AppIdeWeb.AIADLive do
                 phx-click="back_to_list"
                 class="flex items-center gap-1 text-xs text-ide-text-muted hover:text-ide-text mb-3 transition-colors"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-3.5 w-3.5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 Back to {Map.get(@type_labels, @selected_resource.type, "list")}
               </button>
@@ -586,41 +689,66 @@ defmodule AppIdeWeb.AIADLive do
                   <div class="flex-1 min-w-0">
                     <h2 class="text-lg font-bold text-ide-text">{@selected_resource.name}</h2>
                     <div class="flex items-center gap-2 mt-1 flex-wrap">
-                      <span class="text-[10px] font-mono text-ide-text-dim">{@selected_resource.id}</span>
+                      <span class="text-[10px] font-mono text-ide-text-dim">
+                        {@selected_resource.id}
+                      </span>
                       <span class={"text-[10px] px-1.5 py-0.5 rounded-full border #{type_badge_class(@selected_resource.type)}"}>
                         {Map.get(@type_labels, @selected_resource.type, "")}
                       </span>
-                      <span :if={Map.get(@selected_resource.metadata, :version)} class="text-[10px] text-ide-text-dim font-mono">
+                      <span
+                        :if={Map.get(@selected_resource.metadata, :version)}
+                        class="text-[10px] text-ide-text-dim font-mono"
+                      >
                         v{Map.get(@selected_resource.metadata, :version)}
                       </span>
-                      <span :if={Map.get(@selected_resource.metadata, :hierarchy_level)} class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                      <span
+                        :if={Map.get(@selected_resource.metadata, :hierarchy_level)}
+                        class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20"
+                      >
                         {Map.get(@selected_resource.metadata, :hierarchy_level)}
                       </span>
                     </div>
-                    <p :if={@selected_resource.description != ""} class="text-xs text-ide-text-muted mt-2">
+                    <p
+                      :if={@selected_resource.description != ""}
+                      class="text-xs text-ide-text-muted mt-2"
+                    >
                       {@selected_resource.description}
                     </p>
                   </div>
                 </div>
 
                 <%!-- Metadata Grid --%>
-                <div :if={map_size(@selected_resource.metadata) > 0} class="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-2">
+                <div
+                  :if={map_size(@selected_resource.metadata) > 0}
+                  class="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-2"
+                >
                   <div
                     :for={{key, value} <- @selected_resource.metadata}
                     :if={displayable_metadata?(key, value)}
                     class="bg-ide-bg rounded-md px-3 py-2"
                   >
-                    <span class="text-[10px] text-ide-text-dim uppercase tracking-wider block">{format_key(key)}</span>
-                    <span class="text-xs text-ide-text-secondary font-mono mt-0.5 block truncate">{format_value(value)}</span>
+                    <span class="text-[10px] text-ide-text-dim uppercase tracking-wider block">
+                      {format_key(key)}
+                    </span>
+                    <span class="text-xs text-ide-text-secondary font-mono mt-0.5 block truncate">
+                      {format_value(value)}
+                    </span>
                   </div>
                 </div>
               </div>
 
               <%!-- Resource Content --%>
-              <div :if={@detail_content} class="bg-ide-surface rounded-lg border border-ide-border overflow-hidden">
+              <div
+                :if={@detail_content}
+                class="bg-ide-surface rounded-lg border border-ide-border overflow-hidden"
+              >
                 <div class="px-4 py-2 border-b border-ide-border flex items-center justify-between">
-                  <span class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">Content</span>
-                  <span class="text-[10px] text-ide-text-dim font-mono">{Path.basename(@selected_resource.path)}</span>
+                  <span class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">
+                    Content
+                  </span>
+                  <span class="text-[10px] text-ide-text-dim font-mono">
+                    {Path.basename(@selected_resource.path)}
+                  </span>
                 </div>
                 <div class="p-4 font-mono text-[13px] text-ide-text-secondary leading-6 overflow-x-auto max-h-[60vh] overflow-y-auto whitespace-pre-wrap">
                   {@detail_content}
@@ -666,7 +794,9 @@ defmodule AppIdeWeb.AIADLive do
               </span>
               <div class="min-w-0 flex-1">
                 <div class="text-sm text-ide-text-secondary truncate">{result.name}</div>
-                <div class="text-[10px] text-ide-text-dim truncate">{result.id} - {Map.get(@type_labels, result.type, "")}</div>
+                <div class="text-[10px] text-ide-text-dim truncate">
+                  {result.id} - {Map.get(@type_labels, result.type, "")}
+                </div>
               </div>
             </button>
             <div :if={@palette_results == []} class="px-4 py-6 text-center">
@@ -682,10 +812,19 @@ defmodule AppIdeWeb.AIADLive do
       <footer class="flex items-center justify-between px-3 h-6 bg-indigo-600/5 border-t border-ide-border shrink-0">
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-1.5">
-            <span class={["w-1.5 h-1.5 rounded-full", if(@connected, do: "bg-emerald-400", else: "bg-red-400")]}></span>
-            <span class="text-[10px] text-ide-text-dim">{if @connected, do: "Connected", else: "Reconnecting"}</span>
+            <span class={[
+              "w-1.5 h-1.5 rounded-full",
+              if(@connected, do: "bg-emerald-400", else: "bg-red-400")
+            ]}>
+            </span>
+            <span class="text-[10px] text-ide-text-dim">
+              {if @connected, do: "Connected", else: "Reconnecting"}
+            </span>
           </div>
-          <span :if={@active_type && is_list(@resources)} class="text-[10px] text-ide-text-dim font-mono">
+          <span
+            :if={@active_type && is_list(@resources)}
+            class="text-[10px] text-ide-text-dim font-mono"
+          >
             {Map.get(@type_labels, @active_type, to_string(@active_type))} ({length(@resources)})
           </span>
         </div>

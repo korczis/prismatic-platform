@@ -45,7 +45,9 @@ defmodule AppIde.Telemetry.AuditLogger do
         )
       end)
 
-      Logger.info("[AppIde.Telemetry.AuditLogger] Attached to #{length(@events)} telemetry events")
+      Logger.info(
+        "[AppIde.Telemetry.AuditLogger] Attached to #{length(@events)} telemetry events"
+      )
     end
 
     {:ok, %{}}

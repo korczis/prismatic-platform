@@ -88,6 +88,7 @@ defmodule PrismaticWeb.Docs.Scanner do
         if summary.total_count > 0 do
           Logger.info("Documentation scan completed: #{summary.total_count} files analyzed")
         end
+
         {:ok, result}
       end
     rescue

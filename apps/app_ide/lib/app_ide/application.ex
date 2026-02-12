@@ -15,8 +15,6 @@ defmodule AppIde.Application do
 
       Supervisor.start_link([], strategy: :one_for_one, name: AppIde.NoopSupervisor)
     else
-
-
       children = [
         # PubSub for real-time updates between IDE sessions
         {Phoenix.PubSub, name: AppIde.PubSub},

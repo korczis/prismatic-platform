@@ -77,8 +77,12 @@ defmodule AppIde.Git.Client do
 
           # Classify
           cond do
-            x == "?" -> {s, u, [file | un]} # Untracked
-            x != " " and x != "?" -> # Staged (M, A, D, R, C)
+            # Untracked
+            x == "?" ->
+              {s, u, [file | un]}
+
+            # Staged (M, A, D, R, C)
+            x != " " and x != "?" ->
               # If y is also modified/deleted, it appears in both lists potentially
               # But for simplicity, let's treat the file based on its primary status
               # Actually, a file can be both staged and unstaged.
@@ -87,18 +91,23 @@ defmodule AppIde.Git.Client do
               new_u = if y != " ", do: [file | u], else: u
               {new_s, new_u, un}
 
-            y != " " -> {s, [file | u], un} # Unstaged only
-            true -> {s, u, un}
+            # Unstaged only
+            y != " " ->
+              {s, [file | u], un}
+
+            true ->
+              {s, u, un}
           end
         else
           {s, u, un}
         end
       end)
 
-    {:ok, %{
-      staged: Enum.reverse(staged),
-      unstaged: Enum.reverse(unstaged),
-      untracked: Enum.reverse(untracked)
-    }}
+    {:ok,
+     %{
+       staged: Enum.reverse(staged),
+       unstaged: Enum.reverse(unstaged),
+       untracked: Enum.reverse(untracked)
+     }}
   end
 end

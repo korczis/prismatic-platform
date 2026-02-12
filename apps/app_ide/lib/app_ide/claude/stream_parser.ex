@@ -266,7 +266,10 @@ defmodule AppIde.Claude.StreamParser do
             [{:tool_use, %{name: name, id: Map.get(tool, "id"), input: Map.get(tool, "input")}}]
 
           %{"type" => "tool_result"} = result ->
-            [{:tool_result, %{content: Map.get(result, "content"), id: Map.get(result, "tool_use_id")}}]
+            [
+              {:tool_result,
+               %{content: Map.get(result, "content"), id: Map.get(result, "tool_use_id")}}
+            ]
 
           _ ->
             []

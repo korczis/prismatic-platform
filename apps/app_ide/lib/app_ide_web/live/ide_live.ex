@@ -249,7 +249,8 @@ defmodule AppIdeWeb.IdeLive do
   def handle_event("open_context_menu", %{"x" => x, "y" => y, "type" => type, "id" => id}, socket) do
     {:noreply,
      assign(socket, :context_menu, %{
-       x: min(x, 1000), # Simple bound check to prevent overflow
+       # Simple bound check to prevent overflow
+       x: min(x, 1000),
        y: min(y, 800),
        type: String.to_existing_atom(type),
        id: id
@@ -273,7 +274,11 @@ defmodule AppIdeWeb.IdeLive do
 
     Session.Registry.touch(session_id)
 
-    case Executor.submit(session_id, :write_file, %{path: path, workspace: workspace, content: content}) do
+    case Executor.submit(session_id, :write_file, %{
+           path: path,
+           workspace: workspace,
+           content: content
+         }) do
       {:ok, _job_id} ->
         {:noreply,
          socket
@@ -564,7 +569,9 @@ defmodule AppIdeWeb.IdeLive do
   def handle_info({:claude_stream, job_id, {:tool_result, result}}, socket) do
     if socket.assigns.claude_job_id == job_id do
       content = Map.get(result, :content, "")
-      truncated = if String.length(content) > 200, do: String.slice(content, 0, 200) <> "...", else: content
+
+      truncated =
+        if String.length(content) > 200, do: String.slice(content, 0, 200) <> "...", else: content
 
       {:noreply,
        socket
@@ -635,8 +642,19 @@ defmodule AppIdeWeb.IdeLive do
           <%!-- Logo / Branding --%>
           <div class="text-center mb-8">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-8 w-8 text-indigo-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"
+                />
               </svg>
             </div>
             <h1 class="text-2xl font-bold text-ide-text tracking-tight">AppIde</h1>
@@ -669,16 +687,32 @@ defmodule AppIdeWeb.IdeLive do
               >
                 <div class="flex items-center gap-3">
                   <div class="shrink-0 w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4 text-amber-400"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
                       <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
                     </svg>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="text-sm text-ide-text-secondary font-mono truncate group-hover:text-ide-text transition-colors">{ws}</div>
+                    <div class="text-sm text-ide-text-secondary font-mono truncate group-hover:text-ide-text transition-colors">
+                      {ws}
+                    </div>
                     <div class="text-[10px] text-ide-text-dim mt-0.5">Click to open workspace</div>
                   </div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-ide-text-dim opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4 text-ide-text-dim opacity-0 group-hover:opacity-100 transition-opacity"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
               </button>
@@ -710,7 +744,11 @@ defmodule AppIdeWeb.IdeLive do
         <%!-- ---- Main Content ---- --%>
         <div class="flex-1 flex overflow-hidden min-h-0">
           <%!-- ==== Activity Bar (far left, hidden on mobile) ==== --%>
-          <nav class="hidden lg:flex flex-col items-center w-10 bg-ide-bg border-r border-ide-border shrink-0 py-2 gap-1" aria-label="Activity bar" role="tablist">
+          <nav
+            class="hidden lg:flex flex-col items-center w-10 bg-ide-bg border-r border-ide-border shrink-0 py-2 gap-1"
+            aria-label="Activity bar"
+            role="tablist"
+          >
             <button
               phx-click="set_view_mode"
               phx-value-mode="explorer"
@@ -720,8 +758,17 @@ defmodule AppIdeWeb.IdeLive do
               role="tab"
               aria-selected={@view_mode == :explorer}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1H8a3 3 0 00-3 3v1.5a1.5 1.5 0 01-3 0V6z" clip-rule="evenodd" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1H8a3 3 0 00-3 3v1.5a1.5 1.5 0 01-3 0V6z"
+                  clip-rule="evenodd"
+                />
                 <path d="M6 12a2 2 0 012-2h8a2 2 0 012 2v2a2 2 0 01-2 2H2h2a2 2 0 002-2v-2z" />
               </svg>
             </button>
@@ -734,8 +781,17 @@ defmodule AppIdeWeb.IdeLive do
               role="tab"
               aria-selected={@view_mode == :search}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </button>
             <button
@@ -755,10 +811,21 @@ defmodule AppIdeWeb.IdeLive do
               phx-value-mode="git"
               role="tab"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.6,9.45c-1.39-1.29-3.41-1.29-4.8,0c-1.78,1.66-0.34,4.2,1.35,4.72C8.52,14.39,8.1,14.97,8,15.75c-0.29,0-5-0.75-5-3.5
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12.6,9.45c-1.39-1.29-3.41-1.29-4.8,0c-1.78,1.66-0.34,4.2,1.35,4.72C8.52,14.39,8.1,14.97,8,15.75c-0.29,0-5-0.75-5-3.5
                     c0-1.5,1-3.5,3.01-3.5L6,8.74c0.01-0.09,0.01-0.18,0.01-0.28C6.01,5.34,8.47,3,11.5,3c2.97,0,5.4,2.23,5.5,5.17
-                    c1.68,0.18,3,1.6,3,3.33c0,1.85-1.51,3.36-3.37,3.36c-0.38,0-0.75-0.06-1.1-0.19c-0.21,0.58-0.65,1.06-1.19,1.38" />
+                    c1.68,0.18,3,1.6,3,3.33c0,1.85-1.51,3.36-3.37,3.36c-0.38,0-0.75-0.06-1.1-0.19c-0.21,0.58-0.65,1.06-1.19,1.38"
+                />
                 <circle cx="12" cy="18" r="2" />
               </svg>
             </button>
@@ -769,8 +836,19 @@ defmodule AppIdeWeb.IdeLive do
               phx-click="toggle_terminal"
               role="tab"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
             </button>
             <button
@@ -780,8 +858,19 @@ defmodule AppIdeWeb.IdeLive do
               phx-click="toggle_claude_panel"
               role="tab"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                />
               </svg>
             </button>
             <button
@@ -792,8 +881,19 @@ defmodule AppIdeWeb.IdeLive do
               phx-value-mode="prompts"
               role="tab"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
+                />
               </svg>
             </button>
             <button
@@ -804,22 +904,44 @@ defmodule AppIdeWeb.IdeLive do
               phx-value-mode="fragments"
               role="tab"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                />
               </svg>
             </button>
 
             <%!-- Git View --%>
             <div :if={@view_mode == :git} class="flex flex-col h-full bg-ide-bg min-h-0">
               <div class="flex items-center justify-between px-3 py-2 border-b border-ide-border shrink-0">
-                <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-widest">Source Control</span>
+                <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-widest">
+                  Source Control
+                </span>
                 <button
                   phx-click="git_refresh"
                   class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
                   title="Refresh Status"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </button>
               </div>
@@ -828,11 +950,18 @@ defmodule AppIdeWeb.IdeLive do
                 <%!-- Staged Changes --%>
                 <div class="mb-4">
                   <div class="flex items-center justify-between mb-1 px-1">
-                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">Staged</span>
-                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">{length(@git_status.staged)}</span>
+                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">
+                      Staged
+                    </span>
+                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">
+                      {length(@git_status.staged)}
+                    </span>
                   </div>
                   <div class="space-y-0.5">
-                    <div :for={file <- @git_status.staged} class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs">
+                    <div
+                      :for={file <- @git_status.staged}
+                      class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs"
+                    >
                       <span class="text-ide-text truncate" title={file}>{format_git_file(file)}</span>
                       <button
                         phx-click="git_unstage"
@@ -840,36 +969,73 @@ defmodule AppIdeWeb.IdeLive do
                         class="opacity-0 group-hover:opacity-100 p-0.5 text-ide-text-dim hover:text-ide-text transition-opacity"
                         title="Unstage Changes"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-3.5 w-3.5"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                       </button>
                     </div>
-                    <div :if={@git_status.staged == []} class="text-xs text-ide-text-muted italic px-2">No staged changes</div>
+                    <div
+                      :if={@git_status.staged == []}
+                      class="text-xs text-ide-text-muted italic px-2"
+                    >
+                      No staged changes
+                    </div>
                   </div>
                 </div>
 
                 <%!-- Unstaged Changes --%>
                 <div class="mb-4">
                   <div class="flex items-center justify-between mb-1 px-1">
-                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">Changes</span>
-                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">{length(@git_status.unstaged) + length(@git_status.untracked)}</span>
+                    <span class="text-xs font-semibold text-ide-text-secondary uppercase">
+                      Changes
+                    </span>
+                    <span class="text-[10px] text-ide-text-dim bg-ide-surface px-1.5 rounded-full">
+                      {length(@git_status.unstaged) + length(@git_status.untracked)}
+                    </span>
                   </div>
                   <div class="space-y-0.5">
-                    <div :for={file <- @git_status.unstaged ++ @git_status.untracked} class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs">
-                      <span class="text-ide-text-secondary truncate" title={file}>{format_git_file(file)}</span>
+                    <div
+                      :for={file <- @git_status.unstaged ++ @git_status.untracked}
+                      class="group flex items-center justify-between px-2 py-1 rounded hover:bg-ide-surface/50 text-xs"
+                    >
+                      <span class="text-ide-text-secondary truncate" title={file}>
+                        {format_git_file(file)}
+                      </span>
                       <button
                         phx-click="git_stage"
                         phx-value-file={file}
                         class="opacity-0 group-hover:opacity-100 p-0.5 text-ide-text-dim hover:text-ide-text transition-opacity"
                         title="Stage Changes"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-3.5 w-3.5"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                            clip-rule="evenodd"
+                          />
                         </svg>
                       </button>
                     </div>
-                    <div :if={@git_status.unstaged == [] && @git_status.untracked == []} class="text-xs text-ide-text-muted italic px-2">No changes</div>
+                    <div
+                      :if={@git_status.unstaged == [] && @git_status.untracked == []}
+                      class="text-xs text-ide-text-muted italic px-2"
+                    >
+                      No changes
+                    </div>
                   </div>
                 </div>
               </div>
@@ -887,8 +1053,17 @@ defmodule AppIdeWeb.IdeLive do
                   disabled={@git_status.staged == [] || @git_commit_message == ""}
                   class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-ide-surface disabled:text-ide-text-muted text-white text-xs font-semibold py-1.5 rounded transition-colors flex items-center justify-center gap-2"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   Commit
                 </button>
@@ -904,8 +1079,17 @@ defmodule AppIdeWeb.IdeLive do
               aria-label="Settings"
               data-tooltip="Settings"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </button>
           </nav>
@@ -918,115 +1102,181 @@ defmodule AppIdeWeb.IdeLive do
           >
             <%!-- Explorer View --%>
             <div :if={@view_mode == :explorer} class="flex flex-col h-full min-h-0">
-            <%!-- Sidebar header --%>
-            <div class="flex items-center justify-between px-3 py-2 border-b border-ide-border shrink-0">
-              <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-widest">Explorer</span>
-              <div class="flex items-center gap-1">
-                <button
-                  phx-click="toggle_file_view"
-                  class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
-                  aria-label={if @file_view_mode == :tree, do: "Switch to List View", else: "Switch to Tree View"}
-                  data-tooltip="Toggle View"
-                >
-                  <svg :if={@file_view_mode == :tree} xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
-                  </svg>
-                  <svg :if={@file_view_mode == :list} xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
-                  </svg>
-                </button>
-                <button
-                  :if={@current_path != ""}
-                  phx-click="navigate_up"
-                  class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
-                  aria-label="Navigate to parent directory"
-                  data-tooltip="Go up"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-                  </svg>
-                </button>
+              <%!-- Sidebar header --%>
+              <div class="flex items-center justify-between px-3 py-2 border-b border-ide-border shrink-0">
+                <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-widest">
+                  Explorer
+                </span>
+                <div class="flex items-center gap-1">
+                  <button
+                    phx-click="toggle_file_view"
+                    class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
+                    aria-label={
+                      if @file_view_mode == :tree,
+                        do: "Switch to List View",
+                        else: "Switch to Tree View"
+                    }
+                    data-tooltip="Toggle View"
+                  >
+                    <svg
+                      :if={@file_view_mode == :tree}
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                    <svg
+                      :if={@file_view_mode == :list}
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
+                    </svg>
+                  </button>
+                  <button
+                    :if={@current_path != ""}
+                    phx-click="navigate_up"
+                    class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
+                    aria-label="Navigate to parent directory"
+                    data-tooltip="Go up"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <%!-- Breadcrumbs --%>
-            <div :if={@current_path != ""} class="px-3 py-1.5 bg-ide-surface/50 border-b border-ide-border flex items-center overflow-x-auto whitespace-nowrap scrollbar-hide">
-              <button phx-click="navigate_directory" phx-value-path="" class="text-[10px] font-mono text-ide-text-dim hover:text-ide-text hover:underline transition-colors shrink-0">
-                root
-              </button>
-              <span :for={segment <- breadcrumb_segments(@current_path)} class="flex items-center">
-                <span class="text-[10px] text-ide-text-dim/50 mx-1">/</span>
+              <%!-- Breadcrumbs --%>
+              <div
+                :if={@current_path != ""}
+                class="px-3 py-1.5 bg-ide-surface/50 border-b border-ide-border flex items-center overflow-x-auto whitespace-nowrap scrollbar-hide"
+              >
                 <button
                   phx-click="navigate_directory"
-                  phx-value-path={segment.path}
+                  phx-value-path=""
                   class="text-[10px] font-mono text-ide-text-dim hover:text-ide-text hover:underline transition-colors shrink-0"
                 >
-                  {segment.name}
+                  root
                 </button>
-              </span>
-            </div>
+                <span :for={segment <- breadcrumb_segments(@current_path)} class="flex items-center">
+                  <span class="text-[10px] text-ide-text-dim/50 mx-1">/</span>
+                  <button
+                    phx-click="navigate_directory"
+                    phx-value-path={segment.path}
+                    class="text-[10px] font-mono text-ide-text-dim hover:text-ide-text hover:underline transition-colors shrink-0"
+                  >
+                    {segment.name}
+                  </button>
+                </span>
+              </div>
 
-            <%!-- File tree --%>
-            <div class="flex-1 overflow-y-auto py-1" role="tree" aria-label="File tree">
-              <div :for={entry <- @file_tree}>
-                <div
-                  :if={entry.type == :directory}
-                  phx-click="navigate_directory"
-                  phx-value-path={if @current_path == "", do: entry.name, else: Path.join(@current_path, entry.name)}
-                  class="flex items-center py-0.5 px-2 cursor-pointer text-[13px] leading-6 transition-colors group text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent"
-                  role="treeitem"
-                  tabindex="0"
-                >
-                  <span class="mr-1 text-ide-text-dim w-3 text-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
-                    </svg>
-                  </span>
-                  <span class="mr-1.5 shrink-0">
-                    <.file_icon name={entry.name} type={:directory} />
-                  </span>
-                  <span class="truncate">{entry.name}</span>
+              <%!-- File tree --%>
+              <div class="flex-1 overflow-y-auto py-1" role="tree" aria-label="File tree">
+                <div :for={entry <- @file_tree}>
+                  <div
+                    :if={entry.type == :directory}
+                    phx-click="navigate_directory"
+                    phx-value-path={
+                      if @current_path == "",
+                        do: entry.name,
+                        else: Path.join(@current_path, entry.name)
+                    }
+                    class="flex items-center py-0.5 px-2 cursor-pointer text-[13px] leading-6 transition-colors group text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent"
+                    role="treeitem"
+                    tabindex="0"
+                  >
+                    <span class="mr-1 text-ide-text-dim w-3 text-center">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-3 w-3"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    </span>
+                    <span class="mr-1.5 shrink-0">
+                      <.file_icon name={entry.name} type={:directory} />
+                    </span>
+                    <span class="truncate">{entry.name}</span>
+                  </div>
+                  <div
+                    :if={entry.type == :file}
+                    phx-click="select_file"
+                    phx-value-path={
+                      if @current_path == "",
+                        do: entry.name,
+                        else: Path.join(@current_path, entry.name)
+                    }
+                    class={[
+                      "flex items-center py-0.5 px-2 cursor-pointer text-[13px] leading-6 transition-colors group",
+                      if(
+                        @selected_file ==
+                          if(@current_path == "",
+                            do: entry.name,
+                            else: Path.join(@current_path, entry.name)
+                          ),
+                        do: "bg-indigo-500/15 text-indigo-200 border-r-2 border-indigo-400",
+                        else:
+                          "text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent"
+                      )
+                    ]}
+                    role="treeitem"
+                    aria-selected={@selected_file == entry.name}
+                    tabindex="0"
+                  >
+                    <span class="mr-1 w-3"></span>
+                    <span class="mr-1.5 shrink-0">
+                      <.file_icon name={entry.name} type={:file} />
+                    </span>
+                    <span class="truncate">{entry.name}</span>
+                  </div>
                 </div>
-                <div
-                  :if={entry.type == :file}
-                  phx-click="select_file"
-                  phx-value-path={if @current_path == "", do: entry.name, else: Path.join(@current_path, entry.name)}
-                  class={[
-                    "flex items-center py-0.5 px-2 cursor-pointer text-[13px] leading-6 transition-colors group",
-                    if(@selected_file == (if @current_path == "", do: entry.name, else: Path.join(@current_path, entry.name)),
-                      do: "bg-indigo-500/15 text-indigo-200 border-r-2 border-indigo-400",
-                      else: "text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent")
-                  ]}
-                  role="treeitem"
-                  aria-selected={@selected_file == entry.name}
-                  tabindex="0"
-                >
-                  <span class="mr-1 w-3"></span>
-                  <span class="mr-1.5 shrink-0">
-                    <.file_icon name={entry.name} type={:file} />
-                  </span>
-                  <span class="truncate">{entry.name}</span>
+                <div :if={@file_tree == []} class="px-3 py-6 text-center">
+                  <p class="text-xs text-ide-text-dim italic">Empty directory</p>
                 </div>
               </div>
-              <div :if={@file_tree == []} class="px-3 py-6 text-center">
-                <p class="text-xs text-ide-text-dim italic">Empty directory</p>
-              </div>
-            </div>
             </div>
 
             <%!-- Search View --%>
             <div :if={@view_mode == :search} class="flex flex-col h-full p-4">
-              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">Search</h2>
+              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">
+                Search
+              </h2>
               <div class="text-sm text-ide-text-dim text-center mt-10">
-                Global search coming soon.
-                <br>
-                Use <code class="bg-ide-surface px-1 rounded">Ctrl+P</code> to find files.
+                Global search coming soon. <br /> Use
+                <code class="bg-ide-surface px-1 rounded">Ctrl+P</code>
+                to find files.
               </div>
             </div>
 
             <%!-- Prompts View --%>
             <div :if={@view_mode == :prompts} class="flex flex-col h-full p-4">
-              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">Prompts Library</h2>
+              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">
+                Prompts Library
+              </h2>
               <div class="text-sm text-ide-text-dim text-center mt-10">
                 Prompt management coming soon.
               </div>
@@ -1034,7 +1284,9 @@ defmodule AppIdeWeb.IdeLive do
 
             <%!-- Fragments View --%>
             <div :if={@view_mode == :fragments} class="flex flex-col h-full p-4">
-              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">Code Fragments</h2>
+              <h2 class="text-xs font-semibold text-ide-text-muted uppercase tracking-wider mb-4">
+                Code Fragments
+              </h2>
               <div class="text-sm text-ide-text-dim text-center mt-10">
                 Code snippets coming soon.
               </div>
@@ -1044,22 +1296,45 @@ defmodule AppIdeWeb.IdeLive do
           <%!-- ==== Editor + Terminal + Claude ==== --%>
           <div class="flex-1 flex flex-col min-w-0 min-h-0">
             <%!-- Editor tabs bar --%>
-            <div class="flex items-center justify-between bg-ide-bg border-b border-ide-border shrink-0 h-9" role="tablist" aria-label="Open files">
+            <div
+              class="flex items-center justify-between bg-ide-bg border-b border-ide-border shrink-0 h-9"
+              role="tablist"
+              aria-label="Open files"
+            >
               <div class="flex items-center overflow-x-auto min-w-0">
-                <.editor_tab :if={@selected_file} filename={Path.basename(@selected_file)} active={true} />
+                <.editor_tab
+                  :if={@selected_file}
+                  filename={Path.basename(@selected_file)}
+                  active={true}
+                />
                 <div :if={!@selected_file} class="px-3 py-2 text-xs text-ide-text-dim">
                   No file open
                 </div>
               </div>
               <%!-- Claude actions for current file --%>
               <div :if={@selected_file} class="flex items-center gap-1 px-2 shrink-0">
-                <.ide_button variant={:claude} size={:xs} phx-click="claude_analyze" data-tooltip="Analyze file">
+                <.ide_button
+                  variant={:claude}
+                  size={:xs}
+                  phx-click="claude_analyze"
+                  data-tooltip="Analyze file"
+                >
                   Analyze
                 </.ide_button>
-                <.ide_button variant={:claude} size={:xs} phx-click="claude_suggest_diff" data-tooltip="Get suggestions">
+                <.ide_button
+                  variant={:claude}
+                  size={:xs}
+                  phx-click="claude_suggest_diff"
+                  data-tooltip="Get suggestions"
+                >
                   Suggest
                 </.ide_button>
-                <.ide_button variant={:claude} size={:xs} phx-click="claude_explain_changes" data-tooltip="Explain changes">
+                <.ide_button
+                  variant={:claude}
+                  size={:xs}
+                  phx-click="claude_explain_changes"
+                  data-tooltip="Explain changes"
+                >
                   Explain
                 </.ide_button>
               </div>
@@ -1087,11 +1362,15 @@ defmodule AppIdeWeb.IdeLive do
                     data-path={@selected_file}
                     data-content={@file_content}
                     class="h-full w-full"
-                  ></div>
+                  >
+                  </div>
                 </div>
 
                 <%!-- Empty state --%>
-                <div :if={!@file_content && !@file_loading} class="flex items-center justify-center h-full">
+                <div
+                  :if={!@file_content && !@file_loading}
+                  class="flex items-center justify-center h-full"
+                >
                   <.empty_state
                     title="No file selected"
                     subtitle="Open a file from the explorer sidebar, or use Ctrl+P to search."
@@ -1113,7 +1392,9 @@ defmodule AppIdeWeb.IdeLive do
                       <span class="text-[10px] font-bold text-violet-400">C</span>
                     </div>
                     <span class="text-xs font-semibold text-ide-text-secondary">Claude Code</span>
-                    <span :if={@claude_streaming} class="text-[10px] text-violet-400 animate-pulse">streaming</span>
+                    <span :if={@claude_streaming} class="text-[10px] text-violet-400 animate-pulse">
+                      streaming
+                    </span>
                   </div>
                   <div class="flex items-center gap-1">
                     <button
@@ -1129,15 +1410,28 @@ defmodule AppIdeWeb.IdeLive do
                       class="p-1 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
                       aria-label="Close Claude panel"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-3.5 w-3.5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                     </button>
                   </div>
                 </div>
 
                 <%!-- Claude output stream --%>
-                <div class="flex-1 overflow-y-auto p-3 font-mono text-[13px] min-h-0" id="claude-output" phx-hook="ScrollBottom">
+                <div
+                  class="flex-1 overflow-y-auto p-3 font-mono text-[13px] min-h-0"
+                  id="claude-output"
+                  phx-hook="ScrollBottom"
+                >
                   <div :if={@claude_output == [] and !@claude_streaming} class="py-8 text-center">
                     <.empty_state
                       title="Ask Claude anything"
@@ -1146,32 +1440,51 @@ defmodule AppIdeWeb.IdeLive do
                   </div>
 
                   <%!-- Streaming indicator --%>
-                  <div :if={@claude_streaming && @claude_output == []} class="flex items-center gap-2 py-4 text-violet-400">
+                  <div
+                    :if={@claude_streaming && @claude_output == []}
+                    class="flex items-center gap-2 py-4 text-violet-400"
+                  >
                     <.loading_spinner size={:sm} />
                     <span class="text-xs">Claude is thinking...</span>
                   </div>
 
-                  <div :for={chunk <- @claude_output} class="text-ide-text-secondary whitespace-pre-wrap leading-6 mb-1 animate-fade-in">
+                  <div
+                    :for={chunk <- @claude_output}
+                    class="text-ide-text-secondary whitespace-pre-wrap leading-6 mb-1 animate-fade-in"
+                  >
                     {chunk}
                   </div>
 
                   <%!-- Streaming cursor --%>
-                  <span :if={@claude_streaming && @claude_output != []} class="inline-block w-2 h-4 bg-violet-400 animate-pulse"></span>
+                  <span
+                    :if={@claude_streaming && @claude_output != []}
+                    class="inline-block w-2 h-4 bg-violet-400 animate-pulse"
+                  >
+                  </span>
                 </div>
 
                 <%!-- Artifacts section --%>
-                <div :if={@claude_artifacts != []} class="border-t border-ide-border max-h-48 overflow-y-auto">
+                <div
+                  :if={@claude_artifacts != []}
+                  class="border-t border-ide-border max-h-48 overflow-y-auto"
+                >
                   <div class="px-3 py-1.5 bg-ide-surface/50 flex items-center justify-between">
                     <span class="text-[10px] font-semibold text-violet-400 uppercase tracking-wider">
                       Artifacts ({length(@claude_artifacts)})
                     </span>
                   </div>
-                  <div :for={artifact <- @claude_artifacts} class="px-3 py-2 border-b border-ide-border last:border-b-0 hover:bg-ide-surface/30 transition-colors">
+                  <div
+                    :for={artifact <- @claude_artifacts}
+                    class="px-3 py-2 border-b border-ide-border last:border-b-0 hover:bg-ide-surface/30 transition-colors"
+                  >
                     <div class="flex items-center gap-2 mb-1">
                       <span class={"text-[10px] px-1.5 py-0.5 rounded-full font-medium #{artifact_badge_class(artifact.type)}"}>
                         {artifact_label(artifact.type)}
                       </span>
-                      <span :if={artifact.metadata[:language]} class="text-[10px] text-ide-text-dim font-mono">
+                      <span
+                        :if={artifact.metadata[:language]}
+                        class="text-[10px] text-ide-text-dim font-mono"
+                      >
                         {artifact.metadata.language}
                       </span>
                     </div>
@@ -1194,7 +1507,12 @@ defmodule AppIdeWeb.IdeLive do
                       autocomplete="off"
                       aria-label="Claude prompt input"
                     />
-                    <.ide_button type="submit" variant={:primary} size={:sm} disabled={@claude_streaming or @claude_prompt == ""}>
+                    <.ide_button
+                      type="submit"
+                      variant={:primary}
+                      size={:sm}
+                      disabled={@claude_streaming or @claude_prompt == ""}
+                    >
                       Send
                     </.ide_button>
                   </form>
@@ -1212,7 +1530,9 @@ defmodule AppIdeWeb.IdeLive do
               <%!-- Terminal header --%>
               <div class="flex items-center justify-between px-3 py-1 border-b border-ide-border shrink-0 resize-handle">
                 <div class="flex items-center gap-3">
-                  <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">Terminal</span>
+                  <span class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">
+                    Terminal
+                  </span>
                   <span :if={length(@terminal_lines) > 0} class="text-[10px] text-ide-text-dim">
                     {length(@terminal_lines)} lines
                   </span>
@@ -1224,19 +1544,45 @@ defmodule AppIdeWeb.IdeLive do
                     aria-label="Clear terminal"
                     data-tooltip="Clear"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </button>
                   <button
                     phx-click="toggle_terminal"
                     class="p-0.5 rounded text-ide-text-dim hover:text-ide-text-secondary transition-colors"
-                    aria-label={if @terminal_expanded, do: "Collapse terminal", else: "Expand terminal"}
+                    aria-label={
+                      if @terminal_expanded, do: "Collapse terminal", else: "Expand terminal"
+                    }
                     data-tooltip={if @terminal_expanded, do: "Collapse", else: "Expand"}
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path :if={!@terminal_expanded} fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                      <path :if={@terminal_expanded} fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        :if={!@terminal_expanded}
+                        fill-rule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clip-rule="evenodd"
+                      />
+                      <path
+                        :if={@terminal_expanded}
+                        fill-rule="evenodd"
+                        d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </button>
                   <button
@@ -1245,16 +1591,32 @@ defmodule AppIdeWeb.IdeLive do
                     aria-label="Hide terminal"
                     data-tooltip="Hide"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
               <%!-- Terminal content --%>
-              <div class="flex-1 overflow-y-auto bg-[#0d1117] p-2 font-mono text-xs leading-relaxed" id="terminal-scroll" phx-hook="ScrollBottom">
-                <div :for={line <- @terminal_lines} class="whitespace-pre-wrap break-all text-gray-300 font-medium font-mono">
+              <div
+                class="flex-1 overflow-y-auto bg-[#0d1117] p-2 font-mono text-xs leading-relaxed"
+                id="terminal-scroll"
+                phx-hook="ScrollBottom"
+              >
+                <div
+                  :for={line <- @terminal_lines}
+                  class="whitespace-pre-wrap break-all text-gray-300 font-medium font-mono"
+                >
                   <span class="text-green-400 mr-2">➜</span>{line}
                 </div>
                 <div :if={@terminal_lines == []} class="text-gray-500 italic px-2">
@@ -1266,11 +1628,17 @@ defmodule AppIdeWeb.IdeLive do
         </div>
 
         <%!-- ---- Status Bar (hidden on mobile, shown on tablet+) ---- --%>
-        <footer class="hidden sm:flex items-center justify-between px-2 h-6 bg-indigo-600/5 border-t border-ide-border shrink-0 select-none" role="contentinfo">
+        <footer
+          class="hidden sm:flex items-center justify-between px-2 h-6 bg-indigo-600/5 border-t border-ide-border shrink-0 select-none"
+          role="contentinfo"
+        >
           <div class="flex items-center gap-3">
             <.connection_indicator connected={@connected} />
             <.tunnel_status status={@tunnel_status} latency_ms={@tunnel_latency_ms} />
-            <span :if={@workspace} class="text-[10px] text-ide-text-dim font-mono hidden sm:inline truncate max-w-[200px]">
+            <span
+              :if={@workspace}
+              class="text-[10px] text-ide-text-dim font-mono hidden sm:inline truncate max-w-[200px]"
+            >
               {Path.basename(@workspace)}
             </span>
           </div>
@@ -1321,22 +1689,45 @@ defmodule AppIdeWeb.IdeLive do
           {@context_menu.id}
         </div>
         <button class="w-full text-left px-3 py-1.5 text-xs text-ide-text hover:bg-[#094771] flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
           </svg>
           Rename
         </button>
         <button class="w-full text-left px-3 py-1.5 text-xs text-ide-text hover:bg-[#094771] flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+              clip-rule="evenodd"
+            />
           </svg>
           Delete
         </button>
         <div class="h-px bg-[#454545] my-1"></div>
         <button class="w-full text-left px-3 py-1.5 text-xs text-ide-text hover:bg-[#094771] flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
             <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+            <path
+              fill-rule="evenodd"
+              d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+              clip-rule="evenodd"
+            />
           </svg>
           Properties
         </button>
@@ -1353,18 +1744,36 @@ defmodule AppIdeWeb.IdeLive do
         aria-modal="true"
         aria-label="Keyboard shortcuts"
       >
-        <div class="bg-ide-surface border border-ide-border rounded-xl shadow-2xl max-w-md w-full mx-4 animate-fade-in" phx-click-away="toggle_shortcuts">
+        <div
+          class="bg-ide-surface border border-ide-border rounded-xl shadow-2xl max-w-md w-full mx-4 animate-fade-in"
+          phx-click-away="toggle_shortcuts"
+        >
           <div class="flex items-center justify-between px-5 py-3 border-b border-ide-border">
             <h2 class="text-sm font-semibold text-ide-text">Keyboard Shortcuts</h2>
-            <button phx-click="toggle_shortcuts" class="text-ide-text-dim hover:text-ide-text-secondary transition-colors" aria-label="Close">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            <button
+              phx-click="toggle_shortcuts"
+              class="text-ide-text-dim hover:text-ide-text-secondary transition-colors"
+              aria-label="Close"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </button>
           </div>
           <div class="p-5 space-y-4">
             <div class="space-y-2">
-              <h3 class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">Panels</h3>
+              <h3 class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">
+                Panels
+              </h3>
               <div class="space-y-1.5">
                 <.shortcut_row label="Toggle sidebar" keys={["Ctrl", "B"]} />
                 <.shortcut_row label="Toggle terminal" keys={["Ctrl", "`"]} />
@@ -1373,7 +1782,9 @@ defmodule AppIdeWeb.IdeLive do
               </div>
             </div>
             <div class="space-y-2">
-              <h3 class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">General</h3>
+              <h3 class="text-[10px] font-semibold text-ide-text-muted uppercase tracking-wider">
+                General
+              </h3>
               <div class="space-y-1.5">
                 <.shortcut_row label="Save (no-op)" keys={["Ctrl", "S"]} />
                 <.shortcut_row label="Close shortcuts" keys={["Esc"]} />
@@ -1396,15 +1807,16 @@ defmodule AppIdeWeb.IdeLive do
     """
   end
 
-
   # ---------------------------------------------------------------------------
   # Private Helpers
   # ---------------------------------------------------------------------------
 
   defp breadcrumb_segments(""), do: []
+
   defp breadcrumb_segments(path) do
     parts = Path.split(path)
-    Enum.map(0..length(parts)-1, fn i ->
+
+    Enum.map(0..(length(parts) - 1), fn i ->
       subpath = Enum.take(parts, i + 1) |> Path.join()
       name = Enum.at(parts, i)
       %{name: name, path: subpath}
@@ -1414,7 +1826,10 @@ defmodule AppIdeWeb.IdeLive do
   defp load_file_tree(socket, workspace, relative_path) do
     session_id = socket.assigns.session_id
 
-    case Executor.execute_sync(session_id, :list_directory, %{path: relative_path, workspace: workspace}) do
+    case Executor.execute_sync(session_id, :list_directory, %{
+           path: relative_path,
+           workspace: workspace
+         }) do
       {:ok, %{entries: entries}} ->
         assign(socket, :file_tree, entries)
 
@@ -1471,11 +1886,21 @@ defmodule AppIdeWeb.IdeLive do
     end
   end
 
-  defp artifact_badge_class(:diff), do: "bg-amber-500/10 text-amber-300 border border-amber-500/20"
-  defp artifact_badge_class(:code_suggestion), do: "bg-blue-500/10 text-blue-300 border border-blue-500/20"
-  defp artifact_badge_class(:summary), do: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
-  defp artifact_badge_class(:tool_use), do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
-  defp artifact_badge_class(:tool_result), do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
+  defp artifact_badge_class(:diff),
+    do: "bg-amber-500/10 text-amber-300 border border-amber-500/20"
+
+  defp artifact_badge_class(:code_suggestion),
+    do: "bg-blue-500/10 text-blue-300 border border-blue-500/20"
+
+  defp artifact_badge_class(:summary),
+    do: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+
+  defp artifact_badge_class(:tool_use),
+    do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
+
+  defp artifact_badge_class(:tool_result),
+    do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
+
   defp artifact_badge_class(_), do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
 
   defp artifact_label(:diff), do: "Diff"

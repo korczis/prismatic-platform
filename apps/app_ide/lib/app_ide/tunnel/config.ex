@@ -85,7 +85,8 @@ defmodule AppIde.Tunnel.Config do
   def new(opts) when is_list(opts) do
     with {:ok, provider} <- validate_provider(opts),
          {:ok, listen_port} <- validate_port(Keyword.get(opts, :listen_port, 4443), :listen_port),
-         {:ok, connect_port} <- validate_port(Keyword.get(opts, :connect_port, 4006), :connect_port),
+         {:ok, connect_port} <-
+           validate_port(Keyword.get(opts, :connect_port, 4006), :connect_port),
          :ok <- validate_provider_requirements(provider, opts) do
       config = %__MODULE__{
         provider: provider,

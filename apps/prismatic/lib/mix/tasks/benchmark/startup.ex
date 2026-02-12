@@ -286,8 +286,17 @@ defmodule Mix.Tasks.Benchmark.Startup do
   # ---------------------------------------------------------------------------
 
   defp collect_memory_profile(pre_boot, post_boot) do
-    categories = [:total, :processes, :processes_used, :system, :atom, :atom_used,
-                  :binary, :code, :ets]
+    categories = [
+      :total,
+      :processes,
+      :processes_used,
+      :system,
+      :atom,
+      :atom_used,
+      :binary,
+      :code,
+      :ets
+    ]
 
     breakdown =
       Enum.map(categories, fn cat ->
@@ -320,8 +329,15 @@ defmodule Mix.Tasks.Benchmark.Startup do
   defp collect_top_processes(top_n) do
     Process.list()
     |> Enum.map(fn pid ->
-      info = Process.info(pid, [:memory, :registered_name, :current_function,
-                                :message_queue_len, :reductions, :heap_size])
+      info =
+        Process.info(pid, [
+          :memory,
+          :registered_name,
+          :current_function,
+          :message_queue_len,
+          :reductions,
+          :heap_size
+        ])
 
       case info do
         nil ->
@@ -455,10 +471,12 @@ defmodule Mix.Tasks.Benchmark.Startup do
   end
 
   defp is_supervisor_initial_call?({:supervisor, _, _}), do: true
+
   defp is_supervisor_initial_call?({mod, _, _}) when is_atom(mod) do
     mod_str = to_string(mod)
     String.contains?(mod_str, "Supervisor") or String.contains?(mod_str, "supervisor")
   end
+
   defp is_supervisor_initial_call?(_), do: false
 
   defp measure_tree(pid, current_depth) do
@@ -499,11 +517,13 @@ defmodule Mix.Tasks.Benchmark.Startup do
 
   defp print_header do
     Mix.shell().info("")
+
     Mix.shell().info(
       "#{IO.ANSI.bright()}#{IO.ANSI.magenta()}" <>
         "PRISMATIC STARTUP BENCHMARK" <>
         "#{IO.ANSI.reset()}"
     )
+
     Mix.shell().info(
       "#{IO.ANSI.faint()}" <>
         String.duplicate("=", 70) <>
@@ -544,21 +564,13 @@ defmodule Mix.Tasks.Benchmark.Startup do
       "  Total boot time:    #{color}#{format_duration(boot_ms)}#{IO.ANSI.reset()}"
     )
 
-    Mix.shell().info(
-      "  Elixir version:     #{results.elixir_version}"
-    )
+    Mix.shell().info("  Elixir version:     #{results.elixir_version}")
 
-    Mix.shell().info(
-      "  OTP release:        #{results.otp_release}"
-    )
+    Mix.shell().info("  OTP release:        #{results.otp_release}")
 
-    Mix.shell().info(
-      "  Schedulers online:  #{results.schedulers_online}"
-    )
+    Mix.shell().info("  Schedulers online:  #{results.schedulers_online}")
 
-    Mix.shell().info(
-      "  Processes (pre):    #{results.pre_boot_process_count}"
-    )
+    Mix.shell().info("  Processes (pre):    #{results.pre_boot_process_count}")
 
     Mix.shell().info(
       "  Processes (post):   #{results.post_boot_process_count} " <>
@@ -630,9 +642,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     ]
 
     Enum.each(rows, fn {label, value} ->
-      Mix.shell().info(
-        "  #{String.pad_trailing(label, 20)} #{value}"
-      )
+      Mix.shell().info("  #{String.pad_trailing(label, 20)} #{value}")
     end)
   end
 
@@ -722,17 +732,11 @@ defmodule Mix.Tasks.Benchmark.Startup do
     Mix.shell().info(section_header("SUPERVISOR TREE ANALYSIS"))
     Mix.shell().info("")
 
-    Mix.shell().info(
-      "  Root supervisors:        #{tree.root_supervisor_count}"
-    )
+    Mix.shell().info("  Root supervisors:        #{tree.root_supervisor_count}")
 
-    Mix.shell().info(
-      "  Max tree depth:          #{tree.max_tree_depth}"
-    )
+    Mix.shell().info("  Max tree depth:          #{tree.max_tree_depth}")
 
-    Mix.shell().info(
-      "  Total supervised procs:  #{tree.total_supervised_children}"
-    )
+    Mix.shell().info("  Total supervised procs:  #{tree.total_supervised_children}")
 
     if opts[:verbose] and not Enum.empty?(tree.trees) do
       Mix.shell().info("")
@@ -761,9 +765,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     show_count = min(opts[:top], length(timings))
     slowest = Enum.take(timings, show_count)
 
-    Mix.shell().info(
-      "  Showing top #{show_count} slowest of #{length(timings)} apps:"
-    )
+    Mix.shell().info("  Showing top #{show_count} slowest of #{length(timings)} apps:")
 
     Mix.shell().info("")
 
@@ -814,9 +816,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
     Mix.shell().info("  Apps measured: #{length(timings)}")
 
     if failed > 0 do
-      Mix.shell().info(
-        "  #{IO.ANSI.red()}Failed apps: #{failed}#{IO.ANSI.reset()}"
-      )
+      Mix.shell().info("  #{IO.ANSI.red()}Failed apps: #{failed}#{IO.ANSI.reset()}")
     end
   end
 
@@ -942,6 +942,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
 
     unless opts[:format] == "json" do
       Mix.shell().info("")
+
       Mix.shell().info(
         "  #{IO.ANSI.green()}Baseline saved to #{@baseline_path}#{IO.ANSI.reset()}"
       )
@@ -968,6 +969,7 @@ defmodule Mix.Tasks.Benchmark.Startup do
       {:error, :enoent} ->
         unless opts[:format] == "json" do
           Mix.shell().info("")
+
           Mix.shell().info(
             "  #{IO.ANSI.yellow()}No baseline found at #{@baseline_path}. " <>
               "Run with --save-baseline first.#{IO.ANSI.reset()}"
@@ -1071,7 +1073,8 @@ defmodule Mix.Tasks.Benchmark.Startup do
     if has_failure, do: 1, else: 0
   end
 
-  defp check_metric(name, current, baseline_val, unit) when is_number(baseline_val) and baseline_val > 0 do
+  defp check_metric(name, current, baseline_val, unit)
+       when is_number(baseline_val) and baseline_val > 0 do
     ratio = (current - baseline_val) / baseline_val
 
     status =

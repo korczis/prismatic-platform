@@ -9,7 +9,9 @@ defmodule AppIde.Tunnel.CertificateManagerTest do
     end
 
     test "returns :invalid for non-certificate file" do
-      tmp_file = Path.join(System.tmp_dir!(), "not_a_cert_#{System.unique_integer([:positive])}.pem")
+      tmp_file =
+        Path.join(System.tmp_dir!(), "not_a_cert_#{System.unique_integer([:positive])}.pem")
+
       File.write!(tmp_file, "this is not a certificate")
 
       on_exit(fn -> File.rm(tmp_file) end)
@@ -25,7 +27,9 @@ defmodule AppIde.Tunnel.CertificateManagerTest do
     end
 
     test "returns error for non-existent key" do
-      tmp_cert = Path.join(System.tmp_dir!(), "test_cert_#{System.unique_integer([:positive])}.pem")
+      tmp_cert =
+        Path.join(System.tmp_dir!(), "test_cert_#{System.unique_integer([:positive])}.pem")
+
       File.write!(tmp_cert, "dummy")
       on_exit(fn -> File.rm(tmp_cert) end)
 

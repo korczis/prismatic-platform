@@ -153,7 +153,8 @@ defmodule AppIde.Device do
   a desktop browser is resized to mobile width.
   """
   @spec with_viewport(device_info(), pos_integer()) :: device_info()
-  def with_viewport(info, viewport_width) when is_integer(viewport_width) and viewport_width > 0 do
+  def with_viewport(info, viewport_width)
+      when is_integer(viewport_width) and viewport_width > 0 do
     viewport_class =
       cond do
         viewport_width < 640 -> :mobile

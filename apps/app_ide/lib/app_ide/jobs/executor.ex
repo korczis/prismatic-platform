@@ -87,7 +87,10 @@ defmodule AppIde.Jobs.Executor do
           end
         rescue
           exception ->
-            Logger.error("[AppIde.Jobs.Executor] Job #{job_id} failed: #{Exception.message(exception)}")
+            Logger.error(
+              "[AppIde.Jobs.Executor] Job #{job_id} failed: #{Exception.message(exception)}"
+            )
+
             Registry.update_status(job_id, :failed, %{error: Exception.message(exception)})
             broadcast_job_update(job_id, :failed)
         end

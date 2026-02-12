@@ -230,9 +230,7 @@ defmodule AppIde.AIAD.Scanner do
         }
 
       {:error, reason} ->
-        Logger.warning(
-          "[AppIde.AIAD.Scanner] Failed to read #{file_path}: #{inspect(reason)}"
-        )
+        Logger.warning("[AppIde.AIAD.Scanner] Failed to read #{file_path}: #{inspect(reason)}")
 
         nil
     end

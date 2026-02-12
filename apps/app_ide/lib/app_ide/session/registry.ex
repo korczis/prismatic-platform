@@ -155,7 +155,10 @@ defmodule AppIde.Session.Registry do
           %{session_id: session_id, workspace: workspace}
         )
 
-        Logger.info("[AppIde.Session.Registry] Session #{session_id} created for workspace: #{workspace}")
+        Logger.info(
+          "[AppIde.Session.Registry] Session #{session_id} created for workspace: #{workspace}"
+        )
+
         {:reply, {:ok, session_id}, state}
     end
   end
@@ -221,7 +224,9 @@ defmodule AppIde.Session.Registry do
           %{session_id: session_id, idle_ms: diff_ms}
         )
 
-        Logger.info("[AppIde.Session.Registry] Session #{session_id} expired after #{diff_ms}ms idle")
+        Logger.info(
+          "[AppIde.Session.Registry] Session #{session_id} expired after #{diff_ms}ms idle"
+        )
       end
     end)
   end

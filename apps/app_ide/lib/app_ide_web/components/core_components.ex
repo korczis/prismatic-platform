@@ -36,11 +36,18 @@ defmodule AppIdeWeb.CoreComponents do
 
   def panel(assigns) do
     ~H"""
-    <div id={@id} class={"bg-ide-surface rounded-lg border border-ide-border overflow-hidden #{@class}"} role="region" aria-label={@title}>
+    <div
+      id={@id}
+      class={"bg-ide-surface rounded-lg border border-ide-border overflow-hidden #{@class}"}
+      role="region"
+      aria-label={@title}
+    >
       <div class="flex items-center justify-between px-3 py-2 bg-ide-bg border-b border-ide-border">
         <div class="flex items-center gap-2">
           <span :if={@icon} class="text-ide-text-muted text-xs">{@icon}</span>
-          <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">{@title}</h3>
+          <h3 class="text-xs font-semibold text-ide-text-secondary uppercase tracking-wider">
+            {@title}
+          </h3>
         </div>
         <div class="flex items-center gap-1.5">
           {render_slot(@actions)}
@@ -70,13 +77,25 @@ defmodule AppIdeWeb.CoreComponents do
     ~H"""
     <nav class="flex items-center gap-1 text-xs font-mono overflow-x-auto" aria-label="File path">
       <span class="text-ide-text-dim shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-3.5 w-3.5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
           <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
         </svg>
       </span>
-      <span :for={{segment, idx} <- Enum.with_index(@segments)} class="flex items-center gap-1 shrink-0">
+      <span
+        :for={{segment, idx} <- Enum.with_index(@segments)}
+        class="flex items-center gap-1 shrink-0"
+      >
         <span :if={idx > 0} class="text-ide-text-dim">/</span>
-        <span class={if idx == length(@segments) - 1, do: "text-ide-text font-medium", else: "text-ide-text-secondary hover:text-ide-text cursor-pointer"}>
+        <span class={
+          if idx == length(@segments) - 1,
+            do: "text-ide-text font-medium",
+            else: "text-ide-text-secondary hover:text-ide-text cursor-pointer"
+        }>
           {segment}
         </span>
       </span>
@@ -104,7 +123,9 @@ defmodule AppIdeWeb.CoreComponents do
         "flex items-center py-0.5 px-2 cursor-pointer text-[13px] leading-6 transition-colors group",
         if(@selected,
           do: "bg-indigo-500/15 text-indigo-200 border-r-2 border-indigo-400",
-          else: "text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent")
+          else:
+            "text-ide-text-secondary hover:bg-ide-hover hover:text-ide-text border-r-2 border-transparent"
+        )
       ]}
       style={"padding-left: #{@depth * 12 + 8}px"}
       role="treeitem"
@@ -112,14 +133,21 @@ defmodule AppIdeWeb.CoreComponents do
       tabindex="0"
     >
       <%!-- Expand/collapse indicator for directories --%>
-      <span :if={@type == :directory} class="mr-1 text-ide-text-dim w-3 text-center transition-transform">
+      <span
+        :if={@type == :directory}
+        class="mr-1 text-ide-text-dim w-3 text-center transition-transform"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class={"h-3 w-3 transition-transform #{if @expanded, do: "rotate-90", else: ""}"}
           viewBox="0 0 20 20"
           fill="currentColor"
         >
-          <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+          <path
+            fill-rule="evenodd"
+            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+            clip-rule="evenodd"
+          />
         </svg>
       </span>
 
@@ -215,10 +243,16 @@ defmodule AppIdeWeb.CoreComponents do
     assigns = assign(assigns, :line_count, length(lines))
 
     ~H"""
-    <div class={"font-mono text-[13px] leading-6 #{@class}"} role="code" aria-label={"Code viewer: #{@filename}"}>
+    <div
+      class={"font-mono text-[13px] leading-6 #{@class}"}
+      role="code"
+      aria-label={"Code viewer: #{@filename}"}
+    >
       <div class="line-numbers">
         <div :for={{line, _idx} <- Enum.with_index(@lines)} class="line flex">
-          <span class="flex-1 whitespace-pre text-ide-text-secondary pr-4 overflow-x-auto">{line}</span>
+          <span class="flex-1 whitespace-pre text-ide-text-secondary pr-4 overflow-x-auto">
+            {line}
+          </span>
         </div>
       </div>
     </div>
@@ -249,7 +283,9 @@ defmodule AppIdeWeb.CoreComponents do
         "group flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition-colors shrink-0",
         if(@active,
           do: "bg-ide-bg border-indigo-400 text-ide-text",
-          else: "bg-transparent border-transparent text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface/50")
+          else:
+            "bg-transparent border-transparent text-ide-text-muted hover:text-ide-text-secondary hover:bg-ide-surface/50"
+        )
       ]}
       role="tab"
       aria-selected={@active}
@@ -257,7 +293,12 @@ defmodule AppIdeWeb.CoreComponents do
     >
       <span class={"text-2xs font-semibold #{@color}"} aria-hidden="true">{@icon_char}</span>
       <span class="truncate max-w-[120px]">{@filename}</span>
-      <span :if={@modified} class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-label="Modified"></span>
+      <span
+        :if={@modified}
+        class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+        aria-label="Modified"
+      >
+      </span>
     </button>
     """
   end
@@ -273,14 +314,18 @@ defmodule AppIdeWeb.CoreComponents do
 
   def job_status_badge(assigns) do
     ~H"""
-    <span class={[
-      "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium tracking-wide",
-      status_color(@status)
-    ]} role="status">
+    <span
+      class={[
+        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium tracking-wide",
+        status_color(@status)
+      ]}
+      role="status"
+    >
       <span class={[
         "w-1.5 h-1.5 rounded-full shrink-0",
         status_dot(@status)
-      ]}></span>
+      ]}>
+      </span>
       {@status |> Atom.to_string() |> String.capitalize()}
     </span>
     """
@@ -288,7 +333,10 @@ defmodule AppIdeWeb.CoreComponents do
 
   defp status_color(:pending), do: "bg-amber-500/10 text-amber-300 border border-amber-500/20"
   defp status_color(:running), do: "bg-blue-500/10 text-blue-300 border border-blue-500/20"
-  defp status_color(:completed), do: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+
+  defp status_color(:completed),
+    do: "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+
   defp status_color(:failed), do: "bg-red-500/10 text-red-300 border border-red-500/20"
   defp status_color(:cancelled), do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
   defp status_color(_), do: "bg-slate-500/10 text-slate-400 border border-slate-500/20"
@@ -307,12 +355,20 @@ defmodule AppIdeWeb.CoreComponents do
 
   def connection_indicator(assigns) do
     ~H"""
-    <div class="flex items-center gap-1.5" role="status" aria-label={"Connection: #{if @connected, do: "connected", else: "disconnected"}"}>
+    <div
+      class="flex items-center gap-1.5"
+      role="status"
+      aria-label={"Connection: #{if @connected, do: "connected", else: "disconnected"}"}
+    >
       <span class={[
         "w-1.5 h-1.5 rounded-full transition-colors",
         if(@connected, do: "bg-emerald-400", else: "bg-red-400 animate-pulse-dot")
-      ]}></span>
-      <span class={["text-2xs font-medium", if(@connected, do: "text-ide-text-dim", else: "text-red-400")]}>
+      ]}>
+      </span>
+      <span class={[
+        "text-2xs font-medium",
+        if(@connected, do: "text-ide-text-dim", else: "text-red-400")
+      ]}>
         {if @connected, do: "Connected", else: "Reconnecting..."}
       </span>
     </div>
@@ -338,9 +394,22 @@ defmodule AppIdeWeb.CoreComponents do
     assigns = assign(assigns, :size_class, size_class)
 
     ~H"""
-    <svg class={"animate-spin text-indigo-400 #{@size_class} #{@class}"} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-label={@label} role="status">
-      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    <svg
+      class={"animate-spin text-indigo-400 #{@size_class} #{@class}"}
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      aria-label={@label}
+      role="status"
+    >
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+      </circle>
+      <path
+        class="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      >
+      </path>
     </svg>
     """
   end
@@ -358,8 +427,17 @@ defmodule AppIdeWeb.CoreComponents do
 
   def terminal_output(assigns) do
     ~H"""
-    <div id={@id} class={"bg-ide-bg font-mono text-[13px] text-ide-text-secondary overflow-auto #{@class}"} role="log" aria-label="Terminal output" aria-live="polite">
-      <div :for={line <- @lines} class="whitespace-pre-wrap leading-6 px-3 hover:bg-ide-surface/30 transition-colors">
+    <div
+      id={@id}
+      class={"bg-ide-bg font-mono text-[13px] text-ide-text-secondary overflow-auto #{@class}"}
+      role="log"
+      aria-label="Terminal output"
+      aria-live="polite"
+    >
+      <div
+        :for={line <- @lines}
+        class="whitespace-pre-wrap leading-6 px-3 hover:bg-ide-surface/30 transition-colors"
+      >
         <span class="text-ide-text-dim select-none">$ </span>{line}
       </div>
       <div :if={@lines == []} class="px-3 py-4 text-ide-text-dim italic text-xs">
@@ -401,11 +479,23 @@ defmodule AppIdeWeb.CoreComponents do
     """
   end
 
-  defp button_variant(:primary), do: "bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20"
-  defp button_variant(:secondary), do: "bg-ide-surface hover:bg-ide-active text-ide-text-secondary hover:text-ide-text border border-ide-border"
-  defp button_variant(:ghost), do: "bg-transparent hover:bg-ide-surface text-ide-text-muted hover:text-ide-text-secondary"
-  defp button_variant(:danger), do: "bg-red-600/10 hover:bg-red-600/20 text-red-400 hover:text-red-300 border border-red-500/20"
-  defp button_variant(:claude), do: "bg-violet-600/10 hover:bg-violet-600/20 text-violet-300 hover:text-violet-200 border border-violet-500/20"
+  defp button_variant(:primary),
+    do: "bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20"
+
+  defp button_variant(:secondary),
+    do:
+      "bg-ide-surface hover:bg-ide-active text-ide-text-secondary hover:text-ide-text border border-ide-border"
+
+  defp button_variant(:ghost),
+    do: "bg-transparent hover:bg-ide-surface text-ide-text-muted hover:text-ide-text-secondary"
+
+  defp button_variant(:danger),
+    do:
+      "bg-red-600/10 hover:bg-red-600/20 text-red-400 hover:text-red-300 border border-red-500/20"
+
+  defp button_variant(:claude),
+    do:
+      "bg-violet-600/10 hover:bg-violet-600/20 text-violet-300 hover:text-violet-200 border border-violet-500/20"
 
   defp button_size(:xs), do: "px-1.5 py-0.5 text-2xs"
   defp button_size(:sm), do: "px-2.5 py-1 text-xs"
@@ -427,24 +517,56 @@ defmodule AppIdeWeb.CoreComponents do
         "border flex items-start gap-3 max-w-sm",
         flash_color(@kind)
       ]}
-      phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> JS.hide(transition: {"transition-opacity duration-200", "opacity-100", "opacity-0"})}
+      phx-click={
+        JS.push("lv:clear-flash", value: %{key: @kind})
+        |> JS.hide(transition: {"transition-opacity duration-200", "opacity-100", "opacity-0"})
+      }
       phx-hook="FlashAutoDismiss"
       data-dismiss-after={if @kind == :error, do: "8000", else: "4000"}
       role="alert"
       aria-live="assertive"
     >
       <span class="shrink-0 mt-0.5">
-        <svg :if={@kind == :info} xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+        <svg
+          :if={@kind == :info}
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+            clip-rule="evenodd"
+          />
         </svg>
-        <svg :if={@kind == :error} xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        <svg
+          :if={@kind == :error}
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-4 w-4"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
         </svg>
       </span>
       <span class="flex-1">{msg}</span>
       <button class="shrink-0 opacity-50 hover:opacity-100 transition-opacity" aria-label="Dismiss">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-3.5 w-3.5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clip-rule="evenodd"
+          />
         </svg>
       </button>
     </div>
@@ -462,7 +584,10 @@ defmodule AppIdeWeb.CoreComponents do
 
   def keyboard_shortcut(assigns) do
     ~H"""
-    <span class={"inline-flex items-center gap-0.5 #{@class}"} aria-label={"Keyboard shortcut: #{Enum.join(@keys, " + ")}"}>
+    <span
+      class={"inline-flex items-center gap-0.5 #{@class}"}
+      aria-label={"Keyboard shortcut: #{Enum.join(@keys, " + ")}"}
+    >
       <kbd
         :for={key <- @keys}
         class="inline-flex items-center justify-center min-w-[1.25rem] h-[1.125rem] px-1 rounded text-2xs font-mono font-medium bg-ide-surface border border-ide-border text-ide-text-muted"
