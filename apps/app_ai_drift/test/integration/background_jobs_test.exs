@@ -2,6 +2,7 @@ defmodule AppAiDrift.Integration.BackgroundJobsTest do
   use AppAiDrift.DataCase, async: false
 
   import ExUnit.CaptureLog
+  import Mox
 
   alias AppAiDrift.{
     Jobs.TTLCleanup,

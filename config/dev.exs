@@ -454,6 +454,15 @@ if System.get_env("STANDALONE") == "true" do
   config :sparkline, SparklineWeb.Endpoint, server: false
 end
 
+# AI Drift Web configuration
+config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
+  http: [ip: {127, 0, 0, 1}, port: 4003],
+  server: true,
+  debug_errors: true,
+  code_reloader: true,
+  check_origin: false,
+  watchers: []
+
 # AppIde development configuration
 config :app_ide, AppIdeWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: String.to_integer(System.get_env("APP_IDE_PORT") || "4007")],
