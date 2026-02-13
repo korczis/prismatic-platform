@@ -6,6 +6,8 @@ defmodule AppAiDriftWeb.EventController do
   use AppAiDriftWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  require Logger
+
   alias AppAiDriftWeb.Schemas.{EventApi, Common}
 
   tags(["Events"])
@@ -393,69 +395,6 @@ defmodule AppAiDriftWeb.EventController do
 
   defp ensure_datetime(%DateTime{} = datetime), do: DateTime.truncate(datetime, :second)
   defp ensure_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
-
-  defp atomize_keys(map) do
-    # Pre-register the atoms we expect
-    expected_atoms =
-      ~w(event_type system_id tenant_id timestamp payload features metadata confidence outcome baseline_version)a
-
-    Map.new(map, fn
-      {key, value} when is_binary(key) ->
-        atom_key = try_to_atom(key, expected_atoms)
-        {atom_key, value}
-
-      {key, value} ->
-        {key, value}
-    end)
-  end
-
-  defp try_to_atom(string, expected_atoms) do
-    atom = String.to_existing_atom(string)
-
-    if atom in expected_atoms do
-      atom
-    else
-      string
-    end
-  rescue
-    ArgumentError -> string
-  end
-
-  defp format_validation_errors(errors) do
-    Enum.map(errors, fn
-      {:error, changeset} ->
-        %{
-          code: "validation_error",
-          message: format_changeset_errors(changeset)
-        }
-
-      error ->
-        %{
-          code: "validation_error",
-          message: inspect(error)
-        }
-    end)
-  end
-
-  defp format_changeset_errors(%Ecto.Changeset{} = changeset) do
-    errors =
-      Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-        Enum.reduce(opts, msg, fn {key, value}, acc ->
-          String.replace(acc, "%{#{key}}", to_string(value))
-        end)
-      end)
-
-    errors
-    |> Enum.map(fn {field, field_errors} ->
-      "#{field}: #{Enum.join(field_errors, ", ")}"
-    end)
-    |> Enum.join("; ")
-  end
-
-  defp format_changeset_errors(_), do: "Validation failed"
-
-  defp format_error(reason) when is_binary(reason), do: reason
-  defp format_error(reason), do: inspect(reason)
 
   # Check for duplicate events based on payload hash.
   # Returns {duplicate_ids, new_events}
