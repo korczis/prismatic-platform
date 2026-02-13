@@ -19,29 +19,43 @@ quality_score = 31
 
 ## Overview
 
-session-debrief-specialist is a L3 agent operating in the **p0-critical** domain of the Prismatic Platform. Autonomous AIAD agent for p0-critical operations
+The session-debrief-specialist operates as an L3 Strategic Command authority within the Prismatic Platform's P0-critical operational domain, responsible for capturing, structuring, and persisting the knowledge artifacts generated during each Claude development session. Every session produces decisions, code changes, architectural insights, and contextual understanding that would be lost without systematic debriefing. This agent ensures that session intelligence is preserved in structured formats that enable cross-session continuity and prevent knowledge regression.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Governed by the [AIAD](@/glossary/aiad.md) standard and the platform's Mandatory Session Discipline Protocol, the session-debrief-specialist enforces the requirement that every session produces a persistent context record stored in `.claude/session-context/`. The [NO MERCY](@/glossary/no-mercy.md) doctrine applies to session documentation: no session ends without a debrief artifact, no debrief is accepted without covering objectives, actions, files modified, decisions made, and recommended next steps.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the p0-critical domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The P0-critical session management domain covers the complete session lifecycle: context loading at session start, progressive knowledge capture during the session, and structured debrief generation at session end. The agent interacts with the Stack-Based Conversation Mode infrastructure to extract frame-level decision records and the Session Lifecycle GenServer to trigger mandatory debriefing workflows. Session context files follow standardized naming (`YYYY-MM-DD-{description}-session.md`) and format conventions.
+
+## Key Capabilities
+
+- **Automated context extraction** -- Analyzes session activity to extract key decisions, file modifications, architectural changes, and unresolved questions without requiring manual summarization
+- **Structured debrief generation** -- Produces session debrief documents with standardized sections: objectives, actions taken, files modified, deliverables, key decisions, open questions, and recommended next steps
+- **Cross-session continuity** -- Loads and integrates previous session contexts to maintain knowledge continuity, preventing redundant investigation and decision reversal
+- **Quality DNA updates** -- Propagates session outcomes into the platform's Quality DNA persistence layer at `.claude/quality-dna/current-state.json`
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with triggered debrief workflows at session lifecycle boundaries
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing session lifecycle events under `:prismatic_claude, :session_lifecycle` namespace
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - P0-critical authority to enforce mandatory session debriefing and block session termination without proper context persistence.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/session debrief` | Generate session debrief for the current session | L3+ |
+| `/session context` | Load and display the most recent session context | L3+ |
+| `/session history` | List available session context files with summaries | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **p0-critical** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [osint-quality-feedback-coordinator](@/agents/osint-quality-feedback-coordinator.md) | Receives quality pattern observations for session-level propagation |
+| [code-quality-commander](@/agents/code-quality-commander.md) | Session outcomes inform quality posture updates |
+| [Mycelial Genetic Evolver Agent](@/agents/mycelial-genetic-evolver-agent.md) | Session learning feeds into evolutionary adaptation cycles |
+
+## Enforcement
+
+Session debriefing is P0 mandatory under the Session Discipline Protocol. The [NO MERCY](@/glossary/no-mercy.md) doctrine enforces that no session concludes without a persisted debrief artifact. Sessions without proper context saves are flagged as L2 violations. All debrief content must include traceable provenance per [NABLA Infinity](@/glossary/nabla-infinity.md) requirements.

@@ -12,44 +12,102 @@ status = "Production"
 
 ## Overview
 
-Prismatic Tracking provides continuous entity monitoring and change tracking across all intelligence sources. It maintains entity state snapshots, detects meaningful changes, and generates alerts when tracked entities exhibit notable behavior or status changes.
+Prismatic Tracking provides continuous entity monitoring and change tracking across all intelligence sources within the platform. It maintains entity state snapshots at configurable intervals, computes semantic diffs between consecutive states, and generates severity-graded alerts when tracked entities exhibit notable behavioral changes or status transitions.
+
+The system operates on a pull-based scheduling model where monitoring profiles define which sources to query, at what frequency, and which change types warrant notification. This design allows analysts to configure fine-grained tracking for high-priority targets while applying lighter monitoring to the broader entity population, ensuring efficient allocation of OSINT query budgets and API rate limits.
+
+Tracking state is persisted in [PostgreSQL](@/apps/prismatic-storage-ecto.md) for durability and historical analysis, while active tracking schedules and recent snapshots are held in [ETS](@/apps/prismatic-storage-ets.md) for low-latency access by the scheduling engine.
+
+## Architecture
+
+```
+Tracking Scheduler (GenServer)
+       |
+  Priority Queue (ordered by next_check_at)
+       |
+  +----+----+----+
+  |         |         |
+Source    Source    Source
+Adapter   Adapter   Adapter
+(Shodan)  (Censys)  (DNS)
+  |         |         |
+  +----+----+----+
+       |
+  Snapshot Engine
+       |
+  +----+----+
+  |         |
+Diff      Alert
+Engine    Generator
+  |         |
+History   Notification
+Store     Router
+```
+
+The Tracking Scheduler is a GenServer that maintains a priority queue of entity monitoring tasks ordered by their next scheduled check time. When a check fires, the scheduler dispatches source-specific adapter queries as supervised tasks. Results are fed into the Snapshot Engine, which persists the new state and invokes the Diff Engine to compare against the previous snapshot.
 
 ## Key Features
 
 ### Entity Monitoring
-- Multi-source entity state tracking
-- Configurable monitoring profiles per entity type
-- Priority-based scheduling for monitoring cycles
-- Resource-aware monitoring with load balancing
+- Multi-source entity state tracking with configurable source combinations
+- Monitoring profiles per entity type (domain, IP, organization, person)
+- Priority-based scheduling with respect for API rate limits per source
+- Resource-aware load balancing across monitoring cycles
+- Automatic backoff on source failures with exponential retry
 
 ### Change Detection
-- State diff computation between snapshots
-- Semantic significance scoring for changes
-- Historical change pattern analysis
-- Anomalous change detection
+- State diff computation between consecutive snapshots using structural comparison
+- Semantic significance scoring that weights changes by intelligence relevance
+- Historical change pattern analysis for trend identification and baseline deviation
+- Anomalous change detection using statistical deviation from entity baselines
 
 ### Alerting
-- Severity-based alert generation
-- Configurable alert rules per entity
-- Alert routing to appropriate handlers
-- Alert lifecycle management
+- Severity-based alert generation: informational, warning, high, critical
+- Configurable alert rules per entity with threshold and pattern triggers
+- Alert routing to appropriate handlers (email, webhook, dashboard, PubSub)
+- Alert lifecycle management with acknowledgment, escalation, and resolution tracking
 
 ## Usage
 
 ```elixir
-# Start tracking an entity
+# Start tracking an entity across multiple sources
 {:ok, tracker} = PrismaticTracking.track(%{
   entity: "example.com",
   sources: [:shodan, :censys, :dns],
   profile: :high_priority,
+  interval: :timer.hours(6),
   notify: [:email, :webhook]
 })
+# => {:ok, %Tracker{id: "trk-a1b2", status: :active, next_check: ~U[...]}}
 
-# Get tracking history
+# Get tracking history with time-bounded queries
 {:ok, history} = PrismaticTracking.history("example.com",
-  from: ~D[2025-12-01])
+  from: ~D[2025-12-01],
+  sources: [:dns]
+)
+# => {:ok, [%Snapshot{timestamp: ~U[...], state: %{...}}, ...]}
 
-# List significant changes
+# List significant changes with severity filtering
 {:ok, changes} = PrismaticTracking.changes("example.com",
-  significance: :high)
+  significance: :high,
+  limit: 20
+)
+# => {:ok, [%Change{field: "open_ports", old: [80, 443], new: [80, 443, 8080], severity: :high}]}
+
+# Bulk tracking for organization-wide monitoring
+{:ok, trackers} = PrismaticTracking.track_organization("Example Corp",
+  sources: [:shodan, :censys],
+  auto_discover: true
+)
 ```
+
+## Integration Points
+
+Tracking data feeds directly into [Prismatic HAWKEYE](@/apps/prismatic-hawkeye.md) for visitor correlation -- when a tracked domain's infrastructure changes, HAWKEYE reassesses risk scores for associated traffic. The [KuzuDB graph store](@/apps/prismatic-storage-kuzudb.md) receives entity relationship updates from tracking snapshots, maintaining a temporal graph of entity state evolution. Alerts generated by the tracking system are surfaced in [Prismatic Web](@/apps/prismatic-web.md) dashboards and can trigger automated response workflows through the [agent system](@/apps/prismatic-agents.md).
+
+## Related Components
+
+- [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Source adapters for intelligence queries
+- [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- Snapshot and history persistence
+- [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- Active schedule caching
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Tracking cycle metrics

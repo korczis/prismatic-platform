@@ -19,29 +19,45 @@ quality_score = 31
 
 ## Overview
 
-risk-assessment-commander is a L3 agent operating in the **risk** domain of the Prismatic Platform. Specialized intelligence gathering and analysis
+The risk-assessment-commander operates as an L3 Strategic Command authority within the Prismatic Platform's risk intelligence domain, serving as the central orchestrator for multi-dimensional risk evaluation across entities, assets, and operational scenarios. This agent synthesizes risk signals from specialized domain agents -- financial, reputational, regulatory, technical, and geopolitical -- into unified risk assessments with composite scores, confidence intervals, and actionable mitigation recommendations. Its outputs provide decision-makers with quantified risk intelligence that spans the full threat landscape.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Governed by the [AIAD](@/glossary/aiad.md) standard and the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework, the risk-assessment-commander enforces signal plurality on all risk determinations: no risk score relies on a single source domain. The [NO DOUBTS](@/glossary/no-doubts.md) principle mandates that every risk factor carries traceable provenance and quantified uncertainty. Contradiction preservation is critical in risk assessment -- when domain specialists produce conflicting risk signals, both perspectives are maintained and surfaced to ensure that inconvenient risks are not inadvertently smoothed away.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the risk domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The risk domain encompasses financial risk, operational risk, compliance risk, reputational risk, technological risk, and geopolitical risk evaluation. The commander maintains a unified risk model that aggregates inputs from domain-specific specialists, applies weighting models appropriate to the assessment context, and produces consolidated risk profiles. Risk assessments are temporal -- they carry validity windows and are subject to the [NABLA Infinity](@/glossary/nabla-infinity.md) time decay axiom, requiring periodic re-evaluation as conditions evolve.
+
+## Key Capabilities
+
+- **Multi-domain risk aggregation** -- Synthesizes risk signals from financial, reputational, regulatory, technical, and geopolitical specialist agents into composite risk profiles with weighted factor contributions
+- **Risk scoring with confidence intervals** -- Produces quantified risk scores that include explicit confidence bounds, reflecting the quality and diversity of underlying evidence
+- **Scenario-based risk modeling** -- Evaluates risk under multiple scenarios including baseline, stress, and extreme conditions, providing decision-makers with range-based risk intelligence
+- **Mitigation recommendation generation** -- Identifies actionable risk mitigation strategies ranked by effectiveness, cost, and implementation complexity
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with triggered risk re-assessment when new intelligence signals arrive
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for risk model performance monitoring and assessment latency tracking
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to orchestrate risk assessment operations across all domain specialists and publish consolidated risk intelligence.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/risk assess` | Initiate comprehensive risk assessment for a specified entity | L3+ |
+| `/risk scenario` | Run scenario-based risk analysis with specified conditions | L3+ |
+| `/risk dashboard` | Display current risk posture across monitored entities | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **risk** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [risk-intelligence-commander](@/agents/risk-intelligence-commander.md) | Provides strategic risk intelligence context for assessment framing |
+| [reputation-risk-specialist](@/agents/reputation-risk-specialist.md) | Supplies reputational risk domain scores |
+| [regulatory-compliance-risk-specialist](@/agents/regulatory-compliance-risk-specialist.md) | Provides regulatory and compliance risk evaluations |
+| [real-estate-valuation-specialist](@/agents/real-estate-valuation-specialist.md) | Asset valuations feed into collateral and financial risk models |
+| [ma-tech-assessor](@/agents/ma-tech-assessor.md) | Technology risk scores inform technical risk dimension |
+
+## Enforcement
+
+Risk assessments must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before publication. The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits delivery of risk assessments that lack complete factor attribution or that suppress contradictory signals. All risk scores carry mandatory provenance chains and validity windows.

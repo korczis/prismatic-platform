@@ -12,42 +12,72 @@ status = "Development"
 
 ## Overview
 
-Prismatic Influence provides tools for detecting and analyzing influence operations, disinformation campaigns, and information warfare tactics. It monitors information channels for coordinated inauthentic behavior, narrative manipulation, and sentiment engineering targeting organizations or public discourse.
+Prismatic Influence provides tools for detecting and analyzing influence operations, disinformation campaigns, and information warfare tactics. It monitors information channels for coordinated inauthentic behavior, narrative manipulation, and sentiment engineering targeting organizations or public discourse. In an era where reputation attacks and disinformation campaigns can materially damage organizations, Influence provides the analytical foundation for understanding who is saying what, whether the behavior is coordinated, and what the likely objectives are.
+
+The module models information flows as directed graphs where nodes represent accounts, publications, or platforms, and edges represent content propagation with temporal metadata. By analyzing the structural properties of these graphs -- clustering coefficients, propagation velocity, temporal synchronization -- Influence can distinguish organic information spread from coordinated campaigns with high confidence. The [NABLA](@/glossary/nabla.md) framework's signal plurality axiom is enforced throughout: no single indicator is sufficient to classify behavior as inauthentic; multiple independent signals must converge.
+
+Influence also provides counter-narrative effectiveness measurement, allowing organizations to evaluate whether their communications are successfully addressing disinformation. This closed-loop capability transforms Influence from a passive monitoring tool into an active defense system for organizational reputation.
+
+## Architecture
+
+The module is organized around three processing layers. The **Collection Layer** aggregates content from configured channels (social media APIs, news feeds, forum scrapers) into a normalized event stream. The **Analysis Layer** applies graph construction, temporal pattern detection, and NLP-based content classification using a pipeline of GenStage producers and consumers. The **Assessment Layer** combines analytical outputs into structured influence assessments with confidence scores, stored in [KuzuDB](@/glossary/kuzudb.md) for relationship traversal and in PostgreSQL for time-series querying.
+
+Each analysis function runs as a supervised Task under a `TaskSupervisor`, enabling parallel processing of multiple channels and campaigns simultaneously.
 
 ## Key Features
 
 ### Detection Capabilities
-- Coordinated inauthentic behavior identification
-- Bot network detection and attribution
-- Narrative tracking and manipulation detection
-- Astroturfing and fake grassroots identification
+- Coordinated inauthentic behavior identification through temporal synchronization analysis
+- Bot network detection using account creation patterns, posting frequency, and content similarity
+- Narrative tracking with semantic clustering to group related messaging across platforms
+- Astroturfing and fake grassroots identification through account provenance analysis
 
 ### Analysis Tools
-- Narrative network mapping
-- Source credibility assessment
-- Information cascade analysis
-- Counter-narrative effectiveness measurement
+- Narrative network mapping showing propagation paths from origin to amplification nodes
+- Source credibility assessment using historical accuracy, editorial standards, and ownership data
+- Information cascade analysis measuring reach, velocity, and amplification ratios
+- Counter-narrative effectiveness measurement comparing sentiment shifts before and after response
 
 ### Monitoring
-- Real-time information channel surveillance
-- Trend divergence from baseline detection
-- Cross-platform coordination identification
-- Early warning for emerging campaigns
+- Real-time information channel surveillance with configurable keyword and entity tracking
+- Trend divergence detection comparing observed narrative volume against baseline models
+- Cross-platform coordination identification linking accounts across social media services
+- Early warning system for emerging campaigns based on velocity and coordination indicators
 
 ## Usage
 
 ```elixir
-# Analyze narrative spread
+# Analyze narrative spread across channels
 {:ok, analysis} = PrismaticInfluence.analyze_narrative(
   topic: "brand_name",
-  channels: [:twitter, :reddit, :news],
+  channels: [:twitter, :reddit, :news, :telegram],
   window: :last_7_days)
+# => %{narratives: [...], coordination_score: 0.73, top_amplifiers: [...]}
 
-# Detect coordinated behavior
+# Detect coordinated inauthentic behavior
 {:ok, clusters} = PrismaticInfluence.detect_coordination(
   accounts: account_list,
-  threshold: 0.85)
+  threshold: 0.85,
+  methods: [:temporal_sync, :content_similarity, :network_overlap])
 
-# Credibility assessment
-{:ok, score} = PrismaticInfluence.assess_credibility(source_url)
+# Assess source credibility with evidence
+{:ok, assessment} = PrismaticInfluence.assess_credibility(source_url,
+  factors: [:editorial_history, :ownership, :citation_patterns])
+
+# Monitor for emerging influence campaigns
+{:ok, monitor} = PrismaticInfluence.create_monitor(
+  entity: "organization_name",
+  channels: [:all],
+  alert_threshold: :medium)
 ```
+
+## Integration Points
+
+Influence detection feeds directly into [Prismatic Manipulation](@/apps/prismatic-manipulation.md) for tactical-level social engineering analysis. Narrative intelligence enriches reports generated by [Prismatic Narrative](@/apps/prismatic-narrative.md). Entity credibility scores contribute to risk assessments in [Prismatic Deduction](@/apps/prismatic-deduction.md). Campaign evidence can be stored in [Prismatic CER](@/apps/prismatic-cer.md) for regulatory reporting on information security incidents.
+
+## Related Components
+
+- [Prismatic Manipulation](@/apps/prismatic-manipulation.md) -- Tactical social engineering detection complementing strategic influence analysis
+- [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Report generation from influence analysis findings
+- [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Rule-based reasoning over influence indicators
+- [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert noise reduction for high-volume influence monitoring

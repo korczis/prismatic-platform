@@ -19,29 +19,44 @@ quality_score = 31
 
 ## Overview
 
-manipulation-detection is a L3 agent operating in the **safety** domain of the Prismatic Platform. Content to analyze
+The manipulation-detection agent operates as an L3 Strategic Command authority within the Prismatic Platform's safety domain, responsible for real-time identification of active information manipulation campaigns. Unlike the research and forensics agents that study manipulation historically, this agent functions as the live detection layer -- continuously monitoring content streams, communication patterns, and behavioral signals to identify manipulation operations as they unfold. Early detection is critical to limiting the impact of narrative distortion, confidence manipulation, and coordinated inauthentic behavior.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy.md) doctrine and built on the [AIAD](@/glossary/aiad.md) standard, the detection agent applies the [NABLA Infinity](@/glossary/nabla-infinity.md) framework's signal plurality axiom to minimize false positives. Every detection alert requires corroboration from at least two independent signal sources before escalation. The agent publishes detection events through the platform's [telemetry](@/glossary/telemetry.md) infrastructure, enabling immediate response coordination across the [color-team](@/glossary/color-teams.md) security architecture.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the safety domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The safety domain for manipulation detection encompasses real-time content analysis, behavioral pattern recognition, and coordinated activity identification across monitored channels. The agent maintains detection rulesets derived from the manipulation-research agent's technique taxonomy and continuously adapts its models as new manipulation patterns emerge. Detection operates with sub-second latency requirements to enable timely defensive response.
+
+## Key Capabilities
+
+- **Real-time pattern matching** -- Applies detection signatures derived from the manipulation technique taxonomy to incoming content streams, identifying known manipulation patterns as they appear
+- **Behavioral anomaly detection** -- Identifies coordinated inauthentic behavior through temporal analysis, volume anomalies, and network topology indicators that diverge from established baselines
+- **Confidence-scored alerting** -- Every detection alert carries a quantified confidence score, with escalation thresholds enforced to prevent alert fatigue from low-confidence signals
+- **Adaptive detection models** -- Continuously incorporates new technique signatures from research outputs and forensic findings, evolving detection capabilities alongside manipulation tactics
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-tuning detection thresholds based on false-positive feedback loops
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for detection event publishing and monitoring dashboard feeds
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to issue detection alerts and trigger investigation workflows across security subsystems.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/manipulation-detect scan` | Initiate targeted detection scan on specified content | L3+ |
+| `/manipulation-detect status` | Display current detection pipeline status and alert counts | L3+ |
+| `/manipulation-detect threshold` | View or adjust detection confidence thresholds | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **safety** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [manipulation-research](@/agents/manipulation-research.md) | Consumes technique taxonomy for detection rule generation |
+| [manipulation-forensics](@/agents/manipulation-forensics.md) | Escalates confirmed detections for forensic investigation |
+| [blue-drift-detector](@/agents/blue-drift-detector.md) | Shares behavioral drift signals for cross-domain correlation |
+| [red-scenario-generator](@/agents/red-scenario-generator.md) | Receives adversarial scenarios for detection model stress testing |
+
+## Enforcement
+
+Detection outputs are held to [Trinity Gate](@/glossary/trinity-gate.md) validation standards. False-positive rates are tracked and must remain below defined thresholds. Under the [NO MERCY](@/glossary/no-mercy.md) doctrine, any detection pipeline degradation triggers immediate investigation and remediation through the [SEADF](@/glossary/seadf.md) self-healing subsystem.

@@ -19,29 +19,44 @@ quality_score = 31
 
 ## Overview
 
-reputation-risk-specialist is a L3 agent operating in the **reputation** domain of the Prismatic Platform. Specialized intelligence gathering and analysis
+The reputation-risk-specialist operates as an L3 Strategic Command authority within the Prismatic Platform's reputation intelligence domain, providing continuous monitoring and risk assessment of entity reputation across digital and traditional media environments. This agent aggregates sentiment signals from news media, social platforms, regulatory filings, litigation records, and public discourse to construct comprehensive reputation profiles with quantified risk scores. Its outputs enable proactive identification of reputational threats before they escalate into material business impact.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard, this agent applies [NABLA Infinity](@/glossary/nabla-infinity.md) contradiction preservation rigorously -- when conflicting reputation signals emerge, both the positive and negative indicators are maintained and surfaced rather than averaged into a misleading composite. The [NO DOUBTS](@/glossary/no-doubts.md) principle ensures that reputation assessments are grounded in verifiable evidence rather than subjective sentiment, and all risk scores carry explicit confidence intervals derived from source quality and signal diversity metrics.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the reputation domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The reputation intelligence domain encompasses media monitoring, sentiment analysis, litigation tracking, regulatory action surveillance, and social media discourse analysis. The agent maintains continuous reputation profiles that evolve in real-time as new signals arrive. Risk assessment models account for source credibility, signal velocity, narrative coherence, and historical reputation trajectory to distinguish between transient noise and material reputation events.
+
+## Key Capabilities
+
+- **Multi-source reputation scoring** -- Aggregates signals from news outlets, social media, regulatory databases, court records, and industry publications to produce composite reputation risk scores with source-level attribution
+- **Threat early warning** -- Detects emerging reputation threats through velocity analysis of negative signal clusters, identifying potential crises before mainstream amplification occurs
+- **Sentiment trajectory analysis** -- Tracks reputation sentiment over time, identifying inflection points, trend reversals, and correlation with external events that drive reputation change
+- **Peer benchmarking** -- Compares entity reputation metrics against industry peers, providing relative positioning and competitive reputation intelligence
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed monitoring cycles and adaptive alert thresholds
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for monitoring pipeline health and alert delivery metrics
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to initiate reputation monitoring operations and publish risk assessments.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/reputation assess` | Generate reputation risk assessment for a specified entity | L3+ |
+| `/reputation monitor` | Configure continuous reputation monitoring for an entity | L3+ |
+| `/reputation alert` | View active reputation alerts and threat indicators | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **reputation** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [risk-intelligence-commander](@/agents/risk-intelligence-commander.md) | Reputation risk scores feed into aggregate risk intelligence models |
+| [reddit-intelligence-specialist](@/agents/reddit-intelligence-specialist.md) | Provides Reddit-sourced sentiment signals for reputation analysis |
+| [linkedin-intelligence-specialist](@/agents/linkedin-intelligence-specialist.md) | Supplies professional network reputation indicators |
+| [political-network-intelligence-specialist](@/agents/political-network-intelligence-specialist.md) | Political association data informs reputation context |
+
+## Enforcement
+
+Reputation assessments comply with the [NO MERCY](@/glossary/no-mercy.md) doctrine: no incomplete profiles are published, every risk score includes full provenance, and contradiction preservation ensures that conflicting signals are surfaced transparently. All outputs must pass [Trinity Gate](@/glossary/trinity-gate.md) structural consistency validation.

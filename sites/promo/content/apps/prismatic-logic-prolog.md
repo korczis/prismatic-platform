@@ -12,42 +12,73 @@ status = "Development"
 
 ## Overview
 
-Prismatic Logic Prolog embeds a Prolog logic programming engine within the Elixir platform. It enables declarative rule-based reasoning, expert system construction, and constraint satisfaction for complex intelligence analysis problems. Prolog's pattern matching and backtracking naturally complement Elixir's functional approach for knowledge processing.
+Prismatic Logic Prolog embeds a Prolog logic programming engine within the Elixir platform. It enables declarative rule-based reasoning, expert system construction, and constraint satisfaction for complex intelligence analysis problems. Prolog's pattern matching and backtracking naturally complement Elixir's functional approach -- where Elixir excels at data transformation and concurrency, Prolog excels at exploring search spaces defined by logical rules.
+
+The module provides a bidirectional bridge between Elixir data structures and Prolog terms. Elixir maps, keyword lists, and structs are automatically translated into Prolog facts, and query results are marshalled back into native Elixir types. This means analysts can define complex classification rules in Prolog's declarative syntax while the rest of the platform continues operating in standard Elixir/OTP patterns.
+
+A primary use case is compliance rule evaluation. Regulatory requirements such as [NIS2](@/glossary/nis2.md) and ZKB can be expressed as Prolog rules that are easier to audit and maintain than equivalent imperative code. When regulations change, analysts update rule definitions without modifying application code. The engine supports rule provenance tracking so every deduced conclusion can be traced back to the specific rules and facts that produced it.
+
+## Architecture
+
+The Prolog engine runs as a supervised GenServer wrapping an embedded SWI-Prolog instance via a NIF bridge. The **Knowledge Base Manager** maintains separate Prolog databases per domain (compliance, risk, entity classification), each loaded from versioned `.pl` files stored alongside the application. The **Query Dispatcher** accepts Elixir-native queries, translates them into Prolog goals, executes them with configurable timeout and result limits, and returns structured results. A **Rule Versioner** tracks which rule definitions produced which conclusions, enabling full provenance auditing.
+
+Multiple Prolog worker processes can run concurrently under a `PoolSupervisor`, preventing a single long-running query from blocking other reasoning tasks.
 
 ## Key Features
 
 ### Logic Programming
-- Horn clause knowledge representation
-- Unification and backtracking search
-- Negation as failure
-- Constraint logic programming
+- Horn clause knowledge representation with full first-order logic support
+- Unification and backtracking search with configurable depth limits
+- Negation as failure for closed-world assumption reasoning
+- Constraint logic programming over finite domains (CLP/FD) for numerical constraints
 
 ### Expert Systems
-- Rule-based entity classification
-- Compliance requirement checking
-- Risk factor evaluation rules
-- Diagnostic reasoning chains
+- Rule-based entity classification (sanctioned, high-risk, PEP, shell company)
+- Compliance requirement checking against NIS2, GDPR, and ZKB rule sets
+- Risk factor evaluation with weighted rule scoring and confidence propagation
+- Diagnostic reasoning chains with human-readable explanation generation
 
 ### Integration
-- Elixir-to-Prolog term translation
-- Bidirectional query interface
-- Knowledge base persistence
-- Rule provenance tracking
+- Automatic Elixir-to-Prolog term translation for maps, lists, and structs
+- Bidirectional query interface returning native Elixir data types
+- Knowledge base persistence with versioned rule files and migration support
+- Rule provenance tracking linking conclusions to source rules and input facts
 
 ## Usage
 
 ```elixir
-# Define rules
-PrismaticLogicProlog.assert_rule("""
+# Define compliance rules in Prolog syntax
+PrismaticLogicProlog.assert_rules(:compliance, """
   high_risk(Entity) :-
     sanctions_match(Entity, _),
-    insolvency_active(Entity).
+    jurisdiction(Entity, Jurisdiction),
+    high_risk_jurisdiction(Jurisdiction).
+
+  requires_enhanced_due_diligence(Entity) :-
+    high_risk(Entity);
+    pep(Entity);
+    complex_ownership(Entity).
 """)
 
-# Query
-{:ok, results} = PrismaticLogicProlog.query("high_risk(X)")
-# => [%{X: "entity_123"}, %{X: "entity_456"}]
+# Query for all high-risk entities
+{:ok, results} = PrismaticLogicProlog.query(:compliance, "high_risk(X)")
+# => [%{x: "entity_123"}, %{x: "entity_456"}]
 
-# Check specific entity
-{:ok, true} = PrismaticLogicProlog.query("high_risk(entity_123)")
+# Check a specific entity with explanation
+{:ok, %{result: true, explanation: chain}} =
+  PrismaticLogicProlog.query_with_explanation(:compliance, "requires_enhanced_due_diligence(entity_789)")
+
+# Load rules from versioned file
+PrismaticLogicProlog.load_rules(:risk, "priv/rules/risk_v2.3.pl")
 ```
+
+## Integration Points
+
+The Prolog engine provides the reasoning backend for [Prismatic Deduction](@/apps/prismatic-deduction.md), which orchestrates higher-level inference workflows. Rule evaluation results feed into [Prismatic CER](@/apps/prismatic-cer.md) as compliance evidence with full provenance chains. Entity classifications produced by Prolog rules are consumed by [Prismatic Influence](@/apps/prismatic-influence.md) and [Prismatic Manipulation](@/apps/prismatic-manipulation.md) for threat assessment.
+
+## Related Components
+
+- [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Orchestrates inference workflows using Prolog as a reasoning backend
+- [Prismatic CER](@/apps/prismatic-cer.md) -- Stores rule evaluation results as compliance evidence
+- [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Renders Prolog explanation chains as human-readable reports
+- [Prismatic Labs](@/apps/prismatic-labs.md) -- Experimental rule sets prototyped before production deployment

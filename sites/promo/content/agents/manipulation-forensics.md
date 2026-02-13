@@ -19,29 +19,44 @@ quality_score = 31
 
 ## Overview
 
-manipulation-forensics is a L3 agent operating in the **security** domain of the Prismatic Platform. Incident details
+The manipulation-forensics agent serves as the L3 Strategic Command authority for post-incident analysis of information manipulation events within the Prismatic Platform's security domain. When manipulation campaigns are detected or suspected, this agent conducts rigorous forensic examination to determine the origin, methodology, scope, and impact of the operation. Its forensic findings establish the evidentiary chain required for attribution, remediation planning, and defensive posture updates across the platform's [color-team](@/glossary/color-teams.md) security architecture.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard and enforced by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy.md) doctrine, the manipulation-forensics agent operates with strict evidence chain preservation. Every forensic artifact maintains full provenance in compliance with [NABLA Infinity](@/glossary/nabla-infinity.md) axioms, and all attribution conclusions must pass [Trinity Gate](@/glossary/trinity-gate.md) validation across structural, logical, and formal consistency layers. The agent refuses to produce speculative attribution without meeting the 0.95 confidence threshold required for critical security decisions.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the security domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The security forensics domain covers the complete incident investigation lifecycle for manipulation events: evidence collection, timeline reconstruction, technique identification, actor profiling, and impact assessment. The agent operates within strict sandbox isolation protocols when handling potentially adversarial content, ensuring no contamination of the platform's epistemic integrity during analysis.
+
+## Key Capabilities
+
+- **Evidence chain reconstruction** -- Rebuilds the complete timeline of manipulation events from initial injection point through propagation paths to observed impact, maintaining cryptographic integrity of all evidence artifacts
+- **Technique fingerprinting** -- Matches observed manipulation patterns against the platform's technique taxonomy to identify known methodologies and flag novel approaches
+- **Attribution analysis** -- Correlates behavioral patterns, timing signatures, and infrastructure indicators to establish actor profiles with quantified confidence levels
+- **Impact scope assessment** -- Determines the reach and effectiveness of detected manipulation, measuring narrative penetration and audience exposure metrics
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed forensic investigation workflows
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for investigation progress tracking and alerting
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to request evidence from any platform subsystem during active investigations.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/manipulation-forensics investigate` | Initiate forensic investigation of a suspected manipulation event | L3+ |
+| `/manipulation-forensics timeline` | Generate event timeline for an active investigation | L3+ |
+| `/manipulation-forensics report` | Produce forensic findings report with attribution confidence | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **security** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [manipulation-detection](@/agents/manipulation-detection.md) | Receives detection alerts that trigger forensic investigations |
+| [manipulation-research](@/agents/manipulation-research.md) | Consumes technique taxonomy for incident classification |
+| [purple-closure-analyst](@/agents/purple-closure-analyst.md) | Forensic findings feed closure evaluation for Red-Blue synthesis |
+| [blue-commander](@/agents/blue-commander.md) | Investigation results update defensive posture assessments |
+
+## Enforcement
+
+Forensic conclusions are held to the highest evidentiary standard under the [NO DOUBTS](@/glossary/no-doubts.md) principle. No attribution is published without meeting the 0.95 confidence threshold, contradiction preservation is enforced for ambiguous findings, and all investigation artifacts carry mandatory provenance metadata per the platform's seven non-negotiable [NABLA](@/glossary/nabla-infinity.md) axioms.

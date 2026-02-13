@@ -19,29 +19,43 @@ quality_score = 31
 
 ## Overview
 
-UnsafeMapAccess Specialist Agent is a L3 agent operating in the **specialist** domain of the Prismatic Platform. Agent: unsafe-map-access-specialist
+The UnsafeMapAccess Specialist Agent operates as an L3 Strategic Command authority within the Prismatic Platform's quality specialist domain, dedicated to detecting and eliminating unsafe map access patterns across the entire Elixir codebase. Unsafe map access -- using `map.field` dot notation or `map[:key]` bracket syntax on potentially nil maps -- represents a critical memory safety concern in [OTP](@/glossary/otp.md) applications, as it produces runtime `KeyError` or `nil` propagation that can crash [GenServer](@/glossary/genserver.md) processes and cascade through supervision trees.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+This agent enforces the platform's zero-tolerance policy for unsafe map access under the [NO MERCY](@/glossary/no-mercy.md) doctrine. The platform maintains 0 violations in the Unsafe Map Access quality domain as part of its 100/100 quality score. Every map access must use safe patterns: `Map.get/3` with explicit defaults, `Map.fetch/2` with `{:ok, value}` / `:error` handling, or pattern matching in function heads. The agent scans the codebase's 6,652 `.ex` files using AST analysis to detect violations that static analysis tools like Dialyzer and Credo cannot catch on their own.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the specialist domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The specialist domain covers map access safety across all Elixir source files in the umbrella application. This includes struct field access, nested map traversal, configuration lookups, and external data handling where map structure is not guaranteed. The agent understands Elixir's type system and uses [ETS](@/glossary/ets.md)-cached analysis results for incremental scanning performance.
+
+## Key Capabilities
+
+- **AST-level map access detection** -- Parses Elixir source files into Abstract Syntax Trees to identify dot-notation access (`map.field`) and bracket access (`map[:key]`) patterns on non-guaranteed map structures
+- **Safe pattern replacement** -- Generates correct replacement code using `Map.get/3`, `Map.fetch/2`, or function-head pattern matching appropriate to the specific access context
+- **[CASCADE](@/glossary/cascade.md) pattern integration** -- Operates as part of the CASCADE elimination pipeline, contributing to the platform's systematic anti-pattern removal infrastructure
+- **Incremental scanning** -- Targets only modified files and their dependents rather than full-codebase scans, leveraging ETS-cached analysis state
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed scanning and remediation cycles
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing violation counts and remediation metrics
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Authority to block commits containing unsafe map access patterns through pre-commit hook enforcement.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/unsafe-map scan` | Scan codebase for unsafe map access violations | L3+ |
+| `/unsafe-map fix` | Apply safe-access replacements to detected violations | L3+ |
+| `/unsafe-map report` | Generate violation report with remediation statistics | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **specialist** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [code-quality-commander](@/agents/code-quality-commander.md) | Reports violation counts to the supreme quality authority |
+| [Performance Benchmarking Agent](@/agents/performance-benchmarking-agent.md) | Validates that safe-access replacements maintain performance characteristics |
+| [quality-floor-guardian](@/agents/quality.md) | Feeds into the Quality Floor Guardian's domain monitoring |
+
+## Enforcement
+
+Zero tolerance under [NO MERCY](@/glossary/no-mercy.md). Any commit introducing an unsafe map access pattern is blocked at the pre-commit gate. No exceptions, no overrides. The platform's Unsafe Map Access quality domain must maintain 0 violations at all times.

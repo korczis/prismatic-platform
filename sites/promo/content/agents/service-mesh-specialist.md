@@ -19,29 +19,43 @@ quality_score = 31
 
 ## Overview
 
-service-mesh-specialist is a L3 agent operating in the **integration** domain of the Prismatic Platform. Service-to-service communication, observability, and traffic management
+The service-mesh-specialist operates as an L3 Strategic Command authority within the Prismatic Platform's integration domain, governing service-to-service communication architecture, traffic management, and inter-process observability across the platform's 90-application umbrella. In an [OTP](@/glossary/otp.md) ecosystem with hundreds of GenServers, supervisors, and distributed processes, reliable inter-service communication is foundational to platform stability. This agent designs and enforces communication patterns that ensure message delivery guarantees, load distribution, fault isolation, and end-to-end request tracing.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard, the service-mesh-specialist applies OTP-native communication patterns rather than importing external service mesh frameworks. Process registry management, distributed process group coordination, and [telemetry](@/glossary/telemetry.md)-instrumented message passing form the foundation of the platform's service mesh. The [NO MERCY](@/glossary/no-mercy.md) doctrine mandates that every inter-service call path has defined timeout behavior, backpressure handling, and failure recovery -- no fire-and-forget messaging is permitted for operations that affect system state.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the integration domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The service mesh domain encompasses process discovery, message routing, load balancing across process pools, circuit breaker management, and distributed tracing instrumentation. The agent manages the communication topology between platform applications, ensuring that service boundaries are respected and that cross-application calls use defined interfaces rather than direct process references. Traffic management policies govern rate limiting, request prioritization, and graceful degradation during partial system outages.
+
+## Key Capabilities
+
+- **Process registry management** -- Maintains service discovery infrastructure using [ETS](@/glossary/ets.md)-backed registries and process groups, enabling location-transparent communication across the umbrella application
+- **Circuit breaker orchestration** -- Configures and monitors circuit breakers on inter-service call paths, preventing cascading failures when downstream services experience degradation
+- **Distributed tracing** -- Instruments request flows with correlation identifiers that propagate across process boundaries, enabling end-to-end latency analysis and bottleneck identification through [telemetry](@/glossary/telemetry.md) events
+- **[Backpressure](@/glossary/backpressure.md) enforcement** -- Implements producer-consumer rate management to prevent fast producers from overwhelming slow consumers, using OTP-native demand-driven patterns
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-healing communication path recovery when service topology changes
+- **[SEADF](@/glossary/seadf.md) integration** for evolutionary optimization of traffic routing patterns based on observed latency distributions
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to enforce communication standards and service boundary definitions across all platform applications.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/service-mesh status` | Display communication topology health and circuit breaker states | L3+ |
+| `/service-mesh trace` | Initiate distributed trace for a specified request path | L3+ |
+| `/service-mesh audit` | Audit service boundary compliance and communication pattern adherence | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **integration** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [platform-integration-specialist](@/agents/platform-integration-specialist.md) | Manages external integration traffic that enters the service mesh |
+| [performance-profiling-agent](@/agents/performance-profiling-agent.md) | Consumes distributed trace data for performance bottleneck analysis |
+| [Performance Benchmarking Agent](@/agents/performance-benchmarking-agent.md) | Validates that mesh overhead stays within acceptable latency budgets |
+
+## Enforcement
+
+The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that all inter-service calls have explicit timeout definitions, circuit breaker configurations, and error handling paths. No direct process references across application boundaries are permitted. All communication paths must be instrumented with [telemetry](@/glossary/telemetry.md) spans for observability compliance.

@@ -12,38 +12,93 @@ status = "Development"
 
 ## Overview
 
-Prismatic Mycelial Nx leverages Elixir's Nx (Numerical Elixir) library for machine learning inference, tensor operations, and numerical computing within the platform. It provides the computational backbone for ML models used in anomaly detection, classification, and predictive analytics.
+Prismatic Mycelial Nx leverages Elixir's Nx (Numerical Elixir) library for machine learning inference, tensor operations, and numerical computing within the platform. It provides the computational backbone for ML models used in anomaly detection, classification, and predictive analytics across the intelligence pipeline.
+
+The module draws its name from mycelial networks in biology -- decentralized, resilient systems that propagate information and resources across distributed nodes. Similarly, Prismatic Mycelial Nx distributes tensor computations across the platform's OTP process topology, enabling parallel inference, model sharding, and federated learning patterns that scale naturally with the BEAM's concurrency model.
+
+All numerical operations are executed through Nx's compiler backends (EXLA for GPU acceleration, Torchx for PyTorch interop), ensuring that computation-heavy workloads run on optimized hardware while the orchestration layer remains in pure Elixir under OTP supervision.
+
+## Architecture
+
+```
+ONNX Model Files
+       |
+  Model Loader (Ortex / Bumblebee)
+       |
+  +----+----+----+
+  |         |         |
+Anomaly   Classifier  Embedding
+Detector  Pipeline    Engine
+  |         |         |
+  +----+----+----+
+       |
+  Nx Tensor Pipeline (EXLA backend)
+       |
+  +----+----+
+  |         |
+Result    Mycelial
+Cache     Propagation
+(ETS)     (Cross-Node)
+```
+
+The architecture separates model management from computation. Model loading and versioning are handled by dedicated GenServers that own ONNX model state, while inference requests are dispatched as supervised tasks to prevent blocking the pipeline. Results flow into the [ETS storage layer](@/apps/prismatic-storage-ets.md) for sub-microsecond retrieval on repeated queries.
 
 ## Key Features
 
 ### ML Inference
-- ONNX model loading and execution
-- Batch inference with GPU acceleration
-- Model versioning and A/B testing
-- Inference latency monitoring
+- ONNX model loading and execution via Ortex
+- Batch inference with configurable parallelism and GPU acceleration through EXLA
+- Model versioning with A/B testing support for gradual rollouts
+- Inference latency monitoring integrated with [Prismatic Telemetry](@/apps/prismatic-telemetry.md)
 
 ### Tensor Operations
-- Nx-native tensor computations
-- Matrix operations for graph algorithms
-- Feature vector computation and comparison
-- Dimensionality reduction (PCA, t-SNE)
+- Nx-native tensor computations with automatic backend selection
+- Matrix operations for graph algorithms and network analysis
+- Feature vector computation, comparison, and cosine similarity scoring
+- Dimensionality reduction (PCA, t-SNE) for high-dimensional entity embeddings
 
 ### Mycelial Network
-- Distributed computation across nodes
-- Model sharding for large models
-- Federated learning support
-- Cross-node tensor operations
+- Distributed computation propagation across cluster nodes
+- Model sharding for large models that exceed single-node memory
+- Federated learning patterns for privacy-preserving model training
+- Cross-node tensor operations coordinated through OTP distribution
+
+### Entity Intelligence
+- Entity embedding generation from multi-source feature vectors
+- Nearest-neighbor search for similar entity discovery
+- Anomaly scoring using isolation forest and autoencoder models
+- Classification pipelines for entity type and risk categorization
 
 ## Usage
 
 ```elixir
-# Load and run ML model
+# Load and run ML model for anomaly detection
 {:ok, model} = PrismaticMycelialNx.load_model("anomaly_detector.onnx")
 {:ok, prediction} = PrismaticMycelialNx.predict(model, input_tensor)
+# => {:ok, %{anomaly_score: 0.87, classification: :suspicious}}
 
-# Entity embedding computation
+# Entity embedding computation from feature vectors
 {:ok, embedding} = PrismaticMycelialNx.embed(entity_features)
+# => {:ok, #Nx.Tensor<f32[256]>}
 
-# Similarity search
+# Similarity search across entity embeddings
 {:ok, similar} = PrismaticMycelialNx.nearest_neighbors(embedding, k: 10)
+# => {:ok, [%{entity_id: "e-42", distance: 0.03}, ...]}
+
+# Batch inference with GPU acceleration
+{:ok, results} = PrismaticMycelialNx.batch_predict(model, tensor_batch,
+  backend: EXLA,
+  batch_size: 64
+)
 ```
+
+## Integration Points
+
+Prismatic Mycelial Nx feeds computed intelligence into multiple platform subsystems. Anomaly scores are consumed by [Prismatic HAWKEYE](@/apps/prismatic-hawkeye.md) for visitor threat assessment. Entity embeddings are stored in [KuzuDB](@/apps/prismatic-storage-kuzudb.md) as node properties for graph-based similarity queries. The [Prismatic Modalities](@/apps/prismatic-modalities.md) module delegates numerical feature extraction to Mycelial Nx when processing multi-modal intelligence inputs.
+
+## Related Components
+
+- [Prismatic Agents](@/apps/prismatic-agents.md) -- Agent execution leveraging ML predictions
+- [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- Inference result caching
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Model performance metrics
+- [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal feature extraction

@@ -19,29 +19,43 @@ quality_score = 31
 
 ## Overview
 
-regulatory-intelligence-commander is a L3 agent operating in the **regulatory** domain of the Prismatic Platform. Specialized intelligence gathering and analysis
+The regulatory-intelligence-commander operates as an L3 Strategic Command authority within the Prismatic Platform's regulatory domain, serving as the strategic intelligence layer for regulatory landscape monitoring, legislative trend analysis, and enforcement pattern tracking. While the compliance-risk-specialist focuses on assessing specific entity compliance gaps, this commander provides the broader regulatory intelligence context -- tracking proposed legislation, enforcement priorities, regulatory body communications, and cross-jurisdictional harmonization trends that shape the future compliance landscape.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard and leveraging the platform's [OSINT](@/glossary/osint.md) infrastructure, this agent monitors regulatory bodies, legislative proceedings, consultation documents, and enforcement databases across multiple jurisdictions. The [NO DOUBTS](@/glossary/no-doubts.md) principle governs all regulatory intelligence: legislative interpretations carry explicit confidence levels, and conflicting regulatory signals (such as divergent national implementations of EU directives like [NIS2](@/glossary/nis2.md)) are preserved per the [NABLA Infinity](@/glossary/nabla-infinity.md) contradiction preservation axiom.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the regulatory domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The regulatory intelligence domain covers legislative monitoring, enforcement trend analysis, regulatory body communication tracking, cross-jurisdictional comparison, and regulatory impact forecasting. The commander maintains current intelligence on regulatory developments relevant to [NIS2](@/glossary/nis2.md), [ZKB](@/glossary/zkb.md), GDPR, financial services regulations, and emerging technology governance frameworks. Intelligence products carry temporal validity markers reflecting the rapid pace of regulatory evolution.
+
+## Key Capabilities
+
+- **Legislative pipeline monitoring** -- Tracks proposed legislation, consultation periods, committee reviews, and adoption timelines across monitored jurisdictions, providing advance notice of upcoming regulatory requirements
+- **Enforcement pattern analysis** -- Studies regulatory enforcement actions, penalty decisions, and precedent-setting cases to identify enforcement priorities and emerging compliance risk areas
+- **Cross-jurisdictional comparison** -- Analyzes how different jurisdictions implement shared regulatory frameworks (e.g., EU member state NIS2 transpositions), identifying divergences that create compliance complexity
+- **Regulatory impact forecasting** -- Assesses the potential operational impact of proposed or recently adopted regulations on monitored entities, enabling proactive compliance preparation
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed regulatory monitoring cycles and adaptive jurisdictional coverage
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for intelligence pipeline freshness tracking and coverage gap alerting
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to set regulatory monitoring priorities and publish strategic regulatory intelligence products.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/regulatory-intel briefing` | Generate regulatory landscape intelligence briefing | L3+ |
+| `/regulatory-intel monitor` | Configure monitoring for specific regulatory bodies or jurisdictions | L3+ |
+| `/regulatory-intel impact` | Assess potential impact of a specified regulatory development | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **regulatory** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [regulatory-compliance-risk-specialist](@/agents/regulatory-compliance-risk-specialist.md) | Regulatory intelligence contextualizes compliance gap assessments |
+| [risk-intelligence-commander](@/agents/risk-intelligence-commander.md) | Regulatory landscape data feeds strategic risk intelligence analysis |
+| [political-network-intelligence-specialist](@/agents/political-network-intelligence-specialist.md) | Political network insights inform regulatory influence analysis |
+
+## Enforcement
+
+Regulatory intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all regulatory claims. Interpretive intelligence carries explicit confidence levels, and the [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that contradictory regulatory signals are preserved rather than editorially resolved.

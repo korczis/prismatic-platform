@@ -19,29 +19,44 @@ quality_score = 31
 
 ## Overview
 
-risk-intelligence-commander is a L3 agent operating in the **risk** domain of the Prismatic Platform. Specialized intelligence gathering and analysis
+The risk-intelligence-commander operates as an L3 Strategic Command authority within the Prismatic Platform's risk domain, serving as the strategic intelligence layer that contextualizes risk signals within broader geopolitical, economic, and industry landscapes. While the risk-assessment-commander focuses on entity-level risk scoring, this agent provides the macro-level intelligence context that informs how individual risk factors should be weighted and interpreted. It monitors global risk trends, emerging threat vectors, and systemic risk indicators that affect the entire analytical environment.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard and governed by the [NO DOUBTS](@/glossary/no-doubts.md) principle, the risk-intelligence-commander produces strategic intelligence products backed by multi-source evidence. The agent leverages the platform's [OSINT](@/glossary/osint.md) infrastructure to monitor geopolitical developments, economic indicators, regulatory changes, and industry disruptions. All intelligence outputs comply with [NABLA Infinity](@/glossary/nabla-infinity.md) axioms, including mandatory source independence assessment to prevent single-narrative capture of strategic risk perspectives.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the risk domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The strategic risk intelligence domain covers geopolitical risk monitoring, macroeconomic trend analysis, industry disruption tracking, supply chain vulnerability assessment, and regulatory landscape evolution. The commander maintains situational awareness dashboards that aggregate signals from multiple intelligence sources, providing real-time context for downstream risk assessment operations. Intelligence products carry temporal validity markers and confidence classifications.
+
+## Key Capabilities
+
+- **Geopolitical risk monitoring** -- Tracks political instability, conflict escalation, sanctions regime changes, and diplomatic developments that create risk exposure for monitored entities and regions
+- **Economic indicator analysis** -- Monitors macroeconomic signals including currency movements, interest rate trajectories, trade flow disruptions, and financial market stress indicators
+- **Industry disruption tracking** -- Identifies technological, regulatory, and competitive disruptions that alter the risk landscape for specific industry sectors
+- **Supply chain vulnerability mapping** -- Assesses concentration risks and single-point-of-failure vulnerabilities in supply chain networks through [OSINT](@/glossary/osint.md)-sourced dependency analysis
+- **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed intelligence collection cycles tuned to current risk environment priorities
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for intelligence pipeline freshness monitoring and coverage gap detection
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - Strategic Command - Multi-domain coordination with authority to set risk context parameters that influence how downstream risk assessment agents weight individual risk factors.
 
-## Integration
+## Command Interface
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/risk-intel briefing` | Generate strategic risk intelligence briefing for current environment | L3+ |
+| `/risk-intel monitor` | Configure monitoring for specific geopolitical or economic risk indicators | L3+ |
+| `/risk-intel trends` | Display emerging risk trend analysis with directional indicators | L3+ |
 
-## Related Agents
+## Coordination
 
-Agents in the **risk** domain work together to provide comprehensive coverage of their operational area.
+| Agent | Relationship |
+|-------|-------------|
+| [risk-assessment-commander](@/agents/risk-assessment-commander.md) | Provides strategic context that shapes risk assessment weighting models |
+| [political-network-intelligence-specialist](@/agents/political-network-intelligence-specialist.md) | Sources political network intelligence for geopolitical risk analysis |
+| [regulatory-intelligence-commander](@/agents/regulatory-intelligence-commander.md) | Receives regulatory landscape intelligence for compliance risk context |
+| [reputation-risk-specialist](@/agents/reputation-risk-specialist.md) | Strategic context informs reputation risk interpretation |
+
+## Enforcement
+
+Strategic intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all intelligence claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) contradiction preservation axiom is strictly enforced -- conflicting strategic signals are preserved and surfaced, never resolved through editorial selection.
