@@ -5,7 +5,8 @@ defmodule AppAiDriftWeb.Endpoint do
   Serves REST API endpoints and LiveView dashboards for AI drift detection.
   """
 
-  use Phoenix.Endpoint, otp_app: :ai_drift_web
+  use Phoenix.Endpoint, otp_app: :app_ai_drift_web
+  require Logger
 
   # Session configuration
   @session_options [
@@ -15,18 +16,28 @@ defmodule AppAiDriftWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  # PHASE 3: Heartbeat plug for request verification (MUST BE FIRST)
+  plug(AppAiDriftWeb.Plugs.HeartbeatPlug)
+
   # Serve static files
   plug(Plug.Static,
     at: "/",
-    from: :ai_drift_web,
+    from: :app_ai_drift_web,
     gzip: false,
     only: AppAiDriftWeb.static_paths()
   )
 
-  # Code reloading for development
-  if code_reloading? do
+  # PHASE 3: Config-based control for dev plugs (replaced env string check)
+  # Robust standalone mode detection via application config
+  if code_reloading? and Application.compile_env(:app_ai_drift_web, :enable_dev_plugs, true) do
     plug(Phoenix.CodeReloader)
-    plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :ai_drift_web)
+    plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :app_ai_drift_web)
+  else
+    if code_reloading? and Application.compile_env(:app_ai_drift_web, :standalone_mode, false) do
+      Logger.warning(
+        "AI Drift standalone mode active - dev plugs (CodeReloader, CheckRepoStatus) disabled"
+      )
+    end
   end
 
   plug(Phoenix.LiveDashboard.RequestLogger,
@@ -47,6 +58,7 @@ defmodule AppAiDriftWeb.Endpoint do
   plug(Plug.MethodOverride)
   plug(Plug.Head)
   plug(Plug.Session, @session_options)
+
   plug(AppAiDriftWeb.Router)
 
   @doc """

@@ -29,6 +29,8 @@ defmodule AppAiDriftWeb.ApiSpec do
 
   @impl OpenApi
   def spec do
+    require Logger
+
     %OpenApi{
       info: %Info{
         title: "AI Drift Detection API",

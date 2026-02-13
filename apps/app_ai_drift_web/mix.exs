@@ -49,7 +49,6 @@ defmodule AppAiDriftWeb.MixProject do
     [
       # Core dependency
       {:app_ai_drift, in_umbrella: true},
-      {:prismatic_web, in_umbrella: true},
 
       # Phoenix framework
       {:phoenix, "~> 1.8.3"},

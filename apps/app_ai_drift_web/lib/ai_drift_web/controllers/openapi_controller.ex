@@ -8,20 +8,17 @@ defmodule AppAiDriftWeb.OpenApiController do
   use Phoenix.Controller, formats: [:json]
 
   @doc """
-  Serves OpenAPI specification with post-processing to fix schema references.
-
-  Fixes issues where Elixir module names appear as strings instead of $ref objects.
+  Serves OpenAPI specification with runtime generation from router.
   """
   def spec(conn, _params) do
-    # Get the raw OpenAPI spec
+    # Get the raw OpenAPI spec (runtime generation)
     spec = AppAiDriftWeb.ApiSpec.spec()
 
-    # Convert to JSON map and post-process
+    # Convert to JSON map
     json_map =
       spec
       |> Jason.encode!()
       |> Jason.decode!()
-      |> fix_elixir_schema_references()
 
     json(conn, json_map)
   end
