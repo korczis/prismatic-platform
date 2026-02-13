@@ -1,0 +1,87 @@
+{
+  "_comment": "Smoke test fixtures for AI Drift OpenAPI-based bulk endpoint testing",
+  "_version": "1.0.0",
+  "_updated": "2026-02-13",
+
+  "default_params": {
+    "tenant_id": "default",
+    "system_id": "smoke-test",
+    "dates": {
+      "from": "2026-02-12T00:00:00Z",
+      "to": "2026-02-13T23:59:59Z"
+    }
+  },
+
+  "fixtures": {
+    "POST /api/v1/events": {
+      "payload": {
+        "events": [
+          {
+            "id": "smoke-test-event-001",
+            "tenant_id": "default",
+            "system_id": "smoke-test",
+            "timestamp": "2026-02-13T12:00:00Z",
+            "event_type": "decision",
+            "payload": {"action": "smoke_test", "value": 1},
+            "confidence": 0.95,
+            "features": {"feature_a": 0.5, "feature_b": 0.8}
+          }
+        ]
+      },
+      "expected_status": [200, 201, 202],
+      "description": "Event ingestion endpoint"
+    },
+
+    "POST /api/v1/enterprise/audit-packs": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "date_from": "2026-02-12T00:00:00Z",
+        "date_to": "2026-02-13T23:59:59Z"
+      },
+      "expected_status": [200, 201, 202],
+      "description": "Audit pack generation endpoint"
+    },
+
+    "POST /api/v1/analyze": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "window_size": 100
+      },
+      "expected_status": [200, 201, 202, 404],
+      "description": "Analytics analysis endpoint"
+    },
+
+    "POST /api/v1/baselines": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "baseline_type": "initial"
+      },
+      "expected_status": [200, 201, 202, 404],
+      "description": "Baseline creation endpoint"
+    },
+
+    "POST /api/v1/detect": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "events": []
+      },
+      "expected_status": [200, 201, 202, 404],
+      "description": "Drift detection endpoint"
+    }
+  },
+
+  "path_param_defaults": {
+    "tenant_id": "default",
+    "system_id": "smoke-test",
+    "pack_id": "apk_smoke_test",
+    "event_id": "evt_smoke_test",
+    "baseline_id": "bsl_smoke_test",
+    "year": "2026",
+    "month": "2",
+    "id": "smoke-test-id"
+  }
+}

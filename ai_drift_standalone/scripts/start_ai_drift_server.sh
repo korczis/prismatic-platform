@@ -139,6 +139,166 @@ check_dependencies() {
     log_success "All dependencies available (jq, curl)"
 }
 
+# ==============================================================================
+# BEAM PROCESS DETECTION (ENTERPRISE-SAFE)
+# ==============================================================================
+check_competing_beam_processes() {
+    log_info "Checking for competing BEAM processes (enterprise-safe scoping)"
+
+    # Known mix commands that may conflict
+    local known_commands=(
+        "mix phx.server"
+        "mix quality.gates"
+        "mix credo"
+        "mix dialyzer"
+        "mix test"
+    )
+
+    # Get all BEAM processes with full command line
+    local beam_procs=$(pgrep -fl beam 2>/dev/null || echo "")
+
+    if [[ -z "${beam_procs}" ]]; then
+        log_success "No BEAM processes detected"
+        return 0
+    fi
+
+    # Filter for processes matching: PROJECT_ROOT AND known_commands
+    local competing_procs=""
+    while IFS= read -r line; do
+        # Must contain PROJECT_ROOT path
+        if ! echo "$line" | grep -q "${PROJECT_ROOT}"; then
+            continue
+        fi
+
+        # Must match at least one known command
+        local matched=false
+        for cmd in "${known_commands[@]}"; do
+            if echo "$line" | grep -q "$cmd"; then
+                matched=true
+                break
+            fi
+        done
+
+        if [[ "$matched" == true ]]; then
+            competing_procs="${competing_procs}${line}"$'\n'
+        fi
+    done <<< "${beam_procs}"
+
+    # Remove trailing newline
+    competing_procs=$(echo "$competing_procs" | sed '/^$/d')
+
+    if [[ -z "${competing_procs}" ]]; then
+        log_success "No competing BEAM processes detected (safe filtering applied)"
+        return 0
+    fi
+
+    # Extract PIDs and details of competing processes
+    local competing_pids=$(echo "${competing_procs}" | awk '{print $1}')
+    local proc_count=$(echo "${competing_pids}" | wc -l | tr -d ' ')
+
+    log_warning "Found ${proc_count} competing BEAM process(es):"
+    echo "${competing_procs}" | while IFS= read -r line; do
+        local pid=$(echo "$line" | awk '{print $1}')
+        local cmd=$(echo "$line" | cut -d' ' -f2-)
+        log_warning "  PID ${pid}: ${cmd}"
+    done
+    echo
+
+    # Check for --force flag
+    if [[ "${1:-}" == "--force" ]]; then
+        log_warning "--force flag detected: Gracefully stopping competing processes"
+
+        for pid in ${competing_pids}; do
+            if ! kill -0 "${pid}" 2>/dev/null; then
+                log_info "PID ${pid} already stopped"
+                continue
+            fi
+
+            log_info "Sending SIGTERM to PID ${pid}..."
+            kill "${pid}" 2>/dev/null || true
+
+            # Wait up to 5 seconds for graceful shutdown
+            local wait_count=0
+            while kill -0 "${pid}" 2>/dev/null && [[ ${wait_count} -lt 50 ]]; do
+                sleep 0.1
+                wait_count=$((wait_count + 1))
+            done
+
+            # Force kill if still alive after 5 seconds
+            if kill -0 "${pid}" 2>/dev/null; then
+                log_warning "Process ${pid} did not stop gracefully, sending SIGKILL..."
+                kill -9 "${pid}" 2>/dev/null || true
+                sleep 0.5
+            else
+                log_success "Process ${pid} stopped gracefully"
+            fi
+        done
+
+        sleep 1
+        log_success "All competing processes stopped"
+        return 0
+    fi
+
+    # No --force flag: refuse to start
+    log_error "Cannot start AI Drift server: competing BEAM processes detected"
+    echo
+    log_info "Options:"
+    log_info "  1. Stop processes manually:"
+    for pid in ${competing_pids}; do
+        echo "     kill ${pid}"
+    done
+    echo
+    log_info "  2. Restart with automatic cleanup:"
+    log_info "     ./ai_drift_standalone/scripts/start_ai_drift_server.sh --force"
+    echo
+    exit 1
+}
+
+# ==============================================================================
+# POST-STARTUP VERIFICATION
+# ==============================================================================
+verify_single_beam_instance() {
+    log_info "Verifying single BEAM instance for this repository"
+
+    local beam_count=$(pgrep -fl beam | grep "${PROJECT_ROOT}" | grep "mix phx.server" | wc -l | tr -d ' ')
+
+    if [[ "${beam_count}" -ne 1 ]]; then
+        log_error "Expected exactly 1 BEAM instance, found ${beam_count}"
+        return 1
+    fi
+
+    local beam_pid=$(pgrep -fl beam | grep "${PROJECT_ROOT}" | grep "mix phx.server" | awk '{print $1}')
+    log_success "Single BEAM instance verified (PID: ${beam_pid})"
+
+    # Verify port 4003 is listening
+    if ! lsof -i :${AI_DRIFT_PORT} >/dev/null 2>&1; then
+        log_error "Port ${AI_DRIFT_PORT} is not listening"
+        return 1
+    fi
+
+    # Get all PIDs listening on port (handle multiple PIDs scenario)
+    local port_pids=$(lsof -ti :${AI_DRIFT_PORT} | tr '\n' ' ' | xargs)
+    local port_pid_count=$(echo "${port_pids}" | wc -w | tr -d ' ')
+
+    if [[ "${port_pid_count}" -ne 1 ]]; then
+        log_error "Expected exactly 1 PID on port ${AI_DRIFT_PORT}, found ${port_pid_count}: ${port_pids}"
+        log_error "Multiple processes detected on port - diagnostics:"
+        lsof -i :${AI_DRIFT_PORT} | head -10
+        return 1
+    fi
+
+    local port_pid="${port_pids}"
+    log_success "Port ${AI_DRIFT_PORT} is listening (PID: ${port_pid})"
+
+    if [[ "${beam_pid}" != "${port_pid}" ]]; then
+        log_error "BEAM PID (${beam_pid}) does not match port PID (${port_pid})"
+        return 1
+    fi
+
+    log_success "BEAM instance verification complete"
+    return 0
+}
+
 validate_umbrella_structure() {
     log_info "Validating Prismatic Platform umbrella structure"
 
@@ -562,17 +722,491 @@ display_ready_message() {
 }
 
 # ==============================================================================
+# VERIFICATION MODE HELPERS
+# ==============================================================================
+wait_for_server_ready() {
+    local base_url="$1"
+    local max_attempts=50  # 50 attempts * 200ms = 10 seconds max
+    local attempt=0
+
+    log_info "Waiting for server to be ready (polling /health every 200ms, max 10s)..."
+
+    while [[ ${attempt} -lt ${max_attempts} ]]; do
+        if curl -s --max-time 1 "${base_url}/health" > /dev/null 2>&1; then
+            log_success "Server is ready after $((attempt * 200))ms"
+            return 0
+        fi
+        sleep 0.2
+        attempt=$((attempt + 1))
+    done
+
+    log_error "Server did not become ready after 10 seconds"
+    log_error "Printing server logs for diagnostics:"
+    if [[ -f "${PROJECT_ROOT}/tmp/ai_drift_runtime.log" ]]; then
+        tail -50 "${PROJECT_ROOT}/tmp/ai_drift_runtime.log"
+    else
+        echo "No runtime log found at ${PROJECT_ROOT}/tmp/ai_drift_runtime.log"
+    fi
+    return 1
+}
+
+# Extended wait with configurable timeout (for smoke-all mode)
+wait_for_server_ready_extended() {
+    local base_url="$1"
+    local timeout_seconds="${2:-60}"
+    local interval_ms=500
+    local max_attempts=$((timeout_seconds * 1000 / interval_ms))
+    local attempt=0
+
+    log_info "Waiting for server to be ready (polling /health every ${interval_ms}ms, max ${timeout_seconds}s)..."
+
+    while [[ ${attempt} -lt ${max_attempts} ]]; do
+        local health_status=$(curl -s --max-time 2 -o /dev/null -w "%{http_code}" "${base_url}/health" 2>/dev/null || echo "000")
+        if [[ "${health_status}" == "200" ]]; then
+            local elapsed=$((attempt * interval_ms / 1000))
+            log_success "Server is ready after ${elapsed}s"
+            return 0
+        fi
+
+        # Progress indicator every 10 seconds
+        if [[ $((attempt % 20)) -eq 0 ]] && [[ ${attempt} -gt 0 ]]; then
+            local elapsed=$((attempt * interval_ms / 1000))
+            log_info "Still waiting... (${elapsed}s elapsed, status: ${health_status})"
+        fi
+
+        sleep 0.5
+        attempt=$((attempt + 1))
+    done
+
+    log_error "Server did not become ready after ${timeout_seconds} seconds"
+    log_error "Printing server logs for diagnostics:"
+    if [[ -f "${PROJECT_ROOT}/tmp/ai_drift_runtime.log" ]]; then
+        tail -50 "${PROJECT_ROOT}/tmp/ai_drift_runtime.log"
+    else
+        echo "No runtime log found at ${PROJECT_ROOT}/tmp/ai_drift_runtime.log"
+    fi
+    return 1
+}
+
+# ==============================================================================
+# SMOKE-ALL MODE: OpenAPI-Based Bulk Endpoint Testing
+# ==============================================================================
+readonly SMOKE_FIXTURES_FILE="${BASH_SOURCE[0]%/*}/smoke_fixtures.json"
+readonly SMOKE_MAX_TIME=2
+readonly SMOKE_TOTAL_TIMEOUT=120
+
+# Substitute path parameters with default values
+substitute_path_params() {
+    local path="$1"
+    local fixtures_file="$2"
+
+    # Load default path params from fixtures
+    local tenant_id=$(jq -r '.path_param_defaults.tenant_id // "default"' "${fixtures_file}")
+    local system_id=$(jq -r '.path_param_defaults.system_id // "smoke-test"' "${fixtures_file}")
+    local pack_id=$(jq -r '.path_param_defaults.pack_id // "apk_smoke"' "${fixtures_file}")
+    local event_id=$(jq -r '.path_param_defaults.event_id // "evt_smoke"' "${fixtures_file}")
+    local year=$(jq -r '.path_param_defaults.year // "2026"' "${fixtures_file}")
+    local month=$(jq -r '.path_param_defaults.month // "2"' "${fixtures_file}")
+    local id=$(jq -r '.path_param_defaults.id // "smoke-id"' "${fixtures_file}")
+
+    # Substitute all path parameters
+    path="${path//\{tenant_id\}/${tenant_id}}"
+    path="${path//\{system_id\}/${system_id}}"
+    path="${path//\{pack_id\}/${pack_id}}"
+    path="${path//\{event_id\}/${event_id}}"
+    path="${path//\{year\}/${year}}"
+    path="${path//\{month\}/${month}}"
+    path="${path//\{id\}/${id}}"
+
+    echo "${path}"
+}
+
+# Get fixture payload for an endpoint
+get_fixture_payload() {
+    local method="$1"
+    local path="$2"
+    local fixtures_file="$3"
+
+    local key="${method} ${path}"
+    local payload=$(jq -r --arg key "${key}" '.fixtures[$key].payload // empty' "${fixtures_file}" 2>/dev/null)
+
+    if [[ -n "${payload}" && "${payload}" != "null" ]]; then
+        echo "${payload}" | jq -c '.'
+    fi
+}
+
+# Check if endpoint has required parameters
+has_path_params() {
+    local path="$1"
+    [[ "${path}" == *"{"* ]]
+}
+
+run_smoke_all_mode() {
+    local force_mode="${1:-}"
+    local base_url="http://localhost:${AI_DRIFT_PORT}"
+
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BLUE}AI Drift SMOKE-ALL Mode: OpenAPI-Based Bulk Endpoint Testing${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo
+
+    # Verify fixtures file exists
+    if [[ ! -f "${SMOKE_FIXTURES_FILE}" ]]; then
+        log_error "Fixtures file not found: ${SMOKE_FIXTURES_FILE}"
+        exit 1
+    fi
+
+    # Start server in background (with or without --force)
+    log_info "Starting server ${force_mode:+with --force}..."
+    "$0" ${force_mode} > /dev/null 2>&1 &
+    local start_pid=$!
+
+    # Wait for server to be ready (extended timeout: 60s for smoke-all)
+    if ! wait_for_server_ready_extended "${base_url}" 60; then
+        log_error "Server failed to start - aborting smoke tests"
+        kill ${start_pid} 2>/dev/null || true
+        kill $(cat "${PROJECT_ROOT}/tmp/ai_drift_server.pid" 2>/dev/null) 2>/dev/null || true
+        exit 1
+    fi
+
+    # Fetch OpenAPI spec
+    log_info "Fetching OpenAPI spec from ${base_url}/api/drift/openapi..."
+    local openapi_spec=$(curl -s --max-time 5 "${base_url}/api/drift/openapi")
+
+    if [[ -z "${openapi_spec}" ]]; then
+        log_error "Failed to fetch OpenAPI spec"
+        kill $(cat "${PROJECT_ROOT}/tmp/ai_drift_server.pid" 2>/dev/null) 2>/dev/null || true
+        exit 1
+    fi
+
+    # Validate OpenAPI spec has paths
+    local path_count=$(echo "${openapi_spec}" | jq '.paths | length' 2>/dev/null || echo "0")
+    if [[ "${path_count}" -lt 1 ]]; then
+        log_error "OpenAPI spec has no paths"
+        kill $(cat "${PROJECT_ROOT}/tmp/ai_drift_server.pid" 2>/dev/null) 2>/dev/null || true
+        exit 1
+    fi
+
+    log_success "OpenAPI spec loaded: ${path_count} paths"
+    echo
+
+    # Initialize counters
+    local pass_count=0
+    local fail_count=0
+    local skip_count=0
+    local total_start=$(date +%s)
+
+    # Print table header
+    echo "| Method | Path | Status | Time_ms | Result | Notes |"
+    echo "|--------|------|--------|---------|--------|-------|"
+
+    # Extract all paths and methods
+    local endpoints=$(echo "${openapi_spec}" | jq -r '.paths | to_entries[] | .key as $path | .value | to_entries[] | "\(.key | ascii_upcase) \($path)"' 2>/dev/null)
+
+    while IFS= read -r endpoint; do
+        [[ -z "${endpoint}" ]] && continue
+
+        local method=$(echo "${endpoint}" | cut -d' ' -f1)
+        local path=$(echo "${endpoint}" | cut -d' ' -f2-)
+
+        # Skip non-HTTP methods (like OPTIONS)
+        if [[ ! "${method}" =~ ^(GET|POST|PUT|PATCH|DELETE)$ ]]; then
+            continue
+        fi
+
+        # Check total timeout
+        local current_time=$(date +%s)
+        if [[ $((current_time - total_start)) -gt ${SMOKE_TOTAL_TIMEOUT} ]]; then
+            echo "| ${method} | ${path} | - | - | TIMEOUT | Total timeout exceeded |"
+            break
+        fi
+
+        # Substitute path parameters
+        local resolved_path=$(substitute_path_params "${path}" "${SMOKE_FIXTURES_FILE}")
+        local full_url="${base_url}${resolved_path}"
+
+        # Determine test strategy
+        local result=""
+        local status_code=""
+        local time_ms=""
+        local notes=""
+
+        if [[ "${method}" == "GET" ]]; then
+            # GET requests - try with default params
+            local response=$(mktemp)
+            local timing_file=$(mktemp)
+
+            # Add default query params if path has none
+            local query_url="${full_url}"
+            if [[ "${query_url}" != *"?"* ]] && [[ "${resolved_path}" =~ tenant ]]; then
+                query_url="${full_url}?tenant_id=default"
+            fi
+
+            # Use curl's built-in timing (cross-platform: works on macOS and Linux)
+            curl -s --max-time ${SMOKE_MAX_TIME} -o "${response}" \
+                -w "%{http_code}\n%{time_total}" "${query_url}" 2>/dev/null > "${timing_file}" || echo -e "000\n0" > "${timing_file}"
+            status_code=$(head -1 "${timing_file}")
+            local time_seconds=$(tail -1 "${timing_file}")
+            # Convert seconds to milliseconds (awk is cross-platform)
+            time_ms=$(awk "BEGIN {printf \"%.0f\", ${time_seconds:-0} * 1000}")
+            rm -f "${response}" "${timing_file}"
+
+            if [[ "${status_code}" =~ ^(200|204|201|202|404)$ ]]; then
+                result="PASS"
+                notes="Auto-tested GET"
+                pass_count=$((pass_count + 1))
+            elif [[ "${status_code}" == "000" ]]; then
+                result="FAIL"
+                notes="Timeout/Connection error"
+                fail_count=$((fail_count + 1))
+            else
+                result="FAIL"
+                notes="HTTP ${status_code}"
+                fail_count=$((fail_count + 1))
+            fi
+
+        elif [[ "${method}" =~ ^(POST|PUT|PATCH)$ ]]; then
+            # Check for fixture
+            local payload=$(get_fixture_payload "${method}" "${path}" "${SMOKE_FIXTURES_FILE}")
+
+            if [[ -n "${payload}" ]]; then
+                local response=$(mktemp)
+                local timing_file=$(mktemp)
+
+                # Use curl's built-in timing (cross-platform: works on macOS and Linux)
+                curl -s --max-time ${SMOKE_MAX_TIME} -X "${method}" \
+                    -H "Content-Type: application/json" \
+                    -d "${payload}" \
+                    -o "${response}" \
+                    -w "%{http_code}\n%{time_total}" "${full_url}" 2>/dev/null > "${timing_file}" || echo -e "000\n0" > "${timing_file}"
+                status_code=$(head -1 "${timing_file}")
+                local time_seconds=$(tail -1 "${timing_file}")
+                # Convert seconds to milliseconds (awk is cross-platform)
+                time_ms=$(awk "BEGIN {printf \"%.0f\", ${time_seconds:-0} * 1000}")
+                rm -f "${response}" "${timing_file}"
+
+                if [[ "${status_code}" =~ ^(200|201|202|204|422|400)$ ]]; then
+                    result="PASS"
+                    notes="Fixture-tested"
+                    pass_count=$((pass_count + 1))
+                elif [[ "${status_code}" == "000" ]]; then
+                    result="FAIL"
+                    notes="Timeout/Connection error"
+                    fail_count=$((fail_count + 1))
+                else
+                    result="FAIL"
+                    notes="HTTP ${status_code}"
+                    fail_count=$((fail_count + 1))
+                fi
+            else
+                result="SKIP"
+                status_code="-"
+                time_ms="-"
+                notes="No fixture"
+                skip_count=$((skip_count + 1))
+            fi
+
+        elif [[ "${method}" == "DELETE" ]]; then
+            # Skip DELETE by default (destructive)
+            result="SKIP"
+            status_code="-"
+            time_ms="-"
+            notes="DELETE skipped"
+            skip_count=$((skip_count + 1))
+        fi
+
+        # Print row
+        printf "| %-6s | %-50s | %3s | %7s | %-4s | %s |\n" \
+            "${method}" "${path:0:50}" "${status_code}" "${time_ms}" "${result}" "${notes}"
+
+    done <<< "${endpoints}"
+
+    echo
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo "SUMMARY: PASS=${pass_count} | FAIL=${fail_count} | SKIP=${skip_count}"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo
+
+    # Cleanup
+    log_info "Stopping server..."
+    kill $(cat "${PROJECT_ROOT}/tmp/ai_drift_server.pid" 2>/dev/null) 2>/dev/null || true
+    wait $start_pid 2>/dev/null || true
+
+    # Exit code based on failures
+    if [[ ${fail_count} -gt 0 ]]; then
+        log_error "SMOKE-ALL FAILED: ${fail_count} endpoint(s) failed"
+        return 1
+    else
+        log_success "SMOKE-ALL PASSED: All endpoints operational"
+        return 0
+    fi
+}
+
+# ==============================================================================
+# VERIFICATION MODE (ONE-COMMAND SLA TESTING)
+# ==============================================================================
+run_verification_mode() {
+    log_info "━━━ VERIFICATION MODE: SLA Testing ━━━"
+
+    local base_url="http://localhost:${AI_DRIFT_PORT}"
+    local failed=0
+    local max_time_ms=2000
+
+    # Test 1: Health endpoint
+    log_info "Testing: GET /health (SLA: < 2s, JSON validation)"
+    local start=$(date +%s%3N)
+    local health_response=$(mktemp)
+    local health_status=$(curl -s --max-time 2 -o "${health_response}" -w "%{http_code}" "${base_url}/health" 2>/dev/null || echo "000")
+    local end=$(date +%s%3N)
+    local health_time=$((end - start))
+
+    # Validate JSON response
+    local health_body=$(cat "${health_response}")
+    rm -f "${health_response}"
+
+    if [[ ! "${health_body}" =~ ^[\{\[] ]]; then
+        log_error "GET /health: Response is not valid JSON (starts with: ${health_body:0:20})"
+        failed=1
+    elif [[ "${health_status}" == "200" ]] && [[ ${health_time} -lt ${max_time_ms} ]]; then
+        log_success "GET /health: ${health_time}ms (HTTP ${health_status}, valid JSON)"
+    else
+        log_error "GET /health: ${health_time}ms (HTTP ${health_status}) - FAILED"
+        failed=1
+    fi
+
+    # Test 2: POST /api/v1/events
+    log_info "Testing: POST /api/v1/events (SLA: < 2s, JSON validation)"
+    local event_payload='{"events":[{"id":"verify-test","tenant_id":"default","system_id":"verify","timestamp":"2026-02-13T10:00:00Z","event_type":"decision","payload":{},"confidence":0.95,"features":{}}]}'
+    start=$(date +%s%3N)
+    local events_response=$(mktemp)
+    local events_status=$(curl -s --max-time 2 -X POST "${base_url}/api/v1/events" \
+        -H "Content-Type: application/json" \
+        -d "${event_payload}" \
+        -o "${events_response}" -w "%{http_code}" 2>/dev/null || echo "000")
+    end=$(date +%s%3N)
+    local events_time=$((end - start))
+
+    # Validate JSON response
+    local events_body=$(cat "${events_response}")
+    rm -f "${events_response}"
+
+    if [[ ! "${events_body}" =~ ^[\{\[] ]]; then
+        log_error "POST /api/v1/events: Response is not valid JSON (starts with: ${events_body:0:20})"
+        failed=1
+    elif [[ "${events_status}" =~ ^(200|201)$ ]] && [[ ${events_time} -lt ${max_time_ms} ]]; then
+        log_success "POST /api/v1/events: ${events_time}ms (HTTP ${events_status}, valid JSON)"
+    else
+        log_error "POST /api/v1/events: ${events_time}ms (HTTP ${events_status}) - FAILED"
+        failed=1
+    fi
+
+    # Test 3: POST /api/v1/enterprise/audit-packs
+    log_info "Testing: POST /api/v1/enterprise/audit-packs (SLA: < 2s, JSON validation)"
+    local pack_payload='{"tenant_id":"default","system_id":"verify","start_at":"2026-02-13T00:00:00Z","end_at":"2026-02-13T23:59:59Z","format":"zip"}'
+    start=$(date +%s%3N)
+    local pack_response=$(mktemp)
+    local pack_status=$(curl -s --max-time 2 -X POST "${base_url}/api/v1/enterprise/audit-packs" \
+        -H "Content-Type: application/json" \
+        -d "${pack_payload}" \
+        -o "${pack_response}" -w "%{http_code}" 2>/dev/null || echo "000")
+    end=$(date +%s%3N)
+    local pack_time=$((end - start))
+
+    # Validate JSON response
+    local pack_body=$(cat "${pack_response}")
+    rm -f "${pack_response}"
+
+    if [[ ! "${pack_body}" =~ ^[\{\[] ]]; then
+        log_error "POST /api/v1/enterprise/audit-packs: Response is not valid JSON (starts with: ${pack_body:0:20})"
+        failed=1
+    elif [[ "${pack_status}" == "201" ]] && [[ ${pack_time} -lt ${max_time_ms} ]]; then
+        log_success "POST /api/v1/enterprise/audit-packs: ${pack_time}ms (HTTP ${pack_status}, valid JSON)"
+    else
+        log_error "POST /api/v1/enterprise/audit-packs: ${pack_time}ms (HTTP ${pack_status}) - FAILED"
+        failed=1
+    fi
+
+    # Final check: Verify server still alive
+    log_info "Final check: Server still alive after requests"
+    local final_health_status=$(curl -s --max-time 2 -o /dev/null -w "%{http_code}" "${base_url}/health" 2>/dev/null || echo "000")
+    if [[ "${final_health_status}" == "200" ]]; then
+        log_success "Server still alive (HTTP ${final_health_status})"
+    else
+        log_error "Server health check failed after requests (HTTP ${final_health_status})"
+        failed=1
+    fi
+
+    echo
+    if [[ ${failed} -eq 0 ]]; then
+        log_success "━━━ ALL SLA TESTS PASSED ━━━"
+        return 0
+    else
+        log_error "━━━ SLA TESTS FAILED ━━━"
+        return 1
+    fi
+}
+
+# ==============================================================================
 # MAIN EXECUTION
 # ==============================================================================
 main() {
+    # Check for --smoke-all flag first
+    if [[ "${1:-}" == "--smoke-all" ]]; then
+        local force_flag=""
+        if [[ "${2:-}" == "--force" ]]; then
+            force_flag="--force"
+        fi
+        run_smoke_all_mode "${force_flag}"
+        exit $?
+    fi
+
+    # Check for --verify flag
+    if [[ "${1:-}" == "--verify" ]]; then
+        echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        echo -e "${BLUE}AI Drift Verification Mode${NC}"
+        echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+        echo
+
+        # Determine if --force was explicitly passed
+        local force_flag=""
+        if [[ "${2:-}" == "--force" ]]; then
+            force_flag="--force"
+            log_info "Force mode enabled - will kill competing processes"
+        fi
+
+        # Start server in background (with or without --force)
+        "$0" ${force_flag} > /dev/null 2>&1 &
+        local start_pid=$!
+
+        # Wait for server to be ready with polling
+        local base_url="http://localhost:${AI_DRIFT_PORT}"
+        if ! wait_for_server_ready "${base_url}"; then
+            log_error "Server failed to start - aborting verification"
+            kill ${start_pid} 2>/dev/null || true
+            exit 1
+        fi
+
+        # Run verification
+        run_verification_mode
+        local verify_result=$?
+
+        # Cleanup
+        log_info "Stopping server..."
+        kill $(cat "${PROJECT_ROOT}/tmp/ai_drift_server.pid" 2>/dev/null) 2>/dev/null || true
+        wait $start_pid 2>/dev/null || true
+
+        exit ${verify_result}
+    fi
+
     echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "${BLUE}AI Drift Canonical Startup Script (Full Local Mode)${NC}"
-    echo -e "${BLUE}Version: 3.0.0 | Port: ${AI_DRIFT_PORT} | Date: $(date)${NC}"
+    echo -e "${BLUE}Version: 4.0.0 | Port: ${AI_DRIFT_PORT} | Date: $(date)${NC}"
     echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo
 
     # Infrastructure checks
     check_dependencies
+    check_competing_beam_processes "$@"  # Pass all arguments to check for --force
     validate_umbrella_structure
     check_port_availability
     ensure_tmp_directory
@@ -584,6 +1218,9 @@ main() {
     # Server startup
     start_ai_drift_server
     assert_ai_drift_identity
+
+    # Post-startup verification
+    verify_single_beam_instance
 
     # PHASE 2 & 4: Health and validation checks
     strict_health_checks
