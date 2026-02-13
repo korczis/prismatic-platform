@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.DueDiligenceLiveTest do
+defmodule PrismaticWeb.DueDiligenceLiveTestAlt do
   @moduledoc """
   Comprehensive test suite for Due Diligence LiveView - Strategic Merger Investigation
 

@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.AgentCoordinationLiveTest do
+defmodule PrismaticWeb.AgentCoordinationLiveTestLegacy do
   @moduledoc """
   Comprehensive test suite for Agent Coordination Visualizer (Deliverable 3)
 

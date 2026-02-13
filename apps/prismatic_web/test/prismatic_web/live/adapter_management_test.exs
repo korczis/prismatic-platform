@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.AdapterManagementLiveTest do
+defmodule PrismaticWeb.AdapterManagementLiveTest2 do
   @moduledoc """
   Comprehensive test suite for adapter management functionality.
 

@@ -1,4 +1,4 @@
-defmodule PrismaticWeb.SystemCommandCenterLiveTest do
+defmodule PrismaticWeb.SystemCommandCenterLiveTestLegacy do
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
