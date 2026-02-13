@@ -24,61 +24,119 @@ defmodule AppAiDriftWeb.EventController do
   POST /api/v1/events
   Ingest one or more AI decision events
   """
+  # Handle single event (as per OpenAPI spec)
+  def create(conn, params) when not is_map_key(params, "events") do
+    # Wrap single event in array
+    create(conn, %{"events" => [params]})
+  end
+
   def create(conn, %{"events" => events}) do
-    alias AppAiDrift.Ingestion.EventProcessor
-    alias AppAiDrift.Auth.RBAC
-    alias AppAiDrift.Audit.Logger, as: AuditLogger
+    start_time = System.monotonic_time(:millisecond)
 
-    # Check authorization
-    user_context = get_user_context(conn)
-    RBAC.enforce_resource!(user_context, "events", :write)
+    try do
+      alias AppAiDrift.Ingestion.EventProcessor
+      alias AppAiDrift.Auth.RBAC
+      alias AppAiDrift.Audit.Logger, as: AuditLogger
 
-    # Extract tenant_id from the connection (could be from auth headers)
-    tenant_id = get_tenant_id(conn)
+      # Check authorization
+      user_context = get_user_context(conn)
+      RBAC.enforce_resource!(user_context, "events", :write)
 
-    # Log the API call
-    AuditLogger.log_api_call(%{
-      user: user_context.user,
-      tenant_id: tenant_id,
-      action: "create_events",
-      resource: "events",
-      request_id: Logger.metadata()[:request_id],
-      ip_address: get_client_ip(conn),
-      user_agent: get_req_header(conn, "user-agent") |> List.first(),
-      metadata: %{event_count: length(events)}
-    })
+      # Extract tenant_id from the connection (could be from auth headers)
+      tenant_id = get_tenant_id(conn)
 
-    # Prepare events with tenant_id and timestamps
-    prepared_events = prepare_events(events, tenant_id)
+      # Log the API call with timing START
+      Logger.info("[POST /api/v1/events] START - event_count=#{length(events)} tenant_id=#{tenant_id}")
 
-    # Process events through the EventProcessor
-    case EventProcessor.process_batch(prepared_events) do
-      {:ok, stored_events} ->
-        event_ids = Enum.map(stored_events, & &1.id)
+      AuditLogger.log_api_call(%{
+        user: user_context.user,
+        tenant_id: tenant_id,
+        action: "create_events",
+        resource: "events",
+        request_id: Logger.metadata()[:request_id],
+        ip_address: get_client_ip(conn),
+        user_agent: get_req_header(conn, "user-agent") |> List.first(),
+        metadata: %{event_count: length(events)}
+      })
 
-        json(conn, %{
-          success: true,
-          processed: length(stored_events),
-          failed: 0,
-          event_ids: event_ids,
-          errors: []
-        })
+      # Prepare events with tenant_id and timestamps
+      prepared_events = prepare_events(events, tenant_id)
 
-      {:error, {:validation_failed, errors}} ->
-        # Extract validation errors for response
-        error_messages = format_validation_errors(errors)
+      # Check for duplicate events (idempotency check)
+      {duplicate_ids, new_events} = check_duplicates(prepared_events, tenant_id)
+
+      if Enum.empty?(new_events) and not Enum.empty?(duplicate_ids) do
+        # All events are duplicates - return success without processing
+        end_time = System.monotonic_time(:millisecond)
+        duration_ms = end_time - start_time
+
+        Logger.info(
+          "[POST /api/v1/events] END (duplicates) - duration=#{duration_ms}ms event_count=#{length(events)} duplicates=#{length(duplicate_ids)}"
+        )
 
         conn
-        |> put_status(:unprocessable_entity)
+        |> put_status(:ok)
         |> json(%{
-          success: false,
-          processed: 0,
-          failed: length(errors),
-          event_ids: [],
-          errors: error_messages
+          success: true,
+          processed: length(duplicate_ids),
+          failed: 0,
+          event_ids: duplicate_ids,
+          errors: [],
+          duplicates: length(duplicate_ids)
         })
+      else
+        # Process new events asynchronously via Task.Supervisor
+        task_ref =
+          Task.Supervisor.start_child(
+            AppAiDrift.TaskSupervisor,
+            fn ->
+              case EventProcessor.process_batch(new_events) do
+                {:ok, stored_events} ->
+                  Logger.info(
+                    "[POST /api/v1/events] BACKGROUND - processed=#{length(stored_events)} tenant_id=#{tenant_id}"
+                  )
 
-      {:error, reason} ->
+                  {:ok, stored_events}
+
+                {:error, reason} ->
+                  Logger.error(
+                    "[POST /api/v1/events] BACKGROUND ERROR - reason=#{inspect(reason)} tenant_id=#{tenant_id}"
+                  )
+
+                  {:error, reason}
+              end
+            end,
+            restart: :temporary
+          )
+
+        # Return immediately with 202 Accepted
+        end_time = System.monotonic_time(:millisecond)
+        duration_ms = end_time - start_time
+
+        Logger.info(
+          "[POST /api/v1/events] END (accepted) - duration=#{duration_ms}ms event_count=#{length(new_events)} duplicates=#{length(duplicate_ids)} task=#{inspect(elem(task_ref, 1))}"
+        )
+
+        conn
+        |> put_status(:accepted)
+        |> json(%{
+          success: true,
+          accepted: length(new_events),
+          duplicates: length(duplicate_ids),
+          event_ids: duplicate_ids,
+          message: "Events accepted for processing",
+          processing_time_ms: duration_ms
+        })
+      end
+    rescue
+      e ->
+        end_time = System.monotonic_time(:millisecond)
+        duration_ms = end_time - start_time
+
+        Logger.error(
+          "[POST /api/v1/events] EXCEPTION - duration=#{duration_ms}ms error=#{Exception.message(e)}"
+        )
+
         conn
         |> put_status(:internal_server_error)
         |> json(%{
@@ -88,8 +146,8 @@ defmodule AppAiDriftWeb.EventController do
           event_ids: [],
           errors: [
             %{
-              code: "processing_error",
-              message: format_error(reason)
+              code: "internal_error",
+              message: Exception.message(e)
             }
           ]
         })
@@ -321,7 +379,8 @@ defmodule AppAiDriftWeb.EventController do
       |> Map.put("tenant_id", tenant_id)
       |> Map.put_new("timestamp", now)
       |> Map.update("timestamp", now, &ensure_datetime/1)
-      |> atomize_keys()
+      # Keep all keys as strings for Ecto changeset compatibility
+      # DO NOT atomize - causes mixed keys error
     end)
   end
 
@@ -397,4 +456,19 @@ defmodule AppAiDriftWeb.EventController do
 
   defp format_error(reason) when is_binary(reason), do: reason
   defp format_error(reason), do: inspect(reason)
+
+  # Check for duplicate events based on payload hash.
+  # Returns {duplicate_ids, new_events}
+  defp check_duplicates(events, _tenant_id) do
+    # For now, simple implementation: no duplicate check in dev mode
+    # In production, would check payload hash against database
+    # Since AI_DRIFT_REQUIRE_AUTH=false means no DB, skip duplicate check
+    if System.get_env("AI_DRIFT_REQUIRE_AUTH") == "false" do
+      {[], events}
+    else
+      # In production: query DB for existing events with same payload hash
+      # For now, assume no duplicates
+      {[], events}
+    end
+  end
 end

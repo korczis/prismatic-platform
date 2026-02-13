@@ -27,6 +27,9 @@ defmodule AppAiDrift.Application do
         # PubSub for real-time updates
         {Phoenix.PubSub, name: AppAiDrift.PubSub},
 
+        # Task Supervisor for async processing (event ingestion)
+        {Task.Supervisor, name: AppAiDrift.TaskSupervisor},
+
         # Background job processing
         {Oban, oban_config()},
 
