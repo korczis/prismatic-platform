@@ -20,7 +20,10 @@ defmodule AppAiDriftWeb.OpenApiController do
       |> Jason.encode!()
       |> Jason.decode!()
 
-    json(conn, json_map)
+    # Fix Elixir module strings to proper $refs
+    fixed_json = fix_elixir_schema_references(json_map)
+
+    json(conn, fixed_json)
   end
 
   @doc """

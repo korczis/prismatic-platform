@@ -132,6 +132,15 @@ defmodule AppAiDriftWeb.Router do
     # Epistemic Engine Output Exposure (STEP 2 - Canonical 2026-02-10)
     get("/epistemic/states", EpistemicStateController, :index)
     get("/epistemic/states/:id", EpistemicStateController, :show)
+
+    # Enterprise Layer Endpoints (STEP D - Canonical 2026-02-13)
+    post("/enterprise/audit-packs", EnterpriseController, :create_audit_pack)
+    get("/enterprise/audit-packs/:pack_id", EnterpriseController, :get_audit_pack)
+    get("/enterprise/metrics/board/:year/:month", EnterpriseController, :board_metrics)
+    get("/enterprise/compliance/:tenant_id", EnterpriseController, :compliance_report)
+    get("/enterprise/oversight/:tenant_id", EnterpriseController, :human_oversight_status)
+    get("/enterprise/risk/:tenant_id", EnterpriseController, :risk_management)
+    get("/enterprise/monitoring/:tenant_id", EnterpriseController, :monitoring_status)
   end
 
   # LiveView Dashboards

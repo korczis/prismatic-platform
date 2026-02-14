@@ -27,17 +27,12 @@ defmodule AppAiDriftWeb.Endpoint do
     only: AppAiDriftWeb.static_paths()
   )
 
-  # PHASE 3: Config-based control for dev plugs (replaced env string check)
-  # Robust standalone mode detection via application config
+  # Config-based control for dev plugs (performance optimization)
+  # When :enable_dev_plugs is false, dev plugs are disabled for standalone mode
+  # This eliminates file watching and compilation overhead during request handling
   if code_reloading? and Application.compile_env(:app_ai_drift_web, :enable_dev_plugs, true) do
     plug(Phoenix.CodeReloader)
     plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :app_ai_drift_web)
-  else
-    if code_reloading? and Application.compile_env(:app_ai_drift_web, :standalone_mode, false) do
-      Logger.warning(
-        "AI Drift standalone mode active - dev plugs (CodeReloader, CheckRepoStatus) disabled"
-      )
-    end
   end
 
   plug(Phoenix.LiveDashboard.RequestLogger,
@@ -60,11 +55,4 @@ defmodule AppAiDriftWeb.Endpoint do
   plug(Plug.Session, @session_options)
 
   plug(AppAiDriftWeb.Router)
-
-  @doc """
-  Callback invoked for dynamically configuring the endpoint.
-  """
-  def init(_key, config) do
-    {:ok, config}
-  end
 end

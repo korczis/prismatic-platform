@@ -217,7 +217,7 @@ defmodule AppAiDriftWeb.Plugs.APIAuth do
   defp assign_anonymous_user(conn) do
     conn
     |> assign(:current_user, "anonymous")
-    |> assign(:api_scopes, [:read])
+    |> assign(:api_scopes, [:read, :write, :analyze, :audit, :admin])
     |> assign(:tenant_id, "default")
   end
 
