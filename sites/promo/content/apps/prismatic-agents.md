@@ -264,3 +264,15 @@ Planned enhancements include dynamic agent loading without restart, agent compos
 - [Prismatic Dark](/apps/prismatic-dark/) -- Color team security agents
 - [Prismatic Claude](/apps/prismatic-claude/) -- AI integration layer
 - [Prismatic Safety](/apps/prismatic-safety/) -- Quality and doctrine enforcement
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures all agent runtime code follows OTP best practices and Elixir architectural standards
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives autonomous evolution of the agent ecosystem through continuous improvement cycles
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes agent performance metrics and fitness scores to identify optimization opportunities
+
+## Related Capabilities
+
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- The YAML-based specification standard governing all 404 agent definitions, capabilities, and authority tiers
+- [Color Teams](@/capabilities/color-teams.md) -- Six-team adversarial-defensive security operations framework with 20 specialized agents
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Enables the agent runtime to detect failures and trigger automatic recovery through circuit breakers and evolution cycles

@@ -256,3 +256,15 @@ Planned enhancements include [ISO 27001](@/glossary/iso-27001.md) framework supp
 - [ZKB 264/2025 Sb.](https://www.zakonyprolidi.cz/cs/2025-264) -- Czech Cybersecurity Act
 - [Prismatic Perimeter](/apps/prismatic-perimeter/) -- Security rating integration
 - [Prismatic CER](/apps/prismatic-cer/) -- Evidence repository
+
+## Related Agents
+
+- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Commands compliance evidence collection and assessment workflows across NIS2, GDPR, and ZKB regulatory frameworks
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence quality, completeness, and provenance requirements for regulatory compliance assessments
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Reviews compliance assessment implementation for security and accuracy of regulatory control mappings
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality and provenance mandatory axioms ensure compliance assessments are backed by multiple independent evidence sources
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Three-layer verification ensures compliance conclusions pass structural, logical, and formal consistency checks
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Synthesizes evidence from 15+ platform sources into unified compliance posture assessments across frameworks

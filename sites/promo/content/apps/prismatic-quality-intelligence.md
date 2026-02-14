@@ -83,3 +83,15 @@ Quality data persists in [Quality DNA](@/glossary/quality-dna.md) files that pro
 - [Prismatic Credo](@/apps/prismatic-credo.md) -- Custom [Credo](@/glossary/credo.md) checks specific to platform conventions
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Test infrastructure feeding coverage data to quality scoring
 - [Prismatic Traits](@/apps/prismatic-traits.md) -- Conceptual parallel: trait-based profiling applied to code quality
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence-based quality claims ensuring every quality score is backed by verifiable metrics
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews quality domain architecture and anti-pattern detection strategies for completeness
+- [CICD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces quality gate checks in CI/CD pipelines blocking substandard code from merging
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Pre-commit validation, CI/CD enforcement, and quality floor guardian threshold monitoring
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic evolution triggers and QDP elimination when quality scores dip below thresholds
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Quality claims carry provenance and confidence metadata per epistemic framework requirements

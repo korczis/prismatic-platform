@@ -249,3 +249,15 @@ Planned enhancements include support for additional languages (German, Slovak, P
 - [Prismatic Graph](/apps/prismatic-graph/) -- Knowledge graph for claim verification
 - [Prismatic OSINT Core](/apps/prismatic-osint-core/) -- Intelligence source pipeline
 - [Prismatic Audio](/apps/prismatic-audio/) -- Speech-to-text for audio sources
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence provenance and confidence scoring requirements across the epistemic verification pipeline
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Facilitates cross-domain knowledge transfer between the three processing levels and external intelligence systems
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Orchestrates continuous improvement of the 3NL pipeline through autonomous evolution cycles
+
+## Related Capabilities
+
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Three-layer verification gate ensuring structural, logical, and formal consistency of epistemic claims produced at Level 3
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines syntactic, semantic, and epistemic paradigms for comprehensive natural language intelligence extraction
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Seven non-negotiable axioms governing confidence scoring, provenance tracking, and signal plurality in the epistemic layer

@@ -92,3 +92,15 @@ The adapter uses NIF bindings to the DuckDB C library, with query execution mana
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- In-memory adapter for hot path data
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- PostgreSQL adapter for transactional workloads
 - [Prismatic Storage](@/apps/prismatic-storage.md) -- Unified storage coordination layer
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the DuckDB storage adapter ensuring compliance with the platform's trait-based protocol system
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the columnar storage architecture for analytical query optimization and NIF integration safety
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Coordinates DuckDB's role within the multi-adapter storage ecosystem for data lifecycle management
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- DuckDB serves analytical workloads across OSINT, security metrics, and simulation result domains
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Columnar analytics combined with zero-copy Parquet integration for flexible data processing approaches
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract testing framework ensuring DuckDB adapter compliance with storage protocol specifications

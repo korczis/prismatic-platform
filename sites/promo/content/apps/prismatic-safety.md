@@ -304,3 +304,15 @@ Planned enhancements include machine learning-based risk pattern detection train
 - [Prismatic Claude](/apps/prismatic-claude/) -- Session lifecycle integration
 - [Prismatic Telemetry](/apps/prismatic-telemetry/) -- Quality metric infrastructure
 - [Quality DNA](.claude/quality-dna/README.md) -- State persistence documentation
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures quality floor assessments are evidence-based with verifiable violation tracking
+- [CICD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces pre-commit quality protection and CI/CD pipeline gate integration
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Coordinates automatic evolution triggers when quality thresholds breach critical levels
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- 13-domain quality scoring with graduated response protocols from monitoring to emergency blocking
+- [No Mercy](@/capabilities/no-mercy.md) -- Zero-tolerance enforcement doctrine driving the quality floor guardian's uncompromising standards
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic evolution triggers and predictive pre-commit regression prevention

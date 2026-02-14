@@ -249,3 +249,15 @@ Planned enhancements include persistent knowledge with cross-session continuity,
 - [Prismatic Nabla](/apps/prismatic-nabla/) -- Epistemic confidence framework
 - [Prismatic OSINT Core](/apps/prismatic-osint-core/) -- Intelligence fusion consumer
 - [Blackboard Pattern](https://en.wikipedia.org/wiki/Blackboard_(design_pattern)) -- Architecture pattern reference
+
+## Related Agents
+
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the blackboard architecture for OTP compliance, convergence correctness, and knowledge store consistency
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Identifies cross-domain knowledge sharing opportunities between specialized agents contributing to the blackboard
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures the ETS-backed knowledge store and PubSub notification system follow Elixir/OTP best practices
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Enables agents from different domains to contribute partial solutions to shared problems through the blackboard knowledge space
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines partial knowledge contributions from multiple specialized agents into comprehensive intelligence assessments
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Enforces signal plurality and provenance tracking for all knowledge entries posted to the blackboard

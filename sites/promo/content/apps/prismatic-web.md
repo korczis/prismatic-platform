@@ -301,3 +301,15 @@ Planned enhancements include server-side chart rendering with SVG components, mu
 - [Prismatic HAWKEYE](/apps/prismatic-hawkeye/) -- Visitor intelligence system
 - [Prismatic Perimeter](/apps/prismatic-perimeter/) -- EASM and security ratings
 - [Prismatic Auth](/apps/prismatic-auth/) -- Authentication and access control
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Designs the LiveView process topology, PubSub subscription patterns, and component memoization strategies
+- [API Design Specialist Agent](@/agents/api-design-specialist-agent.md) -- Ensures dashboard data interfaces and route structures follow consistent API design patterns
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Orchestrates asset pipeline builds, static file deployment, and production release configuration
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- LiveView WebSocket connections delivering sub-10ms incremental DOM updates across all dashboards
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Request latency, LiveView mount time, and WebSocket message processing metrics
+- [Quality Gates](@/capabilities/quality-gates.md) -- TailwindCSS-first design system enforcement with zero inline styles and WCAG 2.1 AA compliance

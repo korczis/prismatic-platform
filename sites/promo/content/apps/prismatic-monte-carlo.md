@@ -90,3 +90,15 @@ The simulation engine leverages [Elixir](@/glossary/elixir.md)'s concurrency mod
 - [Prismatic Algorithms](@/apps/prismatic-algorithms.md) -- Mathematical foundations for distribution sampling and analysis
 - [Prismatic Nabla](@/apps/prismatic-nabla.md) -- Epistemic [confidence scoring](@/glossary/confidence-scoring.md) informed by simulation results
 - [Prismatic Storage DuckDB](@/apps/prismatic-storage-duckdb.md) -- Analytical storage for simulation result datasets
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures simulation results meet evidence standards before informing security assessments and risk models
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes simulation output distributions to identify evolving risk patterns and trend shifts
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers probabilistic analysis techniques across security, compliance, and intelligence domains
+
+## Related Capabilities
+
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Monte Carlo provides the probabilistic complement to Lean4 formal proofs in the QEVE verification engine
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Simulation-based confidence intervals enrich intelligence assessments with statistical rigor
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines statistical simulation with formal verification for comprehensive uncertainty quantification

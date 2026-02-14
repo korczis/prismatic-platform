@@ -308,3 +308,15 @@ Planned enhancements include machine learning model integration for behavioral c
 - [AbuseIPDB](https://www.abuseipdb.com/) -- IP reputation database
 - [GreyNoise](https://www.greynoise.io/) -- Internet noise and scanner identification
 - [Shodan](https://www.shodan.io/) -- Internet-connected device search engine
+
+## Related Agents
+
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages threat alert routing, deduplication, and escalation for HAWKEYE visitor risk notifications
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Provides competitive intelligence analysis that enriches visitor profiling with organizational context
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes behavioral pattern evolution in visitor intelligence data over time
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Foundation for HAWKEYE's sub-100ms visitor profiling and live dashboard updates
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source intelligence fusion combining behavioral signals with external threat feeds
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Comprehensive event coverage for visitor profiling latency and bot detection metrics

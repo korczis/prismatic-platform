@@ -244,3 +244,15 @@ Planned enhancements include multi-browser support (Firefox, WebKit), distribute
 - [Prismatic Crawler](/apps/prismatic-crawler/) -- HTTP-based crawling infrastructure
 - [Prismatic OSINT Core](/apps/prismatic-osint-core/) -- Intelligence source layer
 - [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) -- Browser automation protocol
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs adapter interfaces for browser pool management, anti-detection strategies, and content extraction methods
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures alerting for pool exhaustion, instance health degradation, and memory limit violations
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages browser automation capabilities for competitive intelligence collection from JavaScript-heavy web applications
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines browser-rendered content with other OSINT sources for comprehensive intelligence extraction
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Monitors browser pool utilization, render latency, and instance health in real time for operational awareness
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates content extraction accuracy and pool management reliability through integration testing

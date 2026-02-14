@@ -87,3 +87,15 @@ All computation follows functional programming principles with [pure function](@
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Primary evidence source for rating computation
 - [Prismatic Compliance](@/apps/prismatic-compliance.md) -- High-level [compliance framework](@/glossary/compliance-framework.md) management
 - [Prismatic Detection Engine](@/apps/prismatic-detection-engine.md) -- Detection findings influence security rating adjustments
+
+## Related Agents
+
+- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Drives NIS2 and ZKB compliance assessment logic and regulatory control mapping
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Provides industry benchmarking intelligence for peer comparison in security rating percentiles
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the extensible compliance engine framework enabling new standards through configuration
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence-adjusted risk scores and evidence-weighted ratings grounded in epistemic axioms
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source evidence fusion across 12 security dimensions with contradiction detection
+- [Quality Gates](@/capabilities/quality-gates.md) -- Scoring algorithm invariant verification ensuring grades remain monotonically ordered and bounded

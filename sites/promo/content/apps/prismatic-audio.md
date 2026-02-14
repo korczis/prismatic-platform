@@ -241,3 +241,15 @@ Planned enhancements include real-time streaming transcription, voice fingerprin
 - [Prismatic 3NL](/apps/prismatic-3nl/) -- Text processing pipeline
 - [Prismatic OSINT Core](/apps/prismatic-osint-core/) -- Intelligence source layer
 - [Whisper](https://github.com/openai/whisper) -- Speech recognition model
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs adapter interfaces for audio format handling and transcription model integration
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures alerting for audio processing pipeline failures and quality degradation in transcription accuracy
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the three-stage audio processing architecture for OTP compliance and supervision tree correctness
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines audio transcription output with multi-source intelligence for comprehensive entity analysis
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks transcription latency, queue depth, and processing accuracy metrics across the audio pipeline
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates transcription accuracy against annotated ground truth and enforces pipeline reliability standards

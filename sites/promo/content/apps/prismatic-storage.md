@@ -269,3 +269,15 @@ Planned enhancements include automatic adapter selection based on query complexi
 - [Prismatic Storage KuzuDB](/apps/prismatic-storage-kuzudb/) -- Graph database adapter
 - [Prismatic Storage DuckDB](/apps/prismatic-storage-duckdb/) -- Analytical adapter
 - [Prismatic Meilisearch](/apps/prismatic-meilisearch/) -- Full-text search adapter
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the trait-based protocol system enabling 7 heterogeneous storage backends through unified interfaces
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the multi-adapter architecture for protocol compliance, performance preservation, and failover correctness
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Coordinates the unified storage layer consolidation across ETS, Ecto, Redis, Meilisearch, KuzuDB, and DuckDB
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Trait-based protocols enable runtime adapter selection across volatile, persistent, search, graph, and analytical workloads
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract testing framework running 121 tests against every adapter to verify protocol compliance
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Full operation coverage with per-adapter latency, error rates, and connection pool utilization metrics

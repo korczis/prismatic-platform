@@ -350,3 +350,15 @@ Planned enhancements include Meilisearch integration for full-text entity search
 - [Architecture](@/architecture/_index.md) -- Platform-wide architectural patterns
 - [OSINT Sources](@/osint/_index.md) -- Intelligence source catalog
 - [Glossary](@/glossary/_index.md) -- Platform terminology reference
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages due diligence investigation capabilities for competitive intelligence gathering and corporate structure analysis
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures investigation entities carry proper provenance, analysis attribution, and evidence chain integrity
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures alerting for case lifecycle transitions, risk level escalations, and investigation deadline management
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Combines multi-source entity analysis from OSINT agents into comprehensive due diligence investigation profiles
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Enforces signal plurality and contradiction preservation for investigation findings across multiple intelligence sources
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Verifies structural and logical consistency of relationship graphs and entity attribution claims in investigations

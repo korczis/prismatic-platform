@@ -240,3 +240,15 @@ config :prismatic_mcp, :server,
 - [Prismatic Claude](@/apps/prismatic-claude.md) - Claude AI integration
 - [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
 - [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
+
+## Related Agents
+
+- [ChatGPT Analyze](@/agents/chatgpt-analyze.md) -- Provides AI model analysis capabilities that integrate with MCP tool definitions for cross-model intelligence
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the MCP tool adapter protocol ensuring consistent integration across heterogeneous AI clients
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Enables knowledge transfer between MCP-connected AI models and platform intelligence domains
+
+## Related Capabilities
+
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- MCP tool definitions follow AIAD agent and command specifications for consistent platform integration
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- 27 tools spanning OSINT, security, storage, analysis, and administration domains through a single protocol
+- [Quality Gates](@/capabilities/quality-gates.md) -- Every MCP tool invocation passes through validation, rate limiting, and audit logging gates

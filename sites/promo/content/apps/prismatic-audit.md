@@ -252,3 +252,15 @@ Planned enhancements include distributed audit log replication across nodes, rea
 - [Prismatic Auth](/apps/prismatic-auth/) -- Authentication event source
 - [Prismatic CER](/apps/prismatic-cer/) -- Evidence repository
 - [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555) -- EU cybersecurity directive
+
+## Related Agents
+
+- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Coordinates compliance evidence collection from the audit trail for NIS2, GDPR, and SOC 2 regulatory reporting
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures all audit events carry complete provenance metadata and tamper-proof hash chain integrity
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Reviews audit trail access controls and cryptographic hash chain implementation for security vulnerabilities
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom ensures every audit event is traceable to its source with complete attribution
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Structural and logical consistency verification of the hash chain ensuring tamper-evident audit log integrity
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Synthesizes audit trail data into compliance reports across multiple regulatory frameworks

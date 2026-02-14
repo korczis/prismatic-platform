@@ -277,3 +277,15 @@ All platform modules that make assessments or form conclusions integrate with Na
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - EASM security ratings
 - [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
 - [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces the 7 NABLA axioms across all platform intelligence assessments and belief assertions
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives epistemic framework evolution ensuring axiom compliance scales with platform growth
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers epistemic verification patterns across security, compliance, and intelligence domains
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- The 7 non-negotiable axioms implemented and enforced by the Prismatic Nabla framework
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- The 4-layer verification system (structural, logical, formal, consciousness) managed by Nabla
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Belief graph construction and confidence scoring for multi-source intelligence fusion

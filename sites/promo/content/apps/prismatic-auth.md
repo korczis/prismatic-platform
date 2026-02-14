@@ -292,3 +292,15 @@ Planned enhancements include OAuth 2.0 provider integration for external identit
 - [Prismatic Audit](/apps/prismatic-audit/) -- Audit trail persistence
 - [Prismatic Compliance](/apps/prismatic-compliance/) -- Compliance reporting from auth data
 - [bcrypt_elixir](https://hexdocs.pm/bcrypt_elixir/) -- Password hashing library
+
+## Related Agents
+
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Audits authentication implementation for security vulnerabilities including credential storage and token management
+- [API Gateway Specialist Agent](@/agents/api-gateway-specialist-agent.md) -- Reviews API key lifecycle management, rate limiting configuration, and the Plug authentication pipeline
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Manages secure deployment of auth infrastructure including token signing key rotation and session store migration
+
+## Related Capabilities
+
+- [Color Teams](@/capabilities/color-teams.md) -- Red Team simulates credential attacks and privilege escalation while Blue Team validates defensive posture of the auth pipeline
+- [Quality Gates](@/capabilities/quality-gates.md) -- Enforces comprehensive test coverage for all authentication paths, permission checks, and brute force protection logic
+- [Session Discipline](@/capabilities/session-discipline.md) -- Governs session management standards including idle timeout enforcement and maximum concurrent session limits

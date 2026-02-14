@@ -92,3 +92,15 @@ The architecture uses [OTP](@/glossary/otp.md) [supervision tree](@/glossary/sup
 - [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- [LiveView](@/glossary/liveview.md) dashboard for incident and vulnerability management
 - [Prismatic Safety](@/apps/prismatic-safety.md) -- Platform safety constraints applied to incident response actions
 - [Prismatic Audit](@/apps/prismatic-audit.md) -- Immutable [audit trail](@/glossary/audit-trail.md) for all incident response activities
+
+## Related Agents
+
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Coordinates security vulnerability tracking and remediation workflows across CI/CD pipelines
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages incident alert severity classification, escalation timers, and notification routing
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Orchestrates patch deployment workflows and rollback procedures during incident recovery
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Enables immediate detection of active exploitation and incident status tracking
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automated playbook execution and system recovery during incident response cycles
+- [Color Teams](@/capabilities/color-teams.md) -- Adversarial-defensive synthesis for vulnerability assessment and incident simulation

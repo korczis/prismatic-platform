@@ -279,3 +279,15 @@ Planned enhancements include streaming result delivery (returning partial result
 - [Shodan](https://www.shodan.io/) -- Internet device search engine
 - [Censys](https://censys.io/) -- Internet-wide scanning platform
 - [VirusTotal](https://www.virustotal.com/) -- Multi-antivirus scanning service
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages the 121+ OSINT sources to build competitive intelligence profiles across business domains
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Routes and escalates intelligence alerts generated from OSINT source monitoring
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the source adapter protocol ensuring consistent integration across 121+ heterogeneous providers
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source result fusion with deduplication, confidence scoring, and provenance tracking
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Source health monitoring and availability tracking for continuous intelligence operations
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Every intelligence datum carries provenance metadata and confidence levels per epistemic axioms

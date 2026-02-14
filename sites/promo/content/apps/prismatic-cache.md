@@ -272,3 +272,15 @@ Planned enhancements include adaptive TTL based on source update frequency, cach
 - [Prismatic Storage](/apps/prismatic-storage/) -- Redis adapter for L3
 - [Prismatic API](/apps/prismatic-api/) -- Response cache integration
 - [Prismatic Telemetry](/apps/prismatic-telemetry/) -- Cache metric pipeline
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Designs the three-tier cache layer abstraction with consistent interfaces across ETS, shared ETS, and Redis backends
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews cache architecture for correct promotion semantics, TTL resolution, and invalidation propagation
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Manages Redis deployment, cache warming schedules, and production cache configuration across environments
+
+## Related Capabilities
+
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks per-layer hit rates, API call savings, and cost estimation metrics for cache performance optimization
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates cache correctness through property-based testing of TTL expiration, promotion behavior, and invalidation patterns
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Detects cache degradation and triggers automatic recovery through connection pool reset and warming cycles

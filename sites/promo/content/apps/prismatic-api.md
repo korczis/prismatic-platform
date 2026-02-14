@@ -324,3 +324,15 @@ Planned enhancements include GraphQL schema auto-generation from the same intros
 - [Prismatic Auth](/apps/prismatic-auth/) -- Authentication and authorization
 - [Prismatic Telemetry](/apps/prismatic-telemetry/) -- [Observability](@/glossary/observability.md) infrastructure
 - [Prismatic Cache](/apps/prismatic-cache/) -- Response caching layer
+
+## Related Agents
+
+- [API Design Specialist Agent](@/agents/api-design-specialist-agent.md) -- Reviews API design patterns, endpoint naming conventions, and OpenAPI schema quality for the auto-introspecting gateway
+- [API Gateway Specialist Agent](@/agents/api-gateway-specialist-agent.md) -- Manages gateway concerns including rate limiting, authentication pipeline, and dispatch security
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Coordinates API deployment with boot-time scan verification and endpoint catalog validation
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Ensures all exposed functions carry proper type specifications and documentation required for auto-discovery
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Provides request-level observability with latency distributions, error rates, and dispatch metrics for every API endpoint
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Standardizes the interface between the API gateway and the 404 agent ecosystem for command dispatch

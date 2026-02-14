@@ -92,3 +92,15 @@ end
 - [Prismatic Hawkeye Web](@/apps/prismatic-hawkeye-web.md) -- Sibling dashboard for visitor intelligence, sharing design patterns
 - [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- [Incident response](@/glossary/incident-response.md) dashboard with similar architecture
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Dashboard performance metrics and monitoring
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Designs the OTP process topology for LiveView dashboard sessions and PubSub event handling
+- [API Design Specialist Agent](@/agents/api-design-specialist-agent.md) -- Ensures dashboard data interfaces follow consistent API patterns for security rating and compliance views
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages real-time alert notification delivery to connected dashboard sessions
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- LiveView WebSocket connections delivering sub-second security rating and asset discovery updates
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Dashboard performance metrics including mount time, WebSocket latency, and DOM diff size
+- [Quality Gates](@/capabilities/quality-gates.md) -- TailwindCSS-first design system enforcement and component accessibility compliance

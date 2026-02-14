@@ -88,3 +88,15 @@ end
 
 - [Prismatic Perimeter Web](@/apps/prismatic-perimeter-web.md) -- Sibling dashboard for [EASM](@/glossary/easm.md), sharing design patterns
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Metrics collection powering dashboard performance monitoring
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures LiveView processes follow OTP supervision patterns and Phoenix best practices for real-time dashboard reliability
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures threat indicator alerting, severity-based routing, and real-time notification delivery for dashboard operators
+- [API Design Specialist Agent](@/agents/api-design-specialist-agent.md) -- Reviews the PubSub event interface between Hawkeye backend and web dashboard for clean data contract design
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Powers live visitor analytics, threat indicator alerts, and behavioral pattern visualizations with sub-second update latency
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Tracks dashboard performance metrics including WebSocket connection health, DOM diff efficiency, and event processing latency
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates LiveView component rendering, PubSub subscription reliability, and TailwindCSS/Flowbite design consistency

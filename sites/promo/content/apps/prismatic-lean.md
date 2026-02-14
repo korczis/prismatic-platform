@@ -88,3 +88,15 @@ The translator parses Elixir type specifications and behavioral contracts throug
 - [Prismatic Lean4](@/apps/prismatic-lean4.md) -- Low-level Lean 4 toolchain integration and process management
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Property-based testing as a complement to formal proofs
 - [Prismatic Transcendence](@/apps/prismatic-transcendence.md) -- Consciousness axiom verification through formal methods
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence-based verification standards that Lean4 proofs must satisfy for Trinity Gate passage
+- [Elixir Architect](@/agents/elixir-architect.md) -- Designs the OTP process topology for proof execution and specification translation pipelines
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the formal verification bridge architecture for correctness and completeness
+
+## Related Capabilities
+
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Prismatic Lean serves as the Layer 3 formal necessity provider for the 4-layer verification system
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines formal proof with probabilistic simulation for complementary verification approaches
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal verification of the 7 epistemic axioms ensuring mathematical soundness

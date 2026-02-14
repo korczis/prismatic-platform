@@ -275,3 +275,15 @@ Planned enhancements include multi-session conversation merging, AI-powered fram
 - [Prismatic Safety](/apps/prismatic-safety/) -- Quality enforcement
 - [Anthropic Claude](https://claude.ai/) -- AI model provider
 - [Ollama](https://ollama.ai/) -- Local AI model runtime
+
+## Related Agents
+
+- [ChatGPT Analyze](@/agents/chatgpt-analyze.md) -- Provides AI model analysis capabilities that complement Claude integration for multi-model intelligence workflows
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives autonomous platform evolution through session lifecycle hooks and quality gate enforcement
+- [DX Brutalist Analyst](@/agents/dx-brutalist-analyst.md) -- Evaluates developer experience of the Claude integration layer with uncompromising quality standards
+
+## Related Capabilities
+
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Governs the interface between Claude AI sessions and the 404 agent ecosystem through standardized dispatch protocols
+- [Session Discipline](@/capabilities/session-discipline.md) -- Enforces mandatory session lifecycle requirements including context preservation, commit discipline, and quality gate compliance
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic framework ensuring AI-generated claims carry proper confidence scores and provenance tracking

@@ -250,3 +250,15 @@ Planned enhancements include NIF-based implementations for performance-critical 
 - [Prismatic Graph](/apps/prismatic-graph/) -- Graph data source
 - [Prismatic Detection Engine](/apps/prismatic-detection-engine/) -- Anomaly detection consumer
 - [Louvain Algorithm](https://en.wikipedia.org/wiki/Louvain_method) -- Community detection method
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures algorithm outputs carry proper confidence scores and evidence provenance for downstream consumers
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews algorithm library design for composability, performance, and adherence to pure functional principles
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Identifies opportunities to apply algorithm primitives across platform domains for maximum reuse
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates algorithm correctness through property-based testing and deterministic benchmark verification
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of algorithm invariants ensuring scores remain within defined ranges and computations are consistent
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines graph theory, Bayesian statistics, and scoring engines into a unified computational foundation

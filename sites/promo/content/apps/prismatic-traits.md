@@ -81,3 +81,15 @@ The architecture follows [OTP](@/glossary/otp.md) principles with dedicated [Gen
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Primary evidence source for trait computation
 - [Prismatic Algorithms](@/apps/prismatic-algorithms.md) -- Mathematical foundations for similarity and clustering
 - [Prismatic Quality Intelligence](@/apps/prismatic-quality-intelligence.md) -- Applies similar trait-based profiling to code quality
+
+## Related Agents
+
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes trait evolution patterns over time to identify behavioral drift and trend shifts
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers trait computation techniques across security, compliance, and operational intelligence domains
+- [Elixir Architect](@/agents/elixir-architect.md) -- Designs the OTP process topology for GenStage-based trait computation pipelines and ETS-backed caching
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Every trait score maintains full provenance traceability with confidence weights per epistemic axioms
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-dimensional evidence fusion from OSINT, scans, and compliance data into normalized trait vectors
+- [Quality Gates](@/capabilities/quality-gates.md) -- Trait computation validation ensuring scores are bounded, confidence-weighted, and temporally decayed

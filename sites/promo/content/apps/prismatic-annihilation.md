@@ -241,3 +241,15 @@ Planned enhancements include machine learning-based pattern discovery from histo
 - [Prismatic Safety](/apps/prismatic-safety/) -- Quality monitoring and evolution triggers
 - [Prismatic Credo](/apps/prismatic-credo/) -- Static analysis integration
 - [Prismatic Claude](/apps/prismatic-claude/) -- Session lifecycle for auto-evolution
+
+## Related Agents
+
+- [CI/CD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces quality gates in the CI/CD pipeline that trigger Annihilation scans and block merges with technical debt
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes CASCADE pattern effectiveness and recommends new debt elimination strategies
+- [Deployment Commander Agent](@/agents/deployment-commander-agent.md) -- Coordinates deployment workflows that include pre-deployment debt scans and post-deployment quality verification
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Enforces zero-warning compilation, Credo compliance, and test coverage requirements that Annihilation maintains
+- [Regression Tests](@/capabilities/regression-tests.md) -- Mandatory regression test protocol ensuring every auto-fix is validated by test verification before commit
+- [Color Teams](@/capabilities/color-teams.md) -- White Team verification validates that automated code transformations maintain system invariants

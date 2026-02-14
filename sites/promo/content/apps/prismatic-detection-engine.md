@@ -86,3 +86,15 @@ The pipeline is built on [GenStage](@/glossary/genstage.md) for [backpressure](@
 - [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) -- [Security rating](@/glossary/security-rating.md) adjustments based on detection findings
 - [Prismatic Safety](@/apps/prismatic-safety.md) -- Safety constraints on automated detection responses
 - [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) -- Visitor behavior detection for web threat analysis
+
+## Related Agents
+
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures detection rule alerting thresholds, finding severity routing, and false positive management workflows
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Reviews detection rule logic for security coverage gaps and validates MITRE ATT&CK technique mapping accuracy
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes detection rule effectiveness scores and recommends A/B testing strategies for rule optimization
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Correlates detection findings across rule-based and statistical methods into unified threat assessments
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Provides real-time event ingestion and detection pipeline monitoring through GenStage backpressure-aware processing
+- [Color Teams](@/capabilities/color-teams.md) -- Red Team attack patterns feed detection rule development while Blue Team validates detection coverage

@@ -88,3 +88,15 @@ Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority 
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- [EASM](@/glossary/easm.md) uses monitoring for continuous [attack surface](@/glossary/attack-surface.md) tracking
 - [Prismatic Crawler Core](@/apps/prismatic-crawler-core.md) -- Web crawling infrastructure shared with monitoring collectors
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Monitoring health [metrics](@/glossary/metrics.md) and collection statistics
+
+## Related Agents
+
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert severity classification, deduplication, and multi-channel notification delivery for monitoring events
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages continuous monitoring data to track competitive entity changes and intelligence shifts
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes change velocity patterns to optimize monitoring frequency and significance thresholds
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous surveillance scheduling with adaptive frequency adjustment based on change velocity
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Semantic change significance scoring and cross-source alert correlation
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Collection health metrics, scheduling statistics, and source performance monitoring

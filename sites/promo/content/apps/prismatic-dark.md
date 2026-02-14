@@ -271,3 +271,15 @@ Planned enhancements include automated Red-Blue exercise scheduling, historical 
 - [Prismatic Safety](/apps/prismatic-safety/) -- Ethics enforcement
 - [Prismatic Nabla](/apps/prismatic-nabla/) -- Epistemic axiom framework
 - [MITRE ATT&CK](https://attack.mitre.org/) -- Attack technique taxonomy reference
+
+## Related Agents
+
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Reviews sandbox isolation enforcement and safety protocol implementation for security assurance
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives evolution of color team capabilities through autonomous scenario generation and effectiveness analysis
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Configures alerting for sandbox isolation breach attempts, ethics violations, and operational anomalies
+
+## Related Capabilities
+
+- [Color Teams](@/capabilities/color-teams.md) -- The six-team adversarial-defensive framework that Prismatic Dark implements with 20 specialized agents
+- [Quality Gates](@/capabilities/quality-gates.md) -- Enforces sandbox isolation verification, ethics check compliance, and audit logging completeness for all operations
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Enables automatic recovery from sandbox failures and ethics check violations through circuit breaker patterns

@@ -346,3 +346,15 @@ Planned enhancements include active scanning capabilities (with opt-in authoriza
 - [ZKB 264/2025 Sb.](https://www.nukib.cz/) -- Czech cybersecurity act
 - [BitSight](https://www.bitsight.com/) -- Competitive reference: security ratings
 - [SecurityScorecard](https://securityscorecard.com/) -- Competitive reference: security ratings
+
+## Related Agents
+
+- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Drives NIS2 Directive and ZKB compliance assessment with article-level regulatory mapping
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Provides competitive positioning analysis against BitSight, Black Kite, and SecurityScorecard
+- [GitLab Security Specialist Agent](@/agents/gitlab-security-specialist-agent.md) -- Integrates security findings from CI/CD pipelines into attack surface monitoring
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous OSINT source polling with change detection for attack surface surveillance
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Evidence-based security ratings from 121+ OSINT sources with multi-factor scoring
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Ratings grounded in epistemic axioms with provenance tracing and confidence scoring
