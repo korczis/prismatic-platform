@@ -71,6 +71,103 @@
       },
       "expected_status": [200, 201, 202, 404],
       "description": "Drift detection endpoint"
+    },
+
+    "POST /api/v1/alerts": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "alert_type": "drift_detected",
+        "severity": "low",
+        "description": "Smoke test alert",
+        "timestamp": "2026-02-14T12:00:00Z"
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Alert creation endpoint"
+    },
+
+    "POST /api/v1/drift/analyze": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "events": [
+          {
+            "timestamp": "2026-02-14T12:00:00Z",
+            "features": {"f1": 0.5, "f2": 0.8},
+            "confidence": 0.95
+          }
+        ],
+        "baseline_id": "smoke-baseline"
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Drift analysis endpoint"
+    },
+
+    "POST /api/v1/governance/alerts/route": {
+      "payload": {
+        "alert_id": "alert-smoke-001",
+        "routing_decision": "escalate",
+        "reason": "smoke test routing"
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Alert routing decision"
+    },
+
+    "POST /api/v1/governance/decisions": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "decision_type": "approval",
+        "subject": "smoke test decision",
+        "rationale": "automated smoke test",
+        "timestamp": "2026-02-14T12:00:00Z"
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Governance decision creation"
+    },
+
+    "POST /api/v1/governance/intent/classify": {
+      "payload": {
+        "text": "This is a smoke test classification request",
+        "context": {
+          "tenant_id": "default",
+          "system_id": "smoke-test"
+        }
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Intent classification"
+    },
+
+    "POST /api/v1/governance/narrative": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "narrative_type": "summary",
+        "data_points": [
+          {"label": "test", "value": 100}
+        ],
+        "period": {
+          "from": "2026-02-12T00:00:00Z",
+          "to": "2026-02-14T23:59:59Z"
+        }
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Narrative generation"
+    },
+
+    "POST /api/v1/governance/non-conclusions": {
+      "payload": {
+        "tenant_id": "default",
+        "system_id": "smoke-test",
+        "reason": "insufficient_data",
+        "context": {
+          "attempted_analysis": "smoke test",
+          "missing_requirements": ["baseline"]
+        },
+        "timestamp": "2026-02-14T12:00:00Z"
+      },
+      "expected_status": [200, 201, 202, 400, 422],
+      "description": "Non-conclusion registration"
     }
   },
 
