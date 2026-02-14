@@ -537,10 +537,7 @@ defmodule Prismatic.Umbrella.MixProject do
           prismatic_presales: :permanent,
           # Safety monitoring is non-critical for serving requests.
           # :transient prevents QualityFloorGuardian crashes from terminating the entire node.
-          prismatic_safety: :transient,
-          # EXLA NIF has broken symlinks in Docker cache mounts - exclude from release
-          # All apps use exla as optional dependency, so this is safe
-          exla: :none
+          prismatic_safety: :transient
         ],
         version: "0.3.0",
         steps: [:assemble, :tar],

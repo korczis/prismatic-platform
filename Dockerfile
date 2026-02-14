@@ -110,6 +110,7 @@ RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
     mix compile --force --no-debug-info && \
     mix phx.digest && \
     rm -rf _build/prod/rel/prismatic && \
+    find _build/prod/lib/exla -type l -delete 2>/dev/null; \
     mix release prismatic --overwrite && \
     cp -r _build/prod/rel/prismatic /app/_release
 
