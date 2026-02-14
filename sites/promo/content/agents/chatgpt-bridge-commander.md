@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "ollama", "otp", "genserver", "nabla-infinity", "circuit-breaker", "no-doubts", "telemetry", "no-mercy", "lean4"]
 domain_normalized = "llm"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 205
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-bridge-commander is an L2 authority agent operating within the **Llm Operations** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The ChatGPT Bridge Commander operates as an L2 tactical operations agent within the LLM Operations domain of the Prismatic Platform. This agent manages the low-level communication bridge between the Prismatic ecosystem and the ChatGPT API, handling HTTP connection management, request serialization, response deserialization, authentication, and error handling. It serves as the foundational transport layer that all higher-level ChatGPT agents depend upon for reliable API access.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Reliable external API communication requires more than simple HTTP requests. The Bridge Commander implements connection pooling for efficient resource utilization, request queuing with priority ordering, response streaming for large outputs, and comprehensive error classification that distinguishes between transient failures (retryable) and permanent failures (escalation required). This infrastructure ensures that ChatGPT interactions are reliable, efficient, and properly instrumented for monitoring.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-provider LLM routing**](@/capabilities/intelligence-synthesis.md) with intelligent model selection
-- [**Context window optimization**](@/capabilities/intelligence-synthesis.md) for efficient token utilization
-- [**Prompt engineering**](@/capabilities/intelligence-synthesis.md) and optimization for maximum effectiveness
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Llm Operations domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The LLM Operations domain manages the technical infrastructure for large language model integration. The Bridge Commander operates at the transport layer, providing a stable abstraction over the ChatGPT API that insulates higher-level agents from API version changes, authentication mechanisms, and network-level concerns. All ChatGPT communication flows through this bridge, enabling centralized monitoring, rate limiting, and access control.
+
+## Key Capabilities
+
+- **Connection lifecycle management** maintaining HTTP connection pools, handling keep-alive semantics, and managing TLS handshakes for ChatGPT API endpoints
+- **Request queuing and prioritization** ordering outgoing requests by urgency and importance, ensuring time-sensitive operations receive priority access to API capacity
+- **Error classification** distinguishing between transient network errors (automatic retry), rate limit responses (backoff), and permanent failures (escalation) for appropriate handling
+- **Response streaming** supporting streamed responses for long-running ChatGPT interactions, enabling progress monitoring and partial result processing
+- **Authentication management** securely handling API key rotation, token refresh, and credential storage without exposing secrets in logs or telemetry
 
 ## Authority Level
 
 **L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-integration-commander](@/agents/chatgpt-integration-commander.md) | Command Authority | Receives strategic directives for integration configuration and failover |
+| [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) | Context Layer | Manages conversation context that the bridge transports to the API |
+| [chatgpt-prompt-engineer](@/agents/chatgpt-prompt-engineer.md) | Request Content | Provides optimized prompts that the bridge delivers to the ChatGPT API |
 
-| Component | Relationship |
-|-----------|-------------|
-| Ollama | Local LLM model management and inference |
-| OpenRouter | Multi-provider LLM routing |
-| Prismatic Claude | Claude integration and session management |
+## Enforcement
 
-## Related Agents
-
-- [**chatgpt-context-manager**](@/agents/chatgpt-context-manager.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**chatgpt-prompt-engineer**](@/agents/chatgpt-prompt-engineer.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**retry-#{UUID.uuid4()}**](@/agents/retry-uuiduuid4.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+Bridge operations execute under NO MERCY, NO DOUBTS doctrine. No API request is sent without proper authentication. No response is accepted without structural validation. Connection failures trigger immediate circuit breaker evaluation. All API interactions are fully instrumented with telemetry for latency, token usage, and error rate monitoring. Security credentials are never logged or exposed in any output channel.

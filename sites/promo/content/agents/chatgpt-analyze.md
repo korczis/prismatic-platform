@@ -11,40 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ecto", "phoenix", "liveview", "aiad", "ets", "hot-code-reload"]
 domain_normalized = "development"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 197
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-analyze is an L4 authority agent operating within the **Code Analysis Architecture** domain of the Prismatic Platform. Level: Strategic Autonomy Created: 2025-12-21 AIAD Compliance**: v2.0.0.
+The ChatGPT Analyze agent is an L4 domain specialist operating within the Code Analysis and Architecture domain of the Prismatic Platform. This agent bridges the Prismatic ecosystem with external large language model capabilities, specifically leveraging ChatGPT for deep code analysis, architectural pattern recognition, and system design review. It serves as a specialized interface that translates platform-internal code structures into prompts optimized for external AI analysis, then validates and integrates the resulting insights back into the platform's knowledge base.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The agent was designed to augment the platform's native static analysis capabilities with the broader pattern recognition strengths of general-purpose language models. While Prismatic's internal tools excel at Elixir-specific analysis (Credo, Dialyzer, custom quality gates), the ChatGPT Analyze agent brings cross-language architectural awareness, enabling it to identify design patterns, anti-patterns, and optimization opportunities that draw from the entire software engineering knowledge base rather than being limited to Elixir conventions.
 
-## Capabilities
+## Operational Domain
 
-- [**System design review**](@/capabilities/quality-gates.md) with scalability and performance analysis
-- [**Pattern library integration**](@/capabilities/cross-domain-flexibility.md) with proven architectural blueprints
-- [**Technology stack evaluation**](@/capabilities/cross-domain-flexibility.md) with trade-off analysis and recommendations
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Code Analysis Architecture domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates in the analysis layer between raw source code and architectural decision-making. It processes code submissions through a structured analysis pipeline that extracts relevant context, formulates targeted analysis queries, and synthesizes results into actionable recommendations. All external API interactions are sandboxed with rate limiting, response validation, and confidence scoring to ensure that external analysis results meet the platform's evidence standards.
+
+## Key Capabilities
+
+- **Architectural pattern recognition** identifying design patterns, anti-patterns, and structural issues across the umbrella application ecosystem through cross-language AI analysis
+- **System design review** evaluating scalability characteristics, performance bottlenecks, and fault tolerance properties of proposed architectural changes before implementation
+- **Technology stack evaluation** providing trade-off analysis and evidence-based recommendations for library selection, framework adoption, and infrastructure decisions
+- **Code complexity analysis** measuring cyclomatic complexity, coupling metrics, and cohesion indicators to identify modules that would benefit from refactoring or consolidation
+- **Cross-language insight synthesis** translating proven patterns from other language ecosystems into Elixir-idiomatic implementations that leverage OTP strengths
 
 ## Authority Level
 
-**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities
+**L4** - Domain Specialist - Focused code analysis expertise with authority to flag architectural concerns and recommend design improvements, escalating to L3 agents for enforcement.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [architecture-review-specialist](@/agents/architecture-review-specialist.md) | Receives architectural analysis results for review decisions | Architecture |
+| [code-review-specialist-agent-v20](@/agents/code-review-specialist-agent-v20.md) | Collaborates on code quality assessment combining AI and rule-based analysis | Development |
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Coordinates external API access and manages ChatGPT integration protocols | Integration |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Code Analysis Architecture** domain work together to provide comprehensive coverage of their operational area.
+The ChatGPT Analyze agent operates under the NO MERCY, NO DOUBTS doctrine. All external analysis results are validated against platform evidence standards before acceptance. No unverified recommendation propagates into the codebase. External insights that contradict internal static analysis findings trigger contradiction preservation protocols for further investigation.

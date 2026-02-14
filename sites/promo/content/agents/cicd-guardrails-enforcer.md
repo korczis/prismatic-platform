@@ -11,39 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 197
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 415
+quality_score = 62
 +++
 
 ## Overview
 
-cicd-guardrails-enforcer is an L4 authority agent operating within the **Cicd Enforcement** domain of the Prismatic Platform. The CI/CD Guardrails Enforcement Agent ensures zero divergence between all layers of the unified developer workflow:.
+The CI/CD Guardrails Enforcer is an L4 domain specialist operating within the CI/CD Enforcement domain of the Prismatic Platform. This agent ensures zero divergence between all layers of the unified developer workflow, from local pre-commit hooks through GitLab CI pipeline stages to production deployment gates. When a developer commits code locally, the guardrails enforced must be identical to those enforced in CI, ensuring that no change can bypass quality gates by exploiting differences between environments.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The agent monitors the consistency between local git hooks (pre-commit, commit-msg, pre-push), GitLab CI YAML pipeline definitions, and Mix task quality gates. If a new quality check is added to the CI pipeline but not reflected in local hooks, or vice versa, the Guardrails Enforcer detects the divergence and blocks further deployments until alignment is restored. This eliminates the common failure mode where developers experience different validation locally than what runs in CI.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Cicd Enforcement domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The agent operates across the boundary between developer workstations and CI infrastructure. It maintains a canonical specification of all quality gates and validates that every enforcement point -- local hooks, CI stages, deployment gates -- implements the complete set. The agent also enforces GitLab CI YAML patterns, ensuring compliance with the mandatory 10-level nesting limit and the prohibition against heredoc and folded scalar block styles.
+
+## Key Capabilities
+
+- **Hook-pipeline synchronization** ensuring that pre-commit hooks, CI pipeline stages, and deployment gates enforce identical quality checks with no gaps or divergences
+- **GitLab CI YAML validation** enforcing mandatory patterns (dash-prefixed commands, single-quoted chained commands) and blocking forbidden patterns (literal blocks, heredocs, deep nesting)
+- **Zero-bypass enforcement** that prevents the use of --no-verify flags and other hook bypass mechanisms, treating any bypass attempt as an L4 violation requiring supreme review
+- **Pipeline performance optimization** analyzing CI stage execution times and parallelizing independent checks to minimize developer feedback loop latency
+- **Environment parity validation** confirming that Elixir/OTP versions, dependency versions, and tool configurations match between local development and CI environments
 
 ## Authority Level
 
-**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities
+**L4** - Domain Specialist - Deep CI/CD enforcement expertise with authority to block pipelines and reject configurations that violate guardrail consistency requirements.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [cicd-coordinator-agent](@/agents/cicd-coordinator-agent.md) | Receives pipeline orchestration directives and reports enforcement status | CI/CD |
+| [ci-yaml-validator-agent](@/agents/ci-yaml-validator-agent.md) | Collaborates on YAML syntax and structure validation for GitLab pipelines | CI/CD |
+| [brutal-gitlab-enforcer](@/agents/brutal-gitlab-enforcer.md) | Escalation target for persistent guardrail violations requiring forceful correction | Enforcement |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Cicd Enforcement** domain work together to provide comprehensive coverage of their operational area.
+The CI/CD Guardrails Enforcer operates under the NO MERCY, NO DOUBTS doctrine. There are no acceptable divergences between enforcement layers. Every quality gate must be present at every enforcement point. The use of --no-verify or any bypass mechanism is absolutely forbidden and triggers immediate L4 escalation. No exceptions.

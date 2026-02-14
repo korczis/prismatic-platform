@@ -11,40 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "entity-resolution", "nabla-infinity", "aiad", "trinity-gate", "no-doubts", "telemetry", "ecto", "no-mercy"]
 domain_normalized = "financial"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 188
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-billing-integration-specialist is an L3 authority agent operating within the **Business Intelligence** domain of the Prismatic Platform. Complete Stripe payment platform integration.
+The Billing Integration Specialist operates as an L3 strategic command agent within the Business Intelligence domain of the Prismatic Platform. This agent manages the complete Stripe payment platform integration, handling subscription lifecycle management, payment processing, invoice generation, and webhook security for the platform's commercial operations.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Payment integration is a security-critical domain where errors directly impact revenue and customer trust. The Billing Integration Specialist ensures that Stripe webhook signatures are cryptographically verified, subscription state transitions follow documented lifecycle rules, and payment failure scenarios are handled gracefully with appropriate customer notification and retry logic. All billing operations maintain full audit trails for financial compliance and dispute resolution.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-source intelligence correlation**](@/capabilities/intelligence-synthesis.md) and cross-reference analysis
-- [**OSINT data collection**](@/capabilities/intelligence-synthesis.md) with 121+ provider integration
-- [**Evidence-grade reporting**](@/capabilities/intelligence-synthesis.md) with confidence scoring and provenance tracking
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Business Intelligence domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Business Intelligence domain encompasses commercial operations alongside analytical capabilities. The Billing Integration Specialist specifically manages the payment infrastructure that supports platform monetization, including subscription plan management, usage-based billing computation, and financial reconciliation between Stripe records and internal accounting systems.
+
+## Key Capabilities
+
+- **Stripe webhook processing** receiving and cryptographically validating Stripe webhook events with idempotent handling to prevent duplicate processing
+- **Subscription lifecycle management** handling plan creation, upgrades, downgrades, cancellations, and reactivation with proper proration calculations
+- **Payment failure handling** implementing retry strategies, customer notification workflows, and dunning processes for failed payment attempts
+- **Invoice generation** producing detailed invoices with line-item breakdowns, tax calculations, and proper formatting for regulatory compliance
+- **Financial reconciliation** comparing Stripe transaction records against internal billing data to detect and resolve discrepancies
+- **Security hardening** implementing webhook signature verification, API key rotation, and PCI-DSS aligned security practices for payment data handling
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [business-financial-intelligence-specialist](@/agents/business-financial-intelligence-specialist.md) | Financial Analysis | Provides financial intelligence context for billing optimization decisions |
+| [compliance-auditing-specialist](@/agents/compliance-auditing-specialist.md) | Audit Compliance | Ensures billing operations meet financial audit requirements |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic OSINT | Intelligence data collection and provider integration |
-| Prismatic Storage | Evidence persistence and retrieval |
-| Report Synthesis | Intelligence report generation and formatting |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Business Intelligence** domain work together to provide comprehensive coverage of their operational area.
+Billing operations execute under NO MERCY, NO DOUBTS doctrine with enhanced security rigor. No webhook is processed without cryptographic signature verification. No subscription state transition occurs without audit trail logging. Payment data handling follows PCI-DSS aligned practices with zero tolerance for credential exposure. The NABLA Provenance Mandatory axiom requires every financial transaction to be fully traceable from initiation through settlement.

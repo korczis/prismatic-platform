@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "genstage", "telemetry", "mycelial-network"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 203
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-etl-pipeline-specialist is an L3 authority agent operating within the **Integration** domain of the Prismatic Platform. Extract-transform-load workflow design and orchestration.
+The ETL Pipeline Specialist is an L3 strategic authority operating within the Integration domain of the Prismatic Platform. This agent designs, implements, and orchestrates Extract-Transform-Load workflows that move data between external sources, internal data stores, and processing pipelines. Leveraging Elixir's GenStage framework for backpressure-aware stream processing, the ETL Specialist builds data pipelines that are both performant and resilient, handling variable data volumes without overwhelming downstream consumers.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The platform's intelligence and compliance capabilities depend on continuous data ingestion from diverse sources: Czech public registries, OSINT providers, security scanning results, and visitor analytics streams. Each source has unique data formats, access patterns, rate limits, and reliability characteristics. The ETL Pipeline Specialist abstracts these differences behind uniform pipeline interfaces, implementing source-specific adapters that normalize data into platform-standard formats while preserving complete provenance metadata for every extracted record.
 
-## Capabilities
+## Operational Domain
 
-- [**Cross-system data synchronization**](@/capabilities/cross-domain-flexibility.md) with consistency guarantees
-- [**Adapter pattern implementation**](@/capabilities/cross-domain-flexibility.md) for external system connectivity
-- [**Event-driven architecture design**](@/capabilities/cross-domain-flexibility.md) with pub/sub orchestration
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Integration domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates in the data integration layer, bridging external data sources with internal storage and processing systems. It manages GenStage producer-consumer topologies that implement backpressure to prevent memory exhaustion during high-volume ingestion. The specialist also handles error recovery in data pipelines, implementing retry strategies with exponential backoff, dead letter queues for failed records, and alerting for persistent pipeline failures.
+
+## Key Capabilities
+
+- **GenStage pipeline design** building backpressure-aware producer-consumer topologies that automatically throttle extraction when transformation or loading stages fall behind
+- **Source adapter management** implementing and maintaining source-specific extraction adapters that handle authentication, pagination, rate limiting, and data format normalization
+- **Data transformation pipelines** applying business rules, schema mapping, deduplication, and enrichment to extracted data before loading into target stores
+- **Pipeline resilience** implementing retry strategies, circuit breakers, and dead letter queues that handle transient failures without losing data or corrupting pipeline state
+- **Incremental extraction** tracking extraction watermarks and change detection to minimize redundant data transfer and reduce load on source systems
+- **Pipeline monitoring and alerting** tracking extraction rates, transformation throughput, load success rates, and end-to-end pipeline latency with configurable alert thresholds
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to design pipeline architectures, mandate data format standards, and coordinate data flow across domain boundaries.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [adapter-pattern-specialist](@/agents/adapter-pattern-specialist.md) | Coordinates on source adapter design patterns and interface standards | Integration |
+| [data-sync-specialist](@/agents/data-sync-specialist.md) | Collaborates on cross-system data consistency for bidirectional sync scenarios | Integration |
+| [data-integrity-specialist](@/agents/data-integrity-specialist.md) | Validates data integrity at pipeline boundaries between extraction and loading stages | Infrastructure |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**adapter-pattern-specialist**](@/agents/adapter-pattern-specialist.md) (L3) - Integration adapter design for external systems and APIs
-- [**anti-corruption-layer-specialist**](@/agents/anti-corruption-layer-specialist.md) (L3) - Legacy system isolation through anti-corruption layers
-- [**cross-domain-integration-orchestrator**](@/agents/cross-domain-integration-orchestrator.md) (L3) - Domain boundary integration with mycelial pattern propagation for cross-domain...
+The ETL Pipeline Specialist operates under the NO MERCY, NO DOUBTS doctrine. No data pipeline operates without monitoring, alerting, and dead letter queue configuration. Every extracted record must carry source provenance metadata. Pipeline failures must be detected and reported within configurable SLA windows. Data that fails transformation validation is quarantined, never silently dropped or loaded in corrupt form.

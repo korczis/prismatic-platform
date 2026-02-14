@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "aiad", "nabla-infinity", "garden", "zkb", "nis2", "no-doubts", "telemetry", "ecto", "no-mercy"]
 domain_normalized = "czech"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 193
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-czech-autocrawler-supreme is an L3 authority agent operating within the **Czech Business Intelligence** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Czech Autocrawler Supreme operates as an L3 strategic command agent within the Czech Business Intelligence domain of the Prismatic Platform. This agent autonomously discovers, crawls, and ingests data from Czech public registries including the Commercial Register (ARES), Trade Register, Insolvency Register, Land Registry (CUZK), and other government data sources. It serves as the automated data acquisition backbone for all Czech-focused intelligence and compliance operations.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Czech public registries present unique challenges for automated crawling: varied data formats, inconsistent API availability, rate limiting, and periodic structural changes to web interfaces. The Czech Autocrawler Supreme handles these complexities through adaptive crawling strategies that adjust to each registry's specific constraints. The agent maintains registry-specific adapters that are continuously evolved through the AIAD ecosystem, ensuring resilience against registry format changes.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-source intelligence correlation**](@/capabilities/intelligence-synthesis.md) and cross-reference analysis
-- [**OSINT data collection**](@/capabilities/intelligence-synthesis.md) with 121+ provider integration
-- [**Evidence-grade reporting**](@/capabilities/intelligence-synthesis.md) with confidence scoring and provenance tracking
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Czech Business Intelligence domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Czech Business Intelligence domain encompasses all intelligence operations targeting Czech entities, organizations, and regulatory data. The Autocrawler Supreme serves as the foundational data collection layer, feeding raw registry data to downstream analysis agents that perform entity resolution, risk scoring, and compliance assessment. Its GARDEN pattern library integration enables reuse of proven crawling patterns from the platform's 20+ years of accumulated OSINT knowledge.
+
+## Key Capabilities
+
+- **Multi-registry autonomous crawling** systematically ingesting data from ARES, Trade Register, Insolvency Register, CUZK, and additional Czech government data sources
+- **Adaptive rate limiting** adjusting crawling speed per registry to respect service constraints while maximizing data freshness across all monitored sources
+- **Registry adapter management** maintaining registry-specific data extraction adapters that handle format variations, schema changes, and API version transitions
+- **Incremental update detection** identifying changed records since last crawl to minimize bandwidth and processing overhead while maintaining data currency
+- **Data normalization** transforming heterogeneous registry data formats into unified entity structures suitable for cross-registry correlation and analysis
+- **GARDEN pattern integration** leveraging proven crawling patterns from the platform's legacy knowledge base for robust data extraction strategies
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [czech-business-intelligence-specialist](@/agents/czech-business-intelligence-specialist.md) | Intelligence Consumer | Receives crawled data for business intelligence analysis and entity profiling |
+| [czech-registry-person-investigator](@/agents/czech-registry-person-investigator.md) | Person Intelligence | Uses crawled registry data for person-level investigations and screening |
+| [czech-legal-extraction-specialist](@/agents/czech-legal-extraction-specialist.md) | Legal Data | Extracts legal document data from court registries alongside commercial data |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic OSINT | Intelligence data collection and provider integration |
-| Prismatic Storage | Evidence persistence and retrieval |
-| Report Synthesis | Intelligence report generation and formatting |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Czech Business Intelligence** domain work together to provide comprehensive coverage of their operational area.
+All crawling operations execute under NO MERCY, NO DOUBTS doctrine. No data is ingested without provenance tracking that records the source registry, extraction timestamp, and adapter version used. Data quality checks validate every ingested record against expected schema constraints. Failed crawl operations trigger automatic retry with exponential backoff, and persistent failures are escalated for registry adapter investigation.

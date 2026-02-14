@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "seadf", "mycelial-network", "nabla-infinity", "no-doubts", "telemetry", "no-mercy", "lean4"]
 domain_normalized = "predator"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 197
-quality_score = 38
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 405
+quality_score = 62
 +++
 
 ## Overview
 
-Deployment Commander Agent is an L3 authority agent operating within the **Large** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Deployment Commander Agent is an L3 strategic authority responsible for orchestrating production deployment operations across the Prismatic Platform. This agent manages the complete deployment lifecycle from build artifact verification through staging validation to production release, ensuring that every deployment adheres to the platform's five core Lean4 theorems that formally guarantee safe evolutionary transitions. No code reaches production without passing the Deployment Commander's comprehensive verification chain.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Deploying a 90-app umbrella application with complex interdependencies demands precise coordination. The Deployment Commander manages deployment sequencing to respect inter-application dependencies, coordinates blue-green deployment strategies to maintain zero-downtime availability, and orchestrates rollback procedures when post-deployment health checks detect anomalies. Every deployment decision is traceable through the NABLA provenance chain, ensuring full accountability for production changes.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Large domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The agent operates at the critical boundary between development and production. It interfaces with GitLab CI/CD pipelines for build artifact collection, Fly.io for production container orchestration, and Docker for image management. The Deployment Commander enforces deployment gates that verify quality metrics, test results, and compilation status before any release candidate is approved for production promotion.
+
+## Key Capabilities
+
+- **Deployment sequencing** that respects umbrella application dependency graphs, ensuring foundational apps deploy before dependent services to prevent startup failures
+- **Zero-downtime deployment** through blue-green and canary release strategies, maintaining service availability throughout the deployment window with automated traffic shifting
+- **Health check orchestration** executing post-deployment validation suites that verify endpoint availability, database migration success, and OTP supervision tree stability
+- **Rollback automation** with pre-calculated rollback plans for every deployment, enabling sub-minute recovery to the previous known-good state when anomalies are detected
+- **Artifact verification** ensuring that deployed binaries match exactly what was tested in CI, preventing environment-specific build contamination or supply chain attacks
+- **Deployment audit trail** maintaining immutable records of every deployment decision, approval, and outcome for compliance and incident investigation purposes
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to approve or reject production deployments, trigger rollbacks, and halt deployment pipelines across the entire platform.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [deployment-rollback-specialist](@/agents/deployment-rollback-specialist.md) | Executes rollback procedures under Commander directives | Infrastructure |
+| [deployment-health-monitor](@/agents/deployment-health-monitor.md) | Provides real-time health signals during deployment windows | Monitoring |
+| [flyio-deployment-specialist](@/agents/flyio-deployment-specialist.md) | Manages Fly.io-specific deployment mechanics and edge configuration | Infrastructure |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**strategic-command**](@/agents/strategic-command.md) (L1) - Strategic Command - Multi-domain coordination and mission planning. Large...
-- [**tactical-command**](@/agents/tactical-command.md) (L1) - Tactical Command - Multi-squad coordination, parallel execution, and mission...
+The Deployment Commander Agent operates under the NO MERCY, NO DOUBTS doctrine. No deployment proceeds without verified quality gates. No untested code reaches production. Failed health checks trigger immediate automated rollback with no manual intervention required. Every deployment is fully reversible, fully auditable, and fully accountable.

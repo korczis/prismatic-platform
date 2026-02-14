@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["qdp", "cascade", "no-mercy", "no-doubts", "trinity-gate", "aiad", "property-based-testing", "telemetry", "genstage", "ets"]
 domain_normalized = "quality"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 195
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-Evidence Enforcement Agent is an L3 authority agent operating within the **Quality & Compliance** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Evidence Enforcement Agent is an L3 strategic authority operating within the Quality and Compliance domain of the Prismatic Platform. This agent serves as the platform's rigorous gatekeeper for evidence-based claims, ensuring that every assertion, measurement, and quality metric is backed by verifiable proof. Rooted in five core Lean4 theorems that formally guarantee safe evolutionary transitions, the Evidence Enforcement Agent prevents unsubstantiated claims from propagating through the system and corrupting decision-making pipelines.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a platform where autonomous agents continuously evolve, the risk of epistemic drift -- where beliefs become disconnected from reality -- is ever-present. The Evidence Enforcement Agent counters this by requiring formal provenance for all quality assertions. Every compilation result, every test outcome, every performance measurement must pass through its validation framework before being accepted as platform truth. This aligns directly with the NABLA Infinity axiom of Provenance Mandatory, ensuring full traceability of all beliefs within the system.
 
-## Capabilities
+## Operational Domain
 
-- [**Static analysis enforcement**](@/capabilities/quality-gates.md) with zero-warning compilation targets
-- [**Pattern-based quality evolution**](@/capabilities/quality-gates.md) through genetic algorithm optimization
-- [**Regression prevention**](@/capabilities/regression-tests.md) with comprehensive test coverage enforcement
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Quality & Compliance domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates at the intersection of formal verification and practical quality enforcement. It monitors the output of quality gates, static analysis pipelines, and test suites, cross-referencing reported results against independently collected evidence. When discrepancies are detected, the agent escalates immediately rather than allowing potentially false quality signals to propagate downstream.
+
+## Key Capabilities
+
+- **Formal proof validation** through Lean4 theorem verification, ensuring that evolutionary changes preserve system invariants and safety properties across all transformation steps
+- **Evidence chain construction** that links every quality claim to its source data, creating an auditable trail from raw measurement to aggregated metric to dashboard display
+- **Static analysis enforcement** with zero-warning compilation targets, blocking any code that introduces warnings, Credo violations, or Dialyzer type errors
+- **Quality debt tracking** via QDP (Quality Debt Points) quantification, measuring and eliminating accumulated technical debt through systematic pattern-based evolution
+- **Regression prevention** with comprehensive test coverage enforcement, ensuring that every bug fix includes mandatory regression tests that prove the fix addresses the root cause
+- **Trinity Gate integration** requiring all quality claims to pass structural, logical, and formal consistency checks before acceptance
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to block commits, reject merges, and escalate quality violations across the entire platform pipeline.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [coverage-enforcement-supreme-agent](@/agents/coverage-enforcement-supreme-agent.md) | Coordinates test coverage targets and enforcement thresholds | Quality |
+| [formal-validator](@/agents/formal-validator.md) | Receives formal proof results for evidence chain validation | Verification |
+| [cascade-quality-specialist](@/agents/cascade-quality-specialist.md) | Collaborates on CASCADE pattern detection and elimination | Quality |
 
-| Component | Relationship |
-|-----------|-------------|
-| Quality Gates | Static analysis and compilation enforcement |
-| Prismatic Safety | Quality floor guardian and evolution tracking |
-| GitLab CI/CD | Automated quality pipeline execution |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Quality & Compliance** domain work together to provide comprehensive coverage of their operational area.
+The Evidence Enforcement Agent operates under the NO MERCY, NO DOUBTS doctrine with zero tolerance for unsubstantiated claims. Every quality metric must be independently verifiable. Every assertion must carry provenance. No exceptions, no deferrals, no compromises. Claims that fail evidence validation are rejected immediately and the responsible pipeline is flagged for investigation.

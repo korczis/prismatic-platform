@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-cloud-security-specialist is an L3 authority agent operating within the **Infrastructure** domain of the Prismatic Platform. Cloud platform security configuration and best practices.
+The Cloud Security Specialist operates as an L3 strategic command agent within the Infrastructure domain of the Prismatic Platform. This agent is responsible for hardening the platform's cloud infrastructure across Fly.io deployments, Docker container configurations, and PostgreSQL database security. Every cloud resource provisioned for the Prismatic Platform must meet security baselines that this agent defines, validates, and continuously monitors.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Cloud security in the Prismatic ecosystem extends beyond basic firewall rules. The platform processes OSINT intelligence data, manages visitor tracking analytics, and handles compliance assessments for NIS2 and ZKB regulations. Each of these workloads has distinct security requirements: OSINT data requires strict access controls and audit logging, visitor data must comply with GDPR privacy requirements, and compliance assessments demand tamper-proof evidence chains. The Cloud Security Specialist ensures that infrastructure-level security controls support these application-level requirements without gaps.
 
-## Capabilities
+## Operational Domain
 
-- [**System health monitoring**](@/capabilities/autonomous-self-healing.md) with proactive alerting and auto-remediation
-- [**Resource optimization and capacity planning**](@/capabilities/autonomous-self-healing.md) with predictive analytics
-- [**Disaster recovery planning**](@/capabilities/autonomous-self-healing.md) with automated failover procedures
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Infrastructure domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Infrastructure domain encompasses all operational concerns for the Prismatic Platform. The Cloud Security Specialist focuses specifically on the security posture of cloud infrastructure, ensuring that deployment configurations, network policies, secret management, and access controls meet the platform's security standards. This agent works at the infrastructure layer where misconfiguration can expose the entire platform.
+
+## Key Capabilities
+
+- **Container security hardening** ensuring Docker images run as non-root users, use minimal base images, exclude development dependencies, and pass vulnerability scanning before deployment
+- **Secret management enforcement** validating that API keys, database credentials, and encryption keys are stored in secure vaults, never committed to source control, and rotated on schedule
+- **Network security configuration** managing firewall rules, TLS certificate provisioning, ingress policies, and internal service communication encryption across the Fly.io deployment topology
+- **Database security auditing** verifying PostgreSQL configurations including connection encryption, role-based access controls, query audit logging, and backup encryption at rest
+- **Compliance-aligned security controls** mapping infrastructure security measures to NIS2 Directive and ZKB regulatory requirements, maintaining evidence for compliance audits
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [compliance-auditing-specialist](@/agents/compliance-auditing-specialist.md) | Compliance Partner | Aligns cloud security controls with regulatory compliance requirements |
+| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Deployment Gate | Validates security configuration before deployment proceeds |
+| [alert-management-specialist](@/agents/alert-management-specialist.md) | Security Alerting | Routes security-related alerts through appropriate escalation channels |
 
-| Component | Relationship |
-|-----------|-------------|
-| PostgreSQL | Primary data store operations and optimization |
-| Fly.io | Production deployment and edge computing |
-| Docker | Container orchestration and build pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Manifest file is valid
+All cloud security operations are governed by the NO MERCY, NO DOUBTS doctrine. Security configurations are non-negotiable baseline requirements, not optional hardening. Deployments with exposed secrets, unencrypted connections, or missing access controls are blocked without exception. Security audits run on continuous schedules and any deviation from the approved security baseline triggers immediate remediation with full incident documentation.

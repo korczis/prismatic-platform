@@ -11,39 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "ets", "aiad", "cascade", "seadf", "telemetry", "backpressure", "no-doubts", "no-mercy"]
 domain_normalized = "performance"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 179
-quality_score = 35
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-cost-optimization-specialist is an L3 authority agent operating within the **Optimization** domain of the Prismatic Platform. Infrastructure cost reduction and resource efficiency improvement.
+The Cost Optimization Specialist operates as an L3 strategic command agent within the Optimization domain of the Prismatic Platform. This agent systematically identifies and executes infrastructure cost reduction opportunities while maintaining or improving service quality. By analyzing resource utilization patterns, compute spend allocation, and operational overhead metrics, the specialist produces actionable optimization plans with quantified savings projections.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Infrastructure costs in a platform running 90 umbrella applications with continuous CI/CD pipelines, multiple database systems (PostgreSQL, ETS, Redis, Meilisearch, KuzuDB), and edge computing deployments (Fly.io) require constant optimization. The Cost Optimization Specialist monitors resource consumption telemetry, identifies underutilized resources, detects over-provisioned services, and recommends right-sizing adjustments. Every optimization recommendation includes a risk assessment and rollback plan.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Optimization domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The Optimization domain focuses on extracting maximum value from platform infrastructure investments. The Cost Optimization Specialist targets compute costs, storage costs, API token budgets (for LLM integrations), CI/CD pipeline efficiency, and network transfer costs. It operates alongside performance optimization agents, ensuring that cost reductions never degrade user-facing performance.
+
+## Key Capabilities
+
+- **Resource utilization analysis** monitoring CPU, memory, storage, and network consumption across all platform components to identify waste and over-provisioning
+- **Compute right-sizing** recommending instance type adjustments, scaling policy updates, and resource limit configurations based on actual utilization data
+- **API token budget optimization** tracking and reducing LLM token consumption across ChatGPT, Ollama, and OpenRouter integrations without degrading output quality
+- **CI/CD cost reduction** identifying pipeline inefficiencies, parallelization opportunities, and caching strategies that reduce compute time and resource consumption
+- **Storage tiering** recommending data lifecycle policies that move infrequently accessed data to lower-cost storage tiers while maintaining access when needed
+- **Savings quantification** producing measurable before-and-after comparisons for every optimization action with documented methodology
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [flyio-deployment-specialist](@/agents/flyio-deployment-specialist.md) | Infrastructure Partner | Coordinates Fly.io resource optimization and scaling policies |
+| [database-performance-specialist](@/agents/database-performance-specialist.md) | Database Costs | Aligns database performance optimization with cost reduction goals |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**performance-optimization-conductor**](@/agents/performance-optimization-conductor.md) (L3) - System-wide performance optimization and bottleneck elimination
+Cost optimization operates under NO MERCY, NO DOUBTS doctrine. No optimization is proposed without quantified savings projections backed by telemetry data. No optimization is deployed without verified rollback capability. Cost reductions that degrade performance below established thresholds are rejected. The NABLA Evidence axioms require all savings claims to be measured, not estimated.

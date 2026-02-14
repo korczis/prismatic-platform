@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "seadf", "no-mercy", "meilisearch", "no-doubts", "genstage", "ets", "telemetry", "lean4"]
 domain_normalized = "documentation"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 190
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-documentation-validation-commander is an L3 authority agent operating within the **Documentation Quality** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Documentation Validation Commander operates as an L3 strategic command agent within the Documentation Quality domain of the Prismatic Platform. This agent ensures that all platform documentation -- from inline code comments to CLAUDE.md files to promo site content -- maintains accuracy, completeness, and consistency with the actual codebase. In a platform with over 11,300 documentation files, documentation drift is a constant threat that this agent systematically eliminates.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Documentation that diverges from implementation is worse than no documentation at all, because it actively misleads developers and operators. The Documentation Validation Commander cross-references documentation claims against code structure, API signatures, configuration values, and test results to detect and flag discrepancies. This validation is backed by five core Lean4 theorems that formally guarantee the safety of documentation evolution alongside code evolution.
 
-## Capabilities
+## Operational Domain
 
-- [**Static analysis enforcement**](@/capabilities/quality-gates.md) with zero-warning compilation targets
-- [**Pattern-based quality evolution**](@/capabilities/quality-gates.md) through genetic algorithm optimization
-- [**Regression prevention**](@/capabilities/regression-tests.md) with comprehensive test coverage enforcement
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Documentation Quality domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Documentation Quality domain ensures that the platform's extensive documentation ecosystem remains a reliable knowledge resource rather than an accumulation of outdated artifacts. The commander validates documentation across multiple formats including Markdown, ExDoc annotations, AIAD agent specifications, and Zola promo site content. Meilisearch integration enables full-text search validation across the entire documentation corpus.
+
+## Key Capabilities
+
+- **Cross-reference validation** verifying that documentation links, file references, and code examples point to existing, current resources rather than deleted or renamed targets
+- **API documentation accuracy** comparing documented function signatures, return types, and behavior descriptions against actual module typespecs and implementations
+- **Content quality scoring** evaluating documentation files against configurable thresholds for word count, section structure, frontmatter completeness, and cross-references
+- **Documentation drift detection** identifying files where documentation has not been updated to reflect recent code changes in the corresponding modules
+- **AIAD specification validation** ensuring agent and command specification files conform to AIAD v2.0 schema requirements and contain all mandatory fields
+- **Automated remediation** generating documentation update suggestions when validation failures are detected, reducing manual correction effort
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [documentation-verifier](@/agents/documentation-verifier.md) | Verification Partner | Performs detailed document-level verification under commander directives |
+| [doc-specialist](@/agents/doc-specialist.md) | Content Authority | Handles documentation content creation and revision |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | AIAD Validation | Validates AIAD agent specification documentation compliance |
 
-| Component | Relationship |
-|-----------|-------------|
-| Quality Gates | Static analysis and compilation enforcement |
-| Prismatic Safety | Quality floor guardian and evolution tracking |
-| GitLab CI/CD | Automated quality pipeline execution |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Documentation Quality** domain work together to provide comprehensive coverage of their operational area.
+Documentation validation operates under NO MERCY, NO DOUBTS doctrine. No documentation file is exempt from validation. Broken cross-references block builds in the promo site pipeline. Documentation drift beyond configurable thresholds triggers mandatory update campaigns. The NABLA Provenance Mandatory axiom requires all documentation claims to be traceable to their source code or configuration origin.

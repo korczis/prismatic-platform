@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "aiad", "nabla-infinity", "garden", "zkb", "nis2", "no-doubts", "telemetry", "ecto", "no-mercy"]
 domain_normalized = "czech"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-czech-media-intelligence-monitor is an L3 authority agent operating within the **Czech** domain of the Prismatic Platform. Czech Media Monitoring operations and analysis.
+The Czech Media Intelligence Monitor is an L3 strategic authority operating within the Czech domain of the Prismatic Platform. This agent conducts continuous monitoring and analysis of Czech-language media sources to extract intelligence relevant to investigations, compliance assessments, and due diligence operations. It processes content from Czech news outlets, online publications, social media platforms, and official government communications to identify signals related to entities, persons, and organizations under investigation.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Media intelligence provides a critical supplement to structured registry data. While public registries (ARES, Justice.cz, ISIR) capture formal corporate events, Czech media coverage reveals informal signals: executive departures, regulatory investigations, financial difficulties, strategic partnerships, and reputation risks that may not yet appear in official records. The Czech Media Intelligence Monitor correlates media signals with registry data to build comprehensive intelligence pictures that capture both the formal and informal dimensions of entity behavior.
 
-## Capabilities
+## Operational Domain
 
-- [**Czech public registry integration**](@/capabilities/intelligence-synthesis.md) (ARES, Justice.cz, ISIR, CUZK)
-- [**Legal entity analysis**](@/capabilities/intelligence-synthesis.md) with ownership chain reconstruction
-- [**Cross-registry correlation**](@/capabilities/intelligence-synthesis.md) for comprehensive due diligence
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Czech domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates within the Czech intelligence domain, processing Czech-language text with native linguistic understanding. It monitors major Czech news sources (iDNES.cz, Novinky.cz, E15.cz, Hospodarske noviny), government press releases (NUKIB, CNB, Czech National Bank), regulatory announcements, and curated social media feeds. All collected intelligence is timestamped, sourced, and processed through the NABLA provenance framework to maintain evidence-grade quality.
+
+## Key Capabilities
+
+- **Czech-language media monitoring** continuously scanning Czech news outlets, trade publications, and online platforms for intelligence signals related to monitored entities and topics
+- **Named entity recognition** extracting person names, company names, locations, and financial figures from Czech-language text with diacritics-aware processing
+- **Sentiment and risk signal extraction** identifying media content that indicates regulatory action, financial distress, legal proceedings, or reputation damage for monitored entities
+- **Media-registry correlation** cross-referencing media signals with ARES business registry, ISIR insolvency registry, and Justice.cz court records to validate and contextualize media findings
+- **Temporal intelligence tracking** building chronological timelines of media coverage for specific entities, revealing evolving narratives and detecting escalation patterns
+- **Source reliability scoring** evaluating media source credibility and applying weighted confidence to findings based on source track record and editorial standards
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to issue media intelligence alerts, flag high-risk entity signals, and feed media findings into compliance assessments.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [czech-business-intelligence-specialist](@/agents/czech-business-intelligence-specialist.md) | Provides business registry context for media signal interpretation | Czech |
+| [czech-financial-forensics-expert](@/agents/czech-financial-forensics-expert.md) | Receives media signals about financial irregularities for forensic investigation | Czech |
+| [czech-legal-intelligence-operative](@/agents/czech-legal-intelligence-operative.md) | Shares media intelligence on legal proceedings and regulatory actions | Czech |
 
-| Component | Relationship |
-|-----------|-------------|
-| Czech Registries | Public registry data access and parsing |
-| Prismatic OSINT | Intelligence provider orchestration |
-| Report Synthesis | Czech-language report generation |
+## Enforcement
 
-## Related Agents
-
-- [**constitutional-court-specialist**](@/agents/constitutional-court-specialist.md) (L3) - Analysis of constitutional complaints and abstract review proceedings
-- [**czech-business-intelligence-specialist**](@/agents/czech-business-intelligence-specialist.md) (L3) - Czech Business Registry Research operations and analysis
-- [**czech-financial-forensics-expert**](@/agents/czech-financial-forensics-expert.md) (L3) - Czech Financial Records Analysis operations and analysis
+The Czech Media Intelligence Monitor operates under the NO MERCY, NO DOUBTS doctrine. All media intelligence must carry source attribution and timestamp provenance. Single-source media reports are flagged as unconfirmed per NABLA Signal Plurality requirements. Media findings that contradict registry data trigger contradiction preservation protocols for investigation rather than automatic dismissal.

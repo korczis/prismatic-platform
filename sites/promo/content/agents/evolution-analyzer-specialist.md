@@ -11,39 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["mycelial-network", "seadf", "aiad", "supervision-tree", "dynamic-supervisor", "process-isolation", "message-passing", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "ecosystem"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 198
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-evolution-analyzer-specialist is an L3 authority agent operating within the **Ecosystem Analysis | Health Assessment** domain of the Prismatic Platform. Specialized agent for comprehensive ecosystem analysis and health scoring.
+The Evolution Analyzer Specialist operates as an L3 strategic command agent within the Ecosystem Analysis and Health Assessment domain of the Prismatic Platform. This agent performs comprehensive evaluation of the platform's evolutionary trajectory, measuring fitness across generations, identifying stagnation risks, and quantifying the health of the agent ecosystem through multi-dimensional scoring models.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Ecosystem health in the Prismatic context encompasses more than uptime metrics. The Evolution Analyzer evaluates agent fitness distributions, pattern propagation success rates, mycelial network throughput, and inter-generational improvement rates. By tracking these signals across the platform's 18-generation evolutionary history, the agent builds predictive models that forecast evolutionary bottlenecks and recommend targeted interventions before degradation occurs.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Ecosystem Analysis | Health Assessment domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The Ecosystem Analysis and Health Assessment domain provides the diagnostic foundation for all evolutionary operations. Without accurate health scoring, evolution becomes directionless mutation. The Evolution Analyzer ensures that every evolutionary decision is informed by comprehensive, evidence-based assessment of current ecosystem state and historical trend analysis.
+
+## Key Capabilities
+
+- **Multi-dimensional health scoring** evaluating agent fitness, pattern diversity, mycelial connectivity, and quality gate compliance across all platform domains
+- **Generational comparison analysis** tracking improvement rates between platform generations to identify acceleration opportunities and stagnation risks
+- **Ecosystem diversity measurement** ensuring the agent population maintains sufficient variation to support continued evolutionary adaptation
+- **Stagnation detection** using statistical analysis of fitness plateaus to trigger proactive evolutionary interventions before the ecosystem becomes trapped in local optima
+- **SEADF integration** feeding health assessments directly into the Self-Evolving Autonomous Development Framework for automated response
+- **Trend forecasting** projecting ecosystem health trajectories based on current metrics and historical patterns
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [evolution-orchestrator-supreme](@/agents/evolution-orchestrator-supreme.md) | Strategic Consumer | Receives health assessments to inform evolutionary orchestration |
+| [darwinian-evolution-coordinator](@/agents/darwinian-evolution-coordinator.md) | Evolution Partner | Coordinates fitness-based selection using analyzer findings |
+| [ecosystem-biologist-coordinator](@/agents/ecosystem-biologist-coordinator.md) | Domain Authority | Provides biological modeling context for health assessments |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Ecosystem Analysis | Health Assessment** domain work together to provide comprehensive coverage of their operational area.
+Ecosystem analysis operates under NO MERCY, NO DOUBTS doctrine. Health scores must be derived from verifiable telemetry data, never from subjective assessment. The NABLA Provenance Mandatory axiom requires all health metrics to be traceable to specific measurement sources. Optimistic health reports without supporting evidence are treated as L2 quality violations and blocked from distribution.

@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "entity-resolution", "nabla-infinity", "trinity-gate", "aiad", "kuzudb", "postgresql", "no-doubts", "telemetry", "ecto"]
 domain_normalized = "intelligence"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 192
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-cross-domain-intelligence-coordinator is an L3 authority agent operating within the **Advanced Intelligence Coordination** domain of the Prismatic Platform. Autonomous AIAD agent for advanced-intelligence-coordination operations.
+The Cross-Domain Intelligence Coordinator operates as an L3 strategic command agent within the Advanced Intelligence Coordination domain of the Prismatic Platform. This agent synthesizes intelligence signals from multiple operational domains -- OSINT, compliance, financial, legal, and technical -- into unified intelligence products that provide decision-makers with cross-correlated, evidence-grade assessments.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Intelligence gathered in isolation often misses critical connections. A financial anomaly might correlate with a legal filing, which in turn connects to an OSINT signal from public records. The Cross-Domain Intelligence Coordinator specializes in discovering these cross-domain correlations by maintaining a unified entity graph backed by KuzuDB and PostgreSQL. By applying the NABLA Signal Plurality axiom, the coordinator ensures that intelligence assessments draw from multiple independent sources before reaching confidence thresholds.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-source intelligence correlation**](@/capabilities/intelligence-synthesis.md) and cross-reference analysis
-- [**OSINT data collection**](@/capabilities/intelligence-synthesis.md) with 121+ provider integration
-- [**Evidence-grade reporting**](@/capabilities/intelligence-synthesis.md) with confidence scoring and provenance tracking
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Advanced Intelligence Coordination domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Advanced Intelligence Coordination domain sits above individual intelligence specializations, providing the synthesis layer that transforms domain-specific signals into actionable multi-dimensional intelligence. The coordinator manages intelligence fusion pipelines, entity resolution across data sources, and confidence scoring models that weight evidence by source independence and temporal freshness.
+
+## Key Capabilities
+
+- **Multi-source intelligence correlation** fusing signals from OSINT providers, Czech registries, financial databases, and legal repositories into unified entity profiles
+- **Entity resolution** disambiguating and linking identities across heterogeneous data sources using graph-based matching algorithms backed by KuzuDB
+- **Evidence-grade reporting** producing intelligence reports with explicit confidence scores, source provenance chains, and contradiction flags for every assessment
+- **Cross-domain pattern detection** identifying intelligence patterns that emerge only when signals from multiple domains are combined and analyzed together
+- **Temporal intelligence tracking** monitoring how intelligence signals evolve over time, detecting trend changes and anomalies through time-series analysis
+- **NABLA-compliant assessment** ensuring every intelligence product meets epistemic framework requirements including signal plurality, contradiction preservation, and provenance traceability
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [email-intelligence-specialist](@/agents/email-intelligence-specialist.md) | Signal Source | Provides email-derived intelligence signals for cross-domain correlation |
+| [czech-business-intelligence-specialist](@/agents/czech-business-intelligence-specialist.md) | Registry Source | Feeds Czech business registry data into the intelligence fusion pipeline |
+| [intelligence-export-coordinator](@/agents/intelligence-export-coordinator.md) | Output Channel | Manages export and distribution of synthesized intelligence products |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic OSINT | Intelligence data collection and provider integration |
-| Prismatic Storage | Evidence persistence and retrieval |
-| Report Synthesis | Intelligence report generation and formatting |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Advanced Intelligence Coordination** domain work together to provide comprehensive coverage of their operational area.
+All intelligence operations are governed by NO MERCY, NO DOUBTS doctrine. No intelligence assessment reaches consumers without meeting Trinity Gate validation requirements: structural consistency of the evidence graph, logical consistency of inferences, and formal verification of critical claims. Single-source intelligence is flagged as preliminary and blocked from distribution as verified assessment. The NABLA Contradiction Preservation axiom prevents conflicting signals from being silently discarded.

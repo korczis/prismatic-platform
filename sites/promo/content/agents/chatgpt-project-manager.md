@@ -11,39 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "ollama", "otp", "genserver", "nabla-infinity", "circuit-breaker", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "llm"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 193
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-project-manager is an L3 authority agent operating within the **Ai Project Lifecycle Management** domain of the Prismatic Platform. Tactical Autonomy Created: 2025-12-05 AIAD Compliance: v1.0.
+The ChatGPT Project Manager operates as an L3 strategic command agent within the AI Project Lifecycle Management domain of the Prismatic Platform. This agent leverages ChatGPT's capabilities to coordinate project planning, task decomposition, and milestone tracking for AI-related development initiatives across the platform. It translates high-level project objectives into structured work breakdowns that align with the platform's AIAD agent ecosystem and evolutionary development methodology.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a platform where AI development spans multiple concurrent workstreams -- from OSINT intelligence pipelines to compliance automation to ecosystem evolution -- the ChatGPT Project Manager provides external AI perspective on project coordination. By combining ChatGPT's broad knowledge of software project management practices with the platform's internal telemetry and velocity data, this agent generates project plans that account for both industry best practices and platform-specific constraints.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Ai Project Lifecycle Management domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The AI Project Lifecycle Management domain covers the full spectrum of AI project coordination, from initial scoping through delivery validation. This includes task prioritization, dependency mapping, resource allocation recommendations, and progress tracking. The ChatGPT Project Manager operates alongside the platform's native planning agents, providing complementary analysis that benefits from cross-industry project management intelligence.
+
+## Key Capabilities
+
+- **AI-powered task decomposition** breaking complex project objectives into manageable work items with estimated effort, dependencies, and acceptance criteria
+- **Milestone tracking and forecasting** using historical velocity data and current progress signals to project completion timelines with confidence intervals
+- **Risk identification** analyzing project plans for common failure patterns including resource bottlenecks, dependency conflicts, and scope creep indicators
+- **Cross-workstream coordination** identifying interaction points between concurrent project streams and flagging potential conflicts before they materialize
+- **Retrospective analysis** generating structured post-project assessments that capture lessons learned and feed them back into the platform's knowledge base
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Integration Bridge | Manages ChatGPT API communication protocols and rate limiting |
+| [chatgpt-workflow-orchestrator](@/agents/chatgpt-workflow-orchestrator.md) | Workflow Partner | Coordinates automated workflow execution for project tasks |
+| [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) | Context Authority | Maintains project context across ChatGPT interactions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Ai Project Lifecycle Management** domain work together to provide comprehensive coverage of their operational area.
+All project management operations are governed by the NO MERCY, NO DOUBTS doctrine. Project plans must be evidence-based, with estimates derived from historical velocity data rather than optimistic speculation. No milestone is declared complete without verified acceptance criteria. The NABLA Time Decay axiom ensures that stale project data is flagged and refreshed before influencing planning decisions.

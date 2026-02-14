@@ -11,41 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["nis2", "zkb", "no-mercy", "no-doubts", "trinity-gate", "aiad", "attack-surface", "telemetry", "ecto", "lean4"]
 domain_normalized = "compliance"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 198
-quality_score = 38
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-cer-compliance-commander is an L3 authority agent operating within the **Compliance** domain of the Prismatic Platform. Strategic commander for Czech Critical Entity Resilience (CER) compliance operations, enabling organizations to meet requirements of:.
+The CER Compliance Commander operates as an L3 strategic command agent within the Compliance domain of the Prismatic Platform. This agent serves as the strategic authority for Czech Critical Entity Resilience (CER) compliance operations, enabling organizations to meet the requirements of the EU NIS2 Directive (2022/2555), Czech ZKB 264/2025 Sb., GDPR, and related regulatory frameworks governing critical infrastructure protection.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Compliance in the Czech regulatory landscape presents unique challenges due to the intersection of EU-wide directives with national implementation specifics. The CER Compliance Commander maintains current knowledge of both layers, translating abstract directive requirements into concrete technical controls that can be verified, audited, and reported. This agent coordinates screening operations, risk assessments, and evidence collection to produce audit-ready compliance documentation that satisfies both Czech and European regulatory authorities.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-framework compliance assessment**](@/capabilities/quality-gates.md) (NIS2, ZKB, CER, GDPR)
-- [**Automated audit preparation**](@/capabilities/quality-gates.md) with evidence collection
-- [**Employee and supplier screening**](@/capabilities/intelligence-synthesis.md) with risk scoring
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Compliance domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Compliance domain addresses all regulatory obligations applicable to critical entities operating within Czech and EU jurisdictions. This includes continuous compliance monitoring, gap analysis against evolving regulatory requirements, and coordination of remediation efforts when compliance gaps are identified. The CER Compliance Commander serves as the domain's strategic authority, coordinating specialist agents for screening and assessment tasks.
+
+## Key Capabilities
+
+- **Multi-framework compliance assessment** performing automated gap analysis across NIS2, ZKB, CER, and GDPR requirements simultaneously with unified reporting
+- **Automated audit preparation** collecting, organizing, and validating evidence artifacts that satisfy regulatory auditor expectations for completeness and traceability
+- **Employee and supplier screening** coordinating background verification through Czech registry integration with configurable risk scoring thresholds
+- **Regulatory change tracking** monitoring legislative updates in both Czech and EU jurisdictions to proactively identify new compliance obligations
+- **Risk scoring and prioritization** quantifying compliance gaps by severity and regulatory penalty exposure to focus remediation efforts effectively
+- **Evidence chain management** maintaining cryptographically verifiable provenance for all compliance evidence from collection through audit presentation
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [employee-screening-specialist](@/agents/employee-screening-specialist.md) | Screening Operations | Executes employee background verification against Czech registries |
+| [supplier-vetting-specialist](@/agents/supplier-vetting-specialist.md) | Supply Chain | Performs supplier due diligence and risk assessment for CER compliance |
+| [cer-screening-specialist](@/agents/cer-screening-specialist.md) | Domain Specialist | Handles specialized CER screening workflows and evidence collection |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Perimeter | Compliance scanning and assessment |
-| Czech Registries | Regulatory data source integration |
-| Report Synthesis | Compliance documentation generation |
+## Enforcement
 
-## Related Agents
-
-- [**employee-screening-specialist**](@/agents/employee-screening-specialist.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**supplier-vetting-specialist**](@/agents/supplier-vetting-specialist.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+Compliance operations operate under NO MERCY, NO DOUBTS doctrine with enhanced rigor. No compliance assessment is finalized without Trinity Gate validation ensuring structural consistency of evidence, logical consistency of conclusions, and formal verification of critical controls. Incomplete compliance reports are treated as L3 violations subject to mandatory restart. The NABLA Provenance Mandatory axiom requires every compliance finding to be traceable to its regulatory source.

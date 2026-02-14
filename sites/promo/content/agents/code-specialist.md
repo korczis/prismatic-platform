@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ecto", "phoenix", "liveview", "aiad", "ets", "hot-code-reload"]
 domain_normalized = "development"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 213
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-code-specialist is an L3 authority agent operating within the **Development** domain of the Prismatic Platform. Intelligent code generation with multi-phase requirement refinement, automated quality assurance, and genetic quality patterns.
+The Code Specialist operates as an L3 strategic command agent within the Development domain of the Prismatic Platform. This agent provides intelligent code generation with multi-phase requirement refinement, producing production-ready Elixir code that follows OTP conventions, functional programming best practices, and the platform's established quality patterns. Every generated code artifact includes comprehensive typespecs, proper error handling with `{:ok, _}` / `{:error, _}` tuples, and accompanying test suites.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Code generation in the Prismatic ecosystem is not template-based copy-paste. The Code Specialist implements a multi-phase refinement process: first analyzing the requirement to identify the appropriate OTP pattern (GenServer, Supervisor, Task, Agent), then generating the implementation with proper supervision tree integration, then producing property-based tests that verify behavioral correctness, and finally validating the output against quality gates including Credo, Dialyzer, and compilation with warnings-as-errors. The generated code is indistinguishable from hand-written expert Elixir.
 
-## Capabilities
+## Operational Domain
 
-- [**Production-ready code generation**](@/capabilities/quality-gates.md) following OTP and functional patterns
-- [**Comprehensive test suite generation**](@/capabilities/regression-tests.md) with property-based testing
-- [**Safe refactoring**](@/capabilities/quality-gates.md) with three-stage verification and rollback capability
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Development domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Development domain covers all code creation, modification, and maintenance activities within the Prismatic Platform. The Code Specialist serves as the primary code generation engine, working alongside the database specialist for schema-related code and the documentation specialist for inline documentation. This agent ensures that all generated code meets the platform's meta-rule: it could not be written identically in Node.js.
+
+## Key Capabilities
+
+- **OTP-native code generation** producing GenServers, Supervisors, and process architectures that leverage BEAM concurrency primitives, proper supervision strategies, and fault-tolerant design patterns
+- **Multi-phase requirement refinement** that clarifies ambiguous requirements through structured analysis before generating code, preventing rework from misunderstood specifications
+- **Comprehensive test generation** including unit tests, integration tests, and property-based tests using StreamData, ensuring generated code has complete coverage from the moment of creation
+- **Genetic quality pattern application** using platform-evolved quality patterns including CASCADE patterns for common issues like type mismatch, dead code, and empty check elimination
+- **Safe refactoring execution** with three-stage verification: pre-refactor snapshot, incremental transformation with intermediate validation, and post-refactor regression testing with rollback capability
+- **Typespec and documentation generation** producing complete `@spec` annotations and `@doc` strings for every public function, maintaining the platform's 100% typespec coverage standard
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [database-specialist](@/agents/database-specialist.md) | Schema Partner | Coordinates on database-related code including Ecto schemas and migrations |
+| [code-review-specialist-agent-v20](@/agents/code-review-specialist-agent-v20.md) | Quality Reviewer | Reviews generated code for pattern compliance and quality standards |
+| [explain-specialist](@/agents/explain-specialist.md) | Documentation Partner | Provides code explanation and documentation for generated artifacts |
 
-| Component | Relationship |
-|-----------|-------------|
-| Phoenix Framework | Web application and LiveView development |
-| Elixir/OTP | Functional programming and process architecture |
-| Quality Gates | Code quality enforcement pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**database-specialist**](@/agents/database-specialist.md) (L3) - PostgreSQL expertise including schema design, query optimization, migration...
-- [**doc-specialist**](@/agents/doc-specialist.md) (L3) - Autonomous AIAD agent for development operations
-- [**explain-specialist**](@/agents/explain-specialist.md) (L3) - Intelligent code explanation with multi-level analysis, pattern recognition,...
+All code generation operations are governed by the NO MERCY, NO DOUBTS doctrine. Generated code must compile with zero warnings, pass Credo strict mode, include complete typespecs, and have accompanying tests with full coverage. No generated code may contain stubs, mocks, placeholders, TODOs, or FIXMEs. Every artifact is production-ready from the moment of creation, with no deferred quality work permitted.

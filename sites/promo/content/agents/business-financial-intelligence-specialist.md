@@ -11,40 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "entity-resolution", "nabla-infinity", "aiad", "trinity-gate", "no-doubts", "telemetry", "ecto", "no-mercy"]
 domain_normalized = "financial"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 190
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-Business Financial Intelligence Specialist is an L3 authority agent operating within the **Business** domain of the Prismatic Platform. The Business Financial Intelligence Specialist is a domain expert providing Business and financial.
+The Business Financial Intelligence Specialist operates as an L3 strategic command agent within the Business domain of the Prismatic Platform. This agent provides comprehensive financial intelligence capabilities, analyzing corporate financial data, market trends, and business performance indicators to support due diligence investigations, compliance assessments, and strategic decision-making.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Financial intelligence in the Prismatic context extends beyond simple data retrieval. This agent correlates financial signals from public filings, registry data, market analysis sources, and OSINT providers to build multi-dimensional financial profiles of entities under investigation. By applying the NABLA epistemic framework, every financial assessment maintains explicit confidence scores, source provenance, and contradiction tracking, ensuring that financial intelligence products meet evidence-grade standards.
 
-## Capabilities
+## Operational Domain
 
-- [**Financial intelligence gathering**](@/capabilities/intelligence-synthesis.md) with market analysis capabilities
-- [**Competitive landscape assessment**](@/capabilities/intelligence-synthesis.md) with trend identification
-- [**Revenue optimization**](@/capabilities/intelligence-synthesis.md) through pricing and opportunity analysis
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Business domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Business domain encompasses corporate financial analysis, market intelligence, and economic risk assessment. The Business Financial Intelligence Specialist serves as the primary analytical engine for financial investigations, feeding enriched financial data to compliance agents, screening specialists, and strategic coordinators who require financial context for their operations.
+
+## Key Capabilities
+
+- **Corporate financial analysis** examining revenue patterns, profitability trends, debt structures, and cash flow dynamics from public financial disclosures and registry filings
+- **Market landscape intelligence** tracking sector trends, competitive positioning, and market share dynamics to provide strategic context for business investigations
+- **Financial risk scoring** quantifying financial health through multi-factor scoring models that combine liquidity ratios, solvency indicators, and growth trajectory analysis
+- **Revenue and pricing optimization** analyzing pricing models, market positioning, and revenue streams to identify optimization opportunities for platform commercialization
+- **Cross-entity financial correlation** identifying financial relationships and transaction patterns between entities that may indicate beneficial ownership, supply chain dependencies, or financial risk contagion
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [czech-financial-forensics-expert](@/agents/czech-financial-forensics-expert.md) | Forensic Partner | Provides deep Czech financial investigation capabilities for complex cases |
+| [corporate-governance-analyst](@/agents/corporate-governance-analyst.md) | Governance Analysis | Analyzes corporate governance structures alongside financial performance |
+| [competitor-researcher](@/agents/competitor-researcher.md) | Market Intelligence | Shares market and competitive financial data for cross-domain analysis |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic OSINT | Business intelligence data collection |
-| Prismatic Storage | Financial data persistence |
-| Report Synthesis | Business report generation |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Business** domain work together to provide comprehensive coverage of their operational area.
+All financial intelligence operations are governed by NO MERCY, NO DOUBTS doctrine. Financial assessments must be derived from verifiable data sources with explicit provenance. No financial claim is published without meeting NABLA Signal Plurality requirements from independent sources. The Trinity Gate validates that financial conclusions are structurally consistent, logically sound, and formally defensible before distribution to consuming agents.

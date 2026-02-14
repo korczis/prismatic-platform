@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-data-integrity-specialist is an L3 authority agent operating within the **Infrastructure** domain of the Prismatic Platform. Data consistency validation and corruption detection expert.
+The Data Integrity Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent ensures data consistency, validates referential integrity, and detects corruption across all platform data stores including PostgreSQL databases, ETS tables, and file-based storage. In a platform processing intelligence data, compliance records, and security assessments, data integrity is not merely a technical requirement but a foundational trust guarantee.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Data corruption can be catastrophic in an intelligence platform -- a corrupted compliance record could misrepresent regulatory posture, a corrupted security assessment could mask vulnerabilities, and corrupted agent state could cause cascading behavioral failures. The Data Integrity Specialist implements defense-in-depth against data corruption through checksumming, referential integrity validation, cross-store consistency checks, and anomaly detection that identifies data patterns inconsistent with known business rules.
 
-## Capabilities
+## Operational Domain
 
-- [**System health monitoring**](@/capabilities/autonomous-self-healing.md) with proactive alerting and auto-remediation
-- [**Resource optimization and capacity planning**](@/capabilities/autonomous-self-healing.md) with predictive analytics
-- [**Disaster recovery planning**](@/capabilities/autonomous-self-healing.md) with automated failover procedures
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Infrastructure domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates across all data storage layers within the platform. For PostgreSQL, it validates foreign key constraints, checks for orphaned records, and monitors for constraint violations that could indicate application bugs. For ETS tables, it verifies table ownership, monitors for unexpected size growth, and validates data format consistency. For cross-store scenarios where data is replicated between PostgreSQL and ETS caches, it ensures consistency between the authoritative store and cached copies.
+
+## Key Capabilities
+
+- **Referential integrity validation** continuously checking foreign key relationships, orphaned record detection, and constraint compliance across all PostgreSQL databases
+- **Cross-store consistency verification** comparing data between PostgreSQL authoritative stores and ETS/Redis caches to detect synchronization failures or stale cache entries
+- **Data corruption detection** using checksums, format validation, and business rule verification to identify corrupted or inconsistent data before it impacts downstream processing
+- **Schema drift detection** monitoring for unauthorized schema changes, missing migrations, and data type mismatches between application expectations and actual database state
+- **Audit trail integrity** verifying the completeness and immutability of audit logs, ensuring that no records have been modified or deleted outside of authorized procedures
+- **Anomaly detection** identifying data patterns that violate known business invariants, flagging records that are technically valid but logically impossible for investigation
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to halt data processing pipelines when integrity violations are detected and mandate corrective actions across all data stores.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [database-core-specialist](@/agents/database-core-specialist.md) | Coordinates on core database operations that impact data integrity | Infrastructure |
+| [backup-restore-specialist](@/agents/backup-restore-specialist.md) | Provides integrity verification for backup and restore operations | Infrastructure |
+| [data-migration-architect](@/agents/data-migration-architect.md) | Validates data integrity before and after migration operations | Infrastructure |
 
-| Component | Relationship |
-|-----------|-------------|
-| PostgreSQL | Primary data store operations and optimization |
-| Fly.io | Production deployment and edge computing |
-| Docker | Container orchestration and build pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Manifest file is valid
+The Data Integrity Specialist operates under the NO MERCY, NO DOUBTS doctrine. Data integrity violations are treated as L2 critical issues requiring immediate investigation. No data pipeline operates without integrity validation checkpoints. Corrupted data is quarantined immediately, never silently corrected without investigation into root cause. Every integrity check result is logged with full provenance for audit trail purposes.

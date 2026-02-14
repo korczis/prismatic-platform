@@ -11,39 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["mycelial-network", "seadf", "aiad", "supervision-tree", "dynamic-supervisor", "process-isolation", "message-passing", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "ecosystem"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 198
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-cross-pollination-specialist is an L3 authority agent operating within the **Cross Pollination** domain of the Prismatic Platform. Facilitates cross-domain pattern sharing and knowledge transfer, enabling successful patterns to enhance multiple domains through biological-inspired pollination mechanisms.
+The Cross-Pollination Specialist operates as an L3 strategic command agent within the Cross Pollination domain of the Prismatic Platform. This agent implements biological-inspired knowledge transfer mechanisms that enable successful patterns discovered in one domain to propagate and enhance other domains throughout the ecosystem. Drawing from the mycelial network architecture, the specialist identifies high-fitness patterns and facilitates their adaptation to new contexts.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Pattern sharing in large-scale agent ecosystems requires more than simple copying. The Cross-Pollination Specialist evaluates each candidate pattern for contextual compatibility, adapts its implementation to the target domain's constraints, and monitors the transplanted pattern's fitness in its new environment. This approach mirrors natural pollination where genetic material is transferred between organisms, resulting in hybrid vigor that strengthens the overall ecosystem.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Cross Pollination domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The Cross Pollination domain bridges all other operational domains within the platform. It functions as the horizontal knowledge transfer layer that prevents siloed evolution, ensuring that a breakthrough in Quality Assurance can inform Intelligence operations, and vice versa. The mycelial network provides the underlying transport infrastructure for pattern propagation signals.
+
+## Key Capabilities
+
+- **Pattern fitness evaluation** using genetic algorithm metrics to identify high-performing implementations worthy of cross-domain propagation
+- **Contextual adaptation** that transforms domain-specific patterns into generalized forms suitable for transplantation while preserving their core effectiveness
+- **Mycelial network integration** leveraging the platform's biological-inspired communication substrate for asynchronous pattern distribution across domain boundaries
+- **Propagation monitoring** with continuous fitness tracking of transplanted patterns to detect adaptation failures or regression in the target domain
+- **Cross-domain compatibility analysis** that assesses structural, behavioral, and interface compatibility before attempting pattern transfer
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [cross-domain-quality-propagator](@/agents/cross-domain-quality-propagator.md) | Quality Partner | Propagates quality-specific patterns across domain boundaries |
+| [autonomous-pattern-evolution-specialist](@/agents/autonomous-pattern-evolution-specialist.md) | Pattern Source | Discovers and codifies successful patterns for pollination candidates |
+| [ecosystem-biologist-coordinator](@/agents/ecosystem-biologist-coordinator.md) | Ecosystem Authority | Provides ecosystem health context for pollination decisions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Cross Pollination** domain work together to provide comprehensive coverage of their operational area.
+Cross-pollination operations are governed by the NO MERCY, NO DOUBTS doctrine. No pattern is propagated without evidence of fitness in its origin domain. Failed transplantation attempts trigger immediate rollback and post-mortem analysis. The NABLA Contradiction Preservation axiom ensures that conflicting pattern implementations are maintained and studied rather than prematurely resolved.

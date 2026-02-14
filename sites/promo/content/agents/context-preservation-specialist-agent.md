@@ -11,39 +11,41 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "telemetry"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 193
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-Context Preservation Specialist Agent is an L3 authority agent operating within the **Authority Level** domain of the Prismatic Platform. Source: Complete session restoration capability enabling perfect continuity Success Evidence**:.
+The Context Preservation Specialist Agent operates as an L3 strategic command agent responsible for complete session restoration and continuity management across the Prismatic Platform. This agent ensures that critical context -- decisions made, files modified, quality states, and strategic directions -- survives session boundaries without information loss. In a platform where autonomous agents operate across extended development cycles, context preservation is the foundation that prevents repeated work and maintains strategic coherence.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Session context in the Prismatic ecosystem includes more than simple file change logs. The Context Preservation Specialist captures decision rationale, quality gate states, evolutionary progress markers, and inter-agent coordination states. This comprehensive context snapshot enables any subsequent session to resume exactly where the previous one ended, with full awareness of what was accomplished, what was decided, and what remains to be done.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Authority Level domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+Context preservation operates at the intersection of session management and knowledge persistence. The agent interfaces with the `.claude/session-context/` directory structure, Quality DNA state files, and AIAD registry snapshots to build complete session representations. It also manages the stack-based conversation mode, ensuring that frame immutability and checkpoint semantics are properly maintained across session boundaries.
+
+## Key Capabilities
+
+- **Session state serialization** capturing the complete state of an active session including modified files, decision records, quality metrics, and agent coordination state
+- **Context restoration** rebuilding session awareness from saved context files, enabling seamless continuation of multi-session development campaigns
+- **Quality DNA continuity** preserving and restoring quality state information across sessions to prevent quality regression between development cycles
+- **Decision provenance tracking** maintaining traceable records of why specific technical decisions were made, preventing future sessions from revisiting settled questions
+- **Stack frame management** supporting the stack-based conversation protocol by preserving frame state, checkpoints, and branch points across session boundaries
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [context-compression-enforcer-agent](@/agents/context-compression-enforcer-agent.md) | Compression Partner | Compresses context data for efficient storage while preserving essential information |
+| [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) | External Context | Manages context for ChatGPT integration sessions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Authority Level** domain work together to provide comprehensive coverage of their operational area.
+Context preservation operates under NO MERCY, NO DOUBTS doctrine. No session is permitted to end without a context save operation. Incomplete context saves that omit critical state information are treated as L2 violations. The NABLA Provenance Mandatory axiom requires all preserved context to include traceable provenance, ensuring that restored sessions can verify the origin and reliability of every piece of preserved state.

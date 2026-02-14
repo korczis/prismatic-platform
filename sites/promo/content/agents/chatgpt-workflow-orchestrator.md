@@ -11,40 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "otp", "genserver", "supervision-tree", "dynamic-supervisor", "message-passing", "no-doubts", "seadf", "telemetry", "mycelial-network"]
 domain_normalized = "orchestration"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 185
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-workflow-orchestrator is an L3 authority agent operating within the **Ai Workflow Orchestration** domain of the Prismatic Platform. Fast consultation for immediate technical questions.
+The ChatGPT Workflow Orchestrator operates as an L3 strategic command agent within the AI Workflow Orchestration domain of the Prismatic Platform. This agent coordinates complex multi-step workflows that involve ChatGPT interactions, managing task sequencing, dependency resolution, and parallel processing to execute AI-augmented operations efficiently. It serves as the workflow execution engine for all ChatGPT-based automation within the platform.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Many platform operations require orchestrated sequences of AI interactions: analyze code, then generate tests, then review the generated tests, then produce documentation. The ChatGPT Workflow Orchestrator manages these multi-step sequences, handling inter-step data flow, error recovery, and partial completion scenarios. Through GenServer-based workflow state management and DynamicSupervisor-based step execution, the orchestrator provides fault-tolerant workflow processing that survives individual step failures.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-agent coordination**](@/capabilities/intelligence-synthesis.md) with intelligent task distribution
-- [**Workflow execution**](@/capabilities/cross-domain-flexibility.md) with dependency resolution and parallel processing
-- [**Cross-domain operation sequencing**](@/capabilities/cross-domain-flexibility.md) with conflict resolution
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Ai Workflow Orchestration domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The AI Workflow Orchestration domain manages the execution of structured, multi-step operations that leverage external AI capabilities. The Workflow Orchestrator specifically handles workflow definition, step sequencing, parallel execution where dependencies allow, and result aggregation. It integrates with the SEADF framework for ecosystem-level workflow coordination and the mycelial network for cross-domain workflow communication.
+
+## Key Capabilities
+
+- **Multi-step workflow execution** managing sequences of ChatGPT interactions with data flow between steps, branching logic, and conditional execution paths
+- **Dependency resolution** analyzing workflow step dependencies to identify parallelizable operations and optimize total execution time
+- **Fault-tolerant processing** implementing retry logic, partial completion recovery, and graceful degradation when individual workflow steps fail
+- **Workflow template library** maintaining reusable workflow definitions for common multi-step operations including code review, documentation generation, and strategic analysis
+- **Result aggregation** combining outputs from multiple workflow steps into coherent final products with proper provenance tracking for each contributing step
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-integration-commander](@/agents/chatgpt-integration-commander.md) | API Management | Provides ChatGPT API access with rate limiting and circuit breaker protection |
+| [chatgpt-consultation-coordinator](@/agents/chatgpt-consultation-coordinator.md) | Consultation Steps | Executes individual consultation steps within larger workflow sequences |
+| [chatgpt-project-manager](@/agents/chatgpt-project-manager.md) | Project Context | Provides project planning context that informs workflow execution priorities |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Multi-agent lifecycle and coordination |
-| Mycelial Network | Cross-domain pattern propagation |
-| SEADF | Ecosystem-wide evolution orchestration |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Ai Workflow Orchestration** domain work together to provide comprehensive coverage of their operational area.
+Workflow orchestration operates under NO MERCY, NO DOUBTS doctrine. No workflow is considered complete until all steps produce validated outputs. Partially completed workflows are not silently accepted -- they are either retried or explicitly flagged as incomplete with documented failure reasons. The NABLA Provenance Mandatory axiom requires every workflow output to carry a complete provenance chain through all contributing steps.

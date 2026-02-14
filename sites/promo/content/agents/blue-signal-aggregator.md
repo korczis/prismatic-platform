@@ -11,41 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["nabla-infinity", "trinity-gate", "3nl", "aiad", "color-teams", "lean4", "property-based-testing", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "epistemic"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 425
+quality_score = 62
 +++
 
 ## Overview
 
-blue-signal-aggregator is an L2 authority agent operating within the **Epistemic Defense** domain of the Prismatic Platform. All 28 signal types from 8 [Blue Team](@/teams/blue.md) categories.
+The Blue Signal Aggregator is an L2 tactical operations agent within the Epistemic Defense domain of the Prismatic Platform. This agent collects, correlates, and synthesizes all 28 signal types from 8 Blue Team categories into unified defensive intelligence feeds. As the Blue Team's primary signal processing engine, it ensures that no individual signal is evaluated in isolation -- every defensive observation is contextualized against the full signal landscape to detect patterns invisible to single-signal analysis.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Signal aggregation in epistemic defense is fundamentally different from traditional security information and event management (SIEM). The Blue Signal Aggregator operates under NABLA Infinity axioms, enforcing Signal Plurality (minimum two independent signals for any belief), Contradiction Preservation (conflicting signals are preserved for analysis, not discarded), and Source Independence (independently sourced signals carry higher weight). This epistemic rigor prevents false confidence in defensive posture and ensures that contradictory evidence receives proper investigation rather than suppression.
 
-## Capabilities
+## Operational Domain
 
-- [NABLA](@/capabilities/nabla-axioms.md) Infinity axiom enforcement with [Trinity Gate](@/capabilities/trinity-gate.md) validation
-- [**Multi-paradigm reasoning**](@/capabilities/multi-paradigm-solving.md): Bayesian, Prolog, and Lean4 formal methods
-- [**Confidence propagation**](@/capabilities/nabla-axioms.md) with temporal decay and source independence
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Epistemic Defense domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates within the Blue Team's signal processing pipeline, receiving raw signals from authentication monitoring, drift detection, configuration validation, and behavioral analysis subsystems. It performs cross-domain correlation to identify signal patterns that span multiple categories, detecting coordinated anomalies that individual category monitors would miss. Aggregated signals are forwarded to the Blue Commander for strategic defensive assessment.
+
+## Key Capabilities
+
+- **28-signal-type aggregation** processing authentication signals, behavioral signals, configuration signals, dependency signals, performance signals, and access pattern signals into correlated intelligence feeds
+- **Cross-category correlation** detecting patterns that span multiple signal categories, identifying coordinated anomalies that single-category analysis would miss
+- **NABLA plurality enforcement** ensuring that every defensive conclusion is supported by minimum two independent signal sources, blocking single-signal assertions
+- **Contradiction detection and preservation** identifying conflicting signals across categories and preserving both sides for investigation rather than resolving prematurely
+- **Temporal signal analysis** tracking signal patterns over time to detect slow-moving threats, gradual drift, and sub-threshold anomalies that evade point-in-time detection
+- **Signal confidence scoring** assigning evidence-weighted confidence levels to aggregated findings based on source independence, signal strength, and corroboration depth
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
+**L2** - Tactical Operations - Signal processing and correlation with authority to flag anomalies, request investigation, and escalate contradictory signals to Blue Commander for strategic assessment.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [blue-commander](@/agents/blue-commander.md) | Reports aggregated signal intelligence for strategic defensive assessment | Epistemic Defense |
+| [blue-auth-sentinel](@/agents/blue-auth-sentinel.md) | Receives authentication boundary signals for cross-category correlation | Epistemic Defense |
+| [blue-drift-detector](@/agents/blue-drift-detector.md) | Receives drift detection signals for temporal pattern analysis | Epistemic Defense |
 
-| Component | Relationship |
-|-----------|-------------|
-| [NABLA Infinity](@/capabilities/nabla-axioms.md) | Epistemic framework and axiom enforcement |
-| [Trinity Gate](@/capabilities/trinity-gate.md) | Three-layer formal verification |
-| Lean4 | Formal theorem proving integration |
+## Enforcement
 
-## Related Agents
-
-- [**blue-auth-sentinel**](@/agents/blue-auth-sentinel.md) (L2) - The Blue Auth Sentinel is a specialist agent focused exclusively on...
-- [**blue-commander**](@/agents/blue-commander.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+The Blue Signal Aggregator operates under the NO MERCY, NO DOUBTS doctrine with strict NABLA axiom compliance. No aggregated finding is reported without plurality verification from independent signal sources. Contradictions between signal categories are preserved with full provenance, never suppressed or averaged away. Signal processing pipelines are audited for completeness to ensure no signal type is silently dropped.

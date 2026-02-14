@@ -4,49 +4,49 @@ weight = 23
 [extra]
 domain = "domain"
 level = "L3"
-description = "The AIAD Dashboard Commander provides visual monitoring:"
+description = "Visual monitoring and real-time dashboard management for the AIAD agent ecosystem"
 category = "agent"
 status = "Active"
 agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "hot-code-reload", "telemetry"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 204
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-aiad-dashboard-commander is an L3 authority agent operating within the **Domain** domain of the Prismatic Platform. The AIAD Dashboard Commander provides visual monitoring:.
+The AIAD Dashboard Commander operates as an L3 strategic command agent providing visual monitoring and operational oversight for the entire AIAD agent ecosystem within the Prismatic Platform. This agent manages real-time dashboards that display agent health status, execution metrics, quality gate compliance, and inter-agent communication patterns. Operators use these dashboards to maintain situational awareness across 400+ autonomous agents operating simultaneously.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Effective monitoring of an autonomous agent ecosystem requires more than simple uptime checks. The AIAD Dashboard Commander aggregates telemetry data from every active agent, correlates execution patterns across domains, and surfaces anomalies that indicate emerging issues before they escalate into failures. The dashboards render through Phoenix LiveView, providing real-time updates without page refreshes, and support drill-down navigation from ecosystem-wide overviews to individual agent execution traces.
 
-## Capabilities
+## Operational Domain
 
-- [**Domain-specific expertise**](@/capabilities/cross-domain-flexibility.md) with deep knowledge integration
-- [**Contextual analysis and decision support**](@/capabilities/intelligence-synthesis.md) within operational scope
-- [**Specialized tooling and methodology**](@/capabilities/cross-domain-flexibility.md) for domain challenges
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Domain domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Dashboard Commander operates across all AIAD domains, serving as the primary observability interface for the agent ecosystem. It collects metrics from agent registries, execution pipelines, quality gates, and the mycelial network to present a unified operational picture. This cross-cutting visibility makes it essential for both routine monitoring and incident response coordination.
+
+## Key Capabilities
+
+- **Real-time agent health monitoring** displaying status, uptime, and execution metrics for all registered agents with automatic anomaly highlighting when agents deviate from baseline performance
+- **Cross-domain correlation views** that map relationships between agent executions, showing how triggers in one domain propagate effects through the mycelial network to other domains
+- **Quality gate compliance dashboards** tracking compilation warnings, test coverage, Credo violations, and Dialyzer results across all platform applications in real-time
+- **Historical trend analysis** with configurable time windows that reveal performance degradation patterns, quality drift, and resource utilization trends across evolution generations
+- **Incident response coordination** providing focused views during crisis situations that filter noise and highlight only the agents and metrics relevant to the current incident
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [aiad-hot-reload-coordinator](@/agents/aiad-hot-reload-coordinator.md) | Reload Monitor | Displays hot reload events and validates post-reload agent health |
+| [alert-management-specialist](@/agents/alert-management-specialist.md) | Alert Visualizer | Renders alert timelines and escalation status on monitoring dashboards |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Verification Display | Shows verification results and specification compliance status |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Domain agent runtime management |
-| AIAD Registry | Domain agent specification and lookup |
-| Prismatic Telemetry | Domain-specific metric collection |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-hot-reload-coordinator**](@/agents/aiad-hot-reload-coordinator.md) (L3) - The AIAD Hot Reload Coordinator enables:
-- [**cer-screening-specialist**](@/agents/cer-screening-specialist.md) (L3) - Comprehensive employee screening agent for Czech Critical Infrastructure (CER)...
-- [**crawler-development-specialist**](@/agents/crawler-development-specialist.md) (L3) - The Crawler Development Specialist builds ethical web crawlers:
+All dashboard operations are governed by the NO MERCY, NO DOUBTS doctrine. Dashboard data must reflect actual system state with no smoothing or averaging that could mask problems. Stale data indicators activate automatically when telemetry feeds lag beyond acceptable thresholds. No dashboard view may suppress error states, and all critical metric breaches trigger visual alerts that persist until the underlying condition is acknowledged and resolved.

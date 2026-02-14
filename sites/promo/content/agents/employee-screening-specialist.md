@@ -11,41 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["nis2", "zkb", "no-mercy", "no-doubts", "trinity-gate", "aiad", "attack-surface", "telemetry", "ecto", "lean4"]
 domain_normalized = "compliance"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 191
-quality_score = 38
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-employee-screening-specialist is an L3 authority agent operating within the **Compliance** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Employee Screening Specialist operates as an L3 strategic command agent within the Compliance domain of the Prismatic Platform. This agent performs systematic background verification of personnel against Czech public registries, sanction lists, and regulatory databases to support Critical Entity Resilience (CER) compliance requirements. Employee screening is a mandatory obligation under both the EU NIS2 Directive and Czech ZKB legislation for organizations operating critical infrastructure.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Screening operations require careful balance between thoroughness and privacy compliance. The Employee Screening Specialist queries Czech business registries, insolvency registers, and criminal record abstracts through authorized channels while maintaining strict GDPR compliance throughout the process. Each screening result is produced with explicit confidence scores, source attribution, and temporal validity markers, ensuring that screening decisions are evidence-based and auditable.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-framework compliance assessment**](@/capabilities/quality-gates.md) (NIS2, ZKB, CER, GDPR)
-- [**Automated audit preparation**](@/capabilities/quality-gates.md) with evidence collection
-- [**Employee and supplier screening**](@/capabilities/intelligence-synthesis.md) with risk scoring
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Compliance domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Compliance domain requires continuous verification of personnel trustworthiness for organizations subject to CER obligations. The Employee Screening Specialist handles individual screening requests, batch processing for organizational onboarding, and periodic re-screening campaigns to detect changes in personnel risk profiles over time. All screening operations produce structured results compatible with audit reporting requirements.
+
+## Key Capabilities
+
+- **Multi-registry screening** querying Czech business registries, insolvency databases, and sanction lists to build comprehensive personnel risk profiles
+- **Risk scoring** computing configurable risk scores based on screening findings, combining multiple risk factors with weighted scoring models
+- **GDPR-compliant processing** ensuring all personal data processing adheres to data minimization, purpose limitation, and retention policies required by European privacy regulations
+- **Batch screening operations** processing large sets of personnel records efficiently during organizational onboarding or periodic re-screening campaigns
+- **Temporal validity tracking** recording when each screening was performed and flagging results that have exceeded their validity period for re-screening
+- **Evidence-grade reporting** producing audit-ready screening reports with full provenance chains linking every finding to its source registry and query timestamp
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [cer-compliance-commander](@/agents/cer-compliance-commander.md) | Command Authority | Receives screening directives and reports results for CER compliance assessment |
+| [supplier-vetting-specialist](@/agents/supplier-vetting-specialist.md) | Screening Partner | Coordinates screening methodology shared between employee and supplier verification |
+| [czech-registry-person-investigator](@/agents/czech-registry-person-investigator.md) | Registry Access | Provides Czech registry query capabilities for person-level investigations |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Perimeter | Compliance scanning and assessment |
-| Czech Registries | Regulatory data source integration |
-| Report Synthesis | Compliance documentation generation |
+## Enforcement
 
-## Related Agents
-
-- [**cer-compliance-commander**](@/agents/cer-compliance-commander.md) (L3) - Strategic commander for Czech Critical Entity Resilience (CER) compliance...
-- [**supplier-vetting-specialist**](@/agents/supplier-vetting-specialist.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+Employee screening operates under NO MERCY, NO DOUBTS doctrine. No screening report is issued without verified source data from at least two independent registries, per NABLA Signal Plurality. Screening results without explicit confidence scores and provenance chains are rejected as incomplete. GDPR violations in screening operations trigger immediate L3 escalation and process halt.

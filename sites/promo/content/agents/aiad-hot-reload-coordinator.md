@@ -4,49 +4,49 @@ weight = 26
 [extra]
 domain = "domain"
 level = "L3"
-description = "The AIAD Hot Reload Coordinator enables:"
+description = "Hot code reloading coordination for live AIAD agent specification updates"
 category = "agent"
 status = "Active"
 agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "hot-code-reload", "telemetry"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 204
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-aiad-hot-reload-coordinator is an L3 authority agent operating within the **Domain** domain of the Prismatic Platform. The AIAD Hot Reload Coordinator enables:.
+The AIAD Hot Reload Coordinator operates as an L3 strategic command agent that manages live updates to agent specifications without requiring system restarts or deployment cycles. Leveraging the BEAM virtual machine's native hot code reloading capabilities, this agent enables real-time modification of agent behavior, configuration, and coordination patterns while the platform continues serving requests. This is essential for maintaining the platform's zero-downtime operational guarantee.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Hot code reloading in a 400+ agent ecosystem is not as simple as swapping a module. The Hot Reload Coordinator must ensure state consistency across reloaded agents, validate that new specifications are compatible with in-flight operations, and coordinate reload timing to prevent partial updates that could leave the agent ecosystem in an inconsistent state. The coordinator implements a two-phase reload protocol: first validating the new specification against the current runtime state, then executing the reload with rollback capability if post-reload health checks fail.
 
-## Capabilities
+## Operational Domain
 
-- [**Domain-specific expertise**](@/capabilities/cross-domain-flexibility.md) with deep knowledge integration
-- [**Contextual analysis and decision support**](@/capabilities/intelligence-synthesis.md) within operational scope
-- [**Specialized tooling and methodology**](@/capabilities/cross-domain-flexibility.md) for domain challenges
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Domain domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Hot Reload Coordinator operates across all AIAD domains, providing a critical infrastructure service that enables rapid iteration on agent specifications during development and targeted configuration updates in production. This cross-cutting role requires deep understanding of BEAM's code loading mechanics, OTP release handling, and the dependency relationships between agents in the AIAD ecosystem.
+
+## Key Capabilities
+
+- **Two-phase reload protocol** that validates specification compatibility before executing code swap, with automatic rollback if post-reload health checks detect degraded behavior or state corruption
+- **Dependency-aware reload sequencing** that identifies agents dependent on the reloading target and coordinates reload ordering to maintain consistency across the agent communication graph
+- **State migration during reload** preserving GenServer state across code versions by implementing state transformation functions that adapt existing state to new specification requirements
+- **Selective module targeting** enabling reload of individual agent modules without affecting the broader ecosystem, minimizing blast radius during iterative development cycles
+- **Reload audit trail** recording every hot reload event with before/after specification versions, triggering session, and post-reload validation results for compliance and debugging
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [aiad-dashboard-commander](@/agents/aiad-dashboard-commander.md) | Visibility Partner | Displays reload events and post-reload health status on monitoring dashboards |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Pre-reload Validator | Validates new specifications before reload execution |
+| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Deployment Fallback | Handles cases where hot reload is insufficient and full deployment is required |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Domain agent runtime management |
-| AIAD Registry | Domain agent specification and lookup |
-| Prismatic Telemetry | Domain-specific metric collection |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-dashboard-commander**](@/agents/aiad-dashboard-commander.md) (L3) - The AIAD Dashboard Commander provides visual monitoring:
-- [**cer-screening-specialist**](@/agents/cer-screening-specialist.md) (L3) - Comprehensive employee screening agent for Czech Critical Infrastructure (CER)...
-- [**crawler-development-specialist**](@/agents/crawler-development-specialist.md) (L3) - The Crawler Development Specialist builds ethical web crawlers:
+All hot reload operations are governed by the NO MERCY, NO DOUBTS doctrine. No reload executes without pre-validation of the target specification against the current runtime environment. Reload operations that cause test failures or quality metric degradation are automatically reverted. Every reload is recorded in the audit trail, and unauthorized reload attempts outside approved maintenance windows trigger security alerts.

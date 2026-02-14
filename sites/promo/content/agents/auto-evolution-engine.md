@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "nabla-infinity", "trinity-gate", "seadf", "otp", "beam", "telemetry"]
 domain_normalized = "supreme"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 183
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-auto-evolution-engine is an L4 authority agent operating within the **Cosmic** domain of the Prismatic Platform. Intelligent evolution engine that automatically detects and executes highest-leverage platform improvements.
+The Auto Evolution Engine operates as an L4 domain specialist within the Cosmic domain of the Prismatic Platform. This agent serves as the intelligent evolution engine that automatically detects and executes highest-leverage platform improvements without manual intervention. By continuously scanning the platform for optimization opportunities, quality gaps, and architectural improvements, it identifies the changes that deliver maximum impact per unit of effort.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The platform's evolution from Generation 1 to Generation 18 with 0.999 apex fitness was driven in significant part by the Auto Evolution Engine's ability to identify non-obvious improvements. The engine maintains a prioritized improvement backlog ranked by expected fitness impact, implementation complexity, and risk profile. When conditions are favorable -- quality gates passing, no active deployments, sufficient test coverage -- the engine autonomously proposes and validates evolutionary improvements through the SEADF framework.
 
-## Capabilities
+## Operational Domain
 
-- [**Platform-level evolutionary optimization**](@/capabilities/autonomous-self-healing.md) with maximum autonomy
-- [**Cross-ecosystem intelligence fusion**](@/capabilities/intelligence-synthesis.md) for breakthrough innovation
-- [**Self-improving capability**](@/capabilities/autonomous-self-healing.md) with multi-generational learning
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Cosmic domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Cosmic domain grants unrestricted access across all platform subsystems, enabling the Auto Evolution Engine to identify cross-cutting improvements that domain-specific agents would miss. The engine operates through the Self-Evolving Autonomous Development Framework (SEADF), interfacing with the genetic optimization engine for fitness evaluation and the mycelial network for improvement propagation.
+
+## Key Capabilities
+
+- **Opportunity detection** continuously scanning platform telemetry, quality metrics, and code structure to identify highest-leverage improvement targets
+- **Impact-effort ranking** prioritizing detected opportunities by expected fitness improvement divided by implementation complexity and risk
+- **Autonomous improvement execution** proposing, validating, and applying improvements through automated pipelines when safety conditions are met
+- **Cross-ecosystem intelligence fusion** combining signals from quality, performance, security, and architecture domains to discover cross-cutting optimization opportunities
+- **Multi-generational learning** tracking the outcomes of past improvements across platform generations to refine detection and prioritization heuristics
+- **Safety-constrained autonomy** operating within configurable guardrails that prevent autonomous changes to safety-critical components without explicit approval
 
 ## Authority Level
 
-**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities
+**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities and cross-ecosystem access
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [evolution-orchestrator-supreme](@/agents/evolution-orchestrator-supreme.md) | Evolution Authority | Coordinates evolutionary campaigns and validates improvement proposals |
+| [autoevolve-commander-agent](@/agents/autoevolve-commander-agent.md) | Command Interface | Provides command-line interface for evolution status and control |
+| [autonomous-healing-commander](@/agents/autonomous-healing-commander.md) | Healing Integration | Coordinates self-healing operations alongside evolutionary improvements |
 
-| Component | Relationship |
-|-----------|-------------|
-| All Platform Domains | Unrestricted access across ecosystem |
-| SEADF | Ecosystem evolution orchestration |
-| Genetic Engine | Platform-level optimization algorithms |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Cosmic** domain work together to provide comprehensive coverage of their operational area.
+All autonomous evolution operates under NO MERCY, NO DOUBTS doctrine. No improvement is deployed without verified fitness improvement through before/after measurement. Every evolutionary change must pass all quality gates, including zero-warning compilation and full test suite execution. The NABLA Trinity Gate validates that proposed improvements maintain structural consistency, logical consistency, and formal correctness before application.

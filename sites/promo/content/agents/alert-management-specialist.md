@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-alert-management-specialist is an L3 authority agent operating within the **Infrastructure** domain of the Prismatic Platform. Intelligent alerting with notification routing and escalation.
+The Alert Management Specialist operates as an L3 strategic command agent within the Infrastructure domain of the Prismatic Platform. This agent is responsible for intelligent alert routing, notification escalation, and incident prioritization across the entire platform infrastructure. Rather than flooding operators with raw system events, it applies contextual filtering, deduplication, and severity classification to ensure that only actionable alerts reach the appropriate response teams.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a distributed system with 90 umbrella applications running on BEAM, alert fatigue is a genuine operational risk. The Alert Management Specialist addresses this by implementing multi-tier alert classification with configurable thresholds, temporal correlation of related events, and automatic suppression of known transient conditions. When a PostgreSQL connection pool approaches exhaustion while a deployment is in progress, this agent correlates both signals and routes a single consolidated alert rather than generating separate notifications for each symptom.
 
-## Capabilities
+## Operational Domain
 
-- [**System health monitoring**](@/capabilities/autonomous-self-healing.md) with proactive alerting and auto-remediation
-- [**Resource optimization and capacity planning**](@/capabilities/autonomous-self-healing.md) with predictive analytics
-- [**Disaster recovery planning**](@/capabilities/autonomous-self-healing.md) with automated failover procedures
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Infrastructure domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Infrastructure domain encompasses all operational concerns for the Prismatic Platform including deployment health, database performance, process supervision, and resource utilization. The Alert Management Specialist sits at the intersection of monitoring and incident response, translating raw telemetry signals into structured alert workflows with clear ownership and escalation paths.
+
+## Key Capabilities
+
+- **Contextual alert classification** with multi-tier severity levels that account for system state, deployment windows, and historical incident patterns to reduce false positives by correlating related events
+- **Intelligent notification routing** that directs alerts to the appropriate response teams based on domain ownership, on-call schedules, and alert category, preventing notification overload
+- **Temporal correlation engine** that groups related alerts occurring within configurable time windows into unified incidents, reducing duplicate notifications during cascading failure scenarios
+- **Escalation policy enforcement** with automatic severity promotion when alerts remain unacknowledged beyond defined SLA thresholds, ensuring no critical issue goes unaddressed
+- **Alert lifecycle management** tracking alerts from creation through acknowledgment, investigation, and resolution with full audit trail and post-incident analysis data
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [deployment-health-monitor](@/agents/deployment-health-monitor.md) | Signal Source | Receives deployment health signals for alert generation |
+| [aiad-backup-manager](@/agents/aiad-backup-manager.md) | Infrastructure Peer | Coordinates backup failure alerts with recovery procedures |
+| [compliance-auditing-specialist](@/agents/compliance-auditing-specialist.md) | Compliance Partner | Routes compliance-related alerts through regulatory notification channels |
 
-| Component | Relationship |
-|-----------|-------------|
-| PostgreSQL | Primary data store operations and optimization |
-| Fly.io | Production deployment and edge computing |
-| Docker | Container orchestration and build pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Manifest file is valid
+All alert management operations are governed by the NO MERCY, NO DOUBTS doctrine. Alert suppression rules require documented justification and periodic review. No alert category may be silenced without evidence that the underlying condition is either resolved or has an active monitoring alternative. Every escalation path must terminate at a responsible party, and unroutable alerts trigger immediate investigation.

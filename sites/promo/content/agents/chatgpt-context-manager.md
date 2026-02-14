@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "ollama", "otp", "genserver", "nabla-infinity", "circuit-breaker", "no-doubts", "telemetry", "no-mercy", "lean4"]
 domain_normalized = "llm"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 204
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-context-manager is an L3 authority agent operating within the **Llm Operations** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The ChatGPT Context Manager operates as an L3 strategic command agent within the LLM Operations domain of the Prismatic Platform. This agent manages conversation context across ChatGPT interactions, optimizing context window utilization, maintaining conversation continuity, and ensuring that relevant platform knowledge is included in every AI interaction without exceeding token budget constraints.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Effective AI interactions depend on context quality. The ChatGPT Context Manager maintains a dynamic context model that selects the most relevant information for each interaction type: code context for analysis tasks, architectural context for design reviews, regulatory context for compliance queries. By intelligently managing what information enters the context window, the agent maximizes output quality while minimizing token consumption and cost.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-provider LLM routing**](@/capabilities/intelligence-synthesis.md) with intelligent model selection
-- [**Context window optimization**](@/capabilities/intelligence-synthesis.md) for efficient token utilization
-- [**Prompt engineering**](@/capabilities/intelligence-synthesis.md) and optimization for maximum effectiveness
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Llm Operations domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The LLM Operations domain manages all technical aspects of large language model integration. The Context Manager specifically handles the semantic layer between raw platform data and AI model input, deciding what context is relevant, how to compress it efficiently, and how to maintain conversation continuity across multi-turn interactions without context window overflow.
+
+## Key Capabilities
+
+- **Dynamic context selection** choosing the most relevant platform information for each ChatGPT interaction based on task type, domain, and historical effectiveness data
+- **Token budget management** monitoring and controlling context size to stay within model token limits while maximizing information density per token
+- **Conversation continuity** maintaining coherent context across multi-turn ChatGPT interactions, preserving essential information while pruning redundant history
+- **Context compression** applying intelligent summarization and prioritization to fit more relevant information within fixed token budget constraints
+- **Cross-session context bridging** preserving and restoring relevant context between separate ChatGPT sessions for long-running analysis tasks
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Transport Layer | Provides API-level information about token limits and model capabilities |
+| [chatgpt-prompt-engineer](@/agents/chatgpt-prompt-engineer.md) | Prompt Integration | Coordinates context inclusion with prompt template requirements |
+| [context-preservation-specialist-agent](@/agents/context-preservation-specialist-agent.md) | Platform Context | Provides broader platform context for enriching ChatGPT interactions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Ollama | Local LLM model management and inference |
-| OpenRouter | Multi-provider LLM routing |
-| Prismatic Claude | Claude integration and session management |
+## Enforcement
 
-## Related Agents
-
-- [**chatgpt-bridge-commander**](@/agents/chatgpt-bridge-commander.md) (L2) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**chatgpt-prompt-engineer**](@/agents/chatgpt-prompt-engineer.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**retry-#{UUID.uuid4()}**](@/agents/retry-uuiduuid4.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+Context management operates under NO MERCY, NO DOUBTS doctrine. No ChatGPT interaction proceeds without optimized context selection. Context that exceeds token budgets is compressed rather than truncated, ensuring no critical information is silently dropped. The NABLA Signal Plurality axiom requires context to include information from multiple relevant sources rather than a single perspective, preventing context bias in AI interactions.

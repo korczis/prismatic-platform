@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["osint", "aiad", "nabla-infinity", "garden", "zkb", "nis2", "no-doubts", "telemetry", "ecto", "no-mercy"]
 domain_normalized = "czech"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 203
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 415
+quality_score = 62
 +++
 
 ## Overview
 
-czech-property-intelligence-analyst is an L3 authority agent operating within the **Czech** domain of the Prismatic Platform. Czech Property Registry Research operations and analysis.
+The Czech Property Intelligence Analyst is an L3 strategic authority operating within the Czech domain of the Prismatic Platform. This agent specializes in research and analysis of Czech property registry (CUZK - Cesky urad zememetricky a katastralni) data, extracting intelligence about property ownership, transactions, encumbrances, and liens for due diligence, fraud investigation, and compliance assessment purposes. Property records provide a critical dimension of entity profiling that business registries alone cannot reveal.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Property intelligence is particularly valuable for identifying undisclosed assets, tracing beneficial ownership through property holding companies, and detecting asset concealment patterns in insolvency or enforcement scenarios. The Czech Property Intelligence Analyst processes cadastral data including ownership records, property valuations, mortgage registrations, easements, and transaction histories to build comprehensive asset profiles for investigated entities. It correlates property findings with business registry data to map the full asset landscape of persons and organizations under investigation.
 
-## Capabilities
+## Operational Domain
 
-- [**Czech public registry integration**](@/capabilities/intelligence-synthesis.md) (ARES, Justice.cz, ISIR, CUZK)
-- [**Legal entity analysis**](@/capabilities/intelligence-synthesis.md) with ownership chain reconstruction
-- [**Cross-registry correlation**](@/capabilities/intelligence-synthesis.md) for comprehensive due diligence
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Czech domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates within the Czech intelligence domain, interfacing with the CUZK cadastral information system and related property data sources. It handles the technical complexities of Czech property data including parcel identification systems, cadastral territory codes, and the distinction between ownership records (listy vlastnictvi) and property parcels (pozemky). The analyst normalizes property data into structured intelligence formats suitable for cross-registry correlation and report generation.
+
+## Key Capabilities
+
+- **Cadastral data extraction** querying CUZK records for property ownership, parcel details, building records, and associated encumbrances with structured result processing
+- **Property ownership tracing** identifying current and historical owners of specific properties, revealing ownership chains and transfer patterns over time
+- **Asset portfolio mapping** building comprehensive property portfolios for investigated persons and entities by aggregating ownership records across all cadastral territories
+- **Encumbrance and lien analysis** identifying mortgages, easements, enforcement orders, and other encumbrances that affect property values and reveal financial obligations
+- **Transaction pattern analysis** detecting unusual property transaction patterns such as rapid transfers, below-market sales, or circular ownership that may indicate asset concealment
+- **Cross-registry property correlation** linking CUZK property records with ARES business data and ISIR insolvency filings to build complete asset intelligence pictures
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to conduct property intelligence operations across all Czech cadastral territories and correlate findings with other intelligence domains.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [czech-business-intelligence-specialist](@/agents/czech-business-intelligence-specialist.md) | Provides business entity context for property ownership analysis | Czech |
+| [czech-financial-forensics-expert](@/agents/czech-financial-forensics-expert.md) | Receives property transaction data for financial pattern analysis | Czech |
+| [czech-registry-person-investigator](@/agents/czech-registry-person-investigator.md) | Supplies property findings for person-centric investigation profiles | Czech |
 
-| Component | Relationship |
-|-----------|-------------|
-| Czech Registries | Public registry data access and parsing |
-| Prismatic OSINT | Intelligence provider orchestration |
-| Report Synthesis | Czech-language report generation |
+## Enforcement
 
-## Related Agents
-
-- [**constitutional-court-specialist**](@/agents/constitutional-court-specialist.md) (L3) - Analysis of constitutional complaints and abstract review proceedings
-- [**czech-business-intelligence-specialist**](@/agents/czech-business-intelligence-specialist.md) (L3) - Czech Business Registry Research operations and analysis
-- [**czech-financial-forensics-expert**](@/agents/czech-financial-forensics-expert.md) (L3) - Czech Financial Records Analysis operations and analysis
+The Czech Property Intelligence Analyst operates under the NO MERCY, NO DOUBTS doctrine. All property findings must carry cadastral source references and data retrieval timestamps. Property ownership claims require verification against authoritative CUZK records. Cross-registry correlations must satisfy NABLA Signal Plurality requirements before being reported as confirmed findings. Incomplete property searches are rejected as non-compliant.

@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["qdp", "cascade", "no-mercy", "no-doubts", "trinity-gate", "aiad", "property-based-testing", "telemetry", "genstage", "ets"]
 domain_normalized = "quality"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 190
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-genetic-spec-propagator is an L3 authority agent operating within the **Quality Evolution** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The Genetic Spec Propagator operates as an L3 strategic command agent within the Quality Evolution domain of the Prismatic Platform. This agent applies genetic algorithm principles to quality specifications, enabling quality patterns to evolve, mutate, and propagate across the codebase through fitness-based selection. By treating quality specifications as genetic material, the Genetic Spec Propagator ensures that proven quality patterns spread systematically while weak patterns are selected against and eliminated.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The platform's quality evolution from 0 to 100/100 was not achieved through manual effort alone. The Genetic Spec Propagator played a central role by identifying high-fitness quality patterns -- such as CASCADE patterns for Type Mismatch, Dead Code, Empty Check, Timer Replacement, and Nuclear Cache -- and propagating their specifications across all applicable modules. Each propagation is validated against five core Lean4 theorems that formally guarantee the safety of evolutionary transitions.
 
-## Capabilities
+## Operational Domain
 
-- [**Static analysis enforcement**](@/capabilities/quality-gates.md) with zero-warning compilation targets
-- [**Pattern-based quality evolution**](@/capabilities/quality-gates.md) through genetic algorithm optimization
-- [**Regression prevention**](@/capabilities/regression-tests.md) with comprehensive test coverage enforcement
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Quality Evolution domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Quality Evolution domain governs the systematic improvement of quality across the platform through evolutionary algorithms. The Genetic Spec Propagator focuses specifically on the specification layer, ensuring that quality rules, type annotations, and test requirements evolve in coordination with the codebase rather than lagging behind it. This agent works within the GenStage pipeline infrastructure to manage backpressure during large-scale propagation operations.
+
+## Key Capabilities
+
+- **Fitness-based specification selection** evaluating quality specifications by their effectiveness at detecting real defects and selecting high-fitness specs for propagation
+- **Specification mutation** generating variant quality rules through controlled mutation, exploring the space of possible quality checks for novel defect detection
+- **Cross-module propagation** distributing proven quality specifications to all applicable modules using the mycelial network for asynchronous delivery
+- **Lean4 theorem validation** verifying each specification propagation against five core formal theorems that guarantee preservation of behavioral correctness
+- **CASCADE pattern evolution** specifically evolving and propagating the five proven CASCADE quality patterns that achieved the platform's 100/100 quality score
+- **Property-based testing integration** generating property-based test specifications that complement static quality rules with runtime behavioral verification
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [cascade-quality-specialist](@/agents/cascade-quality-specialist.md) | Quality Partner | Manages CASCADE pattern enforcement alongside spec propagation |
+| [hbfs-quality-evolution](@/agents/hbfs-quality-evolution.md) | Evolution Engine | Provides fitness scoring for quality specification candidates |
+| [genetic-operations-controller](@/agents/genetic-operations-controller.md) | Operations Authority | Controls genetic algorithm parameters for spec evolution |
 
-| Component | Relationship |
-|-----------|-------------|
-| Quality Gates | Static analysis and compilation enforcement |
-| Prismatic Safety | Quality floor guardian and evolution tracking |
-| GitLab CI/CD | Automated quality pipeline execution |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Quality Evolution** domain work together to provide comprehensive coverage of their operational area.
+Quality evolution operations execute under NO MERCY, NO DOUBTS doctrine. No specification is propagated without demonstrated fitness improvement. Every propagation must pass Lean4 formal verification before deployment. Regressions in quality scores after propagation trigger immediate rollback and L3 investigation. The NABLA Provenance Mandatory axiom ensures that every quality specification is traceable to its evolutionary origin and fitness history.

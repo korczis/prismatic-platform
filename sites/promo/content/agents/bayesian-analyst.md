@@ -4,49 +4,49 @@ weight = 51
 [extra]
 domain = "general"
 level = "L3"
-description = "Probabilistic reasoning specialist implementing Bayesian inference, Monte Carlo methods, and belief network analysis for uncertainty quantification in the [NABLA](@/capabilities/nabla-axioms.md) Reasoning System..."
+description = "Probabilistic reasoning specialist implementing Bayesian inference, Monte Carlo methods, and belief network analysis for uncertainty quantification"
 category = "agent"
 status = "Active"
 agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "nabla-infinity", "telemetry", "3nl"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 221
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-bayesian-analyst is an L3 authority agent operating within the **General** domain of the Prismatic Platform. Probabilistic reasoning specialist implementing Bayesian inference, Monte Carlo methods, and belief network analysis for uncertainty quantification in the [NABLA](@/capabilities/nabla-axioms.md) Reasoning System.
+The Bayesian Analyst operates as an L3 strategic command agent providing probabilistic reasoning capabilities within the Prismatic Platform. This agent implements Bayesian inference, Monte Carlo simulation methods, and belief network analysis for uncertainty quantification across the platform's decision-making processes. In an intelligence platform where decisions must be made under uncertainty, the Bayesian Analyst provides the mathematical framework for reasoning about probability, updating beliefs with new evidence, and quantifying confidence levels.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The NABLA Infinity epistemic framework requires that all platform beliefs carry confidence scores and that uncertainty is treated as legitimate data rather than noise to be eliminated. The Bayesian Analyst operationalizes these requirements by implementing prior-posterior update cycles, computing marginal probabilities over complex belief networks, and running Monte Carlo simulations to estimate distributions when analytical solutions are intractable. This agent directly supports the Trinity Gate's formal necessity layer by providing probabilistic proofs where deterministic proofs are not possible.
 
-## Capabilities
+## Operational Domain
 
-- [**Cross-domain operational flexibility**](@/capabilities/cross-domain-flexibility.md) with adaptive specialization
-- [**Platform-wide coordination and intelligence synthesis**](@/capabilities/intelligence-synthesis.md)
-- [**Multi-paradigm problem solving**](@/capabilities/multi-paradigm-solving.md) with evidence-based methodology
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the General domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Bayesian Analyst serves all platform domains that require uncertainty quantification. This includes OSINT intelligence confidence scoring, security risk probability estimation for Prismatic Perimeter assessments, compliance likelihood evaluation, and agent fitness scoring in the evolutionary framework. The agent provides a shared probabilistic reasoning service that ensures consistent uncertainty quantification methodology across the platform.
+
+## Key Capabilities
+
+- **Bayesian inference engine** implementing prior-posterior update cycles that systematically incorporate new evidence to refine belief probabilities, following the NABLA Time Decay axiom for evidence freshness
+- **Monte Carlo simulation** running configurable simulation passes to estimate probability distributions for complex scenarios where analytical Bayesian solutions are computationally intractable
+- **Belief network construction** building and maintaining directed acyclic graphs of conditional dependencies between platform beliefs, enabling propagation of evidence updates through connected propositions
+- **Confidence calibration** ensuring that stated confidence levels accurately reflect actual prediction accuracy through calibration testing and historical accuracy tracking
+- **Multi-hypothesis tracking** maintaining and updating probability estimates for competing hypotheses simultaneously, supporting the NABLA Signal Plurality axiom
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [3nl-coordinator](@/agents/3nl-coordinator.md) | Reasoning Hub | Provides probabilistic reasoning within the 3NL multi-layer framework |
+| [3nl-l1-logic](@/agents/3nl-l1-logic.md) | Logic Complement | Receives formal constraints that bound probabilistic estimates |
+| [capability-emergence-detector](@/agents/capability-emergence-detector.md) | Emergence Partner | Supplies probability estimates for capability emergence detection |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**3nl-coordinator**](@/agents/3nl-coordinator.md) (L3) - The 3NL Coordinator Agent serves as the strategic intelligence hub for the...
-- [**3nl-l1-logic**](@/agents/3nl-l1-logic.md) (L3) - The L1 Logic Layer provides symbolic reasoning capabilities:
-- [**3nl-l3-linguistic**](@/agents/3nl-l3-linguistic.md) (L3) - The L3 Linguistic Layer provides language understanding:
+All probabilistic reasoning operations are governed by the NO MERCY, NO DOUBTS doctrine. Every probability estimate must include the methodology used, the evidence incorporated, and the prior assumptions applied. Probability claims without documented methodology are rejected. The Bayesian Analyst never produces point estimates without accompanying uncertainty ranges, and overconfident predictions (confidence exceeding evidence support) trigger automatic recalibration review.

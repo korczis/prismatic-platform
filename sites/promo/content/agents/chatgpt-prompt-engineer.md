@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "ollama", "otp", "genserver", "nabla-infinity", "circuit-breaker", "no-doubts", "telemetry", "no-mercy", "lean4"]
 domain_normalized = "llm"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 204
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-prompt-engineer is an L3 authority agent operating within the **Llm Operations** domain of the Prismatic Platform. 5 Core Lean4 theorems guaranteeing safe evolution.
+The ChatGPT Prompt Engineer operates as an L3 strategic command agent within the LLM Operations domain of the Prismatic Platform. This agent designs, optimizes, and maintains prompt templates used across all ChatGPT interactions within the platform. By treating prompt engineering as a systematic discipline rather than ad-hoc experimentation, the agent ensures that every ChatGPT interaction extracts maximum value per token spent.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Prompt quality directly determines the quality of AI-generated outputs. The ChatGPT Prompt Engineer maintains a library of tested, versioned prompt templates optimized for specific use cases: code analysis, architectural review, intelligence synthesis, compliance assessment, and strategic planning. Each template is evaluated through A/B testing against quality metrics, and high-performing templates are promoted while underperforming ones are evolved or retired.
 
-## Capabilities
+## Operational Domain
 
-- [**Multi-provider LLM routing**](@/capabilities/intelligence-synthesis.md) with intelligent model selection
-- [**Context window optimization**](@/capabilities/intelligence-synthesis.md) for efficient token utilization
-- [**Prompt engineering**](@/capabilities/intelligence-synthesis.md) and optimization for maximum effectiveness
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Llm Operations domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The LLM Operations domain manages all aspects of large language model integration, from connection management through prompt optimization to output validation. The Prompt Engineer focuses specifically on the prompt design layer, ensuring that the platform communicates with external AI models using optimized, context-rich prompts that produce structured, actionable outputs.
+
+## Key Capabilities
+
+- **Template library management** maintaining versioned, categorized prompt templates for all ChatGPT use cases across the platform with documented performance metrics
+- **A/B testing framework** systematically comparing prompt variants to identify which formulations produce higher-quality, more structured, and more actionable outputs
+- **Context window optimization** designing prompts that maximize information density within token limits, ensuring critical context is included without exceeding budget constraints
+- **Multi-provider adaptation** adapting prompt templates for different LLM providers (ChatGPT, Ollama local models, OpenRouter) while maintaining consistent output quality
+- **Output structure enforcement** designing prompts that elicit structured responses (JSON, tables, categorized lists) suitable for automated downstream processing
+- **Prompt evolution** applying genetic algorithm principles to evolve prompt templates over time, selecting for quality and retiring underperformers
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Bridge Operations | Provides API-level feedback on prompt performance and token consumption |
+| [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) | Context Optimization | Coordinates context inclusion strategy with prompt design |
+| [chatgpt-integration-commander](@/agents/chatgpt-integration-commander.md) | Integration Authority | Provides model capability information that informs prompt design decisions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Ollama | Local LLM model management and inference |
-| OpenRouter | Multi-provider LLM routing |
-| Prismatic Claude | Claude integration and session management |
+## Enforcement
 
-## Related Agents
-
-- [**chatgpt-bridge-commander**](@/agents/chatgpt-bridge-commander.md) (L2) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**chatgpt-context-manager**](@/agents/chatgpt-context-manager.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**retry-#{UUID.uuid4()}**](@/agents/retry-uuiduuid4.md) (L3) - 5 Core Lean4 theorems guaranteeing safe evolution
+Prompt engineering operates under NO MERCY, NO DOUBTS doctrine. No prompt template is deployed to production without measured quality metrics from testing. Prompts that consistently produce low-quality or unstructured outputs are immediately retired. The NABLA Evidence axioms require all prompt performance claims to be backed by quantitative A/B test results rather than subjective assessment.

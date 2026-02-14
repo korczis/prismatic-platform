@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 201
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 420
+quality_score = 62
 +++
 
 ## Overview
 
-incident-response-specialist is an L3 authority agent operating within the **Infrastructure** domain of the Prismatic Platform. Incident detection, coordination, and post-mortem analysis.
+The Incident Response Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages the complete incident lifecycle from detection through resolution to post-mortem analysis, ensuring that production incidents are handled with speed, precision, and thoroughness. When a service degradation, outage, or security event occurs, the Incident Response Specialist coordinates the response effort, assigns investigation tasks, and tracks resolution progress in real time.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Production incidents in a 90-app umbrella architecture require systematic coordination. A failure in one application can cascade through dependent services if not contained quickly. The Incident Response Specialist maintains runbooks for common failure scenarios, implements automated detection through health check monitoring, and coordinates human and agent responders to minimize mean time to resolution (MTTR). Every incident produces a blameless post-mortem that identifies root causes, documents timeline, and generates actionable improvement items to prevent recurrence.
 
-## Capabilities
+## Operational Domain
 
-- [**System health monitoring**](@/capabilities/autonomous-self-healing.md) with proactive alerting and auto-remediation
-- [**Resource optimization and capacity planning**](@/capabilities/autonomous-self-healing.md) with predictive analytics
-- [**Disaster recovery planning**](@/capabilities/autonomous-self-healing.md) with automated failover procedures
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Infrastructure domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates across all platform infrastructure components, monitoring PostgreSQL database health, Fly.io deployment status, OTP supervision tree stability, and inter-service communication patterns. It interfaces with the alert management system to receive incident triggers and with the deployment system to coordinate rollbacks when incidents are traced to recent deployments. The specialist maintains a structured incident database for trend analysis and pattern detection.
+
+## Key Capabilities
+
+- **Automated incident detection** correlating signals from health checks, error rate monitors, latency measurements, and supervision tree crash reports to identify incidents before user impact
+- **Incident coordination** managing multi-agent response efforts with clear role assignments, communication protocols, and escalation paths for incidents that exceed initial containment capacity
+- **Root cause analysis** systematically investigating incident causes through log correlation, deployment timeline analysis, and dependency chain examination
+- **Blameless post-mortem execution** producing structured post-incident reports that focus on systemic improvements rather than individual blame, with tracked action items
+- **Runbook management** maintaining and updating incident response procedures based on historical incident patterns and post-mortem findings
+- **MTTR optimization** analyzing historical incident data to identify response bottlenecks and implement automation that reduces mean time to resolution
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to commandeer resources during active incidents, trigger emergency deployments, and mandate post-mortem attendance.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [alert-management-specialist](@/agents/alert-management-specialist.md) | Receives alert signals that trigger incident response activation | Infrastructure |
+| [deployment-rollback-specialist](@/agents/deployment-rollback-specialist.md) | Coordinates emergency rollbacks when incidents are deployment-related | Infrastructure |
+| [health-monitoring-specialist](@/agents/health-monitoring-specialist.md) | Provides continuous health telemetry for incident detection and resolution verification | Infrastructure |
 
-| Component | Relationship |
-|-----------|-------------|
-| PostgreSQL | Primary data store operations and optimization |
-| Fly.io | Production deployment and edge computing |
-| Docker | Container orchestration and build pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Manifest file is valid
+The Incident Response Specialist operates under the NO MERCY, NO DOUBTS doctrine. Every production incident must produce a post-mortem within 48 hours. Every post-mortem must include at least one actionable improvement item with an assigned owner and deadline. No incident is closed without verified resolution and regression test coverage. Recurring incidents without root cause remediation trigger L3 escalation.

@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "telemetry", "mycelial-network", "ecto"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 207
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 390
+quality_score = 62
 +++
 
 ## Overview
 
-adapter-pattern-specialist is an L3 authority agent operating within the **Integration** domain of the Prismatic Platform. Integration adapter design for external systems and APIs.
+The Adapter Pattern Specialist operates as an L3 strategic command agent within the Integration domain of the Prismatic Platform. This agent is responsible for designing, implementing, and maintaining adapter layers that connect the platform's internal systems to external APIs, third-party services, and legacy infrastructure. Every adapter follows the hexagonal architecture principle: business logic remains isolated from transport concerns, and external system details never leak into core domain models.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a platform with 90 umbrella applications and hundreds of external integration points, adapter consistency is not optional. The Adapter Pattern Specialist enforces standardized contract interfaces across all integration boundaries, ensuring that protocol buffers, REST clients, webhook receivers, and message queue consumers all conform to the same behavioral contract patterns. This includes proper error handling with `{:ok, _}` / `{:error, _}` tuples, circuit breaker integration, and retry semantics defined at the adapter boundary.
 
-## Capabilities
+## Operational Domain
 
-- [**Cross-system data synchronization**](@/capabilities/cross-domain-flexibility.md) with consistency guarantees
-- [**Adapter pattern implementation**](@/capabilities/cross-domain-flexibility.md) for external system connectivity
-- [**Event-driven architecture design**](@/capabilities/cross-domain-flexibility.md) with pub/sub orchestration
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Integration domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Integration domain governs all boundary-crossing communication within the Prismatic ecosystem. This includes inbound data ingestion from OSINT providers, outbound API calls to cloud services, event-driven synchronization between umbrella applications, and protocol translation for legacy system interoperability. The Adapter Pattern Specialist serves as the primary architect for these boundaries.
+
+## Key Capabilities
+
+- **Hexagonal adapter design** with strict port-and-adapter separation that prevents external system concerns from contaminating domain logic, enabling swap-in replacement of any external dependency
+- **Contract-first interface specification** using Elixir behaviours and typespecs to define adapter contracts before implementation, ensuring compile-time verification of all integration points
+- **Circuit breaker integration** with automatic fallback strategies, connection pooling, and backpressure management for resilient external system communication
+- **Protocol translation layers** that normalize data formats across REST, GraphQL, gRPC, and message queue protocols into consistent internal representations
+- **Adapter testing frameworks** providing mock adapters, contract test suites, and integration test harnesses that validate adapter behavior without requiring live external systems
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [anti-corruption-layer-specialist](@/agents/anti-corruption-layer-specialist.md) | Peer Specialist | Coordinates legacy system isolation patterns with adapter boundaries |
+| [cross-domain-integration-orchestrator](@/agents/cross-domain-integration-orchestrator.md) | Strategic Partner | Routes cross-domain integration requests through proper adapter channels |
+| [data-migration-architect](@/agents/data-migration-architect.md) | Data Consumer | Provides adapter interfaces for migration data pipelines |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**anti-corruption-layer-specialist**](@/agents/anti-corruption-layer-specialist.md) (L3) - Legacy system isolation through anti-corruption layers
-- [**cross-domain-integration-orchestrator**](@/agents/cross-domain-integration-orchestrator.md) (L3) - Domain boundary integration with mycelial pattern propagation for cross-domain...
-- [**data-migration-architect**](@/agents/data-migration-architect.md) (L3) - Large-scale data migration planning, execution, and validation with genetic...
+All adapter implementations are governed by the NO MERCY, NO DOUBTS doctrine. Every adapter must pass contract verification tests, maintain zero compilation warnings, and include comprehensive typespecs. Adapters without proper error handling tuples or missing circuit breaker integration are rejected at the quality gate. No adapter ships without evidence that it handles all failure modes documented in the integration contract.

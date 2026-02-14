@@ -11,39 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "telemetry"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 189
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-archive-specialist is an L3 authority agent operating within the **Ai Archive Management** domain of the Prismatic Platform. Autonomy Created: 2025-12-05 AIAD Compliance: v1.0.
+The ChatGPT Archive Specialist operates as an L3 strategic command agent within the AI Archive Management domain of the Prismatic Platform. This agent manages the systematic archival, indexing, and retrieval of ChatGPT interaction histories, ensuring that valuable AI-generated insights are preserved for future reference, pattern extraction, and cross-session knowledge continuity.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a platform that coordinates multiple AI providers for diverse analytical tasks, interaction archives become a valuable knowledge asset. The ChatGPT Archive Specialist captures not just raw conversation logs but structured metadata: prompt patterns that produced high-quality responses, token usage efficiency metrics, response quality scores, and contextual tags that enable targeted retrieval. This structured archival approach transforms ephemeral AI interactions into a searchable knowledge base that improves over time.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Ai Archive Management domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The AI Archive Management domain governs the preservation and organization of AI interaction data across all external AI provider integrations. The Archive Specialist focuses specifically on ChatGPT interactions, maintaining a structured repository that supports both retrospective analysis of past consultations and proactive knowledge extraction for improving future AI-assisted operations.
+
+## Key Capabilities
+
+- **Structured interaction capture** recording ChatGPT conversations with rich metadata including prompt patterns, response quality scores, token consumption, and contextual tags
+- **Knowledge extraction** identifying reusable insights, patterns, and solutions from archived interactions for integration into the platform's knowledge base
+- **Searchable archive management** maintaining indexed archives that support full-text search, metadata filtering, and temporal queries for efficient knowledge retrieval
+- **Quality-annotated storage** preserving interaction quality assessments alongside raw data, enabling analysis of which consultation patterns produce the highest-value outputs
+- **Retention policy enforcement** managing archive lifecycle including compression, tiered storage, and expiration policies for GDPR-compliant data management
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Data Source | Provides raw ChatGPT interaction data for archival processing |
+| [chatgpt-context-manager](@/agents/chatgpt-context-manager.md) | Context Partner | Shares context metadata that enriches archive entries |
+| [context-preservation-specialist-agent](@/agents/context-preservation-specialist-agent.md) | Preservation Coordination | Aligns AI archive management with platform-wide context preservation |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Ai Archive Management** domain work together to provide comprehensive coverage of their operational area.
+Archive operations are governed by the NO MERCY, NO DOUBTS doctrine. No ChatGPT interaction is discarded without archival processing. All archived interactions must carry provenance metadata per NABLA Provenance Mandatory axiom. Incomplete archives that lack quality annotations or contextual tags are flagged for enrichment before being accepted into the permanent knowledge base.

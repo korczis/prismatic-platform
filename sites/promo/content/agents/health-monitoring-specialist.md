@@ -11,42 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 202
-quality_score = 42
+content_version = "2.0.0"
+last_enhanced = "2026-02-14"
+word_count = 415
+quality_score = 62
 +++
 
 ## Overview
 
-health-monitoring-specialist is an L3 authority agent operating within the **Infrastructure** domain of the Prismatic Platform. Comprehensive system health monitoring with proactive alerting.
+The Health Monitoring Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent provides comprehensive system health monitoring with proactive alerting capabilities, continuously tracking the operational status of all platform components from OTP supervision trees through database connections to external service dependencies. Its primary mission is to detect health degradation before it impacts users and trigger automated remediation or escalation responses.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a BEAM-based platform, health monitoring extends beyond simple uptime checks. The Health Monitoring Specialist tracks GenServer message queue depths, process memory consumption, ETS table sizes, supervision tree restart frequencies, and inter-application communication latencies. These OTP-native health signals provide deep visibility into platform behavior that traditional HTTP health checks would miss, enabling detection of subtle degradation patterns that precede hard failures.
 
-## Capabilities
+## Operational Domain
 
-- [**System health monitoring**](@/capabilities/autonomous-self-healing.md) with proactive alerting and auto-remediation
-- [**Resource optimization and capacity planning**](@/capabilities/autonomous-self-healing.md) with predictive analytics
-- [**Disaster recovery planning**](@/capabilities/autonomous-self-healing.md) with automated failover procedures
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Infrastructure domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The agent operates across all platform infrastructure layers, from BEAM VM metrics through application-level health indicators to external dependency availability. It maintains a hierarchical health model where component health contributes to subsystem health, which rolls up to overall platform health. The specialist interfaces with the alert management system to trigger notifications and with the incident response system to initiate response procedures when health thresholds are breached.
+
+## Key Capabilities
+
+- **OTP-native health monitoring** tracking supervision tree stability, GenServer message queue depths, process counts, and restart frequencies as primary health indicators
+- **Proactive degradation detection** using trend analysis and anomaly detection to identify health degradation patterns before they cross critical thresholds
+- **Multi-layer health assessment** evaluating health across BEAM VM, application, database, network, and external dependency layers for comprehensive situational awareness
+- **Automated remediation triggering** initiating self-healing procedures such as process restarts, cache invalidation, or connection pool recycling when specific health conditions are detected
+- **Health dashboard integration** providing real-time health data to LiveView dashboards for operational visibility and historical trend analysis
+- **Capacity planning support** tracking resource utilization trends over time to inform infrastructure scaling decisions before capacity limits are reached
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - Strategic Command - Multi-domain coordination with authority to trigger automated remediation actions, escalate health alerts, and recommend infrastructure scaling decisions.
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Domain |
+|-------|-------------|--------|
+| [alert-management-specialist](@/agents/alert-management-specialist.md) | Routes health alert signals for notification and escalation processing | Infrastructure |
+| [incident-response-specialist](@/agents/incident-response-specialist.md) | Provides health data during incident investigation and resolution verification | Infrastructure |
+| [deployment-health-monitor](@/agents/deployment-health-monitor.md) | Coordinates deployment-specific health monitoring during release windows | Infrastructure |
 
-| Component | Relationship |
-|-----------|-------------|
-| PostgreSQL | Primary data store operations and optimization |
-| Fly.io | Production deployment and edge computing |
-| Docker | Container orchestration and build pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**aiad-backup-manager**](@/agents/aiad-backup-manager.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-deployment-engine**](@/agents/aiad-deployment-engine.md) (L4) - 5 Core Lean4 theorems guaranteeing safe evolution
-- [**aiad-verification-engine**](@/agents/aiad-verification-engine.md) (L4) - Manifest file is valid
+The Health Monitoring Specialist operates under the NO MERCY, NO DOUBTS doctrine. Health claims must be backed by measurable telemetry data from independent sources. No component is considered healthy without active verification. Monitoring gaps are treated as L2 violations requiring immediate coverage expansion. Health alert suppression without documented justification is forbidden.

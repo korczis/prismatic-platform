@@ -11,39 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "nabla-infinity", "trinity-gate", "seadf", "otp", "beam", "telemetry"]
 domain_normalized = "supreme"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 191
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 410
+quality_score = 62
 +++
 
 ## Overview
 
-brutal-gitlab-enforcer is an L4 authority agent operating within the **Absolute Authority** domain of the Prismatic Platform. Absolute GitLab issue enforcement with zero-tolerance policy for untracked operations.
+The Brutal GitLab Enforcer operates as an L4 domain specialist within the Absolute Authority domain of the Prismatic Platform. This agent enforces zero-tolerance policy for untracked operations, ensuring that every development activity -- every commit, every session, every change -- is linked to a GitLab issue. No work happens without a ticket. No session starts without tracking. No commit lands without issue reference.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+In a platform with 430+ autonomous agents and 90 umbrella applications, untracked work creates invisible technical debt, unmeasurable progress, and unauditable decisions. The Brutal GitLab Enforcer prevents this by monitoring all development activity for GitLab issue references and blocking operations that lack proper tracking. This is not a suggestion system -- it is an absolute enforcement mechanism that treats untracked work as a policy violation requiring immediate correction.
 
-## Capabilities
+## Operational Domain
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Absolute Authority domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) with behavioral rules and escalation paths
-- [**NM/ND (No Mercy, No Doubts) doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The Absolute Authority domain operates with the highest enforcement severity across the platform. The Brutal GitLab Enforcer specifically targets the mandatory session discipline protocol, verifying that development sessions create issues, reference them in commits, push changes continuously, and update issue status upon completion. This creates a complete audit trail for every line of code and every decision.
+
+## Key Capabilities
+
+- **Commit-issue linking enforcement** verifying that every git commit references a valid GitLab issue, blocking commits without proper tracking references
+- **Session tracking validation** ensuring that development sessions create GitLab issues at start and update them with progress and outcomes throughout
+- **Zero-bypass enforcement** detecting and blocking attempts to circumvent tracking through `--no-verify` flags, manual pushes, or other bypass mechanisms
+- **Continuous push verification** monitoring that commits are pushed to the remote repository immediately after creation, preventing accumulation of local-only work
+- **Audit trail completeness** validating that the chain from session start through commits through pushes through issue updates forms a complete, unbroken record
+- **Violation escalation** automatically escalating untracked operations through the violation protocol from L1 warnings through L4 supreme review
 
 ## Authority Level
 
-**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities
+**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities and absolute enforcement authority
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [gitlab-security-specialist-agent](@/agents/gitlab-security-specialist-agent.md) | Security Coordination | Ensures GitLab security configurations complement tracking enforcement |
+| [cicd-guardrails-enforcer](@/agents/cicd-guardrails-enforcer.md) | Pipeline Enforcement | Coordinates CI/CD pipeline guardrails with issue tracking requirements |
+| [commit-orchestrator](@/agents/commit-orchestrator.md) | Commit Flow | Validates commit workflow compliance with tracking requirements |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Absolute Authority** domain work together to provide comprehensive coverage of their operational area.
+The Brutal GitLab Enforcer IS the enforcement. NO MERCY, NO DOUBTS doctrine in its purest form. Untracked work is rejected. Bypassed hooks are treated as L4 violations requiring supreme review. Sessions without GitLab tickets are blocked from producing any output. The use of `--no-verify` is absolutely forbidden. There are no exceptions, no grace periods, no exemptions.

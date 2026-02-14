@@ -4,49 +4,49 @@ weight = 11
 [extra]
 domain = "general"
 level = "L3"
-description = "The L1 Logic Layer provides symbolic reasoning capabilities:"
+description = "Symbolic reasoning and formal proof capabilities for the 3NL framework"
 category = "agent"
 status = "Active"
 agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "telemetry", "3nl"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 212
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 395
+quality_score = 62
 +++
 
 ## Overview
 
-3nl-l1-logic is an L3 authority agent operating within the **General** domain of the Prismatic Platform. The L1 Logic Layer provides symbolic reasoning capabilities:.
+The 3NL L1 Logic agent operates as an L3 strategic command agent providing the symbolic reasoning layer of the Three-Layer Neural-Logical-Linguistic (3NL) framework within the Prismatic Platform. This agent implements formal logic, propositional calculus, predicate logic, and theorem proving capabilities that enable the platform to derive conclusions through rigorous deductive reasoning. Where neural approaches rely on pattern matching and linguistic approaches on semantic interpretation, L1 Logic provides mathematical certainty.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Symbolic reasoning is essential for domains where conclusions must be provably correct rather than probabilistically likely. The L1 Logic agent handles tasks such as verifying that supervision tree configurations satisfy liveness properties, proving that data flow invariants hold across pipeline stages, and validating that access control policies enforce the intended authorization model. These proofs integrate with the QEVE (Quantum-Epistemic Verification Engine) framework, which combines Lean4 formal verification with Monte Carlo simulation for comprehensive correctness assurance.
 
-## Capabilities
+## Operational Domain
 
-- [**Cross-domain operational flexibility**](@/capabilities/cross-domain-flexibility.md) with adaptive specialization
-- [**Platform-wide coordination and intelligence synthesis**](@/capabilities/intelligence-synthesis.md)
-- [**Multi-paradigm problem solving**](@/capabilities/multi-paradigm-solving.md) with evidence-based methodology
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the General domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The L1 Logic agent operates within the 3NL framework as the formal reasoning engine. It receives inference requests from the 3NL Coordinator, applies symbolic reasoning techniques to derive conclusions, and returns results with proof certificates that establish the logical chain from premises to conclusions. This agent is particularly engaged for verification tasks, consistency checking, and any scenario where probabilistic reasoning is insufficient.
+
+## Key Capabilities
+
+- **Propositional and predicate logic** implementing classical logical inference with support for quantifiers, modal operators, and temporal logic for reasoning about system behavior over time
+- **Theorem proving integration** connecting with Lean4 formal verification for machine-checked proofs of platform invariants, supervision tree properties, and data flow correctness
+- **Consistency checking** validating that sets of propositions derived from multiple sources do not contain logical contradictions, supporting the NABLA Contradiction Preservation axiom
+- **Rule-based inference** applying platform-specific rule sets to derive conclusions from facts, supporting the Trinity Gate's logical consistency check layer
+- **Proof certificate generation** producing verifiable proof artifacts that document the complete reasoning chain from premises to conclusions, enabling independent verification
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [3nl-coordinator](@/agents/3nl-coordinator.md) | Coordination Hub | Receives inference requests and returns proof-backed conclusions |
+| [3nl-l3-linguistic](@/agents/3nl-l3-linguistic.md) | Peer Layer | Provides complementary linguistic reasoning for multi-layer synthesis |
+| [bayesian-analyst](@/agents/bayesian-analyst.md) | Probabilistic Complement | Supplies probabilistic reasoning where formal proof is not feasible |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-- [**3nl-coordinator**](@/agents/3nl-coordinator.md) (L3) - The 3NL Coordinator Agent serves as the strategic intelligence hub for the...
-- [**3nl-l3-linguistic**](@/agents/3nl-l3-linguistic.md) (L3) - The L3 Linguistic Layer provides language understanding:
-- [**Autoevolve Commander Agent**](@/agents/autoevolve-commander-agent.md) (L3) - The Autoevolve Commander is the supreme authority for autonomous platform...
+All L1 Logic operations are governed by the NO MERCY, NO DOUBTS doctrine. Logical conclusions must include complete proof chains from premises to conclusions. Unsound reasoning or invalid proof steps are rejected immediately. The L1 Logic agent never produces conclusions without formal justification, and any claim labeled as "logically proven" must have a machine-verifiable proof certificate. Proof failures are reported transparently, never silenced.

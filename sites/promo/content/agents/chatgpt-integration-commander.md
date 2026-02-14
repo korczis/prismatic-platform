@@ -11,40 +11,43 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "ollama", "otp", "genserver", "nabla-infinity", "circuit-breaker", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "llm"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 190
-quality_score = 31
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 400
+quality_score = 62
 +++
 
 ## Overview
 
-chatgpt-integration-commander is an L3 authority agent operating within the **Ai Platform Integration** domain of the Prismatic Platform. Command Created: 2025-12-05 AIAD Compliance: v1.0.
+The ChatGPT Integration Commander operates as an L3 strategic command agent within the AI Platform Integration domain of the Prismatic Platform. This agent manages the full integration lifecycle between the Prismatic ecosystem and OpenAI's ChatGPT API, handling connection management, request routing, response validation, and failover strategies. It serves as the strategic authority for all ChatGPT-related operations, ensuring that external AI capabilities are integrated reliably and securely.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+The platform's multi-AI strategy requires robust integration infrastructure that can handle API rate limits, service degradation, and model version transitions without disrupting dependent workflows. The ChatGPT Integration Commander implements circuit breaker patterns, automatic retry with exponential backoff, and graceful degradation to local Ollama models when external APIs are unavailable. This ensures that AI-dependent platform operations maintain continuity regardless of external service status.
 
-## Capabilities
+## Operational Domain
 
-- [**Cross-system data synchronization**](@/capabilities/cross-domain-flexibility.md) with consistency guarantees
-- [**Adapter pattern implementation**](@/capabilities/cross-domain-flexibility.md) for external system connectivity
-- [**Event-driven architecture design**](@/capabilities/cross-domain-flexibility.md) with pub/sub orchestration
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Ai Platform Integration domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The AI Platform Integration domain governs all connections between the Prismatic Platform and external AI services. The ChatGPT Integration Commander specifically manages the OpenAI integration surface, including API key management, model selection, token budget allocation, and response quality monitoring. It coordinates with the Ollama coordinator for fallback operations when external services are degraded.
+
+## Key Capabilities
+
+- **API connection lifecycle management** handling authentication, rate limiting, connection pooling, and graceful shutdown for ChatGPT API interactions
+- **Circuit breaker implementation** automatically disabling external API calls after configurable failure thresholds and recovering once service health is restored
+- **Fallback orchestration** seamlessly routing requests to local Ollama models when ChatGPT API is unavailable, maintaining operation continuity with reduced capability
+- **Response validation** verifying that ChatGPT API responses meet quality thresholds and structural expectations before forwarding to consuming agents
+- **Token budget management** tracking and controlling API token consumption across all platform operations to manage costs and prevent budget overruns
+- **Model version coordination** managing transitions between ChatGPT model versions, ensuring compatibility testing before promoting new model versions to production use
 
 ## Authority Level
 
 **L3** - Strategic Command - Multi-domain coordination and specialized operational command
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [chatgpt-bridge-commander](@/agents/chatgpt-bridge-commander.md) | Bridge Operations | Manages low-level API communication protocols |
+| [chatgpt-prompt-engineer](@/agents/chatgpt-prompt-engineer.md) | Prompt Design | Optimizes prompt templates for ChatGPT interactions |
+| [chatgpt-workflow-orchestrator](@/agents/chatgpt-workflow-orchestrator.md) | Workflow Routing | Routes workflow-specific requests through the integration layer |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+## Enforcement
 
-## Related Agents
-
-Agents in the **Ai Platform Integration** domain work together to provide comprehensive coverage of their operational area.
+Integration operations are governed by NO MERCY, NO DOUBTS doctrine. No external API dependency operates without circuit breaker protection. No response from external services is trusted without validation. Failed integrations trigger immediate fallback to local models with no service interruption. The NABLA Source Independence axiom requires that platform operations never become critically dependent on a single external AI provider.

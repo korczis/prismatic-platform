@@ -11,42 +11,42 @@ agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["aiad", "seadf", "mycelial-network", "otp", "no-doubts", "genstage", "telemetry", "phoenix", "no-mercy", "liveview"]
 domain_normalized = "primary"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 219
-quality_score = 42
+content_version = "1.1.0"
+last_enhanced = "2026-02-14"
+word_count = 405
+quality_score = 62
 +++
 
 ## Overview
 
-architecture-decision-specialist is an L2 authority agent operating within the **Primary Producer** domain of the Prismatic Platform. Expert in ADR management and architectural decision documentation.
+The Architecture Decision Specialist operates as an L2 tactical operations agent within the Primary Producer domain of the Prismatic Platform. This agent manages the lifecycle of Architecture Decision Records (ADRs), ensuring that every significant architectural choice is documented with context, alternatives considered, decision rationale, and expected consequences. In a platform with 90 umbrella applications and 400+ agents, undocumented architectural decisions become invisible constraints that trap future developers.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+Architectural decisions in the Prismatic ecosystem range from framework-level choices like the selection of OTP supervision strategies to tactical decisions about storage adapter patterns and inter-application communication protocols. The Architecture Decision Specialist ensures each decision follows a structured template that captures the problem statement, constraints, evaluated alternatives with pros and cons, the chosen approach, and measurable success criteria. This creates a searchable knowledge base that explains not just what was decided, but why.
 
-## Capabilities
+## Operational Domain
 
-- [**Core platform functionality**](@/capabilities/cross-domain-flexibility.md) with direct user-facing capabilities
-- [**High-priority task execution**](@/capabilities/no-mercy.md) with quality-first methodology
-- [**Cross-agent coordination**](@/capabilities/intelligence-synthesis.md) for complex multi-step operations
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Primary Producer domain with self-healing capabilities
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
+The Primary Producer domain focuses on core platform creation and foundational decision-making. The Architecture Decision Specialist sits at the intersection of architecture and documentation, ensuring that the reasoning behind structural choices is preserved for future reference. This agent collaborates with architects during decision-making and with developers during implementation to maintain alignment between documented decisions and actual code.
+
+## Key Capabilities
+
+- **ADR lifecycle management** from proposal through review, approval, implementation tracking, and eventual supersession, with full version history and status tracking for each decision record
+- **Decision impact analysis** that evaluates proposed architectural changes against existing ADRs, identifying conflicts, superseded decisions, and downstream implications across the umbrella project
+- **Alternative documentation** requiring structured capture of all considered approaches with explicit pros, cons, and rejection rationale, preventing revisitation of previously evaluated options
+- **Decision compliance monitoring** that tracks whether implemented code aligns with approved ADRs, flagging deviations that may indicate either implementation drift or undocumented decision changes
+- **Cross-reference maintenance** linking ADRs to related code files, test suites, and other ADRs to create a navigable decision knowledge graph
 
 ## Authority Level
 
 **L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
 
-## Integration
+## Coordination
 
-This agent integrates with the following platform components:
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [adr-specialist](@/agents/adr-specialist.md) | ADR Partner | Collaborates on ADR governance and record management standards |
+| [architecture-review-specialist](@/agents/architecture-review-specialist.md) | Review Authority | Validates architectural decisions against platform structural requirements |
+| [code-review-specialist-agent-v20](@/agents/code-review-specialist-agent-v20.md) | Implementation Checker | Verifies that code changes align with documented architectural decisions |
 
-| Component | Relationship |
-|-----------|-------------|
-| Prismatic Core | Central platform coordination and dispatch |
-| Prismatic Web | LiveView dashboard and user interface |
-| AIAD Commands | Command dispatch and execution pipeline |
+## Enforcement
 
-## Related Agents
-
-- [**adr-specialist**](@/agents/adr-specialist.md) (L2) - Architecture Decision Records (ADR) governance specialist responsible for...
-- [**AIAD Template Generator Agent**](@/agents/aiad-template-generator-agent.md) (L3) - The AIAD Template Generator creates project-specific configurations by:
-- [**Code Review Specialist Agent v2.0**](@/agents/code-review-specialist-agent-v20.md) (L3) - The Code Review Specialist agent v2.0 provides comprehensive automated code...
+All architectural decision processes are governed by the NO MERCY, NO DOUBTS doctrine. No significant architectural change may proceed without a documented ADR that has completed the review process. Decisions without explicit alternative analysis are rejected as incomplete. Every ADR must include measurable success criteria and a review date for evaluating the decision's effectiveness after implementation.
