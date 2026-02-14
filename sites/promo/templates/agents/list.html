@@ -586,18 +586,18 @@
             perPage: 12,
             items: [
                 {% for page in section.pages %}
-        {
-            title: "{{ page.title | safe }}",
-                url: "{{ page.permalink | safe }}",
+                {
+                    title: "{{ page.title | safe }}",
+                    url: "{{ page.permalink | safe }}",
                     description: "{{ page.extra.description | default(value='') | safe }}",
-                        agent_count: { { page.extra.agent_count | default (value = 0) } },
-            level: "{{ page.extra.level | default(value='L4') | safe }}",
-                domain_normalized: "{{ page.extra.domain_normalized | default(value='general') | safe }}",
+                    agent_count: {{ page.extra.agent_count | default(value=0) }},
+                    level: "{{ page.extra.level | default(value='L4') | safe }}",
+                    domain_normalized: "{{ page.extra.domain_normalized | default(value='general') | safe }}",
                     color: "{{ page.extra.color | default(value='purple') | safe }}",
-                        commands: [{% if page.extra.commands %} {% for cmd in page.extra.commands %} "{{ cmd | safe }}"{% if not loop.last %}, {% endif %} {% endfor %} {% endif %}]
-    } {% if not loop.last %}, {% endif %}
-    {% endfor %}
-        ],
+                    commands: [{% if page.extra.commands %}{% for cmd in page.extra.commands %}"{{ cmd | safe }}"{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}]
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
 
         get totalAgents() {
         return this.items.reduce((sum, i) => sum + i.agent_count, 0);
