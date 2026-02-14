@@ -596,6 +596,22 @@ mix quality.gates                          # Static analysis
 mix test --cover                           # 100% coverage
 ```
 
+### 4.5 Page Load Performance Standard (P0 - ABSOLUTE)
+
+**ALL pages on prismatic-prod.fly.dev MUST load under 250ms.** Server-side render time MUST be under 100ms. No exceptions, no bypass.
+
+| Metric | Hard Limit | Enforcement |
+|--------|-----------|-------------|
+| **Total page load** | < 250ms | BLOCKING - merge rejected |
+| **Server-side render** | < 100ms | BLOCKING - merge rejected |
+| **LiveView mount** | < 150ms | BLOCKING - merge rejected |
+| **LiveView handle_event** | < 50ms | BLOCKING - merge rejected |
+| **Health check** | < 10ms | BLOCKING - merge rejected |
+
+**Enforcement**: `mix performance.check` (exit code 1 = violation), Benchee tests required for new LiveView pages, CI/CD gate, production telemetry alerts at P95 > 200ms.
+**Policy**: [page-load-performance.policy.md](.aiad/policies/page-load-performance.policy.md)
+**Violation**: V3 (250-500ms) = BLOCK MERGE, V4 (>500ms) = REJECT + ROLLBACK
+
 ### 5-8. Additional Requirements
 
 - **Navigation Protection**: Never break `phx-click` dropdowns

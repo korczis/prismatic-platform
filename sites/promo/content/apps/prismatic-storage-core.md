@@ -208,3 +208,15 @@ When an adapter becomes unavailable, the storage layer automatically routes to a
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) - In-memory adapter
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) - PostgreSQL adapter
 - [Prismatic Storage KuzuDB](@/apps/prismatic-storage-kuzudb.md) - Graph adapter
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures all storage adapters correctly implement the Core protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews storage abstraction design and multi-backend routing strategies
+- [Elixir Architect](@/agents/elixir-architect.md) -- Validates protocol, behaviour, and trait design patterns follow Elixir conventions
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Unified storage interface enabling backend-agnostic data access across all domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Comprehensive contract test suite verifying adapter compliance across all backends
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Storage adapter design follows platform-wide AIAD component standards

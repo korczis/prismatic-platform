@@ -120,3 +120,15 @@ Every storage adapter in the platform ultimately derives from or synchronizes wi
 - [Prismatic Storage Redis](@/apps/prismatic-storage-redis.md) -- L2 distributed cache
 - [Prismatic Storage Meilisearch](@/apps/prismatic-storage-meilisearch.md) -- Full-text search index
 - [Prismatic Storage KuzuDB](@/apps/prismatic-storage-kuzudb.md) -- Graph relationship storage
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures Ecto adapter conforms to the PrismaticStorageCore protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews database schema design, migration strategies, and query optimization
+- [Elixir Architect](@/agents/elixir-architect.md) -- Validates Ecto repository patterns and connection pool configuration
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- PostgreSQL serves as the authoritative store across all platform domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and transaction safety
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Query latency and connection pool metrics emitted for performance monitoring

@@ -185,3 +185,15 @@ Incremental proof verification avoids redundant re-verification of unchanged pro
 - [Prismatic Deduction](@/apps/prismatic-deduction.md) - Logical deduction framework
 - [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
 - [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures formal proofs are correctly applied as verification evidence
+- [Elixir Architect](@/agents/elixir-architect.md) -- Reviews the Elixir-to-Lean4 specification translation pipeline
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews proof cache strategies and Lean4 process pool topology
+
+## Related Capabilities
+
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Lean4 implements Layer 3 (Formal Necessity) of the four-layer verification gate
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal proofs of axiom preservation across belief updates
+- [Quality Gates](@/capabilities/quality-gates.md) -- Proof verification integrated into the quality gate pipeline for critical properties

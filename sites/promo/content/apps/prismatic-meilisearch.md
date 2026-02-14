@@ -139,8 +139,15 @@ Application Code → PrismaticStorage.search(:meilisearch_adapter, query)
 
 ## Related Agents
 
-- **osint-intelligence-operative** - Indexes intelligence findings
-- **consolidation-architect** - Data deduplication across indexes
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Data deduplication and merging across search indexes
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures Meilisearch integration follows consistent adapter patterns
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews index configuration and ranking rule strategies
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Full-text search spanning company, OSINT, agent, and vulnerability indexes
+- [Quality Gates](@/capabilities/quality-gates.md) -- Search accuracy and index synchronization verified through quality checks
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Search latency and index health continuously monitored
 
 ## Production Status
 

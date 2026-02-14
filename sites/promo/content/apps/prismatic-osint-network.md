@@ -93,3 +93,15 @@ Each adapter runs as a supervised process with its own [rate limiting](@/glossar
 - [Prismatic OSINT Sources](@/apps/prismatic-osint-sources.md) -- Source [registry](@/glossary/registry-otp.md) and API key management
 - [Prismatic Crawler Core](@/apps/prismatic-crawler-core.md) -- HTTP-based collection infrastructure
 - [Prismatic Traits](@/apps/prismatic-traits.md) -- Network intelligence contributes to entity trait computation
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages network intelligence for competitive infrastructure analysis
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alerts from network intelligence change detection
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures OSINT source adapters follow consistent interface patterns
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source network intelligence fusion across Shodan, Censys, and others
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of network infrastructure changes
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality enforced across independent network intelligence sources

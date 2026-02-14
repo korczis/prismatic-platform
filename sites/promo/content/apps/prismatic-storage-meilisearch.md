@@ -121,3 +121,15 @@ PrismaticStorageMeilisearch.index("documents", %{
 ## Doctrine Compliance
 
 All storage operations follow [NO MERCY](@/capabilities/no-mercy.md) quality standards with full test coverage and zero-tolerance for data inconsistency.
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures Meilisearch adapter conforms to the PrismaticStorageCore protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews index configuration, ranking rules, and synchronization strategies
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Data deduplication across search indexes for consistent search results
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Meilisearch powers search across agents, OSINT sources, and platform documentation
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and search result accuracy
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Search latency and index health metrics emitted for performance monitoring

@@ -102,3 +102,15 @@ Prismatic Mycelial Nx feeds computed intelligence into multiple platform subsyst
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- Inference result caching
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Model performance [metrics](@/glossary/metrics.md)
 - [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal feature extraction
+
+## Related Agents
+
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives model evolution and A/B testing for ML inference pipelines
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers ML techniques across anomaly detection, classification, and embedding domains
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews tensor computation topology and GPU resource allocation
+
+## Related Capabilities
+
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines statistical, neural, and graph-based approaches for entity intelligence
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- ML inference outputs treated as signals requiring provenance and confidence scoring
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Model performance metrics and inference latency monitoring

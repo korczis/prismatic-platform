@@ -93,3 +93,15 @@ Deduction serves as the central reasoning engine for the platform. It consumes f
 - [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Renders deduction explanations as human-readable reports
 - [Prismatic CER](@/apps/prismatic-cer.md) -- Stores deduction conclusions as compliance evidence
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- Security findings consumed as facts for inference
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures deduction conclusions carry complete explanation chains
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives evolution of deduction rule sets based on accuracy metrics
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers reasoning patterns across intelligence domains
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom enforced on all deduction conclusions
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of logical consistency in deduction chains
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Forward, backward, and abductive reasoning paradigms unified

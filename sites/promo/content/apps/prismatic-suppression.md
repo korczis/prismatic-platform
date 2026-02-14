@@ -86,3 +86,15 @@ Suppression sits in the finding delivery path for every detection module. [Prism
 - [Prismatic Override](@/apps/prismatic-override.md) -- Emergency suppression during [incident response](@/glossary/incident-response.md)
 - [Prismatic Influence](@/apps/prismatic-influence.md) -- Influence campaign alerts filtered for noise reduction
 - [Prismatic CER](@/apps/prismatic-cer.md) -- Suppression audit logs stored for compliance review
+
+## Related Agents
+
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert lifecycle and noise reduction strategies
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes suppression rule effectiveness and recommends tuning
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures suppression decisions are backed by documented rationale
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous signal-to-noise ratio monitoring across all detection modules
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source alert correlation for intelligent deduplication
+- [Quality Gates](@/capabilities/quality-gates.md) -- Validates suppression rules do not inadvertently mask genuine threats

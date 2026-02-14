@@ -136,3 +136,16 @@ Prismatic houses the majority of platform Mix tasks that drive development and o
 - [Prismatic Storage](@/apps/prismatic-storage.md) - Data persistence layer
 - [Prismatic Claude](@/apps/prismatic-claude.md) - Claude AI session management
 - [Prismatic Safety](@/apps/prismatic-safety.md) - Quality floor guardian and autoheal
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures the core application follows OTP-first design with proper supervision topology
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews cross-domain coordination architecture and facade module design
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Data deduplication and entity resolution across OSINT provider results
+- [GitLab Strategic Coordinator](@/agents/gitlab-strategic-coordinator.md) -- Strategic coordination of development efforts across the core application
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion engine combining network, financial, legal, and social data
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence-scored result aggregation compliant with epistemic axioms
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Autoheal and autoevolve cycles maintaining platform health

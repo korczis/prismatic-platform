@@ -84,3 +84,15 @@ Labs draws on [Prismatic Storage](@/apps/prismatic-storage.md) for sandboxed dat
 - [Prismatic Credo](@/apps/prismatic-credo.md) -- Experimental quality checks prototyped in Labs
 - [Prismatic Tidewave](@/apps/prismatic-tidewave.md) -- Code generation templates tested in Labs sandbox
 - [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- Security scoring model experiments
+
+## Related Agents
+
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Orchestrates autonomous evolution cycles that promote successful experiments
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Identifies cross-domain experiment opportunities and pattern transfers
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes experiment fitness metrics for promotion decisions
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Enforces quality thresholds before experiments can be promoted to production
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Enables diverse experimental approaches across reasoning paradigms
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic recovery when experiments impact platform stability

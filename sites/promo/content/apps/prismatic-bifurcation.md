@@ -239,3 +239,15 @@ Planned enhancements include real-time scenario monitoring with automatic re-eva
 - [Prismatic Monte Carlo](/apps/prismatic-monte-carlo/) -- Probabilistic simulation engine
 - [Prismatic Nabla](/apps/prismatic-nabla/) -- Epistemic confidence framework
 - [Prismatic Graph](/apps/prismatic-graph/) -- [Knowledge graph](@/glossary/knowledge-graph.md) for state snapshots
+
+## Related Agents
+
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives scenario evaluation evolution for improved decision recommendations
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers bifurcation analysis patterns across security, compliance, and risk domains
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures scenario recommendations carry verifiable probability and confidence chains
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Confidence propagation through decision branches with provenance tracking
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines Monte Carlo, graph analysis, and decision theory for scenario evaluation
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of scenario probability consistency and cascading effect logic

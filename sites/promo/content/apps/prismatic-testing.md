@@ -193,9 +193,15 @@ mix dialyzer
 
 ## Related Agents
 
-- **quality-enforcer** - Monitors test coverage and enforces [quality gates](@/glossary/quality-gates.md)
-- **test-generator** - Generates test cases from function specifications
-- **regression-guardian** - Ensures every fix includes [regression tests](@/capabilities/regression-tests.md)
+- [CI/CD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces test coverage thresholds and quality gates in CI/CD pipelines
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes test coverage trends and identifies testing gaps
+- [Elixir Architect](@/agents/elixir-architect.md) -- Reviews test infrastructure patterns for OTP compliance
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Test execution integrated into the 13-domain quality gate validation pipeline
+- [Regression Tests](@/capabilities/regression-tests.md) -- Mandatory regression test protocol enforced for every bug fix
+- [No Mercy](@/capabilities/no-mercy.md) -- Zero-tolerance policy requiring 100% test coverage with no stubs or mocks
 
 ## Production Status
 

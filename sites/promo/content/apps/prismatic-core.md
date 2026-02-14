@@ -233,3 +233,15 @@ Planned enhancements include additional language support (German, Slovak), JSON 
 
 - [Elixir Protocols](https://hexdocs.pm/elixir/protocols.html) -- Protocol documentation
 - [Erlang crypto](https://www.erlang.org/doc/man/crypto.html) -- Cryptographic functions
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures Core protocols and behaviours follow Elixir/OTP design best practices
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews foundational abstraction design for consistency and minimal surface area
+- [Anti-Corruption Layer Specialist](@/agents/anti-corruption-layer-specialist.md) -- Maintains clean boundaries between Core abstractions and domain-specific logic
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Core protocols verified through comprehensive contract tests and property-based testing
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Error types and validation protocols supporting platform-wide self-recovery
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Core abstractions define the foundation for AIAD component interoperability

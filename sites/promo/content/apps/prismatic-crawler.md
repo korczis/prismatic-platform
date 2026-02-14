@@ -189,9 +189,15 @@ Specialized crawlers extract structured data from Czech registries ([ARES](/osin
 
 ## Related Agents
 
-- **ghost-recon** - Stealthy reconnaissance using crawler infrastructure
-- **osint-intelligence-operative** - OSINT data collection orchestration
-- **network-intelligence-commander** - Infrastructure mapping via crawl data
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages crawler infrastructure for competitive intelligence gathering
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures crawler extractors follow consistent pluggable patterns
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews worker pool architecture and politeness control design
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous crawl job health and throughput monitoring
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic retry, circuit breaker, and fallback for crawl failures
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Crawled data feeds into multi-source intelligence fusion pipeline
 
 ## Production Status
 

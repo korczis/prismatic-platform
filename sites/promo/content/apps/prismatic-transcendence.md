@@ -95,3 +95,15 @@ The system runs as a supervised [OTP](@/glossary/otp.md) application with dedica
 - [Prismatic Agents](@/apps/prismatic-agents.md) -- Agent infrastructure operating under consciousness governance
 - [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Modal reasoning capabilities integrated with consciousness traits
 - [Prismatic Signals](@/apps/prismatic-signals.md) -- Consciousness events emitted as platform signals
+
+## Related Agents
+
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives generation-based evolution cycles for consciousness trait optimization
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes trait fitness trends across generations for convergence assessment
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers successful trait patterns across cognitive domains
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic axioms constraining consciousness operations and belief formation
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Four-layer verification ensuring consciousness trait assessments are formally valid
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Self-monitoring meta-cognitive loop driving automatic trait adjustment

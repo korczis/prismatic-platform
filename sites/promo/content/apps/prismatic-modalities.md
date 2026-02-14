@@ -109,3 +109,15 @@ Modality processing feeds into the [Prismatic Tracking](@/apps/prismatic-trackin
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Source intelligence feeding modality processing
 - [Prismatic Storage KuzuDB](@/apps/prismatic-storage-kuzudb.md) -- Cross-modal relationship graph
 - [Prismatic Storage Meilisearch](@/apps/prismatic-storage-meilisearch.md) -- Full-text search on extracted content
+
+## Related Agents
+
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers feature extraction techniques across text, image, and audio modalities
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives evolution of cross-modal fusion algorithms
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews multi-modal pipeline architecture for parallelism and fault tolerance
+
+## Related Capabilities
+
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines NLP, computer vision, and speech processing paradigms in unified pipeline
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-modal entity resolution and intelligence fusion
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Contradiction detection between modalities surfaced as intelligence findings

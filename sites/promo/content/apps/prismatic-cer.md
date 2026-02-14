@@ -86,3 +86,15 @@ CER collects evidence from across the platform. [Prismatic Perimeter](@/apps/pri
 - [Prismatic Override](@/apps/prismatic-override.md) -- Emergency action audit logs for incident compliance
 - [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Intelligence reports stored as compliance documentation
 - [Prismatic Compression](@/apps/prismatic-compression.md) -- Evidence archival with retention policy enforcement
+
+## Related Agents
+
+- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Orchestrates compliance evidence collection and gap remediation campaigns
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures all compliance claims carry verifiable evidence chains
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews compliance architecture for regulatory alignment
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory axiom ensures all evidence is traceable to source
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Formal verification of compliance claim consistency
+- [AIAD Compliance](@/capabilities/aiad-compliance.md) -- Platform-wide compliance standard enforcement across all modules

@@ -83,3 +83,15 @@ Manipulation detection complements [Prismatic Influence](@/apps/prismatic-influe
 - [Prismatic CER](@/apps/prismatic-cer.md) -- Security incident logging for detected social engineering attempts
 - [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Rule-based risk classification using manipulation scores
 - [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert noise management for high-volume communication scanning
+
+## Related Agents
+
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures manipulation detection claims are backed by verifiable evidence chains
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert lifecycle for detected social engineering attempts
+- [GitLab Security Specialist](@/agents/gitlab-security-specialist-agent.md) -- Security posture assessment complementing manipulation detection
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion for correlating manipulation indicators across sources
+- [Color Teams](@/capabilities/color-teams.md) -- Adversarial simulation validating manipulation detection effectiveness
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of communication channels for manipulation patterns

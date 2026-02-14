@@ -74,6 +74,46 @@ end
 
 Mox.defmock(PrismaticCer.Vetting.Mock, for: PrismaticCer.VettingBehavior)
 
+# Define Investigations behavior and mock for controller tests
+defmodule PrismaticWeb.Contexts.InvestigationsBehavior do
+  @moduledoc false
+
+  @callback list_investigations(keyword()) :: list()
+  @callback get_investigation!(String.t()) :: map()
+  @callback get_investigation(String.t()) :: {:ok, map()} | {:error, atom()}
+  @callback create_investigation(map()) :: {:ok, map()} | {:error, any()}
+  @callback update_investigation(map(), map()) :: {:ok, map()} | {:error, any()}
+  @callback delete_investigation(map()) :: {:ok, map()} | {:error, any()}
+  @callback search_investigations(String.t(), keyword()) :: list()
+end
+
+# Define mock behaviors for contexts used in auto-generated tests
+defmodule PrismaticWeb.Contexts.AgentRegistryBehavior do
+  @callback get_agent_stats() :: map()
+  @callback list_agents(keyword()) :: list()
+end
+
+defmodule PrismaticWeb.Contexts.OsintBehavior do
+  @callback get_system_stats() :: map()
+  @callback list_reports(keyword()) :: list()
+end
+
+defmodule PrismaticWeb.Contexts.FraudInvestigationBehavior do
+  @callback list_investigations(keyword()) :: list()
+  @callback create_investigation(map()) :: {:ok, map()} | {:error, any()}
+end
+
+defmodule PrismaticWeb.Contexts.InvestigationPlatformBehavior do
+  @callback get_platform_stats() :: map()
+  @callback list_cases(keyword()) :: list()
+end
+
+# Create mocks for context modules - these can be used in tests with expect/4
+Mox.defmock(PrismaticWeb.Contexts.AgentRegistryMock, for: PrismaticWeb.Contexts.AgentRegistryBehavior)
+Mox.defmock(PrismaticWeb.Contexts.OsintMock, for: PrismaticWeb.Contexts.OsintBehavior)
+Mox.defmock(PrismaticWeb.Contexts.FraudInvestigationMock, for: PrismaticWeb.Contexts.FraudInvestigationBehavior)
+Mox.defmock(PrismaticWeb.Contexts.InvestigationPlatformMock, for: PrismaticWeb.Contexts.InvestigationPlatformBehavior)
+
 # Configure Ecto Sandbox for concurrent test isolation
 Ecto.Adapters.SQL.Sandbox.mode(Prismatic.Repo, :manual)
 

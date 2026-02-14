@@ -100,3 +100,15 @@ end)
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- L1 in-memory cache layer
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- Durable PostgreSQL persistence
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Cache performance metrics
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures Redis adapter conforms to the PrismaticStorageCore protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews distributed cache topology and connection pooling strategies
+- [Deployment Commander](@/agents/deployment-commander-agent.md) -- Coordinates Redis cluster deployment and failover configuration
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Redis adapter provides cross-node state coordination for all platform domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance and concurrency safety
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Cache hit rates and latency metrics emitted for performance monitoring

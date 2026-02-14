@@ -8,11 +8,9 @@ defmodule PrismaticWeb.InvestigationsControllerTest do
 
   use PrismaticWeb.ConnCase, async: true
 
-  import Mox
-
+  # Note: Removed Mox import and verify_on_exit! because this test
+  # uses the actual Investigations context, not mocks
   alias PrismaticWeb.Contexts.Investigations
-
-  setup :verify_on_exit!
 
   describe "POST /api/investigations (create)" do
     test "creates investigation with valid parameters", %{conn: conn} do

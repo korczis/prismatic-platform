@@ -593,10 +593,21 @@ def main():
     print(f"  Total linkable terms: {len(all_terms)}")
     print()
 
+    # Check for positional directory path argument
+    path_filter = None
+    for arg in sys.argv[1:]:
+        if not arg.startswith("--") and not arg.startswith("-"):
+            path_filter = arg
+
     # Determine which sections to process
-    sections = ["agents", "apps", "capabilities", "architecture", "commands", "osint", "technologies", "teams"]
+    sections = ["faq", "glossary", "registry", "agents", "apps", "capabilities", "architecture", "commands", "osint", "technologies", "teams"]
     if section_filter:
         sections = [section_filter]
+    elif path_filter:
+        # Extract section name from path like "sites/promo/content/faq/"
+        path_filter = path_filter.rstrip("/")
+        section_name = Path(path_filter).name
+        sections = [section_name]
 
     total_stats = {
         "files_processed": 0,
@@ -613,8 +624,11 @@ def main():
             continue
 
         md_files = sorted(section_dir.glob("*.md"))
-        # Skip _index.md files
-        md_files = [f for f in md_files if f.name != "_index.md"]
+        # Include _index.md only for sections where it has rich body content
+        # (faq, capabilities, architecture, registry have substantial _index.md content)
+        index_sections = {"faq", "capabilities", "architecture", "registry", "glossary"}
+        if section not in index_sections:
+            md_files = [f for f in md_files if f.name != "_index.md"]
 
         print(f"Processing {section}/ ({len(md_files)} files)...")
 

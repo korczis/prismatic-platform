@@ -89,3 +89,15 @@ The architecture follows [OTP](@/glossary/otp.md) supervision patterns. The fetc
 - [Prismatic Browser](@/apps/prismatic-browser.md) -- Headless browser for JavaScript-rendered pages
 - [Prismatic Crawler](@/apps/prismatic-crawler.md) -- Higher-level crawl orchestration and job management
 - [Prismatic Compression](@/apps/prismatic-compression.md) -- Response decompression for crawled content
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages crawler infrastructure for competitive intelligence collection
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures crawler extractors follow consistent adapter patterns
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews crawler pipeline architecture for resilience and scalability
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of crawl job health and throughput metrics
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic recovery from crawler failures via circuit breakers and retry
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Crawl performance metrics emitted through the telemetry pipeline

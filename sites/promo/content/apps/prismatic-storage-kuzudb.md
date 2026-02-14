@@ -112,3 +112,15 @@ The graph store receives entity relationships from multiple platform sources. [P
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- Relational entity attribute storage
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Intelligence source feeding graph population
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Graph query performance [metrics](@/glossary/metrics.md)
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures KuzuDB adapter conforms to the PrismaticStorageCore protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews graph schema design and query optimization strategies
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Entity deduplication and graph merge operations for data consistency
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Graph storage spans corporate, network, and social relationship domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify graph adapter protocol compliance and query correctness
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Graph traversal enables cross-domain entity relationship discovery

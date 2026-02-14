@@ -150,9 +150,15 @@ PrismaticGraph.Ingestion.ingest_infrastructure(shodan_data, censys_data)
 
 ## Related Agents
 
-- **network-intelligence-commander** - Graph-based network analysis
-- **consolidation-architect** - Entity deduplication and merging
-- **osint-intelligence-operative** - OSINT data graph ingestion
+- [Consolidation Architect](@/agents/consolidation-architect.md) -- Entity deduplication and graph merge operations
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews graph schema design and query optimization strategies
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures KuzuDB integration follows the storage adapter pattern
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Graph traversal enables cross-domain entity relationship discovery
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- Graph spans corporate, infrastructure, and social relationship domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Graph schema and query correctness verified through contract testing
 
 ## Production Status
 

@@ -174,3 +174,15 @@ The application produces structured intelligence products from raw judicial data
 - [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
 - [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
 - [Prismatic Storage](@/apps/prismatic-storage.md) - Data persistence layer
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages court intelligence for competitive due diligence and risk assessment
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alerts from insolvency register monitoring and court filing detection
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures court-derived intelligence carries full judicial provenance metadata
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source legal intelligence fusion across ARES, Justice.cz, and ISIR
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous insolvency register monitoring with configurable alert policies
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory enforcement on all extracted court record data

@@ -94,3 +94,15 @@ The ETS adapter is consumed by nearly every application in the umbrella. [Prisma
 - [Prismatic Storage Redis](@/apps/prismatic-storage-redis.md) -- L2 distributed cache layer
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- Durable PostgreSQL persistence
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Storage operation [metrics](@/glossary/metrics.md)
+
+## Related Agents
+
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures ETS adapter conforms to the PrismaticStorageCore protocol contract
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews ETS table topology and memory management strategies
+- [Elixir Architect](@/agents/elixir-architect.md) -- Validates OTP supervision patterns for ETS table ownership
+
+## Related Capabilities
+
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) -- ETS adapter serves as the universal L1 cache across all platform domains
+- [Quality Gates](@/capabilities/quality-gates.md) -- Contract tests verify adapter protocol compliance before deployment
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Storage operation metrics emitted for performance monitoring

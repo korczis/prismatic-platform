@@ -89,3 +89,15 @@ PrismaticKernel.register(:security_rating_engine, self())
 - [Prismatic Storage Core](@/apps/prismatic-storage-core.md) -- Storage infrastructure managed through Kernel supervision
 - [Prismatic Agents](@/apps/prismatic-agents.md) -- Agent processes supervised by Kernel infrastructure
 - [Prismatic Resilience](@/apps/prismatic-resilience.md) -- Resilience patterns (circuit breakers, bulkheads) coordinated with Kernel
+
+## Related Agents
+
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures Kernel supervision trees follow OTP best practices
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews platform-wide process topology and dependency graphs
+- [Deployment Commander](@/agents/deployment-commander-agent.md) -- Coordinates deployment sequences aligned with Kernel startup ordering
+
+## Related Capabilities
+
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Kernel-driven automatic restart and recovery for failed applications
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- System-level metrics emitted through Kernel health aggregation
+- [Quality Gates](@/capabilities/quality-gates.md) -- Startup health verification gates enforced by Kernel before dependent boot

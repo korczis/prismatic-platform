@@ -174,8 +174,15 @@ end
 
 ## Related Agents
 
-- **monitoring-sentinel** - Automated metric anomaly detection
-- **performance-optimizer** - Identifies performance bottlenecks from telemetry
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages metric-based alerting rules and anomaly detection
+- [CI/CD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces telemetry coverage requirements in CI/CD pipelines
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews telemetry event design and reporter backend topology
+
+## Related Capabilities
+
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Platform-wide observability infrastructure spanning all 90 applications
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Sub-second event processing with multi-backend reporter integration
+- [Quality Gates](@/capabilities/quality-gates.md) -- Quality score monitoring and performance regression detection via telemetry
 
 ## Production Status
 

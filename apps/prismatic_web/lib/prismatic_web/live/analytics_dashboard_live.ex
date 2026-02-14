@@ -220,16 +220,6 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     end
   end
 
-  defp safe_load_tab_data(socket, tab, time_range) do
-    try do
-      load_tab_data(socket, tab, time_range)
-    rescue
-      e ->
-        Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
-        socket
-    end
-  end
-
   defp load_dashboard_data(socket) do
     with {:ok, health} <- AnalyticsEngine.get_platform_health(),
          {:ok, sessions} <- DataAggregator.aggregate_sessions(time_range: socket.assigns.time_range),
@@ -251,6 +241,16 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
         socket
         |> assign(:loading, false)
         |> assign(:error, "Failed to load dashboard data: #{inspect(reason)}")
+    end
+  end
+
+  defp safe_load_tab_data(socket, tab, time_range) do
+    try do
+      load_tab_data(socket, tab, time_range)
+    rescue
+      e ->
+        Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
+        socket
     end
   end
 

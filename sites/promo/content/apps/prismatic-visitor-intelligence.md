@@ -208,9 +208,15 @@ Browser → JS Collector → WebSocket → Collector GenServer
 
 ## Related Agents
 
-- **hawkeye-sentinel** - Real-time visitor threat monitoring
-- **behavioral-analyst** - Visitor pattern analysis
-- **threat-classifier** - Automated threat classification
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages visitor threat alerts with severity-based routing
+- [GitLab Security Specialist](@/agents/gitlab-security-specialist-agent.md) -- Security posture assessment for visitor threat detection validation
+- [DX Brutalist Analyst](@/agents/dx-brutalist-analyst.md) -- Evaluates HAWKEYE dashboard usability and analyst workflow efficiency
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Sub-100ms visitor analysis with live dashboard updates via PubSub
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source threat intelligence fusion from AbuseIPDB, GreyNoise, and Shodan
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Visitor processing metrics and bot detection accuracy monitoring
 
 ## Production Status
 

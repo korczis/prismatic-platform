@@ -92,3 +92,15 @@ PrismaticSignals.emit(%Signal{
 - [Prismatic Storage DuckDB](@/apps/prismatic-storage-duckdb.md) -- Analytical queries over historical signal data
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Pipeline performance [metrics](@/glossary/metrics.md) and throughput monitoring
 - [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) -- Visitor behavior signals from web traffic analysis
+
+## Related Agents
+
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert generation from high-severity signal detections
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures signal-based conclusions carry full provenance chains
+- [GitLab Security Specialist](@/agents/gitlab-security-specialist-agent.md) -- Security signal analysis for threat detection pipeline validation
+
+## Related Capabilities
+
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous signal stream processing with sub-second detection latency
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source signal correlation for complex threat identification
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Signal plurality enforcement requiring multiple independent sources for beliefs

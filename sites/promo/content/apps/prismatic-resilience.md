@@ -218,9 +218,15 @@ Integrates with the [Prismatic Safety](/apps/prismatic-safety/) [Quality Floor G
 
 ## Related Agents
 
-- **[self-healing](@/glossary/self-healing.md)-architect** - Autonomous recovery orchestration
-- **chaos-engineer** - Controlled fault injection campaigns
-- **performance-optimizer** - Resilience configuration tuning
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews circuit breaker, bulkhead, and retry strategy configurations
+- [Deployment Commander](@/agents/deployment-commander-agent.md) -- Coordinates chaos engineering experiments during deployment windows
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures resilience patterns follow OTP supervision and fault tolerance principles
+
+## Related Capabilities
+
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Circuit breaker and fallback chains enabling automatic failure recovery
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Service health monitoring with continuous circuit breaker state tracking
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Resilience metrics emitted for latency, failure rate, and recovery monitoring
 
 ## Production Status
 

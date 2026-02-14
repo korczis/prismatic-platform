@@ -106,3 +106,15 @@ Social media intelligence feeds into [Prismatic Tracking](@/apps/prismatic-track
 - [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal [intelligence fusion](@/glossary/intelligence-fusion.md)
 - [Prismatic Storage KuzuDB](@/apps/prismatic-storage-kuzudb.md) -- Social network graph storage
 - [Prismatic Tracking](@/apps/prismatic-tracking.md) -- Entity change monitoring
+
+## Related Agents
+
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages social media intelligence for competitive analysis and brand monitoring
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alerts from social media mention monitoring and sentiment shifts
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures platform-specific social media adapters follow consistent interface patterns
+
+## Related Capabilities
+
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-platform social intelligence fusion with technical OSINT correlation
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous social media monitoring with real-time keyword alerting
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Source independence weighting for multi-platform intelligence aggregation

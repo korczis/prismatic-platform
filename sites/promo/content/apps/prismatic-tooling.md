@@ -104,3 +104,15 @@ mix git_trees apps
 - [Prismatic Credo](@/apps/prismatic-credo.md) -- Custom Credo checks invoked through [quality gates](@/glossary/quality-gates.md)
 - [Prismatic Core](@/apps/prismatic-core.md) -- Core platform utilities used by tooling implementations
 - [Prismatic Safety](@/apps/prismatic-safety.md) -- Safety constraints on automated healing and evolution actions
+
+## Related Agents
+
+- [CI/CD Guardrails Enforcer](@/agents/cicd-guardrails-enforcer.md) -- Enforces quality gates within the CI/CD pipeline using tooling tasks
+- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes quality metrics produced by tooling mix tasks
+- [DX Brutalist Analyst](@/agents/dx-brutalist-analyst.md) -- Evaluates developer experience with platform tooling and identifies friction
+
+## Related Capabilities
+
+- [Quality Gates](@/capabilities/quality-gates.md) -- Mix tasks implementing the 13-domain quality gate validation pipeline
+- [Regression Tests](@/capabilities/regression-tests.md) -- Test generators producing regression test infrastructure for bug fixes
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Autoheal mix tasks performing automatic quality remediation

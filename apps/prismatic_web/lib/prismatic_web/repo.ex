@@ -50,4 +50,28 @@ defmodule PrismaticWeb.Repo do
   # Raw SQL query operations
   defdelegate query(sql, params \\ [], opts \\ []), to: Prismatic.Repo
   defdelegate query!(sql, params \\ [], opts \\ []), to: Prismatic.Repo
+
+  @doc """
+  Returns the dynamic repository configuration.
+
+  This function provides compatibility with tests that expect dynamic repository
+  functionality. Returns the main Prismatic.Repo as the default repository.
+  """
+  def get_dynamic_repo do
+    Prismatic.Repo
+  end
+
+  @doc """
+  Configures the repository dynamically.
+
+  ## Examples
+
+      iex> PrismaticWeb.Repo.put_dynamic_repo(Prismatic.Repo)
+      :ok
+
+  """
+  def put_dynamic_repo(repo \\ Prismatic.Repo) do
+    Process.put(:prismatic_web_dynamic_repo, repo)
+    :ok
+  end
 end

@@ -220,3 +220,15 @@ Request --> Prompt Template --> Model Selector --> Ollama API --> Response Parse
 - [Prismatic Agents](@/apps/prismatic-agents.md) - Agent runtime with AI capabilities
 - [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
 - [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
+
+## Related Agents
+
+- [Evolution Orchestrator Supreme](@/agents/evolution-orchestrator-supreme.md) -- Drives model selection and quality gate evolution for AI inference
+- [Cross-Pollination Specialist](@/agents/cross-pollination-specialist.md) -- Transfers AI capabilities across code generation, analysis, and extraction domains
+- [ChatGPT Analyze](@/agents/chatgpt-analyze.md) -- AI-assisted analysis patterns adapted for local Ollama inference
+
+## Related Capabilities
+
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- AI outputs treated as signals with provenance tracking and confidence scoring
+- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Multiple model capabilities (code, analysis, extraction) unified in single pipeline
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic cloud fallback when local models are unavailable or fail quality gates
