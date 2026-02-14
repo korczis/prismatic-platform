@@ -29,14 +29,14 @@ defmodule PrismaticWeb.McpLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to all MCP PubSub topics
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:broadcast")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:system")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:blackboard")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:agents")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:chat")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:coordination")
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "mcp:artifacts")
+      # Subscribe to all MCP PubSub topics (defensive - don't crash on PubSub failure)
+      for topic <- ~w(mcp:broadcast mcp:system mcp:blackboard mcp:agents mcp:chat mcp:coordination mcp:artifacts) do
+        try do
+          Phoenix.PubSub.subscribe(Prismatic.PubSub, topic)
+        rescue
+          _ -> :ok
+        end
+      end
 
       # Schedule periodic refresh for metrics
       :timer.send_interval(2_000, self(), :refresh_stats)
@@ -479,8 +479,10 @@ defmodule PrismaticWeb.McpLive do
     frames = Blackboard.list_frames()
 
     Map.new(frames, fn frame ->
-      {:ok, stats} = Blackboard.frame_stats(frame)
-      {frame, stats}
+      case Blackboard.frame_stats(frame) do
+        {:ok, stats} -> {frame, stats}
+        _ -> {frame, %{total: 0}}
+      end
     end)
   rescue
     _ -> %{}
@@ -496,7 +498,7 @@ defmodule PrismaticWeb.McpLive do
   defp total_blackboard_messages(stats) do
     stats
     |> Map.values()
-    |> Enum.map(& &1.total)
+    |> Enum.map(&Map.get(&1, :total, 0))
     |> Enum.sum()
   end
 

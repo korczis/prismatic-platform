@@ -13,8 +13,6 @@ defmodule PrismaticWeb.AgentRegistryLive do
   import PrismaticWeb.CoreComponents
 
   alias PrismaticAgents.Health.Monitor
-  alias PrismaticWeb.Contexts.AgentRegistry
-
   alias PrismaticWeb.Contexts.AgentRegistryCache
 
   # Allow dependency injection for testing - default to cache for performance

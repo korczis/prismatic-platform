@@ -13,7 +13,7 @@ defmodule PrismaticWeb.Commits.CommitsLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, commits, total} = GitLog.list_commits(page: 1, per_page: @per_page)
+    {commits, total} = safe_list_commits(page: 1, per_page: @per_page)
 
     socket =
       socket
@@ -33,8 +33,8 @@ defmodule PrismaticWeb.Commits.CommitsLive do
     page = parse_page(params["page"])
     search = params["search"] || ""
 
-    {:ok, commits, total} =
-      GitLog.list_commits(page: page, per_page: @per_page, search: nillify(search))
+    {commits, total} =
+      safe_list_commits(page: page, per_page: @per_page, search: nillify(search))
 
     socket =
       socket
@@ -265,6 +265,15 @@ defmodule PrismaticWeb.Commits.CommitsLive do
   # ---------------------------------------------------------------------------
   # Helpers
   # ---------------------------------------------------------------------------
+
+  defp safe_list_commits(opts) do
+    case GitLog.list_commits(opts) do
+      {:ok, commits, total} -> {commits, total}
+      {:error, _reason} -> {[], 0}
+    end
+  rescue
+    _ -> {[], 0}
+  end
 
   defp build_path(page, search) when search in [nil, ""] do
     if page == 1, do: ~p"/commits", else: ~p"/commits?page=#{page}"

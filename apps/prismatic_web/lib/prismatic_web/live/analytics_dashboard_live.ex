@@ -47,10 +47,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to real-time analytics updates
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "analytics:platform_health")
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "analytics:anomalies")
-      Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, "analytics:insights")
+      # Subscribe to real-time analytics updates (defensive)
+      for topic <- ~w(analytics:platform_health analytics:anomalies analytics:insights) do
+        try do
+          Phoenix.PubSub.subscribe(PrismaticClaude.PubSub, topic)
+        rescue
+          _ -> :ok
+        end
+      end
 
       # Schedule periodic refresh
       Process.send_after(self(), :refresh_data, @update_interval)
@@ -63,7 +67,8 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       |> assign(:time_range, :last_24h)
       |> assign(:loading, true)
       |> assign(:error, nil)
-      |> load_dashboard_data()
+      |> assign_default_dashboard_data()
+      |> safe_load_dashboard_data()
 
     {:ok, socket}
   end
@@ -71,13 +76,21 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   @impl true
   def handle_params(params, _url, socket) do
     tab = Map.get(params, "tab", "overview")
-    time_range = params |> Map.get("range", "last_24h") |> String.to_existing_atom()
+
+    time_range =
+      case Map.get(params, "range", "last_24h") do
+        r when r in ~w(last_1h last_24h last_7d last_30d) ->
+          String.to_existing_atom(r)
+
+        _ ->
+          :last_24h
+      end
 
     socket =
       socket
       |> assign(:active_tab, tab)
       |> assign(:time_range, time_range)
-      |> load_tab_data(tab, time_range)
+      |> safe_load_tab_data(tab, time_range)
 
     {:noreply, socket}
   end
@@ -89,9 +102,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   @impl true
   def handle_event("change_time_range", %{"range" => range}, socket) do
-    _time_range = String.to_existing_atom(range)
     tab = socket.assigns.active_tab
-
     {:noreply, push_patch(socket, to: ~p"/analytics/dashboard?tab=#{tab}&range=#{range}")}
   end
 
@@ -100,7 +111,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     socket =
       socket
       |> assign(:loading, true)
-      |> load_dashboard_data()
+      |> safe_load_dashboard_data()
 
     {:noreply, socket}
   end
@@ -121,7 +132,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     # Schedule next refresh
     Process.send_after(self(), :refresh_data, @update_interval)
 
-    socket = load_dashboard_data(socket)
+    socket = safe_load_dashboard_data(socket)
 
     {:noreply, socket}
   end
@@ -148,6 +159,77 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
   ## Private Functions
 
+  defp default_platform_health do
+    %{
+      score: 0,
+      status: :unknown,
+      active_sessions: 0,
+      quality_debt_points: 0,
+      agent_utilization: 0.0,
+      resource_usage: %{cpu: 0.0, memory: 0.0, disk: 0.0}
+    }
+  end
+
+  defp default_sessions do
+    %{total_sessions: 0, success_rate: 0.0, total: 0, active: 0, completed: 0, avg_duration_ms: 0}
+  end
+
+  defp default_quality_debt do
+    %{total_qdp: 0, todo_count: 0, credo_violations: 0, quality_score: 0, velocity_daily: 0}
+  end
+
+  defp default_chart_data do
+    %{
+      labels: [],
+      datasets: [%{label: "No Data", data: []}]
+    }
+  end
+
+  defp assign_default_dashboard_data(socket) do
+    socket
+    |> assign(:platform_health, default_platform_health())
+    |> assign(:sessions, default_sessions())
+    |> assign(:agents, [])
+    |> assign(:quality_debt, default_quality_debt())
+    |> assign(:anomalies, [])
+    |> assign(:insights, [])
+    |> assign(:forecast_data, %{metrics: [], predictions: [], confidence_intervals: [], horizon: 7, generated_at: DateTime.truncate(DateTime.utc_now(), :second)})
+    |> assign(:intelligence_report, %{})
+    |> assign(:session_completion_data, default_chart_data())
+    |> assign(:session_duration_data, default_chart_data())
+    |> assign(:quality_trend_data, default_chart_data())
+    |> assign(:violation_types_data, default_chart_data())
+    |> assign(:debt_velocity_data, default_chart_data())
+    |> assign(:performance_forecast_data, default_chart_data())
+    |> assign(:quality_forecast_data, default_chart_data())
+    |> assign(:agent_ranking_data, default_chart_data())
+    |> assign(:anomaly_data, default_chart_data())
+    |> assign(:success_distribution_data, default_chart_data())
+  end
+
+  defp safe_load_dashboard_data(socket) do
+    try do
+      load_dashboard_data(socket)
+    rescue
+      e ->
+        Logger.warning("[AnalyticsDashboard] Failed to load data: #{inspect(e)}")
+
+        socket
+        |> assign(:loading, false)
+        |> assign(:error, "Analytics engine unavailable - showing default data")
+    end
+  end
+
+  defp safe_load_tab_data(socket, tab, time_range) do
+    try do
+      load_tab_data(socket, tab, time_range)
+    rescue
+      e ->
+        Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
+        socket
+    end
+  end
+
   defp load_dashboard_data(socket) do
     with {:ok, health} <- AnalyticsEngine.get_platform_health(),
          {:ok, sessions} <- DataAggregator.aggregate_sessions(time_range: socket.assigns.time_range),
@@ -168,7 +250,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
 
         socket
         |> assign(:loading, false)
-        |> assign(:error, "Failed to load dashboard data")
+        |> assign(:error, "Failed to load dashboard data: #{inspect(reason)}")
     end
   end
 
@@ -528,7 +610,7 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
       <% end %>
       
     <!-- Dashboard Content -->
-      <%= if not @loading and not @error do %>
+      <%= if !@loading and is_nil(@error) do %>
         <!-- Tabs -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <div class="border-b border-white/5">

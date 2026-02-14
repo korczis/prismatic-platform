@@ -22,8 +22,12 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to real-time updates
-      Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_prompt_library")
+      # Subscribe to real-time updates (defensive)
+      try do
+        Phoenix.PubSub.subscribe(Prismatic.PubSub, "llm_prompt_library")
+      rescue
+        _ -> :ok
+      end
     end
 
     socket =
@@ -754,6 +758,10 @@ defmodule PrismaticWeb.LlmPromptLibraryLive do
       offset: params.offset,
       filter: params.filter
     )
+  rescue
+    e ->
+      Logger.warning("[LlmPromptLibrary] Meilisearch unavailable: #{inspect(e)}")
+      {:error, :meilisearch_unavailable}
   end
 
   defp extract_variables(prompt) do
