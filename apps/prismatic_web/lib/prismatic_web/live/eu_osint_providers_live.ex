@@ -72,11 +72,20 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
 
     Logger.info("[FLOWBITE-LLM] Consultation workflow completed - implementing world-class design")
 
-    # Initialize the providers system
-    EuOsintProviders.init()
+    # Initialize the providers system (defensive - don't crash on init failure)
+    try do
+      EuOsintProviders.init()
+    rescue
+      e ->
+        Logger.warning("[FLOWBITE-LLM] EuOsintProviders init failed: #{inspect(e)}")
+    end
 
     # Subscribe to provider updates
-    PubSub.subscribe(Prismatic.PubSub, "eu_osint_providers")
+    try do
+      PubSub.subscribe(Prismatic.PubSub, "eu_osint_providers")
+    rescue
+      _ -> :ok
+    end
 
     # Initialize socket assigns
     socket =
@@ -107,8 +116,8 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:syncing, false)
       |> assign(:sync_progress, nil)
 
-    # Load initial data
-    {:ok, load_providers(socket)}
+    # Load initial data (defensive)
+    {:ok, safe_load_providers(socket)}
   end
 
   @impl true
@@ -139,7 +148,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           socket
           |> assign(:filters, filters)
           |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
-          |> load_providers()
+          |> safe_load_providers()
         else
           socket
         end
@@ -170,7 +179,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           socket
           |> assign(:filters, filters)
           |> assign(:pagination, Map.put(socket.assigns.pagination, :page, page))
-          |> load_providers()
+          |> safe_load_providers()
         else
           socket
         end
@@ -214,7 +223,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       |> assign(:pagination, pagination)
       |> assign(:show_suggestions, false)
       |> assign(:search_suggestions, [])
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -249,7 +258,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       socket
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -281,7 +290,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       socket
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -296,7 +305,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       socket
       |> assign(:filters, %{})
       |> assign(:pagination, pagination)
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(%{}, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -318,7 +327,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     socket =
       socket
       |> assign(:pagination, pagination)
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(socket.assigns.filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -372,7 +381,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
       socket
       |> assign(:filters, filters)
       |> assign(:pagination, pagination)
-      |> load_providers()
+      |> safe_load_providers()
       |> push_patch(to: build_path(filters, pagination, socket.assigns.view_mode))
 
     {:noreply, socket}
@@ -457,7 +466,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
           socket
           |> assign(:testing_provider_id, nil)
           # Refresh to show updated test results
-          |> load_providers()
+          |> safe_load_providers()
 
         {:noreply, socket}
 
@@ -506,7 +515,7 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
         socket
         |> assign(:syncing, false)
         |> assign(:sync_progress, nil)
-        |> load_providers()
+        |> safe_load_providers()
         |> put_flash(:info, "Sync completed successfully")
 
       {:noreply, socket}
@@ -784,6 +793,23 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
     {:noreply, socket}
   end
 
+  defp safe_load_providers(socket) do
+    try do
+      load_providers(socket)
+    rescue
+      e ->
+        Logger.warning("[EuOsintProviders] Failed to load providers: #{inspect(e)}")
+
+        socket
+        |> assign(:providers, [])
+        |> assign(:total_count, 0)
+        |> assign(:total_pages, 0)
+        |> assign(:metrics, %{})
+        |> assign(:providers_meta, %{})
+        |> assign(:loading, false)
+    end
+  end
+
   defp load_providers(socket) do
     start_time = System.monotonic_time()
 
@@ -796,8 +822,13 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
            per_page: socket.assigns.pagination.per_page
          ) do
       {:ok, result} ->
-        # Load aggregate metrics
-        metrics = EuOsintProviders.get_aggregate_metrics(socket.assigns.filters)
+        # Load aggregate metrics (defensive)
+        metrics =
+          try do
+            EuOsintProviders.get_aggregate_metrics(socket.assigns.filters)
+          rescue
+            _ -> %{}
+          end
 
         # Emit telemetry
         duration = System.monotonic_time() - start_time

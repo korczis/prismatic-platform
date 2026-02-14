@@ -15,8 +15,10 @@ defmodule PrismaticWeb.AgentRegistryLive do
   alias PrismaticAgents.Health.Monitor
   alias PrismaticWeb.Contexts.AgentRegistry
 
-  # Allow dependency injection for testing
-  @agent_registry Application.compile_env(:prismatic_web, :agent_registry, AgentRegistry)
+  alias PrismaticWeb.Contexts.AgentRegistryCache
+
+  # Allow dependency injection for testing - default to cache for performance
+  @agent_registry Application.compile_env(:prismatic_web, :agent_registry, AgentRegistryCache)
 
   @impl true
   @spec mount(term(), term(), term()) :: term()
@@ -34,9 +36,16 @@ defmodule PrismaticWeb.AgentRegistryLive do
       schedule_performance_update()
     end
 
-    # Load initial performance data
-    performance_data = load_performance_data(agents)
-    health_data = load_health_data()
+    # Defer expensive performance/health data to connected socket only (250ms page load budget)
+    performance_data =
+      if connected?(socket),
+        do: load_performance_data(agents),
+        else: %{orchestrator: %{}, health: %{}, agents: [], summary: %{total_tasks: 0, success_rate: 0.0, avg_execution_time: 0, active_agents: 0}}
+
+    health_data =
+      if connected?(socket),
+        do: load_health_data(),
+        else: %{overall_status: :unknown, total_agents: 0, healthy: 0, degraded: 0, unhealthy: 0, stale: 0}
 
     # Emit telemetry event for mount
     :telemetry.execute(

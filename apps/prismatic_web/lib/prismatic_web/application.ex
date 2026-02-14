@@ -183,6 +183,8 @@ defmodule PrismaticWeb.Application do
               PrismaticWeb.Leads.LeadStore,
               # Golden Path Analytics - Business intelligence for core product demo flow
               PrismaticWeb.Analytics.GoldenPathAnalytics,
+              # Agent Registry Cache - ETS-backed cache for /agents page performance (<50ms vs 535ms)
+              PrismaticWeb.Contexts.AgentRegistryCache,
               # Agent Execution History - ETS-backed store for DD agent run history
               PrismaticWeb.Contexts.AgentExecutionHistory,
               # Agent Workflow Executor - Orchestrates multi-agent DD workflows
