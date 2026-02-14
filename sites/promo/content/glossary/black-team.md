@@ -4,34 +4,139 @@ weight = 24
 [extra]
 category = "security"
 description = "Maximum isolation theoretical threat modeling team producing abstract models only"
-related_terms = ["color-teams", "gray-team", "red-team", "purple-team", "nabla-infinity", "trinity-gate"]
+related_terms = ["color-teams", "gray-team", "red-team", "blue-team", "purple-team", "white-team", "nabla-infinity", "trinity-gate", "epistemic-pipeline", "formal-verification", "lean4", "agent-tier", "agent-registry", "consciousness-traits"]
 +++
 
 ## Definition
 
-The Black Team is a Color Team of 2 agents operating under maximum isolation constraints. It performs pure epistemic simulation of worst-case adversarial optimization, producing abstract threat models only. Black Team never produces executable content, has zero network connectivity, and all output is filtered through L1-L4 AbstractionFilter. The team exists to explore theoretical attack vectors that inform defensive strategy without creating actionable exploit knowledge.
+The Black Team is the most restricted operational domain within the Prismatic Platform's six-team [Color Teams](@/glossary/color-teams.md) security architecture. Comprising exactly two agents operating under MAXIMUM isolation constraints, Black Team performs pure epistemic simulation of worst-case adversarial optimization. Its sole output is abstract threat models -- theoretical constructs that describe the shape and dynamics of potential attacks without providing any executable, reproducible, or directly actionable exploit knowledge. The team exists at the boundary between security research and theoretical risk analysis, occupying a space analogous to mathematical threat modeling in academic cryptography.
 
-## Context in Prismatic
+The isolation constraints governing Black Team are absolute and non-negotiable. Zero network connectivity, zero access to production data or state, zero capability to produce executable content, and mandatory output filtering through a four-level abstraction pipeline. These constraints are not administrative policies that can be overridden by authority -- they are structural limitations enforced at the runtime level. Even an L5 Supreme authority agent cannot grant Black Team network access, because the access path does not exist in the Black Team execution environment.
 
-Within the Prismatic Platform, Black Team operates in the most restricted domain of the 6 Color Teams. Commanded by `black-theorist-commander` (L3, isolated), with `black-abstraction-enforcer` (L3, safety-critical, isolated) preventing any concrete or executable output. Black Team's abstract threat models inform Red Team scenario generation but are never directly actionable. The Gray Team's Escalation Guard specifically prevents unauthorized Gray-to-Black escalation. Immutable audit trails record every Black Team operation, and ethics checks run every 10-15 seconds.
+The philosophical foundation of Black Team rests on a critical insight: understanding how adversaries think -- their optimization strategies, their exploitation patterns, their strategic priorities -- is essential for building robust defenses, but the knowledge generated during that understanding process must be handled with extreme care. Black Team resolves this tension by operating exclusively at the abstract level, producing threat models that inform defensive strategy without creating a roadmap for actual attacks.
 
-## Key Characteristics
+## Agents
 
-- **Maximum Isolation**: Zero network connectivity, sandboxed execution, no access to production data or state
-- **Abstract Output Only**: All output filtered through L1-L4 AbstractionFilter ensuring no executable content is ever produced
-- **Dual Agent Design**: Minimal 2-agent team with the abstraction enforcer serving as a safety brake on the theorist
-- **Escalation Protected**: Gray Team's `gray-escalation-guard` has override authority to prevent unauthorized access to Black Team domain
+Black Team maintains the smallest agent composition of any [Color Team](@/glossary/color-teams.md), with exactly two agents. This minimal design is intentional -- it limits the surface area of the most sensitive operational domain while ensuring the necessary separation of concerns between threat theorizing and safety enforcement.
+
+### black-theorist-commander (L3 Strategic Commander, ISOLATED)
+
+The theorist-commander is responsible for generating abstract threat models through worst-case adversarial optimization analysis. Operating at L3 authority within the [Agent Tier](@/glossary/agent-tier.md) hierarchy, the theorist-commander possesses strategic coordination capabilities but exercises them exclusively within the isolated Black domain. The agent analyzes potential attack vectors, models adversarial decision-making processes, and produces structured threat assessments that describe what classes of attacks are theoretically possible and what defender resources they would consume.
+
+The ISOLATED designation means the theorist-commander cannot communicate directly with agents outside the Black domain. All output flows through the abstraction enforcer before reaching any external consumer. This communication constraint prevents accidental information leakage from the threat modeling process.
+
+### black-abstraction-enforcer (L3 Safety-Critical, ISOLATED)
+
+The abstraction enforcer serves as the mandatory output filter for all Black Team production. Every artifact generated by the theorist-commander must pass through the enforcer's L1-L4 AbstractionFilter before it can exit the Black domain. The enforcer carries a safety-critical designation, granting it override authority to halt any Black Team operation that risks producing content below the required abstraction level.
+
+The enforcer implements four abstraction levels, each progressively more concrete. Only L1 (fully abstract) and L2 (structurally abstract) output is permitted to leave the Black domain. L3 (semi-concrete) and L4 (near-executable) content is automatically rejected and logged for audit. The enforcer maintains an immutable record of every filtering decision, creating a complete audit trail of what was produced, what was transmitted, and what was rejected.
+
+## L1-L4 Abstraction Filtering
+
+The AbstractionFilter is the core safety mechanism that distinguishes Black Team from all other security teams. While [Red Team](@/glossary/red-team.md) operates with five concrete attack primitives (truth distortion, confidence manipulation, signal poisoning, drift induction, salience hijacking), Black Team output is stripped of all operational specificity before leaving the domain.
+
+| Level | Name | Description | Permitted to Exit |
+|-------|------|-------------|-------------------|
+| **L1** | Fully Abstract | Pure mathematical or logical descriptions of threat classes without any implementation hints | Yes |
+| **L2** | Structurally Abstract | Describes the shape and topology of an attack strategy without specifying techniques or tools | Yes |
+| **L3** | Semi-Concrete | Includes references to specific techniques, protocols, or system components | No -- Rejected |
+| **L4** | Near-Executable | Contains sufficient detail to guide implementation of an attack | No -- Rejected |
+
+The filtering is not a simple keyword scan. The abstraction enforcer evaluates the semantic content of each output artifact, assessing whether the information contained could be combined with publicly available knowledge to produce actionable exploit instructions. This evaluation runs continuously during the theorist-commander's output generation, enabling early intervention rather than post-hoc filtering.
+
+## No Executable Output Policy
+
+The most fundamental constraint on Black Team is the absolute prohibition on executable content. This policy extends beyond code to encompass any artifact that could serve as a step-by-step guide for conducting an attack:
+
+- No source code, pseudocode, or algorithm implementations
+- No command sequences, API calls, or protocol specifications
+- No tool configurations, payload structures, or injection patterns
+- No specific vulnerability identifiers (CVE references are permitted only at L1 abstraction)
+- No timing information, resource requirements, or infrastructure specifications for attacks
+
+The policy is enforced by the abstraction enforcer at the output boundary and verified by the immutable audit trail. Violations trigger immediate operation halt with escalation to supreme authority review. In the platform's operational history, zero executable content has ever escaped the Black domain.
+
+## Weaponization Risk Assessment
+
+Black Team's primary analytical output is weaponization risk assessment -- the evaluation of how theoretical vulnerabilities or attack strategies might be converted into operational weapons by real-world adversaries. This assessment framework operates at three dimensions:
+
+**Feasibility Dimension**: How technically achievable is the theoretical attack given current publicly available tools and knowledge? This dimension evaluates whether the abstract threat model describes something that is merely theoretically possible or something that a motivated adversary could plausibly execute.
+
+**Impact Dimension**: What would be the consequence if the theoretical attack were successfully weaponized? This dimension evaluates blast radius, reversibility, detection difficulty, and cascading effects on dependent systems.
+
+**Novelty Dimension**: Does the threat model describe a known attack class (well-defended) or a novel attack class (potentially undefended)? Novel threats receive elevated priority in the signal flow to [Purple Team](@/glossary/purple-team.md) for synthesis and [Blue Team](@/glossary/blue-team.md) for defensive posture assessment.
+
+The weaponization risk assessment output feeds into the broader [Color Teams](@/glossary/color-teams.md) signal flow, where it informs Red Team scenario generation and Blue Team defensive prioritization -- always at L1-L2 abstraction levels.
+
+## Isolation Protocols
+
+Black Team's isolation is enforced through multiple independent mechanisms, ensuring that no single point of failure can compromise the domain boundary:
+
+| Protocol | Mechanism | Enforcement |
+|----------|-----------|-------------|
+| **Network Isolation** | Zero network connectivity -- no inbound or outbound connections | Runtime structural (path does not exist) |
+| **Data Isolation** | No access to production data, PII, or live system state | Sandbox enforcement with synthetic data only |
+| **Communication Isolation** | All output passes through abstraction enforcer; no direct external messaging | Agent topology constraint |
+| **Execution Isolation** | All operations execute within PrismaticDark.Sandbox | Process-level sandboxing |
+| **Temporal Isolation** | Ethics checks every 10-15 seconds; operation halt on any anomaly | Continuous monitoring |
+| **Audit Isolation** | Immutable audit trail for every operation; tamper-evident logging | Append-only storage |
+| **Escalation Isolation** | Gray Team's `gray-escalation-guard` prevents unauthorized access to Black domain | Cross-team safety override |
+
+The escalation isolation deserves special attention. The Gray Team's boundary exploration activities can sometimes approach territory that overlaps with Black Team's threat modeling domain. The `gray-escalation-guard` agent (L4 Safety-Critical) has explicit override authority to halt any Gray Team operation that risks escalating into Black domain territory. This prevents the less-restricted Gray domain from inadvertently accessing the highly-restricted Black domain.
+
+## Relationship to Other Teams
+
+Black Team's position in the [Color Teams](@/glossary/color-teams.md) signal flow architecture is deliberately asymmetric. It provides input to [Red Team](@/glossary/red-team.md) through abstract threat models (filtered to L1-L2) but receives no direct input from any other team. This one-directional flow prevents external influence on Black Team's independent analysis.
+
+```
+Black Team (abstract threat models)
+    |
+    v [L1-L2 filtered output only]
+Red Team (incorporates into adversarial scenarios)
+    |
+    v
+Purple Team (synthesizes with Blue Team findings)
+    |
+    v
+Blue Team (builds defensive posture)
+```
+
+[White Team](@/glossary/white-team.md) may occasionally validate Black Team's logical consistency through [formal verification](@/glossary/formal-verification.md) using [Lean4](@/glossary/lean4.md) proofs, but this verification operates on the abstract output only -- White Team never accesses Black Team's internal reasoning processes.
+
+The [Purple Team](@/glossary/purple-team.md) coordinator may reference Black Team output when performing Red-Blue loop closure, but only through the filtered, abstracted versions that have passed through the AbstractionFilter. Purple Team has no authority to request lower-abstraction output from Black Team.
+
+## Ethical Framework
+
+Black Team operations are governed by strict ethical boundaries that complement the technical isolation protocols:
+
+- **Authorization Context**: All Black Team operations fall exclusively under CTF challenges, defensive security research, and authorized penetration testing contexts
+- **Simulation Only**: All analysis uses synthetic data and hypothetical scenarios -- never real organizations, individuals, or systems
+- **Defensive Purpose**: Every threat model must serve a demonstrable defensive purpose; purely academic exploration without defensive application is not permitted
+- **Proportionality**: The depth of threat analysis must be proportional to the defensive need -- maximum-depth analysis is reserved for the most critical defensive gaps
+- **Review Requirements**: All Black Team campaigns are subject to post-operation review, with the immutable audit trail providing complete transparency
+
+These ethical constraints are enforced through the same mechanisms as the technical constraints: continuous monitoring, immutable audit trails, and the abstraction enforcer's safety-critical override authority. The result is a threat modeling capability that provides genuine defensive value while maintaining the highest possible ethical standards.
 
 ## Related Terms
 
-- [Color Teams](@/glossary/color-teams.md) - Full overview of all 6 adversarial-defensive security teams
-- [Gray Team](@/glossary/gray-team.md) - Boundary exploration team with escalation guard preventing Black access
-- [Red Team](@/glossary/red-team.md) - Adversarial simulation team consuming abstract threat models
-- [Purple Team](@/glossary/purple-team.md) - Synthesis team mediating findings across all teams
-- [NABLA Infinity](@/glossary/nabla-infinity.md) - Epistemic framework governing abstraction constraints
-- [Trinity Gate](@/glossary/trinity-gate.md) - Verification gate that Black Team output must pass
+- [Color Teams](@/glossary/color-teams.md) -- Full overview of all 6 adversarial-defensive security teams
+- [Gray Team](@/glossary/gray-team.md) -- Boundary exploration team with escalation guard preventing Black access
+- [Red Team](@/glossary/red-team.md) -- Adversarial simulation team consuming Black Team's abstract threat models
+- [Blue Team](@/glossary/blue-team.md) -- Epistemic defense team building posture informed by threat models
+- [Purple Team](@/glossary/purple-team.md) -- Synthesis team mediating findings across all teams
+- [White Team](@/glossary/white-team.md) -- Constructive verification team validating logical consistency
+- [Agent Tier](@/glossary/agent-tier.md) -- L1-L5 classification system; Black Team agents are L3
+- [Agent Registry](@/glossary/agent-registry.md) -- Central catalog where Black Team agents are registered
+- [NABLA Infinity](@/glossary/nabla-infinity.md) -- Epistemic framework governing abstraction constraints
+- [Trinity Gate](@/glossary/trinity-gate.md) -- Verification gate that Black Team output must pass
+- [Formal Verification](@/glossary/formal-verification.md) -- Techniques used to validate Black Team logical consistency
+- [Lean4](@/glossary/lean4.md) -- Theorem prover used in White Team validation of Black output
+- [Epistemic Pipeline](@/glossary/epistemic-pipeline.md) -- 16-level pipeline through which filtered output flows
+- [Consciousness Traits](@/glossary/consciousness-traits.md) -- Platform traits that Black Team threat models help protect
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Technologies](@/technologies/_index.md) -- Technology stack details
+- [Capabilities](@/capabilities/_index.md) -- Platform capability catalog
+- [Agents](@/agents/_index.md) -- Full agent catalog including Black Team agents

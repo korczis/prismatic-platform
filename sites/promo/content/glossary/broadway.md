@@ -9,28 +9,245 @@ related_terms = ["genstage", "backpressure", "otp"]
 
 ## Definition
 
-Broadway is an Elixir library for building concurrent, multi-stage data ingestion and processing pipelines. Built on top of GenStage, it provides automatic batching, graceful shutdown, back-pressure management, and built-in fault tolerance. Broadway abstracts the complexity of concurrent data processing into a declarative pipeline definition.
+Broadway is an Elixir library for building concurrent, multi-stage data ingestion and processing pipelines with built-in fault tolerance, automatic batching, graceful shutdown, and demand-driven [backpressure](@/glossary/backpressure.md). Created by the team at Dashbit (including Jose Valim, the creator of Elixir), Broadway abstracts the complexity of concurrent data processing into a declarative pipeline definition, allowing developers to focus on business logic while the framework handles concurrency management, failure recovery, and throughput optimization.
 
-Broadway pipelines consist of producers (data sources), processors (transformation logic), and batchers (output grouping), all managed with automatic concurrency control.
+Broadway builds on top of [GenStage](@/glossary/genstage.md), the lower-level producer-consumer library, but provides a significantly higher-level API. Where GenStage requires manual management of demand, dispatcher configuration, and subscription setup, Broadway encapsulates these concerns into a single `use Broadway` declaration with a configuration DSL. The result is that teams can build production-grade data pipelines -- complete with batching, rate limiting, and dead-letter queues -- in under 100 lines of code.
+
+The library follows a three-stage architecture: producers emit messages from external sources (message queues, databases, APIs), processors transform messages individually with configurable concurrency, and batchers group processed messages for efficient bulk output operations. Each stage runs as a supervised [BEAM](@/glossary/beam.md) process, meaning individual failures are isolated and automatically recovered without affecting the rest of the pipeline.
+
+## Architecture
+
+Broadway pipelines are defined declaratively and consist of three cooperating stages:
+
+```
+External Source (SQS, Kafka, RabbitMQ, custom)
+        |
+        v
+  +-----------+
+  | Producers  |  Fetch messages from external sources
+  +-----------+
+        |
+        v  (demand-driven backpressure)
+  +-----------+
+  | Processors |  Transform messages (configurable concurrency)
+  +-----------+
+        |
+        v  (partitioned by batcher key)
+  +-----------+
+  | Batchers   |  Group messages for bulk operations
+  +-----------+
+        |
+        v
+  +-----------+
+  | Batch      |  Execute bulk operations (DB insert, API call, file write)
+  | Handlers   |
+  +-----------+
+        |
+        v
+  Acknowledgment (success/failure reported to producer)
+```
+
+### Stage Responsibilities
+
+| Stage | Process Count | Responsibility |
+|-------|--------------|---------------|
+| **Producer** | 1+ (configurable) | Fetches messages from external sources, manages acknowledgments |
+| **Processor** | N (configurable concurrency) | Per-message transformation, validation, enrichment |
+| **Batcher** | 1 per batcher key | Collects processed messages into size/time-bounded batches |
+| **Batch Handler** | N (configurable concurrency) | Executes bulk operations on collected batches |
+
+## Defining a Broadway Pipeline
+
+A complete Broadway pipeline is defined in a single module:
+
+```elixir
+defmodule PrismaticPerimeter.Pipeline.AssetDiscovery do
+  use Broadway
+
+  alias Broadway.Message
+
+  @impl true
+  def start_link(opts) do
+    Broadway.start_link(__MODULE__,
+      name: __MODULE__,
+      producer: [
+        module: {PrismaticPerimeter.Producer.ScanQueue, []},
+        concurrency: 2,
+        transformer: {__MODULE__, :transform, []}
+      ],
+      processors: [
+        default: [
+          concurrency: 10,
+          min_demand: 5,
+          max_demand: 20
+        ]
+      ],
+      batchers: [
+        assets: [
+          concurrency: 3,
+          batch_size: 50,
+          batch_timeout: 5_000
+        ],
+        vulnerabilities: [
+          concurrency: 2,
+          batch_size: 25,
+          batch_timeout: 10_000
+        ]
+      ]
+    )
+  end
+
+  @impl true
+  def handle_message(:default, %Message{data: scan_result} = message, _context) do
+    case PrismaticPerimeter.Enricher.enrich(scan_result) do
+      {:ok, enriched} ->
+        message
+        |> Message.update_data(fn _ -> enriched end)
+        |> Message.put_batcher(determine_batcher(enriched))
+
+      {:error, reason} ->
+        Message.failed(message, reason)
+    end
+  end
+
+  @impl true
+  def handle_batch(:assets, messages, _batch_info, _context) do
+    assets = Enum.map(messages, & &1.data)
+    PrismaticPerimeter.Storage.bulk_upsert_assets(assets)
+    messages
+  end
+
+  @impl true
+  def handle_batch(:vulnerabilities, messages, _batch_info, _context) do
+    vulns = Enum.map(messages, & &1.data)
+    PrismaticPerimeter.Storage.bulk_insert_vulnerabilities(vulns)
+    Phoenix.PubSub.broadcast(Prismatic.PubSub, "perimeter:updates", {:vulnerabilities_found, length(vulns)})
+    messages
+  end
+
+  defp determine_batcher(%{type: :vulnerability}), do: :vulnerabilities
+  defp determine_batcher(_), do: :assets
+end
+```
+
+## Backpressure and Flow Control
+
+Broadway inherits GenStage's demand-driven [backpressure](@/glossary/backpressure.md) model, ensuring that no stage in the pipeline can overwhelm downstream stages. The flow control works as follows:
+
+| Mechanism | Behavior |
+|-----------|----------|
+| **Demand propagation** | Processors request messages from producers only when they have capacity |
+| **min_demand / max_demand** | Configure how many messages processors request at a time |
+| **batch_size** | Maximum messages accumulated before triggering a batch handler |
+| **batch_timeout** | Maximum time to wait before flushing an incomplete batch |
+| **Producer rate limiting** | Producers can enforce global rate limits across all processor instances |
+
+```elixir
+# Rate limiting: limit the entire pipeline to 1000 messages per second
+producer: [
+  module: {MyProducer, []},
+  rate_limiting: [
+    allowed_messages: 1000,
+    interval: 1_000  # milliseconds
+  ]
+]
+```
+
+This backpressure model prevents the common failure mode in naive pipeline architectures where a fast producer overwhelms slow consumers, leading to unbounded memory growth and eventual system crash.
+
+## Acknowledgment and Failure Handling
+
+Broadway's acknowledgment system provides exactly-once processing semantics (or at-least-once, depending on the producer configuration). When a message is successfully processed and batched, Broadway acknowledges it to the producer; when a message fails, it can be retried, dead-lettered, or reported:
+
+```elixir
+@impl true
+def handle_failed(messages, _context) do
+  # Called for all messages that failed during processing
+  Enum.each(messages, fn message ->
+    Logger.error("Failed to process message: #{inspect(message.data)}, reason: #{inspect(message.status)}")
+    PrismaticPerimeter.DeadLetter.store(message.data, message.status)
+  end)
+
+  messages
+end
+```
+
+| Failure Scenario | Broadway Response |
+|-----------------|-------------------|
+| **Processor exception** | Message marked as failed, `handle_failed/2` called |
+| **Batch handler exception** | All messages in batch marked as failed |
+| **Producer crash** | Supervisor restarts producer, processing resumes |
+| **Processor crash** | Supervisor restarts processor, in-flight message re-dispatched |
+| **Graceful shutdown** | All in-flight messages processed before termination |
+
+## Available Producers
+
+Broadway supports multiple message sources through its producer ecosystem:
+
+| Producer | Source | Package |
+|----------|--------|---------|
+| **BroadwaySQS** | Amazon SQS | `broadway_sqs` |
+| **BroadwayKafka** | Apache Kafka | `broadway_kafka` |
+| **BroadwayRabbitMQ** | RabbitMQ | `broadway_rabbitmq` |
+| **BroadwayRedis** | Redis Streams | `off_broadway_redis` |
+| **Custom** | Any data source | Implement `Broadway.Producer` behaviour |
+
+The Prismatic Platform uses custom producers for its OSINT feed ingestion, security scan queue processing, and asset discovery pipelines, implementing the `Broadway.Producer` [behaviour](@/glossary/behaviour.md) to integrate with platform-specific data sources.
+
+## Graceful Shutdown
+
+Broadway implements graceful shutdown by default, ensuring that in-flight messages are fully processed before the pipeline terminates. This is critical for data integrity:
+
+1. Broadway stops accepting new messages from producers
+2. All messages currently in processor stages complete processing
+3. All pending batches are flushed and processed by batch handlers
+4. Acknowledgments are sent for all completed messages
+5. The pipeline terminates cleanly
+
+This behavior integrates with [OTP](@/glossary/otp.md) supervision -- when a [supervisor](@/glossary/supervisor.md) shuts down a Broadway pipeline (during deployment, for example), data integrity is preserved.
 
 ## Context in Prismatic
 
-The Prismatic Platform uses Broadway for high-throughput data processing scenarios including OSINT feed ingestion, security event processing, and bulk asset discovery in the Perimeter module. Broadway's back-pressure mechanisms integrate naturally with the platform's GenStage infrastructure and OTP supervision patterns.
+The Prismatic Platform uses Broadway for high-throughput data processing scenarios across multiple domains:
 
-## Key Characteristics
+| Pipeline | Producer Source | Processors | Batchers | Use Case |
+|----------|----------------|------------|----------|----------|
+| **Asset Discovery** | Scan queue | 10 concurrent | assets, vulnerabilities | Perimeter EASM asset processing |
+| **OSINT Feed Ingestion** | External OSINT feeds | 8 concurrent | intelligence, alerts | Security intelligence aggregation |
+| **Security Event Processing** | Event stream | 5 concurrent | events, notifications | Real-time security monitoring |
+| **Agent Telemetry** | Agent message bus | 4 concurrent | metrics, logs | Agent performance tracking |
 
-- **Automatic Batching**: Groups messages for efficient bulk processing
-- **Back-Pressure**: Prevents pipeline overload through GenStage demand
-- **Fault Tolerance**: Failed messages are retried or dead-lettered automatically
-- **Concurrency Control**: Configurable processor and batcher concurrency
+Broadway's backpressure mechanisms integrate naturally with the platform's [GenStage](@/glossary/genstage.md) infrastructure and [OTP](@/glossary/otp.md) supervision patterns. Each Broadway pipeline runs under its own supervisor, isolated from other platform components.
+
+## Monitoring and Telemetry
+
+Broadway emits telemetry events at every stage of pipeline processing, enabling comprehensive [observability](@/glossary/observability.md):
+
+| Event | Measurements | Use Case |
+|-------|-------------|----------|
+| `[:broadway, :processor, :start]` | `system_time` | Track processing start |
+| `[:broadway, :processor, :stop]` | `duration` | Measure per-message processing time |
+| `[:broadway, :batcher, :start]` | `system_time` | Track batch formation |
+| `[:broadway, :batch_processor, :stop]` | `duration` | Measure batch processing time |
+| `[:broadway, :processor, :message, :exception]` | `duration` | Track processing failures |
 
 ## Related Terms
 
 - [GenStage](@/glossary/genstage.md) - Foundation library Broadway builds upon
-- [Backpressure](@/glossary/backpressure.md) - Flow control mechanism
+- [Backpressure](@/glossary/backpressure.md) - Flow control mechanism preventing pipeline overload
 - [OTP](@/glossary/otp.md) - Framework providing supervision for Broadway processes
+- [BEAM](@/glossary/beam.md) - Virtual machine running Broadway's concurrent processes
+- [Supervisor](@/glossary/supervisor.md) - Manages Broadway pipeline lifecycle and fault recovery
+- [Data Pipeline](@/glossary/data-pipeline.md) - General pattern Broadway implements
+- [Stream Processing](@/glossary/stream-processing.md) - Real-time data processing paradigm
+- [Behaviour](@/glossary/behaviour.md) - Interface pattern used by Broadway producers
+- [PubSub](@/glossary/pubsub.md) - Event broadcasting from batch handlers
+- [Observability](@/glossary/observability.md) - Telemetry-based pipeline monitoring
+- [EASM](@/glossary/easm.md) - Attack surface management using Broadway pipelines
 
 ## See Also
 
 - [Architecture](@/architecture/_index.md) - Platform architecture
 - [Technologies](@/technologies/_index.md) - Technology stack
+- [Fault Tolerance](@/glossary/fault-tolerance.md) - Reliability through supervision and acknowledgment
+- [Rate Limiting](@/glossary/rate-limiting.md) - Throughput control in Broadway pipelines

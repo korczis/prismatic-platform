@@ -4,31 +4,184 @@ weight = 35
 [extra]
 category = "quality"
 description = "Logging practice using machine-parseable formats with consistent key-value metadata"
-related_terms = ["observability", "telemetry", "distributed-tracing", "metrics", "zero-warning-policy"]
+related_terms = ["observability", "distributed-tracing", "metrics", "structured-logging"]
 +++
 
 ## Definition
 
-Structured logging is the practice of emitting log entries as machine-parseable data structures (typically JSON) with consistent key-value fields rather than free-form text strings. Structured logs enable automated analysis, filtering, aggregation, and alerting by log management systems. Each entry includes standardized metadata such as timestamp, severity level, correlation IDs, and context-specific fields.
+Structured logging is the practice of emitting log entries as machine-parseable data structures -- typically JSON objects or key-value pairs -- with consistent, typed fields rather than free-form text strings. Each log entry contains standardized metadata (timestamp, severity level, source module, correlation IDs) alongside event-specific fields, enabling automated analysis, filtering, aggregation, and alerting by log management systems without the need for fragile regular expression parsing.
+
+The distinction between structured and unstructured logging is fundamental to operational capability at scale. An unstructured log entry like `"User alice logged in from 192.168.1.1 at 2026-02-14T10:30:00Z"` contains all the relevant information but requires custom parsing logic to extract individual fields. A structured equivalent like `{"event": "user_login", "user": "alice", "ip": "192.168.1.1", "timestamp": "2026-02-14T10:30:00Z"}` makes every field directly queryable, filterable, and aggregatable without any parsing. This difference becomes critical when processing millions of log entries per hour across dozens of services.
+
+Structured logging also enforces discipline in what gets logged and how. By defining explicit schemas for log entries, teams establish contracts about what information is available for debugging and monitoring. Fields like `request_id`, `session_id`, and `trace_id` become standard metadata that can be used to correlate events across process boundaries, nodes, and services -- bridging the gap between logging and [distributed tracing](@/glossary/distributed-tracing.md).
+
+## Log Structure Anatomy
+
+A well-structured log entry in an Elixir application contains several layers of information:
+
+| Field Category | Examples | Purpose |
+|---------------|----------|---------|
+| **Timestamp** | `timestamp`, `utc_time` | When the event occurred (microsecond precision) |
+| **Severity** | `level` (debug, info, warning, error) | Event importance for filtering and alerting |
+| **Source** | `module`, `function`, `line` | Where in the code the event originated |
+| **Correlation** | `request_id`, `session_id`, `trace_id` | Linking related events across boundaries |
+| **Domain** | `agent_name`, `domain`, `quality_score` | Business context for the event |
+| **Event** | `event`, `action`, `status` | What happened |
+| **Payload** | `params`, `result`, `error` | Event-specific data |
+
+## Elixir Logger Configuration
+
+Elixir's built-in Logger supports structured metadata natively:
+
+```elixir
+# Application-level Logger configuration
+config :logger, :console,
+  format: {LogFormatter, :format},
+  metadata: [:request_id, :session_id, :agent_name, :domain, :trace_id]
+
+# Custom JSON formatter for structured output
+defmodule LogFormatter do
+  @spec format(Logger.level(), Logger.message(), Logger.Formatter.time(), keyword()) ::
+          IO.chardata()
+  def format(level, message, timestamp, metadata) do
+    entry = %{
+      timestamp: format_timestamp(timestamp),
+      level: level,
+      message: IO.chardata_to_string(message),
+      module: Keyword.get(metadata, :module),
+      function: Keyword.get(metadata, :function),
+      line: Keyword.get(metadata, :line),
+      request_id: Keyword.get(metadata, :request_id),
+      session_id: Keyword.get(metadata, :session_id),
+      agent_name: Keyword.get(metadata, :agent_name),
+      node: node()
+    }
+
+    [Jason.encode_to_iodata!(entry), "\n"]
+  rescue
+    _ -> [inspect({level, message, metadata}), "\n"]
+  end
+end
+```
+
+### Setting Metadata in Context
+
+```elixir
+defmodule AgentExecutor do
+  require Logger
+
+  def execute(agent_spec) do
+    # Set metadata that persists for all log calls in this process
+    Logger.metadata(
+      agent_name: agent_spec.name,
+      agent_tier: agent_spec.tier,
+      session_id: agent_spec.session_id
+    )
+
+    Logger.info("Agent execution started",
+      task: agent_spec.task,
+      priority: agent_spec.priority
+    )
+
+    case run_agent(agent_spec) do
+      {:ok, result} ->
+        Logger.info("Agent execution completed",
+          duration_ms: result.duration_ms,
+          findings_count: length(result.findings)
+        )
+        {:ok, result}
+
+      {:error, reason} ->
+        Logger.error("Agent execution failed",
+          error: inspect(reason),
+          retry_count: agent_spec.retry_count
+        )
+        {:error, reason}
+    end
+  end
+end
+```
+
+## Log Levels and Usage Guidelines
+
+| Level | Purpose | Examples | Alerting |
+|-------|---------|----------|----------|
+| **`:debug`** | Detailed diagnostic information | Function entry/exit, variable values, query plans | Never |
+| **`:info`** | Normal operational events | Agent started, scan completed, user logged in | Optional dashboards |
+| **`:warning`** | Unexpected but handled conditions | Retry triggered, cache miss, deprecated API used | Monitor trends |
+| **`:error`** | Failures requiring attention | Database connection lost, agent crash, validation failure | Immediate alert |
 
 ## Context in Prismatic
 
-The Prismatic Platform uses Elixir's Logger with structured metadata across all umbrella apps. Log entries include module, function, line number, and domain-specific context (agent name, session ID, quality score). The zero-warning policy ensures clean log output by treating warnings as errors during compilation, keeping runtime logs focused on meaningful operational events rather than noise.
+The Prismatic Platform uses Elixir's Logger with structured metadata across all 89 umbrella applications. The logging architecture is designed to support the platform's [observability](@/glossary/observability.md) requirements while maintaining the zero-warning quality standard:
 
-## Key Characteristics
+- **Uniform Schema**: All apps emit logs with consistent metadata fields (`module`, `function`, `line`, `request_id`, `session_id`), enabling cross-app log correlation.
+- **Agent Context**: Agent execution logs include `agent_name`, `agent_tier`, and `task_id` metadata, enabling per-agent log filtering and analysis.
+- **Quality Gate Logging**: Quality checks log their domain, check name, and result status, feeding into the Quality DNA trend analysis system.
+- **Telemetry Integration**: [Telemetry](@/glossary/observability.md) events are bridged to structured logs through telemetry handlers, ensuring that metric events also appear in the log stream with full context.
+- **Zero-Warning Policy**: The platform treats compilation warnings as errors (`--warnings-as-errors`), keeping runtime logs free of noise. Only meaningful operational events appear in production logs.
+- **Session Lifecycle**: The SessionLifecycle GenServer logs each hook execution with timing data and status, providing a structured trace of session operations.
+- **[Distributed Tracing](@/glossary/distributed-tracing.md) Correlation**: Trace IDs from telemetry spans are included in log metadata, enabling seamless navigation between log entries and trace visualizations.
 
-- **Machine-Parseable**: JSON or key-value format enables automated analysis and alerting
-- **Consistent Schema**: Standardized fields across all apps ensure uniform log processing
-- **Correlation Support**: Request and session IDs enable tracing events across process boundaries
+## Structured Logging vs. Unstructured Logging
+
+| Aspect | Structured Logging | Unstructured Logging |
+|--------|-------------------|---------------------|
+| **Format** | JSON / key-value pairs | Free-form text strings |
+| **Querying** | Direct field access (`level: error AND agent: scanner`) | Regex patterns (fragile, slow) |
+| **Aggregation** | Group by any field, compute statistics | Manual parsing required |
+| **Schema Evolution** | Add fields without breaking consumers | Any change may break parsers |
+| **Storage Efficiency** | Compressible columnar storage | Text compression only |
+| **Alerting** | Field-based rules | Pattern-based rules |
+| **Cross-Service Correlation** | Shared field names (request_id, trace_id) | Hope that formats align |
+
+## Log Pipeline Architecture
+
+```
+Application Code
+    |
+    v
+Elixir Logger (process-local metadata)
+    |
+    v
+Logger Backend (JSON formatter)
+    |
+    v
+Log Aggregator (stdout -> container runtime)
+    |
+    v
+Log Management System (indexing, search, alerting)
+    |
+    v
+Dashboards & Alerts
+```
+
+## Anti-Patterns
+
+| Anti-Pattern | Problem | Solution |
+|-------------|---------|----------|
+| **String interpolation in logs** | `Logger.info("User #{user_id} action")` defeats structure | Use metadata: `Logger.info("User action", user_id: user_id)` |
+| **Logging sensitive data** | PII, credentials in log entries | Scrub sensitive fields; use allowlists |
+| **Excessive debug logging** | High-volume debug logs in production | Use `Logger.debug` (disabled in prod by default) |
+| **Missing correlation IDs** | Cannot trace request across processes | Set `request_id` in Plug pipeline; propagate via metadata |
+| **Inconsistent field names** | `user_id` in one app, `userId` in another | Enforce naming convention via shared Logger config |
+| **Exception as string** | `Logger.error("Error: #{inspect(e)}")` loses structure | Use `Logger.error(Exception.message(e), stacktrace: ...)` |
 
 ## Related Terms
 
 - [Observability](@/glossary/observability.md) - Logging is one of the three observability pillars
-- [Telemetry](@/glossary/telemetry.md) - Complementary numeric instrumentation alongside structured logs
-- [Distributed Tracing](@/glossary/distributed-tracing.md) - Trace IDs embedded in structured log entries
-- [Zero-Warning Policy](@/glossary/zero-warning-policy.md) - Clean compilation enabling clean runtime logs
+- [Distributed Tracing](@/glossary/distributed-tracing.md) - Trace IDs embedded in structured log entries for correlation
+- [Metrics](@/glossary/metrics.md) - Complementary numeric measurements alongside structured logs
+- [Clean Run](@/glossary/clean-run.md) - Zero-warning compilation enabling clean runtime log output
+- [Stream Processing](@/glossary/stream-processing.md) - Processing log streams in real-time
+- [Plug](@/glossary/plug.md) - HTTP middleware that injects request_id into Logger metadata
+- [Broadway](@/glossary/broadway.md) - Pipeline stages with structured logging at each processing step
+- [Ecto](@/glossary/ecto.md) - Database query logging with structured timing and parameter metadata
+- [Phoenix](@/glossary/phoenix.md) - Web framework with built-in structured request logging
+- [Redis](@/glossary/redis.md) - Potential log buffering layer for high-throughput scenarios
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Logging architecture
-- [Technologies](@/technologies/_index.md) - Elixir Logger configuration
+- [Architecture](@/architecture/_index.md) - Platform logging and observability architecture
+- [Technologies](@/technologies/_index.md) - Elixir Logger and telemetry configuration
+- [Capabilities](@/capabilities/_index.md) - Operational visibility capabilities

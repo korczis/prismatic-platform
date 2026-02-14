@@ -70,7 +70,7 @@
                         </div>
 
                         <!-- Icon/Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedIcon" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
                                 <option value="">All Types</option>
@@ -81,7 +81,7 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500/30 focus:border-blue-500/50">
                                 <option value="title">Sort: Alphabetical</option>
@@ -163,7 +163,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="toggleSort('title')">
                                     <div class="flex items-center gap-2">
                                         Component
@@ -175,8 +175,8 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
                                     @click="toggleSort('icon')">
                                     <div class="flex items-center gap-2">
                                         Type
@@ -188,15 +188,15 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="item in paginatedItems" :key="item.title">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                                                 :class="getIconBg(item.color)">
                                                 <svg class="w-5 h-5" :class="'text-' + item.color + '-600'" fill="none"
                                                     stroke="currentColor" viewBox="0 0 24 24">
@@ -211,17 +211,17 @@
                                                         d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
                                                 </svg>
                                             </div>
-                                            <span class="font-semibold text-white" x-text="item.title"></span>
+                                            <span class="font-semibold text-white truncate" x-text="item.title"></span>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 max-w-md">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-md hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <span class="px-2.5 py-1 text-xs font-medium rounded-full"
                                             :class="getTypeBadge(item.icon)" x-text="getTypeLabel(item.icon)"></span>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">
                                         <a :href="item.url" class="font-medium text-blue-400 hover:underline">View</a>
                                     </td>
                                 </tr>
@@ -273,7 +273,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Card 1: Section Topics -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

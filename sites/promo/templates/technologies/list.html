@@ -177,7 +177,7 @@
                         </div>
 
                         <!-- Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="categoryFilter" @change="filterTech()"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-sky-500 focus:border-sky-500">
                                 <option value="">All Categories</option>
@@ -268,7 +268,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="sortBy('name')">
                                     <div class="flex items-center gap-2">
                                         Technology
@@ -280,7 +280,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden sm:table-cell"
                                     @click="sortBy('category')">
                                     <div class="flex items-center gap-2">
                                         Category
@@ -293,29 +293,29 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Version</th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">Version</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="tech in paginatedTech" :key="tech.id">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0"
                                                 :class="getCategoryColor(tech.category)">
                                                 <span x-text="tech.name.substring(0,2).toUpperCase()"></span>
                                             </div>
-                                            <div>
-                                                <div class="font-semibold text-white" x-text="tech.name"></div>
+                                            <div class="min-w-0">
+                                                <div class="font-semibold text-white truncate" x-text="tech.name"></div>
                                                 <a :href="tech.url" target="_blank" rel="noopener"
-                                                    class="text-xs text-teal-500 hover:underline" x-text="tech.url"
+                                                    class="text-xs text-teal-500 hover:underline truncate block" x-text="tech.url"
                                                     x-show="tech.url"></a>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">
                                         <a :href="'{{ config.base_url | safe }}/technologies/?category=' + encodeURIComponent(tech.category)"
                                             @click.stop="categoryFilter = tech.category; currentPage = 1; filterTech()"
                                             :title="'Filter by category: ' + getCategoryLabel(tech.category)"
@@ -323,15 +323,15 @@
                                             :class="getCategoryBadge(tech.category)"
                                             x-text="getCategoryLabel(tech.category)"></a>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <span
                                             class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-700 text-gray-300"
                                             x-text="tech.version"></span>
                                     </td>
-                                    <td class="px-6 py-4 max-w-xs">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden lg:table-cell">
                                         <p class="truncate" x-text="tech.description"></p>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">
                                         <a :href="'{{ config.base_url | safe }}/technologies/' + tech.id + '/'"
                                             class="font-medium text-sky-400 hover:underline">
                                             Details
@@ -380,7 +380,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Section Topics Card -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

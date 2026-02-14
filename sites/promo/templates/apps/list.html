@@ -70,7 +70,7 @@
                         </div>
 
                         <!-- Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedCategory" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="">All Categories</option>
@@ -81,7 +81,7 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-amber-500/30 focus:border-amber-500/50">
                                 <option value="title">Sort: Name</option>
@@ -128,7 +128,7 @@
                     <template x-for="item in paginatedItems" :key="item.title">
                         <a :href="item.url"
                             class="group block p-6 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-amber-500/30 transition-all duration-300 hover:-translate-y-1">
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-400 transition-colors font-mono"
+                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-400 transition-colors font-mono truncate"
                                 x-text="item.title"></h3>
                             <p class="text-sm text-gray-400 mb-4 line-clamp-2" x-text="item.description"></p>
                             <div class="flex items-center justify-between text-xs text-gray-500">
@@ -146,7 +146,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="toggleSort('title')">
                                     <div class="flex items-center gap-2">
                                         App Name
@@ -158,8 +158,8 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
                                     @click="toggleSort('files')">
                                     <div class="flex items-center gap-2">
                                         Files
@@ -171,7 +171,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden lg:table-cell"
                                     @click="toggleSort('category')">
                                     <div class="flex items-center gap-2">
                                         Category
@@ -184,35 +184,35 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="item in paginatedItems" :key="item.title">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
                                             <div
-                                                class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-xs">
+                                                class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
                                                 <span x-text="item.title.substring(0,3).toUpperCase()"></span>
                                             </div>
                                             <a :href="item.url"
-                                                class="font-semibold text-white hover:text-amber-400 font-mono transition-colors"
+                                                class="font-semibold text-white hover:text-amber-400 font-mono transition-colors truncate"
                                                 x-text="item.title"></a>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 max-w-xs">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <span class="font-semibold" x-text="item.files"></span>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">
                                         <button @click.prevent="selectedCategory = item.category; currentPage = 1"
                                             class="px-2.5 py-1 text-xs font-medium rounded-full bg-white/5 text-amber-400 hover:bg-amber-900/40 cursor-pointer transition-colors"
                                             x-text="item.category"></button>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">
                                         <a :href="item.url" class="font-medium text-amber-400 hover:underline">View</a>
                                     </td>
                                 </tr>
@@ -260,7 +260,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Section Topics Card (Categories) -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

@@ -70,7 +70,7 @@
                         </div>
 
                         <!-- Domain Filter (mobile) -->
-                        <div class="w-full lg:w-48 lg:hidden">
+                        <div class="w-full sm:w-auto lg:w-48 lg:hidden">
                             <select x-model="selectedDomain" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
                                 <option value="">All Domains</option>
@@ -81,7 +81,7 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-purple-500/30 focus:border-purple-500/50">
                                 <option value="title">Sort: Alphabetical</option>
@@ -174,7 +174,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="toggleSort('title')">
                                     <div class="flex items-center gap-2">
                                         Agent
@@ -186,7 +186,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="toggleSort('domain_normalized')">
                                     <div class="flex items-center gap-2">
                                         Domain
@@ -199,39 +199,39 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Level</th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4">Commands</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">Level</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">Commands</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="item in paginatedItems" :key="item.title">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs"
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0"
                                                 :class="domainColor(item.domain_normalized)">
                                                 <span x-text="item.title.substring(0,2).toUpperCase()"></span>
                                             </div>
                                             <a :href="item.url"
-                                                class="font-semibold text-white hover:text-purple-400 font-mono transition-colors"
+                                                class="font-semibold text-white hover:text-purple-400 font-mono transition-colors truncate"
                                                 x-text="item.title"></a>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
                                         <button
                                             @click.prevent="selectedDomain = item.domain_normalized; currentPage = 1"
                                             class="px-2.5 py-1 text-xs font-medium rounded-full bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 transition-colors cursor-pointer"
                                             x-text="item.domain_normalized"></button>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
                                         <span class="px-2 py-0.5 text-xs font-bold rounded bg-gray-700 text-gray-300"
                                             x-text="item.level"></span>
                                     </td>
-                                    <td class="px-6 py-4 max-w-xs">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <div class="flex flex-wrap gap-1">
                                             <template x-for="cmd in item.commands.slice(0, 2)" :key="cmd">
                                                 <a :href="'/commands/' + cmd.replace(/^\//, '') + '/'"
@@ -292,7 +292,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Domain Categories Card -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

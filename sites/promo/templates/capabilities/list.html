@@ -90,7 +90,7 @@
                         </div>
 
                         <!-- Color/Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedColor" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="">All Categories</option>
@@ -101,7 +101,7 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="title">Sort: Alphabetical</option>
@@ -194,7 +194,7 @@
                                 </svg>
                             </div>
 
-                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors"
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors truncate"
                                 x-text="item.title"></h3>
                             <p class="text-gray-400 text-sm leading-relaxed line-clamp-3" x-text="item.description"></p>
                             <div
@@ -216,7 +216,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="toggleSort('title')">
                                     <div class="flex items-center gap-2">
                                         Doctrine
@@ -228,8 +228,8 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
                                     @click="toggleSort('color')">
                                     <div class="flex items-center gap-2">
                                         Category
@@ -241,34 +241,34 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="item in paginatedItems" :key="item.title">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                                                 :class="getGradientBg(item.color)">
-                                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
+                                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
                                                         stroke-width="2"
                                                         d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                                 </svg>
                                             </div>
-                                            <span class="font-semibold text-white" x-text="item.title"></span>
+                                            <span class="font-semibold text-white truncate" x-text="item.title"></span>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 max-w-md">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-md hidden sm:table-cell">
                                         <p class="truncate" x-text="item.description"></p>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <span class="px-2.5 py-1 text-xs font-medium rounded-full capitalize"
                                             :class="getCategoryBadge(item.color)" x-text="item.color"></span>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">
                                         <a :href="item.url"
                                             class="font-medium text-emerald-400 hover:underline">View</a>
                                     </td>
@@ -317,7 +317,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Card 1: Section Topics -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

@@ -77,7 +77,7 @@
                         </div>
 
                         <!-- Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="categoryFilter" @change="filterSources()"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="">All Categories</option>
@@ -92,7 +92,7 @@
                         </div>
 
                         <!-- Type Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="typeFilter" @change="filterSources()"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-emerald-500/30 focus:border-emerald-500/50">
                                 <option value="">All Types</option>
@@ -177,7 +177,7 @@
                     <table class="w-full text-sm text-left text-gray-400">
                         <thead class="text-xs text-gray-400 uppercase bg-gray-800">
                             <tr>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700"
                                     @click="sortBy('name')">
                                     <div class="flex items-center gap-2">
                                         Source
@@ -189,7 +189,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden sm:table-cell"
                                     @click="sortBy('category')">
                                     <div class="flex items-center gap-2">
                                         Category
@@ -202,7 +202,7 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4 cursor-pointer hover:bg-gray-700"
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 cursor-pointer hover:bg-gray-700 hidden md:table-cell"
                                     @click="sortBy('type')">
                                     <div class="flex items-center gap-2">
                                         Type
@@ -214,40 +214,40 @@
                                         </svg>
                                     </div>
                                 </th>
-                                <th scope="col" class="px-6 py-4">Description</th>
-                                <th scope="col" class="px-6 py-4 text-center">API</th>
-                                <th scope="col" class="px-6 py-4 text-center">Action</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden lg:table-cell">Description</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden md:table-cell">API</th>
+                                <th scope="col" class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template x-for="source in paginatedSources" :key="source.id">
                                 <tr class="bg-gray-900 border-b border-gray-700 hover:bg-gray-800 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm"
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0"
                                                 :class="getCategoryColor(source.category)">
                                                 <span x-text="source.name.substring(0,2).toUpperCase()"></span>
                                             </div>
-                                            <div>
-                                                <div class="font-semibold text-white" x-text="source.name">
+                                            <div class="min-w-0">
+                                                <div class="font-semibold text-white truncate" x-text="source.name">
                                                 </div>
-                                                <div class="text-xs text-gray-500" x-text="source.module"></div>
+                                                <div class="text-xs text-gray-500 truncate" x-text="source.module"></div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden sm:table-cell">
                                         <span class="px-2.5 py-1 text-xs font-medium rounded-full"
                                             :class="getCategoryBadge(source.category)" x-text="source.category"></span>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 hidden md:table-cell">
                                         <span
                                             class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-700 text-gray-300"
                                             x-text="source.type"></span>
                                     </td>
-                                    <td class="px-6 py-4 max-w-xs">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 max-w-xs hidden lg:table-cell">
                                         <p class="truncate" x-text="source.description"></p>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center hidden md:table-cell">
                                         <span x-show="source.hasApi" class="text-emerald-500">
                                             <svg class="w-5 h-5 inline" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd"
@@ -263,7 +263,7 @@
                                             </svg>
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-3 py-2 sm:px-4 sm:py-3 lg:px-6 lg:py-4 text-center">
                                         <a :href="'{{ config.base_url | safe }}/osint/' + source.slug + '/'"
                                             class="font-medium text-emerald-400 hover:underline">
                                             Details
@@ -378,7 +378,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Section Topics Card -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6" x-data="{ expanded: true }">
                     <button @click="expanded = !expanded" class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-750 transition-colors focus:outline-none focus:bg-gray-750">

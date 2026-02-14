@@ -79,7 +79,7 @@
                         </div>
 
                         <!-- Category Filter -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="selectedCategory" @change="currentPage = 1"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50">
                                 <option value="">All Categories</option>
@@ -90,7 +90,7 @@
                         </div>
 
                         <!-- Sort -->
-                        <div class="w-full lg:w-48">
+                        <div class="w-full sm:w-auto lg:w-48">
                             <select x-model="sortField"
                                 class="block w-full py-2.5 px-4 text-sm text-white bg-gray-700 border border-gray-600 rounded-lg focus:ring-teal-500/30 focus:border-teal-500/50">
                                 <option value="title">Sort: Name</option>
@@ -130,7 +130,7 @@
                         <a :href="item.url"
                             class="group block p-5 bg-gray-800 rounded-2xl border border-gray-700 hover:shadow-xl hover:border-teal-500/30 transition-all duration-300 hover:-translate-y-1">
                             <div class="flex items-start justify-between mb-2">
-                                <h3 class="text-lg font-bold text-white group-hover:text-teal-400 transition-colors"
+                                <h3 class="text-lg font-bold text-white group-hover:text-teal-400 transition-colors truncate"
                                     x-text="item.title"></h3>
                                 <span x-show="item.abbreviation"
                                     class="px-2 py-0.5 text-xs font-mono font-bold text-teal-400 bg-teal-900/30 rounded"
@@ -185,7 +185,7 @@
             </div>
 
             <!-- Right Sidebar (1/4) -->
-            <div class="space-y-6">
+            <div class="hidden lg:block space-y-6">
                 <!-- Category Browser Card -->
                 <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden mb-6"
                     x-data="{ expanded: true }">

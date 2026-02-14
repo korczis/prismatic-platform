@@ -4,34 +4,403 @@ weight = 45
 [extra]
 category = "storage"
 description = "Unified storage interface abstracting 7 backend technologies"
-related_terms = ["behaviour", "protocol", "ets", "kuzudb", "meilisearch", "duckdb", "ecto", "connection-pooling", "openapi-spec", "umbrella-application"]
+related_terms = ["behaviour", "protocol", "ets", "kuzudb", "meilisearch", "duckdb", "ecto", "connection-pooling", "openapi-spec", "umbrella-application", "plug", "typespec"]
 +++
 
 ## Definition
 
-The Adapter Pattern in the Prismatic Platform is a storage architecture that provides a unified interface across seven backend technologies. A core behaviour definition in `prismatic_storage_core` specifies the contract, and each adapter implements it for a specific backend. This enables application code to operate against a stable API while storage backends can be swapped or combined transparently. The pattern leverages Elixir behaviours for compile-time contract enforcement and property-based testing for runtime validation.
+The Adapter Pattern is a structural design pattern that defines a uniform interface through which client code interacts with diverse backend implementations. By establishing a contract (the adapter interface) and implementing it for each backend, the pattern decouples application logic from infrastructure concerns: business code depends only on the abstract interface, never on a specific technology. Adapters can be swapped, composed, or layered without modifying the code that consumes them.
 
-## Context in Prismatic
+In the classical Gang of Four formulation, the adapter pattern translates one interface into another that a client expects. In the Prismatic Platform's usage, the pattern goes further: it defines a canonical storage interface via Elixir [behaviours](@/glossary/behaviour.md) and implements it across seven distinct storage technologies, each optimized for different access patterns. This is not merely interface translation but a full abstraction layer that enables transparent multi-backend operations, layered caching, and contract-driven testing across all storage implementations.
 
-The platform's storage adapters include: ETS (in-memory), Ecto/PostgreSQL (relational), Meilisearch (full-text search), KuzuDB (graph), DuckDB (analytical OLAP), Redis (caching), and file-based storage. Each adapter lives in its own umbrella application (`prismatic_storage_ets`, `prismatic_storage_ecto`, etc.) and conforms to the contract test suite via `PrismaticStorage.AdapterContractTest`. This pattern enables features like transparent caching (ETS in front of PostgreSQL) and multi-backend queries (graph + relational). With 89 umbrella apps, the adapter pattern ensures consistent storage access regardless of the underlying technology.
+The pattern's power in the Prismatic context stems from Elixir's compile-time behaviour verification. When a storage adapter claims to implement the `PrismaticStorage.Core` behaviour, Dialyzer verifies at compile time that all required callbacks are implemented with correct type signatures. This provides the same guarantees as interface implementation in statically typed languages while preserving Elixir's dynamic dispatch flexibility and pattern matching capabilities.
 
-## Key Characteristics
+## Storage Architecture Overview
 
-- **Behaviour-Based Contracts**: Each adapter implements `@callback` definitions from `prismatic_storage_core`, verified at compile time by Dialyzer
-- **Contract Test Suite**: `PrismaticStorage.AdapterContractTest` provides a reusable test harness that validates any adapter against the full interface specification
-- **Backend Composition**: Adapters can be layered (ETS cache in front of PostgreSQL) or combined (graph + relational queries) transparently
-- **Zero Coupling**: Application code depends only on the abstract interface, never on a specific storage technology
+The Prismatic Platform's storage layer is organized as a set of umbrella applications, each implementing the core storage behaviour for a specific backend technology.
+
+| Application | Backend | Optimized For | Latency | Use Case |
+|-------------|---------|---------------|---------|----------|
+| `prismatic_storage_ets` | [ETS](@/glossary/ets.md) | Key-value, concurrent reads | Microseconds | Hot cache, working memory |
+| `prismatic_storage_ecto` | [PostgreSQL](@/glossary/postgresql.md) via Ecto | Relational queries, transactions | Milliseconds | Persistent storage, ACID |
+| `prismatic_storage_meilisearch` | Meilisearch | Full-text search | Milliseconds | Content discovery, search |
+| `prismatic_storage_kuzudb` | KuzuDB | Graph traversal, path queries | Milliseconds | Relationship graphs, ontology |
+| `prismatic_storage_duckdb` | DuckDB | Analytical OLAP, columnar | Milliseconds | Analytics, aggregation |
+| `prismatic_storage_redis` | [Redis](@/glossary/redis.md) | Pub/sub, distributed cache | Sub-millisecond | Cross-node state, caching |
+| `prismatic_storage_file` | File system | Document storage | Milliseconds | Reports, exports, artifacts |
+
+Each adapter lives in its own umbrella application with independent dependencies, tests, and configuration. This isolation means that adding a new storage backend requires no changes to existing adapters or to application code that uses the abstract interface.
+
+## Behaviour-Based Contracts
+
+The adapter pattern in Prismatic is built on Elixir [behaviours](@/glossary/behaviour.md), which provide compile-time contract enforcement through `@callback` declarations.
+
+### Core Behaviour Definition
+
+```elixir
+defmodule PrismaticStorage.Core do
+  @moduledoc """
+  Core storage behaviour defining the contract all adapters must implement.
+  """
+
+  @type key :: binary() | atom()
+  @type value :: term()
+  @type opts :: keyword()
+  @type error :: {:error, term()}
+
+  @callback get(key(), opts()) :: {:ok, value()} | {:ok, nil} | error()
+  @callback put(key(), value(), opts()) :: {:ok, value()} | error()
+  @callback delete(key(), opts()) :: :ok | error()
+  @callback list(opts()) :: {:ok, [value()]} | error()
+  @callback exists?(key(), opts()) :: {:ok, boolean()} | error()
+  @callback count(opts()) :: {:ok, non_neg_integer()} | error()
+
+  @callback query(map(), opts()) :: {:ok, [value()]} | error()
+  @callback bulk_put([{key(), value()}], opts()) :: {:ok, non_neg_integer()} | error()
+  @callback bulk_delete([key()], opts()) :: {:ok, non_neg_integer()} | error()
+
+  @optional_callbacks [query: 2, bulk_put: 2, bulk_delete: 2]
+end
+```
+
+### Adapter Implementation
+
+Each adapter implements the core behaviour, translating the abstract operations into backend-specific calls.
+
+```elixir
+defmodule PrismaticStorage.ETS do
+  @behaviour PrismaticStorage.Core
+
+  @impl true
+  def get(key, opts) do
+    table = Keyword.fetch!(opts, :table)
+    case :ets.lookup(table, key) do
+      [{^key, value}] -> {:ok, value}
+      [] -> {:ok, nil}
+    end
+  end
+
+  @impl true
+  def put(key, value, opts) do
+    table = Keyword.fetch!(opts, :table)
+    true = :ets.insert(table, {key, value})
+    {:ok, value}
+  end
+
+  @impl true
+  def delete(key, opts) do
+    table = Keyword.fetch!(opts, :table)
+    true = :ets.delete(table, key)
+    :ok
+  end
+
+  @impl true
+  def list(opts) do
+    table = Keyword.fetch!(opts, :table)
+    values = :ets.tab2list(table) |> Enum.map(&elem(&1, 1))
+    {:ok, values}
+  end
+
+  @impl true
+  def exists?(key, opts) do
+    table = Keyword.fetch!(opts, :table)
+    {:ok, :ets.member(table, key)}
+  end
+
+  @impl true
+  def count(opts) do
+    table = Keyword.fetch!(opts, :table)
+    {:ok, :ets.info(table, :size)}
+  end
+end
+```
+
+```elixir
+defmodule PrismaticStorage.Ecto do
+  @behaviour PrismaticStorage.Core
+
+  @impl true
+  def get(key, opts) do
+    repo = Keyword.fetch!(opts, :repo)
+    schema = Keyword.fetch!(opts, :schema)
+    case repo.get(schema, key) do
+      nil -> {:ok, nil}
+      record -> {:ok, record}
+    end
+  end
+
+  @impl true
+  def put(key, value, opts) do
+    repo = Keyword.fetch!(opts, :repo)
+    schema = Keyword.fetch!(opts, :schema)
+    changeset = schema.changeset(struct(schema), Map.put(value, :id, key))
+    case repo.insert_or_update(changeset) do
+      {:ok, record} -> {:ok, record}
+      {:error, changeset} -> {:error, changeset}
+    end
+  end
+
+  @impl true
+  def query(filters, opts) do
+    repo = Keyword.fetch!(opts, :repo)
+    schema = Keyword.fetch!(opts, :schema)
+    results = build_query(schema, filters) |> repo.all()
+    {:ok, results}
+  end
+
+  # ... remaining callbacks
+end
+```
+
+## Contract Testing
+
+The adapter contract test suite ensures that every adapter implementation satisfies the full interface specification, not just the type signatures checked by Dialyzer.
+
+```elixir
+defmodule PrismaticStorage.AdapterContractTest do
+  @moduledoc """
+  Reusable test harness that validates any adapter against the
+  full PrismaticStorage.Core interface specification.
+
+  Usage:
+    use PrismaticStorage.AdapterContractTest,
+      adapter_module: PrismaticStorage.ETS
+  """
+
+  defmacro __using__(opts) do
+    adapter = Keyword.fetch!(opts, :adapter_module)
+
+    quote do
+      use ExUnit.Case, async: true
+
+      @adapter unquote(adapter)
+
+      describe "#{inspect(@adapter)} contract compliance" do
+        test "get returns {:ok, nil} for missing keys" do
+          assert {:ok, nil} = @adapter.get("nonexistent", test_opts())
+        end
+
+        test "put followed by get returns the stored value" do
+          assert {:ok, value} = @adapter.put("key1", %{data: "test"}, test_opts())
+          assert {:ok, ^value} = @adapter.get("key1", test_opts())
+        end
+
+        test "delete removes a stored value" do
+          {:ok, _} = @adapter.put("key2", %{data: "test"}, test_opts())
+          assert :ok = @adapter.delete("key2", test_opts())
+          assert {:ok, nil} = @adapter.get("key2", test_opts())
+        end
+
+        test "exists? returns true for stored keys" do
+          {:ok, _} = @adapter.put("key3", %{data: "test"}, test_opts())
+          assert {:ok, true} = @adapter.exists?("key3", test_opts())
+          assert {:ok, false} = @adapter.exists?("missing", test_opts())
+        end
+
+        test "count returns the number of stored entries" do
+          assert {:ok, initial} = @adapter.count(test_opts())
+          {:ok, _} = @adapter.put("cnt1", %{}, test_opts())
+          {:ok, _} = @adapter.put("cnt2", %{}, test_opts())
+          assert {:ok, count} = @adapter.count(test_opts())
+          assert count == initial + 2
+        end
+
+        test "list returns all stored values" do
+          {:ok, _} = @adapter.put("lst1", %{a: 1}, test_opts())
+          {:ok, _} = @adapter.put("lst2", %{a: 2}, test_opts())
+          assert {:ok, values} = @adapter.list(test_opts())
+          assert length(values) >= 2
+        end
+      end
+    end
+  end
+end
+```
+
+This contract test is used by every adapter:
+
+```elixir
+# In prismatic_storage_ets/test/
+use PrismaticStorage.AdapterContractTest, adapter_module: PrismaticStorage.ETS
+
+# In prismatic_storage_ecto/test/
+use PrismaticStorage.AdapterContractTest, adapter_module: PrismaticStorage.Ecto
+
+# In prismatic_storage_meilisearch/test/
+use PrismaticStorage.AdapterContractTest, adapter_module: PrismaticStorage.Meilisearch
+```
+
+## Runtime Adapter Selection
+
+The platform supports runtime adapter selection, enabling configuration-driven backend switching without code changes.
+
+```elixir
+defmodule PrismaticStorage do
+  @moduledoc "Unified storage facade with runtime adapter resolution."
+
+  def get(key, opts \\ []) do
+    adapter = resolve_adapter(opts)
+    adapter.get(key, opts)
+  end
+
+  def put(key, value, opts \\ []) do
+    adapter = resolve_adapter(opts)
+    adapter.put(key, value, opts)
+  end
+
+  defp resolve_adapter(opts) do
+    Keyword.get_lazy(opts, :adapter, fn ->
+      Application.get_env(:prismatic_storage, :default_adapter, PrismaticStorage.ETS)
+    end)
+  end
+end
+```
+
+Configuration-driven adapter selection:
+
+```elixir
+# config/dev.exs
+config :prismatic_storage, default_adapter: PrismaticStorage.ETS
+
+# config/prod.exs
+config :prismatic_storage, default_adapter: PrismaticStorage.Ecto
+
+# config/test.exs
+config :prismatic_storage, default_adapter: PrismaticStorage.ETS
+```
+
+## Backend Composition and Layering
+
+One of the adapter pattern's most powerful capabilities in Prismatic is transparent backend composition: adapters can be layered to combine the strengths of multiple backends.
+
+### Write-Through Cache
+
+```elixir
+defmodule PrismaticStorage.CacheThrough do
+  @behaviour PrismaticStorage.Core
+
+  @impl true
+  def get(key, opts) do
+    cache = Keyword.fetch!(opts, :cache_adapter)
+    primary = Keyword.fetch!(opts, :primary_adapter)
+
+    case cache.get(key, opts) do
+      {:ok, nil} ->
+        # Cache miss: read from primary, populate cache
+        case primary.get(key, opts) do
+          {:ok, value} when not is_nil(value) ->
+            cache.put(key, value, opts)
+            {:ok, value}
+          result ->
+            result
+        end
+
+      {:ok, value} ->
+        {:ok, value}  # Cache hit
+    end
+  end
+
+  @impl true
+  def put(key, value, opts) do
+    cache = Keyword.fetch!(opts, :cache_adapter)
+    primary = Keyword.fetch!(opts, :primary_adapter)
+
+    # Write to both: primary first, then cache
+    with {:ok, value} <- primary.put(key, value, opts),
+         {:ok, _} <- cache.put(key, value, opts) do
+      {:ok, value}
+    end
+  end
+end
+```
+
+### Multi-Backend Query
+
+```elixir
+# Query across graph + relational backends
+defmodule PrismaticStorage.MultiQuery do
+  def find_related_assets(domain) do
+    # Graph query for relationships
+    {:ok, related} = PrismaticStorage.KuzuDB.query(
+      %{type: :related_assets, domain: domain},
+      adapter: PrismaticStorage.KuzuDB
+    )
+
+    # Relational query for details
+    ids = Enum.map(related, & &1.id)
+    {:ok, details} = PrismaticStorage.Ecto.query(
+      %{ids: ids, include: [:vulnerabilities, :compliance]},
+      adapter: PrismaticStorage.Ecto
+    )
+
+    # Full-text search for contextual matches
+    {:ok, contextual} = PrismaticStorage.Meilisearch.query(
+      %{search: domain, facets: ["asset_type", "risk_level"]},
+      adapter: PrismaticStorage.Meilisearch
+    )
+
+    {:ok, merge_results(related, details, contextual)}
+  end
+end
+```
+
+## Comparison with Alternative Abstraction Patterns
+
+| Pattern | Dispatch Mechanism | Best For | Prismatic Usage |
+|---------|-------------------|----------|-----------------|
+| **Adapter (Behaviour)** | Module-level callbacks | Backend abstraction | Storage adapters |
+| **Protocol** | Data type dispatch | Polymorphic data operations | Encoding, formatting |
+| [Plug](@/glossary/plug.md) | Request pipeline | HTTP middleware | Request processing |
+| **Strategy** | Runtime function selection | Algorithm selection | Scoring algorithms |
+| **Repository** | Domain-specific interface | Data access objects | Ecto Repos |
+
+The adapter pattern via behaviours was chosen for storage because the dispatch decision is based on the backend type (a module), not on the data type (which would favor protocols). A single data structure (e.g., a security asset record) may be stored in any backend, so module-based dispatch is the natural choice.
+
+## Adding a New Adapter
+
+The adapter pattern makes adding a new storage backend a well-defined, low-risk operation.
+
+| Step | Action | Verification |
+|------|--------|-------------|
+| 1 | Create umbrella app `prismatic_storage_new` | `mix new apps/prismatic_storage_new` |
+| 2 | Add `@behaviour PrismaticStorage.Core` | Dialyzer checks callback completeness |
+| 3 | Implement all `@callback` functions | Compiler warns on missing callbacks |
+| 4 | Add `use PrismaticStorage.AdapterContractTest` | Contract tests validate behavior |
+| 5 | Configure in `config/*.exs` | Runtime adapter selection works |
+| 6 | Add [connection pooling](@/glossary/connection-pooling.md) if needed | Pool supervised in app tree |
+| 7 | Document in adapter registry | Discoverable by other components |
+
+No existing adapters or application code need to be modified. The contract test suite guarantees that the new adapter satisfies the same behavioral contract as all existing adapters.
+
+## Performance Characteristics
+
+| Adapter | Read Latency | Write Latency | Query Capability | Scalability |
+|---------|-------------|---------------|-----------------|-------------|
+| ETS | < 1 microsecond | < 1 microsecond | Key-value only | Single node |
+| Ecto/PostgreSQL | 1-10 ms | 1-10 ms | Full SQL, joins | Multi-node (replication) |
+| Meilisearch | 5-50 ms | 10-100 ms | Full-text search, facets | Horizontal |
+| KuzuDB | 1-50 ms | 5-50 ms | Graph traversal, Cypher | Single node |
+| DuckDB | 10-100 ms | 10-50 ms | Analytical SQL, columnar | Single node |
+| Redis | < 1 ms | < 1 ms | Key-value, sorted sets | Cluster |
+
+The performance characteristics inform backend selection. The platform's multi-backend architecture enables choosing the optimal backend for each access pattern: ETS for hot-path reads, PostgreSQL for transactional writes, Meilisearch for search, and KuzuDB for relationship traversal.
 
 ## Related Terms
 
 - [Behaviour](@/glossary/behaviour.md) - Contract mechanism enforcing adapter compliance at compile time
-- [ETS](@/glossary/ets.md) - In-memory storage adapter for high-speed caching
-- [KuzuDB](@/glossary/kuzudb.md) - Graph database adapter for relationship queries
-- [Meilisearch](@/glossary/meilisearch.md) - Full-text search adapter for content discovery
-- [DuckDB](@/glossary/duckdb.md) - Analytical OLAP adapter for columnar queries
-- [Connection Pooling](@/glossary/connection-pooling.md) - Resource management for database adapters
+- [Typespec](@/glossary/typespec.md) - Type annotations used in `@callback` definitions for adapter contracts
+- [ETS](@/glossary/ets.md) - In-memory storage adapter for high-speed caching and working memory
+- [Ecto](@/glossary/ecto.md) - Database wrapper and query builder used by the PostgreSQL adapter
+- [KuzuDB](@/glossary/kuzudb.md) - Graph database adapter for relationship queries and ontology
+- [Connection Pooling](@/glossary/connection-pooling.md) - Resource management for database adapters requiring persistent connections
+- [Plug](@/glossary/plug.md) - Composable request processing pattern, conceptually similar to adapter composition
+- [Dialyzer](@/glossary/dialyzer.md) - Static analysis tool verifying adapter contract compliance
+- [Property-Based Testing](@/glossary/property-based-testing.md) - Testing methodology complementing contract tests
+- [Redis](@/glossary/redis.md) - Distributed cache adapter for cross-node state management
+- [PostgreSQL](@/glossary/postgresql.md) - Primary relational database backend
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
+- [Architecture](@/architecture/_index.md) - Platform architecture overview and storage layer design
+- [Technologies](@/technologies/_index.md) - Technology stack details for all storage backends
+- [Apps](@/apps/_index.md) - Umbrella applications implementing storage adapters
