@@ -17,8 +17,6 @@ defmodule PrismaticWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
-  alias Ecto.Adapters.SQL.Sandbox
-
   using do
     quote do
       use PrismaticWeb, :verified_routes
