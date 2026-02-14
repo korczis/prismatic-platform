@@ -172,10 +172,36 @@ defmodule AppAiDriftWeb.GovernanceController do
   Classify intent for a drift event
   """
   def classify_intent(conn, params) do
-    case Governance.IntentClassifier.classify_intent(
-           params["event_data"],
-           params["context"] || %{}
-         ) do
+    # Build a proper drift event structure from input
+    drift_event =
+      case params do
+        %{"event_data" => data} when is_map(data) ->
+          # Use provided event data directly
+          data
+
+        %{"text" => text} when is_binary(text) ->
+          # Create a minimal drift event from text
+          %{
+            magnitude: 0.5,
+            drift_type: :unclassified,
+            confidence_delta: 0.0,
+            timestamp: DateTime.utc_now(),
+            text: text
+          }
+
+        _ ->
+          # Default empty drift event
+          %{
+            magnitude: 0.0,
+            drift_type: :unclassified,
+            confidence_delta: 0.0,
+            timestamp: DateTime.utc_now()
+          }
+      end
+
+    context = params["context"] || %{}
+
+    case Governance.IntentClassifier.classify_intent(drift_event, context) do
       {:ok, classification} ->
         json(conn, %{data: classification})
 
@@ -258,10 +284,48 @@ defmodule AppAiDriftWeb.GovernanceController do
   Generate governance narrative
   """
   def generate_narrative(conn, params) do
+    # Build proper event structure
+    events =
+      case params do
+        %{"event_data" => data} when is_list(data) ->
+          # Use provided event list directly
+          data
+
+        %{"event_data" => data} when is_map(data) ->
+          # Wrap single event in list
+          [data]
+
+        %{"text" => text} when is_binary(text) ->
+          # Create a minimal event from text
+          [
+            %{
+              magnitude: 0.5,
+              drift_type: :unclassified,
+              confidence_delta: 0.0,
+              timestamp: DateTime.utc_now(),
+              text: text
+            }
+          ]
+
+        _ ->
+          # Default empty event list
+          []
+      end
+
+    narrative_type =
+      case params["narrative_type"] do
+        nil -> :executive
+        type when is_atom(type) -> type
+        type when is_binary(type) -> String.to_existing_atom(type)
+      end
+
+    context = params["context"] || %{}
+
+    # Note: Function signature is (type, events, context), not (events, type, context)
     case Governance.NarrativeGenerator.generate_narrative(
-           params["event_data"],
-           params["narrative_type"] || :executive,
-           params["context"] || %{}
+           narrative_type,
+           events,
+           context
          ) do
       {:ok, narrative} ->
         json(conn, %{data: narrative})

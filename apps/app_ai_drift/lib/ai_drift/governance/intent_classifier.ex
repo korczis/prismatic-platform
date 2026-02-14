@@ -211,12 +211,15 @@ defmodule AppAiDrift.Governance.IntentClassifier do
   # Private Functions
 
   defp extract_classification_features(drift_event, system_context) do
+    # Handle nil drift_event gracefully
+    event = drift_event || %{}
+
     %{
       # Drift characteristics
-      drift_magnitude: Map.get(drift_event, :magnitude, 0.0),
-      drift_type: Map.get(drift_event, :drift_type),
-      confidence_delta: Map.get(drift_event, :confidence_delta, 0.0),
-      temporal_pattern: Map.get(drift_event, :temporal_pattern),
+      drift_magnitude: Map.get(event, :magnitude, 0.0),
+      drift_type: Map.get(event, :drift_type),
+      confidence_delta: Map.get(event, :confidence_delta, 0.0),
+      temporal_pattern: Map.get(event, :temporal_pattern),
 
       # System context
       system_version: Map.get(system_context, :version),
@@ -225,14 +228,14 @@ defmodule AppAiDrift.Governance.IntentClassifier do
       recent_changes: Map.get(system_context, :recent_changes, []),
 
       # Timing context
-      time_of_day: extract_time_category(Map.get(drift_event, :timestamp)),
-      day_of_week: Date.day_of_week(Map.get(drift_event, :timestamp)),
-      is_business_hours: is_business_hours?(Map.get(drift_event, :timestamp)),
+      time_of_day: extract_time_category(Map.get(event, :timestamp)),
+      day_of_week: Date.day_of_week(Map.get(event, :timestamp, DateTime.utc_now())),
+      is_business_hours: is_business_hours?(Map.get(event, :timestamp)),
 
       # Metadata
-      has_deployment_marker: has_deployment_marker?(drift_event),
-      has_maintenance_window: in_maintenance_window?(Map.get(drift_event, :timestamp)),
-      error_rate_change: Map.get(drift_event, :error_rate_change, 0.0)
+      has_deployment_marker: has_deployment_marker?(event),
+      has_maintenance_window: in_maintenance_window?(Map.get(event, :timestamp)),
+      error_rate_change: Map.get(event, :error_rate_change, 0.0)
     }
   end
 

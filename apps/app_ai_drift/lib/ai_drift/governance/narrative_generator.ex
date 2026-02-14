@@ -199,9 +199,18 @@ defmodule AppAiDrift.Governance.NarrativeGenerator do
   # Private Functions
 
   defp build_narrative(type, events, context, template, config) do
-    if Enum.empty?(events) do
+    # Handle nil or invalid events gracefully
+    events_list =
+      case events do
+        nil -> []
+        list when is_list(list) -> list
+        _ -> []
+      end
+
+    if Enum.empty?(events_list) do
       {:error, :no_events}
     else
+      events = events_list
       narrative_id = generate_narrative_id()
 
       # Analyze events for narrative content
