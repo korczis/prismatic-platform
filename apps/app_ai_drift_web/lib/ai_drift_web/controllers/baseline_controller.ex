@@ -62,6 +62,28 @@ defmodule AppAiDriftWeb.BaselineController do
             message: "Baseline created successfully"
           })
 
+        {:error, {:db_unavailable, reason}} ->
+          # Database unavailable - return 503 per ARCHER SUPREME Phase A requirements
+          conn
+          |> put_status(:service_unavailable)
+          |> json(%{
+            error: %{
+              code: "service_unavailable",
+              message: "Database service is temporarily unavailable: #{reason}"
+            }
+          })
+
+        {:error, {:internal_error, reason}} ->
+          # Programming/logic error - return 500
+          conn
+          |> put_status(:internal_server_error)
+          |> json(%{
+            error: %{
+              code: "internal_error",
+              message: "Internal system error: #{reason}"
+            }
+          })
+
         {:error, reason} ->
           conn
           |> put_status(:unprocessable_entity)

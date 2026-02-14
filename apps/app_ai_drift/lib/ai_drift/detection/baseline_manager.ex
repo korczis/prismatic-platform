@@ -382,7 +382,17 @@ defmodule AppAiDrift.Detection.BaselineManager do
     # For now, only storing in memory
     Logger.debug("Storing baseline for tenant #{tenant_id}, type: #{baseline_type}")
 
-    put_in(state, [:baselines, tenant_id, baseline_type], baseline)
+    # Ensure tenant map exists before storing baseline
+    state
+    |> ensure_tenant_map(tenant_id)
+    |> put_in([:baselines, tenant_id, baseline_type], baseline)
+  end
+
+  defp ensure_tenant_map(state, tenant_id) do
+    case get_in(state, [:baselines, tenant_id]) do
+      nil -> put_in(state, [:baselines, tenant_id], %{})
+      _ -> state
+    end
   end
 
   defp update_tenant_baselines(state, tenant_id) do
@@ -397,13 +407,31 @@ defmodule AppAiDrift.Detection.BaselineManager do
           end_time = DateTime.utc_now()
           start_time = DateTime.add(end_time, -5, :minute)
 
-          # Note: EventStore.get_events/3 returns {:ok, []} until Repo is implemented
-          # Once implemented, update to: {:ok, [_ | _] = events} -> update_rolling_baseline_internal(...)
+          # Handle database errors explicitly per ARCHER SUPREME Phase A requirements
           case EventStore.get_events(tenant_id, start_time, end_time) do
             {:ok, events} when events != [] ->
               update_rolling_baseline_internal(state, tenant_id, events)
 
-            _ ->
+            {:ok, []} ->
+              # No recent events found - normal case
+              state
+
+            {:error, {:db_unavailable, reason}} ->
+              # Database unavailable - log error but don't crash GenServer
+              Logger.error(
+                "Cannot update rolling baseline for #{tenant_id}: database unavailable - #{reason}"
+              )
+
+              state
+
+            {:error, {:internal_error, reason}} ->
+              # Programming/logic error - log as error but continue
+              Logger.error("Internal error updating rolling baseline for #{tenant_id}: #{reason}")
+              state
+
+            {:error, reason} ->
+              # Other errors - log and continue
+              Logger.error("Cannot update rolling baseline for #{tenant_id}: #{inspect(reason)}")
               state
           end
         else

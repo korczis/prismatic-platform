@@ -130,4 +130,196 @@ defmodule AppAiDrift.Storage.EventStoreTest do
       assert String.starts_with?(partition_name, "events_")
     end
   end
+
+  describe "get_events/4 error contract" do
+    # Regression test for ARCHER SUPREME Phase A requirements
+    # Ensures EventStore properly returns {:error, {:db_unavailable, reason}}
+    # instead of masking failures with {:ok, []}
+
+    test "returns explicit error on database failure" do
+      # Since we don't have database running in tests, we need to test the error handling logic
+      # by mocking the Repo behavior or checking the code path.
+
+      # This test validates that get_events/4 will return {:error, {:db_unavailable, reason}}
+      # when database query fails, per ARCHER SUPREME Phase A contract requirements.
+
+      # The actual implementation in EventStore.get_events/4 now properly handles DB errors:
+      # rescue
+      #   e ->
+      #     Logger.error("EventStore database query failed: #{Exception.message(e)}")
+      #     {:error, {:db_unavailable, Exception.message(e)}}
+
+      # Without a running database, get_events will fail with a DB connection error
+      tenant_id = "test-tenant"
+      start_time = DateTime.add(DateTime.utc_now(), -1, :day)
+      end_time = DateTime.utc_now()
+
+      # Call get_events which should rescue DB connection failure
+      result = EventStore.get_events(tenant_id, start_time, end_time)
+
+      # Verify it returns explicit error tuple instead of masking failure
+      assert {:error, {:db_unavailable, _reason}} = result
+    end
+
+    test "error contract compliance for callers" do
+      # This test documents the contract that all callers must handle:
+      # - {:ok, events} - successful query
+      # - {:error, {:db_unavailable, reason}} - database unavailable
+      # - Other {:error, reason} tuples for other failures
+
+      # This validates the contract exists and callers can pattern match appropriately
+      tenant_id = "test-tenant"
+      start_time = DateTime.add(DateTime.utc_now(), -1, :day)
+      end_time = DateTime.utc_now()
+
+      result = EventStore.get_events(tenant_id, start_time, end_time)
+
+      # Verify result matches expected contract
+      case result do
+        {:ok, events} when is_list(events) ->
+          # Success case - events retrieved
+          assert true
+
+        {:error, {:db_unavailable, reason}} when is_binary(reason) ->
+          # Expected failure case - database unavailable with reason
+          assert true
+
+        {:error, _reason} ->
+          # Other error cases
+          assert true
+
+        unexpected ->
+          # Should never happen - indicates contract violation
+          flunk(
+            "EventStore.get_events/4 violated error contract, returned: #{inspect(unexpected)}"
+          )
+      end
+    end
+  end
+
+  describe "error classification regression tests" do
+    # ARCHER SUPREME Phase A regression tests - proving DB vs non-DB error distinction
+    # These tests validate that EventStore.get_events/4 correctly classifies exceptions:
+    # - Database exceptions → {:error, {:db_unavailable, reason}}
+    # - Programming exceptions → {:error, {:internal_error, reason}}
+
+    test "database connection failures are classified as db_unavailable" do
+      # This test proves that real database connection exceptions
+      # are correctly classified as {:error, {:db_unavailable, reason}}
+
+      # Save original environment
+      original_adapter = Application.get_env(:app_ai_drift, :db_adapter)
+      original_test_mode = Application.get_env(:app_ai_drift, :test_error_mode)
+
+      try do
+        # Configure to use mock repo that raises Postgrex.Error
+        Application.put_env(:app_ai_drift, :db_adapter, AppAiDrift.Test.MockRepo)
+        Application.put_env(:app_ai_drift, :test_error_mode, :db_error)
+
+        # Call get_events which should trigger database exception
+        tenant_id = "test-tenant"
+        start_time = DateTime.add(DateTime.utc_now(), -1, :day)
+        end_time = DateTime.utc_now()
+
+        result = EventStore.get_events(tenant_id, start_time, end_time)
+
+        # Verify it's classified as db_unavailable (not internal_error)
+        assert {:error, {:db_unavailable, reason}} = result
+        assert reason =~ "connection refused"
+      after
+        # Restore original environment
+        if original_adapter do
+          Application.put_env(:app_ai_drift, :db_adapter, original_adapter)
+        else
+          Application.delete_env(:app_ai_drift, :db_adapter)
+        end
+
+        if original_test_mode do
+          Application.put_env(:app_ai_drift, :test_error_mode, original_test_mode)
+        else
+          Application.delete_env(:app_ai_drift, :test_error_mode)
+        end
+      end
+    end
+
+    test "programming errors are classified as internal_error (not db_unavailable)" do
+      # This test proves that non-database exceptions are NOT misclassified
+      # as db_unavailable, but correctly returned as {:error, {:internal_error, reason}}
+
+      # Save original environment
+      original_adapter = Application.get_env(:app_ai_drift, :db_adapter)
+      original_test_mode = Application.get_env(:app_ai_drift, :test_error_mode)
+
+      try do
+        # Configure to use mock repo that raises ArgumentError
+        Application.put_env(:app_ai_drift, :db_adapter, AppAiDrift.Test.MockRepo)
+        Application.put_env(:app_ai_drift, :test_error_mode, :internal_error)
+
+        # Call get_events which should trigger programming exception
+        tenant_id = "test-tenant"
+        start_time = DateTime.add(DateTime.utc_now(), -1, :day)
+        end_time = DateTime.utc_now()
+
+        result = EventStore.get_events(tenant_id, start_time, end_time)
+
+        # Verify it's classified as internal_error (NOT db_unavailable)
+        assert {:error, {:internal_error, reason}} = result
+        assert reason =~ "invalid query parameter"
+
+        # Critical assertion: ensure it's NOT misclassified as db_unavailable
+        refute match?({:error, {:db_unavailable, _}}, result)
+      after
+        # Restore original environment
+        if original_adapter do
+          Application.put_env(:app_ai_drift, :db_adapter, original_adapter)
+        else
+          Application.delete_env(:app_ai_drift, :db_adapter)
+        end
+
+        if original_test_mode do
+          Application.put_env(:app_ai_drift, :test_error_mode, original_test_mode)
+        else
+          Application.delete_env(:app_ai_drift, :test_error_mode)
+        end
+      end
+    end
+
+    test "transaction errors are also classified as db_unavailable" do
+      # This test validates that Postgrex.Protocol.TxError is correctly
+      # classified as a database-layer failure
+
+      # Save original environment
+      original_adapter = Application.get_env(:app_ai_drift, :db_adapter)
+      original_test_mode = Application.get_env(:app_ai_drift, :test_error_mode)
+
+      try do
+        # Configure to use mock repo that raises Postgrex.Protocol.TxError
+        Application.put_env(:app_ai_drift, :db_adapter, AppAiDrift.Test.MockRepo)
+        Application.put_env(:app_ai_drift, :test_error_mode, :transaction_error)
+
+        tenant_id = "test-tenant"
+        start_time = DateTime.add(DateTime.utc_now(), -1, :day)
+        end_time = DateTime.utc_now()
+
+        result = EventStore.get_events(tenant_id, start_time, end_time)
+
+        # Verify transaction errors are classified as db_unavailable
+        assert {:error, {:db_unavailable, reason}} = result
+        assert reason =~ "transaction error"
+      after
+        # Restore original environment
+        if original_adapter do
+          Application.put_env(:app_ai_drift, :db_adapter, original_adapter)
+        else
+          Application.delete_env(:app_ai_drift, :db_adapter)
+        end
+
+        if original_test_mode do
+          Application.put_env(:app_ai_drift, :test_error_mode, original_test_mode)
+        else
+          Application.delete_env(:app_ai_drift, :test_error_mode)
+        end
+      end
+    end
+  end
 end
