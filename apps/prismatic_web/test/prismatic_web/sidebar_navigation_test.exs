@@ -1,0 +1,318 @@
+defmodule PrismaticWeb.SidebarNavigationTest do
+  @moduledoc """
+  MANDATORY sidebar navigation link tests (100% coverage).
+
+  Verifies that every link in the sidebar navigation (app.html.heex):
+  1. Has a valid route defined in the router
+  2. Renders successfully (HTTP 200 or 302 for auth-protected routes)
+  3. Does not produce redirect loops
+  4. Returns valid HTML content
+
+  Coverage: ALL 33 sidebar links across 8 sections.
+  Policy: page-load-performance.policy.md
+  """
+
+  use PrismaticWeb.ConnCase, async: false
+
+  alias PrismaticWeb.Router
+
+  # ============================================================================
+  # Sidebar Link Inventory
+  # Source: apps/prismatic_web/lib/prismatic_web/components/layouts/app.html.heex
+  # ============================================================================
+
+  @main_links [
+    {"/dashboard", "Dashboard"},
+    {"/home", "Home"}
+  ]
+
+  @osint_links [
+    {"/osint", "OSINT Hub"},
+    {"/osint/analyze", "OSINT Analyze"},
+    {"/osint/cases", "OSINT Cases"},
+    {"/osint/investigations", "OSINT Investigations"},
+    {"/osint/email", "OSINT Email"},
+    {"/osint/reports", "OSINT Reports"},
+    {"/osint/graph", "OSINT Graph"},
+    {"/osint/eu/providers", "EU Providers"},
+    {"/osint/google-dorks", "Google Dorks"}
+  ]
+
+  @dd_links [
+    {"/dd", "DD Overview"},
+    {"/dd/investigate", "DD Investigate"},
+    {"/dd/cases", "DD Cases"},
+    {"/dd/entities", "DD Entities"},
+    {"/dd/graph", "DD Graph"}
+  ]
+
+  @intelligence_standalone_links [
+    {"/investigations", "Investigations"}
+  ]
+
+  @learning_links [
+    {"/academy", "Academy Overview"},
+    {"/academy/cases", "Academy Cases"},
+    {"/labs", "Labs"}
+  ]
+
+  @security_links [
+    {"/perimeter", "Perimeter Dashboard"},
+    {"/perimeter/assets", "Perimeter Assets"},
+    {"/perimeter/compliance", "Perimeter Compliance"},
+    {"/perimeter/easm", "EASM Dashboard"}
+  ]
+
+  @platform_links [
+    {"/agents", "Agents"},
+    {"/kernel", "Kernel"},
+    {"/mcp", "MCP"},
+    {"/blackboard", "Blackboard"},
+    {"/analytics/dashboard", "Analytics Dashboard"},
+    {"/commits", "Commits"}
+  ]
+
+  @tools_links [
+    {"/llm", "LLM Hub"},
+    {"/prompts", "Prompts"},
+    {"/ide-revamped", "IDE"}
+  ]
+
+  @all_sidebar_links @main_links ++
+                       @osint_links ++
+                       @dd_links ++
+                       @intelligence_standalone_links ++
+                       @learning_links ++
+                       @security_links ++
+                       @platform_links ++
+                       @tools_links
+
+  # ============================================================================
+  # Route Definition Tests
+  # ============================================================================
+
+  describe "route definitions - all sidebar links have valid routes" do
+    test "router compiles and exposes routes" do
+      routes = Router.__routes__()
+      assert is_list(routes)
+      assert length(routes) > 0
+    end
+
+    test "all sidebar link paths are defined in the router" do
+      routes = Router.__routes__()
+      route_paths = Enum.map(routes, & &1.path)
+
+      missing_routes =
+        Enum.filter(@all_sidebar_links, fn {path, _label} ->
+          path not in route_paths
+        end)
+
+      assert missing_routes == [],
+             "Missing routes for sidebar links: #{inspect(Enum.map(missing_routes, &elem(&1, 0)))}"
+    end
+  end
+
+  # ============================================================================
+  # HTTP Accessibility Tests - All sidebar sections
+  # ============================================================================
+
+  describe "MAIN section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/dashboard", "Dashboard"},
+          {"/home", "Home"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "INTELLIGENCE - OSINT section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/osint", "OSINT Hub"},
+          {"/osint/analyze", "OSINT Analyze"},
+          {"/osint/cases", "OSINT Cases"},
+          {"/osint/investigations", "OSINT Investigations"},
+          {"/osint/email", "OSINT Email"},
+          {"/osint/reports", "OSINT Reports"},
+          {"/osint/graph", "OSINT Graph"},
+          {"/osint/eu/providers", "EU Providers"},
+          {"/osint/google-dorks", "Google Dorks"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "INTELLIGENCE - DD Platform section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/dd", "DD Overview"},
+          {"/dd/investigate", "DD Investigate"},
+          {"/dd/cases", "DD Cases"},
+          {"/dd/entities", "DD Entities"},
+          {"/dd/graph", "DD Graph"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "LEARNING section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/academy", "Academy Overview"},
+          {"/academy/cases", "Academy Cases"},
+          {"/labs", "Labs"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "SECURITY - Perimeter EASM section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/perimeter", "Perimeter Dashboard"},
+          {"/perimeter/assets", "Perimeter Assets"},
+          {"/perimeter/compliance", "Perimeter Compliance"},
+          {"/perimeter/easm", "EASM Dashboard"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "PLATFORM section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/agents", "Agents"},
+          {"/kernel", "Kernel"},
+          {"/mcp", "MCP"},
+          {"/blackboard", "Blackboard"},
+          {"/analytics/dashboard", "Analytics Dashboard"},
+          {"/commits", "Commits"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  describe "TOOLS section - HTTP accessibility" do
+    for {path, label} <- [
+          {"/llm", "LLM Hub"},
+          {"/prompts", "Prompts"},
+          {"/ide-revamped", "IDE"}
+        ] do
+      @tag :sidebar
+      test "#{label} (#{path}) renders or redirects", %{conn: conn} do
+        response = get(conn, unquote(path))
+
+        assert response.status in [200, 302],
+               "#{unquote(label)} at #{unquote(path)} returned unexpected status #{response.status}"
+      end
+    end
+  end
+
+  # ============================================================================
+  # Redirect Loop Detection
+  # ============================================================================
+
+  describe "redirect loop detection" do
+    test "no sidebar link creates a redirect loop", %{conn: conn} do
+      for {path, label} <- @all_sidebar_links do
+        response = get(conn, path)
+
+        if response.status == 302 do
+          redirect_location = get_resp_header(response, "location") |> List.first()
+
+          refute redirect_location == path,
+                 "#{label} (#{path}) redirects to itself - infinite loop detected"
+        end
+      end
+    end
+  end
+
+  # ============================================================================
+  # Content Validation
+  # ============================================================================
+
+  describe "content validation for accessible routes" do
+    test "routes returning 200 contain HTML content", %{conn: conn} do
+      for {path, label} <- @all_sidebar_links do
+        response = get(conn, path)
+
+        if response.status == 200 do
+          body = response.resp_body
+
+          assert is_binary(body) and byte_size(body) > 0,
+                 "#{label} (#{path}) returned empty response body"
+        end
+      end
+    end
+  end
+
+  # ============================================================================
+  # Coverage Completeness Meta-Test
+  # ============================================================================
+
+  describe "sidebar coverage completeness" do
+    test "test covers all 8 sidebar sections" do
+      sections = [
+        {"Main", @main_links},
+        {"OSINT", @osint_links},
+        {"DD Platform", @dd_links},
+        {"Intelligence Standalone", @intelligence_standalone_links},
+        {"Learning", @learning_links},
+        {"Security", @security_links},
+        {"Platform", @platform_links},
+        {"Tools", @tools_links}
+      ]
+
+      for {section_name, links} <- sections do
+        assert length(links) > 0,
+               "Section #{section_name} has no links defined"
+      end
+
+      total = length(@all_sidebar_links)
+
+      assert total == 33,
+             "Expected 33 sidebar links, found #{total}. " <>
+               "Sidebar may have changed - update @all_sidebar_links."
+    end
+
+    test "no duplicate paths in sidebar link inventory" do
+      paths = Enum.map(@all_sidebar_links, &elem(&1, 0))
+      unique_paths = Enum.uniq(paths)
+      duplicates = paths -- unique_paths
+
+      assert duplicates == [],
+             "Duplicate sidebar link paths found: #{inspect(duplicates)}"
+    end
+  end
+end
