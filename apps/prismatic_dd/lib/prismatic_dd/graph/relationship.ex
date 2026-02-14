@@ -10,7 +10,7 @@ defmodule PrismaticDd.Graph.Relationship do
   - :director_of / :has_director - directorship
   - :shareholder_of / :has_shareholder - shareholding with percentage
   - :partner_with - business partnership (bidirectional conceptually)
-  - :employee_of / :employs - employment
+  - :employee_of / :employs / :employed_at - employment
   - :related_to - generic relation
   - :invested_in / :has_investor - investment relationship
   """
@@ -25,6 +25,7 @@ defmodule PrismaticDd.Graph.Relationship do
           | :partner_with
           | :employee_of
           | :employs
+          | :employed_at
           | :related_to
           | :invested_in
           | :has_investor
@@ -208,7 +209,7 @@ defmodule PrismaticDd.Graph.Relationship do
   end
 
   @valid_rel_types ~w(owns owned_by director_of has_director shareholder_of has_shareholder
-                      partner_with employee_of employs related_to invested_in has_investor
+                      partner_with employee_of employs employed_at related_to invested_in has_investor
                       founded founded_by family_of associated_with)a
 
   defp parse_atom(nil), do: nil
