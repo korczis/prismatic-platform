@@ -298,16 +298,16 @@ defmodule AppAiDrift.Detection.DriftDetector do
     end)
     |> case do
       [] ->
-        # Generate synthetic values if no numerical data found
-        Logger.debug("No numerical values found, generating synthetic data")
-        Enum.map(1..100, fn _ -> :rand.uniform() end)
+        # Return empty list when no numerical data found
+        Logger.debug("No numerical values found, returning empty list")
+        []
 
       values ->
         values
     end
   end
 
-  defp extract_numerical_values(_), do: Enum.map(1..100, fn _ -> :rand.uniform() end)
+  defp extract_numerical_values(_), do: []
 
   defp aggregate_detections(results, config) do
     # Weight assignments for different test types
@@ -442,9 +442,9 @@ defmodule AppAiDrift.Detection.DriftDetector do
 
     # Also broadcast updated metrics
     metrics = %{
-      kl_divergence: drift_result.metrics[:ks_test][:score] || :rand.uniform(),
-      psi: drift_result.metrics[:psi][:score] || :rand.uniform(),
-      wasserstein: drift_result.metrics[:js_divergence][:score] || :rand.uniform()
+      kl_divergence: drift_result.metrics[:ks_test][:score] || 0.0,
+      psi: drift_result.metrics[:psi][:score] || 0.0,
+      wasserstein: drift_result.metrics[:js_divergence][:score] || 0.0
     }
 
     Phoenix.PubSub.broadcast(
@@ -505,10 +505,10 @@ defmodule AppAiDrift.Detection.Algorithms do
     }
   end
 
-  # Private helper functions
-  defp calculate_distribution_difference(_current, _baseline), do: :rand.uniform()
-  defp calculate_psi(_current, _baseline), do: :rand.uniform() * 0.5
-  defp calculate_js_divergence(_current, _baseline), do: :rand.uniform() * 0.2
+  # Private helper functions - deterministic fallbacks
+  defp calculate_distribution_difference(_current, _baseline), do: 0.0
+  defp calculate_psi(_current, _baseline), do: 0.0
+  defp calculate_js_divergence(_current, _baseline), do: 0.0
 
   defp psi_severity(psi) when psi < 0.1, do: :negligible
   defp psi_severity(psi) when psi < 0.25, do: :moderate

@@ -370,8 +370,8 @@ defmodule AppAiDrift.Epistemic.Engine do
             0.0
           end
 
-        noise = (:rand.uniform() - 0.5) * 0.01
-        val * momentum + learning_rate * (feature_impact + noise)
+        # Deterministic update without noise
+        val * momentum + learning_rate * feature_impact
       end)
 
     # Normalize to unit sphere

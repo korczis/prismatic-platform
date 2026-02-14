@@ -57,21 +57,21 @@ defmodule AppAiDrift.Epistemic.StorageBenchmark do
           state_id: "state-#{i}",
           previous_state_id: if(i > 1, do: "state-#{i - 1}", else: nil),
           state_type: Enum.random(~w(nominal degraded bifurcating recovering stable)),
-          confidence: :rand.uniform(),
-          uncertainty: :rand.uniform(),
-          entropy: :rand.uniform() * 10,
-          coherence: :rand.uniform(),
+          confidence: 0.5,
+          uncertainty: 0.5,
+          entropy: 5.0,
+          coherence: 0.5,
           state_vector: generate_state_vector(128),
           state_dimensions: 128,
-          evidence_count: :rand.uniform(100),
-          contradiction_count: :rand.uniform(10),
-          signal_strength: :rand.uniform(),
+          evidence_count: 50,
+          contradiction_count: 5,
+          signal_strength: 0.5,
           observed_at: DateTime.utc_now(),
-          transition_duration_ms: :rand.uniform(1000),
+          transition_duration_ms: 500,
           metadata: %{iteration: i},
           feature_snapshot: %{
-            "feature_1" => :rand.uniform(),
-            "feature_2" => :rand.uniform()
+            "feature_1" => 0.5,
+            "feature_2" => 0.5
           }
         }
       end)
@@ -114,18 +114,17 @@ defmodule AppAiDrift.Epistemic.StorageBenchmark do
           evidence_source: "benchmark-source-#{rem(i, 10)}",
           evidence_key: "key-#{i}",
           evidence_value: %{
-            "metric" => :rand.uniform() * 100,
-            "threshold_crossed" => :rand.uniform() > 0.5
+            "metric" => 50.0,
+            "threshold_crossed" => false
           },
-          rule_triggered: if(:rand.uniform() > 0.5, do: "rule-#{rem(i, 5)}", else: nil),
-          threshold_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
-          actual_value: if(:rand.uniform() > 0.5, do: :rand.uniform() * 100, else: nil),
-          weight: 0.5 + :rand.uniform() * 0.5,
-          confidence: :rand.uniform(),
+          rule_triggered: if(rem(i, 2) == 0, do: "rule-#{rem(i, 5)}", else: nil),
+          threshold_value: if(rem(i, 2) == 0, do: 50.0, else: nil),
+          actual_value: if(rem(i, 2) == 0, do: 50.0, else: nil),
+          weight: 0.75,
+          confidence: 0.5,
           contradicts: [],
           observed_at: DateTime.utc_now(),
-          valid_until:
-            if(:rand.uniform() > 0.5, do: DateTime.add(DateTime.utc_now(), 3600), else: nil)
+          valid_until: if(rem(i, 2) == 0, do: DateTime.add(DateTime.utc_now(), 3600), else: nil)
         }
       end)
 
@@ -169,8 +168,8 @@ defmodule AppAiDrift.Epistemic.StorageBenchmark do
           start_state_id: "state-#{i}",
           started_at: DateTime.utc_now(),
           bifurcation_type: Enum.random(~w(divergent oscillating chaotic unstable)),
-          branch_count: 2 + :rand.uniform(3),
-          max_divergence: :rand.uniform(),
+          branch_count: 3,
+          max_divergence: 0.5,
           status: "open"
         }
 
@@ -195,7 +194,7 @@ defmodule AppAiDrift.Epistemic.StorageBenchmark do
         ended_at: DateTime.utc_now(),
         status: "closed",
         resolution_type: "convergence",
-        resolution_confidence: :rand.uniform()
+        resolution_confidence: 0.5
       }
 
       window
@@ -325,7 +324,8 @@ defmodule AppAiDrift.Epistemic.StorageBenchmark do
   end
 
   defp generate_state_vector(dimensions) do
-    Enum.map(1..dimensions, fn _ -> :rand.uniform() end)
+    # Generate deterministic vector based on dimensions
+    Enum.map(1..dimensions, fn i -> Float.round(0.5 + rem(i, 10) * 0.05, 2) end)
   end
 
   defp print_results(results) do

@@ -29,7 +29,7 @@ defmodule AppAiDrift.TestPubSub do
         js_divergence: %{score: 0.71, drift: true}
       },
       timestamp: DateTime.utc_now(),
-      system_id: "model_v#{:rand.uniform(3)}"
+      system_id: "model_v2"
     }
 
     # Broadcast directly (simulating what DriftDetector would do)
@@ -65,12 +65,12 @@ defmodule AppAiDrift.TestPubSub do
   """
   def trigger_alert(tenant_id \\ "default") do
     alert_data = %{
-      alert_id: "alert_#{:rand.uniform(1000)}",
+      alert_id: "alert_#{System.unique_integer([:positive])}",
       alert_type: "drift_detected",
       severity: Enum.random([:low, :medium, :high, :critical]),
-      system_id: "model_v#{:rand.uniform(3)}",
+      system_id: "model_v2",
       tenant_id: tenant_id,
-      message: "Model drift detected - confidence dropped by #{:rand.uniform(30)}%",
+      message: "Model drift detected - confidence dropped by 15%",
       timestamp: DateTime.utc_now()
     }
 
@@ -99,14 +99,14 @@ defmodule AppAiDrift.TestPubSub do
   """
   def trigger_risk_update(tenant_id \\ "default") do
     risk_data = %{
-      score: :rand.uniform(),
+      score: 0.72,
       severity: Enum.random([:negligible, :low, :medium, :high, :critical]),
       components: %{
-        drift_magnitude: :rand.uniform(),
-        confidence_impact: :rand.uniform(),
-        temporal_risk: :rand.uniform(),
-        business_impact: :rand.uniform(),
-        data_quality: :rand.uniform()
+        drift_magnitude: 0.3,
+        confidence_impact: 0.25,
+        temporal_risk: 0.2,
+        business_impact: 0.15,
+        data_quality: 0.1
       },
       recommendations: [
         "Monitor closely for further drift",
@@ -114,7 +114,7 @@ defmodule AppAiDrift.TestPubSub do
         "Consider baseline update"
       ],
       timestamp: DateTime.utc_now(),
-      system_id: "model_v#{:rand.uniform(3)}"
+      system_id: "model_v2"
     }
 
     Phoenix.PubSub.broadcast(
@@ -144,10 +144,10 @@ defmodule AppAiDrift.TestPubSub do
   """
   def trigger_metrics_update(tenant_id \\ "default") do
     metrics = %{
-      active_systems: :rand.uniform(10),
-      drift_events_24h: :rand.uniform(100),
-      avg_risk_score: :rand.uniform(),
-      critical_alerts: :rand.uniform(5)
+      active_systems: 5,
+      drift_events_24h: 42,
+      avg_risk_score: 0.65,
+      critical_alerts: 2
     }
 
     Phoenix.PubSub.broadcast(
