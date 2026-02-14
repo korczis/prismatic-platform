@@ -362,12 +362,16 @@ setup_canonical_environment() {
 
     export PRISMATIC_PRODUCT=ai_drift
     export AI_DRIFT_REQUIRE_AUTH=false
+    export AI_DRIFT_PERSIST_EVENTS=${AI_DRIFT_PERSIST_EVENTS:-true}
+    export AI_DRIFT_MOCK_ONLY=false
     export PORT=${AI_DRIFT_PORT}
     export MIX_ENV=dev
 
     log_success "Environment variables configured:"
     log_info "  PRISMATIC_PRODUCT=${PRISMATIC_PRODUCT}"
     log_info "  AI_DRIFT_REQUIRE_AUTH=${AI_DRIFT_REQUIRE_AUTH}"
+    log_info "  AI_DRIFT_PERSIST_EVENTS=${AI_DRIFT_PERSIST_EVENTS}"
+    log_info "  AI_DRIFT_MOCK_ONLY=${AI_DRIFT_MOCK_ONLY}"
     log_info "  PORT=${PORT}"
     log_info "  MIX_ENV=${MIX_ENV}"
 }

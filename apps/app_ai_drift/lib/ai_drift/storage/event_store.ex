@@ -47,10 +47,30 @@ defmodule AppAiDrift.Storage.EventStore do
   def batch_insert(events) when is_list(events) do
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
-    # For local dev with AI_DRIFT_REQUIRE_AUTH=false, skip database insert
-    # and just return mock stored events
-    if System.get_env("AI_DRIFT_REQUIRE_AUTH") == "false" do
-      # Return mock events with IDs for development
+    # Primary flag: AI_DRIFT_PERSIST_EVENTS (default true in standalone mode)
+    # Check if we're in standalone mode (PRISMATIC_PRODUCT=ai_drift)
+    is_standalone = System.get_env("PRISMATIC_PRODUCT") == "ai_drift"
+
+    # Secondary flag: AI_DRIFT_MOCK_ONLY for backwards compatibility
+    persist_events =
+      System.get_env("AI_DRIFT_PERSIST_EVENTS", if(is_standalone, do: "true", else: "false")) ==
+        "true"
+
+    mock_only = System.get_env("AI_DRIFT_MOCK_ONLY", "false") == "true"
+
+    # Determine final persistence mode (PERSIST_EVENTS takes precedence)
+    will_persist = persist_events and not mock_only
+
+    # Log the decision for debugging with clear tag
+    require Logger
+
+    Logger.info(
+      "[AI_DRIFT] persistence_mode=#{if will_persist, do: "persist", else: "mock"} reason=standalone=#{is_standalone},AI_DRIFT_PERSIST_EVENTS=#{persist_events},AI_DRIFT_MOCK_ONLY=#{mock_only}"
+    )
+
+    # Use computed will_persist flag for the actual logic
+    if not will_persist do
+      # Return mock events with IDs for development/testing when persistence is disabled
       mock_results =
         Enum.map(events, fn event ->
           %{
@@ -67,12 +87,15 @@ defmodule AppAiDrift.Storage.EventStore do
 
       {:ok, mock_results}
     else
+      # Log DB write intent with clear tag
+      Logger.info("[AI_DRIFT][DBWRITE] inserting count=#{length(events)} table=ai_drift_events")
+
       # Original database insertion logic
       entries =
         Enum.map(events, fn event ->
-          # Ensure timestamp is properly truncated
+          # Ensure timestamp is properly truncated (handle both string and atom keys)
           timestamp =
-            case Map.get(event, :timestamp) do
+            case Map.get(event, :timestamp) || Map.get(event, "timestamp") do
               %DateTime{} = dt -> DateTime.truncate(dt, :microsecond)
               nil -> now
               other -> other
@@ -98,7 +121,13 @@ defmodule AppAiDrift.Storage.EventStore do
           ])
         end)
 
-      {_inserted_count, results} = Repo.insert_all(Event, entries, returning: true)
+      {inserted_count, results} = Repo.insert_all(Event, entries, returning: true)
+
+      # Log successful DB write with count
+      Logger.info(
+        "[AI_DRIFT][DBWRITE] completed inserted_count=#{inserted_count} returned_count=#{length(results)}"
+      )
+
       # Return just the events list for compatibility with EventProcessor
       {:ok, results}
     end
@@ -109,17 +138,29 @@ defmodule AppAiDrift.Storage.EventStore do
 
   # Helper to ensure required fields are present for batch insert
   defp ensure_required_fields(event) do
+    # Handle both string and atom keys (events come from controller with string keys)
     event
     |> Map.put_new(
+      :tenant_id,
+      Map.get(event, :tenant_id) || Map.get(event, "tenant_id") || "default-tenant"
+    )
+    |> Map.put_new(
       :system_id,
-      Map.get(event, :system_id) || Map.get(event, :decision_id) || "unknown-system"
+      Map.get(event, :system_id) || Map.get(event, "system_id") || Map.get(event, :decision_id) ||
+        "unknown-system"
     )
     |> Map.put_new(
       :event_type,
-      Map.get(event, :event_type) || Map.get(event, :decision_type) || "inference"
+      Map.get(event, :event_type) || Map.get(event, "event_type") ||
+        Map.get(event, :decision_type) || "inference"
     )
-    |> Map.put_new(:payload, Map.get(event, :payload) || Map.get(event, :raw_data) || %{})
-    |> Map.put_new(:metadata, Map.get(event, :metadata) || %{})
+    |> Map.put_new(
+      :payload,
+      Map.get(event, :payload) || Map.get(event, "payload") || Map.get(event, :raw_data) || %{}
+    )
+    |> Map.put_new(:metadata, Map.get(event, :metadata) || Map.get(event, "metadata") || %{})
+    |> Map.put_new(:features, Map.get(event, :features) || Map.get(event, "features") || %{})
+    |> Map.put_new(:confidence, Map.get(event, :confidence) || Map.get(event, "confidence"))
   end
 
   # Map legacy fields to new schema

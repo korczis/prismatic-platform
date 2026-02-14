@@ -163,6 +163,11 @@ defmodule AppAiDrift.Ingestion.EventProcessor do
   defp flush_batch(state) do
     events = Enum.reverse(state.batch_buffer)
 
+    # Log batch queue status with clear tag
+    Logger.info(
+      "[AI_DRIFT][QUEUE] enqueued count=#{length(events)} queue_size=#{length(state.batch_buffer)}"
+    )
+
     # Cancel existing timer if any
     if state.batch_timer do
       Process.cancel_timer(state.batch_timer)

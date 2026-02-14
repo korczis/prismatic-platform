@@ -66,6 +66,11 @@ defmodule AppAiDriftWeb.EventController do
       # Prepare events with tenant_id and timestamps
       prepared_events = prepare_events(events, tenant_id)
 
+      # Log ingestion acceptance with clear tag
+      Logger.info(
+        "[AI_DRIFT][INGEST] accepted count=#{length(prepared_events)} tenant=#{tenant_id} system=#{inspect(Enum.map(prepared_events, & &1["system_id"]) |> Enum.uniq())}"
+      )
+
       # Check for duplicate events (idempotency check)
       {duplicate_ids, new_events} = check_duplicates(prepared_events, tenant_id)
 
@@ -390,11 +395,13 @@ defmodule AppAiDriftWeb.EventController do
   end
 
   defp prepare_events(events, tenant_id) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
     Enum.map(events, fn event ->
       event
-      |> Map.put("tenant_id", tenant_id)
+      # FIXED: Use tenant_id from payload if present, otherwise use header value
+      # This ensures payload is the primary source of truth
+      |> Map.put_new("tenant_id", tenant_id)
       |> Map.put_new("timestamp", now)
       |> Map.update("timestamp", now, &ensure_datetime/1)
 
@@ -405,13 +412,13 @@ defmodule AppAiDriftWeb.EventController do
 
   defp ensure_datetime(value) when is_binary(value) do
     case DateTime.from_iso8601(value) do
-      {:ok, datetime, _} -> DateTime.truncate(datetime, :second)
-      _ -> DateTime.utc_now() |> DateTime.truncate(:second)
+      {:ok, datetime, _} -> DateTime.truncate(datetime, :microsecond)
+      _ -> DateTime.utc_now() |> DateTime.truncate(:microsecond)
     end
   end
 
-  defp ensure_datetime(%DateTime{} = datetime), do: DateTime.truncate(datetime, :second)
-  defp ensure_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:second)
+  defp ensure_datetime(%DateTime{} = datetime), do: DateTime.truncate(datetime, :microsecond)
+  defp ensure_datetime(_), do: DateTime.utc_now() |> DateTime.truncate(:microsecond)
 
   # Check for duplicate events based on payload hash.
   # Returns {duplicate_ids, new_events}
