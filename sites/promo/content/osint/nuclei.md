@@ -20,12 +20,12 @@ Nuclei is an open-source vulnerability scanner by ProjectDiscovery that uses YAM
 
 | Data Type | Description |
 |-----------|-------------|
-| **CVE Detection** | Checks for known CVEs across web applications |
+| **[CVE](@/glossary/cve.md) Detection** | Checks for known CVEs across web applications |
 | **Misconfigurations** | Default configs, debug modes, info disclosure |
 | **Exposed Panels** | Admin interfaces, login pages, dashboards |
 | **Default Logins** | Default credential verification |
 | **Technology Stack** | Framework and version detection |
-| **Network Services** | Protocol-level vulnerability checks |
+| **Network Services** | [Protocol](@/glossary/protocol.md)-level vulnerability checks |
 
 ## Template Categories
 
@@ -55,7 +55,7 @@ Nuclei is an open-source vulnerability scanner by ProjectDiscovery that uses YAM
 
 ### Compliance Checking
 - Verify security headers and configurations
-- Check SSL/TLS configuration quality
+- Check SSL/[TLS](@/glossary/tls.md) configuration quality
 - Detect exposed sensitive files (backups, configs)
 - Audit web application security controls
 
@@ -81,4 +81,4 @@ Nuclei is an open-source vulnerability scanner by ProjectDiscovery that uses YAM
 - [Exploit-DB](/osint/exploit-db/) - Exploit database with proof-of-concepts
 - [Shodan](/osint/shodan/) - Pre-scanned internet asset data
 - [MITRE ATT&CK](/osint/mitre-attack/) - TTP mapping for findings
-- [FullHunt](/osint/fullhunt/) - Attack surface discovery platform
+- [FullHunt](/osint/fullhunt/) - [Attack surface](@/glossary/attack-surface.md) discovery platform

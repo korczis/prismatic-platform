@@ -12,9 +12,9 @@ status = "Production"
 
 ## Overview
 
-Prismatic Storage KuzuDB implements the storage adapter protocol using KuzuDB, an embedded graph database optimized for analytical graph queries. It stores entity relationships, ownership chains, communication networks, and infrastructure topology as native graph structures, enabling efficient traversal, pattern matching, and community detection queries that are impractical in relational databases.
+[Prismatic Storage](@/glossary/prismatic-storage.md) [KuzuDB](@/glossary/kuzudb.md) implements the storage adapter [protocol](@/glossary/protocol.md) using KuzuDB, an embedded graph database optimized for analytical graph queries. It stores entity relationships, ownership chains, communication networks, and infrastructure topology as native graph structures, enabling efficient traversal, [pattern matching](@/glossary/pattern-matching.md), and community detection queries that are impractical in relational databases.
 
-As an embedded database, KuzuDB runs within the BEAM process without requiring an external server. This eliminates network latency for graph queries and simplifies deployment. The adapter manages the database lifecycle through OTP supervision, handles schema evolution for node and edge types, and provides a Cypher query interface that intelligence analysts can use to express complex relationship traversals.
+As an embedded database, KuzuDB runs within the [BEAM](@/glossary/beam.md) process without requiring an external server. This eliminates network latency for graph queries and simplifies deployment. The adapter manages the database lifecycle through [OTP](@/glossary/otp.md) supervision, handles schema evolution for node and edge types, and provides a Cypher query interface that intelligence analysts can use to express complex relationship traversals.
 
 Graph storage is the natural complement to the platform's relational ([PostgreSQL](@/apps/prismatic-storage-ecto.md)) and search ([Meilisearch](@/apps/prismatic-storage-meilisearch.md)) layers. While PostgreSQL stores entity attributes and Meilisearch indexes text, KuzuDB captures the relationships between entities -- corporate ownership hierarchies, network infrastructure dependencies, communication patterns, and social connections.
 
@@ -42,7 +42,7 @@ Node      Edge
 Tables    Tables
 ```
 
-The Graph Manager GenServer owns the KuzuDB database connection and coordinates write operations. The Query Engine translates both structured API calls and raw Cypher queries into KuzuDB operations. The Schema Manager handles node and edge type definitions, property schemas, and index creation for frequently queried attributes.
+The Graph Manager [GenServer](@/glossary/genserver.md) owns the KuzuDB database connection and coordinates write operations. The Query Engine translates both structured API calls and raw Cypher queries into KuzuDB operations. The Schema Manager handles node and edge type definitions, property schemas, and index creation for frequently queried attributes.
 
 ## Key Features
 
@@ -62,7 +62,7 @@ The Graph Manager GenServer owns the KuzuDB database connection and coordinates 
 
 ### Integration
 - Automatic graph population from [OSINT data](@/apps/prismatic-osint-core.md) through adapter hooks
-- Entity resolution with graph merge for deduplicating nodes from multiple sources
+- [Entity resolution](@/glossary/entity-resolution.md) with graph merge for deduplicating nodes from multiple sources
 - Temporal graph versioning for tracking relationship changes over time
 - Export to visualization tools (GraphML, DOT, JSON) for analyst consumption
 
@@ -111,4 +111,4 @@ The graph store receives entity relationships from multiple platform sources. [P
 - [Prismatic Storage Core](@/apps/prismatic-storage-core.md) -- Adapter protocol definition
 - [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- Relational entity attribute storage
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Intelligence source feeding graph population
-- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Graph query performance metrics
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Graph query performance [metrics](@/glossary/metrics.md)

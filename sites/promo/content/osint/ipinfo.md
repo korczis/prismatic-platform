@@ -17,9 +17,9 @@ capabilities = ["IP Geolocation", "ASN Lookup", "Company Detection", "Hosted Dom
 
 ## Overview
 
-IPinfo is a leading IP address intelligence provider that serves over 40 billion API requests monthly. It provides accurate geolocation, ASN (Autonomous System Number) information, company attribution, hosted domain reverse lookups, and privacy detection (VPN, proxy, Tor, relay). IPinfo maintains its own proprietary data pipeline combining multiple sources including regional internet registries (RIRs), BGP data, and active network probing.
+IPinfo is a leading IP address intelligence provider that serves over 40 billion API requests monthly. It provides accurate geolocation, ASN (Autonomous System Number) information, company attribution, hosted domain reverse lookups, and privacy detection (VPN, proxy, Tor, relay). IPinfo maintains its own proprietary [data pipeline](@/glossary/data-pipeline.md) combining multiple sources including regional internet registries (RIRs), BGP data, and active network probing.
 
-For OSINT investigations, IPinfo provides essential context for any IP-based analysis. It answers fundamental questions about where an IP is located, who owns it, what organization uses it, whether it is a hosting provider or end-user network, and whether it is associated with privacy or anonymization services.
+For [OSINT](@/glossary/osint.md) investigations, IPinfo provides essential context for any IP-based analysis. It answers fundamental questions about where an IP is located, who owns it, what organization uses it, whether it is a hosting provider or end-user network, and whether it is associated with privacy or anonymization services.
 
 ## Key Features
 
@@ -41,11 +41,11 @@ For OSINT investigations, IPinfo provides essential context for any IP-based ana
 
 ## API Access
 
-IPinfo provides a REST API at `https://ipinfo.io/{ip}` with JSON responses. The free tier supports 50,000 requests per month with basic geolocation and ASN data. Paid plans starting at $99/month add company, privacy detection, hosted domains, and abuse contact data. Authentication uses API token in query parameters or Authorization header. Client libraries are available for 10+ languages. Bulk lookup endpoints support up to 1,000 IPs per request.
+IPinfo provides a [REST API](@/glossary/rest-api.md) at `https://ipinfo.io/{ip}` with JSON responses. The free tier supports 50,000 requests per month with basic geolocation and ASN data. Paid plans starting at $99/month add company, privacy detection, hosted domains, and abuse contact data. Authentication uses API token in query parameters or Authorization header. Client libraries are available for 10+ languages. Bulk lookup endpoints support up to 1,000 IPs per request.
 
 ## Use Cases
 
-- Geolocation of suspicious IP addresses during incident response
+- Geolocation of suspicious IP addresses during [incident response](@/glossary/incident-response.md)
 - Identifying whether traffic originates from VPN or proxy services
 - Attributing IP addresses to specific organizations and ISPs
 - Discovering all domains hosted on a specific server
@@ -53,7 +53,7 @@ IPinfo provides a REST API at `https://ipinfo.io/{ip}` with JSON responses. The 
 
 ## Integration
 
-Prismatic Platform integrates IPinfo as the primary IP intelligence enrichment source. Every IP address encountered during scanning, log analysis, or threat investigation is automatically enriched with geolocation, ASN, and privacy data. IPinfo results feed into the Prismatic Perimeter security ratings for geographic risk assessment and the threat intelligence pipeline for attribution analysis.
+Prismatic Platform integrates IPinfo as the primary IP intelligence enrichment source. Every IP address encountered during scanning, log analysis, or threat investigation is automatically enriched with geolocation, ASN, and privacy data. IPinfo results feed into the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md)s for geographic risk assessment and the [threat intelligence](@/glossary/threat-intelligence.md) pipeline for attribution analysis.
 
 ## Related Sources
 

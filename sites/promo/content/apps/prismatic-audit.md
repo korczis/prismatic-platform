@@ -12,7 +12,7 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Audit provides a tamper-proof audit logging system across the entire Prismatic Platform, recording every significant action, data access, and system event with full context including actor identity, timestamp, affected resources, and change details. The system implements cryptographic hash chaining where each audit entry includes the hash of the preceding entry, creating an append-only log where retrospective tampering is detectable through chain verification. Audit events cover user authentication and authorization, data access and modification, system configuration changes, API calls with parameters and results, background job execution, and agent operations. The audit trail supports regulatory compliance requirements for NIS2, GDPR, and SOC 2 by providing structured evidence collection, subject access request fulfillment, and compliance report generation.
+Prismatic Audit provides a tamper-proof audit logging system across the entire Prismatic Platform, recording every significant action, data access, and system event with full context including actor identity, timestamp, affected resources, and change details. The system implements cryptographic hash chaining where each audit entry includes the hash of the preceding entry, creating an append-only log where retrospective tampering is detectable through chain verification. Audit events cover user authentication and authorization, data access and modification, system configuration changes, API calls with parameters and results, background job execution, and agent operations. The [audit trail](@/glossary/audit-trail.md) supports regulatory compliance requirements for [NIS2](@/glossary/nis2.md), [GDPR](@/glossary/gdpr.md), and SOC 2 by providing structured evidence collection, subject access request fulfillment, and compliance report generation.
 
 ## 1. Introduction
 
@@ -33,7 +33,7 @@ Prismatic Audit centralizes all audit-relevant events into a single, tamper-evid
 
 ### 1.3 Scope
 
-Prismatic Audit covers audit event capture, storage, integrity verification, and compliance reporting. It does not implement real-time alerting (handled by [Prismatic Signals](/apps/prismatic-signals/)) or detailed system metrics (handled by [Prismatic Telemetry](/apps/prismatic-telemetry/)).
+Prismatic Audit covers audit event capture, storage, integrity verification, and compliance reporting. It does not implement real-time alerting (handled by [Prismatic Signals](/apps/prismatic-signals/)) or detailed system [metrics](@/glossary/metrics.md) (handled by [Prismatic Telemetry](/apps/prismatic-telemetry/)).
 
 ## 2. Architecture
 
@@ -61,9 +61,9 @@ Event Sources (all platform applications)
 | Module | Responsibility |
 |--------|----------------|
 | `PrismaticAudit` | Public facade: `log/2`, `query/1`, `verify_chain/1`, `compliance_report/2` |
-| `PrismaticAudit.EventBuffer` | GenServer: async event batching and ordered persistence |
+| `PrismaticAudit.EventBuffer` | [GenServer](@/glossary/genserver.md): async event batching and ordered persistence |
 | `PrismaticAudit.HashChain` | Cryptographic hash chain construction and verification |
-| `PrismaticAudit.Store` | PostgreSQL persistence with indexed queries |
+| `PrismaticAudit.Store` | [PostgreSQL](@/glossary/postgresql.md) persistence with indexed queries |
 | `PrismaticAudit.QueryEngine` | Filtered retrieval by actor, resource, time range, event type |
 | `PrismaticAudit.ComplianceReporter` | Regulatory report generation from audit data |
 | `PrismaticAudit.RetentionManager` | Configurable retention policies with archival |
@@ -158,7 +158,7 @@ config :prismatic_audit,
 
 | Application | Relationship |
 |-------------|--------------|
-| [Prismatic Storage](/apps/prismatic-storage/) | PostgreSQL persistence via Ecto adapter |
+| [Prismatic Storage](/apps/prismatic-storage/) | PostgreSQL persistence via [Ecto](@/glossary/ecto.md) adapter |
 
 ### 4.2 Dependents
 
@@ -244,11 +244,11 @@ Telemetry events: `[:prismatic, :audit, :event_logged]`, `[:prismatic, :audit, :
 
 ## 9. Future Work
 
-Planned enhancements include distributed audit log replication across nodes, real-time integrity streaming (verify as events are written), integration with external SIEM systems, and blockchain-anchored audit proofs for regulatory submissions.
+Planned enhancements include distributed audit log replication across nodes, real-time integrity streaming (verify as events are written), integration with external [SIEM](@/glossary/siem.md) systems, and blockchain-anchored audit proofs for regulatory submissions.
 
 ## References
 
-- [Prismatic Compliance](/apps/prismatic-compliance/) -- Compliance framework integration
+- [Prismatic Compliance](/apps/prismatic-compliance/) -- [Compliance framework](@/glossary/compliance-framework.md) integration
 - [Prismatic Auth](/apps/prismatic-auth/) -- Authentication event source
 - [Prismatic CER](/apps/prismatic-cer/) -- Evidence repository
 - [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555) -- EU cybersecurity directive

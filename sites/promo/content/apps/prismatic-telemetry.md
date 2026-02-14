@@ -13,7 +13,7 @@ port = "N/A"
 
 ## Overview
 
-Prismatic Telemetry provides the platform's observability infrastructure, built on the Erlang `:telemetry` library. It captures metrics, events, and traces across all 90 applications in the umbrella, enabling real-time monitoring, performance analysis, and operational intelligence.
+Prismatic [Telemetry](@/glossary/telemetry.md) provides the platform's [observability](@/glossary/observability.md) infrastructure, built on the Erlang `:telemetry` library. It captures [metrics](@/glossary/metrics.md), events, and traces across all 90 applications in the umbrella, enabling [real-time monitoring](@/capabilities/real-time-monitoring.md), performance analysis, and operational intelligence.
 
 Every significant operation in the platform emits telemetry events -- from [storage adapter](/apps/prismatic-storage/) operations to [agent executions](/apps/prismatic-agents/), [session lifecycle](/apps/prismatic-claude/) hooks, and [security team](/apps/prismatic-dark/) simulations. This creates a comprehensive observability layer without coupling application code to specific monitoring backends.
 
@@ -85,12 +85,12 @@ end
 
 | Namespace | Events | Examples |
 |-----------|--------|---------|
-| `prismatic.osint.*` | OSINT queries, results, errors | query duration, result count |
+| `prismatic.osint.*` | [OSINT](@/glossary/osint.md) queries, results, errors | query duration, result count |
 | `prismatic.storage.*` | Adapter operations | read/write latency, cache hits |
 | `prismatic.agents.*` | Agent execution lifecycle | dispatch, completion, errors |
 | `prismatic.claude.*` | Session and stack events | frame creation, hook execution |
 | `prismatic.safety.*` | Quality monitoring | score changes, gate results |
-| `prismatic.perimeter.*` | EASM operations | discovery, rating, compliance |
+| `prismatic.perimeter.*` | [EASM](@/glossary/easm.md) operations | discovery, rating, compliance |
 | `prismatic.dark.*` | Security simulations | scenario execution, findings |
 | `prismatic.web.*` | HTTP request lifecycle | latency, status codes |
 

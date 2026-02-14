@@ -94,7 +94,7 @@ export KERL_CONFIGURE_OPTIONS="--without-javac --with-ssl=$(brew --prefix openss
 - **Pin exact versions** -- use `1.19.0-otp-27` not `1.19` to prevent subtle behavior differences across environments
 - **Update versions in a dedicated commit** -- runtime version changes can have wide-ranging effects; isolate them from feature work
 - **Set `KERL_BUILD_DOCS=yes`** -- ensures `h` and `i` helpers work in IEx for Erlang modules
-- **Use `asdf reshim`** after installing new global packages -- Elixir escripts and mix archives need their shims regenerated
+- **Use `asdf reshim`** after installing new global packages -- Elixir escripts and [mix](@/glossary/mix.md) archives need their shims regenerated
 - **Test after version upgrades** -- run the full `mix test` suite after any Elixir or Erlang version bump to catch compatibility issues
 
 ## Related Technologies

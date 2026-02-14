@@ -14,7 +14,7 @@ capabilities = ["Certificate Search", "Domain Discovery", "Subdomain Enumeration
 
 ## Overview
 
-crt.sh is a web interface and API for searching Certificate Transparency (CT) logs, operated by Sectigo (formerly Comodo CA). Certificate Transparency is a framework (RFC 6962) that requires Certificate Authorities to publicly log every SSL/TLS certificate they issue. This creates a comprehensive, append-only record of all publicly trusted certificates.
+crt.sh is a web interface and API for searching [Certificate Transparency](@/glossary/certificate-transparency.md) (CT) logs, operated by Sectigo (formerly Comodo CA). Certificate Transparency is a framework (RFC 6962) that requires Certificate Authorities to publicly log every SSL/[TLS](@/glossary/tls.md) certificate they issue. This creates a comprehensive, append-only record of all publicly trusted certificates.
 
 For security professionals, crt.sh is an indispensable tool for subdomain discovery, certificate monitoring, and detecting unauthorized certificate issuance. Since organizations must obtain certificates for their web services, CT logs effectively reveal the existence of subdomains and services that might otherwise be hidden.
 
@@ -121,7 +121,7 @@ end
 | **Authentication** | None required (fully public) |
 | **Rate Limit** | No official limit; recommended 1 request/second |
 | **Output Formats** | HTML, JSON (append `?output=json`) |
-| **Database** | PostgreSQL-backed, direct SQL queries via Atom feed |
+| **Database** | [PostgreSQL](@/glossary/postgresql.md)-backed, direct SQL queries via Atom feed |
 | **Cost** | Completely free |
 
 ### Best Practices

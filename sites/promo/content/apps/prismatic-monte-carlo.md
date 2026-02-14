@@ -14,9 +14,9 @@ status = "Production"
 
 Prismatic Monte Carlo provides probabilistic simulation capabilities for risk analysis, uncertainty quantification, and evidence-based decision support. By running thousands to millions of simulations with varying parameters, the engine models outcome distributions that capture the full range of possible results -- enabling the platform to express security assessments and threat probabilities with statistical rigor rather than point estimates.
 
-In security and intelligence contexts, uncertainty is not a weakness but a fundamental property of the problem domain. A security rating of "B" is far more informative when accompanied by a confidence interval showing the 95th percentile range. Monte Carlo simulation makes this possible by sampling from probability distributions that model real-world variability in vulnerability discovery rates, patch deployment times, attacker capabilities, and defensive effectiveness.
+In security and intelligence contexts, uncertainty is not a weakness but a fundamental property of the problem domain. A [security rating](@/glossary/security-rating.md) of "B" is far more informative when accompanied by a confidence interval showing the 95th percentile range. Monte Carlo simulation makes this possible by sampling from probability distributions that model real-world variability in vulnerability discovery rates, patch deployment times, attacker capabilities, and defensive effectiveness.
 
-The engine operates as part of the platform's QEVE (Quantitative Epistemic Verification Engine) alongside [Prismatic Lean](@/apps/prismatic-lean.md) for formal proof. Where Lean verifies that properties hold with mathematical certainty, Monte Carlo quantifies the likelihood of outcomes under uncertainty -- complementary approaches that together provide both rigor and practical utility.
+The engine operates as part of the platform's [QEVE](@/glossary/qeve.md) (Quantitative Epistemic Verification Engine) alongside [Prismatic Lean](@/apps/prismatic-lean.md) for formal proof. Where Lean verifies that properties hold with mathematical certainty, Monte Carlo quantifies the likelihood of outcomes under uncertainty -- complementary approaches that together provide both rigor and practical utility.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ Model Definition → Parameter Sampling → Simulation Engine → Result Analysi
   Matrices           Stratified Sampling  Detection            Intervals
 ```
 
-The simulation engine leverages Elixir's concurrency model to distribute iterations across all available CPU cores through [OTP](@/glossary/otp.md) task supervision. Early convergence detection monitors result stability and terminates simulation runs once statistical significance thresholds are met, avoiding unnecessary computation.
+The simulation engine leverages [Elixir](@/glossary/elixir.md)'s concurrency model to distribute iterations across all available CPU cores through [OTP](@/glossary/otp.md) task supervision. Early convergence detection monitors result stability and terminates simulation runs once statistical significance thresholds are met, avoiding unnecessary computation.
 
 ## Key Features
 
@@ -88,5 +88,5 @@ The simulation engine leverages Elixir's concurrency model to distribute iterati
 ## Related Components
 
 - [Prismatic Algorithms](@/apps/prismatic-algorithms.md) -- Mathematical foundations for distribution sampling and analysis
-- [Prismatic Nabla](@/apps/prismatic-nabla.md) -- Epistemic confidence scoring informed by simulation results
+- [Prismatic Nabla](@/apps/prismatic-nabla.md) -- Epistemic [confidence scoring](@/glossary/confidence-scoring.md) informed by simulation results
 - [Prismatic Storage DuckDB](@/apps/prismatic-storage-duckdb.md) -- Analytical storage for simulation result datasets

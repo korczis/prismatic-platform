@@ -12,7 +12,7 @@ color = "gray"
 
 ## Overview
 
-Three.js is the 3D graphics library used in the Prismatic Platform for creating immersive visualizations of complex data relationships. It leverages WebGL to render hardware-accelerated 3D scenes directly in the browser, enabling the platform to display network topologies, agent interaction graphs, and attack surface maps in an intuitive three-dimensional space.
+Three.js is the 3D graphics library used in the Prismatic Platform for creating immersive visualizations of complex data relationships. It leverages WebGL to render hardware-accelerated 3D scenes directly in the browser, enabling the platform to display network topologies, agent interaction graphs, and [attack surface](@/glossary/attack-surface.md) maps in an intuitive three-dimensional space.
 
 The Prismatic Platform uses Three.js for its hero animations on the promotional site, 3D network topology views in the [Perimeter EASM](@/apps/prismatic-perimeter.md) dashboard, and interactive agent constellation visualizations where each of the platform's 404 agents is represented as a node in a force-directed 3D graph. These 3D representations help users understand complex relationships between agents, data sources, and security entities that would be difficult to convey in traditional 2D charts.
 
@@ -96,7 +96,7 @@ The promotional site uses a particle animation on the landing page that responds
 </script>
 ```
 
-For LiveView integration, Three.js scenes are managed through Phoenix hooks that handle initialization, data updates, and cleanup:
+For [LiveView](@/glossary/liveview.md) integration, Three.js scenes are managed through [Phoenix](@/glossary/phoenix.md) hooks that handle initialization, data updates, and cleanup:
 
 ```javascript
 Hooks.AgentConstellation = {

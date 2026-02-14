@@ -12,7 +12,7 @@ color = "purple"
 
 ## Overview
 
-Mix is Elixir's built-in build tool and the command-line interface through which all Prismatic Platform development operations are executed. It handles project compilation, dependency management, test execution, release building, and custom task execution -- serving as the unified entry point for the platform's entire development workflow.
+Mix is [Elixir](@/glossary/elixir.md)'s built-in build tool and the command-line interface through which all Prismatic Platform development operations are executed. It handles project compilation, dependency management, test execution, [release](@/glossary/release.md) building, and custom task execution -- serving as the unified entry point for the platform's entire development workflow.
 
 The Prismatic Platform extends Mix with dozens of custom tasks that power its quality enforcement, evolution, and operational systems: `mix quality.gates`, `mix autoheal.cycle`, `mix autoevolve.mega`, `mix git_trees`, and many more. These custom tasks integrate deeply with the platform's [NO MERCY](@/capabilities/no-mercy.md) quality doctrine, blocking operations that would degrade code quality.
 
@@ -20,7 +20,7 @@ Mix's umbrella project support is essential for the platform's 90-application ar
 
 ## Key Features
 
-- **Dependency Management**: Hex package resolution with lock file
+- **Dependency Management**: [Hex](@/glossary/hex.md) package resolution with lock file
 - **Compilation**: Incremental compilation with dependency tracking
 - **Testing**: Parallel test execution with coverage reporting
 - **Release Building**: Production release assembly with runtime configuration

@@ -12,15 +12,15 @@ color = "pink"
 
 ## Overview
 
-GraphQL is the API query language used in the Prismatic Platform for flexible, client-driven data fetching. Unlike REST APIs where the server determines the response structure, GraphQL lets clients specify exactly which fields they need, eliminating over-fetching and under-fetching problems that are common in traditional API designs.
+GraphQL is the API query language used in the Prismatic Platform for flexible, client-driven data fetching. Unlike [REST API](@/glossary/rest-api.md)s where the server determines the response structure, GraphQL lets clients specify exactly which fields they need, eliminating over-fetching and under-fetching problems that are common in traditional API designs.
 
-The Prismatic Platform exposes a GraphQL endpoint through [Absinthe](@/technologies/absinthe.md) that provides access to agents, security ratings, compliance assessments, OSINT intelligence, and system metrics. This enables diverse clients -- [LiveView](@/technologies/phoenix-liveview.md) dashboards, mobile apps, CLI tools, and external integrations -- to each request precisely the data they need in a single query. For example, a mobile client can request only agent names and statuses, while the full desktop dashboard fetches the complete agent profile including activity history and domain assignments.
+The Prismatic Platform exposes a GraphQL endpoint through [Absinthe](@/technologies/absinthe.md) that provides access to agents, [security rating](@/glossary/security-rating.md)s, compliance assessments, [OSINT](@/glossary/osint.md) intelligence, and system [metrics](@/glossary/metrics.md). This enables diverse clients -- [LiveView](@/technologies/phoenix-liveview.md) dashboards, mobile apps, CLI tools, and external integrations -- to each request precisely the data they need in a single query. For example, a mobile client can request only agent names and statuses, while the full desktop dashboard fetches the complete agent profile including activity history and domain assignments.
 
 GraphQL's type system provides self-documenting APIs with introspection, enabling tools like GraphiQL to offer autocomplete, validation, and documentation automatically. The platform serves GraphiQL at `/graphiql` for interactive schema exploration during development.
 
 ## Key Features
 
-- **Type System**: Strong typing with scalars, objects, enums, unions, and interfaces -- mapped from Elixir types via Absinthe
+- **Type System**: Strong typing with scalars, objects, enums, unions, and interfaces -- mapped from [Elixir](@/glossary/elixir.md) types via Absinthe
 - **Client-Specified Queries**: Request exactly the data needed, reducing payload size and eliminating waterfall requests
 - **Single Endpoint**: One URL (`/graphql`) serves all data needs, simplifying client configuration
 - **Subscriptions**: Real-time data pushes through [WebSocket](@/technologies/websockets.md) connections for live updates
@@ -114,7 +114,7 @@ The schema itself uses Absinthe's module-based type system, with types organized
 ## Related Technologies
 
 - [Absinthe](@/technologies/absinthe.md) - Elixir GraphQL implementation powering the endpoint
-- [OpenAPI](@/technologies/openapi.md) - REST API alternative exposed via the auto-introspecting API gateway
+- [OpenAPI](@/technologies/openapi.md) - REST API alternative exposed via the auto-introspecting [API gateway](@/glossary/api-gateway.md)
 - [WebSockets](@/technologies/websockets.md) - Transport layer for GraphQL subscriptions
 - [Ecto](@/technologies/ecto.md) - Database layer backing GraphQL resolvers
 

@@ -12,19 +12,19 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Annihilation is the platform's automated technical debt elimination engine, designed to identify, categorize, and automatically fix quality issues across all 90 OTP applications. The system implements O(1) pattern detection (achieving 90-250x speedup over naive scanning) for anti-patterns, dead code, missing type specifications, and coding standard violations. Five CASCADE pattern families drive the elimination process: Type Mismatch detection and correction, Dead Code discovery and removal, Empty Check optimization (`length() > 0` to `!= []`), Timer Replacement (`Process.sleep` to timer-based alternatives), and Nuclear Cache clearing for persistent build issues. The auto-fix engine performs safe code transformations with mandatory test verification, batch processing across the entire codebase, and rollback capability for failed transformations. The system operates in concert with [Prismatic Safety](/apps/prismatic-safety/), which detects quality degradation and triggers Annihilation's remediation cycles.
+Prismatic Annihilation is the platform's automated technical debt elimination engine, designed to identify, categorize, and automatically fix quality issues across all 90 [OTP](@/glossary/otp.md) applications. The system implements O(1) pattern detection (achieving 90-250x speedup over naive scanning) for anti-patterns, dead code, missing type specifications, and coding standard violations. Five [CASCADE pattern](@/glossary/cascade-pattern.md) families drive the elimination process: Type Mismatch detection and correction, Dead Code discovery and removal, Empty Check optimization (`length() > 0` to `!= []`), Timer Replacement (`Process.sleep` to timer-based alternatives), and Nuclear Cache clearing for persistent build issues. The auto-fix engine performs safe code transformations with mandatory test verification, batch processing across the entire codebase, and rollback capability for failed transformations. The system operates in concert with [Prismatic Safety](/apps/prismatic-safety/), which detects quality degradation and triggers Annihilation's remediation cycles.
 
 ## 1. Introduction
 
 ### 1.1 Problem Statement
 
-A codebase of 6,652 Elixir source files across 90 applications accumulates technical debt through diverse mechanisms: deprecated API usage, suboptimal patterns that were acceptable at introduction time, missing type specifications on functions added under time pressure, and dead code left behind by refactoring. Manual debt elimination does not scale. Periodic cleanup sprints address visible issues but miss systemic patterns that require AST-level analysis to detect.
+A codebase of 6,652 [Elixir](@/glossary/elixir.md) source files across 90 applications accumulates technical debt through diverse mechanisms: deprecated API usage, suboptimal patterns that were acceptable at introduction time, missing type specifications on functions added under time pressure, and dead code left behind by refactoring. Manual debt elimination does not scale. Periodic cleanup sprints address visible issues but miss systemic patterns that require AST-level analysis to detect.
 
 Prismatic Annihilation automates the entire debt lifecycle: detection through AST analysis, categorization by severity and pattern type, automated fix generation, test verification, and rollback on failure.
 
 ### 1.2 Design Goals
 
-1. **O(1) pattern detection** -- indexed AST analysis enables constant-time pattern matching regardless of codebase size.
+1. **O(1) pattern detection** -- indexed AST analysis enables constant-time [pattern matching](@/glossary/pattern-matching.md) regardless of codebase size.
 2. **Safe auto-fix** -- every automated code transformation is verified by running the affected module's test suite before and after the change.
 3. **CASCADE patterns** -- five pattern families that address the most impactful debt categories.
 4. **Batch processing** -- fix entire categories of debt across all applications in a single operation.
@@ -166,7 +166,7 @@ Evolution triggers from Safety arrive as function calls to the Annihilation faca
 
 ### 4.4 External Integrations
 
-Mix build system for test execution and compilation verification. Git for file change tracking and rollback support.
+[Mix](@/glossary/mix.md) build system for test execution and compilation verification. Git for file change tracking and rollback support.
 
 ## 5. Performance
 
@@ -212,17 +212,17 @@ Automated code modification carries the risk of introducing bugs. The mandatory 
 
 ### 7.2 Access Control
 
-Annihilation operations require system-level access. The auto-fix engine cannot be triggered remotely; it operates only through local mix tasks or Safety evolution triggers.
+Annihilation operations require system-level access. The auto-fix engine cannot be triggered remotely; it operates only through local [mix task](@/glossary/mix-task.md)s or Safety evolution triggers.
 
 ## 8. Operational Considerations
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release. The AST index is rebuilt on first scan after deployment.
+Deploys as part of the umbrella [release](@/glossary/release.md). The AST index is rebuilt on first scan after deployment.
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :annihilation, :scan_complete]`, `[:prismatic, :annihilation, :fix_applied]`, `[:prismatic, :annihilation, :fix_rolled_back]`. Key metrics include debt items found, items fixed, and rollback frequency.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :annihilation, :scan_complete]`, `[:prismatic, :annihilation, :fix_applied]`, `[:prismatic, :annihilation, :fix_rolled_back]`. Key [metrics](@/glossary/metrics.md) include debt items found, items fixed, and rollback frequency.
 
 ### 8.3 Troubleshooting
 
@@ -234,7 +234,7 @@ Telemetry events: `[:prismatic, :annihilation, :scan_complete]`, `[:prismatic, :
 
 ## 9. Future Work
 
-Planned enhancements include machine learning-based pattern discovery from historical debt data, cross-module refactoring for architectural debt, integration with GitLab CI for automated debt elimination in pipelines, and developer-facing debt dashboard with fix suggestions.
+Planned enhancements include machine learning-based pattern discovery from historical debt data, cross-module refactoring for architectural debt, integration with [GitLab CI](@/glossary/gitlab-ci.md) for automated debt elimination in pipelines, and developer-facing debt dashboard with fix suggestions.
 
 ## References
 

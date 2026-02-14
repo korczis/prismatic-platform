@@ -12,7 +12,7 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Browser provides headless browser automation capabilities for web content collection that requires JavaScript rendering, managing a supervised pool of Chromium instances for parallel page loading, screenshot capture, DOM extraction, and interaction automation. The system is essential for OSINT collection from modern JavaScript-heavy web applications where HTTP-only crawling returns empty or incomplete content. The architecture implements a pool manager that maintains configurable browser instances with automatic recycling, health monitoring, and memory-aware scaling. Anti-detection features include user-agent rotation, fingerprint management, proxy rotation with health checking, and request timing randomization to avoid triggering anti-bot protections on target sites.
+Prismatic Browser provides headless browser automation capabilities for web content collection that requires JavaScript rendering, managing a supervised pool of Chromium instances for parallel page loading, screenshot capture, DOM extraction, and interaction automation. The system is essential for [OSINT](@/glossary/osint.md) collection from modern JavaScript-heavy web applications where HTTP-only crawling returns empty or incomplete content. The architecture implements a pool manager that maintains configurable browser instances with automatic recycling, health monitoring, and memory-aware scaling. Anti-detection features include user-agent rotation, fingerprint management, proxy rotation with health checking, and request timing randomization to avoid triggering anti-bot protections on target sites.
 
 ## 1. Introduction
 
@@ -151,7 +151,7 @@ config :prismatic_browser,
 | Application | Relationship |
 |-------------|--------------|
 | [Prismatic Cache](/apps/prismatic-cache/) | Rendered content caching |
-| [Prismatic Resilience](/apps/prismatic-resilience/) | Circuit breakers for failing sites |
+| [Prismatic Resilience](/apps/prismatic-resilience/) | [Circuit breaker](@/glossary/circuit-breaker.md)s for failing sites |
 
 ### 4.2 Dependents
 
@@ -163,11 +163,11 @@ config :prismatic_browser,
 
 ### 4.3 Inter-Process Communication
 
-The PoolManager allocates instances via GenServer calls. Rendering operations are dispatched as supervised tasks for timeout management.
+The PoolManager allocates instances via [GenServer](@/glossary/genserver.md) calls. Rendering operations are dispatched as supervised tasks for timeout management.
 
 ### 4.4 External Integrations
 
-Chromium browser binary (headless mode). Chrome DevTools Protocol for browser control.
+Chromium browser binary (headless mode). Chrome DevTools [Protocol](@/glossary/protocol.md) for browser control.
 
 ## 5. Performance
 
@@ -224,7 +224,7 @@ Requires Chromium binary installed on the host system. The pool starts automatic
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :browser, :render]`, `[:prismatic, :browser, :instance_recycled]`, `[:prismatic, :browser, :pool_exhausted]`. Key metrics include render latency, pool utilization, and memory consumption.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :browser, :render]`, `[:prismatic, :browser, :instance_recycled]`, `[:prismatic, :browser, :pool_exhausted]`. Key [metrics](@/glossary/metrics.md) include render latency, pool utilization, and memory consumption.
 
 ### 8.3 Troubleshooting
 

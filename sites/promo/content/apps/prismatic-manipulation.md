@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic Manipulation provides defensive analysis capabilities for detecting social engineering attempts, manipulation tactics, and deceptive communication patterns. It analyzes communication content for manipulation indicators, scoring the likelihood of deceptive intent for security awareness and incident response. While [Prismatic Influence](@/apps/prismatic-influence.md) operates at the strategic level of coordinated campaigns, Manipulation focuses on the tactical level -- individual communications, specific phishing attempts, and targeted social engineering against personnel.
+Prismatic Manipulation provides defensive analysis capabilities for detecting social engineering attempts, manipulation tactics, and deceptive communication patterns. It analyzes communication content for manipulation indicators, scoring the likelihood of deceptive intent for security awareness and [incident response](@/glossary/incident-response.md). While [Prismatic Influence](@/apps/prismatic-influence.md) operates at the strategic level of coordinated campaigns, Manipulation focuses on the tactical level -- individual communications, specific phishing attempts, and targeted social engineering against personnel.
 
 The module implements a multi-layered detection framework based on established influence psychology research, including Cialdini's six principles of persuasion (reciprocity, commitment, social proof, authority, liking, scarcity). Each incoming communication is analyzed for the presence and intensity of these manipulation vectors, producing a structured score that security teams can use for triage. A message scoring high on authority impersonation and urgency pressure, for example, is flagged with higher confidence than one exhibiting only mild scarcity language.
 
@@ -22,7 +22,7 @@ Beyond detection, Manipulation serves a training function. It generates realisti
 
 The module is built around a **Detection Pipeline** and a **Training Generator**. The Detection Pipeline accepts raw communication content (emails, messages, documents), applies NLP preprocessing, extracts manipulation features using a configurable feature extractor, and scores the result using a weighted model trained on labeled social engineering datasets. The Training Generator inverts this pipeline -- given a tactic specification and difficulty level, it produces synthetic communications that exhibit those tactics for training purposes.
 
-Both components run as supervised GenServers with the Detection Pipeline accepting async submissions through a Broadway-backed queue for high-throughput email scanning.
+Both components run as supervised GenServers with the Detection Pipeline accepting async submissions through a [Broadway](@/glossary/broadway.md)-backed queue for high-throughput email scanning.
 
 ## Key Features
 

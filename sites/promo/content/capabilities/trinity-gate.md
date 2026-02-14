@@ -17,7 +17,7 @@ The Trinity Gate is the final validation layer before any belief or decision is 
 
 ### Gate 1: Structural Consistency
 
-Validates the belief graph has no structural anomalies.
+Validates the [belief graph](@/glossary/belief-graph.md) has no structural anomalies.
 
 | Check | Description |
 |-------|-------------|
@@ -46,18 +46,18 @@ Ensures no unresolved contradictions.
 |-------|-------------|
 | **Contradiction Scan** | Find conflicting beliefs |
 | **Resolution Check** | Verify conflicts are resolved |
-| **Inference Chain** | Valid deductive steps |
-| **Axiom Compliance** | NABLA axioms respected |
+| **[Inference](@/glossary/inference.md) Chain** | Valid deductive steps |
+| **Axiom Compliance** | [NABLA axioms](@/capabilities/nabla-axioms.md) respected |
 
 ### Gate 3: Formal Necessity
 
-Modal logic verification for conclusion necessity.
+[Modal logic](@/glossary/modal-logic.md) verification for conclusion necessity.
 
 | Check | Description |
 |-------|-------------|
 | **Necessity Test** | Conclusion follows necessarily |
 | **Possibility Check** | No impossible claims |
-| **Lean4 Proof** | Formal verification (optional) |
+| **[Lean4](@/glossary/lean4.md) Proof** | [Formal verification](@/glossary/formal-verification.md) (optional) |
 | **Monte Carlo** | Probabilistic validation |
 
 ## Failure Modes

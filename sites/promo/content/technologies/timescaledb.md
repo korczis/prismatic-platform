@@ -12,9 +12,9 @@ color = "yellow"
 
 ## Overview
 
-TimescaleDB is the time-series database extension used in the Prismatic Platform for storing and querying temporal data -- agent performance metrics, security scan histories, compliance score trends, and system telemetry. As a PostgreSQL extension, it integrates seamlessly with Ecto and the platform's existing PostgreSQL infrastructure.
+TimescaleDB is the time-series database extension used in the Prismatic Platform for storing and querying temporal data -- agent performance [metrics](@/glossary/metrics.md), security scan histories, compliance score trends, and system [telemetry](@/glossary/telemetry.md). As a [PostgreSQL](@/glossary/postgresql.md) extension, it integrates seamlessly with [Ecto](@/glossary/ecto.md) and the platform's existing PostgreSQL infrastructure.
 
-The Prismatic Platform generates vast amounts of time-series data: agent activity logs, security rating changes over time, vulnerability discovery timelines, API response latencies, and system resource utilization. TimescaleDB's hypertables automatically partition this data by time, enabling both high-speed ingestion and efficient range queries across months of historical data.
+The Prismatic Platform generates vast amounts of time-series data: agent activity logs, [security rating](@/glossary/security-rating.md) changes over time, vulnerability discovery timelines, API response latencies, and system resource utilization. TimescaleDB's hypertables automatically partition this data by time, enabling both high-speed ingestion and efficient range queries across months of historical data.
 
 TimescaleDB's continuous aggregates pre-compute common rollups (hourly, daily, weekly averages) that power the platform's trend dashboards without expensive real-time aggregation queries.
 

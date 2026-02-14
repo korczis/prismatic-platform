@@ -17,9 +17,9 @@ capabilities = ["Property Search", "Ownership Lookup", "Parcel Information", "Bu
 
 ## Overview
 
-CUZK (Cesky urad zememericky a katastralni) is the Czech Office for Surveying, Mapping, and Cadastre. It maintains the official land registry (katastr nemovitosti) containing records of all real estate ownership, encumbrances, liens, and easements across the Czech Republic. The cadastral database covers approximately 23 million parcels and is the authoritative source for property ownership verification.
+CUZK (Cesky urad zememericky a katastralni) is the Czech Office for Surveying, Mapping, and Cadastre. It maintains the official land [registry](@/glossary/registry-otp.md) (katastr nemovitosti) containing records of all real estate ownership, encumbrances, liens, and easements across the Czech Republic. The cadastral database covers approximately 23 million parcels and is the authoritative source for property ownership verification.
 
-For OSINT investigations, CUZK reveals property holdings of individuals and companies, enabling asset tracing, wealth assessment, and identification of hidden beneficial ownership through property networks.
+For [OSINT](@/glossary/osint.md) investigations, CUZK reveals property holdings of individuals and companies, enabling asset tracing, wealth assessment, and identification of hidden beneficial ownership through property networks.
 
 ## Key Features
 
@@ -53,7 +53,7 @@ CUZK provides several data access channels. The free nahlizeni.cuzk.cz web porta
 
 ## Integration
 
-Prismatic Platform integrates CUZK data for asset intelligence and property-based entity resolution. Property ownership records are cross-referenced with ARES company data, Justice.cz beneficial ownership records, and Insolvency Register proceedings to build comprehensive asset profiles. The adapter handles the CUZK-specific data formats and maps them to the platform's unified entity model.
+Prismatic Platform integrates CUZK data for asset intelligence and property-based [entity resolution](@/glossary/entity-resolution.md). Property ownership records are cross-referenced with ARES company data, Justice.cz beneficial ownership records, and Insolvency Register proceedings to build comprehensive asset profiles. The adapter handles the CUZK-specific data formats and maps them to the platform's unified entity model.
 
 ## Related Sources
 

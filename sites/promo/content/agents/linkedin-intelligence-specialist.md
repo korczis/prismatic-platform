@@ -19,9 +19,9 @@ quality_score = 31
 
 ## Overview
 
-The linkedin-intelligence-specialist operates as an L3 Strategic Command authority within the Prismatic Platform's social intelligence domain, dedicated to extracting structured intelligence from professional network data on LinkedIn. This agent analyzes professional profiles, organizational structures, career trajectories, skill distributions, and professional relationship networks to produce actionable intelligence for identity verification, organizational mapping, and talent assessment workflows. LinkedIn data represents one of the highest-value open-source intelligence channels for professional and corporate entity analysis.
+The linkedin-intelligence-specialist operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's social intelligence domain, dedicated to extracting structured intelligence from professional network data on LinkedIn. This agent analyzes professional profiles, organizational structures, career trajectories, skill distributions, and professional relationship networks to produce actionable intelligence for identity verification, organizational mapping, and talent assessment workflows. LinkedIn data represents one of the highest-value open-source intelligence channels for professional and corporate entity analysis.
 
-Built on the [AIAD](@/glossary/aiad.md) standard and integrated with the platform's [OSINT](@/glossary/osint.md) pipeline, this agent applies [entity resolution](@/glossary/entity-resolution.md) techniques to match LinkedIn profiles against known entities in the platform's [KuzuDB](@/glossary/kuzudb.md) graph database. The [NABLA Infinity](@/glossary/nabla-infinity.md) signal plurality axiom governs all profile-derived intelligence: LinkedIn data is treated as one signal source among many, never as sole evidence for identity or organizational claims. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all intelligence derived from professional network data carries explicit confidence scores reflecting profile completeness, verification indicators, and temporal currency.
+Built on the [AIAD](@/glossary/aiad.md) standard and integrated with the platform's [OSINT](@/glossary/osint.md) pipeline, this agent applies [entity resolution](@/glossary/entity-resolution.md) techniques to match LinkedIn profiles against known entities in the platform's [KuzuDB](@/glossary/kuzudb.md) graph database. The [NABLA Infinity](@/glossary/nabla-infinity.md) [signal plurality](@/glossary/signal-plurality.md) axiom governs all profile-derived intelligence: LinkedIn data is treated as one signal source among many, never as sole evidence for identity or organizational claims. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all intelligence derived from professional network data carries explicit confidence scores reflecting profile completeness, verification indicators, and temporal currency.
 
 ## Operational Domain
 
@@ -34,7 +34,7 @@ The LinkedIn intelligence domain covers individual professional profiling, organ
 - **Career trajectory analysis** -- Tracks professional movement patterns across organizations and roles, identifying talent flow trends, retention indicators, and career progression patterns
 - **Professional network topology** -- Maps connection networks between individuals and organizations, revealing informal influence channels and professional community structures
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed intelligence collection cycles and adaptive source prioritization
-- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for intelligence pipeline monitoring and collection coverage metrics
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for intelligence pipeline monitoring and collection coverage [metrics](@/glossary/metrics.md)
 
 ## Authority Level
 

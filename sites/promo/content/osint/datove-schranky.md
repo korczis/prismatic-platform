@@ -16,7 +16,7 @@ capabilities = ["Data Box Search", "Entity Verification", "Box Status Check", "O
 
 Datove Schranky (Data Boxes, formally ISDS - Informacni system datovych schranek) is the Czech Republic's mandatory electronic communication system established by Act No. 300/2008 Coll. Every legal entity registered in the Czech Republic is required to have a data box, and all official communication with public authorities must flow through this system. Since 2009, data boxes have replaced registered mail for official communications, making this register a uniquely reliable indicator of entity existence and activity.
 
-For OSINT purposes, the data box register provides an independent verification channel: if a legal entity exists and is active, it must have an active data box. The register also reveals entity type classification, registered address, and box status (active, inactive, made inaccessible). The absence of a data box for a claimed legal entity is an immediate red flag.
+For [OSINT](@/glossary/osint.md) purposes, the data box register provides an independent verification [channel](@/glossary/channel.md): if a legal entity exists and is active, it must have an active data box. The register also reveals entity type classification, registered address, and box status (active, inactive, made inaccessible). The absence of a data box for a claimed legal entity is an immediate red flag.
 
 ## Data Coverage
 

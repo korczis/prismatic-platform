@@ -19,7 +19,7 @@ capabilities = ["Antitrust Decisions", "Merger Approvals", "Public Procurement R
 
 UOHS (Urad pro ochranu hospodarske souteze) is the Czech Office for the Protection of Competition, the national authority responsible for competition law enforcement, merger control, public procurement supervision, and state aid monitoring. UOHS publishes its administrative decisions, which contain detailed information about investigated companies, market analyses, penalties imposed, and remedies required.
 
-For OSINT analysts, UOHS decisions reveal competitive dynamics between companies, attempted mergers and acquisitions, cartel behavior, abuse of market dominance, and irregularities in public procurement processes. These decisions often contain non-public business information disclosed during investigations.
+For [OSINT](@/glossary/osint.md) analysts, UOHS decisions reveal competitive dynamics between companies, attempted mergers and acquisitions, cartel behavior, abuse of market dominance, and irregularities in public procurement processes. These decisions often contain non-public business information disclosed during investigations.
 
 ## Key Features
 
@@ -58,7 +58,7 @@ Prismatic Platform integrates UOHS decision data as a regulatory intelligence so
 ## Related Sources
 
 - [Verejne zakazky](/osint/verejne-zakazky/) - Public procurement portal reviewed by UOHS
-- [ARES](/osint/ares/) - Czech business registry for entity identification
+- [ARES](/osint/ares/) - Czech business [registry](@/glossary/registry-otp.md) for entity identification
 - [Hlidac statu](/osint/hlidac-statu/) - Government watchdog with procurement analytics
 - [Justice.cz](/osint/justice-cz/) - Commercial Register for company structure
 - [Registr smluv](/osint/registr-smluv/) - Czech Contract Registry

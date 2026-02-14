@@ -12,7 +12,7 @@ status = "Production"
 
 ## Abstract
 
-Prismatic 3NL (Three Natural Language) is the platform's epistemic natural language processing framework, implementing a three-level pipeline that transforms raw text through syntactic analysis (Level 1), semantic interpretation (Level 2), and epistemic verification (Level 3). Unlike conventional NLP systems that terminate at entity extraction or sentiment analysis, 3NL extends processing into the epistemic domain where extracted claims are assessed for truth value, assigned confidence scores, and verified against independent sources per the NABLA axiom framework. The system processes Czech and English text with full diacritics support, cross-language entity resolution, and transliteration normalization. Each processing level produces typed output that serves as input to the next, with provenance metadata propagated through the entire pipeline. The framework powers intelligence extraction from OSINT sources, report generation with epistemic confidence annotations, and knowledge graph population from unstructured text.
+Prismatic [3NL](@/glossary/three-nl.md) (Three Natural Language) is the platform's epistemic natural language processing framework, implementing a three-level pipeline that transforms raw text through syntactic analysis (Level 1), semantic interpretation (Level 2), and epistemic verification (Level 3). Unlike conventional NLP systems that terminate at entity extraction or sentiment analysis, 3NL extends processing into the epistemic domain where extracted claims are assessed for truth value, assigned confidence scores, and verified against independent sources per the NABLA axiom framework. The system processes Czech and English text with full diacritics support, cross-language [entity resolution](@/glossary/entity-resolution.md), and transliteration normalization. Each processing level produces typed output that serves as input to the next, with provenance metadata propagated through the entire pipeline. The framework powers intelligence extraction from [OSINT](@/glossary/osint.md) sources, report generation with epistemic confidence annotations, and [knowledge graph](@/glossary/knowledge-graph.md) population from unstructured text.
 
 ## 1. Introduction
 
@@ -25,7 +25,7 @@ Prismatic 3NL automates this epistemic layer, producing intelligence output wher
 ### 1.2 Design Goals
 
 1. **Three-level processing pipeline** -- syntactic, semantic, and epistemic processing as distinct, composable stages.
-2. **Epistemic integration** -- NABLA axiom enforcement at the processing level, with confidence scoring and provenance tracking for all extracted facts.
+2. **Epistemic integration** -- NABLA axiom enforcement at the processing level, with [confidence scoring](@/glossary/confidence-scoring.md) and provenance tracking for all extracted facts.
 3. **Bilingual support** -- full Czech and English processing with cross-language entity resolution.
 4. **Pipeline composability** -- each level can be invoked independently or as part of the full pipeline.
 5. **Provenance propagation** -- every output datum carries complete lineage from source text through each processing stage.
@@ -60,7 +60,7 @@ Raw Text Input
 | Module | Responsibility |
 |--------|----------------|
 | `Prismatic3NL` | Public facade: `process/2`, `extract_entities/1`, `analyze_semantics/1`, `verify_claims/2` |
-| `Prismatic3NL.Syntactic` | Level 1: tokenization, part-of-speech tagging, named entity recognition, parse tree construction |
+| `Prismatic3NL.Syntactic` | Level 1: [tokenization](@/glossary/tokenization.md), part-of-speech tagging, named entity recognition, parse tree construction |
 | `Prismatic3NL.Semantic` | Level 2: relationship extraction, context resolution, coreference resolution, temporal anchoring |
 | `Prismatic3NL.Epistemic` | Level 3: claim extraction, truth value assessment, confidence scoring, source cross-verification |
 | `Prismatic3NL.Czech` | Czech language specialization: diacritics handling, ICO/DIC recognition, legal entity type parsing |
@@ -90,7 +90,7 @@ Text enters through the facade, which routes it through the three levels sequent
 
 ### 3.1 Key Algorithms
 
-**Entity Resolution**. Cross-language entity resolution matches Czech and English references to the same entity using normalized names, known aliases, and contextual disambiguation. The resolver maintains an entity cache in ETS for fast lookup and uses fuzzy matching with configurable thresholds for names that differ only in transliteration.
+**Entity Resolution**. Cross-language entity resolution matches Czech and English references to the same entity using normalized names, known aliases, and contextual disambiguation. The resolver maintains an entity cache in [ETS](@/glossary/ets.md) for fast lookup and uses fuzzy matching with configurable thresholds for names that differ only in transliteration.
 
 **Confidence Propagation**. When a claim derived at Level 3 depends on entities or relationships extracted at Levels 1 and 2, the confidence of the derived claim is bounded by the minimum confidence of its constituent parts. This ensures that uncertain entity extraction does not produce high-confidence conclusions.
 
@@ -167,7 +167,7 @@ config :prismatic_3nl,
 
 ### 4.3 Inter-Process Communication
 
-Document processing tasks are dispatched via Task.Supervisor for parallelism. The entity cache is shared via ETS for concurrent access. Confidence engine interactions are synchronous GenServer calls to maintain scoring consistency.
+Document processing tasks are dispatched via Task.[Supervisor](@/glossary/supervisor.md) for parallelism. The entity cache is shared via ETS for concurrent access. Confidence engine interactions are synchronous [GenServer](@/glossary/genserver.md) calls to maintain scoring consistency.
 
 ### 4.4 External Integrations
 
@@ -218,17 +218,17 @@ Adversarial text crafted to produce incorrect entity extraction or false confide
 
 ### 7.2 Access Control
 
-3NL processing requires `osint_query` permission through [Prismatic Auth](/apps/prismatic-auth/). Output documents containing personal data are subject to GDPR retention policies.
+3NL processing requires `osint_query` permission through [Prismatic Auth](/apps/prismatic-auth/). Output documents containing personal data are subject to [GDPR](@/glossary/gdpr.md) retention policies.
 
 ## 8. Operational Considerations
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release with bundled language resources. No external NLP services required.
+Deploys as part of the umbrella [release](@/glossary/release.md) with bundled language resources. No external NLP services required.
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :_3nl, :process]`, `[:prismatic, :_3nl, :entity_resolved]`, `[:prismatic, :_3nl, :claim_verified]`. Metrics include per-level processing latency, entity cache hit rate, and confidence score distributions.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :_3nl, :process]`, `[:prismatic, :_3nl, :entity_resolved]`, `[:prismatic, :_3nl, :claim_verified]`. [Metrics](@/glossary/metrics.md) include per-level processing latency, entity cache hit rate, and confidence score distributions.
 
 ### 8.3 Troubleshooting
 

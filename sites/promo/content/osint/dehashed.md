@@ -14,7 +14,7 @@ capabilities = ["Breach Search", "Credential Monitoring", "Email Intelligence", 
 
 ## Overview
 
-DeHashed is a data breach search engine that enables security professionals to search across billions of records from known data breaches. It indexes leaked credentials, personal information, and associated metadata, providing a critical tool for organizations assessing their exposure from data breaches. DeHashed is used for legitimate security purposes including credential monitoring, incident response, and security awareness.
+DeHashed is a data breach search engine that enables security professionals to search across billions of records from known data breaches. It indexes leaked credentials, personal information, and associated metadata, providing a critical tool for organizations assessing their exposure from data breaches. DeHashed is used for legitimate security purposes including credential monitoring, [incident response](@/glossary/incident-response.md), and security awareness.
 
 ## Data Available
 

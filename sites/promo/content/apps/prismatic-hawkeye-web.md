@@ -12,11 +12,11 @@ status = "Production"
 
 ## Overview
 
-Prismatic Hawkeye Web provides the [LiveView](@/glossary/liveview.md)-based dashboard for the HAWKEYE visitor intelligence system. It renders real-time visitor analytics, behavioral pattern visualizations, threat indicator alerts, and entity intelligence gathered from web traffic analysis -- all delivered through server-rendered HTML with WebSocket-driven live updates that require zero client-side JavaScript frameworks.
+Prismatic [Hawkeye](@/glossary/hawkeye.md) Web provides the [LiveView](@/glossary/liveview.md)-based dashboard for the HAWKEYE visitor intelligence system. It renders real-time visitor analytics, behavioral pattern visualizations, threat indicator alerts, and entity intelligence gathered from web traffic analysis -- all delivered through server-rendered HTML with [WebSocket](@/glossary/websocket.md)-driven live updates that require zero client-side JavaScript frameworks.
 
 The dashboard transforms raw visitor data from [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) into actionable intelligence views. Operators can drill down from aggregate traffic patterns to individual visitor sessions, examining technology fingerprints, geographic origins, and behavioral classifications. The threat view surfaces bot activity, credential stuffing attempts, and reconnaissance patterns in real time, enabling immediate response to active threats.
 
-Built entirely with [TailwindCSS](@/glossary/tailwindcss.md) and Flowbite components, the interface follows the platform's design standards for consistency across all dashboard applications. Every component leverages Phoenix LiveView's efficient DOM diffing to minimize bandwidth usage while maintaining sub-second update latency.
+Built entirely with [TailwindCSS](@/glossary/tailwindcss.md) and [Flowbite](@/glossary/flowbite.md) components, the interface follows the platform's design standards for consistency across all dashboard applications. Every component leverages [Phoenix LiveView](@/glossary/phoenix-liveview.md)'s efficient DOM diffing to minimize bandwidth usage while maintaining sub-second update latency.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ Each connected dashboard session runs as an independent LiveView process supervi
 
 | Route | View |
 |-------|------|
-| `/hawkeye` | Main intelligence dashboard with summary metrics |
+| `/hawkeye` | Main intelligence dashboard with summary [metrics](@/glossary/metrics.md) |
 | `/hawkeye/visitors` | Visitor details, session history, and fingerprints |
 | `/hawkeye/threats` | Active threat indicators and bot detection |
 | `/hawkeye/analytics` | Analytics, reporting, and trend analysis |
@@ -86,5 +86,5 @@ end
 
 ## Related Components
 
-- [Prismatic Perimeter Web](@/apps/prismatic-perimeter-web.md) -- Sibling dashboard for EASM, sharing design patterns
+- [Prismatic Perimeter Web](@/apps/prismatic-perimeter-web.md) -- Sibling dashboard for [EASM](@/glossary/easm.md), sharing design patterns
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Metrics collection powering dashboard performance monitoring

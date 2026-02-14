@@ -19,7 +19,7 @@ quality_score = 31
 
 ## Overview
 
-quality-gates-specialist is a L3 agent operating in the **development** domain of the Prismatic Platform. Static analysis enforcement with quality gates, Credo, Dialyzer, pattern verification, UnsafeMapAccess elimination, and custom rule validation
+quality-gates-specialist is a L3 agent operating in the **development** domain of the Prismatic Platform. Static analysis enforcement with [quality gates](@/glossary/quality-gates.md), [Credo](@/glossary/credo.md), [Dialyzer](@/glossary/dialyzer.md), pattern verification, UnsafeMapAccess elimination, and custom rule validation
 
 This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
 
@@ -32,15 +32,15 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, cont
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination
 
 ## Integration
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
 
 ## Related Agents
 

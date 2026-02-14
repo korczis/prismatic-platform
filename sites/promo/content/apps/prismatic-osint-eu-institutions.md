@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic OSINT EU Institutions provides adapters for European Union institutional data sources. It integrates with EU sanctions lists, ECB financial data, Europol threat assessments, and EU regulatory databases for comprehensive European intelligence collection.
+Prismatic [OSINT](@/glossary/osint.md) EU Institutions provides adapters for European Union institutional data sources. It integrates with EU sanctions lists, ECB financial data, Europol threat assessments, and EU regulatory databases for comprehensive European intelligence collection.
 
 ## Key Features
 

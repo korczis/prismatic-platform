@@ -22,7 +22,7 @@ Shodan is the world's first search engine for Internet-connected devices. It con
 |-----------|-------------|
 | **Open Ports** | All detected open ports and services |
 | **Banners** | Service banners and version information |
-| **SSL/TLS** | Certificate details and security analysis |
+| **SSL/[TLS](@/glossary/tls.md)** | Certificate details and security analysis |
 | **Vulnerabilities** | Known CVEs affecting the host |
 | **Geolocation** | IP location with ASN information |
 | **Historical** | Changes over time (paid feature) |

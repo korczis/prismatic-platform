@@ -17,9 +17,9 @@ capabilities = ["IOC Submission", "IOC Search", "Malware Family Lookup", "Tag-Ba
 
 ## Overview
 
-ThreatFox is an open threat intelligence platform operated by abuse.ch, a well-respected Swiss non-profit focused on fighting malware and botnets. ThreatFox enables security researchers to share indicators of compromise (IOCs) associated with malware, including command-and-control (C2) server addresses, botnet infrastructure, payload delivery URLs, and file hashes. Each IOC is tagged with the associated malware family, threat type, and confidence level.
+ThreatFox is an open [threat intelligence](@/glossary/threat-intelligence.md) platform operated by abuse.ch, a well-respected Swiss non-profit focused on fighting malware and botnets. ThreatFox enables security researchers to share indicators of compromise (IOCs) associated with malware, including command-and-control (C2) server addresses, botnet infrastructure, payload delivery URLs, and file hashes. Each IOC is tagged with the associated malware family, threat type, and confidence level.
 
-For OSINT and threat intelligence analysts, ThreatFox provides a high-quality, community-curated source of malware IOCs that is particularly strong for tracking botnet infrastructure, ransomware C2 servers, and commodity malware campaigns. Its association with abuse.ch's other projects (URLhaus, Malware Bazaar, Feodo Tracker) provides a comprehensive malware intelligence ecosystem.
+For [OSINT](@/glossary/osint.md) and threat intelligence analysts, ThreatFox provides a high-quality, community-curated source of malware IOCs that is particularly strong for tracking botnet infrastructure, ransomware C2 servers, and commodity malware campaigns. Its association with abuse.ch's other projects (URLhaus, Malware Bazaar, Feodo Tracker) provides a comprehensive malware intelligence ecosystem.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT and threat intelligence analysts, ThreatFox provides a high-quality, c
 
 ## API Access
 
-ThreatFox provides a free REST API at `https://threatfox-api.abuse.ch/api/v1/` with JSON responses. No authentication is required for most endpoints. The API supports IOC queries by indicator value, malware family, tag, or date range. Bulk exports are available for downloading the complete IOC database. STIX/TAXII feeds are available for standardized threat intelligence sharing integration. Daily data dumps are published for offline processing.
+ThreatFox provides a free [REST API](@/glossary/rest-api.md) at `https://threatfox-api.abuse.ch/api/v1/` with JSON responses. No authentication is required for most endpoints. The API supports IOC queries by indicator value, malware family, tag, or date range. Bulk exports are available for downloading the complete IOC database. STIX/TAXII feeds are available for standardized threat intelligence sharing integration. Daily data dumps are published for offline processing.
 
 ## Use Cases
 

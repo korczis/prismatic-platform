@@ -30,7 +30,7 @@ Event Sources → Ingestion Layer → Detection Pipeline → Finding Store
                                   Alert Generation
 ```
 
-The pipeline is built on [GenStage](@/glossary/genstage.md) for backpressure-aware processing. Each detection stage runs as a supervised [OTP](@/glossary/otp.md) process, enabling independent scaling of rule evaluation and statistical computation based on load.
+The pipeline is built on [GenStage](@/glossary/genstage.md) for [backpressure](@/glossary/backpressure.md)-aware processing. Each detection stage runs as a supervised [OTP](@/glossary/otp.md) process, enabling independent scaling of rule evaluation and statistical computation based on load.
 
 ## Key Features
 
@@ -83,6 +83,6 @@ The pipeline is built on [GenStage](@/glossary/genstage.md) for backpressure-awa
 
 ## Related Components
 
-- [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) -- Security rating adjustments based on detection findings
+- [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) -- [Security rating](@/glossary/security-rating.md) adjustments based on detection findings
 - [Prismatic Safety](@/apps/prismatic-safety.md) -- Safety constraints on automated detection responses
 - [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) -- Visitor behavior detection for web threat analysis

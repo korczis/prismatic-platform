@@ -18,7 +18,7 @@ PhishTank, operated by Cisco Talos (formerly OpenDNS), is the world's largest co
 
 PhishTank's community model has verified millions of phishing URLs since its launch in 2006, providing one of the most reliable sources of confirmed phishing intelligence. The platform identifies not just the phishing URL but also the target brand being impersonated, enabling organizations to monitor phishing campaigns targeting their brand.
 
-Within the Prismatic Platform, PhishTank provides phishing intelligence for the [OSINT Core](@/apps/prismatic-osint-core.md) URL analysis pipeline and feeds into the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) security rating engine.
+Within the Prismatic Platform, PhishTank provides phishing intelligence for the [OSINT Core](@/apps/prismatic-osint-core.md) URL analysis pipeline and feeds into the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) engine.
 
 ## Data Coverage
 
@@ -128,7 +128,7 @@ The complete verified phishing database is available for download in JSON, CSV, 
 ### Brand Protection
 - Monitor for phishing campaigns targeting your organization
 - Track phishing trends and identify prolific campaigns
-- Feed brand threat intelligence into [Perimeter](@/apps/prismatic-perimeter.md) security ratings
+- Feed brand [threat intelligence](@/glossary/threat-intelligence.md) into [Perimeter](@/apps/prismatic-perimeter.md) security ratings
 
 ### Threat Intelligence
 - Correlate phishing URLs with [IPQualityScore](@/osint/ipqualityscore.md) fraud scoring

@@ -12,16 +12,16 @@ color = "green"
 
 ## Overview
 
-ExUnit is Elixir's built-in testing framework and the foundation of the Prismatic Platform's comprehensive test suite spanning 5,532 test files. ExUnit provides async test execution, rich assertions, setup/teardown callbacks, test tagging, and doctest support -- all the tools needed for the platform's 100% test coverage mandate.
+ExUnit is [Elixir](@/glossary/elixir.md)'s built-in testing framework and the foundation of the Prismatic Platform's comprehensive test suite spanning 5,532 test files. ExUnit provides async test execution, rich assertions, setup/teardown callbacks, test tagging, and doctest support -- all the tools needed for the platform's 100% test coverage mandate.
 
-The Prismatic Platform uses ExUnit for unit tests, integration tests, property-based tests, and contract tests across all 90 applications. The platform's test suite runs in parallel by default, leveraging the BEAM's concurrency to execute thousands of tests in seconds. Database tests use Ecto's SQL Sandbox for isolation, enabling concurrent database tests without data leaks.
+The Prismatic Platform uses ExUnit for unit tests, integration tests, property-based tests, and contract tests across all 90 applications. The platform's test suite runs in parallel by default, leveraging the [BEAM](@/glossary/beam.md)'s concurrency to execute thousands of tests in seconds. Database tests use [Ecto](@/glossary/ecto.md)'s SQL Sandbox for isolation, enabling concurrent database tests without data leaks.
 
 ExUnit's describe blocks, tags, and setup callbacks enable structured test organization that mirrors the platform's module hierarchy, making it straightforward to find and maintain tests alongside their corresponding implementation code.
 
 ## Key Features
 
 - **Async Testing**: Concurrent test execution across CPU cores
-- **Rich Assertions**: Pattern matching, exception, and delta assertions
+- **Rich Assertions**: [Pattern matching](@/glossary/pattern-matching.md), exception, and delta assertions
 - **Setup/Teardown**: Module and test-level setup callbacks
 - **Doctests**: Test examples embedded in documentation
 - **Tags**: Test categorization and selective execution

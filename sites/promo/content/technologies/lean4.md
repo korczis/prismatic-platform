@@ -12,7 +12,7 @@ color = "blue"
 
 ## Overview
 
-Lean 4 is the formal verification system integrated into the Prismatic Platform's QEVE (Quality Evidence Verification Engine) for mathematically proving properties about critical system components. Unlike traditional testing that checks specific cases, Lean 4 proves properties hold for all possible inputs, providing the highest level of assurance for the platform's safety-critical operations.
+Lean 4 is the [formal verification](@/glossary/formal-verification.md) system integrated into the Prismatic Platform's [QEVE](@/glossary/qeve.md) (Quality Evidence Verification Engine) for mathematically proving properties about critical system components. Unlike traditional testing that checks specific cases, Lean 4 proves properties hold for all possible inputs, providing the highest level of assurance for the platform's safety-critical operations.
 
 The Prismatic Platform uses Lean 4 within its [Trinity Gate](@/capabilities/trinity-gate.md) verification system, where formal proofs complement structural consistency checks and logical consistency validation. This three-layer verification ensures that platform invariants -- from data structure correctness to agent behavior guarantees -- are mathematically proven rather than merely tested.
 

@@ -17,9 +17,9 @@ capabilities = ["CVE Search", "CVSS Scoring", "CPE Matching", "Vulnerability Tim
 
 ## Overview
 
-The NVD (National Vulnerability Database) is the US government's authoritative repository of vulnerability management data, maintained by NIST (National Institute of Standards and Technology). It catalogs all CVEs (Common Vulnerabilities and Exposures) with structured analysis including CVSS (Common Vulnerability Scoring System) scores, affected product enumerations (CPE), weakness classifications (CWE), and references to advisories and patches. The NVD processes every CVE published by MITRE's CVE Program and enriches it with additional analysis.
+The NVD (National Vulnerability Database) is the US government's authoritative repository of vulnerability management data, maintained by NIST (National Institute of Standards and Technology). It catalogs all CVEs (Common Vulnerabilities and Exposures) with structured analysis including CVSS (Common Vulnerability Scoring System) scores, affected product enumerations (CPE), weakness classifications (CWE), and references to advisories and patches. The NVD processes every [CVE](@/glossary/cve.md) published by MITRE's CVE Program and enriches it with additional analysis.
 
-For OSINT and security assessments, the NVD is the foundational source for vulnerability intelligence. It provides standardized severity scoring, affected product identification, and remediation guidance that enables systematic vulnerability management across any technology stack.
+For [OSINT](@/glossary/osint.md) and security assessments, the NVD is the foundational source for vulnerability intelligence. It provides standardized severity scoring, affected product identification, and remediation guidance that enables systematic vulnerability management across any technology stack.
 
 ## Key Features
 
@@ -41,11 +41,11 @@ For OSINT and security assessments, the NVD is the foundational source for vulne
 
 ## API Access
 
-The NVD provides a REST API (NVD API 2.0) at `https://services.nvd.nist.gov/rest/json/cves/2.0` with JSON responses. Without an API key, requests are limited to 5 per 30-second window. Free API keys increase this to 50 per 30-second window. The API supports filtering by CVE ID, keyword, CVSS score range, CPE name, date range, and CWE. Bulk data feeds are available as JSON files updated every two hours.
+The NVD provides a [REST API](@/glossary/rest-api.md) (NVD API 2.0) at `https://services.nvd.nist.gov/rest/json/cves/2.0` with JSON responses. Without an API key, requests are limited to 5 per 30-second window. Free API keys increase this to 50 per 30-second window. The API supports filtering by CVE ID, keyword, CVSS score range, CPE name, date range, and CWE. Bulk data feeds are available as JSON files updated every two hours.
 
 ## Use Cases
 
-- Systematic vulnerability assessment of detected software versions
+- Systematic [vulnerability assessment](@/glossary/vulnerability-assessment.md) of detected software versions
 - CVSS-based risk prioritization for patch management
 - CPE matching to determine whether specific products are affected
 - Tracking newly published vulnerabilities relevant to organizational assets
@@ -53,7 +53,7 @@ The NVD provides a REST API (NVD API 2.0) at `https://services.nvd.nist.gov/rest
 
 ## Integration
 
-Prismatic Platform integrates the NVD as the primary vulnerability intelligence source. When technology detection tools (BuiltWith, Shodan, Censys) identify software versions on target assets, the platform queries NVD to retrieve all known CVEs for those products. CVSS scores feed into the Prismatic Perimeter security rating algorithm. Combined with Exploit-DB exploitability data, the platform produces risk-prioritized vulnerability reports.
+Prismatic Platform integrates the NVD as the primary vulnerability intelligence source. When technology detection tools (BuiltWith, [Shodan](@/glossary/shodan.md), [Censys](@/glossary/censys.md)) identify software versions on target assets, the platform queries NVD to retrieve all known CVEs for those products. CVSS scores feed into the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) algorithm. Combined with Exploit-DB exploitability data, the platform produces risk-prioritized vulnerability reports.
 
 ## Related Sources
 

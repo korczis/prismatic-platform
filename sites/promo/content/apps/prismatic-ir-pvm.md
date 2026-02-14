@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic IR PVM provides integrated Incident Response with Patch and Vulnerability Management capabilities. It tracks discovered vulnerabilities from initial detection through remediation, manages patching workflows with SLA enforcement, and coordinates incident response activities when vulnerabilities are actively exploited. The module bridges the critical gap between vulnerability discovery and remediation execution that organizations frequently struggle with.
+Prismatic IR [PVM](@/glossary/pvm.md) provides integrated [Incident Response](@/glossary/incident-response.md) with Patch and Vulnerability Management capabilities. It tracks discovered vulnerabilities from initial detection through remediation, manages patching workflows with SLA enforcement, and coordinates incident response activities when vulnerabilities are actively exploited. The module bridges the critical gap between vulnerability discovery and remediation execution that organizations frequently struggle with.
 
 The system implements the full incident response lifecycle -- detect, contain, eradicate, and recover -- with automated playbook execution for common incident types. Each incident maintains a complete evidence chain with custody tracking, enabling post-incident forensic analysis and regulatory compliance reporting. Vulnerability data is enriched with [CVSS](https://www.first.org/cvss/) scoring, asset mapping, and patch availability monitoring to support risk-based prioritization decisions.
 
@@ -32,7 +32,7 @@ Detection Engine → Incident Creation → Playbook Execution → Recovery
                    Evidence Collection    Post-Incident Review
 ```
 
-The architecture uses [OTP](@/glossary/otp.md) supervision trees to manage long-running incident workflows as stateful processes. Each active incident runs under its own supervised process, ensuring that a crash in one incident workflow cannot affect others.
+The architecture uses [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md)s to manage long-running incident workflows as stateful processes. Each active incident runs under its own supervised process, ensuring that a crash in one incident workflow cannot affect others.
 
 ## Key Features
 
@@ -83,12 +83,12 @@ The architecture uses [OTP](@/glossary/otp.md) supervision trees to manage long-
 ## Integration Points
 
 - **[Prismatic Detection Engine](@/apps/prismatic-detection-engine.md)** -- Triggers incident creation on active exploitation detection
-- **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Vulnerability data feeds into security rating computation
+- **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Vulnerability data feeds into [security rating](@/glossary/security-rating.md) computation
 - **[Prismatic OSINT Network](@/apps/prismatic-osint-network.md)** -- External vulnerability intelligence enrichment
-- **[Prismatic Compliance](@/apps/prismatic-compliance.md)** -- Compliance framework integration for remediation reporting
+- **[Prismatic Compliance](@/apps/prismatic-compliance.md)** -- [Compliance framework](@/glossary/compliance-framework.md) integration for remediation reporting
 
 ## Related Components
 
-- [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- LiveView dashboard for incident and vulnerability management
+- [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- [LiveView](@/glossary/liveview.md) dashboard for incident and vulnerability management
 - [Prismatic Safety](@/apps/prismatic-safety.md) -- Platform safety constraints applied to incident response actions
-- [Prismatic Audit](@/apps/prismatic-audit.md) -- Immutable audit trail for all incident response activities
+- [Prismatic Audit](@/apps/prismatic-audit.md) -- Immutable [audit trail](@/glossary/audit-trail.md) for all incident response activities

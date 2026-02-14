@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic Storage Core defines the storage abstraction layer used by all storage adapters. It provides protocol definitions, behavior contracts, and shared traits that ensure every storage backend (ETS, Ecto, Redis, KuzuDB, Meilisearch, DuckDB) presents a consistent interface to application code.
+[Prismatic Storage](@/glossary/prismatic-storage.md) Core defines the storage abstraction layer used by all storage adapters. It provides [protocol](@/glossary/protocol.md) definitions, behavior contracts, and shared traits that ensure every storage backend ([ETS](@/glossary/ets.md), [Ecto](@/glossary/ecto.md), [Redis](@/glossary/redis.md), [KuzuDB](@/glossary/kuzudb.md), [Meilisearch](@/glossary/meilisearch.md), [DuckDB](@/glossary/duckdb.md)) presents a consistent interface to application code.
 
 ## Key Features
 
@@ -39,7 +39,7 @@ Prismatic Storage Core defines the storage abstraction layer used by all storage
 | Adapter | Type | Latency | Durability |
 |---------|------|---------|------------|
 | ETS | In-memory | Microseconds | Volatile |
-| Ecto (PostgreSQL) | Relational | Milliseconds | Durable |
+| Ecto ([PostgreSQL](@/glossary/postgresql.md)) | Relational | Milliseconds | Durable |
 | Redis | Cache/KV | Sub-millisecond | Configurable |
 | KuzuDB | Graph | Milliseconds | Durable |
 | Meilisearch | Search | Milliseconds | Durable |

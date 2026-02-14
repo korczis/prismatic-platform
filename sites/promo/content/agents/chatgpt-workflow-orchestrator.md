@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The ChatGPT Workflow Orchestrator operates as an L3 strategic command agent within the AI Workflow Orchestration domain of the Prismatic Platform. This agent coordinates complex multi-step workflows that involve ChatGPT interactions, managing task sequencing, dependency resolution, and parallel processing to execute AI-augmented operations efficiently. It serves as the workflow execution engine for all ChatGPT-based automation within the platform.
+The ChatGPT Workflow Orchestrator operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the AI Workflow Orchestration domain of the Prismatic Platform. This agent coordinates complex multi-step workflows that involve ChatGPT interactions, managing task sequencing, dependency resolution, and parallel processing to execute AI-augmented operations efficiently. It serves as the workflow execution engine for all ChatGPT-based automation within the platform.
 
-Many platform operations require orchestrated sequences of AI interactions: analyze code, then generate tests, then review the generated tests, then produce documentation. The ChatGPT Workflow Orchestrator manages these multi-step sequences, handling inter-step data flow, error recovery, and partial completion scenarios. Through GenServer-based workflow state management and DynamicSupervisor-based step execution, the orchestrator provides fault-tolerant workflow processing that survives individual step failures.
+Many platform operations require orchestrated sequences of AI interactions: analyze code, then generate tests, then review the generated tests, then produce documentation. The ChatGPT Workflow Orchestrator manages these multi-step sequences, handling inter-step data flow, error recovery, and partial completion scenarios. Through [GenServer](@/glossary/genserver.md)-based workflow state management and DynamicSupervisor-based step execution, the orchestrator provides fault-tolerant workflow processing that survives individual step failures.
 
 ## Operational Domain
 
-The AI Workflow Orchestration domain manages the execution of structured, multi-step operations that leverage external AI capabilities. The Workflow Orchestrator specifically handles workflow definition, step sequencing, parallel execution where dependencies allow, and result aggregation. It integrates with the SEADF framework for ecosystem-level workflow coordination and the mycelial network for cross-domain workflow communication.
+The AI Workflow Orchestration domain manages the execution of structured, multi-step operations that leverage external AI capabilities. The Workflow Orchestrator specifically handles workflow definition, step sequencing, parallel execution where dependencies allow, and result aggregation. It integrates with the [SEADF](@/glossary/seadf.md) framework for ecosystem-level workflow coordination and the [mycelial network](@/glossary/mycelial-network.md) for cross-domain workflow communication.
 
 ## Key Capabilities
 
@@ -43,10 +43,10 @@ The AI Workflow Orchestration domain manages the execution of structured, multi-
 
 | Agent | Relationship | Purpose |
 |-------|-------------|---------|
-| [chatgpt-integration-commander](@/agents/chatgpt-integration-commander.md) | API Management | Provides ChatGPT API access with rate limiting and circuit breaker protection |
+| [chatgpt-integration-commander](@/agents/chatgpt-integration-commander.md) | API Management | Provides ChatGPT API access with [rate limiting](@/glossary/rate-limiting.md) and [circuit breaker](@/glossary/circuit-breaker.md) protection |
 | [chatgpt-consultation-coordinator](@/agents/chatgpt-consultation-coordinator.md) | Consultation Steps | Executes individual consultation steps within larger workflow sequences |
 | [chatgpt-project-manager](@/agents/chatgpt-project-manager.md) | Project Context | Provides project planning context that informs workflow execution priorities |
 
 ## Enforcement
 
-Workflow orchestration operates under NO MERCY, NO DOUBTS doctrine. No workflow is considered complete until all steps produce validated outputs. Partially completed workflows are not silently accepted -- they are either retried or explicitly flagged as incomplete with documented failure reasons. The NABLA Provenance Mandatory axiom requires every workflow output to carry a complete provenance chain through all contributing steps.
+Workflow orchestration operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No workflow is considered complete until all steps produce validated outputs. Partially completed workflows are not silently accepted -- they are either retried or explicitly flagged as incomplete with documented failure reasons. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires every workflow output to carry a complete provenance chain through all contributing steps.

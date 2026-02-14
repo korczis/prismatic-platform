@@ -17,9 +17,9 @@ capabilities = ["Contract Search", "Counterparty Lookup", "Contract Value Analys
 
 ## Overview
 
-Registr smluv (Czech Contract Registry) is a legally mandated public database where Czech state bodies, municipalities, state-owned enterprises, and other public entities must publish contracts valued above CZK 50,000. Established by Act No. 340/2015 Sb., contracts that are not published within 30 days are considered void. This makes it one of the most complete sources of public-sector financial relationships in the Czech Republic.
+Registr smluv (Czech Contract [Registry](@/glossary/registry-otp.md)) is a legally mandated public database where Czech state bodies, municipalities, state-owned enterprises, and other public entities must publish contracts valued above CZK 50,000. Established by Act No. 340/2015 Sb., contracts that are not published within 30 days are considered void. This makes it one of the most complete sources of public-sector financial relationships in the Czech Republic.
 
-For OSINT investigations, the registry reveals business relationships between private companies and state entities, contract values, counterparty networks, and patterns of public spending.
+For [OSINT](@/glossary/osint.md) investigations, the registry reveals business relationships between private companies and state entities, contract values, counterparty networks, and patterns of public spending.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT investigations, the registry reveals business relationships between pr
 
 ## API Access
 
-The registry provides an open data API at `https://smlouvy.gov.cz/api/v1/` with JSON responses. No authentication is required. The API supports full-text search, filtering by party ICO, date ranges, and contract values. Rate limiting is not officially enforced, but responsible use at approximately 1 request per second is recommended.
+The registry provides an open data API at `https://smlouvy.gov.cz/api/v1/` with JSON responses. No authentication is required. The API supports full-text search, filtering by party ICO, date ranges, and contract values. [Rate limiting](@/glossary/rate-limiting.md) is not officially enforced, but responsible use at approximately 1 request per second is recommended.
 
 ## Use Cases
 

@@ -14,7 +14,7 @@ capabilities = ["Company Search", "All Register Types", "Statutory Bodies", "Ben
 
 ## Overview
 
-VR.cz (Verejny rejstrik a Sbirka listin) is the unified public registry portal operated by the Czech Ministry of Justice. It provides a single access point to multiple registers: the Commercial Register (Obchodni rejstrik), Register of Associations (Spolkovy rejstrik), Foundation Register (Nadacni rejstrik), Register of Public Benefit Companies (Rejstrik ustavu), and the Register of Owners of Condominiums.
+VR.cz (Verejny rejstrik a Sbirka listin) is the unified public [registry](@/glossary/registry-otp.md) portal operated by the Czech Ministry of Justice. It provides a single access point to multiple registers: the Commercial Register (Obchodni rejstrik), Register of Associations (Spolkovy rejstrik), Foundation Register (Nadacni rejstrik), Register of Public Benefit Companies (Rejstrik ustavu), and the Register of Owners of Condominiums.
 
 While [Justice.cz](/osint/justice-cz/) focuses specifically on the Commercial Register, VR.cz provides a broader view encompassing all legal entity types registered in the Czech Republic, including non-profit organizations, foundations, and housing cooperatives.
 
@@ -130,7 +130,7 @@ end
 | **Coverage** | All Czech legal entities across 5 register types |
 
 ### Technical Notes
-- No structured REST API; data access via HTML parsing
+- No structured [REST API](@/glossary/rest-api.md); data access via HTML parsing
 - Official extracts available as PDFs with court seal
 - Beneficial owner data availability varies by entity type
 - Historical changes tracked from register digitization onwards

@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Evolution Analyzer Specialist operates as an L3 strategic command agent within the Ecosystem Analysis and Health Assessment domain of the Prismatic Platform. This agent performs comprehensive evaluation of the platform's evolutionary trajectory, measuring fitness across generations, identifying stagnation risks, and quantifying the health of the agent ecosystem through multi-dimensional scoring models.
+The Evolution Analyzer Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Ecosystem Analysis and Health Assessment domain of the Prismatic Platform. This agent performs comprehensive evaluation of the platform's evolutionary trajectory, measuring fitness across generations, identifying stagnation risks, and quantifying the health of the agent ecosystem through multi-dimensional scoring models.
 
-Ecosystem health in the Prismatic context encompasses more than uptime metrics. The Evolution Analyzer evaluates agent fitness distributions, pattern propagation success rates, mycelial network throughput, and inter-generational improvement rates. By tracking these signals across the platform's 18-generation evolutionary history, the agent builds predictive models that forecast evolutionary bottlenecks and recommend targeted interventions before degradation occurs.
+Ecosystem health in the Prismatic context encompasses more than uptime [metrics](@/glossary/metrics.md). The Evolution Analyzer evaluates agent fitness distributions, pattern propagation success rates, [mycelial network](@/glossary/mycelial-network.md) throughput, and inter-generational improvement rates. By tracking these signals across the platform's 18-generation evolutionary history, the agent builds predictive models that forecast evolutionary bottlenecks and recommend targeted interventions before degradation occurs.
 
 ## Operational Domain
 
@@ -33,7 +33,7 @@ The Ecosystem Analysis and Health Assessment domain provides the diagnostic foun
 - **Generational comparison analysis** tracking improvement rates between platform generations to identify acceleration opportunities and stagnation risks
 - **Ecosystem diversity measurement** ensuring the agent population maintains sufficient variation to support continued evolutionary adaptation
 - **Stagnation detection** using statistical analysis of fitness plateaus to trigger proactive evolutionary interventions before the ecosystem becomes trapped in local optima
-- **SEADF integration** feeding health assessments directly into the Self-Evolving Autonomous Development Framework for automated response
+- **[SEADF](@/glossary/seadf.md) integration** feeding health assessments directly into the Self-Evolving Autonomous Development Framework for automated response
 - **Trend forecasting** projecting ecosystem health trajectories based on current metrics and historical patterns
 
 ## Authority Level
@@ -50,4 +50,4 @@ The Ecosystem Analysis and Health Assessment domain provides the diagnostic foun
 
 ## Enforcement
 
-Ecosystem analysis operates under NO MERCY, NO DOUBTS doctrine. Health scores must be derived from verifiable telemetry data, never from subjective assessment. The NABLA Provenance Mandatory axiom requires all health metrics to be traceable to specific measurement sources. Optimistic health reports without supporting evidence are treated as L2 quality violations and blocked from distribution.
+Ecosystem analysis operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Health scores must be derived from verifiable [telemetry](@/glossary/telemetry.md) data, never from subjective assessment. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires all health metrics to be traceable to specific measurement sources. Optimistic health reports without supporting evidence are treated as L2 quality violations and blocked from distribution.

@@ -14,7 +14,7 @@ capabilities = ["DNS History", "Domain Tracking", "IP Resolution History", "Infr
 
 ## Overview
 
-Passive DNS databases collect and store DNS resolution data observed from real DNS traffic without actively querying authoritative servers. This creates a historical record of which domains resolved to which IP addresses over time. Multiple organizations maintain passive DNS databases including Farsight DNSDB, CIRCL, and mnemonic. These are essential for threat intelligence, attribution, and infrastructure investigation.
+Passive DNS databases collect and store DNS resolution data observed from real DNS traffic without actively querying authoritative servers. This creates a historical record of which domains resolved to which IP addresses over time. Multiple organizations maintain passive DNS databases including Farsight DNSDB, CIRCL, and mnemonic. These are essential for [threat intelligence](@/glossary/threat-intelligence.md), attribution, and infrastructure investigation.
 
 ## Data Available
 
@@ -68,4 +68,4 @@ Passive DNS databases collect and store DNS resolution data observed from real D
 - [CIRCL](/osint/circl-lu/) - CIRCL passive DNS and SSL
 - [RiskIQ](/osint/riskiq/) - Microsoft passive DNS
 - [DNSDumpster](/osint/dnsdumpster/) - Free DNS recon
-- [crt.sh](/osint/crtsh/) - Certificate transparency
+- [crt.sh](/osint/crtsh/) - [Certificate transparency](@/glossary/certificate-transparency.md)

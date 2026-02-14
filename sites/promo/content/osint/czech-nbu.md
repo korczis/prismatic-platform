@@ -14,7 +14,7 @@ capabilities = ["Security Clearance Registry", "Classified Info Handling", "Cybe
 
 ## Overview
 
-The National Security Authority (NBU - Narodni bezpecnostni urad) is the Czech Republic's central authority for security clearances, classified information protection, and cybersecurity governance. It maintains registries of security-cleared entities and individuals, administers the national security clearance process, and sets cybersecurity standards. For OSINT, NBU data reveals which companies and individuals hold security clearances and are authorized to handle classified information.
+The National Security Authority (NBU - Narodni bezpecnostni urad) is the Czech Republic's central authority for security clearances, classified information protection, and cybersecurity governance. It maintains registries of security-cleared entities and individuals, administers the national security clearance process, and sets cybersecurity standards. For [OSINT](@/glossary/osint.md), NBU data reveals which companies and individuals hold security clearances and are authorized to handle classified information.
 
 ## Data Available
 
@@ -44,7 +44,7 @@ The National Security Authority (NBU - Narodni bezpecnostni urad) is the Czech R
 ### Compliance Assessment
 - Verify cybersecurity standard compliance
 - Check product certifications for sensitive environments
-- Assess NIS2 directive alignment
+- Assess [NIS2](@/glossary/nis2.md) directive alignment
 - Track regulatory evolution in Czech cybersecurity
 
 ## Integration
@@ -62,8 +62,8 @@ The National Security Authority (NBU - Narodni bezpecnostni urad) is the Czech R
 
 ## Related Sources
 
-- [ARES](/osint/ares/) - Business registry for entity identification
+- [ARES](/osint/ares/) - Business [registry](@/glossary/registry-otp.md) for entity identification
 - [Verejne zakazky](/osint/verejne-zakazky/) - Defense procurement contracts
-- [EU Sanctions](/osint/eu-sanctions/) - Sanctions screening
+- [EU Sanctions](/osint/eu-sanctions/) - [Sanctions screening](@/glossary/sanctions-screening.md)
 - [Justice.cz](/osint/justice-cz/) - Commercial register data
 - [UOHS](/osint/uohs/) - Competition authority decisions

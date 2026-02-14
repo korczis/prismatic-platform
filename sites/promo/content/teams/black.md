@@ -12,7 +12,7 @@ description = "Theoretical threat modeling, abstract risk assessment (ISOLATED)"
 
 ## Mission
 
-Black Team operates in **MAXIMUM isolation** to analyze worst-case adversarial optimization. Through pure epistemic simulation, Black produces abstract threat models that inform defensive strategy without creating actual attack capabilities.
+[Black Team](@/glossary/black-team.md) operates in **MAXIMUM isolation** to analyze worst-case adversarial optimization. Through pure epistemic simulation, Black produces abstract threat models that inform defensive strategy without creating actual attack capabilities.
 
 **CRITICAL**: Black Team NEVER produces executable content, exploit code, or specific attack instructions.
 
@@ -20,7 +20,7 @@ Black Team operates in **MAXIMUM isolation** to analyze worst-case adversarial o
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **black-theorist-commander** | L3 | Strategic Commander (ISOLATED) | Abstract threat models |
+| **black-theorist-commander** | L3 | [Strategic Command](@/glossary/strategic-command.md)er (ISOLATED) | Abstract threat models |
 | **black-abstraction-enforcer** | L3 | Safety-Critical (ISOLATED) | Output filtering |
 
 ## Isolation Protocol
@@ -145,7 +145,7 @@ Any attempt to bypass isolation triggers:
 
 ## Integration Points
 
-- **Purple Team**: Abstract threat models only
+- **[Purple Team](@/glossary/purple-team.md)**: Abstract threat models only
 - **Architecture**: Strategic defense priorities
 - **Audit**: Complete operation logging
 

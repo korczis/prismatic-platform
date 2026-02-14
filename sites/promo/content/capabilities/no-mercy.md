@@ -24,7 +24,7 @@ NO MERCY is the enforcement arm of the Prismatic platform doctrine. It establish
 | Partial implementations | Full feature completion |
 | "Phase 1" with missing parts | Complete MVP or nothing |
 | "Will fix later" | Fix now or don't ship |
-| Feature flags hiding incomplete code | Working code only |
+| [Feature flag](@/glossary/feature-flag.md)s hiding incomplete code | Working code only |
 
 **Enforcement**:
 ```elixir
@@ -68,7 +68,7 @@ grep -r "TODO\|FIXME\|NotImplemented\|:not_implemented" apps/
 | Line coverage | 100% | HARD |
 | Branch coverage | 100% | HARD |
 | Function coverage | 100% | HARD |
-| Regression tests | Every bug fix | HARD |
+| [Regression tests](@/capabilities/regression-tests.md) | Every bug fix | HARD |
 
 **Test Requirements**:
 ```elixir
@@ -114,8 +114,8 @@ end
 | Warning Source | Enforcement |
 |----------------|-------------|
 | Compiler warnings | `--warnings-as-errors` |
-| Dialyzer warnings | Zero tolerance |
-| Credo issues | `--strict` mode |
+| [Dialyzer](@/glossary/dialyzer.md) warnings | Zero tolerance |
+| [Credo](@/glossary/credo.md) issues | `--strict` mode |
 | Runtime warnings | Logged and fixed |
 
 **Compilation Standard**:
@@ -154,8 +154,8 @@ Code Change → Pre-commit Hooks → Quality Gates → CI Pipeline → Merge
 
 - **Git Hooks**: Pre-commit quality enforcement
 - **CI/CD**: Pipeline gate requirements
-- **Agent Operations**: Quality requirements in AIAD
-- **Trinity Gate**: Formal verification layer
+- **Agent Operations**: Quality requirements in [AIAD](@/glossary/aiad.md)
+- **[Trinity Gate](@/glossary/trinity-gate.md)**: [Formal verification](@/glossary/formal-verification.md) layer
 
 ## Commands
 

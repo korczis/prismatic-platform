@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Database Core Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent provides deep expertise in PostgreSQL internals, query execution mechanics, storage engine behavior, and low-level performance tuning that goes beyond application-level query optimization. While the Database Performance Specialist focuses on query patterns and Ecto usage, the Core Specialist addresses the fundamental database engine configuration, vacuum behavior, WAL management, and memory allocation that determine the platform's data layer capacity.
+The Database Core Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent provides deep expertise in [PostgreSQL](@/glossary/postgresql.md) internals, query execution mechanics, storage engine behavior, and low-level performance tuning that goes beyond application-level query optimization. While the Database Performance Specialist focuses on query patterns and [Ecto](@/glossary/ecto.md) usage, the Core Specialist addresses the fundamental database engine configuration, vacuum behavior, WAL management, and memory allocation that determine the platform's data layer capacity.
 
 PostgreSQL's behavior at scale depends on dozens of configuration parameters that interact in complex ways. The Database Core Specialist manages these parameters -- shared_buffers, work_mem, effective_cache_size, checkpoint_completion_target, and autovacuum settings -- based on the platform's specific workload characteristics. It monitors WAL generation rates, dead tuple accumulation, table bloat, and index fragmentation to maintain database health at the engine level.
 
 ## Operational Domain
 
-The agent operates at the PostgreSQL engine level, below the application abstraction layer. It interfaces with pg_stat views, system catalogs, and performance monitoring extensions to collect detailed engine-level metrics. The specialist also manages PostgreSQL extension configurations including TimescaleDB for time-series workloads, pg_stat_statements for query analysis, and appropriate indexing extensions. It coordinates with the Ecto application layer through the Database Performance Specialist.
+The agent operates at the PostgreSQL engine level, below the application abstraction layer. It interfaces with pg_stat views, system catalogs, and performance monitoring extensions to collect detailed engine-level [metrics](@/glossary/metrics.md). The specialist also manages PostgreSQL extension configurations including [TimescaleDB](@/glossary/timescaledb.md) for time-series workloads, pg_stat_statements for query analysis, and appropriate indexing extensions. It coordinates with the Ecto application layer through the Database Performance Specialist.
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The agent operates at the PostgreSQL engine level, below the application abstrac
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to modify PostgreSQL engine configuration, schedule maintenance operations, and mandate storage optimization across all database instances.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to modify PostgreSQL engine configuration, schedule maintenance operations, and mandate storage optimization across all database instances.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates at the PostgreSQL engine level, below the application abstrac
 
 ## Enforcement
 
-The Database Core Specialist operates under the NO MERCY, NO DOUBTS doctrine. Engine configuration changes must be backed by workload analysis evidence and tested in staging before production application. Autovacuum must never be disabled without documented justification and an alternative maintenance plan. WAL configuration must balance performance with recovery requirements -- no configuration that risks data loss is acceptable regardless of performance benefit.
+The Database Core Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Engine configuration changes must be backed by workload analysis evidence and tested in staging before production application. Autovacuum must never be disabled without documented justification and an alternative maintenance plan. WAL configuration must balance performance with recovery requirements -- no configuration that risks data loss is acceptable regardless of performance benefit.

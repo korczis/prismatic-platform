@@ -36,7 +36,7 @@ The search engine landscape is dominated by Elasticsearch, which is the industry
 | **Faceted filtering** | Native | Native | Native | Manual aggregation |
 | **Real-time indexing** | Yes (sub-second) | Near-real-time (1s refresh) | Yes | Immediate (triggers) |
 | **Operational overhead** | Minimal | High (cluster management) | Minimal | None |
-| **Elixir ecosystem** | HTTP API (any client) | elasticsearch-elixir | HTTP API | Ecto native |
+| **[Elixir](@/glossary/elixir.md) ecosystem** | HTTP API (any client) | elasticsearch-elixir | HTTP API | [Ecto](@/glossary/ecto.md) native |
 | **License** | MIT | SSPL/Elastic License | GPL v3 | PostgreSQL License |
 
 Meilisearch was selected because it provides Elasticsearch-class search quality with Typesense-class operational simplicity. For an intelligence platform that already manages [PostgreSQL](@/glossary/postgresql.md), [KuzuDB](@/glossary/kuzudb.md), [Redis](@/apps/prismatic-storage-redis.md), and [ETS](@/glossary/ets.md), adding a JVM-based cluster (Elasticsearch) would create disproportionate operational burden. Meilisearch's single-binary deployment and sub-500MB memory footprint fit the platform's "minimal viable infrastructure" philosophy.
@@ -192,7 +192,7 @@ The ranking pipeline operates as follows:
 
 ## Client Implementation
 
-The search client provides a typed interface to Meilisearch's HTTP API, with connection pooling, request batching, and [telemetry](@/glossary/telemetry.md) integration.
+The search client provides a typed interface to Meilisearch's HTTP API, with [connection pooling](@/glossary/connection-pooling.md), request batching, and [telemetry](@/glossary/telemetry.md) integration.
 
 ```elixir
 defmodule PrismaticSearch.Client do
@@ -398,7 +398,7 @@ end
 
 ### Full Reindex
 
-For disaster recovery or after schema changes, the platform supports full reindexing from PostgreSQL. The reindex process streams records in batches to avoid memory pressure.
+For [disaster recovery](@/glossary/disaster-recovery.md) or after schema changes, the platform supports full reindexing from PostgreSQL. The reindex process streams records in batches to avoid memory pressure.
 
 ```elixir
 defmodule PrismaticSearch.Reindexer do
@@ -480,7 +480,7 @@ Meilisearch's typo tolerance algorithm uses a prefix tree (trie) with Levenshtei
 
 ### Faceted Search
 
-Faceted search enables drill-down navigation in the [LiveView](@/architecture/phoenix-liveview.md) dashboards. Users can search for assets and simultaneously see the distribution of results across security ratings, asset types, and compliance statuses.
+Faceted search enables drill-down navigation in the [LiveView](@/architecture/phoenix-liveview.md) dashboards. Users can search for assets and simultaneously see the distribution of results across [security rating](@/glossary/security-rating.md)s, asset types, and compliance statuses.
 
 ```elixir
 {:ok, results} = PrismaticSearch.Client.search("assets", "example.com",
@@ -634,7 +634,7 @@ Meilisearch wins for the platform's primary use case (interactive, user-facing s
 - **[Telemetry](@/architecture/telemetry.md)**: All search and indexing operations emit telemetry events for performance monitoring.
 - **[LiveView](@/architecture/phoenix-liveview.md)**: Real-time search interface with debounced keystroke handling and faceted filtering.
 - **[Local AI (Ollama)](@/architecture/ollama.md)**: Semantic search enrichment using local LLM embeddings for query expansion without exposing queries to external APIs.
-- **[Perimeter EASM](@/apps/prismatic-perimeter.md)**: Asset search powers the attack surface exploration interface.
+- **[Perimeter EASM](@/apps/prismatic-perimeter.md)**: Asset search powers the [attack surface](@/glossary/attack-surface.md) exploration interface.
 - **[Agent registry](@/apps/prismatic-agents.md)**: Agent discovery search enables finding the right agent for a given task.
 
 ## Operational Considerations

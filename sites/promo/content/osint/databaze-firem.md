@@ -14,7 +14,7 @@ capabilities = ["Company Search", "Contact Information", "Financial Summaries", 
 
 ## Overview
 
-Databaze firem is a comprehensive Czech business directory aggregating company information from official registries and commercial sources. It provides searchable profiles of Czech businesses including contact details, industry classification, financial summaries, and organizational relationships. For OSINT analysis, it serves as a quick-access aggregator that combines data from multiple official sources into a single searchable interface.
+Databaze firem is a comprehensive Czech business directory aggregating company information from official registries and commercial sources. It provides searchable profiles of Czech businesses including contact details, industry classification, financial summaries, and organizational relationships. For [OSINT](@/glossary/osint.md) analysis, it serves as a quick-access aggregator that combines data from multiple official sources into a single searchable interface.
 
 ## Data Available
 
@@ -64,7 +64,7 @@ Prismatic Platform uses business directory data as a supplementary source for Cz
 
 ## Related Sources
 
-- [ARES](/osint/ares/) - Authoritative Czech business registry
+- [ARES](/osint/ares/) - Authoritative Czech business [registry](@/glossary/registry-otp.md)
 - [Justice.cz](/osint/justice-cz/) - Official commercial register
 - [RZP](/osint/rzp/) - Czech trade licensing register
 - [Open Corporates](/osint/open-corporates/) - Global company data

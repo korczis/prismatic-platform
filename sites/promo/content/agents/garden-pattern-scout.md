@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-garden-pattern-scout is an L3 authority agent operating within the **Domain** domain of the Prismatic Platform. Garden Pattern Scout specializes in finding and comparing implementation patterns across the.
+[garden](@/glossary/garden.md)-pattern-scout is an L3 authority agent operating within the **Domain** domain of the Prismatic Platform. Garden Pattern Scout specializes in finding and comparing implementation patterns across the.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,8 +41,8 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Domain agent runtime management |
-| AIAD Registry | Domain agent specification and lookup |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Domain agent runtime management |
+| AIAD [Registry](@/glossary/registry-otp.md) | Domain agent specification and lookup |
 | Prismatic Telemetry | Domain-specific metric collection |
 
 ## Related Agents

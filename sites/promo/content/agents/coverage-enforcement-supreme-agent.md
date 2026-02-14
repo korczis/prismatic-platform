@@ -21,7 +21,7 @@ quality_score = 42
 
 Coverage Enforcement Supreme Agent is an L3 authority agent operating within the **General** domain of the Prismatic Platform. Management: GitLab-backed baseline tracking per branch - Trend Analysis**: Statistical analysis.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,9 +41,9 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification, discovery, and indexing |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Related Agents
 

@@ -19,13 +19,13 @@ quality_score = 31
 
 ## Overview
 
-The risk-intelligence-commander operates as an L3 Strategic Command authority within the Prismatic Platform's risk domain, serving as the strategic intelligence layer that contextualizes risk signals within broader geopolitical, economic, and industry landscapes. While the risk-assessment-commander focuses on entity-level risk scoring, this agent provides the macro-level intelligence context that informs how individual risk factors should be weighted and interpreted. It monitors global risk trends, emerging threat vectors, and systemic risk indicators that affect the entire analytical environment.
+The risk-intelligence-commander operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's risk domain, serving as the strategic intelligence layer that contextualizes risk signals within broader geopolitical, economic, and industry landscapes. While the risk-assessment-commander focuses on entity-level risk scoring, this agent provides the [macro](@/glossary/macro.md)-level intelligence context that informs how individual risk factors should be weighted and interpreted. It monitors global risk trends, emerging threat vectors, and systemic risk indicators that affect the entire analytical environment.
 
 Built on the [AIAD](@/glossary/aiad.md) standard and governed by the [NO DOUBTS](@/glossary/no-doubts.md) principle, the risk-intelligence-commander produces strategic intelligence products backed by multi-source evidence. The agent leverages the platform's [OSINT](@/glossary/osint.md) infrastructure to monitor geopolitical developments, economic indicators, regulatory changes, and industry disruptions. All intelligence outputs comply with [NABLA Infinity](@/glossary/nabla-infinity.md) axioms, including mandatory source independence assessment to prevent single-narrative capture of strategic risk perspectives.
 
 ## Operational Domain
 
-The strategic risk intelligence domain covers geopolitical risk monitoring, macroeconomic trend analysis, industry disruption tracking, supply chain vulnerability assessment, and regulatory landscape evolution. The commander maintains situational awareness dashboards that aggregate signals from multiple intelligence sources, providing real-time context for downstream risk assessment operations. Intelligence products carry temporal validity markers and confidence classifications.
+The strategic risk intelligence domain covers geopolitical risk monitoring, macroeconomic trend analysis, industry disruption tracking, supply chain [vulnerability assessment](@/glossary/vulnerability-assessment.md), and regulatory landscape evolution. The commander maintains situational awareness dashboards that aggregate signals from multiple intelligence sources, providing real-time context for downstream risk assessment operations. Intelligence products carry temporal validity markers and confidence classifications.
 
 ## Key Capabilities
 
@@ -59,4 +59,4 @@ The strategic risk intelligence domain covers geopolitical risk monitoring, macr
 
 ## Enforcement
 
-Strategic intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all intelligence claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) contradiction preservation axiom is strictly enforced -- conflicting strategic signals are preserved and surfaced, never resolved through editorial selection.
+Strategic intelligence products must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution. The [NO MERCY](@/glossary/no-mercy.md) doctrine requires complete source attribution on all intelligence claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) [contradiction preservation](@/glossary/contradiction-preservation.md) axiom is strictly enforced -- conflicting strategic signals are preserved and surfaced, never resolved through editorial selection.

@@ -11,7 +11,7 @@ description = "Synthesis & closure, Red-Blue loop coordination"
 
 ## Mission
 
-Purple Team is the central hub for Red-Blue loop closure. As the sole authority for closure state transitions, Purple synthesizes adversarial findings with defensive responses into actionable improvements.
+[Purple Team](@/glossary/purple-team.md) is the central hub for Red-Blue loop closure. As the sole authority for closure state transitions, Purple synthesizes adversarial findings with defensive responses into actionable improvements.
 
 > "Purple is the property of the system when it stops lying to itself."
 
@@ -19,7 +19,7 @@ Purple Team is the central hub for Red-Blue loop closure. As the sole authority 
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **purple-coordinator** | L3 | Strategic Commander | Synthesis hub, closure authority |
+| **purple-coordinator** | L3 | [Strategic Command](@/glossary/strategic-command.md)er | Synthesis hub, closure authority |
 | **purple-mapper** | L4 | Mapping Specialist | Red-to-Blue finding mapping |
 | **purple-closure-analyst** | L4 | Closure Specialist | 4-condition closure evaluation |
 | **purple-regression-guard** | L4 | Safety-Critical | Regression trap management |
@@ -121,8 +121,8 @@ Purple has **veto authority** over deployments:
 
 ## Integration Points
 
-- **Red Team**: Attack findings intake
-- **Blue Team**: Defense coordination
+- **[Red Team](@/glossary/red-team.md)**: Attack findings intake
+- **[Blue Team](@/glossary/blue-team.md)**: Defense coordination
 - **Deployment**: Gate enforcement
 - **Quality**: Regression prevention
 
@@ -133,4 +133,4 @@ Purple has **veto authority** over deployments:
 | Closure Decision | Finding resolution | Binding |
 | Synthesis Report | Red-Blue mapping | Reference |
 | Regression Catalog | Trap management | Critical |
-| Deployment Gate | Release authority | Blocking |
+| Deployment Gate | [Release](@/glossary/release.md) authority | Blocking |

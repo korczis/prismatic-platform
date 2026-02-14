@@ -12,7 +12,7 @@ color = "green"
 
 ## Overview
 
-Credo is the code quality analysis tool that enforces consistent style, design, and readability standards across the Prismatic Platform's 13,000+ Elixir files. It performs static analysis to identify code smells, complexity issues, naming violations, and consistency problems -- ensuring that the platform's codebase maintains professional quality standards at scale.
+Credo is the code quality analysis tool that enforces consistent style, design, and readability standards across the Prismatic Platform's 13,000+ [Elixir](@/glossary/elixir.md) files. It performs static analysis to identify code smells, complexity issues, naming violations, and consistency problems -- ensuring that the platform's codebase maintains professional quality standards at scale.
 
 The Prismatic Platform runs Credo in strict mode as a mandatory quality gate. Zero Credo warnings are tolerated -- every issue must be resolved before code can be merged. This enforcement is part of the platform's [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine and is checked in the pre-commit hook, the CI pipeline, and the quality gate system (`mix quality.gates`). The result is a uniformly clean, readable codebase that any developer can navigate and understand immediately.
 
@@ -88,7 +88,7 @@ fi
 
 ## Configuration
 
-Credo is run through Mix with various output formats for different contexts.
+Credo is run through [Mix](@/glossary/mix.md) with various output formats for different contexts.
 
 ```bash
 # Developer workflow
@@ -116,9 +116,9 @@ mix credo --strict --min-priority=high   # Only high-priority issues (fast gate)
 - [Dialyzer](@/technologies/dialyzer.md) - Type-level static analysis complementing Credo's style analysis
 - [Mix](@/technologies/mix.md) - Build tool that runs Credo as a task
 - [ExUnit](@/technologies/exunit.md) - Runtime testing complement to static analysis
-- [Git](@/technologies/git.md) - Pre-commit hooks that enforce Credo compliance
+- [Git](@/technologies/git.md) - [Pre-commit hooks](@/glossary/pre-commit-hooks.md) that enforce Credo compliance
 
 ## Related Apps
 
 - All 90 Prismatic Platform applications enforce Credo strict mode with zero violations
-- [prismatic_safety](@/apps/prismatic-safety.md) - Quality Floor Guardian that monitors Credo compliance
+- [prismatic_safety](@/apps/prismatic-safety.md) - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) that monitors Credo compliance

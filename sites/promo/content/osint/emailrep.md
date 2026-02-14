@@ -14,7 +14,7 @@ capabilities = ["Email Reputation Scoring", "Breach Detection", "Social Profile 
 
 ## Overview
 
-EmailRep (also known as Sublime Security's email reputation API) provides comprehensive reputation intelligence for any email address. It aggregates data from over 100 sources -- including social media profiles, breach databases, domain registrars, and dark web monitoring -- to produce a risk score and detailed profile for every queried email address.
+EmailRep (also known as Sublime Security's email reputation API) provides comprehensive reputation intelligence for any email address. It aggregates data from over 100 sources -- including social media profiles, breach databases, domain registrars, and dark web monitoring -- to produce a [risk score](@/glossary/risk-score.md) and detailed profile for every queried email address.
 
 The API returns not just a score but a rich set of boolean signals: Has this email appeared in breaches? Does it have associated social profiles? Is it a disposable address? Has it been spotted on the dark web? This granularity makes EmailRep a powerful tool for fraud prevention, phishing detection, and identity verification workflows.
 

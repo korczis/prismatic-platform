@@ -14,7 +14,7 @@ capabilities = ["IP Intelligence", "Domain Discovery", "Vulnerability Detection"
 
 ## Overview
 
-ONYPHE is a French cyber defense search engine that collects and indexes data from the internet by scanning IP addresses, crawling URLs, and aggregating threat intelligence feeds. It provides a comprehensive view of the attack surface through active scanning, passive DNS collection, certificate monitoring, and threat feed integration. ONYPHE differentiates itself with strong GDPR compliance and European data sovereignty.
+ONYPHE is a French cyber defense search engine that collects and indexes data from the internet by scanning IP addresses, crawling URLs, and aggregating [threat intelligence](@/glossary/threat-intelligence.md) feeds. It provides a comprehensive view of the [attack surface](@/glossary/attack-surface.md) through active scanning, passive DNS collection, certificate monitoring, and threat feed integration. ONYPHE differentiates itself with strong [GDPR](@/glossary/gdpr.md) compliance and European data sovereignty.
 
 ## Data Available
 
@@ -22,11 +22,11 @@ ONYPHE is a French cyber defense search engine that collects and indexes data fr
 |-----------|-------------|
 | **IP Scanning** | Open ports, services, banners, OS detection |
 | **Passive DNS** | Historical DNS resolution data |
-| **Certificates** | SSL/TLS certificate intelligence |
+| **Certificates** | SSL/[TLS](@/glossary/tls.md) certificate intelligence |
 | **Geolocation** | IP geolocation with organization data |
 | **Threat Lists** | Blocklists, botnet, scanner identification |
 | **Data Leaks** | Exposed database detection |
-| **Vulnerabilities** | CVE-mapped vulnerability detection |
+| **Vulnerabilities** | [CVE](@/glossary/cve.md)-mapped vulnerability detection |
 
 ## Use Cases
 
@@ -44,7 +44,7 @@ ONYPHE is a French cyber defense search engine that collects and indexes data fr
 
 ### Compliance
 - GDPR-compliant threat intelligence (EU data storage)
-- NIS2 attack surface assessment
+- [NIS2](@/glossary/nis2.md) attack surface assessment
 - Asset inventory for compliance reporting
 - European regulatory alignment
 

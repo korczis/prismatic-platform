@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-gray-explorer-commander is an L3 authority agent operating within the **Boundary Exploration** domain of the Prismatic Platform. Supreme commander for Gray Hacking boundary-exploration operations. Orchestrates ambiguity detection, edge-case discovery, incentive analysis, and affordance drift tracking. Sur.
+gray-explorer-commander is an L3 authority agent operating within the **Boundary Exploration** domain of the Prismatic Platform. [Supreme commander](@/glossary/supreme-commander.md) for Gray Hacking boundary-exploration operations. Orchestrates ambiguity detection, edge-case discovery, incentive analysis, and affordance drift tracking. Sur.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 

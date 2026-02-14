@@ -25,7 +25,7 @@ This distinction is critical for security operations: when a SOC analyst sees an
 | **Noise Classification** | Mass scanner, benign service, malicious, unknown |
 | **RIOT (Rule It Out)** | Known benign services (CDNs, DNS, SaaS) |
 | **Tags** | Behavioral tags (e.g., "Mirai", "SSH Bruteforcer", "Struts Scanner") |
-| **CVE Tracking** | IPs actively exploiting specific CVEs |
+| **[CVE](@/glossary/cve.md) Tracking** | IPs actively exploiting specific CVEs |
 | **Metadata** | ASN, organization, OS, ports, protocols |
 | **Timeline** | First/last seen timestamps, activity patterns |
 | **Sensor Coverage** | Global honeypot network visibility |
@@ -36,14 +36,14 @@ GreyNoise classifies every observed IP into one of these categories:
 
 | Classification | Meaning |
 |---------------|---------|
-| **benign** | Known legitimate scanner (Shodan, Censys, search engines) |
+| **benign** | Known legitimate scanner ([Shodan](@/glossary/shodan.md), [Censys](@/glossary/censys.md), search engines) |
 | **malicious** | Actively attacking (exploiting vulnerabilities, brute forcing) |
 | **unknown** | Scanning but intent unclear |
 | **RIOT** | Known benign service IP (not a scanner) |
 
 ## Integration with Prismatic
 
-GreyNoise is integrated into the Prismatic threat intelligence pipeline, feeding into both the [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence system and the [Prismatic Perimeter](/apps/prismatic-perimeter/) security rating engine.
+GreyNoise is integrated into the Prismatic [threat intelligence](@/glossary/threat-intelligence.md) pipeline, feeding into both the [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence system and the [Prismatic Perimeter](/apps/prismatic-perimeter/) [security rating](@/glossary/security-rating.md) engine.
 
 ```elixir
 # Quick IP classification

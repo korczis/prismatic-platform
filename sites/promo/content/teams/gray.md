@@ -11,13 +11,13 @@ description = "Boundary exploration, edge case discovery, affordance drift detec
 
 ## Mission
 
-Gray Team operates at the boundary between defined and undefined system behavior. Through systematic exploration of specification gaps, edge cases, and affordance drift, Gray surfaces ambiguity without resolving it - providing raw material for Red/Blue/Purple synthesis.
+[Gray Team](@/glossary/gray-team.md) operates at the boundary between defined and undefined system behavior. Through systematic exploration of specification gaps, edge cases, and affordance drift, Gray surfaces ambiguity without resolving it - providing raw material for Red/Blue/Purple synthesis.
 
 ## Team Composition
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **gray-explorer-commander** | L3 | Strategic Commander | Orchestrates Gray campaigns, routes findings |
+| **gray-explorer-commander** | L3 | [Strategic Command](@/glossary/strategic-command.md)er | Orchestrates Gray campaigns, routes findings |
 | **gray-edge-finder** | L4 | Boundary Specialist | Boundary value analysis, spec gap identification |
 | **gray-escalation-guard** | L4 | Safety-Critical | Prevents Gray-to-Black escalation |
 
@@ -76,7 +76,7 @@ Gray Findings
 
 The **gray-escalation-guard** agent has override authority to halt any Gray operation that:
 
-- Approaches Black Team territory (theoretical weaponization)
+- Approaches [Black Team](@/glossary/black-team.md) territory (theoretical weaponization)
 - Risks state modification
 - Exceeds exploration scope
 - Touches production data
@@ -92,10 +92,10 @@ Every Gray operation produces:
 
 ## Integration Points
 
-- **Red Team**: Gray findings seed adversarial scenarios
-- **Blue Team**: Defensive gap analysis
-- **Purple Team**: Boundary definition refinement
-- **White Team**: Edge case formal verification
+- **[Red Team](@/glossary/red-team.md)**: Gray findings seed adversarial scenarios
+- **[Blue Team](@/glossary/blue-team.md)**: Defensive gap analysis
+- **[Purple Team](@/glossary/purple-team.md)**: Boundary definition refinement
+- **[White Team](@/glossary/white-team.md)**: Edge case [formal verification](@/glossary/formal-verification.md)
 
 ## Outputs
 

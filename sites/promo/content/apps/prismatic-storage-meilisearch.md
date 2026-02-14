@@ -13,9 +13,9 @@ port = "7700"
 
 ## Overview
 
-Prismatic Storage Meilisearch provides a full-text search adapter for the Prismatic Platform, enabling fast, typo-tolerant querying across all indexed platform data. Built on the PrismaticStorageCore behavior system, it integrates seamlessly with the unified storage layer while exposing Meilisearch-specific capabilities such as faceted search, custom ranking rules, and filterable attributes.
+[Prismatic Storage](@/glossary/prismatic-storage.md) [Meilisearch](@/glossary/meilisearch.md) provides a full-text search adapter for the Prismatic Platform, enabling fast, typo-tolerant querying across all indexed platform data. Built on the PrismaticStorageCore behavior system, it integrates seamlessly with the unified storage layer while exposing Meilisearch-specific capabilities such as faceted search, custom ranking rules, and filterable attributes.
 
-Meilisearch excels at search scenarios where user-facing typo tolerance and sub-50ms response times are critical. Within the platform, it powers the search functionality across [web dashboards](@/apps/prismatic-web.md), the agent and command registries, OSINT source documentation, and [glossary](@/glossary/_index.md) term discovery. Unlike the relational queries handled by [PostgreSQL](@/apps/prismatic-storage-ecto.md), Meilisearch focuses on relevance-ranked, human-friendly search over document collections.
+Meilisearch excels at search scenarios where user-facing typo tolerance and sub-50ms response times are critical. Within the platform, it powers the search functionality across [web dashboards](@/apps/prismatic-web.md), the agent and command registries, [OSINT](@/glossary/osint.md) source documentation, and [glossary](@/glossary/_index.md) term discovery. Unlike the relational queries handled by [PostgreSQL](@/apps/prismatic-storage-ecto.md), Meilisearch focuses on relevance-ranked, human-friendly search over document collections.
 
 The adapter handles index management, document synchronization, and query translation, ensuring that indexed data stays consistent with the platform's authoritative storage layers.
 
@@ -42,7 +42,7 @@ Index    Source   Docs
          Index    Index
 ```
 
-The Index Manager is a GenServer that owns the lifecycle of all Meilisearch indexes -- creating them on boot, configuring ranking rules and filterable attributes, and dispatching document synchronization tasks when source data changes. The Query Builder translates platform query structures into Meilisearch API calls with proper filter syntax and pagination.
+The Index Manager is a [GenServer](@/glossary/genserver.md) that owns the lifecycle of all Meilisearch indexes -- creating them on boot, configuring ranking rules and filterable attributes, and dispatching document synchronization tasks when source data changes. The Query Builder translates platform query structures into Meilisearch API calls with proper filter syntax and pagination.
 
 ## Key Features
 
@@ -65,7 +65,7 @@ The Index Manager is a GenServer that owns the lifecycle of all Meilisearch inde
 
 ### Integration Points
 
-- Implements `PrismaticStorageCore` adapter behaviour for protocol compliance
+- Implements `PrismaticStorageCore` adapter [behaviour](@/glossary/behaviour.md) for [protocol](@/glossary/protocol.md) compliance
 - Indexes agent definitions, OSINT sources, and platform documentation
 - Powers search in [Prismatic Web](@/apps/prismatic-web.md) dashboards
 - Used by [Prismatic API](@/apps/prismatic-api.md) for endpoint discovery

@@ -16,9 +16,9 @@ capabilities = ["Real-Time Social Search", "Sentiment Analysis", "Trend Monitori
 
 Social Searcher is a social media monitoring and search platform that enables real-time searching across major social networks including Twitter/X, Facebook, Instagram, YouTube, Reddit, Tumblr, Flickr, VKontakte, and more. Unlike platform-native search tools that only index their own content, Social Searcher provides a unified search interface across multiple platforms simultaneously.
 
-The platform goes beyond simple keyword matching by providing sentiment analysis, trend detection, and user analytics for discovered content. Each search result is annotated with sentiment polarity (positive, neutral, negative), engagement metrics, and temporal patterns. This makes Social Searcher valuable not just for finding content, but for understanding the context and impact of social media activity.
+The platform goes beyond simple keyword matching by providing sentiment analysis, trend detection, and user analytics for discovered content. Each search result is annotated with sentiment polarity (positive, neutral, negative), engagement [metrics](@/glossary/metrics.md), and temporal patterns. This makes Social Searcher valuable not just for finding content, but for understanding the context and impact of social media activity.
 
-For OSINT investigators, Social Searcher fills a critical gap: searching across multiple social platforms from a single interface without requiring accounts on each platform. This is particularly valuable for brand monitoring, person investigation, and tracking public discussions about specific topics, organizations, or events.
+For [OSINT](@/glossary/osint.md) investigators, Social Searcher fills a critical gap: searching across multiple social platforms from a single interface without requiring accounts on each platform. This is particularly valuable for brand monitoring, person investigation, and tracking public discussions about specific topics, organizations, or events.
 
 ## Data Coverage
 
@@ -173,4 +173,4 @@ API key required for programmatic access. Free web search available without regi
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Social media reputation in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Social media reputation in [security rating](@/glossary/security-rating.md)s

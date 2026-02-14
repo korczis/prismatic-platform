@@ -13,9 +13,9 @@ port = "4000"
 
 ## Overview
 
-Prismatic Visitor Intelligence (codename: HAWKEYE) is the platform's advanced visitor analysis system. It goes beyond basic web analytics to provide behavioral profiling, threat detection, risk scoring, and real-time intelligence about every visitor interacting with monitored web properties.
+Prismatic Visitor Intelligence (codename: [HAWKEYE](@/glossary/hawkeye.md)) is the platform's advanced visitor analysis system. It goes beyond basic web analytics to provide behavioral profiling, threat detection, risk scoring, and real-time intelligence about every visitor interacting with monitored web properties.
 
-HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral analysis, and external threat intelligence feeds ([AbuseIPDB](/osint/abuseipdb/), [GreyNoise](/osint/greynoise/), [Shodan](/osint/shodan/)) to build a comprehensive visitor profile and assign a dynamic risk score.
+HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral analysis, and external [threat intelligence](@/glossary/threat-intelligence.md) feeds ([AbuseIPDB](/osint/abuseipdb/), [GreyNoise](/osint/greynoise/), [Shodan](/osint/shodan/)) to build a comprehensive visitor profile and assign a dynamic [risk score](@/glossary/risk-score.md).
 
 ## Key Features
 
@@ -193,10 +193,10 @@ Browser → JS Collector → WebSocket → Collector GenServer
 
 | Application | Relationship |
 |-------------|-------------|
-| [Prismatic Web](/apps/prismatic-web/) | Dashboard hosting and LiveView |
+| [Prismatic Web](/apps/prismatic-web/) | Dashboard hosting and [LiveView](@/glossary/liveview.md) |
 | [Prismatic Perimeter](/apps/prismatic-perimeter/) | Threat intelligence sharing |
 | [Prismatic Cache](/apps/prismatic-cache/) | Intelligence query caching |
-| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Visitor metrics |
+| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Visitor [metrics](@/glossary/metrics.md) |
 | [Prismatic Storage](/apps/prismatic-storage/) | Visitor data persistence |
 | [Prismatic Auth](/apps/prismatic-auth/) | Dashboard access control |
 

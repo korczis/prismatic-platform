@@ -12,11 +12,11 @@ status = "Production"
 
 ## Overview
 
-Prismatic Perimeter Web provides the [LiveView](@/glossary/liveview.md)-based dashboard for [External Attack Surface Management](@/glossary/easm.md). It presents security ratings, asset inventories, compliance assessments, and risk trend visualizations through real-time interactive interfaces that update automatically as new intelligence is collected. The dashboard enables security teams to monitor their organization's external attack surface without manual refresh cycles.
+[Prismatic Perimeter](@/glossary/prismatic-perimeter.md) Web provides the [LiveView](@/glossary/liveview.md)-based dashboard for [External Attack Surface Management](@/glossary/easm.md). It presents [security rating](@/glossary/security-rating.md)s, asset inventories, compliance assessments, and risk trend visualizations through real-time interactive interfaces that update automatically as new intelligence is collected. The dashboard enables security teams to monitor their organization's external attack surface without manual refresh cycles.
 
-The interface is structured around four primary views: the overview dashboard with summary metrics and grade displays, the asset inventory with filtering, sorting, and drill-down capabilities, the compliance assessment view with framework-level and article-level detail, and the advanced EASM view for power users requiring full analytical access. Each view renders server-side through Phoenix LiveView, delivering a rich interactive experience without the complexity of a client-side JavaScript framework.
+The interface is structured around four primary views: the overview dashboard with summary [metrics](@/glossary/metrics.md) and grade displays, the asset inventory with filtering, sorting, and drill-down capabilities, the compliance assessment view with framework-level and article-level detail, and the advanced EASM view for power users requiring full analytical access. Each view renders server-side through [Phoenix LiveView](@/glossary/phoenix-liveview.md), delivering a rich interactive experience without the complexity of a client-side JavaScript framework.
 
-All visualization components are built with [TailwindCSS](@/glossary/tailwindcss.md) and Flowbite, following the platform's design system for consistent styling across dashboard applications. Security rating gauges, asset topology maps, compliance heatmaps, and risk trend charts are server-rendered with minimal JavaScript, ensuring fast load times and accessibility compliance.
+All visualization components are built with [TailwindCSS](@/glossary/tailwindcss.md) and [Flowbite](@/glossary/flowbite.md), following the platform's design system for consistent styling across dashboard applications. Security rating gauges, asset topology maps, compliance heatmaps, and risk trend charts are server-rendered with minimal JavaScript, ensuring fast load times and accessibility compliance.
 
 ## Architecture
 
@@ -49,7 +49,7 @@ Each dashboard session runs as an independent LiveView process under [OTP](@/glo
 ### Visualization Components
 - Security rating gauge with animated grade transitions
 - Asset topology map showing infrastructure relationships
-- Compliance framework coverage heatmap with drill-down
+- [Compliance framework](@/glossary/compliance-framework.md) coverage heatmap with drill-down
 - Risk trend charts with configurable time windows and overlays
 
 ## Routes
@@ -58,7 +58,7 @@ Each dashboard session runs as an independent LiveView process under [OTP](@/glo
 |-------|------|
 | `/perimeter` | Main dashboard overview with grade and summary metrics |
 | `/perimeter/assets` | Asset inventory with filtering and detail panels |
-| `/perimeter/compliance` | Compliance assessment with NIS2 and ZKB detail |
+| `/perimeter/compliance` | Compliance assessment with [NIS2](@/glossary/nis2.md) and [ZKB](@/glossary/zkb.md) detail |
 | `/perimeter/easm` | Advanced EASM view with full analytical controls |
 
 ## Usage
@@ -85,10 +85,10 @@ end
 - **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Business logic for rating computation and compliance assessment
 - **[Prismatic Perimeter](@/apps/prismatic-perimeter.md)** -- Orchestration layer for discovery and scanning workflows
 - **[Prismatic Web](@/apps/prismatic-web.md)** -- Host Phoenix application providing layout and authentication
-- **[Prismatic Auth](@/apps/prismatic-auth.md)** -- Authentication and RBAC enforcement for dashboard access
+- **[Prismatic Auth](@/apps/prismatic-auth.md)** -- Authentication and [RBAC](@/glossary/rbac.md) enforcement for dashboard access
 
 ## Related Components
 
 - [Prismatic Hawkeye Web](@/apps/prismatic-hawkeye-web.md) -- Sibling dashboard for visitor intelligence, sharing design patterns
-- [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- Incident response dashboard with similar architecture
+- [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- [Incident response](@/glossary/incident-response.md) dashboard with similar architecture
 - [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Dashboard performance metrics and monitoring

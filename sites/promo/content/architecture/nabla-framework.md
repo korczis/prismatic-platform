@@ -16,9 +16,9 @@ maturity = "production"
 
 ## Overview
 
-NABLA (stylized as the nabla operator, a mathematical symbol for gradient or divergence) is Prismatic Platform's epistemic reasoning framework. It governs how the platform's 400+ autonomous agents form beliefs, propagate uncertainty, and arrive at actionable conclusions. Where most AI platforms treat inference outputs as binary (true/false) or at best attach a single confidence float, NABLA implements a rigorous multi-layered epistemology: every belief carries provenance, every conclusion requires multi-source corroboration, and every decision must pass through a formal three-gate validation pipeline before it can influence platform behavior.
+NABLA (stylized as the nabla operator, a mathematical symbol for gradient or divergence) is Prismatic Platform's epistemic reasoning framework. It governs how the platform's 400+ autonomous agents form beliefs, propagate uncertainty, and arrive at actionable conclusions. Where most AI platforms treat [inference](@/glossary/inference.md) outputs as binary (true/false) or at best attach a single confidence float, NABLA implements a rigorous multi-layered epistemology: every belief carries provenance, every conclusion requires multi-source corroboration, and every decision must pass through a formal three-gate validation pipeline before it can influence platform behavior.
 
-The framework draws inspiration from Bayesian epistemology, Dempster-Shafer evidence theory, and modal logic. Its name reflects its mathematical foundation -- just as the nabla operator computes the gradient of a scalar field (revealing how values change across space), the NABLA framework computes the "epistemic gradient" across the platform's belief landscape, revealing where confidence is strong, where it decays, and where contradictions create uncertainty valleys that demand investigation rather than dismissal.
+The framework draws inspiration from Bayesian epistemology, Dempster-Shafer evidence theory, and [modal logic](@/glossary/modal-logic.md). Its name reflects its mathematical foundation -- just as the nabla operator computes the gradient of a scalar field (revealing how values change across space), the NABLA framework computes the "epistemic gradient" across the platform's belief landscape, revealing where confidence is strong, where it decays, and where contradictions create uncertainty valleys that demand investigation rather than dismissal.
 
 NABLA integrates deeply with the platform's [agent architecture](@/apps/prismatic-agents.md), the [NABLA application module](@/apps/prismatic-nabla.md), and the broader [NABLA axioms capability](@/capabilities/nabla-axioms.md). Its design reflects a fundamental philosophical commitment: the platform must never be more confident than its evidence warrants, and it must never discard inconvenient truths in pursuit of clean narratives.
 
@@ -28,13 +28,13 @@ The axioms form the DNA-level constraints of NABLA. They are not guidelines or b
 
 | # | Axiom | Enforcement | Rationale |
 |---|-------|-------------|-----------|
-| 1 | **Signal Plurality** | HARD -- minimum 2 independent signals | Single-source beliefs are indistinguishable from hallucinations |
-| 2 | **Contradiction Preservation** | HARD -- preserve both sides, never discard | Contradictions are information; resolving them prematurely destroys data |
+| 1 | **[Signal Plurality](@/glossary/signal-plurality.md)** | HARD -- minimum 2 independent signals | Single-source beliefs are indistinguishable from hallucinations |
+| 2 | **[Contradiction Preservation](@/glossary/contradiction-preservation.md)** | HARD -- preserve both sides, never discard | Contradictions are information; resolving them prematurely destroys data |
 | 3 | **Absence Is Informative** | SOFT -- missing signals tracked as data points | What a system does NOT report is often more revealing than what it does |
-| 4 | **Time Decay** | HARD -- mandatory timestamps on all beliefs | Stale intelligence is dangerous intelligence |
+| 4 | **[Time Decay](@/glossary/time-decay.md)** | HARD -- mandatory timestamps on all beliefs | Stale intelligence is dangerous intelligence |
 | 5 | **Unknown Is Valid** | HARD -- "I don't know" is a legitimate terminal state | Forced conclusions under uncertainty cause more harm than acknowledged gaps |
 | 6 | **Source Independence** | SOFT -- independent sources weighted higher | Correlated sources provide less information than independent ones |
-| 7 | **Provenance Mandatory** | HARD -- all beliefs must be traceable to origin | Untraceable conclusions cannot be audited, updated, or invalidated |
+| 7 | **[Provenance Mandatory](@/glossary/provenance-mandatory.md)** | HARD -- all beliefs must be traceable to origin | Untraceable conclusions cannot be audited, updated, or invalidated |
 
 The distinction between HARD and SOFT enforcement is significant. Hard axioms trigger immediate blocking (E2 level) when violated -- the belief is rejected and cannot proceed through the pipeline. Soft axioms generate warnings (E1 level) and request corrective action but do not immediately halt processing. This graduated approach prevents the framework from becoming so rigid that it cannot operate under real-world conditions where perfect information is unavailable.
 
@@ -45,7 +45,7 @@ The axiom set was derived from analyzing failure modes in intelligence analysis 
 - **Signal Plurality** prevents the single-point-of-failure that caused the 2003 Iraqi WMD intelligence failure, where a single source (codenamed "Curveball") drove major conclusions.
 - **Contradiction Preservation** addresses confirmation bias, the most pervasive cognitive failure in both human and AI reasoning systems.
 - **Time Decay** prevents the "stale cache" problem seen in cybersecurity, where outdated vulnerability data leads to false confidence.
-- **Provenance Mandatory** ensures the platform maintains a complete audit trail, critical for [compliance frameworks](@/capabilities/aiad-compliance.md) like NIS2 and ZKB.
+- **Provenance Mandatory** ensures the platform maintains a complete [audit trail](@/glossary/audit-trail.md), critical for [compliance frameworks](@/capabilities/aiad-compliance.md) like [NIS2](@/glossary/nis2.md) and [ZKB](@/glossary/zkb.md).
 
 ## Trinity Gate -- Three-Layer Validation
 
@@ -77,7 +77,7 @@ Input Belief
 
 A single validation layer, no matter how sophisticated, has blind spots. Structural consistency can miss logical paradoxes. Logical consistency can miss graph-level structural problems (cycles that create circular reasoning). And both can miss cases where the conclusion, while structurally and logically consistent, does not follow with necessity from the premises. The three-gate design provides defense in depth for epistemic claims.
 
-The computational cost of three-gate validation is non-trivial. Gate 1 (structural) runs in O(V + E) time using topological sort cycle detection. Gate 2 (logical) is worst-case exponential but bounded by belief graph size limits (maximum 10,000 nodes per validation batch). Gate 3 (formal) delegates to Lean4 for proof checking, which adds latency but provides mathematical certainty.
+The computational cost of three-gate validation is non-trivial. Gate 1 (structural) runs in O(V + E) time using topological sort cycle detection. Gate 2 (logical) is worst-case exponential but bounded by [belief graph](@/glossary/belief-graph.md) size limits (maximum 10,000 nodes per validation batch). Gate 3 (formal) delegates to [Lean4](@/glossary/lean4.md) for proof checking, which adds latency but provides mathematical certainty.
 
 ### Implementation
 
@@ -144,9 +144,9 @@ end
 
 ## Confidence Scoring and Time Decay
 
-Confidence in NABLA is not a static number -- it is a dynamic value that changes over time, responds to new evidence, and reflects the quality and independence of its supporting signals. The confidence scoring engine implements exponential time decay, source independence weighting, and plurality bonuses.
+Confidence in NABLA is not a static number -- it is a dynamic value that changes over time, responds to new evidence, and reflects the quality and independence of its supporting signals. The [confidence scoring](@/glossary/confidence-scoring.md) engine implements exponential time decay, source independence weighting, and plurality bonuses.
 
-| Context | Threshold (tau) | Trinity Gate | Use Case |
+| Context | Threshold (tau) | [Trinity Gate](@/glossary/trinity-gate.md) | Use Case |
 |---------|-----------------|-------------|----------|
 | Critical Decisions | 0.95 | MANDATORY | Security actions, compliance determinations |
 | Standard Operations | 0.80 | MANDATORY | Normal agent decisions, routine assessments |
@@ -378,7 +378,7 @@ NABLA's performance profile varies significantly across its components. The foll
 | Belief graph insertion | O(1) amortized | 0.1ms | 0.3ms |
 | Provenance trace (depth 10) | O(V + E) BFS | 2ms | 8ms |
 
-The formal verification gate (Gate 3) is intentionally the bottleneck. It provides the strongest guarantees but at the highest cost. For time-critical operations at the exploratory confidence threshold (tau = 0.60), Gate 3 can be configured as RECOMMENDED rather than MANDATORY, allowing the system to proceed with structural and logical validation alone. Critical decisions (tau = 0.95) always require all three gates.
+The [formal verification](@/glossary/formal-verification.md) gate (Gate 3) is intentionally the bottleneck. It provides the strongest guarantees but at the highest cost. For time-critical operations at the exploratory [confidence threshold](@/glossary/confidence-threshold.md) (tau = 0.60), Gate 3 can be configured as RECOMMENDED rather than MANDATORY, allowing the system to proceed with structural and logical validation alone. Critical decisions (tau = 0.95) always require all three gates.
 
 ## Comparison with Alternative Approaches
 
@@ -451,7 +451,7 @@ defmodule PrismaticAgents.NablaAwareAgent do
 end
 ```
 
-This integration ensures that the [epistemic pipeline](@/glossary/epistemic-pipeline.md) is consistently applied across all 400+ agents, from the [safety system](@/apps/prismatic-safety.md) to the [Perimeter EASM scanner](@/apps/prismatic-perimeter.md). The framework's enforcement is not optional -- it is compiled into the agent supervision tree and enforced at the OTP process level through the platform's [supervision architecture](@/architecture/supervision-trees.md).
+This integration ensures that the [epistemic pipeline](@/glossary/epistemic-pipeline.md) is consistently applied across all 400+ agents, from the [safety system](@/apps/prismatic-safety.md) to the [Perimeter EASM scanner](@/apps/prismatic-perimeter.md). The framework's enforcement is not optional -- it is compiled into the agent [supervision tree](@/glossary/supervision-tree.md) and enforced at the [OTP](@/glossary/otp.md) process level through the platform's [supervision architecture](@/architecture/supervision-trees.md).
 
 ## Future Directions
 

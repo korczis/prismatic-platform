@@ -16,9 +16,9 @@ authors = ["Prismatic Platform Team"]
 
 ## Overview
 
-The Prismatic Platform abstracts all data access behind a unified [protocol](@/glossary/protocol.md), enabling business logic to operate identically regardless of whether data resides in [ETS](@/glossary/ets.md) tables, [PostgreSQL](@/architecture/postgresql-kuzudb.md) databases, [Redis](@/glossary/redis.md) caches, or [KuzuDB](@/glossary/kuzudb.md) graph stores. This abstraction is not a theoretical exercise in software design -- it was driven by a concrete operational requirement: the platform's 90+ umbrella applications each have different storage characteristics (latency tolerance, persistence requirements, query patterns, data relationships), and forcing all of them through a single storage backend would create performance bottlenecks in some applications and unnecessary complexity in others.
+The Prismatic Platform abstracts all data access behind a unified [protocol](@/glossary/protocol.md), enabling business logic to operate identically regardless of whether data resides in [ETS](@/glossary/ets.md) tables, [PostgreSQL](@/architecture/postgresql-kuzudb.md) databases, [Redis](@/glossary/redis.md) caches, or [KuzuDB](@/glossary/kuzudb.md) graph stores. This abstraction is not a theoretical exercise in software design -- it was driven by a concrete operational requirement: the platform's 90+ [umbrella application](@/glossary/umbrella-application.md)s each have different storage characteristics (latency tolerance, persistence requirements, query patterns, data relationships), and forcing all of them through a single storage backend would create performance bottlenecks in some applications and unnecessary complexity in others.
 
-The storage adapter architecture implements the [adapter pattern](@/glossary/adapter-pattern.md) using Elixir's protocol mechanism, which provides compile-time dispatch and zero-overhead polymorphism. Each storage backend ([prismatic_storage_ets](@/apps/prismatic-storage-ets.md), [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md), [prismatic_storage_redis](@/apps/prismatic-storage-redis.md), [prismatic_storage_kuzudb](@/apps/prismatic-storage-kuzudb.md)) is a separate umbrella application that implements the protocol for its backend type. Business logic in domain applications (such as [Prismatic Perimeter](@/apps/prismatic-perimeter.md) or [Prismatic Agents](@/apps/prismatic-agents.md)) programs against the protocol interface, and the concrete adapter is injected at configuration time or runtime.
+The storage adapter architecture implements the [adapter pattern](@/glossary/adapter-pattern.md) using [Elixir](@/glossary/elixir.md)'s protocol mechanism, which provides compile-time dispatch and zero-overhead polymorphism. Each storage backend ([prismatic_storage_ets](@/apps/prismatic-storage-ets.md), [prismatic_storage_ecto](@/apps/prismatic-storage-ecto.md), [prismatic_storage_redis](@/apps/prismatic-storage-redis.md), [prismatic_storage_kuzudb](@/apps/prismatic-storage-kuzudb.md)) is a separate umbrella application that implements the protocol for its backend type. Business logic in domain applications (such as [Prismatic Perimeter](@/apps/prismatic-perimeter.md) or [Prismatic Agents](@/apps/prismatic-agents.md)) programs against the protocol interface, and the concrete adapter is injected at configuration time or runtime.
 
 This approach enables several capabilities that a monolithic storage layer cannot provide: transparent caching with ETS in front of PostgreSQL, seamless test isolation using in-memory adapters, graph queries for relationship-heavy domains alongside relational queries for tabular data, and runtime backend switching without redeploying the application.
 
@@ -73,9 +73,9 @@ Elixir offers two polymorphism mechanisms: [protocols](@/glossary/protocol.md) (
 
 1. **Dispatch on data type**: Protocol dispatch is determined by the adapter struct type, which means you can pass different adapter instances to the same function and get different behavior. This enables patterns like the multi-tier cache shown later in this article.
 
-2. **Compile-time consolidation**: Protocol implementations are consolidated at compile time, meaning dispatch has zero runtime overhead in production builds. There is no function pointer lookup or vtable -- the BEAM directly calls the correct implementation module.
+2. **Compile-time consolidation**: Protocol implementations are consolidated at compile time, meaning dispatch has zero runtime overhead in production builds. There is no function pointer lookup or vtable -- the [BEAM](@/glossary/beam.md) directly calls the correct implementation module.
 
-3. **Open extension**: New storage backends can be added without modifying the protocol definition or any existing implementations. A team building a DuckDB adapter simply implements the protocol for their struct type.
+3. **Open extension**: New storage backends can be added without modifying the protocol definition or any existing implementations. A team building a [DuckDB](@/glossary/duckdb.md) adapter simply implements the protocol for their struct type.
 
 Behaviours are used for backend-specific capabilities that do not fit the universal protocol (e.g., KuzuDB's Cypher query interface, Ecto's changeset validation, Redis's TTL management).
 
@@ -310,7 +310,7 @@ end
 
 ### KuzuDB Adapter
 
-The [KuzuDB adapter](@/apps/prismatic-storage-kuzudb.md) provides graph storage and traversal capabilities for domain models where relationships are first-class entities. In the Prismatic Platform, this includes agent dependency graphs, attack path analysis, infrastructure relationship mapping, and knowledge graph construction.
+The [KuzuDB adapter](@/apps/prismatic-storage-kuzudb.md) provides graph storage and traversal capabilities for domain models where relationships are first-class entities. In the Prismatic Platform, this includes agent dependency graphs, attack path analysis, infrastructure relationship mapping, and [knowledge graph](@/glossary/knowledge-graph.md) construction.
 
 ```elixir
 defmodule PrismaticStorageKuzu.Adapter do
@@ -433,7 +433,7 @@ The [Redis adapter](@/apps/prismatic-storage-redis.md) provides distributed cach
 | Distribution | Single node | Cluster-native | Single primary |
 | TTL support | Manual | Native | Manual (triggers) |
 | Atomic counters | CAS operations | Native INCR | SELECT FOR UPDATE |
-| Pub/Sub | Via Phoenix PubSub | Native | LISTEN/NOTIFY |
+| Pub/Sub | Via [Phoenix](@/glossary/phoenix.md) [PubSub](@/glossary/pubsub.md) | Native | LISTEN/NOTIFY |
 
 ## Multi-Adapter Composition Patterns
 

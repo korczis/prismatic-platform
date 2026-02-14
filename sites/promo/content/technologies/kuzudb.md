@@ -14,14 +14,14 @@ color = "green"
 
 KuzuDB is the embedded graph database used in the Prismatic Platform for modeling and querying complex relationships between entities -- companies, people, IP addresses, domains, security findings, and agent interactions. Unlike relational databases that require expensive JOIN operations for relationship traversal, KuzuDB stores relationships as first-class citizens and traverses them in constant time per hop.
 
-The Prismatic Platform leverages KuzuDB for its OSINT intelligence graph, where entity relationships (person-owns-company, company-uses-domain, domain-resolves-to-ip) form a knowledge graph that enables deep investigative queries. KuzuDB's Cypher query language allows analysts to express complex graph patterns naturally, such as finding all entities within three hops of a suspicious domain or identifying shared infrastructure between seemingly unrelated organizations.
+The Prismatic Platform leverages KuzuDB for its [OSINT](@/glossary/osint.md) intelligence graph, where entity relationships (person-owns-company, company-uses-domain, domain-resolves-to-ip) form a [knowledge graph](@/glossary/knowledge-graph.md) that enables deep investigative queries. KuzuDB's Cypher query language allows analysts to express complex graph patterns naturally, such as finding all entities within three hops of a suspicious domain or identifying shared infrastructure between seemingly unrelated organizations.
 
-KuzuDB's embedded architecture means it runs in-process with the Elixir application via the custom `kuzu-ex` NIF library, eliminating network overhead and simplifying deployment. This is a key differentiator from external graph databases like Neo4j -- there is no separate service to manage, no network latency for queries, and the graph data lives alongside the application on the same host.
+KuzuDB's embedded architecture means it runs in-process with the [Elixir](@/glossary/elixir.md) application via the custom `kuzu-ex` NIF library, eliminating network overhead and simplifying deployment. This is a key differentiator from external graph databases like Neo4j -- there is no separate service to manage, no network latency for queries, and the graph data lives alongside the application on the same host.
 
 ## Key Features
 
 - **Embedded Architecture**: In-process execution with zero network overhead, accessed through Elixir NIFs
-- **Cypher Query Language**: Expressive graph pattern matching with `MATCH`, `WHERE`, `RETURN` syntax
+- **Cypher Query Language**: Expressive graph [pattern matching](@/glossary/pattern-matching.md) with `MATCH`, `WHERE`, `RETURN` syntax
 - **Property Graphs**: Nodes and relationships carry typed properties for rich entity metadata
 - **Index Support**: Hash and B-tree indexes for fast lookups on node and relationship properties
 - **Vectorized Execution**: Columnar storage with SIMD-optimized query processing for analytical workloads

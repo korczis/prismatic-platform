@@ -40,7 +40,7 @@ Each indexed breach includes rich metadata:
 
 ## Integration with Prismatic
 
-HIBP integrates with the Prismatic platform for automated breach exposure monitoring, compliance assessments, and security rating calculations.
+HIBP integrates with the Prismatic platform for automated breach exposure monitoring, compliance assessments, and [security rating](@/glossary/security-rating.md) calculations.
 
 ```elixir
 # Check if an email appears in any breach
@@ -129,7 +129,7 @@ The Pwned Passwords API uses k-anonymity: only the first 5 characters of the SHA
 - Compare exposure against industry benchmarks
 
 ### Compliance
-- GDPR breach notification requirement support
+- [GDPR](@/glossary/gdpr.md) breach notification requirement support
 - [NIS2](/apps/prismatic-compliance/) security measure validation
 - SOC 2 credential management evidence
 

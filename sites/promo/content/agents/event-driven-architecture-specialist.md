@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-event-driven-architecture-specialist is an L3 authority agent operating within the **Architecture** domain of the Prismatic Platform. Event sourcing, CQRS patterns, and event-driven system design.
+event-driven-architecture-specialist is an L3 authority agent operating within the **Architecture** domain of the Prismatic Platform. [Event sourcing](@/glossary/event-sourcing.md), [CQRS](@/glossary/cqrs.md) patterns, and event-driven system design.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,12 +41,12 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| AIAD Registry | Agent specification, discovery, and indexing |
-| Prismatic Telemetry | Performance metrics and event tracking |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification, discovery, and indexing |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Related Agents
 
 - [**database-architecture-specialist**](@/agents/database-architecture-specialist.md) (L3) - Data modeling, schema design, and database selection strategies
-- [**distributed-systems-specialist**](@/agents/distributed-systems-specialist.md) (L3) - Distributed computing patterns, consensus algorithms, and system coordination
+- [**distributed-systems-specialist**](@/agents/distributed-systems-specialist.md) (L3) - Distributed computing patterns, [consensus algorithm](@/glossary/consensus-algorithm.md)s, and system coordination
 - [**messaging-architecture-specialist**](@/agents/messaging-architecture-specialist.md) (L3) - Message queue architecture, pub/sub patterns, and async communication

@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic Property Intelligence provides real estate analysis capabilities focused on the Czech market. It integrates with CUZK (Czech Office for Surveying, Mapping and Cadastre) land registry data, property databases, and market sources to enable property-based investigations, asset mapping, and real estate due diligence. In the context of [OSINT](@/glossary/osint.md) investigations, property records are among the most reliable public data sources because real estate transactions require legal registration that cannot be easily obscured.
+Prismatic Property Intelligence provides real estate analysis capabilities focused on the Czech market. It integrates with CUZK (Czech Office for Surveying, Mapping and Cadastre) land [registry](@/glossary/registry-otp.md) data, property databases, and market sources to enable property-based investigations, asset mapping, and real estate due diligence. In the context of [OSINT](@/glossary/osint.md) investigations, property records are among the most reliable public data sources because real estate transactions require legal registration that cannot be easily obscured.
 
 The module reconstructs ownership chains by traversing historical land registry entries, identifying when properties changed hands, through which legal entities, and at what declared valuations. This is particularly valuable for corporate due diligence where shell company structures may be used to obscure beneficial ownership of valuable real estate assets. By correlating property ownership data with corporate registry information from [Prismatic Czech Registry](@/apps/prismatic-czech-autocrawler.md), the module can reveal connections between seemingly unrelated entities.
 
@@ -20,9 +20,9 @@ Property Intelligence also monitors the real estate market for anomalies -- prop
 
 ## Architecture
 
-The module is structured around three data pipelines. The **Registry Pipeline** connects to CUZK's ISKN system to fetch parcel data, ownership records, and encumbrance information. The **Market Pipeline** aggregates listings, transaction prices, and valuation estimates from commercial real estate databases. The **Analysis Pipeline** combines both data sources with corporate registry data to produce enriched property intelligence graphs stored in [KuzuDB](@/glossary/kuzudb.md) for relationship traversal.
+The module is structured around three [data pipeline](@/glossary/data-pipeline.md)s. The **Registry Pipeline** connects to CUZK's ISKN system to fetch parcel data, ownership records, and encumbrance information. The **Market Pipeline** aggregates listings, transaction prices, and valuation estimates from commercial real estate databases. The **Analysis Pipeline** combines both data sources with corporate registry data to produce enriched property intelligence graphs stored in [KuzuDB](@/glossary/kuzudb.md) for relationship traversal.
 
-Each pipeline runs as a supervised GenServer with configurable polling intervals and rate limiting to respect data source constraints.
+Each pipeline runs as a supervised [GenServer](@/glossary/genserver.md) with configurable polling intervals and [rate limiting](@/glossary/rate-limiting.md) to respect data source constraints.
 
 ## Key Features
 
@@ -34,7 +34,7 @@ Each pipeline runs as a supervised GenServer with configurable polling intervals
 
 ### Asset Mapping
 - Corporate real estate portfolio mapping from ICO (company ID) to all owned parcels
-- Beneficial ownership inference through property chains and corporate structures
+- Beneficial ownership [inference](@/glossary/inference.md) through property chains and corporate structures
 - Shell company property detection using ownership pattern heuristics
 - Cross-border property intelligence for entities with Czech and foreign holdings
 

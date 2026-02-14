@@ -21,7 +21,7 @@ quality_score = 38
 
 dependency-optimization-specialist is an L3 authority agent operating within the **Consolidation** domain of the Prismatic Platform. Dependency management, version consolidation, and supply chain security.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -42,7 +42,7 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | Prismatic Core | Module consolidation target |
-| Quality Gates | Post-consolidation verification |
+| [Quality Gates](@/glossary/quality-gates.md) | Post-consolidation verification |
 | Git Integration | Consolidation commit management |
 
 ## Related Agents

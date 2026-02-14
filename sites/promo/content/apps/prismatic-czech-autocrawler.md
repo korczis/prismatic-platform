@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic Czech Autocrawler automates data collection from Czech government registries and public data sources. It handles the specific authentication patterns, anti-bot protections, and data formats used by Czech public administration portals. The autocrawler maintains fresh copies of registry data for offline analysis and cross-referencing.
+Prismatic Czech Autocrawler automates data collection from Czech government registries and public data sources. It handles the specific authentication patterns, anti-bot protections, and data formats used by Czech public administration portals. The autocrawler maintains fresh copies of [registry](@/glossary/registry-otp.md) data for offline analysis and cross-referencing.
 
 ## Key Features
 

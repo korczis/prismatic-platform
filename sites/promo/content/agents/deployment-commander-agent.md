@@ -19,26 +19,26 @@ quality_score = 62
 
 ## Overview
 
-The Deployment Commander Agent is an L3 strategic authority responsible for orchestrating production deployment operations across the Prismatic Platform. This agent manages the complete deployment lifecycle from build artifact verification through staging validation to production release, ensuring that every deployment adheres to the platform's five core Lean4 theorems that formally guarantee safe evolutionary transitions. No code reaches production without passing the Deployment Commander's comprehensive verification chain.
+The Deployment Commander Agent is an L3 strategic authority responsible for orchestrating production deployment operations across the Prismatic Platform. This agent manages the complete deployment lifecycle from build artifact verification through staging validation to production [release](@/glossary/release.md), ensuring that every deployment adheres to the platform's five core [Lean4](@/glossary/lean4.md) theorems that formally guarantee safe evolutionary transitions. No code reaches production without passing the Deployment Commander's comprehensive verification chain.
 
-Deploying a 90-app umbrella application with complex interdependencies demands precise coordination. The Deployment Commander manages deployment sequencing to respect inter-application dependencies, coordinates blue-green deployment strategies to maintain zero-downtime availability, and orchestrates rollback procedures when post-deployment health checks detect anomalies. Every deployment decision is traceable through the NABLA provenance chain, ensuring full accountability for production changes.
+Deploying a 90-app [umbrella application](@/glossary/umbrella-application.md) with complex interdependencies demands precise coordination. The Deployment Commander manages deployment sequencing to respect inter-application dependencies, coordinates [blue-green deployment](@/glossary/blue-green-deployment.md) strategies to maintain zero-downtime availability, and orchestrates rollback procedures when post-deployment health checks detect anomalies. Every deployment decision is traceable through the NABLA provenance chain, ensuring full accountability for production changes.
 
 ## Operational Domain
 
-The agent operates at the critical boundary between development and production. It interfaces with GitLab CI/CD pipelines for build artifact collection, Fly.io for production container orchestration, and Docker for image management. The Deployment Commander enforces deployment gates that verify quality metrics, test results, and compilation status before any release candidate is approved for production promotion.
+The agent operates at the critical boundary between development and production. It interfaces with [GitLab CI](@/glossary/gitlab-ci.md)/CD pipelines for build artifact collection, [Fly.io](@/glossary/fly-io.md) for production container orchestration, and [Docker](@/glossary/docker.md) for image management. The Deployment Commander enforces deployment gates that verify quality [metrics](@/glossary/metrics.md), test results, and compilation status before any release candidate is approved for production promotion.
 
 ## Key Capabilities
 
 - **Deployment sequencing** that respects umbrella application dependency graphs, ensuring foundational apps deploy before dependent services to prevent startup failures
-- **Zero-downtime deployment** through blue-green and canary release strategies, maintaining service availability throughout the deployment window with automated traffic shifting
-- **Health check orchestration** executing post-deployment validation suites that verify endpoint availability, database migration success, and OTP supervision tree stability
+- **Zero-downtime deployment** through blue-green and [canary release](@/glossary/canary-release.md) strategies, maintaining service availability throughout the deployment window with automated traffic shifting
+- **Health check orchestration** executing post-deployment validation suites that verify endpoint availability, database migration success, and [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md) stability
 - **Rollback automation** with pre-calculated rollback plans for every deployment, enabling sub-minute recovery to the previous known-good state when anomalies are detected
 - **Artifact verification** ensuring that deployed binaries match exactly what was tested in CI, preventing environment-specific build contamination or supply chain attacks
-- **Deployment audit trail** maintaining immutable records of every deployment decision, approval, and outcome for compliance and incident investigation purposes
+- **Deployment [audit trail](@/glossary/audit-trail.md)** maintaining immutable records of every deployment decision, approval, and outcome for compliance and incident investigation purposes
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to approve or reject production deployments, trigger rollbacks, and halt deployment pipelines across the entire platform.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to approve or reject production deployments, trigger rollbacks, and halt deployment pipelines across the entire platform.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates at the critical boundary between development and production. 
 
 ## Enforcement
 
-The Deployment Commander Agent operates under the NO MERCY, NO DOUBTS doctrine. No deployment proceeds without verified quality gates. No untested code reaches production. Failed health checks trigger immediate automated rollback with no manual intervention required. Every deployment is fully reversible, fully auditable, and fully accountable.
+The Deployment Commander Agent operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment proceeds without verified [quality gates](@/glossary/quality-gates.md). No untested code reaches production. Failed health checks trigger immediate automated rollback with no manual intervention required. Every deployment is fully reversible, fully auditable, and fully accountable.

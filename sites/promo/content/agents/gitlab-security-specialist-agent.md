@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The GitLab Security Specialist Agent operates as an L3 strategic command agent within the Security, Compliance, and Vulnerability domain of the Prismatic Platform. This agent provides deep expertise in GitLab security features, including dependency scanning, secret detection, SAST/DAST pipeline integration, and compliance framework enforcement through GitLab's native security tooling.
+The GitLab Security Specialist Agent operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Security, Compliance, and Vulnerability domain of the Prismatic Platform. This agent provides deep expertise in GitLab security features, including dependency scanning, secret detection, SAST/DAST pipeline integration, and [compliance framework](@/glossary/compliance-framework.md) enforcement through GitLab's native security tooling.
 
-GitLab serves as the primary development infrastructure for the Prismatic Platform, making its security configuration a critical attack surface. The GitLab Security Specialist ensures that every pipeline includes appropriate security scanning stages, that dependency vulnerabilities are tracked and remediated within SLA windows, and that secrets never persist in repository history. This agent bridges the gap between GitLab's security capabilities and the platform's compliance requirements under NIS2, ZKB, and ISO 27001 frameworks.
+GitLab serves as the primary development infrastructure for the Prismatic Platform, making its security configuration a critical [attack surface](@/glossary/attack-surface.md). The GitLab Security Specialist ensures that every pipeline includes appropriate security scanning stages, that dependency vulnerabilities are tracked and remediated within SLA windows, and that secrets never persist in repository history. This agent bridges the gap between GitLab's security capabilities and the platform's compliance requirements under [NIS2](@/glossary/nis2.md), [ZKB](@/glossary/zkb.md), and [ISO 27001](@/glossary/iso-27001.md) frameworks.
 
 ## Operational Domain
 
@@ -32,7 +32,7 @@ The Security, Compliance, and Vulnerability domain encompasses all aspects of pl
 - **Dependency scanning enforcement** monitoring all project dependencies for known CVEs with automated severity assessment and remediation tracking
 - **Secret detection and prevention** implementing pre-commit and pipeline-level secret scanning to prevent credential leakage with zero-tolerance enforcement
 - **SAST/DAST pipeline integration** configuring and maintaining static and dynamic application security testing stages in all CI/CD pipelines
-- **Compliance framework mapping** translating NIS2, ZKB, GDPR, and ISO 27001 requirements into concrete GitLab CI/CD security configurations
+- **Compliance framework mapping** translating NIS2, ZKB, [GDPR](@/glossary/gdpr.md), and ISO 27001 requirements into concrete [GitLab CI](@/glossary/gitlab-ci.md)/CD security configurations
 - **Vulnerability triage and prioritization** assessing detected vulnerabilities against platform context to determine actual exploitability and remediation priority
 - **Security policy as code** maintaining GitLab security policies in version-controlled configuration that undergoes the same review process as application code
 
@@ -50,4 +50,4 @@ The Security, Compliance, and Vulnerability domain encompasses all aspects of pl
 
 ## Enforcement
 
-Security operations are governed by NO MERCY, NO DOUBTS doctrine with zero-tolerance enforcement. No pipeline is permitted to execute without security scanning stages. Detected secrets trigger immediate pipeline failure and incident response. The Color Team framework (Red adversarial, Blue defensive) provides continuous validation that security controls withstand simulated attacks. All security findings undergo Trinity Gate validation before being classified as resolved.
+Security operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with zero-tolerance enforcement. No pipeline is permitted to execute without security scanning stages. Detected secrets trigger immediate pipeline failure and [incident response](@/glossary/incident-response.md). The Color Team framework (Red adversarial, Blue defensive) provides continuous validation that security controls withstand simulated attacks. All security findings undergo [Trinity Gate](@/glossary/trinity-gate.md) validation before being classified as resolved.

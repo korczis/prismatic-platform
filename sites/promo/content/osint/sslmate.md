@@ -14,11 +14,11 @@ capabilities = ["CT Log Monitoring", "Certificate Discovery", "Subdomain Enumera
 
 ## Overview
 
-SSLMate Cert Spotter is a Certificate Transparency (CT) monitoring service that continuously watches all public CT logs for certificates issued for monitored domains. When a new certificate is detected, Cert Spotter sends real-time notifications, enabling security teams to immediately detect unauthorized certificate issuance, rogue CAs, or malicious activity targeting their domains.
+SSLMate Cert Spotter is a [Certificate Transparency](@/glossary/certificate-transparency.md) (CT) monitoring service that continuously watches all public CT logs for certificates issued for monitored domains. When a new certificate is detected, Cert Spotter sends real-time notifications, enabling security teams to immediately detect unauthorized certificate issuance, rogue CAs, or malicious activity targeting their domains.
 
 Unlike search-oriented tools like [crt.sh](@/osint/crtsh.md), Cert Spotter focuses on proactive monitoring and alerting. It automatically detects and notifies about new certificates within minutes of issuance, making it essential for organizations that need to maintain strict certificate governance and detect potential man-in-the-middle attack preparations.
 
-Within the Prismatic Platform, SSLMate Cert Spotter provides real-time certificate monitoring for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) EASM module, complementing [crt.sh](@/osint/crtsh.md) for certificate-based subdomain discovery with active monitoring capabilities.
+Within the Prismatic Platform, SSLMate Cert Spotter provides real-time certificate monitoring for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [EASM](@/glossary/easm.md) module, complementing [crt.sh](@/osint/crtsh.md) for certificate-based subdomain discovery with active monitoring capabilities.
 
 ## Data Coverage
 
@@ -158,7 +158,7 @@ API key required via `Authorization: Bearer` header. Free tier available with re
 
 ### Subdomain Discovery
 - Discover subdomains from certificate Subject Alternative Names
-- Complement [crt.sh](@/osint/crtsh.md) with real-time monitoring capability
+- Complement [crt.sh](@/osint/crtsh.md) with [real-time monitoring](@/capabilities/real-time-monitoring.md) capability
 - Feed discovered subdomains into [Perimeter](@/apps/prismatic-perimeter.md) asset inventory
 
 ### Security Monitoring
@@ -170,6 +170,6 @@ API key required via `Authorization: Bearer` header. Free tier available with re
 
 - [crt.sh](@/osint/crtsh.md) - Certificate Transparency log search engine
 - [Censys](@/osint/censys.md) - Internet scanning with certificate intelligence
-- [SecurityTrails](@/osint/securitytrails.md) - DNS and WHOIS history for domain context
-- [Shodan](@/osint/shodan.md) - SSL/TLS certificate analysis on discovered hosts
+- [SecurityTrails](@/osint/securitytrails.md) - DNS and [WHOIS](@/glossary/whois.md) history for domain context
+- [Shodan](@/osint/shodan.md) - SSL/[TLS](@/glossary/tls.md) certificate analysis on discovered hosts
 - [DNSDumpster](@/osint/dnsdumpster.md) - DNS reconnaissance and mapping

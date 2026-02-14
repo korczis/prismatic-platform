@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Czech Autocrawler Supreme operates as an L3 strategic command agent within the Czech Business Intelligence domain of the Prismatic Platform. This agent autonomously discovers, crawls, and ingests data from Czech public registries including the Commercial Register (ARES), Trade Register, Insolvency Register, Land Registry (CUZK), and other government data sources. It serves as the automated data acquisition backbone for all Czech-focused intelligence and compliance operations.
+The Czech Autocrawler Supreme operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Czech Business Intelligence domain of the Prismatic Platform. This agent autonomously discovers, crawls, and ingests data from Czech public registries including the Commercial Register (ARES), Trade Register, Insolvency Register, Land [Registry](@/glossary/registry-otp.md) (CUZK), and other government data sources. It serves as the automated data acquisition backbone for all Czech-focused intelligence and compliance operations.
 
-Czech public registries present unique challenges for automated crawling: varied data formats, inconsistent API availability, rate limiting, and periodic structural changes to web interfaces. The Czech Autocrawler Supreme handles these complexities through adaptive crawling strategies that adjust to each registry's specific constraints. The agent maintains registry-specific adapters that are continuously evolved through the AIAD ecosystem, ensuring resilience against registry format changes.
+Czech public registries present unique challenges for automated crawling: varied data formats, inconsistent API availability, [rate limiting](@/glossary/rate-limiting.md), and periodic structural changes to web interfaces. The Czech Autocrawler Supreme handles these complexities through adaptive crawling strategies that adjust to each registry's specific constraints. The agent maintains registry-specific adapters that are continuously evolved through the [AIAD](@/glossary/aiad.md) ecosystem, ensuring resilience against registry format changes.
 
 ## Operational Domain
 
-The Czech Business Intelligence domain encompasses all intelligence operations targeting Czech entities, organizations, and regulatory data. The Autocrawler Supreme serves as the foundational data collection layer, feeding raw registry data to downstream analysis agents that perform entity resolution, risk scoring, and compliance assessment. Its GARDEN pattern library integration enables reuse of proven crawling patterns from the platform's 20+ years of accumulated OSINT knowledge.
+The Czech Business Intelligence domain encompasses all intelligence operations targeting Czech entities, organizations, and regulatory data. The Autocrawler Supreme serves as the foundational data collection layer, feeding raw registry data to downstream analysis agents that perform [entity resolution](@/glossary/entity-resolution.md), risk scoring, and compliance assessment. Its [GARDEN](@/glossary/garden.md) pattern library integration enables reuse of proven crawling patterns from the platform's 20+ years of accumulated [OSINT](@/glossary/osint.md) knowledge.
 
 ## Key Capabilities
 
@@ -50,4 +50,4 @@ The Czech Business Intelligence domain encompasses all intelligence operations t
 
 ## Enforcement
 
-All crawling operations execute under NO MERCY, NO DOUBTS doctrine. No data is ingested without provenance tracking that records the source registry, extraction timestamp, and adapter version used. Data quality checks validate every ingested record against expected schema constraints. Failed crawl operations trigger automatic retry with exponential backoff, and persistent failures are escalated for registry adapter investigation.
+All crawling operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No data is ingested without provenance tracking that records the source registry, extraction timestamp, and adapter version used. Data quality checks validate every ingested record against expected schema constraints. Failed crawl operations trigger automatic retry with exponential backoff, and persistent failures are escalated for registry adapter investigation.

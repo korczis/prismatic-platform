@@ -17,9 +17,9 @@ capabilities = ["IOC Enrichment", "Risk Scoring", "Threat Feeds", "Passive DNS",
 
 ## Overview
 
-Pulsedive is a community-driven threat intelligence platform that aggregates indicators of compromise from dozens of open-source threat feeds and enriches them with contextual data including passive DNS, WHOIS, port scans, and web content analysis. Unlike raw feed aggregators, Pulsedive assigns risk scores to indicators based on multiple data points and maintains bidirectional links between related indicators, enabling analysts to pivot from one IOC to discover connected infrastructure.
+Pulsedive is a community-driven [threat intelligence](@/glossary/threat-intelligence.md) platform that aggregates indicators of compromise from dozens of open-source threat feeds and enriches them with contextual data including passive DNS, [WHOIS](@/glossary/whois.md), port scans, and web content analysis. Unlike raw feed aggregators, Pulsedive assigns [risk score](@/glossary/risk-score.md)s to indicators based on multiple data points and maintains bidirectional links between related indicators, enabling analysts to pivot from one IOC to discover connected infrastructure.
 
-For OSINT analysts, Pulsedive provides a unified view of threat intelligence that combines data from numerous feeds with automated enrichment. Its linking capability is particularly valuable for mapping the infrastructure of threat actors across IPs, domains, and URLs.
+For [OSINT](@/glossary/osint.md) analysts, Pulsedive provides a unified view of threat intelligence that combines data from numerous feeds with automated enrichment. Its linking capability is particularly valuable for mapping the infrastructure of threat actors across IPs, domains, and URLs.
 
 ## Key Features
 
@@ -41,11 +41,11 @@ For OSINT analysts, Pulsedive provides a unified view of threat intelligence tha
 
 ## API Access
 
-Pulsedive provides a REST API at `https://pulsedive.com/api/` with JSON responses. The free tier supports 30 requests per minute with access to indicator lookups, threat searches, and feed data. Pro plans ($30/month) increase limits to 100 requests per minute and add bulk queries and advanced search. Enterprise plans offer custom limits and on-premise deployment. Authentication uses API key.
+Pulsedive provides a [REST API](@/glossary/rest-api.md) at `https://pulsedive.com/api/` with JSON responses. The free tier supports 30 requests per minute with access to indicator lookups, threat searches, and feed data. Pro plans ($30/month) increase limits to 100 requests per minute and add bulk queries and advanced search. Enterprise plans offer custom limits and on-premise deployment. Authentication uses API key.
 
 ## Use Cases
 
-- Enriching indicators discovered during incident response with risk context
+- Enriching indicators discovered during [incident response](@/glossary/incident-response.md) with risk context
 - Pivoting from a single IOC to discover related threat infrastructure
 - Aggregating multiple threat feeds into a unified intelligence view
 - Automated triage of security alerts using Pulsedive risk scores

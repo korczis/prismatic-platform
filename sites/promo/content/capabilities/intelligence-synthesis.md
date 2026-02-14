@@ -9,7 +9,7 @@ description = "Multi-source intelligence aggregation and synthesis across OSINT,
 
 ## Overview
 
-Intelligence Synthesis is the platform capability for aggregating, correlating, and synthesizing intelligence from multiple sources across OSINT, security, and business domains. It transforms raw data into actionable intelligence through the NABLA epistemic framework.
+Intelligence Synthesis is the platform capability for aggregating, correlating, and synthesizing intelligence from multiple sources across [OSINT](@/glossary/osint.md), security, and business domains. It transforms raw data into actionable intelligence through the NABLA epistemic framework.
 
 ## Synthesis Pipeline
 
@@ -34,14 +34,14 @@ Sources --> Collection --> Normalization --> Correlation --> Synthesis --> Repor
 
 ## Confidence Framework
 
-Intelligence synthesis follows NABLA axioms:
+Intelligence synthesis follows [NABLA axioms](@/capabilities/nabla-axioms.md):
 
 | Axiom | Application |
 |-------|-------------|
-| Signal Plurality | Minimum 2 independent sources per finding |
+| [Signal Plurality](@/glossary/signal-plurality.md) | Minimum 2 independent sources per finding |
 | Contradiction Evidence | Conflicting signals preserved and flagged |
-| Provenance Mandatory | Every finding traceable to source |
-| Time Decay | Recency weighting on all intelligence |
+| [Provenance Mandatory](@/glossary/provenance-mandatory.md) | Every finding traceable to source |
+| [Time Decay](@/glossary/time-decay.md) | Recency weighting on all intelligence |
 
 ## Integration
 

@@ -48,7 +48,7 @@ For compliance professionals, screening against the UN sanctions list is a funda
 
 ## Integration with Prismatic
 
-The UN Sanctions List integrates with the Prismatic platform's tri-jurisdiction sanctions screening pipeline, complementing [OFAC](@/osint/ofac.md) and [EU Sanctions](@/osint/eu-sanctions.md) for comprehensive global coverage.
+The UN Sanctions List integrates with the Prismatic platform's tri-jurisdiction [sanctions screening](@/glossary/sanctions-screening.md) pipeline, complementing [OFAC](@/osint/ofac.md) and [EU Sanctions](@/osint/eu-sanctions.md) for comprehensive global coverage.
 
 ```elixir
 # Search by name
@@ -147,7 +147,7 @@ end
 - **XML Download**: Full consolidated list in structured XML
 - **Web Search**: Online search tool at scsanctions.un.org
 - **Notifications**: Email notifications for list changes
-- **API**: No official REST API; XML parsing required
+- **API**: No official [REST API](@/glossary/rest-api.md); XML parsing required
 
 ## Use Cases
 

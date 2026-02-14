@@ -21,7 +21,7 @@ quality_score = 62
 
 The Compliance Auditing Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent ensures continuous regulatory compliance through automated validation, evidence collection, and audit preparation across all applicable regulatory frameworks. It transforms compliance from a periodic manual exercise into a continuous automated process where the platform's compliance posture is verifiable at any moment.
 
-Organizations operating in the European regulatory landscape face overlapping requirements from NIS2, GDPR, Czech ZKB cybersecurity regulations, and sector-specific frameworks. The Compliance Auditing Specialist maintains mappings between these regulatory requirements and the platform's technical controls, continuously validating that each control is properly implemented, documented, and effective. When auditors arrive, the evidence is already collected, organized, and ready for presentation.
+Organizations operating in the European regulatory landscape face overlapping requirements from [NIS2](@/glossary/nis2.md), [GDPR](@/glossary/gdpr.md), Czech [ZKB](@/glossary/zkb.md) cybersecurity regulations, and sector-specific frameworks. The Compliance Auditing Specialist maintains mappings between these regulatory requirements and the platform's technical controls, continuously validating that each control is properly implemented, documented, and effective. When auditors arrive, the evidence is already collected, organized, and ready for presentation.
 
 ## Operational Domain
 
@@ -31,14 +31,14 @@ The agent operates across the compliance lifecycle: requirement analysis, contro
 
 - **Continuous compliance monitoring** automatically validating control implementation against regulatory requirements with real-time posture scoring and gap alerting
 - **Evidence collection automation** gathering audit artifacts from logs, configuration files, access records, and security scan results with cryptographic integrity verification
-- **Multi-framework assessment** simultaneously evaluating compliance posture against NIS2, GDPR, ZKB, and ISO 27001 requirements through unified control mapping
+- **Multi-framework assessment** simultaneously evaluating compliance posture against NIS2, GDPR, ZKB, and [ISO 27001](@/glossary/iso-27001.md) requirements through unified control mapping
 - **Audit preparation** producing structured, auditor-ready documentation packages with evidence cross-references, control descriptions, and compliance status summaries
 - **Gap analysis and remediation tracking** identifying specific compliance gaps, recommending remediation actions, and tracking progress toward closure with deadline enforcement
 - **Control effectiveness testing** verifying that implemented controls actually achieve their intended security or compliance outcome, not merely that they exist in documentation
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to mandate compliance remediation actions and block deployments that would degrade compliance posture.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to mandate compliance remediation actions and block deployments that would degrade compliance posture.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates across the compliance lifecycle: requirement analysis, contro
 
 ## Enforcement
 
-The Compliance Auditing Specialist operates under the NO MERCY, NO DOUBTS doctrine. Compliance gaps are treated as active vulnerabilities requiring immediate remediation. No compliance report is issued without complete evidence chains. Audit preparation materials undergo Trinity Gate validation to ensure structural consistency and logical coherence. Compliance claims without supporting evidence are rejected as L2 violations.
+The Compliance Auditing Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Compliance gaps are treated as active vulnerabilities requiring immediate remediation. No compliance report is issued without complete evidence chains. Audit preparation materials undergo [Trinity Gate](@/glossary/trinity-gate.md) validation to ensure structural consistency and logical coherence. Compliance claims without supporting evidence are rejected as L2 violations.

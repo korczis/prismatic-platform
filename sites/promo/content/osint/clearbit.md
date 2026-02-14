@@ -16,7 +16,7 @@ capabilities = ["Company Enrichment", "Person Enrichment", "Email Lookup", "Doma
 
 Clearbit (now part of HubSpot) is a data enrichment platform that transforms minimal input -- an email address, a domain name, or an IP address -- into comprehensive company and person profiles in real time. The platform maintains enriched profiles on over 44 million companies and 350 million contacts, built from a combination of public web data, social media, government filings, and proprietary data partnerships.
 
-The core value proposition for OSINT is Clearbit's ability to resolve partial identifiers into full entity profiles. Given only an email address, Clearbit returns the person's full name, job title, employer, social profiles, and the employer's complete company profile including industry, size, revenue, technology stack, and location. This enrichment capability is invaluable for transforming sparse data points into actionable intelligence.
+The core value proposition for [OSINT](@/glossary/osint.md) is Clearbit's ability to resolve partial identifiers into full entity profiles. Given only an email address, Clearbit returns the person's full name, job title, employer, social profiles, and the employer's complete company profile including industry, size, revenue, technology stack, and location. This enrichment capability is invaluable for transforming sparse data points into actionable intelligence.
 
 Clearbit's Reveal product is particularly noteworthy for visitor intelligence: it maps IP addresses to companies, identifying which organizations are visiting a website without requiring any form submission. This technology underpins many "de-anonymization" products in the B2B marketing space and is relevant for security-focused visitor intelligence systems.
 
@@ -181,4 +181,4 @@ API key required for all requests. Bearer token authentication via HTTP header.
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Entity enrichment for security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Entity enrichment for [security rating](@/glossary/security-rating.md)s

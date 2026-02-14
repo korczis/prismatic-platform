@@ -16,9 +16,9 @@ capabilities = ["Global Event Monitoring", "Media Analysis", "Sentiment Analysis
 
 The GDELT Project (Global Database of Events, Language, and Tone) is the largest, most comprehensive, and highest-resolution open dataset of global human society ever created. Updated every 15 minutes, GDELT monitors broadcast, print, and web news from virtually every country in over 100 languages, translating and processing each article to identify events, entities, themes, emotions, and relationships.
 
-GDELT maintains three primary datasets: the **Event Database** (structured records of who-did-what-to-whom events), the **Global Knowledge Graph** (people, organizations, locations, themes, emotions, and their interconnections), and the **Global Entity Graph** (entity-level analysis of news content). Together, these datasets represent over a quarter-billion event records and billions of entity and theme references.
+GDELT maintains three primary datasets: the **Event Database** (structured records of who-did-what-to-whom events), the **Global [Knowledge Graph](@/glossary/knowledge-graph.md)** (people, organizations, locations, themes, emotions, and their interconnections), and the **Global Entity Graph** (entity-level analysis of news content). Together, these datasets represent over a quarter-billion event records and billions of entity and theme references.
 
-For OSINT practitioners, GDELT provides unmatched media intelligence at a global scale. It enables real-time monitoring of geopolitical events, tracking of entities across news coverage, sentiment analysis around organizations and individuals, and early warning of emerging crises. The platform's 15-minute update cycle means analysts can detect breaking events nearly as quickly as newsrooms. When combined with targeted source intelligence from [NewsAPI](@/osint/newsapi.md) and social media monitoring via [Social Searcher](@/osint/social-searcher.md), GDELT provides the broadest possible media intelligence coverage.
+For [OSINT](@/glossary/osint.md) practitioners, GDELT provides unmatched media intelligence at a global scale. It enables [real-time monitoring](@/capabilities/real-time-monitoring.md) of geopolitical events, tracking of entities across news coverage, sentiment analysis around organizations and individuals, and early warning of emerging crises. The platform's 15-minute update cycle means analysts can detect breaking events nearly as quickly as newsrooms. When combined with targeted source intelligence from [NewsAPI](@/osint/newsapi.md) and social media monitoring via [Social Searcher](@/osint/social-searcher.md), GDELT provides the broadest possible media intelligence coverage.
 
 ## Data Coverage
 
@@ -164,7 +164,7 @@ end
 | **Raw Files** | Free download | CSV/JSON master files every 15 min |
 
 ### Data Access Methods
-- **GDELT DOC 2.0 API**: REST API for article and event search
+- **GDELT DOC 2.0 API**: [REST API](@/glossary/rest-api.md) for article and event search
 - **Google BigQuery**: Full SQL access to all GDELT tables
 - **Raw Data Files**: Updated every 15 minutes as downloadable CSVs
 - **GDELT Analysis Service**: Pre-built visualizations and dashboards
@@ -197,4 +197,4 @@ end
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Media intelligence in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Media intelligence in [security rating](@/glossary/security-rating.md)s

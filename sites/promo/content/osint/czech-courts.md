@@ -14,7 +14,7 @@ capabilities = ["Court Decision Search", "Case Law Analysis", "Judge Activity", 
 
 ## Overview
 
-The Czech Courts Portal (rozhodnuti.justice.cz) provides public access to court decisions from Czech district, regional, and high courts, as well as the Supreme Court and Supreme Administrative Court. It contains hundreds of thousands of anonymized court decisions that reveal litigation patterns, judicial interpretations, and legal precedents. For OSINT, it enables tracking of entity involvement in legal proceedings and understanding of the Czech legal landscape.
+The Czech Courts Portal (rozhodnuti.justice.cz) provides public access to court decisions from Czech district, regional, and high courts, as well as the Supreme Court and Supreme Administrative Court. It contains hundreds of thousands of anonymized court decisions that reveal litigation patterns, judicial interpretations, and legal precedents. For [OSINT](@/glossary/osint.md), it enables tracking of entity involvement in legal proceedings and understanding of the Czech legal landscape.
 
 ## Data Available
 

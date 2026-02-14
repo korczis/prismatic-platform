@@ -9,7 +9,7 @@ description = "Autonomous Intelligence Agent Design standard compliance and enfo
 
 ## Overview
 
-AIAD (Autonomous Intelligence Agent Design) Compliance ensures every agent in the Prismatic Platform ecosystem adheres to the standardized agent specification format. All 422 agents must pass AIAD validation before deployment.
+[AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) Compliance ensures every agent in the Prismatic Platform ecosystem adheres to the standardized agent specification format. All 422 agents must pass AIAD validation before deployment.
 
 ## Standard Components
 
@@ -20,10 +20,10 @@ Every AIAD agent requires:
 | Component | Requirement | Enforcement |
 |-----------|-------------|-------------|
 | `agent-spec` header | Version, name, authority level | MANDATORY |
-| Doctrine enforcement | NM/ND compliance block | MANDATORY |
-| Capability matrix | Defined capabilities with metrics | MANDATORY |
+| Doctrine enforcement | [NM/ND](@/glossary/nm-nd.md) compliance block | MANDATORY |
+| Capability matrix | Defined capabilities with [metrics](@/glossary/metrics.md) | MANDATORY |
 | Integration points | Connection to other agents | REQUIRED |
-| Quality gates | Validation criteria | REQUIRED |
+| [Quality gates](@/glossary/quality-gates.md) | Validation criteria | REQUIRED |
 
 ### Compliance Levels
 

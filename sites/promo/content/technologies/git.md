@@ -12,9 +12,9 @@ color = "orange"
 
 ## Overview
 
-Git is the version control system managing the entire Prismatic Platform codebase -- over 37,000 files, 2.8 million lines of code, and 90 umbrella applications. Git's distributed architecture enables multiple developers and AI agents to work on different branches simultaneously while maintaining a clean, auditable history of every change.
+Git is the version control system managing the entire Prismatic Platform codebase -- over 37,000 files, 2.8 million lines of code, and 90 [umbrella application](@/glossary/umbrella-application.md)s. Git's distributed architecture enables multiple developers and AI agents to work on different branches simultaneously while maintaining a clean, auditable history of every change.
 
-The Prismatic Platform extends Git with custom hooks that enforce quality standards before every commit and push. The pre-commit hook runs formatting checks, Credo analysis, and targeted tests; the commit-msg hook validates conventional commit format; and the pre-push hook runs the full quality gate suite. These hooks are mandatory -- `--no-verify` bypasses are forbidden by platform policy.
+The Prismatic Platform extends Git with custom hooks that enforce quality standards before every commit and push. The pre-commit hook runs formatting checks, [Credo](@/glossary/credo.md) analysis, and targeted tests; the commit-msg hook validates conventional commit format; and the pre-push hook runs the full quality gate suite. These hooks are mandatory -- `--no-verify` bypasses are forbidden by platform policy.
 
 The platform's `git-trees.sh` script provides optimized codebase exploration using `git ls-tree`, which is approximately 100x faster than `find` or `ls -R` for the platform's 37,000+ file repository, executing in ~80ms versus 500ms+.
 

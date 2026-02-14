@@ -14,7 +14,7 @@ color = "pink"
 
 Mermaid.js is the diagramming library used throughout the Prismatic Platform for generating architecture diagrams, flowcharts, sequence diagrams, and entity relationship diagrams directly from markdown-style text definitions. It enables developers and documentation systems to create and maintain diagrams as code, ensuring they stay synchronized with the actual system architecture.
 
-The Prismatic Platform uses Mermaid.js extensively in its documentation, CLAUDE.md files, and promotional site to visualize supervision trees, data flow architectures, agent interaction patterns, and deployment topologies. By defining diagrams as text, they can be version-controlled alongside code in [Git](@/technologies/git.md) and automatically rendered on the platform's web interfaces. When a supervision tree changes, the corresponding Mermaid diagram in the app's CLAUDE.md is updated in the same commit.
+The Prismatic Platform uses Mermaid.js extensively in its documentation, CLAUDE.md files, and promotional site to visualize [supervision tree](@/glossary/supervision-tree.md)s, data flow architectures, agent interaction patterns, and deployment topologies. By defining diagrams as text, they can be version-controlled alongside code in [Git](@/technologies/git.md) and automatically rendered on the platform's web interfaces. When a supervision tree changes, the corresponding Mermaid diagram in the app's CLAUDE.md is updated in the same commit.
 
 Mermaid's support for multiple diagram types -- flowcharts, sequence diagrams, class diagrams, state diagrams, Gantt charts, and git graphs -- covers all the visualization needs of the platform's comprehensive documentation system spanning 90 applications and 404 agents.
 
@@ -46,7 +46,7 @@ graph TD
     I --> J[(Meilisearch)]
 ```
 
-Sequence diagrams document the interaction flow for complex operations like the EASM security rating pipeline:
+Sequence diagrams document the interaction flow for complex operations like the [EASM](@/glossary/easm.md) [security rating](@/glossary/security-rating.md) pipeline:
 
 ```markdown
 sequenceDiagram
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 ```
 
-For LiveView pages where the DOM is dynamically updated, Mermaid is re-run via a Phoenix hook to render diagrams inserted after the initial page load.
+For [LiveView](@/glossary/liveview.md) pages where the DOM is dynamically updated, Mermaid is re-run via a [Phoenix](@/glossary/phoenix.md) hook to render diagrams inserted after the initial page load.
 
 ## Best Practices
 
@@ -98,7 +98,7 @@ For LiveView pages where the DOM is dynamically updated, Mermaid is re-run via a
 
 ## Related Technologies
 
-- [Chart.js](@/technologies/chartjs.md) - Quantitative data visualization for metrics and analytics
+- [Chart.js](@/technologies/chartjs.md) - Quantitative data visualization for [metrics](@/glossary/metrics.md) and analytics
 - [Three.js](@/technologies/threejs.md) - 3D visualization for network topology views
 - [Zola](@/technologies/zola.md) - Static site generator that renders pages containing Mermaid diagrams
 

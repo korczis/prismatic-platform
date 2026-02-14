@@ -12,7 +12,7 @@ status = "Active"
 
 Prismatic Evil is a security component of the Prismatic Platform's umbrella architecture. It implements adversarial red-team simulation capabilities, modeling malicious actor behaviors and attack patterns in a sandboxed environment to identify system vulnerabilities before they can be exploited. It operates within the platform's security architecture, implementing defense-in-depth strategies with comprehensive audit logging and evidence-based threat assessment.
 
-The application contains 30 source files and integrates with the broader Prismatic ecosystem through OTP supervision trees and well-defined public APIs.
+The application contains 30 source files and integrates with the broader Prismatic ecosystem through [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md)s and well-defined public APIs.
 
 ## Key Features
 
@@ -27,10 +27,10 @@ Prismatic Evil follows the standard Prismatic umbrella app pattern:
 
 | Component | Description |
 |-----------|-------------|
-| **Supervision Tree** | OTP supervisor managing scenario runners, attack simulators, and sandbox enforcers |
+| **Supervision Tree** | OTP [supervisor](@/glossary/supervisor.md) managing scenario runners, attack simulators, and sandbox enforcers |
 | **Public API** | Facade module exposing core functionality |
 | **Configuration** | Runtime configuration via `config/runtime.exs` |
-| **Tests** | Comprehensive test suite with property-based testing |
+| **Tests** | Comprehensive test suite with [property-based testing](@/glossary/property-based-testing.md) |
 
 ## Integration Points
 
@@ -42,6 +42,6 @@ Prismatic Evil follows the standard Prismatic umbrella app pattern:
 
 ## Related Components
 
-- [Prismatic Web](@/apps/prismatic-web.md) - LiveView dashboards
-- [Prismatic API](@/apps/prismatic-api.md) - REST API gateway
+- [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
+- [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
 - [Prismatic Storage](@/apps/prismatic-storage.md) - Data persistence layer

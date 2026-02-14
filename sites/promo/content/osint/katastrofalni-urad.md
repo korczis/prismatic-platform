@@ -14,7 +14,7 @@ capabilities = ["License Search", "Market Data", "Price Regulation", "Consumer P
 
 ## Overview
 
-The Energy Regulatory Office (ERU - Energeticky regulacni urad) is the Czech national authority for energy market regulation. It maintains a public registry of all licensed energy operators in the Czech Republic including electricity generators, distributors, and traders as well as gas and heating companies. For OSINT purposes, ERU data reveals the energy sector landscape, operator licenses, and regulatory compliance status.
+The Energy Regulatory Office (ERU - Energeticky regulacni urad) is the Czech national authority for energy market regulation. It maintains a public [registry](@/glossary/registry-otp.md) of all licensed energy operators in the Czech Republic including electricity generators, distributors, and traders as well as gas and heating companies. For [OSINT](@/glossary/osint.md) purposes, ERU data reveals the energy sector landscape, operator licenses, and regulatory compliance status.
 
 ## Data Available
 

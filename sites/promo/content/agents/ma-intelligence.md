@@ -78,10 +78,10 @@ Automated report types:
 
 ## Integration Points
 
-- **OSINT Agents**: Background intelligence
+- **[OSINT](@/glossary/osint.md) Agents**: Background intelligence
 - **Security Agents**: Cyber due diligence
-- **Czech Registry**: Corporate data, ownership
-- **Dashboard**: LiveView deal pipeline
+- **Czech [Registry](@/glossary/registry-otp.md)**: Corporate data, ownership
+- **Dashboard**: [LiveView](@/glossary/liveview.md) deal pipeline
 
 ## Commands
 

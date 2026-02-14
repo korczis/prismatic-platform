@@ -17,9 +17,9 @@ capabilities = ["Subdomain Discovery", "DNS Record Lookup", "MX Record Analysis"
 
 ## Overview
 
-DNSdumpster is a free DNS reconnaissance and research tool created by HackerTarget.com. It discovers subdomains, DNS records, and host information for any domain using multiple data sources including search engine scraping, certificate transparency logs, and active DNS resolution. DNSdumpster is notable for its visual network mapping feature that generates graphical representations of a domain's DNS infrastructure.
+DNSdumpster is a free DNS reconnaissance and research tool created by HackerTarget.com. It discovers subdomains, DNS records, and host information for any domain using multiple data sources including search engine scraping, [certificate transparency](@/glossary/certificate-transparency.md) logs, and active DNS resolution. DNSdumpster is notable for its visual network mapping feature that generates graphical representations of a domain's DNS infrastructure.
 
-For OSINT analysts, DNSdumpster provides a quick, free starting point for domain reconnaissance. While it lacks the depth of commercial tools like SecurityTrails, its visual output and zero-cost access make it valuable for initial domain mapping and quick infrastructure overviews.
+For [OSINT](@/glossary/osint.md) analysts, DNSdumpster provides a quick, free starting point for domain reconnaissance. While it lacks the depth of commercial tools like SecurityTrails, its visual output and zero-cost access make it valuable for initial domain mapping and quick infrastructure overviews.
 
 ## Key Features
 
@@ -53,7 +53,7 @@ DNSdumpster does not provide an official API. Access is through the web interfac
 
 ## Integration
 
-Prismatic Platform integrates DNSdumpster as a complementary domain reconnaissance source. Results are merged with SecurityTrails DNS data, crt.sh certificate transparency records, and Censys scan data to produce comprehensive subdomain inventories. DNSdumpster's visual mapping capability is used for automated report generation in the Prismatic Perimeter attack surface assessments.
+Prismatic Platform integrates DNSdumpster as a complementary domain reconnaissance source. Results are merged with SecurityTrails DNS data, crt.sh certificate transparency records, and [Censys](@/glossary/censys.md) scan data to produce comprehensive subdomain inventories. DNSdumpster's visual mapping capability is used for automated report generation in the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [attack surface](@/glossary/attack-surface.md) assessments.
 
 ## Related Sources
 

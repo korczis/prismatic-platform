@@ -14,7 +14,7 @@ capabilities = ["Response Search", "DNS Search", "Certificate Search", "WHOIS Se
 
 ## Overview
 
-Netlas.io is an internet intelligence search engine that indexes HTTP responses, DNS records, SSL certificates, WHOIS data, and domain information. Unlike traditional IP scanners, Netlas focuses on response content, enabling searches within HTTP response bodies, headers, and web application content. This makes it particularly effective for finding specific web applications, exposed admin panels, and misconfigured services.
+Netlas.io is an internet intelligence search engine that indexes HTTP responses, DNS records, SSL certificates, [WHOIS](@/glossary/whois.md) data, and domain information. Unlike traditional IP scanners, Netlas focuses on response content, enabling searches within HTTP response bodies, headers, and web application content. This makes it particularly effective for finding specific web applications, exposed admin panels, and misconfigured services.
 
 ## Data Available
 
@@ -33,7 +33,7 @@ Netlas.io is an internet intelligence search engine that indexes HTTP responses,
 - Search within HTTP response content for specific applications
 - Find exposed admin panels and login pages
 - Detect misconfigured services revealing sensitive information
-- Identify specific software versions for vulnerability assessment
+- Identify specific software versions for [vulnerability assessment](@/glossary/vulnerability-assessment.md)
 
 ### Attack Surface Analysis
 - Discover all web-facing assets with content analysis
@@ -67,6 +67,6 @@ Netlas.io is an internet intelligence search engine that indexes HTTP responses,
 
 - [Shodan](/osint/shodan/) - Internet device search
 - [Censys](/osint/censys/) - Internet-wide scanning
-- [FullHunt](/osint/fullhunt/) - Attack surface platform
+- [FullHunt](/osint/fullhunt/) - [Attack surface](@/glossary/attack-surface.md) platform
 - [ZoomEye](/osint/zoomeye/) - Cyberspace search engine
 - [ONYPHE](/osint/onyphe/) - French cyber defense search

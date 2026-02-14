@@ -13,7 +13,7 @@ port = "7700"
 
 ## Overview
 
-Prismatic Meilisearch integrates the Meilisearch full-text search engine into the Prismatic Platform, providing lightning-fast, typo-tolerant search across all indexed data. Meilisearch delivers sub-50ms search responses with built-in relevancy ranking, faceted search, and filtering -- essential for searching across the platform's vast OSINT intelligence data, entity records, and agent outputs.
+Prismatic [Meilisearch](@/glossary/meilisearch.md) integrates the Meilisearch full-text search engine into the Prismatic Platform, providing lightning-fast, typo-tolerant search across all indexed data. Meilisearch delivers sub-50ms search responses with built-in relevancy ranking, faceted search, and filtering -- essential for searching across the platform's vast [OSINT](@/glossary/osint.md) intelligence data, entity records, and agent outputs.
 
 As part of the [Prismatic Storage](/apps/prismatic-storage/) adapter ecosystem, Meilisearch is accessed through the `Indexable` and `Queryable` traits, allowing transparent search operations across the platform.
 
@@ -135,7 +135,7 @@ Application Code → PrismaticStorage.search(:meilisearch_adapter, query)
 | **domains** | 80K+ | Discovered domains and subdomains |
 | **osint_reports** | 200K+ | Intelligence reports and findings |
 | **agents** | 400+ | Agent definitions and capabilities |
-| **vulnerabilities** | 50K+ | CVE and vulnerability records |
+| **vulnerabilities** | 50K+ | [CVE](@/glossary/cve.md) and vulnerability records |
 
 ## Related Agents
 

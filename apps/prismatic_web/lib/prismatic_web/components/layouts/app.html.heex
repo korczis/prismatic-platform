@@ -156,7 +156,7 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_entities, :dd_graph])}
+            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph])}
             aria-controls="sidebar-dd-submenu"
             data-collapse-toggle="sidebar-dd-submenu"
           >
@@ -172,13 +172,21 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_entities, :dd_graph])}>
+          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph])}>
             <li>
               <.link
                 navigate="/dd"
                 class={sidebar_sublink_classes(assigns, "/dd", [:dd, :due_diligence])}
               >
                 Overview
+              </.link>
+            </li>
+            <li>
+              <.link
+                navigate="/dd/investigate"
+                class={sidebar_sublink_classes(assigns, "/dd/investigate", [:dd_investigate])}
+              >
+                Investigate
               </.link>
             </li>
             <li>

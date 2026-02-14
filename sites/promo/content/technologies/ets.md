@@ -12,9 +12,9 @@ color = "red"
 
 ## Overview
 
-ETS (Erlang Term Storage) is the high-performance in-memory data store built directly into the BEAM virtual machine. The Prismatic Platform uses ETS extensively for caching, registries, real-time state management, and high-throughput data that does not require disk persistence. ETS tables provide O(1) lookups and can handle millions of reads per second without any external dependencies.
+ETS (Erlang Term Storage) is the high-performance in-memory data store built directly into the [BEAM](@/glossary/beam.md) virtual machine. The Prismatic Platform uses ETS extensively for caching, registries, real-time state management, and high-throughput data that does not require disk persistence. ETS tables provide O(1) lookups and can handle millions of reads per second without any external dependencies.
 
-The platform uses ETS for its agent registry (tracking 404+ agent states), API endpoint discovery cache, session data, rate limiter state, and real-time metrics aggregation. ETS's ability to be shared across processes (unlike process state) makes it ideal for data that needs to be accessed by multiple agents or request handlers simultaneously.
+The platform uses ETS for its [agent registry](@/glossary/agent-registry.md) (tracking 404+ agent states), API endpoint discovery cache, session data, rate limiter state, and real-time [metrics](@/glossary/metrics.md) aggregation. ETS's ability to be shared across processes (unlike process state) makes it ideal for data that needs to be accessed by multiple agents or request handlers simultaneously.
 
 ETS supports multiple table types -- set, ordered_set, bag, and duplicate_bag -- each optimized for different access patterns. The platform leverages ordered_sets for priority queues and time-ordered data, sets for key-value caches, and bags for multi-value indexes.
 
@@ -23,7 +23,7 @@ ETS supports multiple table types -- set, ordered_set, bag, and duplicate_bag --
 - **O(1) Lookups**: Constant-time key-based access for set and bag types
 - **Concurrent Access**: Built-in read/write concurrency options
 - **Table Types**: Set, ordered_set, bag, and duplicate_bag
-- **Match Specifications**: Compiled pattern matching for efficient queries
+- **Match Specifications**: Compiled [pattern matching](@/glossary/pattern-matching.md) for efficient queries
 - **No Serialization**: Native Erlang term storage without encoding overhead
 - **Memory Management**: Configurable memory limits with heir mechanisms
 

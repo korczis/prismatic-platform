@@ -9,7 +9,7 @@ description = "AI-Agent Interface Definitions for 400+ autonomous agents"
 
 ## Overview
 
-AIAD (AI-Agent Interface Definition) is the standard format for defining autonomous agents in the Prismatic ecosystem. Every agent, every command, every workflow follows this specification.
+[AIAD](@/glossary/aiad.md) (AI-Agent Interface Definition) is the standard format for defining autonomous agents in the Prismatic ecosystem. Every agent, every command, every workflow follows this specification.
 
 ## Components
 
@@ -115,5 +115,5 @@ pipeline-spec:
 
 | Command | Purpose |
 |---------|---------|
-| `/agents` | Browse agent registry |
+| `/agents` | Browse [agent registry](@/glossary/agent-registry.md) |
 | `/aiad-dashboard` | Interactive agent view |

@@ -12,7 +12,7 @@ color = "orange"
 
 ## Overview
 
-GitLab CI/CD is the Prismatic Platform's automation backbone, running all testing, quality enforcement, and deployment pipelines. Every commit triggers a comprehensive pipeline that compiles with zero warnings, runs the full test suite, checks Credo and Dialyzer compliance, and deploys to Fly.io -- all enforced by the platform's [NO MERCY](@/capabilities/no-mercy.md) quality doctrine.
+GitLab CI/CD is the Prismatic Platform's automation backbone, running all testing, quality enforcement, and deployment pipelines. Every commit triggers a comprehensive pipeline that compiles with zero warnings, runs the full test suite, checks [Credo](@/glossary/credo.md) and [Dialyzer](@/glossary/dialyzer.md) compliance, and deploys to [Fly.io](@/glossary/fly-io.md) -- all enforced by the platform's [NO MERCY](@/capabilities/no-mercy.md) quality doctrine.
 
 The Prismatic Platform's GitLab pipeline implements a 9-phase quality gate system: compilation, formatting, Credo analysis, Dialyzer type checking, unit tests, integration tests, security scans, performance benchmarks, and deployment. Every phase must pass before the pipeline proceeds, ensuring that no quality regression reaches production.
 
@@ -29,7 +29,7 @@ GitLab's pipeline-as-code approach through `.gitlab-ci.yml` enables the platform
 
 ## Platform Integration
 
-GitLab CI/CD enforces the platform's quality gates on every commit.
+GitLab CI/CD enforces the platform's [quality gates](@/glossary/quality-gates.md) on every commit.
 
 ```yaml
 # .gitlab-ci.yml excerpt

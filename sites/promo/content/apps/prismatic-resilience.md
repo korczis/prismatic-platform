@@ -13,9 +13,9 @@ port = "N/A"
 
 ## Overview
 
-Prismatic Resilience provides the platform's fault tolerance and chaos engineering infrastructure. In a system integrating 121+ external [OSINT sources](/osint/), government registries, and third-party APIs, failures are not exceptional events -- they are guaranteed. Prismatic Resilience ensures the platform degrades gracefully, recovers automatically, and maintains service quality even when individual components fail.
+Prismatic Resilience provides the platform's [fault tolerance](@/glossary/fault-tolerance.md) and [chaos engineering](@/glossary/chaos-engineering.md) infrastructure. In a system integrating 121+ external [OSINT sources](/osint/), government registries, and third-party APIs, failures are not exceptional events -- they are guaranteed. Prismatic Resilience ensures the platform degrades gracefully, recovers automatically, and maintains service quality even when individual components fail.
 
-The application implements circuit breakers, bulkhead isolation, retry strategies, fallback chains, and chaos engineering tools that proactively test the platform's failure handling under controlled conditions.
+The application implements [circuit breaker](@/glossary/circuit-breaker.md)s, bulkhead isolation, retry strategies, fallback chains, and chaos engineering tools that proactively test the platform's failure handling under controlled conditions.
 
 ## Key Features
 
@@ -202,7 +202,7 @@ Self-Healing Report → Telemetry Event → Dashboard Update
 |-------------|-------------|
 | [Prismatic Safety](/apps/prismatic-safety/) | Quality floor recovery triggers |
 | [Prismatic Cache](/apps/prismatic-cache/) | Fallback data source |
-| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Resilience metrics |
+| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Resilience [metrics](@/glossary/metrics.md) |
 | [Prismatic OSINT Core](/apps/prismatic-osint-core/) | External service fault tolerance |
 | [Prismatic Claude](/apps/prismatic-claude/) | Session lifecycle circuit breakers |
 
@@ -214,11 +214,11 @@ Every [OSINT source](/osint/) query passes through a circuit breaker. When [Shod
 
 ### Platform Self-Healing
 
-Integrates with the [Prismatic Safety](/apps/prismatic-safety/) Quality Floor Guardian to trigger automatic recovery when quality drops below threshold.
+Integrates with the [Prismatic Safety](/apps/prismatic-safety/) [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) to trigger automatic recovery when quality drops below threshold.
 
 ## Related Agents
 
-- **self-healing-architect** - Autonomous recovery orchestration
+- **[self-healing](@/glossary/self-healing.md)-architect** - Autonomous recovery orchestration
 - **chaos-engineer** - Controlled fault injection campaigns
 - **performance-optimizer** - Resilience configuration tuning
 

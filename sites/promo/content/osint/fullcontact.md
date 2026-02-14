@@ -14,9 +14,9 @@ capabilities = ["Person Enrichment", "Company Enrichment", "Identity Resolution"
 
 ## Overview
 
-FullContact is an identity resolution and data enrichment platform that transforms fragmented contact information into complete person and company profiles. Given a single identifier -- an email address, phone number, social handle, or physical address -- FullContact returns a comprehensive profile including demographic information, social media accounts, employment history, and company affiliations.
+FullContact is an id[entity resolution](@/glossary/entity-resolution.md) and data enrichment platform that transforms fragmented contact information into complete person and company profiles. Given a single identifier -- an email address, phone number, social handle, or physical address -- FullContact returns a comprehensive profile including demographic information, social media accounts, employment history, and company affiliations.
 
-FullContact's identity graph connects over 3 billion person records with 200+ billion data points, resolving fragmented identities across multiple data sources. This makes it the industry standard for person enrichment in CRM systems, marketing platforms, and increasingly in OSINT investigation workflows where building a complete profile from partial information is essential.
+FullContact's identity graph connects over 3 billion person records with 200+ billion data points, resolving fragmented identities across multiple data sources. This makes it the industry standard for person enrichment in CRM systems, marketing platforms, and increasingly in [OSINT](@/glossary/osint.md) investigation workflows where building a complete profile from partial information is essential.
 
 Within the Prismatic Platform, FullContact serves as the primary person enrichment engine, transforming email addresses discovered by [Hunter.io](@/osint/hunter.md) into complete identity profiles for organizational mapping and investigation workflows.
 

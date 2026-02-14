@@ -12,9 +12,9 @@ status = "Production"
 
 ## Overview
 
-Prismatic Storage Ecto implements the storage adapter protocol using Ecto with PostgreSQL as the backend. It provides ACID-compliant persistent storage for entities, relationships, audit trails, and any data requiring durability and complex querying. As the platform's authoritative data store, PostgreSQL serves as the source of truth from which all other storage layers ([ETS](@/apps/prismatic-storage-ets.md), [Redis](@/apps/prismatic-storage-redis.md), [Meilisearch](@/apps/prismatic-storage-meilisearch.md)) derive their data.
+[Prismatic Storage](@/glossary/prismatic-storage.md) [Ecto](@/glossary/ecto.md) implements the storage adapter [protocol](@/glossary/protocol.md) using Ecto with [PostgreSQL](@/glossary/postgresql.md) as the backend. It provides ACID-compliant persistent storage for entities, relationships, [audit trail](@/glossary/audit-trail.md)s, and any data requiring durability and complex querying. As the platform's authoritative data store, PostgreSQL serves as the source of truth from which all other storage layers ([ETS](@/apps/prismatic-storage-ets.md), [Redis](@/apps/prismatic-storage-redis.md), [Meilisearch](@/apps/prismatic-storage-meilisearch.md)) derive their data.
 
-The adapter manages connection pooling through DBConnection, handles schema migrations with rollback support, and provides both structured Ecto queries and raw SQL access for complex analytical workloads. Multi-tenant data isolation ensures that intelligence from different organizations remains strictly separated at the database level.
+The adapter manages [connection pooling](@/glossary/connection-pooling.md) through DBConnection, handles schema migrations with rollback support, and provides both structured Ecto queries and raw SQL access for complex analytical workloads. Multi-tenant data isolation ensures that intelligence from different organizations remains strictly separated at the database level.
 
 PostgreSQL's advanced features -- JSONB columns for semi-structured intelligence data, array types for tag collections, Common Table Expressions for recursive queries, and window functions for analytical reporting -- are fully leveraged through the adapter's query interface rather than being abstracted away behind a least-common-denominator API.
 
@@ -50,13 +50,13 @@ The adapter separates write operations (routed to the primary database) from rea
 - Full PostgreSQL feature support including JSONB, arrays, CTEs, and window functions
 - Connection pooling with DBConnection for configurable pool size and overflow
 - Automatic migration management with up/down rollback support
-- Read replica distribution for query load balancing
+- Read replica distribution for query [load balancing](@/glossary/load-balancing.md)
 - Advisory locks for distributed coordination across database connections
 
 ### Query Capabilities
 - Complex joins and aggregations through Ecto's composable query interface
 - Full-text search integration using PostgreSQL `tsvector` and `tsquery`
-- JSONB path queries for semi-structured intelligence data (entity metadata, raw OSINT)
+- JSONB path queries for semi-structured intelligence data (entity metadata, raw [OSINT](@/glossary/osint.md))
 - Window functions for time-series analytics and ranking operations
 - Recursive CTEs for hierarchical data traversal (organizational structures)
 

@@ -19,21 +19,21 @@ quality_score = 42
 
 ## Overview
 
-doc-specialist is an L3 authority agent operating within the **Development** domain of the Prismatic Platform. Autonomous AIAD agent for development operations.
+doc-specialist is an L3 authority agent operating within the **Development** domain of the Prismatic Platform. Autonomous [AIAD](@/glossary/aiad.md) agent for development operations.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
-- [**Production-ready code generation**](@/capabilities/quality-gates.md) following OTP and functional patterns
-- [**Comprehensive test suite generation**](@/capabilities/regression-tests.md) with property-based testing
+- [**Production-ready code generation**](@/capabilities/quality-gates.md) following [OTP](@/glossary/otp.md) and functional patterns
+- [**Comprehensive test suite generation**](@/capabilities/regression-tests.md) with [property-based testing](@/glossary/property-based-testing.md)
 - [**Safe refactoring**](@/capabilities/quality-gates.md) with three-stage verification and rollback capability
 - [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the Development domain with self-healing capabilities
 - [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,12 +41,12 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Phoenix Framework | Web application and LiveView development |
-| Elixir/OTP | Functional programming and process architecture |
-| Quality Gates | Code quality enforcement pipeline |
+| [Phoenix](@/glossary/phoenix.md) Framework | Web application and [LiveView](@/glossary/liveview.md) development |
+| [Elixir](@/glossary/elixir.md)/OTP | Functional programming and process architecture |
+| [Quality Gates](@/glossary/quality-gates.md) | Code quality enforcement pipeline |
 
 ## Related Agents
 
 - [**code-specialist**](@/agents/code-specialist.md) (L3) - Intelligent code generation with multi-phase requirement refinement, automated...
-- [**database-specialist**](@/agents/database-specialist.md) (L3) - PostgreSQL expertise including schema design, query optimization, migration...
+- [**database-specialist**](@/agents/database-specialist.md) (L3) - [PostgreSQL](@/glossary/postgresql.md) expertise including schema design, query optimization, migration...
 - [**explain-specialist**](@/agents/explain-specialist.md) (L3) - Intelligent code explanation with multi-level analysis, pattern recognition,...

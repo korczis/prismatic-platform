@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-ir-pvm-profiler is an L3 authority agent operating within the **Performance** domain of the Prismatic Platform. Advanced performance profiling and optimization analysis for IR compilation and PVM execution with real-time monitoring.
+ir-[pvm](@/glossary/pvm.md)-profiler is an L3 authority agent operating within the **Performance** domain of the Prismatic Platform. Advanced performance profiling and optimization analysis for IR compilation and PVM execution with [real-time monitoring](@/capabilities/real-time-monitoring.md).
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -42,11 +42,11 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | Prismatic Telemetry | Performance metric collection and analysis |
-| PostgreSQL | Database query optimization and profiling |
-| ETS/DETS | In-memory cache performance monitoring |
+| [PostgreSQL](@/glossary/postgresql.md) | Database query optimization and profiling |
+| [ETS](@/glossary/ets.md)/DETS | In-memory cache performance monitoring |
 
 ## Related Agents
 
-- [**OSINT Benchmark Specialist Agent**](@/agents/osint-benchmark-specialist-agent.md) (L1) - Performance / OSINT Authority Level: Domain Expertise 3NL Integration: Full (L1...
+- [**OSINT Benchmark Specialist Agent**](@/agents/osint-benchmark-specialist-agent.md) (L1) - Performance / OSINT Authority Level: Domain Expertise [3NL](@/glossary/three-nl.md) Integration: Full (L1...
 - [**Performance Benchmarking Agent**](@/agents/performance-benchmarking-agent.md) (L3) - Iterations per second
 - [**performance-optimization-conductor-enhanced**](@/agents/performance-optimization-conductor-enhanced.md) (L3) - Autonomous AIAD agent for performance operations

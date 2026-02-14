@@ -14,7 +14,7 @@ color = "cyan"
 
 TailwindCSS is the mandatory styling framework for all Prismatic Platform user interfaces. It provides a comprehensive set of utility classes that enable rapid UI development directly in HTML templates without writing custom CSS. The platform enforces a strict TailwindCSS-first policy -- custom CSS and inline styles are forbidden.
 
-The Prismatic Platform's dark-mode-first design, responsive layouts, and consistent visual language are all built entirely with Tailwind utilities. Combined with Flowbite components, Tailwind enables the platform to maintain a cohesive design system across its numerous dashboards, forms, and data visualization interfaces.
+The Prismatic Platform's dark-mode-first design, responsive layouts, and consistent visual language are all built entirely with Tailwind utilities. Combined with [Flowbite](@/glossary/flowbite.md) components, Tailwind enables the platform to maintain a cohesive design system across its numerous dashboards, forms, and data visualization interfaces.
 
 Tailwind's JIT (Just-In-Time) compiler generates only the CSS classes actually used, keeping bundle sizes minimal even with the platform's extensive UI surface area. The framework's design token system (colors, spacing, typography) ensures visual consistency across all 90 applications.
 
@@ -71,4 +71,4 @@ tailwind.config = {
 ## Related Apps
 
 - [prismatic_web](@/apps/prismatic-web.md) - All browser-facing interfaces
-- [prismatic_perimeter](@/apps/prismatic-perimeter.md) - EASM dashboards
+- [prismatic_perimeter](@/apps/prismatic-perimeter.md) - [EASM](@/glossary/easm.md) dashboards

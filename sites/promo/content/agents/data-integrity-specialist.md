@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The Data Integrity Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent ensures data consistency, validates referential integrity, and detects corruption across all platform data stores including PostgreSQL databases, ETS tables, and file-based storage. In a platform processing intelligence data, compliance records, and security assessments, data integrity is not merely a technical requirement but a foundational trust guarantee.
+The Data Integrity Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent ensures data consistency, validates referential integrity, and detects corruption across all platform data stores including [PostgreSQL](@/glossary/postgresql.md) databases, [ETS](@/glossary/ets.md) tables, and file-based storage. In a platform processing intelligence data, compliance records, and security assessments, data integrity is not merely a technical requirement but a foundational trust guarantee.
 
 Data corruption can be catastrophic in an intelligence platform -- a corrupted compliance record could misrepresent regulatory posture, a corrupted security assessment could mask vulnerabilities, and corrupted agent state could cause cascading behavioral failures. The Data Integrity Specialist implements defense-in-depth against data corruption through checksumming, referential integrity validation, cross-store consistency checks, and anomaly detection that identifies data patterns inconsistent with known business rules.
 
@@ -30,15 +30,15 @@ The agent operates across all data storage layers within the platform. For Postg
 ## Key Capabilities
 
 - **Referential integrity validation** continuously checking foreign key relationships, orphaned record detection, and constraint compliance across all PostgreSQL databases
-- **Cross-store consistency verification** comparing data between PostgreSQL authoritative stores and ETS/Redis caches to detect synchronization failures or stale cache entries
-- **Data corruption detection** using checksums, format validation, and business rule verification to identify corrupted or inconsistent data before it impacts downstream processing
+- **Cross-store consistency verification** comparing data between PostgreSQL authoritative stores and ETS/[Redis](@/glossary/redis.md) caches to detect synchronization failures or stale cache entries
+- **Data corruption detection** using checksums, format validation, and business rule verification to identify corrupted or inconsistent data before it impacts down[stream processing](@/glossary/stream-processing.md)
 - **Schema drift detection** monitoring for unauthorized schema changes, missing migrations, and data type mismatches between application expectations and actual database state
-- **Audit trail integrity** verifying the completeness and immutability of audit logs, ensuring that no records have been modified or deleted outside of authorized procedures
+- **[Audit trail](@/glossary/audit-trail.md) integrity** verifying the completeness and [immutability](@/glossary/immutability.md) of audit logs, ensuring that no records have been modified or deleted outside of authorized procedures
 - **Anomaly detection** identifying data patterns that violate known business invariants, flagging records that are technically valid but logically impossible for investigation
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to halt data processing pipelines when integrity violations are detected and mandate corrective actions across all data stores.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to halt data processing pipelines when integrity violations are detected and mandate corrective actions across all data stores.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates across all data storage layers within the platform. For Postg
 
 ## Enforcement
 
-The Data Integrity Specialist operates under the NO MERCY, NO DOUBTS doctrine. Data integrity violations are treated as L2 critical issues requiring immediate investigation. No data pipeline operates without integrity validation checkpoints. Corrupted data is quarantined immediately, never silently corrected without investigation into root cause. Every integrity check result is logged with full provenance for audit trail purposes.
+The Data Integrity Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Data integrity violations are treated as L2 critical issues requiring immediate investigation. No [data pipeline](@/glossary/data-pipeline.md) operates without integrity validation checkpoints. Corrupted data is quarantined immediately, never silently corrected without investigation into root cause. Every integrity check result is logged with full provenance for audit trail purposes.

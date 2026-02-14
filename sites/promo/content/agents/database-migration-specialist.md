@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Database Migration Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages safe database schema evolution through zero-downtime migration strategies, ensuring that PostgreSQL schema changes can be applied to production databases without service interruption, data loss, or application errors. In a continuously deployed platform, database migrations are among the highest-risk operations, and this specialist ensures they are executed with surgical precision.
+The Database Migration Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages safe database schema evolution through zero-downtime migration strategies, ensuring that [PostgreSQL](@/glossary/postgresql.md) schema changes can be applied to production databases without service interruption, data loss, or application errors. In a continuously deployed platform, database migrations are among the highest-risk operations, and this specialist ensures they are executed with surgical precision.
 
 Schema evolution in a 90-app umbrella architecture requires particular care because multiple applications may share database tables or depend on specific schema structures. The Database Migration Specialist evaluates every migration for backward compatibility, ensuring that the migration can be applied while the current application version is running and that the subsequent application version works correctly with both the pre-migration and post-migration schema. This two-version compatibility requirement is the foundation of zero-downtime migration.
 
 ## Operational Domain
 
-The agent operates at the database schema management layer, working with Ecto migrations in the Elixir ecosystem. It reviews migration scripts for safety, performance impact, and backward compatibility before they are approved for production execution. The specialist also manages migration sequencing across umbrella applications, ensuring that cross-application schema dependencies are resolved in the correct order.
+The agent operates at the database schema management layer, working with [Ecto](@/glossary/ecto.md) migrations in the [Elixir](@/glossary/elixir.md) ecosystem. It reviews migration scripts for safety, performance impact, and backward compatibility before they are approved for production execution. The specialist also manages migration sequencing across [umbrella application](@/glossary/umbrella-application.md)s, ensuring that cross-application schema dependencies are resolved in the correct order.
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The agent operates at the database schema management layer, working with Ecto mi
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to approve or reject database migrations, mandate safety modifications, and sequence cross-application schema changes.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to approve or reject database migrations, mandate safety modifications, and sequence cross-application schema changes.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates at the database schema management layer, working with Ecto mi
 
 ## Enforcement
 
-The Database Migration Specialist operates under the NO MERCY, NO DOUBTS doctrine. No migration reaches production without safety review and staging validation. Migrations that acquire exclusive locks on large tables are rejected and must be redesigned for concurrency safety. Every migration must have a tested rollback path. Migration execution in production is monitored in real time with automatic rollback if execution time exceeds projections by more than 2x.
+The Database Migration Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No migration reaches production without safety review and staging validation. Migrations that acquire exclusive locks on large tables are rejected and must be redesigned for concurrency safety. Every migration must have a tested rollback path. Migration execution in production is monitored in real time with automatic rollback if execution time exceeds projections by more than 2x.

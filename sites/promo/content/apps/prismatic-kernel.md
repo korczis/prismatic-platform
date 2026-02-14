@@ -16,7 +16,7 @@ Prismatic Kernel is the platform's foundational process management layer. It orc
 
 As the lowest layer of the platform stack, the Kernel embodies [OTP](@/glossary/otp.md) design principles at every level. Each stateful concern runs in its own supervised process, inter-application messaging flows through [PubSub](@/glossary/pubsub.md) channels rather than direct function calls, and failure isolation is guaranteed through supervision boundaries. The Kernel does not contain business logic -- it provides the infrastructure on which all business logic runs.
 
-The application registry tracks the health status of every running application, enabling platform-wide health queries that aggregate individual application states into a unified status. When an application enters a degraded state, the Kernel can trigger remediation actions including restart sequences, resource reallocation, or alert escalation to operators.
+The application [registry](@/glossary/registry-otp.md) tracks the health status of every running application, enabling platform-wide health queries that aggregate individual application states into a unified status. When an application enters a degraded state, the Kernel can trigger remediation actions including restart sequences, resource reallocation, or alert escalation to operators.
 
 ## Architecture
 
@@ -80,7 +80,7 @@ PrismaticKernel.register(:security_rating_engine, self())
 ## Integration Points
 
 - **Every platform application** -- All 90+ apps depend on Kernel for supervision and lifecycle
-- **[Prismatic Telemetry](@/apps/prismatic-telemetry.md)** -- System metrics emitted through telemetry events
+- **[Prismatic Telemetry](@/apps/prismatic-telemetry.md)** -- System [metrics](@/glossary/metrics.md) emitted through telemetry events
 - **[Prismatic Safety](@/apps/prismatic-safety.md)** -- Safety constraints on restart and shutdown operations
 - **[Prismatic Core](@/apps/prismatic-core.md)** -- Higher-level platform coordination built on Kernel primitives
 

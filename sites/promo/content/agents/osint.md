@@ -32,9 +32,9 @@ OSINT (Open Source Intelligence) agents form the reconnaissance backbone of Pris
 |-----------------|----------|----------|
 | **Government Registries** | ARES, Justice.cz, Katastr | 27 EU countries |
 | **Corporate Data** | Company registrations, ownership | Full beneficial owner chains |
-| **Financial** | Insolvency, liens, judgments | Real-time monitoring |
+| **Financial** | Insolvency, liens, judgments | [Real-time monitoring](@/capabilities/real-time-monitoring.md) |
 | **Social Media** | LinkedIn, Facebook, Twitter | Profile correlation |
-| **Technical** | DNS, WHOIS, certificates | Infrastructure mapping |
+| **Technical** | DNS, [WHOIS](@/glossary/whois.md), certificates | Infrastructure mapping |
 | **Breach Data** | HIBP, leaked databases | Credential exposure |
 
 ### Email OSINT Pipeline
@@ -62,7 +62,7 @@ Advanced search operators for discovering:
 
 ## Integration Points
 
-- **Czech Registry**: Full ARES, Justice.cz, Land Registry integration
+- **Czech [Registry](@/glossary/registry-otp.md)**: Full ARES, Justice.cz, Land Registry integration
 - **EU Sources**: Cross-border company registry access
 - **Breach Correlation**: Automatic HIBP and custom breach database checking
 - **Report Generation**: Automated intelligence report creation

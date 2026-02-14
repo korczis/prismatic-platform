@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Database Performance Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent monitors, analyzes, and optimizes PostgreSQL database performance across all platform applications, ensuring that query execution times, connection pool utilization, and storage efficiency meet production-grade requirements. With a 90-app umbrella architecture generating diverse query patterns, continuous performance monitoring is essential to prevent database bottlenecks from degrading platform responsiveness.
+The Database Performance Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent monitors, analyzes, and optimizes [PostgreSQL](@/glossary/postgresql.md) database performance across all platform applications, ensuring that query execution times, connection pool utilization, and storage efficiency meet production-grade requirements. With a 90-app umbrella architecture generating diverse query patterns, continuous performance monitoring is essential to prevent database bottlenecks from degrading platform responsiveness.
 
-Database performance in the Prismatic ecosystem involves more than simple query optimization. The specialist manages ETS caching strategies that reduce database load, Ecto query plan analysis that identifies N+1 query patterns, connection pool sizing that balances throughput against resource consumption, and index management that keeps query performance optimal as data volumes grow. Every optimization recommendation is backed by EXPLAIN ANALYZE evidence and measured before-and-after benchmarks.
+Database performance in the Prismatic ecosystem involves more than simple query optimization. The specialist manages [ETS](@/glossary/ets.md) caching strategies that reduce database load, [Ecto](@/glossary/ecto.md) query plan analysis that identifies N+1 query patterns, connection pool sizing that balances throughput against resource consumption, and index management that keeps query performance optimal as data volumes grow. Every optimization recommendation is backed by EXPLAIN ANALYZE evidence and measured before-and-after benchmarks.
 
 ## Operational Domain
 
-The agent operates at the data access layer, monitoring all PostgreSQL interactions from Ecto queries through connection pooling to physical storage I/O. It interfaces with application telemetry to correlate query performance with application-level latency, identifying which database operations contribute most to user-visible response times. The specialist also monitors TimescaleDB hypertable performance for time-series data workloads.
+The agent operates at the data access layer, monitoring all PostgreSQL interactions from Ecto queries through [connection pooling](@/glossary/connection-pooling.md) to physical storage I/O. It interfaces with application [telemetry](@/glossary/telemetry.md) to correlate query performance with application-level latency, identifying which database operations contribute most to user-visible response times. The specialist also monitors [TimescaleDB](@/glossary/timescaledb.md) hypertable performance for time-series data workloads.
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The agent operates at the data access layer, monitoring all PostgreSQL interacti
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to mandate query optimization, require index changes, and block deployments that introduce known performance regressions.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to mandate query optimization, require index changes, and block deployments that introduce known performance regressions.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates at the data access layer, monitoring all PostgreSQL interacti
 
 ## Enforcement
 
-The Database Performance Specialist operates under the NO MERCY, NO DOUBTS doctrine. No query optimization is claimed without EXPLAIN ANALYZE evidence. No index is added without measured query improvement. Performance regressions detected in CI are blocking -- the responsible changes must be fixed before merge. Database operations exceeding SLA thresholds trigger immediate investigation with zero tolerance for unaddressed slow queries.
+The Database Performance Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No query optimization is claimed without EXPLAIN ANALYZE evidence. No index is added without measured query improvement. Performance regressions detected in CI are blocking -- the responsible changes must be fixed before merge. Database operations exceeding SLA thresholds trigger immediate investigation with zero tolerance for unaddressed slow queries.

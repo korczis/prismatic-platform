@@ -12,7 +12,7 @@ color = "red"
 
 ## Overview
 
-The BEAM (Bogdan/Bjorn's Erlang Abstract Machine) is the virtual machine that executes both Erlang and Elixir code. It is the critical infrastructure layer that gives the Prismatic Platform its exceptional concurrency, fault tolerance, and real-time capabilities. Unlike the JVM or V8, the BEAM was purpose-built for massive concurrency with soft real-time guarantees.
+The BEAM (Bogdan/Bjorn's Erlang Abstract Machine) is the virtual machine that executes both Erlang and [Elixir](@/glossary/elixir.md) code. It is the critical infrastructure layer that gives the Prismatic Platform its exceptional concurrency, [fault tolerance](@/glossary/fault-tolerance.md), and real-time capabilities. Unlike the JVM or V8, the BEAM was purpose-built for massive concurrency with soft real-time guarantees.
 
 The BEAM implements a preemptive scheduler that allocates CPU time fairly across all processes using reduction counting. Each BEAM process is extremely lightweight (~2KB initial heap) and fully isolated -- a crashing process cannot corrupt another process's memory. This isolation model is fundamental to the Prismatic Platform's architecture where 404+ agents operate independently.
 
@@ -23,9 +23,9 @@ The BEAM's garbage collection operates per-process, meaning GC pauses affect onl
 - **Per-Process GC**: Garbage collection isolated to individual processes, no global stop-the-world pauses
 - **Preemptive Scheduling**: Reduction-based fair scheduling across all processes
 - **SMP Support**: Symmetric multi-processing with one scheduler per CPU core
-- **Process Isolation**: Complete memory isolation between processes
-- **Distribution Protocol**: Native clustering with transparent inter-node communication
-- **JIT Compilation**: Just-in-time compilation for improved performance (OTP 24+)
+- **[Process Isolation](@/glossary/process-isolation.md)**: Complete memory isolation between processes
+- **Distribution [Protocol](@/glossary/protocol.md)**: Native clustering with transparent inter-node communication
+- **JIT Compilation**: Just-in-time compilation for improved performance ([OTP](@/glossary/otp.md) 24+)
 - **NIFs**: Native Implemented Functions for performance-critical operations
 
 ## Platform Integration

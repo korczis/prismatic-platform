@@ -25,11 +25,11 @@ Chainalysis offers three primary products: **Reactor** for investigation (visual
 | Data Type | Description |
 |-----------|-------------|
 | **Entity Attribution** | Address-to-entity mapping (exchanges, darknet, ransomware, etc.) |
-| **Risk Scores** | Address and transaction risk ratings (low, medium, high, severe) |
+| **[Risk Score](@/glossary/risk-score.md)s** | Address and transaction risk ratings (low, medium, high, severe) |
 | **Cluster Analysis** | Address clustering identifying wallets controlled by same entity |
 | **Transaction Flows** | Visual fund flow tracing across hops and chains |
-| **Sanctions Screening** | Real-time screening against OFAC, EU, and other sanctions lists |
-| **DeFi Interactions** | Protocol-level tracking (Uniswap, Aave, Tornado Cash, etc.) |
+| **[Sanctions Screening](@/glossary/sanctions-screening.md)** | Real-time screening against OFAC, EU, and other sanctions lists |
+| **DeFi Interactions** | [Protocol](@/glossary/protocol.md)-level tracking (Uniswap, Aave, Tornado Cash, etc.) |
 | **Cross-Chain** | Tracing across bridge transactions (BTC to ETH, L2 bridges) |
 | **Historical Data** | Full historical coverage since each blockchain's genesis |
 
@@ -183,4 +183,4 @@ API key and secret required. Enterprise onboarding process with compliance revie
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency compliance in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency compliance in [security rating](@/glossary/security-rating.md)s

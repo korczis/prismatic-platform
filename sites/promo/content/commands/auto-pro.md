@@ -15,7 +15,7 @@ usage = "medium"
 
 **/auto-pro** is a experimental command in the **Orchestration** category of the Prismatic Platform. Steroids edition with genetic optimization, swarm intelligence and quantum decisions
 
-This command operates under the **COSMIC+** authority level and is executed by the `archer-supreme` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+This command operates under the **COSMIC+** authority level and is executed by the `archer-supreme` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard.
 
 ## Usage
 
@@ -39,14 +39,14 @@ This command integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Executed by `archer-supreme` agent |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `archer-supreme` agent |
 | AIAD Registry | Command specification and discovery |
-| Quality Gates | Pre/post execution quality validation |
-| Telemetry | Command execution metrics and event tracking |
+| [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution quality validation |
+| [Telemetry](@/glossary/telemetry.md) | Command execution [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Doctrine Compliance
 
-All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations
 - **NO DOUBTS**: Full investigation before action, evidence-based results
@@ -55,7 +55,7 @@ All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
 
 - [/orchestrate](@/commands/orchestrate.md) - Revolutionary AI-powered task orchestration with 10x development efficiency
 - [/auto](@/commands/auto.md) - Intelligent autonomous evolution engine for zero-human-intervention improvements
-- [/auto-ultimate](@/commands/auto-ultimate.md) - Maximum intelligence fusion combining MENDEL, MYCELIALIZE and AXON/EXLA neural computing
+- [/auto-ultimate](@/commands/auto-ultimate.md) - Maximum [intelligence fusion](@/glossary/intelligence-fusion.md) combining MENDEL, MYCELIALIZE and AXON/EXLA neural computing
 - [/code](@/commands/code.md) - Core coding implementation and feature development
-- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory regression tests
+- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee

@@ -12,11 +12,11 @@ status = "Development"
 
 ## Overview
 
-Prismatic Storage DuckDB implements the platform's storage adapter protocol using [DuckDB](@/glossary/duckdb.md), an embedded analytical database optimized for columnar storage and vectorized query execution. It serves analytical workloads such as log analysis, time-series aggregation, OSINT data exploration, and large-scale security metric computation -- use cases where the columnar layout and parallel query engine deliver orders-of-magnitude performance improvements over row-oriented databases.
+[Prismatic Storage](@/glossary/prismatic-storage.md) [DuckDB](@/glossary/duckdb.md) implements the platform's storage adapter [protocol](@/glossary/protocol.md) using [DuckDB](@/glossary/duckdb.md), an embedded analytical database optimized for columnar storage and vectorized query execution. It serves analytical workloads such as log analysis, time-series aggregation, [OSINT](@/glossary/osint.md) data exploration, and large-scale security metric computation -- use cases where the columnar layout and parallel query engine deliver orders-of-magnitude performance improvements over row-oriented databases.
 
 DuckDB fills a specific niche in the platform's storage architecture. Datasets that are too large for in-memory [ETS](@/glossary/ets.md) processing but do not warrant the operational overhead of a dedicated [PostgreSQL](@/glossary/postgresql.md) instance can be served efficiently by DuckDB's embedded engine. The adapter supports zero-copy integration with Parquet and CSV files, enabling direct analytical queries over data exports from other platform components without requiring explicit import steps.
 
-The adapter implements the same storage behaviour defined in [Prismatic Storage Core](@/apps/prismatic-storage-core.md), making it interchangeable with other storage backends through the platform's adapter pattern. Applications can switch between ETS, Ecto/PostgreSQL, and DuckDB storage by changing a configuration value, without modifying business logic.
+The adapter implements the same storage [behaviour](@/glossary/behaviour.md) defined in [Prismatic Storage Core](@/apps/prismatic-storage-core.md), making it interchangeable with other storage backends through the platform's [adapter pattern](@/glossary/adapter-pattern.md). Applications can switch between ETS, [Ecto](@/glossary/ecto.md)/PostgreSQL, and DuckDB storage by changing a configuration value, without modifying business logic.
 
 ## Architecture
 
@@ -43,12 +43,12 @@ The adapter uses NIF bindings to the DuckDB C library, with query execution mana
 ### Query Capabilities
 - Full SQL support including window functions and CTEs
 - JSON extraction with path queries for semi-structured data
-- Regular expression operations for pattern matching in text fields
+- Regular expression operations for [pattern matching](@/glossary/pattern-matching.md) in text fields
 - Pivot and unpivot operations for flexible data reshaping
 
 ### Data Integration
 - Direct Parquet file querying without import overhead
-- CSV import with automatic type inference and schema detection
+- CSV import with automatic type [inference](@/glossary/inference.md) and schema detection
 - PostgreSQL foreign data wrapper for cross-database queries
 - Arrow interchange format for interoperability with Python analytics tools
 

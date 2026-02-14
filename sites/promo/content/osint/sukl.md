@@ -16,7 +16,7 @@ capabilities = ["Drug Registry Search", "Pharmacy Lookup", "Clinical Trial Regis
 
 SUKL (Statni ustav pro kontrolu leciv) is the Czech Republic's pharmaceutical regulatory authority, operating under Act No. 378/2007 Coll. (on Pharmaceuticals). SUKL maintains comprehensive registries of all authorized medicinal products, licensed pharmacies, clinical trials, pharmaceutical distributors, and adverse drug events in the Czech Republic. As the national competent authority under EU pharmaceutical legislation, SUKL data integrates with the European Medicines Agency (EMA) databases.
 
-For OSINT purposes, SUKL provides essential intelligence for healthcare sector analysis, pharmaceutical company profiling, clinical trial tracking, and supply chain verification. The pharmacy and distributor registries enable verification of licensed entities in the pharmaceutical supply chain, while the drug registry reveals product portfolios and market authorization status.
+For [OSINT](@/glossary/osint.md) purposes, SUKL provides essential intelligence for healthcare sector analysis, pharmaceutical company profiling, clinical trial tracking, and supply chain verification. The pharmacy and distributor registries enable verification of licensed entities in the pharmaceutical supply chain, while the drug [registry](@/glossary/registry-otp.md) reveals product portfolios and market authorization status.
 
 ## Data Coverage
 
@@ -130,7 +130,7 @@ end
 - Verify pharmacy and distributor licensing
 - Ensure supply chain integrity for pharmaceutical products
 - Cross-reference with [ARES](@/osint/ares.md) and [RZP](@/osint/rzp.md) for entity verification
-- NIS2 healthcare sector compliance
+- [NIS2](@/glossary/nis2.md) healthcare sector compliance
 
 ### Healthcare Sector Analysis
 - Pharmacy density and coverage mapping
@@ -143,4 +143,4 @@ end
 - [RZP](@/osint/rzp.md) - Trade license verification for pharmacies
 - [Justice.cz](@/osint/justice-cz.md) - Corporate details of pharma companies
 - [CEDR](@/osint/cedr.md) - Healthcare sector subsidies
-- [EU Sanctions](@/osint/eu-sanctions.md) - Sanctions screening for pharma entities
+- [EU Sanctions](@/osint/eu-sanctions.md) - [Sanctions screening](@/glossary/sanctions-screening.md) for pharma entities

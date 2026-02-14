@@ -21,7 +21,7 @@ quality_score = 31
 
 compressor is an L4 authority agent operating within the **Documentation** domain of the Prismatic Platform. Multi-level document compression specialist with guaranteed ≥80% information retention and performance optimization.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -41,8 +41,8 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| AIAD Registry | Agent and command documentation indexing |
-| Prismatic Web | Documentation dashboard and viewer |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent and command documentation indexing |
+| [Prismatic Web](@/glossary/prismatic-web.md) | Documentation dashboard and viewer |
 | GitLab Wiki | External documentation synchronization |
 
 ## Related Agents

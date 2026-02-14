@@ -9,15 +9,15 @@ description = "Continuous real-time monitoring of platform health, quality metri
 
 ## Overview
 
-Real-Time Monitoring provides continuous observation of platform health, quality metrics, agent operations, and system performance. Built on Elixir/OTP telemetry, it enables immediate detection and response to any deviation from expected behavior.
+Real-Time Monitoring provides continuous observation of platform health, quality [metrics](@/glossary/metrics.md), agent operations, and system performance. Built on [Elixir](@/glossary/elixir.md)/[OTP](@/glossary/otp.md) [telemetry](@/glossary/telemetry.md), it enables immediate detection and response to any deviation from expected behavior.
 
 ## Monitoring Domains
 
 | Domain | Metrics | Frequency |
 |--------|---------|-----------|
-| **Quality Score** | Compilation, Credo, Dialyzer, tests | Continuous |
+| **Quality Score** | Compilation, [Credo](@/glossary/credo.md), [Dialyzer](@/glossary/dialyzer.md), tests | Continuous |
 | **Agent Health** | Operation count, success rate, latency | Per-operation |
-| **System Resources** | Memory, CPU, process count, ETS tables | Every 10s |
+| **System Resources** | Memory, CPU, process count, [ETS](@/glossary/ets.md) tables | Every 10s |
 | **Pipeline Status** | CI/CD stages, deployment health | Per-commit |
 | **Security Posture** | Color team signals, drift detection | Continuous |
 

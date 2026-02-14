@@ -12,11 +12,11 @@ status = "Production"
 
 ## Overview
 
-Prismatic Perimeter Core contains the business logic for [External Attack Surface Management](@/glossary/easm.md). It implements security rating algorithms, compliance assessment engines, and risk scoring models as pure computational modules, independent of any web interface or API layer. This separation enables the same scoring logic to serve the [LiveView dashboard](@/apps/prismatic-perimeter-web.md), the [REST API](@/apps/prismatic-api.md), and CLI tooling without duplication.
+[Prismatic Perimeter](@/glossary/prismatic-perimeter.md) Core contains the business logic for [External Attack Surface Management](@/glossary/easm.md). It implements [security rating](@/glossary/security-rating.md) algorithms, compliance assessment engines, and risk scoring models as pure computational modules, independent of any web interface or API layer. This separation enables the same scoring logic to serve the [LiveView dashboard](@/apps/prismatic-perimeter-web.md), the [REST API](@/apps/prismatic-api.md), and CLI tooling without duplication.
 
-The security rating engine evaluates entities across 12 security dimensions -- including TLS configuration, DNS security, email authentication, vulnerability exposure, and network hygiene -- to compute a composite grade from A (excellent) to F (critical risk) backed by a numeric score on a 300-900 scale. Each dimension produces an evidence-based sub-score with confidence weights aligned to the platform's [NABLA epistemic framework](@/glossary/nabla-infinity.md), ensuring that ratings reflect verified observations rather than assumptions.
+The security rating engine evaluates entities across 12 security dimensions -- including [TLS](@/glossary/tls.md) configuration, DNS security, email authentication, vulnerability exposure, and network hygiene -- to compute a composite grade from A (excellent) to F (critical risk) backed by a numeric score on a 300-900 scale. Each dimension produces an evidence-based sub-score with confidence weights aligned to the platform's [NABLA epistemic framework](@/glossary/nabla-infinity.md), ensuring that ratings reflect verified observations rather than assumptions.
 
-Compliance assessment engines implement full evaluation logic for the NIS2 Directive (EU 2022/2555) and ZKB 264/2025 Sb. (Czech Republic cybersecurity regulation). The framework is extensible, allowing new compliance standards to be added through configuration-driven rule definitions without code changes.
+Compliance assessment engines implement full evaluation logic for the [NIS2](@/glossary/nis2.md) Directive (EU 2022/2555) and [ZKB](@/glossary/zkb.md) 264/2025 Sb. (Czech Republic cybersecurity regulation). The framework is extensible, allowing new compliance standards to be added through configuration-driven rule definitions without code changes.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Evidence Collection → Evidence Store → Rating Engine → Grade + Score
   NIS2 Evaluator                        ZKB Evaluator
 ```
 
-All computation follows functional programming principles with pure functions at the core. Side effects (database writes, event emission) occur only at the boundary layer, making the rating algorithms fully testable and deterministic.
+All computation follows functional programming principles with [pure function](@/glossary/pure-function.md)s at the core. Side effects (database writes, event emission) occur only at the boundary layer, making the rating algorithms fully testable and deterministic.
 
 ## Key Features
 
@@ -51,7 +51,7 @@ All computation follows functional programming principles with pure functions at
 ### Risk Models
 - Evidence-weighted risk aggregation across all intelligence sources
 - Temporal risk trajectory analysis with configurable time windows
-- Confidence-adjusted risk scores integrated with NABLA axioms
+- Confidence-adjusted [risk score](@/glossary/risk-score.md)s integrated with [NABLA axioms](@/capabilities/nabla-axioms.md)
 - Multi-source evidence fusion with contradiction detection
 
 ## Usage
@@ -85,5 +85,5 @@ All computation follows functional programming principles with pure functions at
 ## Related Components
 
 - [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Primary evidence source for rating computation
-- [Prismatic Compliance](@/apps/prismatic-compliance.md) -- High-level compliance framework management
+- [Prismatic Compliance](@/apps/prismatic-compliance.md) -- High-level [compliance framework](@/glossary/compliance-framework.md) management
 - [Prismatic Detection Engine](@/apps/prismatic-detection-engine.md) -- Detection findings influence security rating adjustments

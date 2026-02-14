@@ -21,7 +21,7 @@ quality_score = 62
 
 The Czech Media Intelligence Monitor is an L3 strategic authority operating within the Czech domain of the Prismatic Platform. This agent conducts continuous monitoring and analysis of Czech-language media sources to extract intelligence relevant to investigations, compliance assessments, and due diligence operations. It processes content from Czech news outlets, online publications, social media platforms, and official government communications to identify signals related to entities, persons, and organizations under investigation.
 
-Media intelligence provides a critical supplement to structured registry data. While public registries (ARES, Justice.cz, ISIR) capture formal corporate events, Czech media coverage reveals informal signals: executive departures, regulatory investigations, financial difficulties, strategic partnerships, and reputation risks that may not yet appear in official records. The Czech Media Intelligence Monitor correlates media signals with registry data to build comprehensive intelligence pictures that capture both the formal and informal dimensions of entity behavior.
+Media intelligence provides a critical supplement to structured [registry](@/glossary/registry-otp.md) data. While public registries (ARES, Justice.cz, ISIR) capture formal corporate events, Czech media coverage reveals informal signals: executive departures, regulatory investigations, financial difficulties, strategic partnerships, and reputation risks that may not yet appear in official records. The Czech Media Intelligence Monitor correlates media signals with registry data to build comprehensive intelligence pictures that capture both the formal and informal dimensions of entity behavior.
 
 ## Operational Domain
 
@@ -38,7 +38,7 @@ The agent operates within the Czech intelligence domain, processing Czech-langua
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to issue media intelligence alerts, flag high-risk entity signals, and feed media findings into compliance assessments.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to issue media intelligence alerts, flag high-risk entity signals, and feed media findings into compliance assessments.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates within the Czech intelligence domain, processing Czech-langua
 
 ## Enforcement
 
-The Czech Media Intelligence Monitor operates under the NO MERCY, NO DOUBTS doctrine. All media intelligence must carry source attribution and timestamp provenance. Single-source media reports are flagged as unconfirmed per NABLA Signal Plurality requirements. Media findings that contradict registry data trigger contradiction preservation protocols for investigation rather than automatic dismissal.
+The Czech Media Intelligence Monitor operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. All media intelligence must carry source attribution and timestamp provenance. Single-source media reports are flagged as unconfirmed per NABLA [Signal Plurality](@/glossary/signal-plurality.md) requirements. Media findings that contradict registry data trigger [contradiction preservation](@/glossary/contradiction-preservation.md) protocols for investigation rather than automatic dismissal.

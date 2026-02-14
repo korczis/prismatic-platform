@@ -12,11 +12,11 @@ color = "orange"
 
 ## Overview
 
-Phoenix LiveView is the real-time UI technology that powers all Prismatic Platform dashboards. It enables rich, interactive user experiences by maintaining a persistent WebSocket connection between the server and browser, rendering HTML on the server and efficiently patching the DOM with minimal data transfer.
+[Phoenix](@/glossary/phoenix.md) [LiveView](@/glossary/liveview.md) is the real-time UI technology that powers all Prismatic Platform dashboards. It enables rich, interactive user experiences by maintaining a persistent [WebSocket](@/glossary/websocket.md) connection between the server and browser, rendering HTML on the server and efficiently patching the DOM with minimal data transfer.
 
-The Prismatic Platform uses LiveView extensively for its security monitoring dashboards, agent status displays, EASM (External Attack Surface Management) interfaces, and compliance assessment tools. LiveView eliminates the need for a separate JavaScript frontend framework while delivering real-time updates, form validation, and interactive data exploration.
+The Prismatic Platform uses LiveView extensively for its security monitoring dashboards, agent status displays, [EASM](@/glossary/easm.md) (External [Attack Surface](@/glossary/attack-surface.md) Management) interfaces, and compliance assessment tools. LiveView eliminates the need for a separate JavaScript frontend framework while delivering real-time updates, form validation, and interactive data exploration.
 
-LiveView's integration with Phoenix PubSub enables multi-user real-time collaboration features where changes made by one user are instantly visible to all connected users -- critical for the platform's team-based security operations.
+LiveView's integration with Phoenix [PubSub](@/glossary/pubsub.md) enables multi-user real-time collaboration features where changes made by one user are instantly visible to all connected users -- critical for the platform's team-based security operations.
 
 ## Key Features
 
@@ -68,7 +68,7 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 
 - [Phoenix Framework](@/technologies/phoenix.md) - The base web framework
 - [Phoenix PubSub](@/technologies/pubsub.md) - Real-time messaging backbone
-- [WebSockets](@/technologies/websockets.md) - Transport protocol
+- [WebSockets](@/technologies/websockets.md) - Transport [protocol](@/glossary/protocol.md)
 - [Alpine.js](@/technologies/alpinejs.md) - Client-side interactivity complement
 - [TailwindCSS](@/technologies/tailwindcss.md) - UI styling framework
 

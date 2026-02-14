@@ -17,13 +17,13 @@ capabilities = ["Regulated Entity Lookup", "License Verification", "Exchange Rat
 
 ## Overview
 
-CNB (Ceska narodni banka) is the central bank of the Czech Republic and the primary financial market supervisor. It maintains public registries of all regulated financial entities including banks, insurance companies, investment firms, payment institutions, electronic money issuers, and foreign exchange offices. CNB's ARAD database system also provides comprehensive economic and financial statistics.
+CNB (Ceska narodni banka) is the central bank of the Czech Republic and the primary financial market [supervisor](@/glossary/supervisor.md). It maintains public registries of all regulated financial entities including banks, insurance companies, investment firms, payment institutions, electronic money issuers, and foreign exchange offices. CNB's ARAD database system also provides comprehensive economic and financial statistics.
 
-For OSINT and compliance investigations, CNB registries are essential for verifying that financial entities hold valid licenses, identifying the scope of permitted activities, and checking supervisory actions or sanctions imposed on regulated entities.
+For [OSINT](@/glossary/osint.md) and compliance investigations, CNB registries are essential for verifying that financial entities hold valid licenses, identifying the scope of permitted activities, and checking supervisory actions or sanctions imposed on regulated entities.
 
 ## Key Features
 
-- Complete registry of all CNB-licensed financial entities
+- Complete [registry](@/glossary/registry-otp.md) of all CNB-licensed financial entities
 - License verification with scope of permitted activities
 - Historical supervisory decisions and enforcement actions
 - Daily exchange rates and comprehensive economic statistics
@@ -41,7 +41,7 @@ For OSINT and compliance investigations, CNB registries are essential for verify
 
 ## API Access
 
-CNB provides open data through multiple channels. The ARAD statistical database offers REST API access for exchange rates and economic data. Regulated entity registries are available through the web portal at `https://apl.cnb.cz/apljerrsdad/JERRS.WEB.STRED_SEZNAM.SEZNAM` and as downloadable datasets. No authentication is required for public data. Exchange rate API is freely available in XML and JSON formats.
+CNB provides open data through multiple channels. The ARAD statistical database offers [REST API](@/glossary/rest-api.md) access for exchange rates and economic data. Regulated entity registries are available through the web portal at `https://apl.cnb.cz/apljerrsdad/JERRS.WEB.STRED_SEZNAM.SEZNAM` and as downloadable datasets. No authentication is required for public data. Exchange rate API is freely available in XML and JSON formats.
 
 ## Use Cases
 

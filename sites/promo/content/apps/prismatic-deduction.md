@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic Deduction provides automated logical reasoning capabilities for deriving new conclusions from existing knowledge. It implements forward and backward chaining inference, rule-based deduction, and abductive reasoning to discover hidden relationships and generate hypotheses from OSINT data. In intelligence analysis, the most valuable insights are often not directly observed but rather deduced from the intersection of multiple data points -- Deduction automates this process at scale.
+Prismatic Deduction provides automated logical reasoning capabilities for deriving new conclusions from existing knowledge. It implements forward and backward chaining [inference](@/glossary/inference.md), rule-based deduction, and abductive reasoning to discover hidden relationships and generate hypotheses from [OSINT](@/glossary/osint.md) data. In intelligence analysis, the most valuable insights are often not directly observed but rather deduced from the intersection of multiple data points -- Deduction automates this process at scale.
 
 The module operates on a knowledge base of facts (observed data) and rules (domain expertise encoded as logical implications). Forward chaining proactively applies rules to known facts to discover everything that can be concluded, surfacing connections that analysts might miss. Backward chaining works in reverse, starting from a hypothesis and searching for supporting evidence. Abductive reasoning generates the most likely explanations for observed anomalies, producing ranked hypotheses that guide further investigation.
 
@@ -20,9 +20,9 @@ Every conclusion produced by Deduction carries a full explanation chain -- the s
 
 ## Architecture
 
-Deduction is built around three inference engines sharing a common knowledge base. The **Forward Chainer** is an event-driven GenServer that reacts to new facts arriving in the knowledge base, applying matching rules and asserting derived conclusions. The **Backward Chainer** accepts goal queries and searches the rule space using depth-first search with configurable depth limits and cycle detection. The **Abductive Reasoner** inverts the rule set, taking an observation and searching for fact combinations that would explain it via the existing rules.
+Deduction is built around three inference engines sharing a common knowledge base. The **Forward Chainer** is an event-driven [GenServer](@/glossary/genserver.md) that reacts to new facts arriving in the knowledge base, applying matching rules and asserting derived conclusions. The **Backward Chainer** accepts goal queries and searches the rule space using depth-first search with configurable depth limits and cycle detection. The **Abductive Reasoner** inverts the rule set, taking an observation and searching for fact combinations that would explain it via the existing rules.
 
-The knowledge base is stored in ETS for fast pattern matching, with persistent snapshots to PostgreSQL for durability. Rule definitions use an Elixir DSL that compiles to an internal representation compatible with the [Prismatic Logic Prolog](@/apps/prismatic-logic-prolog.md) engine for complex queries.
+The knowledge base is stored in [ETS](@/glossary/ets.md) for fast [pattern matching](@/glossary/pattern-matching.md), with persistent snapshots to [PostgreSQL](@/glossary/postgresql.md) for durability. Rule definitions use an [Elixir](@/glossary/elixir.md) DSL that compiles to an internal representation compatible with the [Prismatic Logic Prolog](@/apps/prismatic-logic-prolog.md) engine for complex queries.
 
 ## Key Features
 
@@ -39,8 +39,8 @@ The knowledge base is stored in ETS for fast pattern matching, with persistent s
 - Rule provenance tracking linking each rule to its author, version, and domain context
 
 ### Integration
-- [NABLA](@/glossary/nabla-infinity.md) axiom-compliant inference enforcing signal plurality and provenance on all conclusions
-- Knowledge graph traversal for premises using [KuzuDB](@/glossary/kuzudb.md) entity relationships as facts
+- [NABLA](@/glossary/nabla-infinity.md) axiom-compliant inference enforcing [signal plurality](@/glossary/signal-plurality.md) and provenance on all conclusions
+- [Knowledge graph](@/glossary/knowledge-graph.md) traversal for premises using [KuzuDB](@/glossary/kuzudb.md) entity relationships as facts
 - Confidence propagation through deduction chains with configurable attenuation per inference step
 - Prolog-compatible rule import from [Prismatic Logic Prolog](@/apps/prismatic-logic-prolog.md) knowledge bases
 

@@ -154,7 +154,7 @@ end
 - Cross-reference with [OFAC](/osint/ofac/) for comprehensive coverage
 
 ### Supply Chain Due Diligence
-- Vendor and supplier sanctions screening
+- Vendor and supplier [sanctions screening](@/glossary/sanctions-screening.md)
 - [NIS2](/apps/prismatic-compliance/) supply chain requirements
 - Third-party risk management
 

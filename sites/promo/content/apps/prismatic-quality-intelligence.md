@@ -12,11 +12,11 @@ status = "Production"
 
 ## Overview
 
-Prismatic Quality Intelligence monitors and manages code quality across the entire Prismatic Platform. It tracks quality metrics across 13 independent domains, detects technical debt accumulation, identifies anti-patterns, and drives continuous quality improvement through automated gates and evolution triggers. The module enforces the platform's target of a perfect 100/100 quality score -- a standard that has been achieved and maintained through disciplined automation.
+Prismatic Quality Intelligence monitors and manages code quality across the entire Prismatic Platform. It tracks quality [metrics](@/glossary/metrics.md) across 13 independent domains, detects technical debt accumulation, identifies anti-patterns, and drives continuous quality improvement through automated gates and evolution triggers. The module enforces the platform's target of a perfect 100/100 quality score -- a standard that has been achieved and maintained through disciplined automation.
 
 Quality Intelligence operates as the platform's immune system for code health. Every commit, every compilation, and every test run feeds data into the quality scoring engine, which computes a composite score from domain-specific assessments. When quality dips below configured thresholds, the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) triggers automatic remediation cycles. When quality holds steady, the evolution scanner proactively identifies improvement opportunities that would further strengthen the codebase.
 
-The system embodies the platform's NO MERCY doctrine: zero tolerance for incomplete implementations, untested code, or deferred quality debt. Every [Quality Debt Point](@/glossary/qdp.md) is tracked individually and targeted for elimination through automated healing cycles.
+The system embodies the platform's [NO MERCY](@/glossary/no-mercy.md) doctrine: zero tolerance for incomplete implementations, untested code, or deferred [quality debt](@/glossary/quality-debt.md). Every [Quality Debt Point](@/glossary/qdp.md) is tracked individually and targeted for elimination through automated healing cycles.
 
 ## Architecture
 
@@ -35,7 +35,7 @@ Quality data persists in [Quality DNA](@/glossary/quality-dna.md) files that pro
 
 ### Quality Metrics (13 Domains)
 - [Dialyzer](@/glossary/dialyzer.md) static analysis, [Credo](@/glossary/credo.md) style checks, compilation warnings
-- Typespec coverage, `@impl` annotation tracking, guard function usage
+- [Typespec](@/glossary/typespec.md) coverage, `@impl` annotation tracking, guard function usage
 - DateTime precision, memory safety, performance patterns
 - Dead code detection, unsafe map access, timing pattern validation
 - Composite quality score computation (0-100) with per-app breakdown
@@ -73,13 +73,13 @@ Quality data persists in [Quality DNA](@/glossary/quality-dna.md) files that pro
 
 ## Integration Points
 
-- **[Prismatic Tooling](@/apps/prismatic-tooling.md)** -- Mix tasks (`mix quality.gates`, `mix autoheal.cycle`) powered by Quality Intelligence
+- **[Prismatic Tooling](@/apps/prismatic-tooling.md)** -- [Mix task](@/glossary/mix-task.md)s (`mix quality.gates`, `mix autoheal.cycle`) powered by Quality Intelligence
 - **[Prismatic Safety](@/apps/prismatic-safety.md)** -- Quality floor enforcement as a safety constraint
 - **[Prismatic Telemetry](@/apps/prismatic-telemetry.md)** -- Quality metrics emitted as telemetry events
 - **[Prismatic Claude](@/apps/prismatic-claude.md)** -- Session lifecycle hooks trigger quality checks automatically
 
 ## Related Components
 
-- [Prismatic Credo](@/apps/prismatic-credo.md) -- Custom Credo checks specific to platform conventions
+- [Prismatic Credo](@/apps/prismatic-credo.md) -- Custom [Credo](@/glossary/credo.md) checks specific to platform conventions
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Test infrastructure feeding coverage data to quality scoring
 - [Prismatic Traits](@/apps/prismatic-traits.md) -- Conceptual parallel: trait-based profiling applied to code quality

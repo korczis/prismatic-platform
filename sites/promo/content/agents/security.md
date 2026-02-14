@@ -11,15 +11,15 @@ description = "External attack surface management and compliance"
 
 ## Overview
 
-Security Operations agents handle defensive security, compliance assessment, and external attack surface management. These agents integrate with the Color-Team framework for adversarial-defensive synthesis.
+Security Operations agents handle defensive security, compliance assessment, and external [attack surface](@/glossary/attack-surface.md) management. These agents integrate with the Color-Team framework for adversarial-defensive synthesis.
 
 ## Agent Roster
 
 | Agent | Level | Role | Specialization |
 |-------|-------|------|----------------|
-| **perimeter-scanner** | L3 | EASM | External attack surface discovery |
-| **compliance-auditor** | L3 | Compliance | NIS2, ZKB, GDPR assessment |
-| **vulnerability-analyst** | L3 | Vuln Assessment | CVE correlation, risk scoring |
+| **perimeter-scanner** | L3 | [EASM](@/glossary/easm.md) | External attack surface discovery |
+| **compliance-auditor** | L3 | Compliance | [NIS2](@/glossary/nis2.md), [ZKB](@/glossary/zkb.md), [GDPR](@/glossary/gdpr.md) assessment |
+| **vulnerability-analyst** | L3 | Vuln Assessment | [CVE](@/glossary/cve.md) correlation, risk scoring |
 | **cer-vetter** | L2 | Supplier Risk | CER/NIS2 supplier vetting |
 | **security-rater** | L2 | Scoring | A-F security grade calculation |
 
@@ -27,15 +27,15 @@ Security Operations agents handle defensive security, compliance assessment, and
 
 ### External Attack Surface Management (EASM)
 
-Prismatic Perimeter provides comprehensive EASM capabilities:
+[Prismatic Perimeter](@/glossary/prismatic-perimeter.md) provides comprehensive EASM capabilities:
 
 | Component | Function | Output |
 |-----------|----------|--------|
 | **Asset Discovery** | Enumerate domains, subdomains, IPs | Full asset inventory |
-| **Certificate Analysis** | SSL/TLS certificate validation | Expiry alerts, misconfigs |
+| **Certificate Analysis** | SSL/[TLS](@/glossary/tls.md) certificate validation | Expiry alerts, misconfigs |
 | **Service Detection** | Port scanning, service fingerprinting | Service inventory |
 | **Vulnerability Scanning** | CVE detection, misconfig finding | Risk-prioritized vulns |
-| **Security Rating** | Aggregate scoring (A-F) | Comparable industry benchmark |
+| **[Security Rating](@/glossary/security-rating.md)** | Aggregate scoring (A-F) | Comparable industry benchmark |
 
 ### Security Rating Methodology
 
@@ -65,12 +65,12 @@ Grade Mapping:
 | **NIS2** | EU | Critical infrastructure security |
 | **ZKB 264/2025** | Czech Republic | Cybersecurity obligations |
 | **GDPR** | EU | Data protection & privacy |
-| **ISO 27001** | International | ISMS certification |
+| **[ISO 27001](@/glossary/iso-27001.md)** | International | ISMS certification |
 
 ## Integration Points
 
-- **Color Teams**: Blue Team defensive posture feeds
-- **Perimeter Dashboard**: LiveView real-time monitoring
+- **[Color Teams](@/glossary/color-teams.md)**: [Blue Team](@/glossary/blue-team.md) defensive posture feeds
+- **Perimeter Dashboard**: [LiveView](@/glossary/liveview.md) [real-time monitoring](@/capabilities/real-time-monitoring.md)
 - **Alert System**: Automated notification on rating changes
 - **Report Generation**: Compliance documentation
 

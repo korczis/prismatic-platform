@@ -21,7 +21,7 @@ quality_score = 42
 
 ir-validator is an L3 authority agent operating within the **Quality** domain of the Prismatic Platform. Comprehensive validation and verification of Information Retrieval (IR) workflows with DAG analysis and type safety enforcement.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,12 +41,12 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Quality Gates | Static analysis and compilation enforcement |
-| Prismatic Safety | Quality floor guardian and evolution tracking |
-| GitLab CI/CD | Automated quality pipeline execution |
+| [Quality Gates](@/glossary/quality-gates.md) | Static analysis and compilation enforcement |
+| Prismatic Safety | [Quality floor guardian](@/glossary/quality-floor-guardian.md) and evolution tracking |
+| [GitLab CI](@/glossary/gitlab-ci.md)/CD | Automated quality pipeline execution |
 
 ## Related Agents
 
-- [**cascade-quality-specialist**](@/agents/cascade-quality-specialist.md) (L3) - Systematic CASCADE elimination specialist preventing quality debt through...
+- [**cascade-quality-specialist**](@/agents/cascade-quality-specialist.md) (L3) - Systematic CASCADE elimination specialist preventing [quality debt](@/glossary/quality-debt.md) through...
 - [**documentation-verifier**](@/agents/documentation-verifier.md) (L3) - Code-comment consistency checking, return type documentation verification,...
 - [**hbfs-quality-evolution**](@/agents/hbfs-quality-evolution.md) (L3) - Drives continuous quality evolution through HBFS (Harder, Better, Faster,...

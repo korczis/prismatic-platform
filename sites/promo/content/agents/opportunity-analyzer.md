@@ -25,7 +25,7 @@ Built on the [AIAD](@/glossary/aiad.md) standard, the opportunity-analyzer appli
 
 ## Operational Domain
 
-The opportunity analysis domain covers lead qualification, market sizing, competitive analysis, technical feasibility assessment, and deal scoring across business development workflows. The agent maintains qualification criteria matrices that adapt to different market segments and engagement types. Opportunity scoring models incorporate both quantitative metrics (market size, win probability, resource cost) and qualitative indicators (strategic fit, relationship strength, reference potential).
+The opportunity analysis domain covers lead qualification, market sizing, competitive analysis, technical feasibility assessment, and deal scoring across business development workflows. The agent maintains qualification criteria matrices that adapt to different market segments and engagement types. Opportunity scoring models incorporate both quantitative [metrics](@/glossary/metrics.md) (market size, win probability, resource cost) and qualitative indicators (strategic fit, relationship strength, reference potential).
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The opportunity analysis domain covers lead qualification, market sizing, compet
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution authority for opportunity analysis and qualification workflows.
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md) authority for opportunity analysis and qualification workflows.
 
 ## Command Interface
 

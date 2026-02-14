@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The Cross-Pollination Specialist operates as an L3 strategic command agent within the Cross Pollination domain of the Prismatic Platform. This agent implements biological-inspired knowledge transfer mechanisms that enable successful patterns discovered in one domain to propagate and enhance other domains throughout the ecosystem. Drawing from the mycelial network architecture, the specialist identifies high-fitness patterns and facilitates their adaptation to new contexts.
+The Cross-Pollination Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Cross Pollination domain of the Prismatic Platform. This agent implements biological-inspired knowledge transfer mechanisms that enable successful patterns discovered in one domain to propagate and enhance other domains throughout the ecosystem. Drawing from the [mycelial network](@/glossary/mycelial-network.md) architecture, the specialist identifies high-fitness patterns and facilitates their adaptation to new contexts.
 
 Pattern sharing in large-scale agent ecosystems requires more than simple copying. The Cross-Pollination Specialist evaluates each candidate pattern for contextual compatibility, adapts its implementation to the target domain's constraints, and monitors the transplanted pattern's fitness in its new environment. This approach mirrors natural pollination where genetic material is transferred between organisms, resulting in hybrid vigor that strengthens the overall ecosystem.
 
@@ -29,7 +29,7 @@ The Cross Pollination domain bridges all other operational domains within the pl
 
 ## Key Capabilities
 
-- **Pattern fitness evaluation** using genetic algorithm metrics to identify high-performing implementations worthy of cross-domain propagation
+- **Pattern fitness evaluation** using genetic algorithm [metrics](@/glossary/metrics.md) to identify high-performing implementations worthy of cross-domain propagation
 - **Contextual adaptation** that transforms domain-specific patterns into generalized forms suitable for transplantation while preserving their core effectiveness
 - **Mycelial network integration** leveraging the platform's biological-inspired communication substrate for asynchronous pattern distribution across domain boundaries
 - **Propagation monitoring** with continuous fitness tracking of transplanted patterns to detect adaptation failures or regression in the target domain
@@ -49,4 +49,4 @@ The Cross Pollination domain bridges all other operational domains within the pl
 
 ## Enforcement
 
-Cross-pollination operations are governed by the NO MERCY, NO DOUBTS doctrine. No pattern is propagated without evidence of fitness in its origin domain. Failed transplantation attempts trigger immediate rollback and post-mortem analysis. The NABLA Contradiction Preservation axiom ensures that conflicting pattern implementations are maintained and studied rather than prematurely resolved.
+Cross-pollination operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No pattern is propagated without evidence of fitness in its origin domain. Failed transplantation attempts trigger immediate rollback and post-mortem analysis. The NABLA [Contradiction Preservation](@/glossary/contradiction-preservation.md) axiom ensures that conflicting pattern implementations are maintained and studied rather than prematurely resolved.

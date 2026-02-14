@@ -12,11 +12,11 @@ color = "green"
 
 ## Overview
 
-OpenAI's GPT models serve as an alternative cloud AI provider in the Prismatic Platform, complementing the primary [Claude](@/technologies/claude.md) integration and local [Ollama](@/technologies/ollama.md) inference. The platform uses OpenAI primarily for embedding generation (text-embedding-3), classification tasks, and as a fallback provider when specialized model capabilities are needed.
+OpenAI's GPT models serve as an alternative cloud AI provider in the Prismatic Platform, complementing the primary [Claude](@/technologies/claude.md) integration and local [Ollama](@/technologies/ollama.md) [inference](@/glossary/inference.md). The platform uses OpenAI primarily for [embedding](@/glossary/embedding.md) generation (text-embedding-3), classification tasks, and as a fallback provider when specialized model capabilities are needed.
 
 The Prismatic Platform's multi-provider AI architecture ensures resilience -- if one provider is unavailable, the system automatically routes to alternatives. OpenAI's embedding models are particularly valuable for the platform's semantic search capabilities, generating vector representations of intelligence documents, agent descriptions, and security findings for similarity-based retrieval via [Meilisearch](@/technologies/meilisearch.md).
 
-OpenAI integration follows the same provider abstraction used for Claude and Ollama, allowing seamless switching between providers based on task requirements, cost optimization, and availability. The `PrismaticClaude.Providers` module defines a common behaviour that all providers implement, making the AI layer genuinely provider-agnostic at the application level.
+OpenAI integration follows the same provider abstraction used for Claude and Ollama, allowing seamless switching between providers based on task requirements, cost optimization, and availability. The `PrismaticClaude.Providers` module defines a common [behaviour](@/glossary/behaviour.md) that all providers implement, making the AI layer genuinely provider-agnostic at the application level.
 
 ## Key Features
 
@@ -25,7 +25,7 @@ OpenAI integration follows the same provider abstraction used for Claude and Oll
 - **Function Calling**: Structured output through tool definitions, enabling agents to invoke platform functions
 - **JSON Mode**: Guaranteed valid JSON output for automated pipeline integrations
 - **Streaming**: Token-by-token response streaming for real-time display in [LiveView](@/technologies/phoenix-liveview.md) interfaces
-- **Fine-Tuning**: Custom model training on platform-specific datasets for domain-specialized classification
+- **[Fine-Tuning](@/glossary/fine-tuning.md)**: Custom model training on platform-specific datasets for domain-specialized classification
 - **Batch API**: Cost-efficient batch processing for large-scale document analysis
 
 ## Platform Integration

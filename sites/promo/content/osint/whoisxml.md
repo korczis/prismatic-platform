@@ -14,7 +14,7 @@ capabilities = ["WHOIS Lookup", "DNS Intelligence", "Reverse WHOIS", "Domain Ava
 
 ## Overview
 
-WhoisXML API provides enterprise-grade domain and IP intelligence through a comprehensive suite of APIs. It maintains one of the largest WHOIS databases globally, with historical records spanning over a decade. The platform aggregates WHOIS registration data, DNS records, IP geolocation, and subdomain intelligence into a unified API that powers security operations, brand protection, and investigative research.
+WhoisXML API provides enterprise-grade domain and IP intelligence through a comprehensive suite of APIs. It maintains one of the largest [WHOIS](@/glossary/whois.md) databases globally, with historical records spanning over a decade. The platform aggregates WHOIS registration data, DNS records, IP geolocation, and subdomain intelligence into a unified API that powers security operations, brand protection, and investigative research.
 
 ## Data Available
 
@@ -82,5 +82,5 @@ WhoisXML API provides enterprise-grade domain and IP intelligence through a comp
 - [SecurityTrails](/osint/securitytrails/) - DNS history and domain intelligence
 - [Censys](/osint/censys/) - Certificate-based domain discovery
 - [DNSDumpster](/osint/dnsdumpster/) - Free DNS reconnaissance
-- [crt.sh](/osint/crtsh/) - Certificate transparency logs
+- [crt.sh](/osint/crtsh/) - [Certificate transparency](@/glossary/certificate-transparency.md) logs
 - [Shodan](/osint/shodan/) - IP-level service discovery

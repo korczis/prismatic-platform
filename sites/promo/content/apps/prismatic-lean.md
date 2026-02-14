@@ -12,11 +12,11 @@ status = "Development"
 
 ## Overview
 
-Prismatic Lean provides a bridge between the Elixir platform and the [Lean 4](@/glossary/lean4.md) theorem prover, enabling formal mathematical verification of critical platform properties. It translates Elixir specifications into Lean 4 propositions, executes proof obligations, and integrates verification results into the platform's epistemic framework. This module serves as the formal necessity layer -- the third gate of the [Trinity Gate](@/glossary/trinity-gate.md) -- ensuring that critical claims are not merely consistent or logical but mathematically proven.
+Prismatic Lean provides a bridge between the [Elixir](@/glossary/elixir.md) platform and the [Lean 4](@/glossary/lean4.md) theorem prover, enabling formal mathematical verification of critical platform properties. It translates Elixir specifications into Lean 4 propositions, executes proof obligations, and integrates verification results into the platform's epistemic framework. This module serves as the formal necessity layer -- the third gate of the [Trinity Gate](@/glossary/trinity-gate.md) -- ensuring that critical claims are not merely consistent or logical but mathematically proven.
 
-The verification bridge addresses a fundamental challenge in complex systems: how to guarantee that security rating algorithms are monotonic, that compliance scoring never produces contradictory results, and that epistemic axioms hold under all conditions. While [property-based testing](@/glossary/property-based-testing.md) can demonstrate that properties hold for many random inputs, formal verification proves they hold for all possible inputs -- a qualitative difference in assurance level that matters for safety-critical decisions.
+The verification bridge addresses a fundamental challenge in complex systems: how to guarantee that [security rating](@/glossary/security-rating.md) algorithms are monotonic, that compliance scoring never produces contradictory results, and that epistemic axioms hold under all conditions. While [property-based testing](@/glossary/property-based-testing.md) can demonstrate that properties hold for many random inputs, [formal verification](@/glossary/formal-verification.md) proves they hold for all possible inputs -- a qualitative difference in assurance level that matters for safety-critical decisions.
 
-Prismatic Lean operates as part of the platform's QEVE (Quantitative Epistemic Verification Engine) alongside [Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md) for probabilistic analysis. Where Monte Carlo quantifies uncertainty through simulation, Lean provides certainty through mathematical proof.
+Prismatic Lean operates as part of the platform's [QEVE](@/glossary/qeve.md) (Quantitative Epistemic Verification Engine) alongside [Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md) for probabilistic analysis. Where Monte Carlo quantifies uncertainty through simulation, Lean provides certainty through mathematical proof.
 
 ## Architecture
 
@@ -49,10 +49,10 @@ The translator parses Elixir type specifications and behavioral contracts throug
 - Failed proof analysis with counterexample extraction for debugging
 
 ### Trinity Gate Integration
-- Layer 3 (Formal Necessity) verification provider for the epistemic pipeline
-- Modal logic verification for necessity and possibility claims
+- Layer 3 (Formal Necessity) verification provider for the [epistemic pipeline](@/glossary/epistemic-pipeline.md)
+- [Modal logic](@/glossary/modal-logic.md) verification for necessity and possibility claims
 - Formal proof artifacts stored as immutable audit evidence
-- Confidence scoring based on proof coverage and completeness
+- [Confidence scoring](@/glossary/confidence-scoring.md) based on proof coverage and completeness
 
 ## Usage
 

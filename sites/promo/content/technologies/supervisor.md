@@ -12,11 +12,11 @@ color = "blue"
 
 ## Overview
 
-The Supervisor behaviour is the fault-tolerance mechanism that ensures the Prismatic Platform's 404+ agents and services keep running even when individual components fail. Supervisors monitor child processes and automatically restart them according to configurable strategies when crashes occur, implementing the [BEAM VM](@/technologies/beam.md)'s "let it crash" philosophy.
+The Supervisor [behaviour](@/glossary/behaviour.md) is the fault-tolerance mechanism that ensures the Prismatic Platform's 404+ agents and services keep running even when individual components fail. Supervisors monitor child processes and automatically restart them according to configurable strategies when crashes occur, implementing the [BEAM VM](@/technologies/beam.md)'s "[let it crash](@/glossary/let-it-crash.md)" philosophy.
 
-The Prismatic Platform's supervision tree is hierarchical -- top-level supervisors manage application-level supervisors, which in turn manage domain-specific supervisors, which finally supervise individual [GenServer](@/technologies/genserver.md) processes. This tree structure isolates failures: a crash in one agent does not propagate to unrelated agents, and the supervision strategy determines whether siblings are restarted as well. The platform's `PrismaticSupervisor` application provides dependency-aware startup ordering and domain-based supervision grouping.
+The Prismatic Platform's [supervision tree](@/glossary/supervision-tree.md) is hierarchical -- top-level supervisors manage application-level supervisors, which in turn manage domain-specific supervisors, which finally supervise individual [GenServer](@/technologies/genserver.md) processes. This tree structure isolates failures: a crash in one agent does not propagate to unrelated agents, and the supervision strategy determines whether siblings are restarted as well. The platform's `PrismaticSupervisor` application provides dependency-aware startup ordering and domain-based supervision grouping.
 
-DynamicSupervisor extends this pattern for the platform's agent system, where agents are started and stopped dynamically based on operational needs. Each agent runs under its own supervision with automatic restart on failure, and the `PrismaticAgents.AgentSupervisor` tracks all active agents through an [ETS](@/technologies/ets.md)-backed registry.
+DynamicSupervisor extends this pattern for the platform's agent system, where agents are started and stopped dynamically based on operational needs. Each agent runs under its own supervision with automatic restart on failure, and the `PrismaticAgents.AgentSupervisor` tracks all active agents through an [ETS](@/technologies/ets.md)-backed [registry](@/glossary/registry-otp.md).
 
 ## Key Features
 
@@ -25,7 +25,7 @@ DynamicSupervisor extends this pattern for the platform's agent system, where ag
 - **Child Specs**: Declarative child process configuration with start functions, shutdown timeouts, and restart policies
 - **DynamicSupervisor**: On-demand child process management for runtime-spawned agents and workers
 - **Shutdown Ordering**: Graceful shutdown in reverse start order, ensuring dependent processes stop before their dependencies
-- **Automatic Recovery**: Self-healing without manual intervention -- the platform recovers from transient failures automatically
+- **Automatic Recovery**: [Self-healing](@/glossary/self-healing.md) without manual intervention -- the platform recovers from transient failures automatically
 
 ## Platform Integration
 

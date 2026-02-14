@@ -12,7 +12,7 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Core is the foundational module of the Prismatic Platform, defining core abstractions, shared protocols, base behaviors, and utility functions that every other application depends on. The module establishes the platform's type system through entity protocols for consistent data access, serialization protocols for storage adapter compatibility, validation protocols for data integrity, and comparison protocols for ordering. It provides platform-wide configuration management, structured error types following the `{:ok, result} | {:error, reason}` convention, cryptographic utilities (hashing, HMAC, encryption), string manipulation with Czech diacritics support, date/time handling with timezone awareness, and collection utilities. Prismatic Core has zero external dependencies beyond the Elixir standard library and OTP, ensuring it can be depended upon by every application in the umbrella without introducing transitive dependency conflicts.
+Prismatic Core is the foundational module of the Prismatic Platform, defining core abstractions, shared protocols, base behaviors, and utility functions that every other application depends on. The module establishes the platform's type system through entity protocols for consistent data access, serialization protocols for storage adapter compatibility, validation protocols for data integrity, and comparison protocols for ordering. It provides platform-wide configuration management, structured error types following the `{:ok, result} | {:error, reason}` convention, cryptographic utilities (hashing, HMAC, encryption), string manipulation with Czech diacritics support, date/time handling with timezone awareness, and collection utilities. Prismatic Core has zero external dependencies beyond the [Elixir](@/glossary/elixir.md) standard library and [OTP](@/glossary/otp.md), ensuring it can be depended upon by every application in the umbrella without introducing transitive dependency conflicts.
 
 ## 1. Introduction
 
@@ -25,7 +25,7 @@ Prismatic Core provides this shared foundation, ensuring all applications speak 
 ### 1.2 Design Goals
 
 1. **Zero external dependencies** -- Core depends only on Elixir and OTP, preventing transitive dependency conflicts.
-2. **Protocol-driven design** -- shared behaviors defined as Elixir protocols, enabling polymorphic dispatch.
+2. **[Protocol](@/glossary/protocol.md)-driven design** -- shared behaviors defined as Elixir protocols, enabling polymorphic dispatch.
 3. **Consistent error handling** -- structured error types with `{:ok, _} | {:error, _}` convention enforced platform-wide.
 4. **Czech language support** -- string utilities handle diacritics, ICO/DIC formats, and Czech date conventions.
 5. **Minimal surface area** -- only genuinely shared abstractions belong in Core; domain-specific logic stays in domain applications.
@@ -69,7 +69,7 @@ Every Prismatic Application
 
 ### 2.3 Process Topology
 
-Prismatic Core is a pure library application with no processes. All functions are stateless and thread-safe. No supervision tree, no GenServers, no ETS tables.
+Prismatic Core is a pure library application with no processes. All functions are stateless and thread-safe. No [supervision tree](@/glossary/supervision-tree.md), no GenServers, no [ETS](@/glossary/ets.md) tables.
 
 ### 2.4 Data Flow
 
@@ -79,9 +79,9 @@ Applications import Core modules and call functions directly. Protocol dispatch 
 
 ### 3.1 Key Algorithms
 
-**Czech Diacritics Normalization**. The string utility provides bidirectional conversion between accented Czech characters and their ASCII equivalents (e.g., "Praze" to "Praze", "Cesky Krumlov" to "Cesky Krumlov"), enabling fuzzy matching in entity resolution.
+**Czech Diacritics Normalization**. The string utility provides bidirectional conversion between accented Czech characters and their ASCII equivalents (e.g., "Praze" to "Praze", "Cesky Krumlov" to "Cesky Krumlov"), enabling fuzzy matching in [entity resolution](@/glossary/entity-resolution.md).
 
-**Structured Error Types**. All errors are represented as structs with a `type` atom, a human-readable `message`, and optional `details` map. This enables pattern matching on error types in consuming applications.
+**Structured Error Types**. All errors are represented as structs with a `type` atom, a human-readable `message`, and optional `details` map. This enables [pattern matching](@/glossary/pattern-matching.md) on error types in consuming applications.
 
 ### 3.2 Data Structures
 
@@ -176,7 +176,7 @@ None. All functionality is self-contained.
 
 ### 5.2 Scalability
 
-Pure functions with no shared state. Infinitely concurrent.
+[Pure function](@/glossary/pure-function.md)s with no shared state. Infinitely concurrent.
 
 ### 5.3 Resource Requirements
 
@@ -212,11 +212,11 @@ As a library, Core has no access control. Security is enforced by consuming appl
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release. No external dependencies or configuration required.
+Deploys as part of the umbrella [release](@/glossary/release.md). No external dependencies or configuration required.
 
 ### 8.2 Monitoring
 
-No telemetry (pure library). Monitoring is performed by consuming applications.
+No [telemetry](@/glossary/telemetry.md) (pure library). Monitoring is performed by consuming applications.
 
 ### 8.3 Troubleshooting
 

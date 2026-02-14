@@ -19,7 +19,7 @@ quality_score = 31
 
 ## Overview
 
-ui-flowbite-specialist is a L3 agent operating in the **development** domain of the Prismatic Platform. UI/UX enhancement using Flowbite components and TailwindCSS with strict design system adherence
+ui-[flowbite](@/glossary/flowbite.md)-specialist is a L3 agent operating in the **development** domain of the Prismatic Platform. UI/UX enhancement using Flowbite components and [TailwindCSS](@/glossary/tailwindcss.md) with strict design system adherence
 
 This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
 
@@ -32,15 +32,15 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, cont
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination
 
 ## Integration
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
 
 ## Related Agents
 

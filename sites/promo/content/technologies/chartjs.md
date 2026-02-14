@@ -12,9 +12,9 @@ color = "pink"
 
 ## Overview
 
-Chart.js is the primary data visualization library used in the Prismatic Platform for rendering charts, graphs, and visual analytics. It provides a comprehensive set of chart types -- bar, line, doughnut, radar, scatter, and more -- that power the platform's security dashboards, performance metrics, and intelligence analysis displays.
+Chart.js is the primary data visualization library used in the Prismatic Platform for rendering charts, graphs, and visual analytics. It provides a comprehensive set of chart types -- bar, line, doughnut, radar, scatter, and more -- that power the platform's security dashboards, performance [metrics](@/glossary/metrics.md), and intelligence analysis displays.
 
-The Prismatic Platform uses Chart.js for visualizing security rating distributions, agent activity timelines, OSINT source coverage breakdowns, compliance score comparisons, and real-time performance metrics. Chart.js's responsive design and animation capabilities create polished visualizations that update in real-time through [LiveView](@/technologies/phoenix-liveview.md) hooks -- when a security rating changes or a new agent comes online, the chart animates smoothly to reflect the updated data.
+The Prismatic Platform uses Chart.js for visualizing [security rating](@/glossary/security-rating.md) distributions, agent activity timelines, [OSINT](@/glossary/osint.md) source coverage breakdowns, compliance score comparisons, and real-time performance metrics. Chart.js's responsive design and animation capabilities create polished visualizations that update in real-time through [LiveView](@/technologies/phoenix-liveview.md) hooks -- when a security rating changes or a new agent comes online, the chart animates smoothly to reflect the updated data.
 
 Chart.js's dark mode compatibility and extensive customization options allow it to integrate seamlessly with the platform's [TailwindCSS](@/technologies/tailwindcss.md)-based design system, maintaining visual consistency across all dashboard views. Every chart uses the platform's standard color palette and typography, configured through a shared Chart.js defaults object.
 
@@ -126,7 +126,7 @@ Chart.defaults.plugins.legend.labels.usePointStyle = true;
 - **Use `update('active')` for smooth transitions** -- calling `update()` without a mode causes jarring full redraws
 - **Set `maintainAspectRatio: false`** and control sizing through the container element rather than chart options
 - **Use the platform color palette** -- maintain visual consistency by referencing shared color constants
-- **Debounce rapid updates** -- when PubSub events arrive faster than the animation duration, batch them to avoid visual stutter
+- **Debounce rapid updates** -- when [PubSub](@/glossary/pubsub.md) events arrive faster than the animation duration, batch them to avoid visual stutter
 
 ## Related Technologies
 

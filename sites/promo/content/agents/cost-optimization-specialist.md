@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Cost Optimization Specialist operates as an L3 strategic command agent within the Optimization domain of the Prismatic Platform. This agent systematically identifies and executes infrastructure cost reduction opportunities while maintaining or improving service quality. By analyzing resource utilization patterns, compute spend allocation, and operational overhead metrics, the specialist produces actionable optimization plans with quantified savings projections.
+The Cost Optimization Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Optimization domain of the Prismatic Platform. This agent systematically identifies and executes infrastructure cost reduction opportunities while maintaining or improving service quality. By analyzing resource utilization patterns, compute spend allocation, and operational overhead [metrics](@/glossary/metrics.md), the specialist produces actionable optimization plans with quantified savings projections.
 
-Infrastructure costs in a platform running 90 umbrella applications with continuous CI/CD pipelines, multiple database systems (PostgreSQL, ETS, Redis, Meilisearch, KuzuDB), and edge computing deployments (Fly.io) require constant optimization. The Cost Optimization Specialist monitors resource consumption telemetry, identifies underutilized resources, detects over-provisioned services, and recommends right-sizing adjustments. Every optimization recommendation includes a risk assessment and rollback plan.
+Infrastructure costs in a platform running 90 [umbrella application](@/glossary/umbrella-application.md)s with continuous CI/CD pipelines, multiple database systems ([PostgreSQL](@/glossary/postgresql.md), [ETS](@/glossary/ets.md), [Redis](@/glossary/redis.md), [Meilisearch](@/glossary/meilisearch.md), [KuzuDB](@/glossary/kuzudb.md)), and edge computing deployments ([Fly.io](@/glossary/fly-io.md)) require constant optimization. The Cost Optimization Specialist monitors resource consumption [telemetry](@/glossary/telemetry.md), identifies underutilized resources, detects over-provisioned services, and recommends right-sizing adjustments. Every optimization recommendation includes a risk assessment and rollback plan.
 
 ## Operational Domain
 
@@ -31,7 +31,7 @@ The Optimization domain focuses on extracting maximum value from platform infras
 
 - **Resource utilization analysis** monitoring CPU, memory, storage, and network consumption across all platform components to identify waste and over-provisioning
 - **Compute right-sizing** recommending instance type adjustments, scaling policy updates, and resource limit configurations based on actual utilization data
-- **API token budget optimization** tracking and reducing LLM token consumption across ChatGPT, Ollama, and OpenRouter integrations without degrading output quality
+- **API token budget optimization** tracking and reducing LLM token consumption across ChatGPT, [Ollama](@/glossary/ollama.md), and OpenRouter integrations without degrading output quality
 - **CI/CD cost reduction** identifying pipeline inefficiencies, parallelization opportunities, and caching strategies that reduce compute time and resource consumption
 - **Storage tiering** recommending data lifecycle policies that move infrequently accessed data to lower-cost storage tiers while maintaining access when needed
 - **Savings quantification** producing measurable before-and-after comparisons for every optimization action with documented methodology
@@ -49,4 +49,4 @@ The Optimization domain focuses on extracting maximum value from platform infras
 
 ## Enforcement
 
-Cost optimization operates under NO MERCY, NO DOUBTS doctrine. No optimization is proposed without quantified savings projections backed by telemetry data. No optimization is deployed without verified rollback capability. Cost reductions that degrade performance below established thresholds are rejected. The NABLA Evidence axioms require all savings claims to be measured, not estimated.
+Cost optimization operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No optimization is proposed without quantified savings projections backed by telemetry data. No optimization is deployed without verified rollback capability. Cost reductions that degrade performance below established thresholds are rejected. The NABLA Evidence axioms require all savings claims to be measured, not estimated.

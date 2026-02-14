@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic OSINT Czech Legal provides specialized adapters for Czech legal and regulatory intelligence sources. It integrates with court registries, insolvency databases, public procurement portals, and regulatory bodies to support legal due diligence, compliance monitoring, and risk assessment within the Czech Republic.
+Prismatic [OSINT](@/glossary/osint.md) Czech Legal provides specialized adapters for Czech legal and regulatory intelligence sources. It integrates with court registries, insolvency databases, public procurement portals, and regulatory bodies to support legal due diligence, compliance monitoring, and risk assessment within the Czech Republic.
 
 ## Key Features
 

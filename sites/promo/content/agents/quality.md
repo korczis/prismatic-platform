@@ -11,7 +11,7 @@ description = "Autonomous quality monitoring and self-healing"
 
 ## Overview
 
-Quality Assurance agents maintain the platform's 100/100 quality score through continuous monitoring, automated fixing, and self-evolution. The Quality Floor Guardian ensures no regression ever reaches production.
+Quality Assurance agents maintain the platform's 100/100 quality score through continuous monitoring, automated fixing, and self-evolution. The [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) ensures no regression ever reaches production.
 
 ## Agent Roster
 
@@ -21,7 +21,7 @@ Quality Assurance agents maintain the platform's 100/100 quality score through c
 | **cascade-eliminator** | L3 | Pattern Fixer | Systematic anti-pattern removal |
 | **evolution-engine** | L3 | Self-Evolution | Autonomous codebase improvement |
 | **test-architect** | L3 | Test Design | Comprehensive test generation |
-| **debt-hunter** | L2 | Tech Debt | Quality debt elimination |
+| **debt-hunter** | L2 | Tech Debt | [Quality debt](@/glossary/quality-debt.md) elimination |
 
 ## Key Capabilities
 
@@ -30,17 +30,17 @@ Quality Assurance agents maintain the platform's 100/100 quality score through c
 | Domain | Description | Status |
 |--------|-------------|--------|
 | **Compilation** | Zero warnings (--force) | 0 violations |
-| **Dialyzer** | Static type analysis | 0 violations |
-| **Credo** | Code style & patterns | 0 violations |
+| **[Dialyzer](@/glossary/dialyzer.md)** | Static type analysis | 0 violations |
+| **[Credo](@/glossary/credo.md)** | Code style & patterns | 0 violations |
 | **DateTime Precision** | Microsecond timestamps | 0 violations |
-| **Guard Functions** | Pattern matching hygiene | 0 violations |
+| **Guard Functions** | [Pattern matching](@/glossary/pattern-matching.md) hygiene | 0 violations |
 | **@impl Coverage** | Callback documentation | 709 callbacks |
 | **Memory Safety** | Bounded data structures | 0 violations |
 | **Performance** | O(1) pattern compliance | 0 violations |
-| **Regression Prevention** | Mandatory regression tests | 0 violations |
+| **Regression Prevention** | Mandatory [regression tests](@/capabilities/regression-tests.md) | 0 violations |
 | **Timing Patterns** | Process.sleep elimination | 0 violations |
 | **TODO Management** | TODO/FIXME removal | 0 violations |
-| **Typespec Coverage** | @spec documentation | 0 violations |
+| **[Typespec](@/glossary/typespec.md) Coverage** | @spec documentation | 0 violations |
 | **Unsafe Map Access** | Map.fetch/Map.get safety | 0 violations |
 
 ### CASCADE Pattern Elimination
@@ -76,9 +76,9 @@ Detection → Analysis → Generation → Verification → Application
 ## Integration Points
 
 - **Git Hooks**: Pre-commit quality enforcement
-- **CI/CD**: Pipeline quality gates
-- **AIAD**: Agent-level quality requirements
-- **Trinity Gate**: 3-layer verification
+- **CI/CD**: Pipeline [quality gates](@/glossary/quality-gates.md)
+- **[AIAD](@/glossary/aiad.md)**: Agent-level quality requirements
+- **[Trinity Gate](@/glossary/trinity-gate.md)**: 3-layer verification
 
 ## Commands
 
@@ -86,6 +86,6 @@ Detection → Analysis → Generation → Verification → Application
 |---------|-------------|-----------|
 | `/quality-gates` | Run all quality checks | L2+ |
 | `/evolve` | Trigger self-evolution cycle | L3 |
-| `/cascade` | Execute CASCADE pattern fix | L3 |
+| `/cascade` | Execute [CASCADE pattern](@/glossary/cascade-pattern.md) fix | L3 |
 | `/quality-enforce` | Systematic enforcement | L3 |
 | `/tech-debt` | Analyze technical debt | L2+ |

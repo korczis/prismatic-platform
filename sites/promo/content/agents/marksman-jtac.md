@@ -21,7 +21,7 @@ quality_score = 31
 
 The marksman-jtac agent operates as an L2 Tactical Operations authority within the Prismatic Platform's primary-producer domain, functioning as the precision targeting and Joint Terminal Attack Controller (JTAC) for coordinated multi-agent operations. Drawing from military JTAC doctrine adapted for software operations, this agent specializes in directing the precise application of platform resources to high-value targets -- whether those targets are critical bugs, performance bottlenecks, security vulnerabilities, or complex refactoring objectives that require coordinated multi-agent engagement.
 
-Built on the [AIAD](@/glossary/aiad.md) standard and operating within the [mycelial network](@/glossary/mycelial-network.md), the marksman-jtac serves as the tactical coordination layer between strategic command agents and specialist execution agents. The agent applies the [NO MERCY](@/glossary/no-mercy.md) doctrine to target engagement: once a target is designated and engagement authorized, operations proceed to complete resolution without half-measures. The [NO DOUBTS](@/glossary/no-doubts.md) principle governs target identification -- every target designation requires verified intelligence from at least two independent assessment sources.
+Built on the [AIAD](@/glossary/aiad.md) standard and operating within the [mycelial network](@/glossary/mycelial-network.md), the marksman-jtac serves as the tactical coordination layer between [strategic command](@/glossary/strategic-command.md) agents and specialist execution agents. The agent applies the [NO MERCY](@/glossary/no-mercy.md) doctrine to target engagement: once a target is designated and engagement authorized, operations proceed to complete resolution without half-measures. The [NO DOUBTS](@/glossary/no-doubts.md) principle governs target identification -- every target designation requires verified intelligence from at least two independent assessment sources.
 
 ## Operational Domain
 
@@ -31,14 +31,14 @@ The tactical coordination domain encompasses target identification, engagement p
 
 - **Precision target designation** -- Identifies and prioritizes high-value targets (bugs, vulnerabilities, bottlenecks) using intelligence from scanning and analysis agents, assigning engagement priority based on impact and urgency
 - **Multi-agent engagement coordination** -- Orchestrates concurrent operations across multiple specialist agents, managing timing dependencies, resource conflicts, and engagement sequencing for complex multi-phase operations
-- **Battle damage assessment** -- Verifies that targeted operations achieved their objectives through post-engagement validation, including regression test confirmation and quality gate re-evaluation
+- **Battle damage assessment** -- Verifies that targeted operations achieved their objectives through post-engagement validation, including [regression test](@/glossary/regression-test.md) confirmation and quality gate re-evaluation
 - **Terminal guidance** -- Provides real-time tactical direction to executing agents during complex operations, adjusting approach vectors based on emerging situational intelligence
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed targeting cycles triggered by platform intelligence signals
-- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for operation tracking, engagement timing metrics, and coordination efficiency analysis
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for operation tracking, engagement timing [metrics](@/glossary/metrics.md), and coordination efficiency analysis
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution authority with direct command over specialist agents during active engagements.
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md) authority with direct command over specialist agents during active engagements.
 
 ## Command Interface
 

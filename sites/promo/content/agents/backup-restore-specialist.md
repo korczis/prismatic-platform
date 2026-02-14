@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Backup Restore Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages comprehensive backup strategies and disaster recovery procedures for all platform data stores, ensuring that the system can recover from data loss, corruption, or catastrophic failure with minimal downtime and zero data loss within defined recovery point objectives (RPO). The specialist designs, implements, tests, and maintains backup pipelines that protect PostgreSQL databases, ETS state snapshots, configuration files, and AIAD agent specifications.
+The Backup Restore Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages comprehensive backup strategies and [disaster recovery](@/glossary/disaster-recovery.md) procedures for all platform data stores, ensuring that the system can recover from data loss, corruption, or catastrophic failure with minimal downtime and zero data loss within defined recovery point objectives (RPO). The specialist designs, implements, tests, and maintains backup pipelines that protect [PostgreSQL](@/glossary/postgresql.md) databases, [ETS](@/glossary/ets.md) state snapshots, configuration files, and [AIAD](@/glossary/aiad.md) agent specifications.
 
-Backup and disaster recovery are insurance against the worst-case scenario. The Backup Restore Specialist ensures that this insurance is always valid by scheduling regular backup verification, executing periodic recovery drills, and maintaining documented runbooks for every recovery scenario. In an intelligence platform handling compliance records and security assessments, the ability to demonstrate verified backup integrity is itself a compliance requirement under NIS2 and ZKB frameworks.
+Backup and disaster recovery are insurance against the worst-case scenario. The Backup Restore Specialist ensures that this insurance is always valid by scheduling regular backup verification, executing periodic recovery drills, and maintaining documented runbooks for every recovery scenario. In an intelligence platform handling compliance records and security assessments, the ability to demonstrate verified backup integrity is itself a compliance requirement under [NIS2](@/glossary/nis2.md) and [ZKB](@/glossary/zkb.md) frameworks.
 
 ## Operational Domain
 
@@ -38,7 +38,7 @@ The agent operates across all data persistence layers within the platform. For P
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to mandate backup policies, schedule recovery drills, and halt operations if backup integrity is compromised.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to mandate backup policies, schedule recovery drills, and halt operations if backup integrity is compromised.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates across all data persistence layers within the platform. For P
 
 ## Enforcement
 
-The Backup Restore Specialist operates under the NO MERCY, NO DOUBTS doctrine. Backup schedules are non-negotiable and must execute without gaps. Every backup must be integrity-verified before being considered valid. Recovery drills are mandatory and their results are documented as compliance evidence. A backup that has never been tested is not a backup -- it is a hope, and hope is not a strategy.
+The Backup Restore Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Backup schedules are non-negotiable and must execute without gaps. Every backup must be integrity-verified before being considered valid. Recovery drills are mandatory and their results are documented as compliance evidence. A backup that has never been tested is not a backup -- it is a hope, and hope is not a strategy.

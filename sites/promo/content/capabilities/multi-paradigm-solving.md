@@ -9,7 +9,7 @@ description = "Agent capability for applying multiple problem-solving paradigms 
 
 ## Overview
 
-Multi-Paradigm Problem Solving enables platform agents to apply multiple problem-solving paradigms to complex challenges. Agents combine functional programming patterns, logical reasoning, heuristic approaches, and formal verification methods to achieve optimal solutions.
+Multi-Paradigm Problem Solving enables platform agents to apply multiple problem-solving paradigms to complex challenges. Agents combine functional programming patterns, logical reasoning, heuristic approaches, and [formal verification](@/glossary/formal-verification.md) methods to achieve optimal solutions.
 
 ## Paradigms
 
@@ -18,9 +18,9 @@ Multi-Paradigm Problem Solving enables platform agents to apply multiple problem
 | Paradigm | Application | Agents |
 |----------|-------------|--------|
 | **Functional** | Pure transformations, immutable data flows | All L3+ agents |
-| **Logical** | Rule-based inference, constraint satisfaction | 3NL pipeline agents |
+| **Logical** | Rule-based [inference](@/glossary/inference.md), constraint satisfaction | [3NL](@/glossary/three-nl.md) pipeline agents |
 | **Heuristic** | Pattern-based optimization, evolutionary search | Evolution agents |
-| **Formal** | Lean4 proofs, property-based testing | White Team agents |
+| **Formal** | [Lean4](@/glossary/lean4.md) proofs, [property-based testing](@/glossary/property-based-testing.md) | [White Team](@/glossary/white-team.md) agents |
 | **Epistemic** | NABLA-based uncertainty reasoning | All epistemic agents |
 
 ### Selection Protocol

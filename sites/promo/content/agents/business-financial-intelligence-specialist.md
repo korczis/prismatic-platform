@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Business Financial Intelligence Specialist operates as an L3 strategic command agent within the Business domain of the Prismatic Platform. This agent provides comprehensive financial intelligence capabilities, analyzing corporate financial data, market trends, and business performance indicators to support due diligence investigations, compliance assessments, and strategic decision-making.
+The Business Financial Intelligence Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Business domain of the Prismatic Platform. This agent provides comprehensive financial intelligence capabilities, analyzing corporate financial data, market trends, and business performance indicators to support due diligence investigations, compliance assessments, and strategic decision-making.
 
-Financial intelligence in the Prismatic context extends beyond simple data retrieval. This agent correlates financial signals from public filings, registry data, market analysis sources, and OSINT providers to build multi-dimensional financial profiles of entities under investigation. By applying the NABLA epistemic framework, every financial assessment maintains explicit confidence scores, source provenance, and contradiction tracking, ensuring that financial intelligence products meet evidence-grade standards.
+Financial intelligence in the Prismatic context extends beyond simple data retrieval. This agent correlates financial signals from public filings, [registry](@/glossary/registry-otp.md) data, market analysis sources, and [OSINT](@/glossary/osint.md) providers to build multi-dimensional financial profiles of entities under investigation. By applying the NABLA epistemic framework, every financial assessment maintains explicit confidence scores, source provenance, and contradiction tracking, ensuring that financial intelligence products meet evidence-grade standards.
 
 ## Operational Domain
 
@@ -49,4 +49,4 @@ The Business domain encompasses corporate financial analysis, market intelligenc
 
 ## Enforcement
 
-All financial intelligence operations are governed by NO MERCY, NO DOUBTS doctrine. Financial assessments must be derived from verifiable data sources with explicit provenance. No financial claim is published without meeting NABLA Signal Plurality requirements from independent sources. The Trinity Gate validates that financial conclusions are structurally consistent, logically sound, and formally defensible before distribution to consuming agents.
+All financial intelligence operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Financial assessments must be derived from verifiable data sources with explicit provenance. No financial claim is published without meeting NABLA [Signal Plurality](@/glossary/signal-plurality.md) requirements from independent sources. The [Trinity Gate](@/glossary/trinity-gate.md) validates that financial conclusions are structurally consistent, logically sound, and formally defensible before distribution to consuming agents.

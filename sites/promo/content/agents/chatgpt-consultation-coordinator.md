@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The ChatGPT Consultation Coordinator operates as an L3 strategic command agent within the AI Consultation Workflows domain of the Prismatic Platform. This agent manages structured consultation workflows between platform agents and ChatGPT, ensuring that AI consultations follow defined protocols, produce actionable outcomes, and are properly integrated back into the platform's decision-making pipelines.
+The ChatGPT Consultation Coordinator operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the AI Consultation Workflows domain of the Prismatic Platform. This agent manages structured consultation workflows between platform agents and ChatGPT, ensuring that AI consultations follow defined protocols, produce actionable outcomes, and are properly integrated back into the platform's decision-making pipelines.
 
 Not every AI interaction is a simple question-answer exchange. Complex consultations require multi-turn dialogue, progressive context building, and structured output extraction. The ChatGPT Consultation Coordinator manages this complexity by defining consultation templates for different use cases, orchestrating multi-turn interactions with proper context accumulation, and validating that consultation outputs meet the platform's evidence standards before they influence downstream operations.
 
@@ -49,4 +49,4 @@ The AI Consultation Workflows domain defines structured approaches to leveraging
 
 ## Enforcement
 
-All consultation operations are governed by the NO MERCY, NO DOUBTS doctrine. No consultation result is accepted without validation against platform evidence standards. Consultations that produce ambiguous or contradictory outputs trigger NABLA Contradiction Preservation protocols for further investigation. Template effectiveness is continuously measured, and underperforming templates are retired and replaced.
+All consultation operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No consultation result is accepted without validation against platform evidence standards. Consultations that produce ambiguous or contradictory outputs trigger NABLA [Contradiction Preservation](@/glossary/contradiction-preservation.md) protocols for further investigation. Template effectiveness is continuously measured, and underperforming templates are retired and replaced.

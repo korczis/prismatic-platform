@@ -12,9 +12,9 @@ color = "cyan"
 
 ## Overview
 
-Alpine.js is the client-side reactive framework used in the Prismatic Platform for interactive UI behaviors that complement Phoenix LiveView's server-rendered approach. At just ~15KB, Alpine provides reactive data binding, event handling, and DOM manipulation through declarative HTML attributes -- no build step required.
+Alpine.js is the client-side reactive framework used in the Prismatic Platform for interactive UI behaviors that complement [Phoenix LiveView](@/glossary/phoenix-liveview.md)'s server-rendered approach. At just ~15KB, Alpine provides reactive data binding, event handling, and DOM manipulation through declarative HTML attributes -- no build step required.
 
-The Prismatic Platform uses Alpine.js for client-side-only interactions: search filtering, tab switching, dropdown menus, modal dialogs, and data table sorting. These interactions benefit from instant client-side response without a server round-trip, improving perceived performance for common UI operations. On the promotional site built with [Zola](@/technologies/zola.md), Alpine handles the entire registry filtering system, allowing visitors to search and filter through 404 agents, 211 commands, and 45 technologies entirely in the browser without any backend calls.
+The Prismatic Platform uses Alpine.js for client-side-only interactions: search filtering, tab switching, dropdown menus, modal dialogs, and data table sorting. These interactions benefit from instant client-side response without a server round-trip, improving perceived performance for common UI operations. On the promotional site built with [Zola](@/technologies/zola.md), Alpine handles the entire [registry](@/glossary/registry-otp.md) filtering system, allowing visitors to search and filter through 404 agents, 211 commands, and 45 technologies entirely in the browser without any backend calls.
 
 Alpine's `x-data`, `x-bind`, and `x-on` directives integrate cleanly with Zola's static site generation for the platform's documentation and promotional sites, while also working alongside LiveView in the main application. This dual-context usage means Alpine components are authored once and deployed across both static and dynamic contexts without modification.
 
@@ -30,7 +30,7 @@ Alpine's `x-data`, `x-bind`, and `x-on` directives integrate cleanly with Zola's
 
 ## Platform Integration
 
-Alpine.js powers client-side filtering and interactions across all list views on the promo site, including the agent registry, command catalog, and technology explorer pages.
+Alpine.js powers client-side filtering and interactions across all list views on the promo site, including the [agent registry](@/glossary/agent-registry.md), command catalog, and technology explorer pages.
 
 ```html
 <!-- Alpine.js powered search and filter for technology registry -->
@@ -97,4 +97,4 @@ The platform follows several conventions for Alpine.js usage to maintain consist
 ## Related Apps
 
 - [prismatic_web](@/apps/prismatic-web.md) - Client-side Alpine interactions in LiveView dashboards
-- [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Alpine-powered filter controls on the EASM dashboard
+- [prismatic_perimeter](@/apps/prismatic-perimeter.md) - Alpine-powered filter controls on the [EASM](@/glossary/easm.md) dashboard

@@ -19,7 +19,7 @@ capabilities = ["Subsidy Search", "Recipient Lookup", "Program Tracking", "EU Fu
 
 CEDR (Centralni evidence dotaci z rozpoctu) is the Czech Central Register of Subsidies operated by the Ministry of Finance. It records all subsidies, grants, and financial contributions provided from the Czech state budget, EU structural funds, and other public financial mechanisms. Since 2010, it has been the authoritative source for tracking how public funds flow from government programs to individual recipients.
 
-For OSINT and investigative analysis, CEDR reveals which companies and organizations receive public funding, the amounts involved, the programs they participate in, and whether funds were properly utilized. This data is critical for detecting subsidy fraud, mapping government-dependent entities, and performing financial due diligence.
+For [OSINT](@/glossary/osint.md) and investigative analysis, CEDR reveals which companies and organizations receive public funding, the amounts involved, the programs they participate in, and whether funds were properly utilized. This data is critical for detecting subsidy fraud, mapping government-dependent entities, and performing financial due diligence.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT and investigative analysis, CEDR reveals which companies and organizat
 
 ## API Access
 
-CEDR provides an open data portal at `https://cedropendata.mfcr.cz/` with REST API access to all subsidy records. Data is available in JSON and CSV formats. No authentication is required. The API supports filtering by recipient ICO, subsidy provider, program, date range, and amount thresholds. Bulk data exports are also available for offline analysis.
+CEDR provides an open data portal at `https://cedropendata.mfcr.cz/` with [REST API](@/glossary/rest-api.md) access to all subsidy records. Data is available in JSON and CSV formats. No authentication is required. The API supports filtering by recipient ICO, subsidy provider, program, date range, and amount thresholds. Bulk data exports are also available for offline analysis.
 
 ## Use Cases
 
@@ -57,8 +57,8 @@ Prismatic Platform integrates CEDR as a financial intelligence source in the Cze
 
 ## Related Sources
 
-- [Registr smluv](/osint/registr-smluv/) - Czech Contract Registry for public spending
+- [Registr smluv](/osint/registr-smluv/) - Czech Contract [Registry](@/glossary/registry-otp.md) for public spending
 - [Hlidac statu](/osint/hlidac-statu/) - Government watchdog aggregating subsidy analytics
 - [ARES](/osint/ares/) - Czech business registry for recipient identification
 - [Verejne zakazky](/osint/verejne-zakazky/) - Public procurement portal
-- [EU Sanctions](/osint/eu-sanctions/) - Sanctions screening for subsidy recipients
+- [EU Sanctions](/osint/eu-sanctions/) - [Sanctions screening](@/glossary/sanctions-screening.md) for subsidy recipients

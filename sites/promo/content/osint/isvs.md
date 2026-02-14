@@ -14,9 +14,9 @@ capabilities = ["IS Registry Search", "Operator Lookup", "System Classification"
 
 ## Overview
 
-ISVS (Informacni systemy verejne spravy) is the official registry of information systems operated by public administration entities in the Czech Republic, maintained under Act No. 365/2000 Coll. (on Public Administration Information Systems). Every government body operating an information system that processes citizen or business data must register it in ISVS, including system name, purpose, data categories processed, operating authority, and legal basis.
+ISVS (Informacni systemy verejne spravy) is the official [registry](@/glossary/registry-otp.md) of information systems operated by public administration entities in the Czech Republic, maintained under Act No. 365/2000 Coll. (on Public Administration Information Systems). Every government body operating an information system that processes citizen or business data must register it in ISVS, including system name, purpose, data categories processed, operating authority, and legal basis.
 
-For OSINT purposes, ISVS provides a unique intelligence layer: it maps the digital infrastructure of Czech public administration. Analysts can identify which systems exist, who operates them, what data they process, and how they interconnect. This is critical for understanding government data flows, identifying potential data sources for investigations, and assessing government digital maturity. For NIS2 purposes, ISVS reveals critical information infrastructure operated by essential government services.
+For [OSINT](@/glossary/osint.md) purposes, ISVS provides a unique intelligence layer: it maps the digital infrastructure of Czech public administration. Analysts can identify which systems exist, who operates them, what data they process, and how they interconnect. This is critical for understanding government data flows, identifying potential data sources for investigations, and assessing government digital maturity. For [NIS2](@/glossary/nis2.md) purposes, ISVS reveals critical information infrastructure operated by essential government services.
 
 ## Data Coverage
 

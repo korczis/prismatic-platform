@@ -12,9 +12,9 @@ color = "blue"
 
 ## Overview
 
-Docker provides containerization for the Prismatic Platform, ensuring consistent environments across development, testing, staging, and production. The platform uses multi-stage Docker builds to create minimal production images that include only the compiled BEAM release, significantly reducing attack surface and deployment size.
+Docker provides containerization for the Prismatic Platform, ensuring consistent environments across development, testing, staging, and production. The platform uses multi-stage Docker builds to create minimal production images that include only the compiled [BEAM](@/glossary/beam.md) [release](@/glossary/release.md), significantly reducing [attack surface](@/glossary/attack-surface.md) and deployment size.
 
-The Prismatic Platform's Docker configuration handles the complexity of building an Elixir umbrella application with 90 apps, native NIF dependencies (including [KuzuDB](@/technologies/kuzudb.md) bindings), and multiple service integrations. Multi-stage builds separate compilation (with dev tools, compilers, and build dependencies) from the final runtime image (Alpine Linux with only the BEAM runtime and system libraries), resulting in production images under 100MB despite the platform's scale.
+The Prismatic Platform's Docker configuration handles the complexity of building an [Elixir](@/glossary/elixir.md) [umbrella application](@/glossary/umbrella-application.md) with 90 apps, native NIF dependencies (including [KuzuDB](@/technologies/kuzudb.md) bindings), and multiple service integrations. Multi-stage builds separate compilation (with dev tools, compilers, and build dependencies) from the final runtime image (Alpine Linux with only the BEAM runtime and system libraries), resulting in production images under 100MB despite the platform's scale.
 
 Docker Compose orchestrates the platform's local development environment, spinning up [PostgreSQL](@/technologies/postgresql.md), [Redis](@/technologies/redis.md), [Meilisearch](@/technologies/meilisearch.md), KuzuDB, and [Ollama](@/technologies/ollama.md) alongside the Elixir application for a complete development stack that mirrors production. A single `docker compose up` gives any developer a fully operational platform instance.
 
@@ -157,5 +157,5 @@ priv/plts/
 ## Related Apps
 
 - All 90 Prismatic Platform applications are containerized in a single umbrella release
-- [prismatic_api](@/apps/prismatic-api.md) - API gateway exposed on port 4004
+- [prismatic_api](@/apps/prismatic-api.md) - [API gateway](@/glossary/api-gateway.md) exposed on port 4004
 - [prismatic_web](@/apps/prismatic-web.md) - Main web application exposed on port 4000

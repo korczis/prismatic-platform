@@ -87,7 +87,7 @@ Every belief traces back to its originating signals. No orphan beliefs allowed.
 |-------|-------------|--------|
 | **E1** | Single-source belief | Warning + seek sources |
 | **E2** | Axiom breach | Block + rejection |
-| **E3** | Trinity Gate failure | Halt + review |
+| **E3** | [Trinity Gate](@/glossary/trinity-gate.md) failure | Halt + review |
 | **E4** | Provenance missing | Immediate rejection |
 
 ## Commands

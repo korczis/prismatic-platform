@@ -14,11 +14,11 @@ capabilities = ["Passive DNS", "WHOIS History", "SSL Certificate Intelligence", 
 
 ## Overview
 
-PassiveTotal, originally built by RiskIQ and now part of Microsoft Defender Threat Intelligence (MDTI), is a threat intelligence platform specializing in passive DNS resolution data, WHOIS history, SSL certificate intelligence, and web component analysis. PassiveTotal excels at mapping Internet infrastructure relationships, making it the go-to tool for tracking threat actor infrastructure, identifying malicious campaigns, and understanding how domains, IPs, and certificates connect.
+PassiveTotal, originally built by RiskIQ and now part of Microsoft Defender [Threat Intelligence](@/glossary/threat-intelligence.md) (MDTI), is a threat intelligence platform specializing in passive DNS resolution data, [WHOIS](@/glossary/whois.md) history, SSL certificate intelligence, and web component analysis. PassiveTotal excels at mapping Internet infrastructure relationships, making it the go-to tool for tracking threat actor infrastructure, identifying malicious campaigns, and understanding how domains, IPs, and certificates connect.
 
 The platform collects passive DNS data from a global network of sensors, recording every DNS resolution observed without performing active queries. This creates a comprehensive historical record of which domains pointed to which IPs, enabling investigators to trace infrastructure changes, identify shared hosting, and discover related threat actor domains.
 
-Within the Prismatic Platform, PassiveTotal provides historical DNS and infrastructure relationship intelligence for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) EASM module and the [OSINT Core](@/apps/prismatic-osint-core.md) investigation framework.
+Within the Prismatic Platform, PassiveTotal provides historical DNS and infrastructure relationship intelligence for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [EASM](@/glossary/easm.md) module and the [OSINT Core](@/apps/prismatic-osint-core.md) investigation framework.
 
 ## Data Coverage
 
@@ -156,7 +156,7 @@ Username and API key via HTTP Basic Auth. Free community tier available with reg
 
 - [SecurityTrails](@/osint/securitytrails.md) - Historical DNS and WHOIS intelligence
 - [DNSDumpster](@/osint/dnsdumpster.md) - DNS reconnaissance and mapping
-- [crt.sh](@/osint/crtsh.md) - Certificate Transparency for domain discovery
+- [crt.sh](@/osint/crtsh.md) - [Certificate Transparency](@/glossary/certificate-transparency.md) for domain discovery
 - [Censys](@/osint/censys.md) - Internet scanning with certificate intelligence
 - [ONYPHE](@/osint/onyphe.md) - European cyber defense with passive DNS
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling for component correlation

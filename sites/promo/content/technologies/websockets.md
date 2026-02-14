@@ -12,11 +12,11 @@ color = "blue"
 
 ## Overview
 
-WebSockets provide the real-time communication backbone for the Prismatic Platform, enabling persistent bidirectional connections between browsers and the Phoenix server. Every LiveView dashboard, real-time agent status display, and security monitoring interface relies on WebSocket connections to receive instant updates without polling.
+WebSockets provide the real-time communication backbone for the Prismatic Platform, enabling persistent bidirectional connections between browsers and the [Phoenix](@/glossary/phoenix.md) server. Every [LiveView](@/glossary/liveview.md) dashboard, real-time agent status display, and security monitoring interface relies on [WebSocket](@/glossary/websocket.md) connections to receive instant updates without polling.
 
 The Prismatic Platform leverages Phoenix Channels atop WebSockets for structured real-time messaging with topic-based routing. When a security scan discovers a new vulnerability, when an agent changes status, or when a compliance score updates, the information is pushed to all connected clients through WebSocket channels in milliseconds.
 
-The BEAM's lightweight process model means each WebSocket connection is handled by a dedicated process consuming only ~2KB of memory, enabling the platform to maintain tens of thousands of concurrent real-time connections on modest hardware.
+The [BEAM](@/glossary/beam.md)'s lightweight process model means each WebSocket connection is handled by a dedicated process consuming only ~2KB of memory, enabling the platform to maintain tens of thousands of concurrent real-time connections on modest hardware.
 
 ## Key Features
 
@@ -24,7 +24,7 @@ The BEAM's lightweight process model means each WebSocket connection is handled 
 - **Persistent Connection**: Single TCP connection maintained for the session
 - **Low Latency**: Sub-millisecond message delivery after connection
 - **Binary Frames**: Support for text and binary message formats
-- **HTTP Upgrade**: Initial HTTP handshake with protocol upgrade
+- **HTTP Upgrade**: Initial HTTP handshake with [protocol](@/glossary/protocol.md) upgrade
 - **Heartbeat**: Keep-alive mechanism for connection monitoring
 
 ## Platform Integration
@@ -72,7 +72,7 @@ socket "/socket", PrismaticWeb.UserSocket,
 
 - [Phoenix LiveView](@/technologies/phoenix-liveview.md) - Uses WebSockets for real-time UI
 - [Phoenix PubSub](@/technologies/pubsub.md) - Message distribution
-- [Phoenix Framework](@/technologies/phoenix.md) - Channel implementation
+- [Phoenix Framework](@/technologies/phoenix.md) - [Channel](@/glossary/channel.md) implementation
 - [Nginx](@/technologies/nginx.md) - WebSocket proxy support
 
 ## Related Apps

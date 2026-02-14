@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-GitLab Full Circle Coordinator is an L3 authority agent operating within the **Strategic** domain of the Prismatic Platform. Autonomous AIAD agent for strategic operations.
+GitLab Full Circle Coordinator is an L3 authority agent operating within the **Strategic** domain of the Prismatic Platform. Autonomous [AIAD](@/glossary/aiad.md) agent for strategic operations.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -43,10 +43,10 @@ This agent integrates with the following platform components:
 |-----------|-------------|
 | GitLab Milestones | Strategic planning and tracking |
 | AIAD Ecosystem | Cross-domain coordination hub |
-| Prismatic Web | Strategic dashboard and reporting |
+| [Prismatic Web](@/glossary/prismatic-web.md) | Strategic dashboard and reporting |
 
 ## Related Agents
 
 - [**autonomous-pattern-evolution-specialist**](@/agents/autonomous-pattern-evolution-specialist.md) (L3) - Meta-intelligence agent that discovers, codifies, and evolves successful...
-- [**gitlab-mcp-orchestrator**](@/agents/gitlab-mcp-orchestrator.md) (L3) - Next-generation GitLab orchestrator implementing 3NL (3 Nested Levels)...
+- [**gitlab-mcp-orchestrator**](@/agents/gitlab-mcp-orchestrator.md) (L3) - Next-generation GitLab orchestrator implementing [3NL](@/glossary/three-nl.md) (3 Nested Levels)...
 - [**Planner Agent**](@/agents/planner-agent.md) (L3) - The Planner Agent creates detailed project roadmaps, dependency graphs, and...

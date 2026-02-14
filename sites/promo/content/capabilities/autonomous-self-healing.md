@@ -9,7 +9,7 @@ description = "Platform capability for automatic detection and resolution of qua
 
 ## Overview
 
-Autonomous Self-Healing enables the Prismatic Platform to detect, diagnose, and resolve quality degradation and system issues without human intervention. The system maintains a quality floor of 100/100 through continuous monitoring and automated correction.
+Autonomous [Self-Healing](@/glossary/self-healing.md) enables the Prismatic Platform to detect, diagnose, and resolve quality degradation and system issues without human intervention. The system maintains a quality floor of 100/100 through continuous monitoring and automated correction.
 
 ## Healing Levels
 

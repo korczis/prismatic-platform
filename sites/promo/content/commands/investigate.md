@@ -13,9 +13,9 @@ usage = "high"
 
 ## Overview
 
-**/investigate** is a production command in the **Intelligence** category of the Prismatic Platform. Launch comprehensive OSINT investigation across 121+ sources
+**/investigate** is a production command in the **Intelligence** category of the Prismatic Platform. Launch comprehensive [OSINT](@/glossary/osint.md) investigation across 121+ sources
 
-This command operates under the **L3+** authority level and is executed by the `sig-osint-commander` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+This command operates under the **L3+** authority level and is executed by the `sig-osint-commander` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard.
 
 ## Usage
 
@@ -39,14 +39,14 @@ This command integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Executed by `sig-osint-commander` agent |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `sig-osint-commander` agent |
 | AIAD Registry | Command specification and discovery |
-| Quality Gates | Pre/post execution quality validation |
-| Telemetry | Command execution metrics and event tracking |
+| [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution quality validation |
+| [Telemetry](@/glossary/telemetry.md) | Command execution [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Doctrine Compliance
 
-All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations
 - **NO DOUBTS**: Full investigation before action, evidence-based results

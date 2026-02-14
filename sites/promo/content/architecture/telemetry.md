@@ -17,9 +17,9 @@ related_articles = ["supervision-trees", "umbrella-apps", "event-sourcing", "pub
 
 ## Overview
 
-Observability in the Prismatic Platform is built on Erlang's `:telemetry` library -- a lightweight, dynamic dispatching library for metrics and instrumentation. Unlike traditional logging-based observability that relies on parsing unstructured text, telemetry provides structured, typed events that are emitted at specific points in the code and consumed by pluggable handlers. This architecture decouples instrumentation (what to measure) from reporting (where to send measurements), enabling the platform to simultaneously feed Prometheus for metrics, OpenTelemetry for distributed traces, and [Phoenix LiveView](@/architecture/phoenix-liveview.md) dashboards for real-time visualization -- all from the same instrumentation points.
+[Observability](@/glossary/observability.md) in the Prismatic Platform is built on Erlang's `:telemetry` library -- a lightweight, dynamic dispatching library for [metrics](@/glossary/metrics.md) and instrumentation. Unlike traditional logging-based observability that relies on parsing unstructured text, telemetry provides structured, typed events that are emitted at specific points in the code and consumed by pluggable handlers. This architecture decouples instrumentation (what to measure) from reporting (where to send measurements), enabling the platform to simultaneously feed Prometheus for metrics, OpenTelemetry for distributed traces, and [Phoenix LiveView](@/architecture/phoenix-liveview.md) dashboards for real-time visualization -- all from the same instrumentation points.
 
-The Prismatic Platform emits telemetry events from every significant operation across its 90 [umbrella applications](@/architecture/umbrella-apps.md): agent executions, storage queries, EASM discovery scans, security rating calculations, [supervision tree](@/architecture/supervision-trees.md) restarts, and [event store](@/architecture/event-sourcing.md) operations. This comprehensive instrumentation enables the platform to maintain its [quality gates](@/capabilities/quality-gates.md) with evidence-based performance budgets rather than guesswork.
+The Prismatic Platform emits telemetry events from every significant operation across its 90 [umbrella applications](@/architecture/umbrella-apps.md): agent executions, storage queries, [EASM](@/glossary/easm.md) discovery scans, [security rating](@/glossary/security-rating.md) calculations, [supervision tree](@/architecture/supervision-trees.md) restarts, and [event store](@/architecture/event-sourcing.md) operations. This comprehensive instrumentation enables the platform to maintain its [quality gates](@/capabilities/quality-gates.md) with evidence-based performance budgets rather than guesswork.
 
 ## Why Telemetry Over Traditional Logging
 
@@ -375,7 +375,7 @@ end
 
 ## Distributed Tracing with OpenTelemetry
 
-While `:telemetry` provides metrics, OpenTelemetry provides distributed tracing -- the ability to follow a single request as it traverses multiple processes and services. The Prismatic Platform integrates both, using `:telemetry` events as span boundaries within OpenTelemetry traces.
+While `:telemetry` provides metrics, OpenTelemetry provides [distributed tracing](@/glossary/distributed-tracing.md) -- the ability to follow a single request as it traverses multiple processes and services. The Prismatic Platform integrates both, using `:telemetry` events as span boundaries within OpenTelemetry traces.
 
 ### Trace Context Architecture
 
@@ -604,13 +604,13 @@ The telemetry system is designed for negligible overhead. Measurements from the 
 | `:telemetry.execute/3` (no handlers) | < 100 ns | Empty list pattern match |
 | `:telemetry.execute/3` (1 handler) | < 500 ns | Single function call |
 | `:telemetry.execute/3` (5 handlers) | < 1 us | Linear in handler count |
-| Prometheus metric update | < 500 ns | ETS atomic counter |
+| Prometheus metric update | < 500 ns | [ETS](@/glossary/ets.md) atomic counter |
 | Prometheus scrape (10K metrics) | ~100 ms | HTTP endpoint |
 | OpenTelemetry span creation | < 2 us | Including context propagation |
 | VM metrics poll (full) | < 100 us | System info + ETS writes |
-| LiveView metric push | < 1 ms | PubSub broadcast |
+| LiveView metric push | < 1 ms | [PubSub](@/glossary/pubsub.md) broadcast |
 
-The key design constraint is that telemetry handlers must not perform blocking I/O. Handlers that need to send data to external systems (Prometheus, Jaeger, PagerDuty) do so through dedicated processes with buffering and backpressure, ensuring that a slow external system never impacts application latency.
+The key design constraint is that telemetry handlers must not perform blocking I/O. Handlers that need to send data to external systems (Prometheus, Jaeger, PagerDuty) do so through dedicated processes with buffering and [backpressure](@/glossary/backpressure.md), ensuring that a slow external system never impacts application latency.
 
 ## Comparison with Alternative Observability Approaches
 
@@ -618,7 +618,7 @@ The key design constraint is that telemetry handlers must not perform blocking I
 |----------|-------------|-----------|-------------|---------|-----------|
 | Logger-based | High (string format) | No | External | No | Universal |
 | StatsD | Medium (UDP) | Partially | Server-side | No | DevOps |
-| `:telemetry` | Very low | Yes | Handler-side | Via OTEL | Elixir/Erlang |
+| `:telemetry` | Very low | Yes | Handler-side | Via OTEL | [Elixir](@/glossary/elixir.md)/Erlang |
 | OpenTelemetry (standalone) | Low | Yes | Collector | Native | Polyglot |
 | `:telemetry` + OTEL | Very low | Yes | Both | Native | Best of both |
 

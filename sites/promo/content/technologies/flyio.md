@@ -12,9 +12,9 @@ color = "purple"
 
 ## Overview
 
-Fly.io is the deployment platform for the Prismatic Platform's production and staging environments. It provides globally distributed application hosting with automatic TLS, private networking, and native support for BEAM clustering -- enabling the platform to run distributed Elixir nodes across multiple regions with transparent inter-node communication.
+[Fly.io](@/glossary/fly-io.md) is the deployment platform for the Prismatic Platform's production and staging environments. It provides globally distributed application hosting with automatic [TLS](@/glossary/tls.md), private networking, and native support for [BEAM](@/glossary/beam.md) clustering -- enabling the platform to run distributed [Elixir](@/glossary/elixir.md) nodes across multiple regions with transparent inter-node communication.
 
-The Prismatic Platform runs on Fly.io at `prismatic.fly.dev` (production) and `prismatic-staging.fly.dev` (staging). Fly's support for BEAM distribution means the platform's OTP applications can form clusters across regions, sharing agent state and real-time events through Distributed Erlang with zero additional infrastructure.
+The Prismatic Platform runs on Fly.io at `prismatic.fly.dev` (production) and `prismatic-staging.fly.dev` (staging). Fly's support for BEAM distribution means the platform's [OTP](@/glossary/otp.md) applications can form clusters across regions, sharing agent state and real-time events through Distributed Erlang with zero additional infrastructure.
 
 Fly.io's Machines API enables the platform to scale dynamically -- spinning up additional compute for intensive security scanning operations and scaling down during quiet periods, optimizing cost while maintaining responsiveness.
 

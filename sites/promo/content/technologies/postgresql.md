@@ -16,7 +16,7 @@ PostgreSQL is the primary persistent data store for the Prismatic Platform, hand
 
 The Prismatic Platform leverages PostgreSQL's ACID compliance and row-level security for multi-tenant data isolation, its LISTEN/NOTIFY mechanism for real-time event propagation, and its extensive indexing options (B-tree, GIN, GiST, BRIN) for query performance optimization across millions of intelligence records.
 
-PostgreSQL's extension ecosystem is critical to the platform: TimescaleDB adds time-series capabilities for metrics and telemetry, pgvector enables AI embedding storage, and PostGIS supports geospatial intelligence operations.
+PostgreSQL's extension ecosystem is critical to the platform: [TimescaleDB](@/glossary/timescaledb.md) adds time-series capabilities for [metrics](@/glossary/metrics.md) and [telemetry](@/glossary/telemetry.md), pgvector enables AI [embedding](@/glossary/embedding.md) storage, and PostGIS supports geospatial intelligence operations.
 
 ## Key Features
 
@@ -30,7 +30,7 @@ PostgreSQL's extension ecosystem is critical to the platform: TimescaleDB adds t
 
 ## Platform Integration
 
-PostgreSQL stores all persistent data through Ecto repositories.
+PostgreSQL stores all persistent data through [Ecto](@/glossary/ecto.md) repositories.
 
 ```elixir
 # Complex intelligence query using Ecto + PostgreSQL

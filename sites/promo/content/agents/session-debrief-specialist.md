@@ -19,20 +19,20 @@ quality_score = 31
 
 ## Overview
 
-The session-debrief-specialist operates as an L3 Strategic Command authority within the Prismatic Platform's P0-critical operational domain, responsible for capturing, structuring, and persisting the knowledge artifacts generated during each Claude development session. Every session produces decisions, code changes, architectural insights, and contextual understanding that would be lost without systematic debriefing. This agent ensures that session intelligence is preserved in structured formats that enable cross-session continuity and prevent knowledge regression.
+The session-debrief-specialist operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's P0-critical operational domain, responsible for capturing, structuring, and persisting the knowledge artifacts generated during each Claude development session. Every session produces decisions, code changes, architectural insights, and contextual understanding that would be lost without systematic debriefing. This agent ensures that session intelligence is preserved in structured formats that enable cross-session continuity and prevent knowledge regression.
 
-Governed by the [AIAD](@/glossary/aiad.md) standard and the platform's Mandatory Session Discipline Protocol, the session-debrief-specialist enforces the requirement that every session produces a persistent context record stored in `.claude/session-context/`. The [NO MERCY](@/glossary/no-mercy.md) doctrine applies to session documentation: no session ends without a debrief artifact, no debrief is accepted without covering objectives, actions, files modified, decisions made, and recommended next steps.
+Governed by the [AIAD](@/glossary/aiad.md) standard and the platform's Mandatory [Session Discipline](@/glossary/session-discipline.md) [Protocol](@/glossary/protocol.md), the session-debrief-specialist enforces the requirement that every session produces a persistent context record stored in `.claude/session-context/`. The [NO MERCY](@/glossary/no-mercy.md) doctrine applies to session documentation: no session ends without a debrief artifact, no debrief is accepted without covering objectives, actions, files modified, decisions made, and recommended next steps.
 
 ## Operational Domain
 
-The P0-critical session management domain covers the complete session lifecycle: context loading at session start, progressive knowledge capture during the session, and structured debrief generation at session end. The agent interacts with the Stack-Based Conversation Mode infrastructure to extract frame-level decision records and the Session Lifecycle GenServer to trigger mandatory debriefing workflows. Session context files follow standardized naming (`YYYY-MM-DD-{description}-session.md`) and format conventions.
+The P0-critical session management domain covers the complete session lifecycle: context loading at session start, progressive knowledge capture during the session, and structured debrief generation at session end. The agent interacts with the Stack-Based Conversation Mode infrastructure to extract frame-level decision records and the Session Lifecycle [GenServer](@/glossary/genserver.md) to trigger mandatory debriefing workflows. Session context files follow standardized naming (`YYYY-MM-DD-{description}-session.md`) and format conventions.
 
 ## Key Capabilities
 
 - **Automated context extraction** -- Analyzes session activity to extract key decisions, file modifications, architectural changes, and unresolved questions without requiring manual summarization
 - **Structured debrief generation** -- Produces session debrief documents with standardized sections: objectives, actions taken, files modified, deliverables, key decisions, open questions, and recommended next steps
 - **Cross-session continuity** -- Loads and integrates previous session contexts to maintain knowledge continuity, preventing redundant investigation and decision reversal
-- **Quality DNA updates** -- Propagates session outcomes into the platform's Quality DNA persistence layer at `.claude/quality-dna/current-state.json`
+- **[Quality DNA](@/glossary/quality-dna.md) updates** -- Propagates session outcomes into the platform's Quality DNA persistence layer at `.claude/quality-dna/current-state.json`
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with triggered debrief workflows at session lifecycle boundaries
 - **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing session lifecycle events under `:prismatic_claude, :session_lifecycle` namespace
 

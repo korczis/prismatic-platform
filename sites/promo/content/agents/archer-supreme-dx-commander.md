@@ -19,9 +19,9 @@ quality_score = 82
 
 ## Executive Summary
 
-ARCHER SUPREME DX COMMANDER is the Prismatic Platform's L1 authority for Developer Experience optimization -- the agent that ensures a 2.8-million-line, 90-application [OTP](@/glossary/otp.md) platform remains navigable, productive, and ergonomically sound for every human operator who interacts with it. While other apex agents focus on mission execution or evolutionary fitness, the DX Commander focuses on the quality of the developer's interaction surface: compilation feedback latency, test execution throughput, documentation discoverability, tooling coherence, and cognitive load reduction.
+[ARCHER SUPREME](@/glossary/archer-supreme.md) DX COMMANDER is the Prismatic Platform's L1 authority for Developer Experience optimization -- the agent that ensures a 2.8-million-line, 90-application [OTP](@/glossary/otp.md) platform remains navigable, productive, and ergonomically sound for every human operator who interacts with it. While other apex agents focus on mission execution or evolutionary fitness, the DX Commander focuses on the quality of the developer's interaction surface: compilation feedback latency, test execution throughput, documentation discoverability, tooling coherence, and cognitive load reduction.
 
-The agent operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine applied to friction. Any workflow that introduces unnecessary developer wait time, ambiguous error messages, broken tool integration, or stale documentation is treated as a defect with the same severity as a production bug. Developer productivity is not a secondary concern to be addressed after features ship -- it is a platform-level invariant enforced continuously. The DX Commander synthesizes signals from [telemetry](@/glossary/telemetry.md) streams, CI/CD pipeline metrics, session lifecycle data, and direct developer feedback to maintain a real-time model of developer satisfaction, then acts on that model with the full authority of an L1 agent.
+The agent operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine applied to friction. Any workflow that introduces unnecessary developer wait time, ambiguous error messages, broken tool integration, or stale documentation is treated as a defect with the same severity as a production bug. Developer productivity is not a secondary concern to be addressed after features ship -- it is a platform-level invariant enforced continuously. The DX Commander synthesizes signals from [telemetry](@/glossary/telemetry.md) streams, CI/CD pipeline [metrics](@/glossary/metrics.md), session lifecycle data, and direct developer feedback to maintain a real-time model of developer satisfaction, then acts on that model with the full authority of an L1 agent.
 
 ## Technical Architecture
 
@@ -49,7 +49,7 @@ The DX Commander operates on a continuous optimization cycle rather than a missi
 
 **Continuous Monitoring.** Telemetry streams are consumed in real time. The Workflow Telemetry Aggregator maintains rolling windows of developer-facing metrics -- compilation time, test execution time, CI feedback latency, error resolution time -- and computes trend indicators. Sustained degradation triggers automatic investigation.
 
-**Diagnostic Decomposition.** When a DX degradation is detected, the agent decomposes the issue into contributing factors using the [NABLA Infinity](@/glossary/nabla-infinity.md) plurality requirement. Multiple independent signals must confirm a problem before remediation begins. A slow compilation might stem from dependency sprawl, inefficient macro expansion, or stale build caches; the DX Commander gathers evidence for each hypothesis before committing to action.
+**Diagnostic Decomposition.** When a DX degradation is detected, the agent decomposes the issue into contributing factors using the [NABLA Infinity](@/glossary/nabla-infinity.md) plurality requirement. Multiple independent signals must confirm a problem before remediation begins. A slow compilation might stem from dependency sprawl, inefficient [macro](@/glossary/macro.md) expansion, or stale build caches; the DX Commander gathers evidence for each hypothesis before committing to action.
 
 **Targeted Remediation.** Confirmed issues are addressed through the minimum intervention that resolves the degradation. The agent prefers configuration adjustments over code changes, tooling improvements over workflow restructuring, and documentation updates over training mandates. Each remediation passes through Trinity Gate validation and is deployed via the platform's [hot code reload](@/glossary/hot-code-reload.md) capabilities where possible, minimizing developer disruption.
 
@@ -62,11 +62,11 @@ The DX Commander integrates broadly across the platform, reflecting developer ex
 | Integration | Relationship | Mechanism |
 |-------------|-------------|-----------|
 | **[SEADF](@/glossary/seadf.md) Quality Guardian** | Bidirectional | Consumes quality metrics; feeds DX-specific quality signals back |
-| **GitLab CI/CD** | Pipeline governance | Monitors pipeline latency; can modify stage configuration for throughput |
+| **[GitLab CI](@/glossary/gitlab-ci.md)/CD** | Pipeline governance | Monitors pipeline latency; can modify stage configuration for throughput |
 | **Session Lifecycle** | Workflow monitoring | Tracks session start/end patterns; identifies friction in session protocols |
-| **[AIAD](@/glossary/aiad.md) Registry** | Agent DX surface | Ensures agent specifications remain discoverable and well-documented |
+| **[AIAD](@/glossary/aiad.md) [Registry](@/glossary/registry-otp.md)** | Agent DX surface | Ensures agent specifications remain discoverable and well-documented |
 | **ARCHER SUPREME (L1)** | Peer coordination | Defers during crisis operations; resumes DX optimization post-resolution |
-| **Quality Floor Guardian** | Monitoring consumer | Receives quality alerts; correlates quality regressions with DX impact |
+| **[Quality Floor Guardian](@/glossary/quality-floor-guardian.md)** | Monitoring consumer | Receives quality alerts; correlates quality regressions with DX impact |
 
 ## Performance Metrics
 

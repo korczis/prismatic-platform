@@ -14,7 +14,7 @@ color = "rose"
 
 Argon2 is the password hashing algorithm used in the Prismatic Platform for secure credential storage. Winner of the Password Hashing Competition (PHC) in 2015, Argon2 is specifically designed to be resistant to GPU and ASIC-based cracking attacks by requiring significant memory in addition to CPU time -- making parallel cracking attempts prohibitively expensive.
 
-The Prismatic Platform uses Argon2id (the hybrid variant) for all password hashing operations. This variant combines Argon2i's resistance to side-channel attacks with Argon2d's resistance to GPU cracking, providing the best overall security profile. The platform's authentication system never stores plain-text passwords -- all credentials are hashed with Argon2id before storage.
+The Prismatic Platform uses Argon2id (the hybrid variant) for all password hashing operations. This variant combines Argon2i's resistance to side-[channel](@/glossary/channel.md) attacks with Argon2d's resistance to GPU cracking, providing the best overall security profile. The platform's authentication system never stores plain-text passwords -- all credentials are hashed with Argon2id before storage.
 
 Argon2's configurable parameters (memory, iterations, parallelism) allow the platform to tune the hashing cost to balance security and user experience, targeting a hash time of approximately 500ms on production hardware.
 

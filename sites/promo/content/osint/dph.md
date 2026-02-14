@@ -17,9 +17,9 @@ capabilities = ["VAT Number Validation", "Unreliable Payer Check", "Bank Account
 
 ## Overview
 
-The DPH registry (Dan z pridane hodnoty) is maintained by the Czech Financial Administration (Financni sprava) and provides authoritative information about VAT-registered entities in the Czech Republic. Critically, it includes the "Nespolehlivy platce DPH" (unreliable VAT payer) designation -- a public flag indicating that a taxpayer has serious VAT compliance failures. Business partners of unreliable payers face joint liability for unpaid VAT.
+The DPH [registry](@/glossary/registry-otp.md) (Dan z pridane hodnoty) is maintained by the Czech Financial Administration (Financni sprava) and provides authoritative information about VAT-registered entities in the Czech Republic. Critically, it includes the "Nespolehlivy platce DPH" (unreliable VAT payer) designation -- a public flag indicating that a taxpayer has serious VAT compliance failures. Business partners of unreliable payers face joint liability for unpaid VAT.
 
-For OSINT and due diligence, the DPH registry is essential for verifying the tax status of Czech business partners and identifying entities flagged as unreliable, which is a strong risk indicator.
+For [OSINT](@/glossary/osint.md) and due diligence, the DPH registry is essential for verifying the tax status of Czech business partners and identifying entities flagged as unreliable, which is a strong risk indicator.
 
 ## Key Features
 

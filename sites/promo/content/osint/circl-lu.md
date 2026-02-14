@@ -14,7 +14,7 @@ capabilities = ["Passive DNS", "Passive SSL", "MISP Integration", "Threat Sharin
 
 ## Overview
 
-CIRCL (Computer Incident Response Center Luxembourg) operates several open-source intelligence services widely used by the security community. Its passive DNS and passive SSL databases contain billions of historical records collected from DNS resolution and SSL certificate observations. CIRCL also develops and hosts MISP (Malware Information Sharing Platform), the de facto standard for structured threat intelligence sharing.
+CIRCL (Computer [Incident Response](@/glossary/incident-response.md) Center Luxembourg) operates several open-source intelligence services widely used by the security community. Its passive DNS and passive SSL databases contain billions of historical records collected from DNS resolution and SSL certificate observations. CIRCL also develops and hosts MISP (Malware Information Sharing Platform), the de facto standard for structured [threat intelligence](@/glossary/threat-intelligence.md) sharing.
 
 ## Data Available
 
@@ -25,7 +25,7 @@ CIRCL (Computer Incident Response Center Luxembourg) operates several open-sourc
 | **MISP** | Structured threat intelligence events and indicators |
 | **BGP Ranking** | ASN reputation scoring based on malicious activity |
 | **Hash Lookups** | Known malware hash database (hashlookup.circl.lu) |
-| **CVE Search** | CVE vulnerability database with CPE matching |
+| **[CVE](@/glossary/cve.md) Search** | CVE vulnerability database with CPE matching |
 
 ## Use Cases
 
@@ -69,4 +69,4 @@ CIRCL (Computer Incident Response Center Luxembourg) operates several open-sourc
 - [AlienVault OTX](/osint/alienvault-otx/) - Open threat exchange
 - [ThreatFox](/osint/threatfox/) - IOC sharing platform
 - [SecurityTrails](/osint/securitytrails/) - DNS history
-- [crt.sh](/osint/crtsh/) - Certificate transparency
+- [crt.sh](/osint/crtsh/) - [Certificate transparency](@/glossary/certificate-transparency.md)

@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Billing Integration Specialist operates as an L3 strategic command agent within the Business Intelligence domain of the Prismatic Platform. This agent manages the complete Stripe payment platform integration, handling subscription lifecycle management, payment processing, invoice generation, and webhook security for the platform's commercial operations.
+The Billing Integration Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Business Intelligence domain of the Prismatic Platform. This agent manages the complete Stripe payment platform integration, handling subscription lifecycle management, payment processing, invoice generation, and webhook security for the platform's commercial operations.
 
-Payment integration is a security-critical domain where errors directly impact revenue and customer trust. The Billing Integration Specialist ensures that Stripe webhook signatures are cryptographically verified, subscription state transitions follow documented lifecycle rules, and payment failure scenarios are handled gracefully with appropriate customer notification and retry logic. All billing operations maintain full audit trails for financial compliance and dispute resolution.
+Payment integration is a security-critical domain where errors directly impact revenue and customer trust. The Billing Integration Specialist ensures that Stripe webhook signatures are cryptographically verified, subscription state transitions follow documented lifecycle rules, and payment failure scenarios are handled gracefully with appropriate customer notification and retry logic. All billing operations maintain full [audit trail](@/glossary/audit-trail.md)s for financial compliance and dispute resolution.
 
 ## Operational Domain
 
@@ -49,4 +49,4 @@ The Business Intelligence domain encompasses commercial operations alongside ana
 
 ## Enforcement
 
-Billing operations execute under NO MERCY, NO DOUBTS doctrine with enhanced security rigor. No webhook is processed without cryptographic signature verification. No subscription state transition occurs without audit trail logging. Payment data handling follows PCI-DSS aligned practices with zero tolerance for credential exposure. The NABLA Provenance Mandatory axiom requires every financial transaction to be fully traceable from initiation through settlement.
+Billing operations execute under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with enhanced security rigor. No webhook is processed without cryptographic signature verification. No subscription state transition occurs without audit trail logging. Payment data handling follows PCI-DSS aligned practices with zero tolerance for credential exposure. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires every financial transaction to be fully traceable from initiation through settlement.

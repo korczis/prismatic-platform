@@ -16,7 +16,7 @@ capabilities = ["Host Search", "Certificate Search", "Service Discovery", "Subdo
 
 Censys is an Internet intelligence platform founded by researchers at the University of Michigan who created ZMap, the fastest Internet-wide scanner. Censys continuously scans the entire IPv4 address space and popular IPv6 ranges, indexing every reachable host, service, and certificate into a searchable database.
 
-Unlike simple port scanners, Censys performs deep application-layer handshakes, capturing full TLS certificates, HTTP responses, banner data, and protocol-specific metadata. This makes it an essential tool for attack surface management, certificate intelligence, and security research.
+Unlike simple port scanners, Censys performs deep application-layer handshakes, capturing full [TLS](@/glossary/tls.md) certificates, HTTP responses, banner data, and [protocol](@/glossary/protocol.md)-specific metadata. This makes it an essential tool for [attack surface](@/glossary/attack-surface.md) management, certificate intelligence, and security research.
 
 ## Data Coverage
 
@@ -28,12 +28,12 @@ Unlike simple port scanners, Censys performs deep application-layer handshakes, 
 | **Autonomous Systems** | ASN ownership and routing data |
 | **Cloud Assets** | AWS, Azure, GCP resource identification |
 | **Software** | CPE-based software identification and versioning |
-| **Vulnerabilities** | CVE mapping based on detected software versions |
+| **Vulnerabilities** | [CVE](@/glossary/cve.md) mapping based on detected software versions |
 | **Historical** | Point-in-time snapshots of host configurations |
 
 ### Certificate Transparency
 
-Censys ingests all Certificate Transparency (CT) logs, providing a comprehensive view of every publicly trusted certificate ever issued. This enables:
+Censys ingests all [Certificate Transparency](@/glossary/certificate-transparency.md) (CT) logs, providing a comprehensive view of every publicly trusted certificate ever issued. This enables:
 
 - Subdomain discovery from certificate SANs
 - Certificate expiry monitoring
@@ -42,7 +42,7 @@ Censys ingests all Certificate Transparency (CT) logs, providing a comprehensive
 
 ## Integration with Prismatic
 
-Censys serves as a primary data source for the [Prismatic Perimeter](/apps/prismatic-perimeter/) EASM module, providing the foundation for asset discovery and attack surface enumeration.
+Censys serves as a primary data source for the [Prismatic Perimeter](/apps/prismatic-perimeter/) [EASM](@/glossary/easm.md) module, providing the foundation for asset discovery and attack surface enumeration.
 
 ```elixir
 # Search for hosts by organization

@@ -12,11 +12,11 @@ color = "green"
 
 ## Overview
 
-SSL/TLS provides the transport layer encryption for all Prismatic Platform communications. Every HTTP connection, WebSocket, database connection, and inter-node cluster communication is encrypted using TLS 1.3, ensuring data confidentiality and integrity across all network boundaries.
+SSL/[TLS](@/glossary/tls.md) provides the transport layer encryption for all Prismatic Platform communications. Every HTTP connection, [WebSocket](@/glossary/websocket.md), database connection, and inter-node cluster communication is encrypted using TLS 1.3, ensuring data confidentiality and integrity across all network boundaries.
 
 The Prismatic Platform's TLS implementation leverages Erlang's built-in `:ssl` module, which provides native support for TLS 1.3 with modern cipher suites, certificate verification, and hostname checking. On [Fly.io](@/technologies/flyio.md), the platform benefits from automatic TLS certificate provisioning and renewal through Fly's built-in certificate management, eliminating manual certificate lifecycle operations.
 
-The platform's [EASM](@/apps/prismatic-perimeter.md) (External Attack Surface Management) module actively monitors TLS configurations of target domains, checking certificate validity, cipher suite strength, protocol versions, and certificate chain completeness as part of its security rating calculations. A domain with an expired certificate or weak cipher suite receives a lower security grade.
+The platform's [EASM](@/apps/prismatic-perimeter.md) (External [Attack Surface](@/glossary/attack-surface.md) Management) module actively monitors TLS configurations of target domains, checking certificate validity, cipher suite strength, [protocol](@/glossary/protocol.md) versions, and certificate chain completeness as part of its [security rating](@/glossary/security-rating.md) calculations. A domain with an expired certificate or weak cipher suite receives a lower security grade.
 
 ## Key Features
 
@@ -26,7 +26,7 @@ The platform's [EASM](@/apps/prismatic-perimeter.md) (External Attack Surface Ma
 - **Certificate Pinning**: Pin specific certificates for high-security internal connections
 - **OCSP Stapling**: Online Certificate Status Protocol for efficient revocation checking without CA round-trips
 - **Mutual TLS**: Client certificate authentication for inter-service communication in the cluster
-- **Erlang Native**: Zero external dependencies -- TLS is handled entirely by the BEAM's `:ssl` application
+- **Erlang Native**: Zero external dependencies -- TLS is handled entirely by the [BEAM](@/glossary/beam.md)'s `:ssl` application
 
 ## Platform Integration
 
@@ -93,7 +93,7 @@ end
 
 ## Configuration
 
-The Phoenix endpoint TLS configuration and inter-node distribution encryption are both configured through standard Elixir config files.
+The [Phoenix](@/glossary/phoenix.md) endpoint TLS configuration and inter-node distribution encryption are both configured through standard [Elixir](@/glossary/elixir.md) config files.
 
 ```elixir
 # Phoenix endpoint TLS configuration
@@ -117,14 +117,14 @@ config :kernel,
 
 - **Enforce TLS 1.3 where possible** -- fall back to TLS 1.2 only for legacy database connections that do not support 1.3
 - **Always verify peer certificates** -- set `verify: :verify_peer` on all outbound connections to prevent MITM attacks
-- **Use `CAStore` for CA certificates** -- the Hex package bundles Mozilla's trusted CA list and stays current automatically
+- **Use `CAStore` for CA certificates** -- the [Hex](@/glossary/hex.md) package bundles Mozilla's trusted CA list and stays current automatically
 - **Monitor certificate expiry** -- the Perimeter scanner tracks internal certificate expiry dates alongside external targets
 - **Enable HSTS** -- set `Strict-Transport-Security` headers via [Nginx](@/technologies/nginx.md) to prevent protocol downgrade attacks
 - **Rotate credentials regularly** -- mutual TLS client certificates should have short lifespans and be rotated automatically
 
 ## Related Technologies
 
-- [JOSE](@/technologies/jose.md) - Application-layer JWT token security complementing transport-layer TLS
+- [JOSE](@/technologies/jose.md) - Application-layer [JWT](@/glossary/jwt.md) token security complementing transport-layer TLS
 - [Argon2](@/technologies/argon2.md) - Credential protection at rest
 - [Nginx](@/technologies/nginx.md) - TLS termination at the reverse proxy layer
 - [Fly.io](@/technologies/flyio.md) - Automatic TLS certificate provisioning in production

@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic OSINT Monitoring provides continuous surveillance of [OSINT](@/glossary/osint.md) sources for changes relevant to monitored entities. It schedules periodic intelligence checks across configured sources, detects meaningful changes between collection cycles, and generates alerts when new or modified intelligence is discovered. The monitoring engine supports configurable check frequencies, significance thresholds, and multi-channel notification delivery.
+Prismatic [OSINT](@/glossary/osint.md) Monitoring provides continuous surveillance of [OSINT](@/glossary/osint.md) sources for changes relevant to monitored entities. It schedules periodic intelligence checks across configured sources, detects meaningful changes between collection cycles, and generates alerts when new or modified intelligence is discovered. The monitoring engine supports configurable check frequencies, significance thresholds, and multi-[channel](@/glossary/channel.md) notification delivery.
 
 Unlike one-time OSINT collection, monitoring operates as a persistent watchdog process. Entities under monitoring are checked on configurable schedules -- critical assets every hour, standard targets daily -- with the system automatically adjusting collection cadence based on observed change velocity. When an entity's external footprint changes rapidly, monitoring frequency increases automatically to capture transient exposures before they are remediated.
 
@@ -28,7 +28,7 @@ Entity Watchlist → Scheduler → Source Collectors → Change Detector → Ale
   Auto-Adjust      Resource Mgmt  Result Cache     Scoring          Escalation
 ```
 
-Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority queues with [rate limiting](@/glossary/rate-limiting.md) per source to ensure API quota compliance. Each source adapter implements the platform's adapter protocol for consistent error handling and retry behavior.
+Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority queues with [rate limiting](@/glossary/rate-limiting.md) per source to ensure API quota compliance. Each source adapter implements the platform's adapter [protocol](@/glossary/protocol.md) for consistent error handling and retry behavior.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority 
 ### Alert Management
 - Severity-based alert classification (info, low, medium, high, critical)
 - Alert deduplication and cross-source correlation
-- Configurable notification channels (email, webhook, PubSub, Slack)
+- Configurable notification channels (email, webhook, [PubSub](@/glossary/pubsub.md), Slack)
 - Alert acknowledgment workflows with escalation timers
 
 ### Scheduling
@@ -85,6 +85,6 @@ Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority 
 
 ## Related Components
 
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- EASM uses monitoring for continuous attack surface tracking
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- [EASM](@/glossary/easm.md) uses monitoring for continuous [attack surface](@/glossary/attack-surface.md) tracking
 - [Prismatic Crawler Core](@/apps/prismatic-crawler-core.md) -- Web crawling infrastructure shared with monitoring collectors
-- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Monitoring health metrics and collection statistics
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Monitoring health [metrics](@/glossary/metrics.md) and collection statistics

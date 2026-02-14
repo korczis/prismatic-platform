@@ -25,7 +25,7 @@ The service is widely used by SOC analysts, threat researchers, and security tea
 | **Screenshots** | Full-page visual capture of the rendered page |
 | **DOM** | Complete Document Object Model after JavaScript execution |
 | **HTTP Transactions** | All requests/responses including headers and cookies |
-| **Certificates** | TLS certificate chain analysis |
+| **Certificates** | [TLS](@/glossary/tls.md) certificate chain analysis |
 | **Technologies** | CMS, frameworks, analytics, CDNs detected |
 | **Links** | All extracted URLs, forms, and redirects |
 | **IPs & ASNs** | Server infrastructure intelligence |
@@ -143,5 +143,5 @@ API key required for scan submission and advanced search. Browsing public result
 - [VirusTotal](/osint/virustotal/) - Multi-engine file and URL scanning
 - [AbuseIPDB](/osint/abuseipdb/) - IP reputation for servers hosting malicious content
 - [Shodan](/osint/shodan/) - Infrastructure analysis of suspicious hosts
-- [crt.sh](/osint/crtsh/) - Certificate transparency for newly registered domains
+- [crt.sh](/osint/crtsh/) - [Certificate transparency](@/glossary/certificate-transparency.md) for newly registered domains
 - [Have I Been Pwned](/osint/haveibeenpwned/) - Breach data linked to phishing campaigns

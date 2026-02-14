@@ -17,14 +17,14 @@ capabilities = ["Host Discovery", "Vulnerability Scanning", "Data Leak Detection
 
 ## Overview
 
-BinaryEdge is an internet-wide scanning platform that continuously maps the attack surface of the entire IPv4 space. Unlike traditional scanners that focus primarily on ports and banners, BinaryEdge also monitors data leaks, torrent activity, remote desktop exposure, and other non-traditional indicators. Acquired by Coalfire in 2021, BinaryEdge provides a comprehensive real-time view of internet-connected assets and their security posture.
+BinaryEdge is an internet-wide scanning platform that continuously maps the [attack surface](@/glossary/attack-surface.md) of the entire IPv4 space. Unlike traditional scanners that focus primarily on ports and banners, BinaryEdge also monitors data leaks, torrent activity, remote desktop exposure, and other non-traditional indicators. Acquired by Coalfire in 2021, BinaryEdge provides a comprehensive real-time view of internet-connected assets and their security posture.
 
-For OSINT investigators, BinaryEdge offers a broader view of internet exposure than port-scanning alone, revealing data leaks from misconfigured databases, exposed remote desktop services, and even torrent download activity associated with IP addresses.
+For [OSINT](@/glossary/osint.md) investigators, BinaryEdge offers a broader view of internet exposure than port-scanning alone, revealing data leaks from misconfigured databases, exposed remote desktop services, and even torrent download activity associated with IP addresses.
 
 ## Key Features
 
 - Comprehensive port scanning with service identification across IPv4
-- Data leak detection from exposed databases (Elasticsearch, MongoDB, Redis)
+- Data leak detection from exposed databases (Elasticsearch, MongoDB, [Redis](@/glossary/redis.md))
 - Remote desktop (RDP, VNC) exposure monitoring
 - Torrent activity monitoring by IP address
 
@@ -41,7 +41,7 @@ For OSINT investigators, BinaryEdge offers a broader view of internet exposure t
 
 ## API Access
 
-BinaryEdge provides a REST API at `https://api.binaryedge.io/v2/` with JSON responses. Authentication uses API key in headers. The free tier includes 250 queries per month. Paid plans start at $10/month (Starter) with increased quotas. The API supports host queries, domain searches, image search, torrent lookups, and data leak searches. Real-time streaming is available on enterprise plans.
+BinaryEdge provides a [REST API](@/glossary/rest-api.md) at `https://api.binaryedge.io/v2/` with JSON responses. Authentication uses API key in headers. The free tier includes 250 queries per month. Paid plans start at $10/month (Starter) with increased quotas. The API supports host queries, domain searches, image search, torrent lookups, and data leak searches. Real-time streaming is available on enterprise plans.
 
 ## Use Cases
 
@@ -49,11 +49,11 @@ BinaryEdge provides a REST API at `https://api.binaryedge.io/v2/` with JSON resp
 - Detecting data leaks from misconfigured databases and storage services
 - Identifying exposed remote access services in organizational IP ranges
 - Monitoring for unauthorized torrent activity on corporate networks
-- Supplementing Shodan and Censys with additional scanning perspectives
+- Supplementing [Shodan](@/glossary/shodan.md) and [Censys](@/glossary/censys.md) with additional scanning perspectives
 
 ## Integration
 
-Prismatic Platform integrates BinaryEdge as a supplementary internet scanning source alongside Shodan and Censys. The three-scanner approach provides cross-validation of exposed services and broader coverage. BinaryEdge's data leak detection feeds directly into the Prismatic Perimeter security rating calculation, and its torrent monitoring provides unique behavioral intelligence not available from other sources.
+Prismatic Platform integrates BinaryEdge as a supplementary internet scanning source alongside Shodan and Censys. The three-scanner approach provides cross-validation of exposed services and broader coverage. BinaryEdge's data leak detection feeds directly into the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) calculation, and its torrent monitoring provides unique behavioral intelligence not available from other sources.
 
 ## Related Sources
 

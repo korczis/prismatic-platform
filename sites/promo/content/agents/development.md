@@ -67,12 +67,12 @@ Every generated piece of code MUST:
 - Pass `mix dialyzer`
 - Have 100% test coverage
 - Include @spec and @doc
-- Follow NO MERCY NO DOUBTS doctrine
+- Follow [NO MERCY](@/glossary/no-mercy.md) [NO DOUBTS](@/glossary/no-doubts.md) doctrine
 
 ## Integration Points
 
-- **AIAD Commands**: Direct agent invocation
-- **Quality Gates**: Automatic verification
+- **[AIAD](@/glossary/aiad.md) Commands**: Direct agent invocation
+- **[Quality Gates](@/glossary/quality-gates.md)**: Automatic verification
 - **Git Integration**: Atomic commits with co-author
 - **Editor Support**: VSCode, Cursor integration
 

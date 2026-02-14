@@ -45,7 +45,7 @@ Resolver  Aggregator
 Unified Intelligence Output
 ```
 
-Each modality pipeline runs as a supervised task, allowing parallel processing of multi-modal inputs. The Fusion Engine collects results from all pipelines and performs entity resolution using a combination of exact matching (identifiers), fuzzy matching (names, descriptions), and embedding similarity ([Nx-powered](@/apps/prismatic-mycelial-nx.md) cosine distance).
+Each modality pipeline runs as a supervised task, allowing parallel processing of multi-modal inputs. The Fusion Engine collects results from all pipelines and performs [entity resolution](@/glossary/entity-resolution.md) using a combination of exact matching (identifiers), fuzzy matching (names, descriptions), and embedding similarity ([Nx-powered](@/apps/prismatic-mycelial-nx.md) cosine distance).
 
 ## Key Features
 
@@ -53,7 +53,7 @@ Each modality pipeline runs as a supervised task, allowing parallel processing o
 - Text analysis: NLP entity extraction, named entity recognition, sentiment, language detection
 - Image analysis: OCR text extraction, object detection, EXIF metadata parsing, visual similarity
 - Audio processing: speech-to-text transcription, speaker identification, language detection
-- Structured data: JSON, XML, CSV normalization with schema inference and validation
+- Structured data: JSON, XML, CSV normalization with schema [inference](@/glossary/inference.md) and validation
 
 ### Cross-Modal Fusion
 - Entity resolution across modalities using deterministic and probabilistic matching

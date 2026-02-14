@@ -120,7 +120,7 @@ end
 | **Language** | Czech only |
 
 ### Technical Notes
-- The Commercial Register does not provide a structured REST API
+- The Commercial Register does not provide a structured [REST API](@/glossary/rest-api.md)
 - Data extraction requires HTML parsing of the or.justice.cz web interface
 - The filing collection (Sbirka listin) documents are typically PDFs
 - Insolvency data has a separate ISIR REST API
@@ -149,5 +149,5 @@ end
 - [ARES](/osint/ares/) - Aggregated Czech business register (faster lookups)
 - [RZP](/osint/rzp/) - Czech Trade Licensing Register
 - [Insolvency Register](/osint/insolvencni-rejstrik/) - Czech insolvency proceedings
-- [VR.cz](/osint/vr-cz/) - Czech Business Registry alternative view
+- [VR.cz](/osint/vr-cz/) - Czech Business [Registry](@/glossary/registry-otp.md) alternative view
 - [EU Sanctions](/osint/eu-sanctions/) - EU sanctions list cross-referencing

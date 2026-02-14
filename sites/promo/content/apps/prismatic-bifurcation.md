@@ -18,7 +18,7 @@ Prismatic Bifurcation provides decision branching and scenario analysis capabili
 
 ### 1.1 Problem Statement
 
-Intelligence analysis frequently requires evaluating how a situation might evolve under different conditions. When a vulnerability is disclosed affecting a monitored entity, the security outcome depends on whether the entity patches quickly, the vulnerability gets exploited in the wild, or the entity ignores the disclosure entirely. Each scenario leads to different security rating trajectories, compliance implications, and risk assessments. Without systematic scenario analysis, these evaluations remain informal and subjective.
+Intelligence analysis frequently requires evaluating how a situation might evolve under different conditions. When a vulnerability is disclosed affecting a monitored entity, the security outcome depends on whether the entity patches quickly, the vulnerability gets exploited in the wild, or the entity ignores the disclosure entirely. Each scenario leads to different [security rating](@/glossary/security-rating.md) trajectories, compliance implications, and risk assessments. Without systematic scenario analysis, these evaluations remain informal and subjective.
 
 Prismatic Bifurcation formalizes scenario analysis by modeling decision trees with probability-weighted branches, enabling quantitative comparison of possible futures.
 
@@ -160,7 +160,7 @@ config :prismatic_bifurcation,
 
 ### 4.3 Inter-Process Communication
 
-Scenario evaluations are dispatched as supervised tasks for parallel processing. Branch detection monitors PubSub event topics.
+Scenario evaluations are dispatched as supervised tasks for parallel processing. Branch detection monitors [PubSub](@/glossary/pubsub.md) event topics.
 
 ### 4.4 External Integrations
 
@@ -216,11 +216,11 @@ Scenario analysis requires `analyst` role or higher through [Prismatic Auth](/ap
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release. No external dependencies.
+Deploys as part of the umbrella [release](@/glossary/release.md). No external dependencies.
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :bifurcation, :analysis_complete]`, `[:prismatic, :bifurcation, :recommendation_generated]`.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :bifurcation, :analysis_complete]`, `[:prismatic, :bifurcation, :recommendation_generated]`.
 
 ### 8.3 Troubleshooting
 
@@ -232,10 +232,10 @@ Telemetry events: `[:prismatic, :bifurcation, :analysis_complete]`, `[:prismatic
 
 ## 9. Future Work
 
-Planned enhancements include real-time scenario monitoring with automatic re-evaluation on new events, historical scenario accuracy tracking for calibration, visual decision tree rendering, and integration with external threat intelligence for scenario probability estimation.
+Planned enhancements include real-time scenario monitoring with automatic re-evaluation on new events, historical scenario accuracy tracking for calibration, visual decision tree rendering, and integration with external [threat intelligence](@/glossary/threat-intelligence.md) for scenario probability estimation.
 
 ## References
 
 - [Prismatic Monte Carlo](/apps/prismatic-monte-carlo/) -- Probabilistic simulation engine
 - [Prismatic Nabla](/apps/prismatic-nabla/) -- Epistemic confidence framework
-- [Prismatic Graph](/apps/prismatic-graph/) -- Knowledge graph for state snapshots
+- [Prismatic Graph](/apps/prismatic-graph/) -- [Knowledge graph](@/glossary/knowledge-graph.md) for state snapshots

@@ -18,7 +18,7 @@ maturity = "production"
 
 Prismatic Platform employs a hybrid database architecture that combines [PostgreSQL](@/glossary/postgresql.md) for structured relational data with [KuzuDB](@/glossary/kuzudb.md) for graph-based entity relationship traversal. This is not a compromise between two paradigms -- it is a deliberate architectural decision that leverages the distinct strengths of each system for the workloads they handle best.
 
-The fundamental insight driving this design is that intelligence platforms must handle two fundamentally different data access patterns. The first is transactional: creating, reading, updating, and deleting structured records with ACID guarantees -- assets, findings, sessions, audit logs. [PostgreSQL](@/glossary/postgresql.md) excels at this, with decades of battle-tested reliability, rich indexing, and the Elixir ecosystem's mature [Ecto](@/glossary/ecto.md) integration. The second pattern is relational traversal: "find all companies owned by Jan Novak through any ownership chain" or "identify all entities within 3 relationship hops of a sanctioned entity." These queries require recursive path traversal that, while possible in PostgreSQL via recursive CTEs, becomes prohibitively expensive at scale. KuzuDB handles these queries natively with graph-optimized storage and Cypher query language.
+The fundamental insight driving this design is that intelligence platforms must handle two fundamentally different data access patterns. The first is transactional: creating, reading, updating, and deleting structured records with ACID guarantees -- assets, findings, sessions, audit logs. [PostgreSQL](@/glossary/postgresql.md) excels at this, with decades of battle-tested reliability, rich indexing, and the [Elixir](@/glossary/elixir.md) ecosystem's mature [Ecto](@/glossary/ecto.md) integration. The second pattern is relational traversal: "find all companies owned by Jan Novak through any ownership chain" or "identify all entities within 3 relationship hops of a sanctioned entity." These queries require recursive path traversal that, while possible in PostgreSQL via recursive CTEs, becomes prohibitively expensive at scale. KuzuDB handles these queries natively with graph-optimized storage and Cypher query language.
 
 The hybrid architecture is implemented through the platform's [storage adapter system](@/architecture/storage-adapters.md), with dedicated adapters for each database ([Ecto adapter](@/apps/prismatic-storage-ecto.md), [KuzuDB adapter](@/apps/prismatic-storage-kuzudb.md)) and a synchronization layer that keeps the two systems consistent.
 
@@ -49,7 +49,7 @@ WITH RECURSIVE ownership_chain AS (
 SELECT DISTINCT company, ico, depth FROM ownership_chain ORDER BY depth;
 ```
 
-This works for small graphs but degrades rapidly. With 100,000 companies and 500,000 ownership relationships, the recursive CTE scans the entire ownership table at each recursion level. Measured performance on the platform's Czech corporate registry dataset:
+This works for small graphs but degrades rapidly. With 100,000 companies and 500,000 ownership relationships, the recursive CTE scans the entire ownership table at each recursion level. Measured performance on the platform's Czech corporate [registry](@/glossary/registry-otp.md) dataset:
 
 | Depth | PostgreSQL CTE | KuzuDB Cypher | Speedup |
 |-------|---------------|---------------|---------|
@@ -63,7 +63,7 @@ The performance gap grows super-linearly because PostgreSQL must re-scan and joi
 
 ### The Graph Limitation
 
-Conversely, KuzuDB is not suitable for all workloads. It lacks PostgreSQL's ACID transaction support across complex multi-table operations, its query planner is optimized for traversal rather than aggregation, and it has no equivalent to PostgreSQL's rich ecosystem of extensions (PostGIS, TimescaleDB, pg_trgm). The platform needs both.
+Conversely, KuzuDB is not suitable for all workloads. It lacks PostgreSQL's ACID transaction support across complex multi-table operations, its query planner is optimized for traversal rather than aggregation, and it has no equivalent to PostgreSQL's rich ecosystem of extensions (PostGIS, [TimescaleDB](@/glossary/timescaledb.md), pg_trgm). The platform needs both.
 
 | Capability | PostgreSQL | KuzuDB | Winner |
 |-----------|-----------|--------|--------|
@@ -71,7 +71,7 @@ Conversely, KuzuDB is not suitable for all workloads. It lacks PostgreSQL's ACID
 | Complex aggregations | Excellent | Basic | PostgreSQL |
 | Recursive traversal | Slow (CTE) | Native (Cypher) | KuzuDB |
 | Path finding | Very slow | O(V+E) BFS/DFS | KuzuDB |
-| Pattern matching | regex/LIKE | Graph patterns | KuzuDB |
+| [Pattern matching](@/glossary/pattern-matching.md) | regex/LIKE | Graph patterns | KuzuDB |
 | Schema evolution | Migrations | Flexible | PostgreSQL |
 | Ecosystem maturity | 30+ years | Emerging | PostgreSQL |
 | Concurrent writes | Excellent (MVCC) | Limited | PostgreSQL |
@@ -82,7 +82,7 @@ Conversely, KuzuDB is not suitable for all workloads. It lacks PostgreSQL's ACID
 
 ### Schema Design
 
-The PostgreSQL schema follows a domain-driven design aligned with the platform's [umbrella application structure](@/architecture/umbrella-apps.md). Each domain owns its tables, and cross-domain references use foreign keys with explicit naming conventions.
+The PostgreSQL schema follows a [domain-driven design](@/glossary/domain-driven-design.md) aligned with the platform's [umbrella application structure](@/architecture/umbrella-apps.md). Each domain owns its tables, and cross-domain references use foreign keys with explicit naming conventions.
 
 ```elixir
 defmodule PrismaticPerimeter.Schema.Asset do
@@ -168,7 +168,7 @@ The platform applies several PostgreSQL optimization techniques, each chosen bas
 | **GIN indexes** | JSONB metadata columns | 5-20x for containment queries |
 | **Partial indexes** | `WHERE risk_score > 700` for high-risk assets | 3-5x for filtered queries |
 | **Table partitioning** | Time-based for audit logs (monthly) | 10-50x for time-range scans |
-| **Connection pooling** | DBConnection + 10 connections default | Eliminates connection overhead |
+| **[Connection pooling](@/glossary/connection-pooling.md)** | DBConnection + 10 connections default | Eliminates connection overhead |
 | **Prepared statements** | Ecto default via DBConnection | 2-3x for repeated queries |
 | **Read replicas** | Ecto multi-repo for read-heavy paths | 2x throughput for reads |
 
@@ -435,7 +435,7 @@ The application layer must decide which database to query for each operation. Th
 | Multi-hop traversal (3+) | KuzuDB | Native graph traversal |
 | Path finding (shortest path) | KuzuDB | BFS/DFS algorithms |
 | Pattern matching (subgraph) | KuzuDB | Cypher pattern expressions |
-| Compliance audit trail | PostgreSQL | Immutable, time-ordered |
+| Compliance [audit trail](@/glossary/audit-trail.md) | PostgreSQL | Immutable, time-ordered |
 | Network topology analysis | KuzuDB | Graph centrality, clustering |
 
 ```elixir
@@ -477,7 +477,7 @@ Using only PostgreSQL simplifies operations (one database to manage, backup, mon
 
 ### Single-Database (Neo4j or Dedicated Graph DB)
 
-Using only a graph database is tempting for an intelligence platform but creates problems for transactional workloads. Graph databases typically lack PostgreSQL's ACID guarantees for complex multi-entity transactions, their aggregation performance is poor compared to columnar/relational engines, and their ecosystem tooling (migrations, ORM, monitoring) is less mature. Neo4j specifically was evaluated and rejected due to its licensing model (enterprise features behind commercial license) and its JVM-based architecture (poor fit for an Elixir/BEAM ecosystem).
+Using only a graph database is tempting for an intelligence platform but creates problems for transactional workloads. Graph databases typically lack PostgreSQL's ACID guarantees for complex multi-entity transactions, their aggregation performance is poor compared to columnar/relational engines, and their ecosystem tooling (migrations, ORM, monitoring) is less mature. Neo4j specifically was evaluated and rejected due to its licensing model (enterprise features behind commercial license) and its JVM-based architecture (poor fit for an Elixir/[BEAM](@/glossary/beam.md) ecosystem).
 
 ### PostgreSQL + Graph Extension (Apache AGE)
 

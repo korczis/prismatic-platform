@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Estimator Agent operates as an L3 strategic command agent within the Decomposer domain of the Prismatic Platform. This agent analyzes project backlogs, historical velocity data, and complexity metrics to produce evidence-based effort estimates for development tasks. By combining quantitative analysis of past performance with structural complexity assessment of proposed work, the Estimator delivers calibrated predictions that account for uncertainty and risk factors.
+The Estimator Agent operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Decomposer domain of the Prismatic Platform. This agent analyzes project backlogs, historical velocity data, and complexity [metrics](@/glossary/metrics.md) to produce evidence-based effort estimates for development tasks. By combining quantitative analysis of past performance with structural complexity assessment of proposed work, the Estimator delivers calibrated predictions that account for uncertainty and risk factors.
 
-Estimation in a platform of this scale -- 90 umbrella applications, 6,600+ source files, 430+ autonomous agents -- requires more than naive story-point assignment. The Estimator Agent examines task structure, identifies analogous historical tasks, measures the complexity of affected code regions through cyclomatic complexity and coupling metrics, and produces estimates with explicit confidence intervals. This approach eliminates the optimism bias that plagues manual estimation and provides planning decisions with quantified uncertainty.
+Estimation in a platform of this scale -- 90 [umbrella application](@/glossary/umbrella-application.md)s, 6,600+ source files, 430+ autonomous agents -- requires more than naive story-point assignment. The Estimator Agent examines task structure, identifies analogous historical tasks, measures the complexity of affected code regions through cyclomatic complexity and coupling metrics, and produces estimates with explicit confidence intervals. This approach eliminates the optimism bias that plagues manual estimation and provides planning decisions with quantified uncertainty.
 
 ## Operational Domain
 
@@ -48,4 +48,4 @@ The Decomposer domain handles the systematic breakdown of large objectives into 
 
 ## Enforcement
 
-All estimation operations are governed by the NO MERCY, NO DOUBTS doctrine. Estimates without confidence intervals are rejected as incomplete. No estimate is treated as a commitment -- estimates are predictions with quantified uncertainty. The NABLA Time Decay axiom ensures that historical velocity data is weighted by recency, preventing outdated performance data from skewing current estimates. Over-optimistic estimates that consistently miss targets trigger recalibration and investigation.
+All estimation operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Estimates without confidence intervals are rejected as incomplete. No estimate is treated as a commitment -- estimates are predictions with quantified uncertainty. The NABLA [Time Decay](@/glossary/time-decay.md) axiom ensures that historical velocity data is weighted by recency, preventing outdated performance data from skewing current estimates. Over-optimistic estimates that consistently miss targets trigger recalibration and investigation.

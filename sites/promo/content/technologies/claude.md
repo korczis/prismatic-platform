@@ -14,14 +14,14 @@ color = "orange"
 
 Claude is the primary frontier AI model powering the Prismatic Platform's most sophisticated operations. Developed by Anthropic, Claude Opus 4.5 provides the reasoning, code generation, and analysis capabilities that drive the platform's autonomous agent system, quality enforcement, and self-evolution mechanisms.
 
-The Prismatic Platform integrates Claude through its Agent SDK for interactive development sessions, code review and generation, architecture analysis, and complex problem-solving. Claude serves as the "brain" behind the platform's most advanced operations -- from the ARCHER SUPREME tactical commander to the quality DNA evolution system.
+The Prismatic Platform integrates Claude through its Agent SDK for interactive development sessions, code review and generation, architecture analysis, and complex problem-solving. Claude serves as the "brain" behind the platform's most advanced operations -- from the [ARCHER SUPREME](@/glossary/archer-supreme.md) tactical commander to the [quality DNA](@/glossary/quality-dna.md) evolution system.
 
 Claude's integration extends beyond simple API calls -- the platform maintains sophisticated session context management, stack-based conversation tracking, and quality-aware prompting that ensures every Claude interaction adheres to the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine.
 
 ## Key Features
 
 - **Advanced Reasoning**: Multi-step logical reasoning and analysis
-- **Code Generation**: Production-quality Elixir, TypeScript, SQL, and more
+- **Code Generation**: Production-quality [Elixir](@/glossary/elixir.md), TypeScript, SQL, and more
 - **Long Context**: 200K+ token context window for large codebases
 - **Tool Use**: Function calling for structured agent interactions
 - **Vision**: Image and document analysis capabilities
@@ -68,7 +68,7 @@ config :prismatic_claude,
 
 - [Ollama](@/technologies/ollama.md) - Local AI alternative
 - [OpenAI](@/technologies/openai.md) - Alternative cloud AI provider
-- [Lean 4](@/technologies/lean4.md) - Formal verification companion
+- [Lean 4](@/technologies/lean4.md) - [Formal verification](@/glossary/formal-verification.md) companion
 
 ## Related Apps
 

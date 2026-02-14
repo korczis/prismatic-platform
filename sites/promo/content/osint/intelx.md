@@ -24,7 +24,7 @@ Intelligence X (IntelX) is a search engine and data archive that indexes content
 | **Dark Web Content** | .onion sites, forums, marketplaces |
 | **Paste Sites** | Pastebin, Ghostbin, and similar platforms |
 | **Public Documents** | Court records, government filings |
-| **WHOIS History** | Domain registration changes over time |
+| **[WHOIS](@/glossary/whois.md) History** | Domain registration changes over time |
 | **Social Media Archives** | Deleted or cached social media content |
 | **Source Code** | GitHub, GitLab leaked repositories |
 

@@ -24,11 +24,11 @@ For the Prismatic platform, Crystal serves as a third-party validation source al
 
 | Data Type | Description |
 |-----------|-------------|
-| **Risk Scores** | Address and transaction risk ratings (0-100 scale) |
+| **[Risk Score](@/glossary/risk-score.md)s** | Address and transaction risk ratings (0-100 scale) |
 | **Entity Attribution** | Address labels for known entities (exchanges, services, etc.) |
 | **Cluster Data** | Address groupings by common ownership patterns |
 | **Transaction Graphs** | Interactive visual fund flow exploration |
-| **Sanctions Screening** | OFAC, EU, UN sanctions list matching |
+| **[Sanctions Screening](@/glossary/sanctions-screening.md)** | OFAC, EU, UN sanctions list matching |
 | **Entity Reports** | Detailed profiles of known cryptocurrency entities |
 | **Cross-Chain Data** | Bitcoin, Ethereum, Litecoin, and additional chains |
 | **Real-Time Alerts** | Configurable monitoring for address activity |
@@ -158,7 +158,7 @@ API key required. Enterprise contracts with tiered access levels.
 
 ### Compliance Automation
 - Automated screening of incoming cryptocurrency deposits
-- Real-time monitoring of high-risk addresses
+- [Real-time monitoring](@/capabilities/real-time-monitoring.md) of high-risk addresses
 - Batch processing for customer portfolio screening
 
 ### Multi-Provider Validation
@@ -177,4 +177,4 @@ API key required. Enterprise contracts with tiered access levels.
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in [security rating](@/glossary/security-rating.md)s

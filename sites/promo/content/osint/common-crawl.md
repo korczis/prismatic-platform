@@ -16,7 +16,7 @@ capabilities = ["Domain Discovery", "URL Indexing", "Content Analysis", "Histori
 
 Common Crawl is a non-profit organization that maintains an open repository of web crawl data, freely accessible to anyone. The corpus contains petabytes of web content collected over more than a decade, with monthly crawls capturing billions of pages. Each crawl includes raw page content (WARC), metadata (WAT), and extracted text (WET), all stored on Amazon S3 for public access.
 
-For OSINT purposes, Common Crawl provides massive-scale domain intelligence without requiring active scanning. Analysts can discover subdomains, map website technology stacks, find exposed content, and analyze link relationships -- all from passive crawl data. The columnar index enables efficient searching by domain, URL pattern, or content type without downloading the full dataset.
+For [OSINT](@/glossary/osint.md) purposes, Common Crawl provides massive-scale domain intelligence without requiring active scanning. Analysts can discover subdomains, map website technology stacks, find exposed content, and analyze link relationships -- all from passive crawl data. The columnar index enables efficient searching by domain, URL pattern, or content type without downloading the full dataset.
 
 Within Prismatic, Common Crawl serves as a passive domain reconnaissance source, complementing active scanners like [Shodan](@/osint/shodan.md) and [Censys](@/osint/censys.md) with historical web content intelligence.
 
@@ -132,7 +132,7 @@ end
 ## Related Sources
 
 - [Wayback Machine](@/osint/wayback-machine.md) - Historical web page snapshots
-- [crt.sh](@/osint/crtsh.md) - Certificate transparency subdomain discovery
+- [crt.sh](@/osint/crtsh.md) - [Certificate transparency](@/glossary/certificate-transparency.md) subdomain discovery
 - [DNSDumpster](@/osint/dnsdumpster.md) - DNS reconnaissance
 - [BuiltWith](@/osint/builtwith.md) - Technology profiling
 - [PassiveTotal](@/osint/passivetotal.md) - Passive DNS intelligence
@@ -140,4 +140,4 @@ end
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Passive domain intelligence in attack surface mapping
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Passive domain intelligence in [attack surface](@/glossary/attack-surface.md) mapping

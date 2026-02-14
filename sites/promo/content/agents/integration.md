@@ -11,7 +11,7 @@ description = "Cross-system integration, MCP servers, and legacy migration"
 
 ## Overview
 
-Integration agents manage connections between Prismatic and external systems, MCP (Model Context Protocol) servers, and legacy codebase migration. They ensure seamless data flow and system interoperability.
+Integration agents manage connections between Prismatic and external systems, MCP (Model Context [Protocol](@/glossary/protocol.md)) servers, and legacy codebase migration. They ensure seamless data flow and system interoperability.
 
 ## Agent Roster
 
@@ -19,7 +19,7 @@ Integration agents manage connections between Prismatic and external systems, MC
 |-------|-------|------|----------------|
 | **integration-architect** | L3 | Integration Design | Cross-system architecture |
 | **mcp-coordinator** | L3 | MCP Management | MCP server orchestration |
-| **gardener** | L3 | GARDEN Sync | Legacy knowledge integration |
+| **gardener** | L3 | [GARDEN](@/glossary/garden.md) Sync | Legacy knowledge integration |
 | **inject-specialist** | L2 | Code Injection | Cross-platform adaptation |
 | **migrate-expert** | L2 | Migration | Legacy system migration |
 
@@ -37,7 +37,7 @@ Integration agents manage connections between Prismatic and external systems, MC
 | **github** | P2 | 15 | GitHub integration |
 | **postgres** | P2 | 6 | Database operations |
 | **memory** | P3 | 4 | Persistent memory |
-| **meilisearch** | P3 | 5 | Search integration |
+| **[meilisearch](@/glossary/meilisearch.md)** | P3 | 5 | Search integration |
 
 ### GARDEN Legacy Integration
 
@@ -45,7 +45,7 @@ GARDEN manages 116 legacy repositories with 20+ years of accumulated knowledge:
 
 | Tier | Repos | Example | Value |
 |------|-------|---------|-------|
-| T1 Production | 8 | sig, prismatic | Core OSINT, AI |
+| T1 Production | 8 | sig, prismatic | Core [OSINT](@/glossary/osint.md), AI |
 | T2 Active | 12 | kuzu-ex, crisstal | Graph DB, ML |
 | T3 Libraries | 25 | simple_geocoder | Utilities |
 | T4 Archive | 45 | prismatic-legacy | 1,302 files |
@@ -74,10 +74,10 @@ Legacy Repo → Analysis → Pattern ID → Adaptation → Integration
 
 ## Integration Points
 
-- **External APIs**: Rate limiting, retry logic
-- **Databases**: PostgreSQL, KuzuDB, Meilisearch
-- **Message Queues**: Broadway, GenStage
-- **Cache**: ETS, Redis
+- **External APIs**: [Rate limiting](@/glossary/rate-limiting.md), retry logic
+- **Databases**: [PostgreSQL](@/glossary/postgresql.md), [KuzuDB](@/glossary/kuzudb.md), Meilisearch
+- **Message Queues**: [Broadway](@/glossary/broadway.md), [GenStage](@/glossary/genstage.md)
+- **Cache**: [ETS](@/glossary/ets.md), [Redis](@/glossary/redis.md)
 
 ## Commands
 

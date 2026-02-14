@@ -12,25 +12,25 @@ status = "Development"
 
 ## Overview
 
-Prismatic Tidewave integrates the Tidewave library for AI-accelerated development workflows within the Prismatic Platform. By combining large language model capabilities with deep knowledge of the platform's architecture, Tidewave automates the most time-consuming aspects of application development: REST API scaffolding, test suite generation, and iterative code review. Rather than generating generic boilerplate, Tidewave produces code that already conforms to the platform's [NO MERCY NO DOUBTS](@/glossary/no-mercy-no-doubts.md) quality standards, including proper `{:ok, _}` / `{:error, _}` return patterns, supervision tree integration, and typespec annotations.
+Prismatic Tidewave integrates the Tidewave library for AI-accelerated development workflows within the Prismatic Platform. By combining large language model capabilities with deep knowledge of the platform's architecture, Tidewave automates the most time-consuming aspects of application development: [REST API](@/glossary/rest-api.md) scaffolding, test suite generation, and iterative code review. Rather than generating generic boilerplate, Tidewave produces code that already conforms to the platform's [NO MERCY NO DOUBTS](@/glossary/no-mercy-no-doubts.md) quality standards, including proper `{:ok, _}` / `{:error, _}` return patterns, [supervision tree](@/glossary/supervision-tree.md) integration, and [typespec](@/glossary/typespec.md) annotations.
 
-The module operates as an OTP application with a pool of AI worker processes, each capable of analyzing Elixir AST, inspecting module documentation via `Code.fetch_docs/1`, and reading `@spec` annotations to understand function contracts. This introspection-first approach means Tidewave generates endpoints and tests that accurately reflect actual module behavior rather than relying on naming conventions alone.
+The module operates as an [OTP](@/glossary/otp.md) application with a pool of AI worker processes, each capable of analyzing [Elixir](@/glossary/elixir.md) AST, inspecting module documentation via `Code.fetch_docs/1`, and reading `@spec` annotations to understand function contracts. This introspection-first approach means Tidewave generates endpoints and tests that accurately reflect actual module behavior rather than relying on naming conventions alone.
 
-Tidewave is particularly valuable when onboarding new umbrella applications into the platform. A single command can produce a complete REST API layer with OpenAPI documentation, a property-based test suite, and integration test scaffolding -- reducing what typically takes days to under an hour.
+Tidewave is particularly valuable when onboarding new [umbrella application](@/glossary/umbrella-application.md)s into the platform. A single command can produce a complete REST API layer with [OpenAPI](@/glossary/openapi.md) documentation, a property-based test suite, and integration test scaffolding -- reducing what typically takes days to under an hour.
 
 ## Architecture
 
-Tidewave follows a pipeline architecture with three stages. The **Analyzer** stage introspects target modules using Elixir's reflection capabilities to build a semantic model of available functions, their arities, specs, and documentation. The **Generator** stage transforms this model into code artifacts using configurable templates and AI-assisted expansion. The **Validator** stage compiles generated code, runs Credo checks, and executes the generated tests to ensure correctness before writing files to disk.
+Tidewave follows a pipeline architecture with three stages. The **Analyzer** stage introspects target modules using Elixir's reflection capabilities to build a semantic model of available functions, their arities, specs, and documentation. The **Generator** stage transforms this model into code artifacts using configurable templates and AI-assisted expansion. The **Validator** stage compiles generated code, runs [Credo](@/glossary/credo.md) checks, and executes the generated tests to ensure correctness before writing files to disk.
 
 All three stages are supervised under a `DynamicSupervisor`, allowing concurrent generation across multiple target modules with automatic restart on failure.
 
 ## Key Features
 
 ### API Generation
-- Automatic REST endpoint scaffolding from Ecto schemas and facade modules
+- Automatic REST endpoint scaffolding from [Ecto](@/glossary/ecto.md) schemas and facade modules
 - OpenAPI 3.0 specification generation with accurate type mappings
 - Request validation and response serialization derived from `@spec` annotations
-- Phoenix router integration with proper scope and pipeline configuration
+- [Phoenix](@/glossary/phoenix.md) router integration with proper scope and pipeline configuration
 
 ### Test Automation
 - Property-based test generation using StreamData for exhaustive input coverage

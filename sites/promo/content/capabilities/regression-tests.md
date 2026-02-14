@@ -9,7 +9,7 @@ description = "Every bug fix includes a regression test that would have caught i
 
 ## Overview
 
-The Mandatory Regression Test Protocol ensures that every bug fixed is a bug that can never return. No exception, no bypass - every fix includes the test that would have prevented it.
+The Mandatory [Regression Test](@/glossary/regression-test.md) [Protocol](@/glossary/protocol.md) ensures that every bug fixed is a bug that can never return. No exception, no bypass - every fix includes the test that would have prevented it.
 
 ## Protocol Requirements
 

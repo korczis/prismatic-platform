@@ -16,15 +16,15 @@ capabilities = ["IP Fraud Score", "Proxy/VPN Detection", "Email Validation", "Ph
 
 IPQualityScore (IPQS) is a comprehensive fraud prevention and threat detection platform that provides real-time risk scoring for IP addresses, email addresses, phone numbers, and URLs. IPQS processes over 3 billion API requests monthly, analyzing signals from proxy/VPN detection, behavioral analysis, device fingerprinting, and machine learning models to produce a 0-100 fraud score.
 
-What makes IPQS particularly valuable for OSINT is its multi-dimensional approach: rather than just scoring IPs, it provides a unified fraud assessment across email, phone, device, and network layers. This allows investigators to build a comprehensive risk profile from any starting identifier.
+What makes IPQS particularly valuable for [OSINT](@/glossary/osint.md) is its multi-dimensional approach: rather than just scoring IPs, it provides a unified fraud assessment across email, phone, device, and network layers. This allows investigators to build a comprehensive risk profile from any starting identifier.
 
-Within the Prismatic Platform, IPQualityScore provides fraud scoring and validation capabilities for the [HAWKEYE](@/apps/prismatic-hawkeye.md) visitor intelligence system and feeds risk signals into the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) security rating engine.
+Within the Prismatic Platform, IPQualityScore provides fraud scoring and validation capabilities for the [HAWKEYE](@/apps/prismatic-hawkeye.md) visitor intelligence system and feeds risk signals into the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) engine.
 
 ## Data Coverage
 
 | Data Type | Description |
 |-----------|-------------|
-| **IP Fraud Score** | 0-100 risk score based on behavioral and network analysis |
+| **IP Fraud Score** | 0-100 [risk score](@/glossary/risk-score.md) based on behavioral and network analysis |
 | **Proxy Detection** | VPN, proxy, Tor, residential proxy identification |
 | **Bot Detection** | Automated traffic and crawler identification |
 | **Email Validation** | Deliverability, disposable detection, fraud scoring |

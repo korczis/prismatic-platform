@@ -12,18 +12,18 @@ status = "Production"
 
 ## Overview
 
-Prismatic OSINT Business provides adapters for business and financial intelligence sources. It integrates with corporate registries, sanctions databases, financial disclosure systems, and business intelligence platforms to build comprehensive entity profiles for due diligence and risk assessment.
+Prismatic [OSINT](@/glossary/osint.md) Business provides adapters for business and financial intelligence sources. It integrates with corporate registries, sanctions databases, financial disclosure systems, and business intelligence platforms to build comprehensive entity profiles for due diligence and risk assessment.
 
 ## Key Features
 
 ### Company Intelligence
-- Multi-registry company search and verification
+- Multi-[registry](@/glossary/registry-otp.md) company search and verification
 - Officer and director identification
 - Corporate structure mapping (parent/subsidiary)
 - Filing and disclosure tracking
 
 ### Financial Intelligence
-- Sanctions screening across OFAC, EU, UN lists
+- [Sanctions screening](@/glossary/sanctions-screening.md) across OFAC, EU, UN lists
 - PEP (Politically Exposed Person) identification
 - Adverse media monitoring
 - Financial statement analysis

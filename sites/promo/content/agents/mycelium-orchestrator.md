@@ -19,7 +19,7 @@ quality_score = 31
 
 ## Overview
 
-mycelium-orchestrator is a L2 agent operating in the **orchestration** domain of the Prismatic Platform. Advanced multi-agent coordination for IR/PVM workflows with distributed execution and intelligent task distribution
+mycelium-orchestrator is a L2 agent operating in the **orchestration** domain of the Prismatic Platform. Advanced multi-agent coordination for IR/[PVM](@/glossary/pvm.md) workflows with distributed execution and intelligent task distribution
 
 This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
 
@@ -32,15 +32,15 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, cont
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md)
 
 ## Integration
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
 
 ## Related Agents
 

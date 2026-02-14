@@ -13,9 +13,9 @@ port = "N/A"
 
 ## Overview
 
-Prismatic Testing provides the platform's comprehensive testing infrastructure, including unit test utilities, property-based testing generators, integration test harnesses, contract testing for storage adapters, and end-to-end test orchestration across the 90-application umbrella.
+Prismatic Testing provides the platform's comprehensive testing infrastructure, including unit test utilities, [property-based testing](@/glossary/property-based-testing.md) generators, integration test harnesses, contract testing for storage adapters, and end-to-end test orchestration across the 90-application umbrella.
 
-The framework enforces the NO MERCY doctrine requirement of 100% test coverage with zero stubs, mocks, or placeholder implementations. Every test validates real behavior against real (or in-memory) backends.
+The framework enforces the [NO MERCY](@/glossary/no-mercy.md) doctrine requirement of 100% test coverage with zero stubs, mocks, or placeholder implementations. Every test validates real behavior against real (or in-memory) backends.
 
 ## Key Features
 
@@ -152,7 +152,7 @@ mix test → Phase 1 (Unit) → Phase 2 (Integration) → Phase 3 (E2E)
 | [Prismatic Storage](/apps/prismatic-storage/) | Contract testing for all adapters |
 | [Prismatic Safety](/apps/prismatic-safety/) | Quality gate verification |
 | [Prismatic Agents](/apps/prismatic-agents/) | Agent behavior testing |
-| [Prismatic Web](/apps/prismatic-web/) | LiveView integration tests |
+| [Prismatic Web](/apps/prismatic-web/) | [LiveView](@/glossary/liveview.md) integration tests |
 
 ## Usage
 
@@ -178,7 +178,7 @@ mix test apps/prismatic_storage_ets/test/contract_test.exs
 ### NO MERCY Test Requirements
 - 100% coverage on business logic
 - Zero stubs or mocks in production test suites
-- Every bug fix requires a regression test
+- Every bug fix requires a [regression test](@/glossary/regression-test.md)
 - Property-based tests for all data transformation functions
 - Contract tests for every storage adapter
 
@@ -193,9 +193,9 @@ mix dialyzer
 
 ## Related Agents
 
-- **quality-enforcer** - Monitors test coverage and enforces quality gates
+- **quality-enforcer** - Monitors test coverage and enforces [quality gates](@/glossary/quality-gates.md)
 - **test-generator** - Generates test cases from function specifications
-- **regression-guardian** - Ensures every fix includes regression tests
+- **regression-guardian** - Ensures every fix includes [regression tests](@/capabilities/regression-tests.md)
 
 ## Production Status
 
@@ -203,4 +203,4 @@ mix dialyzer
 **Total Tests**: 121+ across 3 phases
 **Coverage**: 100% on business logic
 **Property Tests**: StreamData generators for all core types
-**Contract Tests**: Full adapter protocol verification
+**Contract Tests**: Full adapter [protocol](@/glossary/protocol.md) verification

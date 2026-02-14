@@ -17,9 +17,9 @@ capabilities = ["Company Search", "Officer Lookup", "Jurisdiction Coverage", "Co
 
 ## Overview
 
-OpenCorporates is the largest open database of companies in the world, aggregating official corporate registry data from over 140 jurisdictions into a single searchable platform. With records on over 200 million companies and 300 million officer appointments, OpenCorporates provides a unified interface to discover corporate entities, their directors, and corporate structures across countries. Data is sourced directly from official government registries and updated regularly.
+OpenCorporates is the largest open database of companies in the world, aggregating official corporate [registry](@/glossary/registry-otp.md) data from over 140 jurisdictions into a single searchable platform. With records on over 200 million companies and 300 million officer appointments, OpenCorporates provides a unified interface to discover corporate entities, their directors, and corporate structures across countries. Data is sourced directly from official government registries and updated regularly.
 
-For OSINT investigators, OpenCorporates is the go-to source for cross-jurisdictional corporate research. It enables analysts to trace corporate structures across borders, identify common directors between entities in different countries, and discover shell company networks that span multiple jurisdictions.
+For [OSINT](@/glossary/osint.md) investigators, OpenCorporates is the go-to source for cross-jurisdictional corporate research. It enables analysts to trace corporate structures across borders, identify common directors between entities in different countries, and discover shell company networks that span multiple jurisdictions.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT investigators, OpenCorporates is the go-to source for cross-jurisdicti
 
 ## API Access
 
-OpenCorporates provides a REST API at `https://api.opencorporates.com/v0.4/` with JSON responses. The free tier allows 200 API calls per day with basic company and officer search. Paid API plans start at approximately $500/month and include higher quotas, bulk data access, reconciliation endpoints, and advanced features. Authentication uses API token. Enterprise data licensing provides full jurisdiction data dumps for offline analysis.
+OpenCorporates provides a [REST API](@/glossary/rest-api.md) at `https://api.opencorporates.com/v0.4/` with JSON responses. The free tier allows 200 API calls per day with basic company and officer search. Paid API plans start at approximately $500/month and include higher quotas, bulk data access, reconciliation endpoints, and advanced features. Authentication uses API token. Enterprise data licensing provides full jurisdiction data dumps for offline analysis.
 
 ## Use Cases
 

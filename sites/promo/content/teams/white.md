@@ -11,13 +11,13 @@ description = "Constructive verification, formal proofs, Lean4 validation"
 
 ## Mission
 
-White Team proves that systems hold through progressive formal verification. From property-based testing to Lean4 formal proofs, White provides mathematical certainty where simulation cannot.
+[White Team](@/glossary/white-team.md) proves that systems hold through progressive [formal verification](@/glossary/formal-verification.md). From [property-based testing](@/glossary/property-based-testing.md) to [Lean4](@/glossary/lean4.md) formal proofs, White provides mathematical certainty where simulation cannot.
 
 ## Team Composition
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **white-verifier-commander** | L3 | Strategic Commander | Verification campaign orchestration |
+| **white-verifier-commander** | L3 | [Strategic Command](@/glossary/strategic-command.md)er | Verification campaign orchestration |
 | **white-contract-validator** | L4 | Contract Specialist | Interface contract testing |
 | **white-invariant-prover** | L4 | Proof Specialist | Formal proofs, property testing |
 
@@ -27,11 +27,11 @@ White Team proves that systems hold through progressive formal verification. Fro
 
 | Level | Method | Confidence | Tooling |
 |-------|--------|------------|---------|
-| **L0** | Unit Testing | 0.60 | ExUnit |
+| **L0** | Unit Testing | 0.60 | [ExUnit](@/glossary/exunit.md) |
 | **L1** | Property Testing | 0.75 | StreamData |
 | **L2** | Contract Testing | 0.85 | TypeCheck |
 | **L3** | Model Checking | 0.90 | TLA+ |
-| **L4** | Theorem Proving | 0.95 | Lean4 |
+| **L4** | [Theorem Proving](@/glossary/theorem-proving.md) | 0.95 | Lean4 |
 | **L5** | Full Formalization | 0.99 | Lean4 + Coq |
 
 ### Verification Pipeline
@@ -51,8 +51,8 @@ Specification → Property Extraction → Test Generation → Proof Attempt
 | Type | Scope | Verification |
 |------|-------|--------------|
 | **Behavior Contract** | Function I/O | @spec enforcement |
-| **Protocol Contract** | Interface adherence | Protocol compliance |
-| **API Contract** | External boundaries | OpenAPI validation |
+| **[Protocol](@/glossary/protocol.md) Contract** | Interface adherence | Protocol compliance |
+| **API Contract** | External boundaries | [OpenAPI](@/glossary/openapi.md) validation |
 
 ### Contract Testing Example
 
@@ -121,9 +121,9 @@ White Team validates system resilience through controlled fault injection:
 
 ## Integration Points
 
-- **Trinity Gate**: Provides formal necessity verification
-- **Quality Gates**: Proof obligations for critical code
-- **Purple Team**: Verification of closed findings
+- **[Trinity Gate](@/glossary/trinity-gate.md)**: Provides formal necessity verification
+- **[Quality Gates](@/glossary/quality-gates.md)**: Proof obligations for critical code
+- **[Purple Team](@/glossary/purple-team.md)**: Verification of closed findings
 - **Architecture**: Formal specification review
 
 ## Outputs

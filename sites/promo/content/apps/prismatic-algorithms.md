@@ -12,7 +12,7 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Algorithms provides the computational foundation of the Prismatic Platform, implementing graph algorithms, scoring engines, statistical functions, and computation primitives used across security rating computation, threat analysis, entity resolution, and anomaly detection. The library implements four algorithm families: graph algorithms (shortest path, centrality measures, community detection, cycle detection), scoring engines (security rating on a 300-900 scale, risk scoring with confidence intervals, reputation scoring with temporal decay), statistical functions (Bayesian inference, anomaly detection via z-score, IQR, and isolation forest, time series analysis), and computation primitives (set operations, hash computations, similarity metrics). All algorithms are implemented as pure functions with explicit type specifications, enabling property-based testing and deterministic reproducibility.
+Prismatic Algorithms provides the computational foundation of the Prismatic Platform, implementing graph algorithms, scoring engines, statistical functions, and computation primitives used across [security rating](@/glossary/security-rating.md) computation, threat analysis, [entity resolution](@/glossary/entity-resolution.md), and anomaly detection. The library implements four algorithm families: graph algorithms (shortest path, centrality measures, community detection, cycle detection), scoring engines (security rating on a 300-900 scale, risk scoring with confidence intervals, reputation scoring with temporal decay), statistical functions (Bayesian [inference](@/glossary/inference.md), anomaly detection via z-score, IQR, and isolation forest, time series analysis), and computation primitives (set operations, hash computations, similarity [metrics](@/glossary/metrics.md)). All algorithms are implemented as [pure function](@/glossary/pure-function.md)s with explicit type specifications, enabling [property-based testing](@/glossary/property-based-testing.md) and deterministic reproducibility.
 
 ## 1. Introduction
 
@@ -25,10 +25,10 @@ Prismatic Algorithms solves this by providing a single, well-tested library of c
 ### 1.2 Design Goals
 
 1. **Pure functional implementation** -- all algorithms implemented as pure functions with no side effects, enabling deterministic testing and concurrent use.
-2. **Type-specified interfaces** -- every function carries `@spec` annotations for Dialyzer verification and API documentation.
+2. **Type-specified interfaces** -- every function carries `@spec` annotations for [Dialyzer](@/glossary/dialyzer.md) verification and API documentation.
 3. **Algorithm families** -- organized into graph, scoring, statistics, and primitives for clear discoverability.
 4. **Performance-optimized** -- critical path algorithms benchmarked and optimized for platform-scale data volumes.
-5. **Composability** -- algorithms designed to compose through standard Elixir pipeline operators.
+5. **Composability** -- algorithms designed to compose through standard [Elixir](@/glossary/elixir.md) pipeline operators.
 
 ### 1.3 Scope
 
@@ -70,7 +70,7 @@ Application Code
 
 ### 2.3 Process Topology
 
-Prismatic Algorithms is a pure library application with no processes. All functions are stateless and can be called concurrently from any process without coordination. No GenServers, no ETS tables, no supervision tree.
+Prismatic Algorithms is a pure library application with no processes. All functions are stateless and can be called concurrently from any process without coordination. No GenServers, no [ETS](@/glossary/ets.md) tables, no [supervision tree](@/glossary/supervision-tree.md).
 
 ### 2.4 Data Flow
 
@@ -80,7 +80,7 @@ Consuming applications pass data structures (graphs, evidence lists, time series
 
 ### 3.1 Key Algorithms
 
-**Security Score Computation**. The security score maps 12 assessment dimensions (TLS configuration, DNS security, email authentication, vulnerability exposure, network hygiene, web application security, patch management, information disclosure, credential exposure, reputation, compliance indicators, and infrastructure resilience) to a 300-900 numeric score. Each dimension contributes a weighted sub-score; the composite is normalized to the 300-900 range and mapped to letter grades (A: 810-900, B: 720-809, C: 630-719, D: 540-629, F: 300-539).
+**Security Score Computation**. The security score maps 12 assessment dimensions ([TLS](@/glossary/tls.md) configuration, DNS security, email authentication, vulnerability exposure, network hygiene, web application security, patch management, information disclosure, credential exposure, reputation, compliance indicators, and infrastructure resilience) to a 300-900 numeric score. Each dimension contributes a weighted sub-score; the composite is normalized to the 300-900 range and mapped to letter grades (A: 810-900, B: 720-809, C: 630-719, D: 540-629, F: 300-539).
 
 **Community Detection**. The Louvain algorithm identifies communities in entity relationship graphs by optimizing modularity. The implementation uses a two-phase iterative approach: phase one assigns each node to the community that maximizes local modularity gain; phase two constructs a new graph where communities become nodes. Iteration continues until modularity converges.
 
@@ -168,7 +168,7 @@ config :prismatic_algorithms,
 
 ### 4.3 Inter-Process Communication
 
-None. Prismatic Algorithms is a pure library with no processes or message passing.
+None. Prismatic Algorithms is a pure library with no processes or [message passing](@/glossary/message-passing.md).
 
 ### 4.4 External Integrations
 
@@ -216,7 +216,7 @@ StreamData generators produce random graphs, score inputs, and time series to ve
 
 ### 7.1 Threat Model
 
-Algorithm manipulation through crafted input data could produce incorrect security ratings or missed anomalies. Mitigations include input validation on all function parameters, confidence scoring that reflects input quality, and mandatory multi-source evidence for security ratings.
+Algorithm manipulation through crafted input data could produce incorrect security ratings or missed anomalies. Mitigations include input validation on all function parameters, [confidence scoring](@/glossary/confidence-scoring.md) that reflects input quality, and mandatory multi-source evidence for security ratings.
 
 ### 7.2 Access Control
 
@@ -226,11 +226,11 @@ As a pure library, Prismatic Algorithms has no access control of its own. Access
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release with no external dependencies.
+Deploys as part of the umbrella [release](@/glossary/release.md) with no external dependencies.
 
 ### 8.2 Monitoring
 
-Algorithm performance is monitored through telemetry events emitted by consuming applications. The library itself emits no telemetry (pure functions).
+Algorithm performance is monitored through [telemetry](@/glossary/telemetry.md) events emitted by consuming applications. The library itself emits no telemetry (pure functions).
 
 ### 8.3 Troubleshooting
 

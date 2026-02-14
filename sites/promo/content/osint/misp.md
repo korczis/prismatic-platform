@@ -14,7 +14,7 @@ capabilities = ["IOC Sharing", "Event Correlation", "Taxonomy Tagging", "Galaxy 
 
 ## Overview
 
-MISP (Malware Information Sharing Platform) is the open-source standard for structured threat intelligence sharing. It enables organizations to share, store, and correlate Indicators of Compromise (IOCs) of targeted attacks, threat intelligence, financial fraud information, vulnerability information, and counter-terrorism data. MISP communities share millions of IOCs through interconnected instances.
+MISP (Malware Information Sharing Platform) is the open-source standard for structured [threat intelligence](@/glossary/threat-intelligence.md) sharing. It enables organizations to share, store, and correlate Indicators of Compromise (IOCs) of targeted attacks, threat intelligence, financial fraud information, vulnerability information, and counter-terrorism data. MISP communities share millions of IOCs through interconnected instances.
 
 ## Data Available
 

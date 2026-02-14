@@ -21,7 +21,7 @@ quality_score = 42
 
 adr-specialist is an L2 authority agent operating within the **Primary Producer** domain of the Prismatic Platform. Architecture Decision Records (ADR) governance specialist responsible for creating, validating, and maintaining living decision intelligence with automated impact tracking and c.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md) with cross-domain coordination capabilities
 
 ## Integration
 
@@ -42,7 +42,7 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | Prismatic Core | Central platform coordination and dispatch |
-| Prismatic Web | LiveView dashboard and user interface |
+| [Prismatic Web](@/glossary/prismatic-web.md) | [LiveView](@/glossary/liveview.md) dashboard and user interface |
 | AIAD Commands | Command dispatch and execution pipeline |
 
 ## Related Agents

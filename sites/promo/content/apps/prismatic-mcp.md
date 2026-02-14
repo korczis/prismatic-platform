@@ -12,14 +12,14 @@ status = "Production"
 
 ## Overview
 
-Prismatic MCP implements the Model Context Protocol, providing a standardized interface for AI models (Claude, GPT, etc.) to interact with the Prismatic Platform. It exposes 27 tools covering OSINT queries, security operations, entity management, and platform administration through the MCP specification.
+Prismatic MCP implements the Model Context [Protocol](@/glossary/protocol.md), providing a standardized interface for AI models (Claude, GPT, etc.) to interact with the Prismatic Platform. It exposes 27 tools covering [OSINT](@/glossary/osint.md) queries, security operations, entity management, and platform administration through the MCP specification.
 
 ## Key Features
 
 ### Tool Categories
 - **OSINT Tools** - Query OSINT sources, search entities, collect intelligence
 - **Security Tools** - Run scans, check ratings, assess compliance
-- **Storage Tools** - Read/write entities, query knowledge graph
+- **Storage Tools** - Read/write entities, query [knowledge graph](@/glossary/knowledge-graph.md)
 - **Admin Tools** - Platform health, configuration, monitoring
 
 ### Protocol Compliance
@@ -31,7 +31,7 @@ Prismatic MCP implements the Model Context Protocol, providing a standardized in
 ### Security
 - Role-based tool access control
 - Audit logging for all tool invocations
-- Rate limiting per client
+- [Rate limiting](@/glossary/rate-limiting.md) per client
 - Input sanitization and validation
 
 ## Available Tools (27)

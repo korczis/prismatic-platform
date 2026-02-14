@@ -384,12 +384,72 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
           }
   end
 
+  # ETS cache table name and TTL (5 minutes)
+  @cache_table :agent_registry_cache
+  @cache_ttl_ms 300_000
+
   @doc """
   Lists all registered agents in the system.
+  Uses ETS cache with 5-minute TTL to avoid re-scanning 500+ files on every request.
   """
   @spec list_agents() :: [Agent.t()]
   def list_agents do
-    load_agents_from_directories()
+    cached_agents()
+  end
+
+  @doc """
+  Invalidates the agent registry cache, forcing a fresh reload on next access.
+  """
+  @spec invalidate_cache() :: :ok
+  def invalidate_cache do
+    try do
+      :ets.delete(@cache_table, :agents)
+    rescue
+      ArgumentError -> :ok
+    end
+
+    :ok
+  end
+
+  defp cached_agents do
+    ensure_cache_table()
+
+    case :ets.lookup(@cache_table, :agents) do
+      [{:agents, agents, cached_at}] ->
+        if System.monotonic_time(:millisecond) - cached_at < @cache_ttl_ms do
+          agents
+        else
+          refresh_cache()
+        end
+
+      [] ->
+        refresh_cache()
+    end
+  end
+
+  defp ensure_cache_table do
+    case :ets.whereis(@cache_table) do
+      :undefined ->
+        :ets.new(@cache_table, [:named_table, :set, :public, read_concurrency: true])
+
+      _ref ->
+        :ok
+    end
+  rescue
+    ArgumentError -> :ok
+  end
+
+  defp refresh_cache do
+    agents = load_agents_from_directories()
+    now = System.monotonic_time(:millisecond)
+
+    try do
+      :ets.insert(@cache_table, {:agents, agents, now})
+    rescue
+      ArgumentError -> :ok
+    end
+
+    agents
   end
 
   @doc """

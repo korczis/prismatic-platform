@@ -12,9 +12,9 @@ status = "Development"
 
 ## Overview
 
-Prismatic Mycelial Nx leverages Elixir's Nx (Numerical Elixir) library for machine learning inference, tensor operations, and numerical computing within the platform. It provides the computational backbone for ML models used in anomaly detection, classification, and predictive analytics across the intelligence pipeline.
+Prismatic Mycelial Nx leverages [Elixir](@/glossary/elixir.md)'s Nx (Numerical Elixir) library for machine learning [inference](@/glossary/inference.md), tensor operations, and numerical computing within the platform. It provides the computational backbone for ML models used in anomaly detection, classification, and predictive analytics across the intelligence pipeline.
 
-The module draws its name from mycelial networks in biology -- decentralized, resilient systems that propagate information and resources across distributed nodes. Similarly, Prismatic Mycelial Nx distributes tensor computations across the platform's OTP process topology, enabling parallel inference, model sharding, and federated learning patterns that scale naturally with the BEAM's concurrency model.
+The module draws its name from [mycelial network](@/glossary/mycelial-network.md)s in biology -- decentralized, resilient systems that propagate information and resources across distributed nodes. Similarly, Prismatic Mycelial Nx distributes tensor computations across the platform's [OTP](@/glossary/otp.md) process topology, enabling parallel inference, model sharding, and federated learning patterns that scale naturally with the [BEAM](@/glossary/beam.md)'s concurrency model.
 
 All numerical operations are executed through Nx's compiler backends (EXLA for GPU acceleration, Torchx for PyTorch interop), ensuring that computation-heavy workloads run on optimized hardware while the orchestration layer remains in pure Elixir under OTP supervision.
 
@@ -54,7 +54,7 @@ The architecture separates model management from computation. Model loading and 
 ### Tensor Operations
 - Nx-native tensor computations with automatic backend selection
 - Matrix operations for graph algorithms and network analysis
-- Feature vector computation, comparison, and cosine similarity scoring
+- Feature vector computation, comparison, and [cosine similarity](@/glossary/cosine-similarity.md) scoring
 - Dimensionality reduction (PCA, t-SNE) for high-dimensional entity embeddings
 
 ### Mycelial Network
@@ -64,7 +64,7 @@ The architecture separates model management from computation. Model loading and 
 - Cross-node tensor operations coordinated through OTP distribution
 
 ### Entity Intelligence
-- Entity embedding generation from multi-source feature vectors
+- Entity [embedding](@/glossary/embedding.md) generation from multi-source feature vectors
 - Nearest-neighbor search for similar entity discovery
 - Anomaly scoring using isolation forest and autoencoder models
 - Classification pipelines for entity type and risk categorization
@@ -100,5 +100,5 @@ Prismatic Mycelial Nx feeds computed intelligence into multiple platform subsyst
 
 - [Prismatic Agents](@/apps/prismatic-agents.md) -- Agent execution leveraging ML predictions
 - [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- Inference result caching
-- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Model performance metrics
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Model performance [metrics](@/glossary/metrics.md)
 - [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal feature extraction

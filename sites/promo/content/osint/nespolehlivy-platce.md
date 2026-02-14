@@ -14,7 +14,7 @@ capabilities = ["Unreliable Status Check", "Flagging Date Lookup", "Reason Class
 
 ## Overview
 
-Nespolehlivy Platce DPH (Unreliable VAT Payer) is a public list maintained by the Czech Financial Administration under Section 106a of Act No. 235/2004 Coll. (VAT Act). Entities are placed on this list when they seriously breach their VAT obligations -- including repeated failure to file VAT returns, failure to pay assessed VAT, or engaging in transactions designed to evade VAT. The designation carries severe business consequences: any entity paying an unreliable VAT payer to an account not published in the [DPH](@/osint/dph.md) registry becomes jointly liable for the unpaid VAT (guarantee liability under Section 109 VAT Act).
+Nespolehlivy Platce DPH (Unreliable VAT Payer) is a public list maintained by the Czech Financial Administration under Section 106a of Act No. 235/2004 Coll. (VAT Act). Entities are placed on this list when they seriously breach their VAT obligations -- including repeated failure to file VAT returns, failure to pay assessed VAT, or engaging in transactions designed to evade VAT. The designation carries severe business consequences: any entity paying an unreliable VAT payer to an account not published in the [DPH](@/osint/dph.md) [registry](@/glossary/registry-otp.md) becomes jointly liable for the unpaid VAT (guarantee liability under Section 109 VAT Act).
 
 For OSINT purposes, this list is one of the strongest negative indicators available in Czech public registers. Designation as an unreliable payer signals serious financial distress, tax evasion, or administrative neglect. It is a critical screening input for any business engagement with Czech entities, particularly for supply chain due diligence and KYC/AML processes.
 

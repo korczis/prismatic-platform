@@ -28,7 +28,7 @@ For OSINT investigators, email addresses are often the most productive starting 
 | **Breach History** | Known data breach appearances with dates | HIBP, DeHashed |
 | **Domain Intelligence** | Domain age, registration, MX config | Hunter, SecurityTrails |
 | **Social Profiles** | Linked accounts across 200+ platforms | Pipl, FullContact |
-| **Reputation Score** | Aggregate trust/risk score (0-100) | EmailRep |
+| **Reputation Score** | Aggregate trust/[risk score](@/glossary/risk-score.md) (0-100) | EmailRep |
 | **Deliverability** | Inbox placement probability | Hunter |
 | **Disposable Detection** | Temporary/throwaway email identification | EmailRep |
 | **Role Detection** | Personal vs. role-based (info@, admin@) | Hunter |
@@ -205,7 +205,7 @@ Each underlying source is independently configurable with API keys, rate limits,
 ### Breach Assessment
 - Determine if a subject's credentials have been compromised
 - Assess organizational breach exposure across all employee emails
-- Feed breach data into [Prismatic Perimeter](@/apps/prismatic-perimeter.md) security ratings
+- Feed breach data into [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md)s
 
 ## Related Sources
 

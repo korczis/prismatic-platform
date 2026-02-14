@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The ChatGPT Context Manager operates as an L3 strategic command agent within the LLM Operations domain of the Prismatic Platform. This agent manages conversation context across ChatGPT interactions, optimizing context window utilization, maintaining conversation continuity, and ensuring that relevant platform knowledge is included in every AI interaction without exceeding token budget constraints.
+The ChatGPT Context Manager operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the LLM Operations domain of the Prismatic Platform. This agent manages conversation context across ChatGPT interactions, optimizing context window utilization, maintaining conversation continuity, and ensuring that relevant platform knowledge is included in every AI interaction without exceeding token budget constraints.
 
 Effective AI interactions depend on context quality. The ChatGPT Context Manager maintains a dynamic context model that selects the most relevant information for each interaction type: code context for analysis tasks, architectural context for design reviews, regulatory context for compliance queries. By intelligently managing what information enters the context window, the agent maximizes output quality while minimizing token consumption and cost.
 
@@ -49,4 +49,4 @@ The LLM Operations domain manages all technical aspects of large language model 
 
 ## Enforcement
 
-Context management operates under NO MERCY, NO DOUBTS doctrine. No ChatGPT interaction proceeds without optimized context selection. Context that exceeds token budgets is compressed rather than truncated, ensuring no critical information is silently dropped. The NABLA Signal Plurality axiom requires context to include information from multiple relevant sources rather than a single perspective, preventing context bias in AI interactions.
+Context management operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No ChatGPT interaction proceeds without optimized context selection. Context that exceeds token budgets is compressed rather than truncated, ensuring no critical information is silently dropped. The NABLA [Signal Plurality](@/glossary/signal-plurality.md) axiom requires context to include information from multiple relevant sources rather than a single perspective, preventing context bias in AI interactions.

@@ -33,7 +33,7 @@ The database aggregates reports from thousands of contributors worldwide, produc
 
 ## Integration with Prismatic
 
-The Prismatic platform integrates AbuseIPDB through the OSINT adapter layer, enabling automated IP reputation checks during attack surface assessments and threat intelligence workflows.
+The Prismatic platform integrates AbuseIPDB through the [OSINT](@/glossary/osint.md) adapter layer, enabling automated IP reputation checks during [attack surface](@/glossary/attack-surface.md) assessments and [threat intelligence](@/glossary/threat-intelligence.md) workflows.
 
 ```elixir
 # Check IP reputation
@@ -68,7 +68,7 @@ The Prismatic platform integrates AbuseIPDB through the OSINT adapter layer, ena
 
 ### Pipeline Integration
 
-AbuseIPDB feeds into the [Prismatic Perimeter](/apps/prismatic-perimeter/) security ratings and is used by the [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence system for real-time threat assessment.
+AbuseIPDB feeds into the [Prismatic Perimeter](/apps/prismatic-perimeter/) [security rating](@/glossary/security-rating.md)s and is used by the [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence system for real-time threat assessment.
 
 ```elixir
 # Used within Perimeter security rating pipeline

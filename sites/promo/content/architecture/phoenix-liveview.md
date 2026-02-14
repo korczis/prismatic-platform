@@ -16,7 +16,7 @@ authors = ["Prismatic Platform Team"]
 
 ## Overview
 
-Phoenix LiveView represents a fundamental departure from the dominant single-page application paradigm that has governed web development since the mid-2010s. Rather than shipping a JavaScript runtime to the browser and managing client-side state through frameworks like React, Vue, or Angular, LiveView keeps all application state on the server inside lightweight BEAM processes, communicating with the browser exclusively through a persistent WebSocket connection that transmits minimal DOM diffs.
+[Phoenix](@/glossary/phoenix.md) [LiveView](@/glossary/liveview.md) represents a fundamental departure from the dominant single-page application paradigm that has governed web development since the mid-2010s. Rather than shipping a JavaScript runtime to the browser and managing client-side state through frameworks like React, Vue, or Angular, LiveView keeps all application state on the server inside lightweight [BEAM](@/glossary/beam.md) processes, communicating with the browser exclusively through a persistent [WebSocket](@/glossary/websocket.md) connection that transmits minimal DOM diffs.
 
 This architectural decision was not made arbitrarily. The Prismatic Platform manages hundreds of concurrent real-time dashboards -- from [Perimeter security monitoring](@/apps/prismatic-perimeter.md) to [agent coordination](@/apps/prismatic-agents.md) -- where the traditional SPA approach would impose three compounding costs: a large JavaScript bundle for each dashboard variant, a complex client-side state synchronization layer, and an API surface that duplicates server-side business logic. LiveView eliminates all three by treating the browser as a thin rendering target rather than an application host.
 
@@ -61,13 +61,13 @@ The decision to use LiveView over a React/Vue SPA involved evaluating several ar
 |-----------|-----------------|----------|-------------------|
 | Initial bundle size | 200-500KB JS | ~30KB JS | LiveView: smaller payload |
 | State management | Client-side (Redux/Pinia) | Server-side (process) | LiveView: single source of truth |
-| API surface | REST/GraphQL endpoints required | None (direct data access) | LiveView: less code duplication |
-| Real-time updates | WebSocket + client reconciliation | Built-in via PubSub | LiveView: native integration |
+| API surface | REST/[GraphQL](@/glossary/graphql.md) endpoints required | None (direct data access) | LiveView: less code duplication |
+| Real-time updates | WebSocket + client reconciliation | Built-in via [PubSub](@/glossary/pubsub.md) | LiveView: native integration |
 | SEO | Requires SSR setup | Server-rendered by default | LiveView: zero configuration |
 | Offline support | Possible with service workers | Requires connection | SPA: advantage for offline |
 | Latency sensitivity | Client-side instant | Network round-trip | SPA: advantage for <50ms interactions |
 
-For the Prismatic Platform, the tradeoffs favor LiveView decisively. Our dashboards require persistent real-time data streams (security ratings, asset discovery, agent status) where server-side state is authoritative. The rare cases where sub-50ms client interaction matters (drag-and-drop, complex form validation) are handled through LiveView's JavaScript hooks mechanism, which allows targeted JavaScript for specific interactions without abandoning the server-rendered model.
+For the Prismatic Platform, the tradeoffs favor LiveView decisively. Our dashboards require persistent real-time data streams ([security rating](@/glossary/security-rating.md)s, asset discovery, agent status) where server-side state is authoritative. The rare cases where sub-50ms client interaction matters (drag-and-drop, complex form validation) are handled through LiveView's JavaScript hooks mechanism, which allows targeted JavaScript for specific interactions without abandoning the server-rendered model.
 
 ## Server-Side State Management
 
@@ -204,7 +204,7 @@ end
 
 ### Function Components (Stateless)
 
-Function components are pure functions that receive assigns and return HEEx templates. They are evaluated inline within the parent LiveView's render cycle, adding zero process overhead:
+Function components are [pure function](@/glossary/pure-function.md)s that receive assigns and return HEEx templates. They are evaluated inline within the parent LiveView's render cycle, adding zero process overhead:
 
 ```elixir
 defmodule PrismaticWeb.Components.UI do
@@ -301,7 +301,7 @@ The [BEAM virtual machine](@/glossary/beam.md) provides several properties that 
 | Preemptive scheduling | Reduction counting | No single user can starve others |
 | Per-process GC | Generational, per-heap | No global GC pauses across all sessions |
 | Lightweight processes | ~2KB initial memory | 100,000+ concurrent sessions per node |
-| Hot code reloading | Module versioning | Zero-downtime dashboard updates |
+| [Hot code reload](@/glossary/hot-code-reload.md)ing | Module versioning | Zero-downtime dashboard updates |
 
 ### Measured Performance
 
@@ -310,7 +310,7 @@ Benchmarks from the Prismatic Platform production environment (single node, 8-co
 | Metric | Value | Methodology |
 |--------|-------|-------------|
 | Mount time (cold) | 2-5ms | `:telemetry` measurement of mount/3 |
-| Mount time (warm, cached data) | <1ms | Data pre-loaded in ETS |
+| Mount time (warm, cached data) | <1ms | Data pre-loaded in [ETS](@/glossary/ets.md) |
 | DOM diff generation | 50-200us | Template diffing engine |
 | WebSocket frame size (typical) | 200-800 bytes | Compressed diff payload |
 | Concurrent connections (single node) | 50,000+ | Load tested with Tsung |
@@ -338,7 +338,7 @@ Connection overhead reduction: ~100%
 
 ## Telemetry and Observability
 
-Every LiveView lifecycle event emits [telemetry](@/architecture/telemetry.md) events that integrate with the platform's observability infrastructure:
+Every LiveView lifecycle event emits [telemetry](@/architecture/telemetry.md) events that integrate with the platform's [observability](@/glossary/observability.md) infrastructure:
 
 ```elixir
 defmodule PrismaticWeb.LiveViewTelemetry do
@@ -377,7 +377,7 @@ defmodule PrismaticWeb.LiveViewTelemetry do
 end
 ```
 
-This telemetry data feeds into the platform's [quality gates](@/capabilities/quality-gates.md) and [real-time monitoring](@/capabilities/real-time-monitoring.md) systems, enabling automatic detection of performance regressions in dashboard rendering.
+This [telemetry](@/glossary/telemetry.md) data feeds into the platform's [quality gates](@/capabilities/quality-gates.md) and [real-time monitoring](@/capabilities/real-time-monitoring.md) systems, enabling automatic detection of performance regressions in dashboard rendering.
 
 ## Testing LiveView
 

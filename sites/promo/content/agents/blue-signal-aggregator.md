@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Blue Signal Aggregator is an L2 tactical operations agent within the Epistemic Defense domain of the Prismatic Platform. This agent collects, correlates, and synthesizes all 28 signal types from 8 Blue Team categories into unified defensive intelligence feeds. As the Blue Team's primary signal processing engine, it ensures that no individual signal is evaluated in isolation -- every defensive observation is contextualized against the full signal landscape to detect patterns invisible to single-signal analysis.
+The Blue Signal Aggregator is an L2 tactical operations agent within the Epistemic Defense domain of the Prismatic Platform. This agent collects, correlates, and synthesizes all 28 signal types from 8 [Blue Team](@/glossary/blue-team.md) categories into unified defensive intelligence feeds. As the Blue Team's primary signal processing engine, it ensures that no individual signal is evaluated in isolation -- every defensive observation is contextualized against the full signal landscape to detect patterns invisible to single-signal analysis.
 
-Signal aggregation in epistemic defense is fundamentally different from traditional security information and event management (SIEM). The Blue Signal Aggregator operates under NABLA Infinity axioms, enforcing Signal Plurality (minimum two independent signals for any belief), Contradiction Preservation (conflicting signals are preserved for analysis, not discarded), and Source Independence (independently sourced signals carry higher weight). This epistemic rigor prevents false confidence in defensive posture and ensures that contradictory evidence receives proper investigation rather than suppression.
+Signal aggregation in epistemic defense is fundamentally different from traditional security information and event management ([SIEM](@/glossary/siem.md)). The Blue Signal Aggregator operates under [NABLA Infinity](@/glossary/nabla-infinity.md) axioms, enforcing [Signal Plurality](@/glossary/signal-plurality.md) (minimum two independent signals for any belief), [Contradiction Preservation](@/glossary/contradiction-preservation.md) (conflicting signals are preserved for analysis, not discarded), and Source Independence (independently sourced signals carry higher weight). This epistemic rigor prevents false confidence in defensive posture and ensures that contradictory evidence receives proper investigation rather than suppression.
 
 ## Operational Domain
 
@@ -34,7 +34,7 @@ The agent operates within the Blue Team's signal processing pipeline, receiving 
 - **NABLA plurality enforcement** ensuring that every defensive conclusion is supported by minimum two independent signal sources, blocking single-signal assertions
 - **Contradiction detection and preservation** identifying conflicting signals across categories and preserving both sides for investigation rather than resolving prematurely
 - **Temporal signal analysis** tracking signal patterns over time to detect slow-moving threats, gradual drift, and sub-threshold anomalies that evade point-in-time detection
-- **Signal confidence scoring** assigning evidence-weighted confidence levels to aggregated findings based on source independence, signal strength, and corroboration depth
+- **Signal [confidence scoring](@/glossary/confidence-scoring.md)** assigning evidence-weighted confidence levels to aggregated findings based on source independence, signal strength, and corroboration depth
 
 ## Authority Level
 
@@ -50,4 +50,4 @@ The agent operates within the Blue Team's signal processing pipeline, receiving 
 
 ## Enforcement
 
-The Blue Signal Aggregator operates under the NO MERCY, NO DOUBTS doctrine with strict NABLA axiom compliance. No aggregated finding is reported without plurality verification from independent signal sources. Contradictions between signal categories are preserved with full provenance, never suppressed or averaged away. Signal processing pipelines are audited for completeness to ensure no signal type is silently dropped.
+The Blue Signal Aggregator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with strict NABLA axiom compliance. No aggregated finding is reported without plurality verification from independent signal sources. Contradictions between signal categories are preserved with full provenance, never suppressed or averaged away. Signal processing pipelines are audited for completeness to ensure no signal type is silently dropped.

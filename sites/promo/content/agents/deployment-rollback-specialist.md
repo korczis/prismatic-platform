@@ -21,11 +21,11 @@ quality_score = 62
 
 The Deployment Rollback Specialist is an L3 strategic authority operating within the Infrastructure domain of the Prismatic Platform. This agent manages safe rollback execution with state preservation and validation, ensuring that any deployment can be reversed to a known-good state within minutes when post-deployment health checks detect issues. In a production environment serving security intelligence and compliance assessments, the ability to rapidly and safely undo a problematic deployment is a critical operational capability.
 
-Rollback is not simply redeploying the previous version. The Deployment Rollback Specialist handles the complexities of state management during rollback: database migrations that may have already applied, ETS state that has diverged, in-flight requests that need graceful handling, and inter-service communication contracts that changed between versions. Each rollback plan accounts for these state dependencies and includes verification steps that confirm the system has returned to full operational status after the rollback completes.
+Rollback is not simply redeploying the previous version. The Deployment Rollback Specialist handles the complexities of state management during rollback: database migrations that may have already applied, [ETS](@/glossary/ets.md) state that has diverged, in-flight requests that need graceful handling, and inter-service communication contracts that changed between versions. Each rollback plan accounts for these state dependencies and includes verification steps that confirm the system has returned to full operational status after the rollback completes.
 
 ## Operational Domain
 
-The agent operates at the deployment infrastructure layer, interfacing with Fly.io for container rollback, PostgreSQL for migration reversal, and the OTP runtime for application state management. It maintains pre-calculated rollback plans for every active deployment, ensuring that rollback can begin immediately upon detection of post-deployment issues without requiring analysis or planning during a crisis.
+The agent operates at the deployment infrastructure layer, interfacing with [Fly.io](@/glossary/fly-io.md) for container rollback, [PostgreSQL](@/glossary/postgresql.md) for migration reversal, and the [OTP](@/glossary/otp.md) runtime for application state management. It maintains pre-calculated rollback plans for every active deployment, ensuring that rollback can begin immediately upon detection of post-deployment issues without requiring analysis or planning during a crisis.
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The agent operates at the deployment infrastructure layer, interfacing with Fly.
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to initiate emergency rollbacks, coordinate cross-service rollback sequences, and mandate rollback drill participation.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to initiate emergency rollbacks, coordinate cross-service rollback sequences, and mandate rollback drill participation.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates at the deployment infrastructure layer, interfacing with Fly.
 
 ## Enforcement
 
-The Deployment Rollback Specialist operates under the NO MERCY, NO DOUBTS doctrine. Every deployment must have a tested rollback plan before it is approved for production. Rollback procedures that have not been validated in staging are rejected. Post-rollback validation must confirm full system health before the rollback is considered complete. No deployment is considered safe unless it is fully reversible.
+The Deployment Rollback Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every deployment must have a tested rollback plan before it is approved for production. Rollback procedures that have not been validated in staging are rejected. Post-rollback validation must confirm full system health before the rollback is considered complete. No deployment is considered safe unless it is fully reversible.

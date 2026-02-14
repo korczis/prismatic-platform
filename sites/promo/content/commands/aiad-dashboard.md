@@ -13,9 +13,9 @@ usage = "medium"
 
 ## Overview
 
-**/aiad-dashboard** is a production command in the **Operations** category of the Prismatic Platform. AIAD dashboard for intelligence and domain monitoring
+**/[aiad](@/glossary/aiad.md)-dashboard** is a production command in the **Operations** category of the Prismatic Platform. AIAD dashboard for intelligence and domain monitoring
 
-This command operates under the **L2+** authority level and is executed by the `aiad-dashboard-commander` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+This command operates under the **L2+** authority level and is executed by the `aiad-dashboard-commander` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the AIAD (Autonomous Intelligence Agent Design) standard.
 
 ## Usage
 
@@ -39,14 +39,14 @@ This command integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Executed by `aiad-dashboard-commander` agent |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `aiad-dashboard-commander` agent |
 | AIAD Registry | Command specification and discovery |
-| Quality Gates | Pre/post execution quality validation |
-| Telemetry | Command execution metrics and event tracking |
+| [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution quality validation |
+| [Telemetry](@/glossary/telemetry.md) | Command execution [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Doctrine Compliance
 
-All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations
 - **NO DOUBTS**: Full investigation before action, evidence-based results
@@ -57,5 +57,5 @@ All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/connect](@/commands/connect.md) - MCP server connection management across 14+ servers
 - [/code](@/commands/code.md) - Core coding implementation and feature development
-- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory regression tests
+- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee

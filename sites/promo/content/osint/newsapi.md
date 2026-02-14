@@ -14,9 +14,9 @@ capabilities = ["Headline Search", "Full-Text Article Search", "Source Filtering
 
 ## Overview
 
-NewsAPI is a REST API that provides structured access to live and historical news articles from over 80,000 news sources and blogs worldwide. The API aggregates content from major publications (BBC, CNN, Reuters, Bloomberg), regional outlets, industry publications, and technology blogs, returning structured JSON responses with article metadata, descriptions, and source information.
+NewsAPI is a [REST API](@/glossary/rest-api.md) that provides structured access to live and historical news articles from over 80,000 news sources and blogs worldwide. The API aggregates content from major publications (BBC, CNN, Reuters, Bloomberg), regional outlets, industry publications, and technology blogs, returning structured JSON responses with article metadata, descriptions, and source information.
 
-For OSINT practitioners, NewsAPI provides what web search engines cannot: structured, filterable, API-accessible news intelligence. Instead of scraping search results, investigators can programmatically query news content by keyword, source, language, country, and date range. This structured approach enables automated news monitoring pipelines that continuously scan for mentions of investigation targets, companies, or topics of interest.
+For [OSINT](@/glossary/osint.md) practitioners, NewsAPI provides what web search engines cannot: structured, filterable, API-accessible news intelligence. Instead of scraping search results, investigators can programmatically query news content by keyword, source, language, country, and date range. This structured approach enables automated news monitoring pipelines that continuously scan for mentions of investigation targets, companies, or topics of interest.
 
 NewsAPI complements the broader media intelligence provided by [GDELT](@/osint/gdelt.md) by offering more targeted, source-specific queries. While GDELT processes the entire global media landscape, NewsAPI provides precise queries against specific publications and categories. Together, they form a comprehensive media intelligence capability: GDELT for breadth and trend analysis, NewsAPI for depth and targeted monitoring.
 
@@ -37,7 +37,7 @@ NewsAPI complements the broader media intelligence provided by [GDELT](@/osint/g
 
 | Endpoint | Purpose | Best For |
 |----------|---------|----------|
-| `/top-headlines` | Breaking news | Real-time monitoring |
+| `/top-headlines` | Breaking news | [Real-time monitoring](@/capabilities/real-time-monitoring.md) |
 | `/everything` | Historical search | Investigation research |
 | `/sources` | Source metadata | Source analysis |
 
@@ -188,4 +188,4 @@ API key required for all requests. Pass via `apiKey` query parameter or `X-Api-K
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Adverse media in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Adverse media in [security rating](@/glossary/security-rating.md)s

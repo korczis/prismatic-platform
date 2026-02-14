@@ -14,14 +14,14 @@ capabilities = ["Automated Recon", "200+ Data Sources", "Attack Surface Mapping"
 
 ## Overview
 
-SpiderFoot is an open-source intelligence automation framework that queries over 200 data sources to gather intelligence on IP addresses, domains, email addresses, names, and other entities. It automates the tedious process of collecting OSINT by chaining queries across multiple sources and correlating results into a unified investigation view. Available as both open-source (self-hosted) and a commercial cloud service (SpiderFoot HX).
+SpiderFoot is an open-source intelligence automation framework that queries over 200 data sources to gather intelligence on IP addresses, domains, email addresses, names, and other entities. It automates the tedious process of collecting [OSINT](@/glossary/osint.md) by chaining queries across multiple sources and correlating results into a unified investigation view. Available as both open-source (self-hosted) and a commercial cloud service (SpiderFoot HX).
 
 ## Data Available
 
 | Data Type | Description |
 |-----------|-------------|
 | **Network Intelligence** | IPs, ports, services, BGP, AS numbers |
-| **Domain Intelligence** | WHOIS, DNS, subdomains, certificates |
+| **Domain Intelligence** | [WHOIS](@/glossary/whois.md), DNS, subdomains, certificates |
 | **Email Intelligence** | Validation, breach status, associated accounts |
 | **Person Intelligence** | Social profiles, public records, mentions |
 | **Dark Web Data** | Mentions, leaked credentials, forum posts |
@@ -36,7 +36,7 @@ SpiderFoot is an open-source intelligence automation framework that queries over
 - Exportable reports for stakeholders
 
 ### Attack Surface Discovery
-- Map complete external attack surface automatically
+- Map complete external [attack surface](@/glossary/attack-surface.md) automatically
 - Discover shadow IT and forgotten assets
 - Identify exposed credentials and sensitive data
 - Monitor for new exposure continuously

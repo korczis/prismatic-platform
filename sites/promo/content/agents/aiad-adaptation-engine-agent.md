@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-AIAD Adaptation Engine Agent is an L3 authority agent operating within the **Primary** domain of the Prismatic Platform. The AIAD Adaptation Engine is a specialist agent responsible for removing all Prismatic-specific.
+[AIAD](@/glossary/aiad.md) Adaptation Engine Agent is an L3 authority agent operating within the **Primary** domain of the Prismatic Platform. The AIAD Adaptation Engine is a specialist agent responsible for removing all Prismatic-specific.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -42,7 +42,7 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | Prismatic Core | Central platform coordination and dispatch |
-| Prismatic Web | LiveView dashboard and user interface |
+| [Prismatic Web](@/glossary/prismatic-web.md) | [LiveView](@/glossary/liveview.md) dashboard and user interface |
 | AIAD Commands | Command dispatch and execution pipeline |
 
 ## Related Agents

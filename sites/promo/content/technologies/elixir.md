@@ -12,20 +12,20 @@ color = "purple"
 
 ## Overview
 
-Elixir is the primary programming language of the Prismatic Platform. It is a dynamic, functional language designed for building scalable and maintainable applications. Created by Jose Valim in 2012, Elixir leverages the Erlang VM (BEAM), known for running low-latency, distributed, and fault-tolerant systems.
+Elixir is the primary programming language of the Prismatic Platform. It is a dynamic, functional language designed for building scalable and maintainable applications. Created by Jose Valim in 2012, Elixir leverages the Erlang VM ([BEAM](@/glossary/beam.md)), known for running low-latency, distributed, and fault-tolerant systems.
 
-The Prismatic Platform is built entirely in Elixir, comprising over 6,652 `.ex` files across 90 umbrella applications. Elixir's pattern matching, immutable data structures, and actor-based concurrency model make it ideal for the platform's requirements: real-time intelligence processing, autonomous agent orchestration, and high-reliability operations.
+The Prismatic Platform is built entirely in Elixir, comprising over 6,652 `.ex` files across 90 [umbrella application](@/glossary/umbrella-application.md)s. Elixir's [pattern matching](@/glossary/pattern-matching.md), immutable data structures, and actor-based concurrency model make it ideal for the platform's requirements: real-time intelligence processing, autonomous agent orchestration, and high-reliability operations.
 
-Elixir's metaprogramming capabilities through macros, its robust standard library, and the comprehensive Mix build tool provide the foundation for the platform's sophisticated build pipeline, code generation, and quality enforcement systems.
+Elixir's metaprogramming capabilities through macros, its robust standard library, and the comprehensive [Mix](@/glossary/mix.md) build tool provide the foundation for the platform's sophisticated build pipeline, code generation, and quality enforcement systems.
 
 ## Key Features
 
-- **Functional Programming**: First-class functions, pattern matching, immutability, and pipe operator for clean data transformations
-- **Concurrency**: Lightweight processes (actors) with message passing, enabling millions of concurrent operations
-- **Fault Tolerance**: "Let it crash" philosophy with supervision trees for self-healing systems
+- **Functional Programming**: First-class functions, pattern matching, [immutability](@/glossary/immutability.md), and [pipe operator](@/glossary/pipe-operator.md) for clean data transformations
+- **Concurrency**: Lightweight processes (actors) with [message passing](@/glossary/message-passing.md), enabling millions of concurrent operations
+- **[Fault Tolerance](@/glossary/fault-tolerance.md)**: "[Let it crash](@/glossary/let-it-crash.md)" philosophy with [supervision tree](@/glossary/supervision-tree.md)s for [self-healing](@/glossary/self-healing.md) systems
 - **Metaprogramming**: Hygienic macros for compile-time code generation and DSL creation
 - **Pattern Matching**: Destructuring and matching across function heads, case statements, and with blocks
-- **Protocols**: Polymorphism through protocol dispatch for extensible behavior
+- **Protocols**: Polymorphism through [protocol](@/glossary/protocol.md) dispatch for extensible behavior
 - **Comprehensions**: Powerful for/into comprehensions for data transformation
 - **Streams**: Lazy evaluation for memory-efficient processing of large datasets
 
@@ -81,4 +81,4 @@ end
 - [prismatic](@/apps/prismatic.md) - Main platform coordination
 - [prismatic_agents](@/apps/prismatic-agents.md) - Agent runtime system
 - [prismatic_web](@/apps/prismatic-web.md) - Web interface
-- [prismatic_api](@/apps/prismatic-api.md) - REST API gateway
+- [prismatic_api](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)

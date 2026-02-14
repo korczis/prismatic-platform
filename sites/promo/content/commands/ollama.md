@@ -15,7 +15,7 @@ usage = "medium"
 
 **/ollama** is a production command in the **Infrastructure** category of the Prismatic Platform. Local AI Ollama model management, installation and optimization
 
-This command operates under the **L2+** authority level and is executed by the `ollama-coordinator` agent. It is part of the platform's 216-command slash command registry, built on the AIAD (Autonomous Intelligence Agent Design) standard.
+This command operates under the **L2+** authority level and is executed by the `ollama-coordinator` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard.
 
 ## Usage
 
@@ -39,21 +39,21 @@ This command integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Executed by `ollama-coordinator` agent |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `ollama-coordinator` agent |
 | AIAD Registry | Command specification and discovery |
-| Quality Gates | Pre/post execution quality validation |
-| Telemetry | Command execution metrics and event tracking |
+| [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution quality validation |
+| [Telemetry](@/glossary/telemetry.md) | Command execution [metrics](@/glossary/metrics.md) and event tracking |
 
 ## Doctrine Compliance
 
-All commands operate under the **NO MERCY, NO DOUBTS** doctrine:
+All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations
 - **NO DOUBTS**: Full investigation before action, evidence-based results
 
 ## Related Commands
 
-- [/gardener](@/commands/gardener.md) - GARDEN legacy knowledge repository management across 116 repos
+- [/gardener](@/commands/gardener.md) - [GARDEN](@/glossary/garden.md) legacy knowledge repository management across 116 repos
 - [/garden-explore](@/commands/garden-explore.md) - Explore GARDEN repositories for patterns and knowledge
 - [/garden-extract](@/commands/garden-extract.md) - Extract and integrate patterns from GARDEN repositories
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring

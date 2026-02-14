@@ -14,7 +14,7 @@ capabilities = ["Subsidy Recipients", "Payment Data", "CAP Payments", "Rural Dev
 
 ## Overview
 
-SZIF (Statni zemedelsky intervencni fond) is the Czech State Agricultural Intervention Fund, the national paying agency for EU Common Agricultural Policy (CAP) funds and national agricultural subsidies. It distributes billions of CZK annually in direct payments, rural development grants, and market intervention measures. SZIF publishes beneficiary data as required by EU transparency regulations, making it a valuable OSINT source for agricultural sector intelligence and subsidy fraud detection.
+SZIF (Statni zemedelsky intervencni fond) is the Czech State Agricultural Intervention Fund, the national paying agency for EU Common Agricultural Policy (CAP) funds and national agricultural subsidies. It distributes billions of CZK annually in direct payments, rural development grants, and market intervention measures. SZIF publishes beneficiary data as required by EU transparency regulations, making it a valuable [OSINT](@/glossary/osint.md) source for agricultural sector intelligence and subsidy fraud detection.
 
 ## Data Available
 
@@ -39,7 +39,7 @@ SZIF (Statni zemedelsky intervencni fond) is the Czech State Agricultural Interv
 - Verify agricultural income claims
 - Assess subsidy dependency of agricultural entities
 - Check compliance history for business partners
-- Cross-reference with land registry data
+- Cross-reference with land [registry](@/glossary/registry-otp.md) data
 
 ### Market Analysis
 - Map agricultural production by region

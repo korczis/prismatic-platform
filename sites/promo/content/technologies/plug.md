@@ -12,11 +12,11 @@ color = "blue"
 
 ## Overview
 
-Plug is the middleware specification that underpins all HTTP processing in the Prismatic Platform. It defines a common interface for composing modules that transform web requests and responses, enabling the platform to build sophisticated request processing pipelines for authentication, authorization, rate limiting, and API dispatch.
+Plug is the middleware specification that underpins all HTTP processing in the Prismatic Platform. It defines a common interface for composing modules that transform web requests and responses, enabling the platform to build sophisticated request processing pipelines for authentication, authorization, [rate limiting](@/glossary/rate-limiting.md), and API dispatch.
 
-Every HTTP request entering the Prismatic Platform passes through a series of Plug modules that authenticate the user, validate API keys, enforce rate limits, log telemetry data, and route to the appropriate handler. Plug's composable design means these concerns are cleanly separated and can be reused across the platform's multiple web endpoints.
+Every HTTP request entering the Prismatic Platform passes through a series of Plug modules that authenticate the user, validate API keys, enforce rate limits, log [telemetry](@/glossary/telemetry.md) data, and route to the appropriate handler. Plug's composable design means these concerns are cleanly separated and can be reused across the platform's multiple web endpoints.
 
-The Prismatic API gateway uses custom Plug modules extensively for its auto-introspecting REST API, where plugs handle endpoint discovery, parameter validation, and response formatting in a uniform pipeline.
+The [Prismatic API](@/glossary/prismatic-api.md) gateway uses custom Plug modules extensively for its auto-introspecting [REST API](@/glossary/rest-api.md), where plugs handle endpoint discovery, parameter validation, and response formatting in a uniform pipeline.
 
 ## Key Features
 
@@ -69,7 +69,7 @@ end
 ## Related Technologies
 
 - [Phoenix Framework](@/technologies/phoenix.md) - Built on top of Plug
-- [JOSE](@/technologies/jose.md) - JWT token handling in auth plugs
+- [JOSE](@/technologies/jose.md) - [JWT](@/glossary/jwt.md) token handling in auth plugs
 - [OpenAPI](@/technologies/openapi.md) - API specification validation
 
 ## Related Apps

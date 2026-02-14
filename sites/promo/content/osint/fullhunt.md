@@ -14,7 +14,7 @@ capabilities = ["Attack Surface Discovery", "Subdomain Enumeration", "Port Scann
 
 ## Overview
 
-FullHunt is an attack surface intelligence platform that continuously discovers and monitors internet-exposed assets. It combines subdomain enumeration, port scanning, service identification, and vulnerability detection into a single platform focused on external attack surface management. FullHunt maintains a regularly updated database of internet assets, enabling rapid discovery without active scanning.
+FullHunt is an [attack surface](@/glossary/attack-surface.md) intelligence platform that continuously discovers and monitors internet-exposed assets. It combines subdomain enumeration, port scanning, service identification, and vulnerability detection into a single platform focused on external attack surface management. FullHunt maintains a regularly updated database of internet assets, enabling rapid discovery without active scanning.
 
 ## Data Available
 
@@ -37,7 +37,7 @@ FullHunt is an attack surface intelligence platform that continuously discovers 
 
 ### Vulnerability Prioritization
 - Identify vulnerable services based on version detection
-- Correlate discovered assets with CVE databases
+- Correlate discovered assets with [CVE](@/glossary/cve.md) databases
 - Prioritize remediation by exposure severity
 - Monitor for newly disclosed vulnerabilities
 
@@ -76,5 +76,5 @@ FullHunt is an attack surface intelligence platform that continuously discovers 
 - [Shodan](/osint/shodan/) - Internet device search engine
 - [Censys](/osint/censys/) - Internet-wide scanning platform
 - [SecurityTrails](/osint/securitytrails/) - DNS and domain history
-- [BinaryEdge](/osint/binaryedge/) - Internet scanning and threat intelligence
+- [BinaryEdge](/osint/binaryedge/) - Internet scanning and [threat intelligence](@/glossary/threat-intelligence.md)
 - [ZoomEye](/osint/zoomeye/) - Cyberspace search engine

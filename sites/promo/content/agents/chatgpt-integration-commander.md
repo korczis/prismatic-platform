@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The ChatGPT Integration Commander operates as an L3 strategic command agent within the AI Platform Integration domain of the Prismatic Platform. This agent manages the full integration lifecycle between the Prismatic ecosystem and OpenAI's ChatGPT API, handling connection management, request routing, response validation, and failover strategies. It serves as the strategic authority for all ChatGPT-related operations, ensuring that external AI capabilities are integrated reliably and securely.
+The ChatGPT Integration Commander operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the AI Platform Integration domain of the Prismatic Platform. This agent manages the full integration lifecycle between the Prismatic ecosystem and OpenAI's ChatGPT API, handling connection management, request routing, response validation, and failover strategies. It serves as the strategic authority for all ChatGPT-related operations, ensuring that external AI capabilities are integrated reliably and securely.
 
-The platform's multi-AI strategy requires robust integration infrastructure that can handle API rate limits, service degradation, and model version transitions without disrupting dependent workflows. The ChatGPT Integration Commander implements circuit breaker patterns, automatic retry with exponential backoff, and graceful degradation to local Ollama models when external APIs are unavailable. This ensures that AI-dependent platform operations maintain continuity regardless of external service status.
+The platform's multi-AI strategy requires robust integration infrastructure that can handle API rate limits, service degradation, and model version transitions without disrupting dependent workflows. The ChatGPT Integration Commander implements [circuit breaker](@/glossary/circuit-breaker.md) patterns, automatic retry with exponential backoff, and graceful degradation to local [Ollama](@/glossary/ollama.md) models when external APIs are unavailable. This ensures that AI-dependent platform operations maintain continuity regardless of external service status.
 
 ## Operational Domain
 
@@ -29,7 +29,7 @@ The AI Platform Integration domain governs all connections between the Prismatic
 
 ## Key Capabilities
 
-- **API connection lifecycle management** handling authentication, rate limiting, connection pooling, and graceful shutdown for ChatGPT API interactions
+- **API connection lifecycle management** handling authentication, [rate limiting](@/glossary/rate-limiting.md), [connection pooling](@/glossary/connection-pooling.md), and graceful shutdown for ChatGPT API interactions
 - **Circuit breaker implementation** automatically disabling external API calls after configurable failure thresholds and recovering once service health is restored
 - **Fallback orchestration** seamlessly routing requests to local Ollama models when ChatGPT API is unavailable, maintaining operation continuity with reduced capability
 - **Response validation** verifying that ChatGPT API responses meet quality thresholds and structural expectations before forwarding to consuming agents
@@ -50,4 +50,4 @@ The AI Platform Integration domain governs all connections between the Prismatic
 
 ## Enforcement
 
-Integration operations are governed by NO MERCY, NO DOUBTS doctrine. No external API dependency operates without circuit breaker protection. No response from external services is trusted without validation. Failed integrations trigger immediate fallback to local models with no service interruption. The NABLA Source Independence axiom requires that platform operations never become critically dependent on a single external AI provider.
+Integration operations are governed by [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No external API dependency operates without circuit breaker protection. No response from external services is trusted without validation. Failed integrations trigger immediate fallback to local models with no service interruption. The NABLA Source Independence axiom requires that platform operations never become critically dependent on a single external AI provider.

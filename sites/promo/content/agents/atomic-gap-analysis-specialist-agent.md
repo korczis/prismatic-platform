@@ -19,21 +19,21 @@ quality_score = 42
 
 ## Overview
 
-Atomic Gap Analysis Specialist Agent is an L3 authority agent operating within the **: # Osint, Storage, Presales, Mcp, Etc.** domain of the Prismatic Platform. SUPREME Gap Analysis Mission.
+Atomic Gap Analysis Specialist Agent is an L3 authority agent operating within the **: # [Osint](@/glossary/osint.md), Storage, Presales, Mcp, Etc.** domain of the Prismatic Platform. SUPREME Gap Analysis Mission.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
 - [**Multi-registry data collection**](@/capabilities/intelligence-synthesis.md) across Czech, EU, and global sources
 - [**Entity resolution**](@/capabilities/intelligence-synthesis.md) with cross-reference validation and deduplication
-- [**Intelligence report synthesis**](@/capabilities/intelligence-synthesis.md) with confidence scoring and sourcing
+- [**Intelligence report synthesis**](@/capabilities/intelligence-synthesis.md) with [confidence scoring](@/glossary/confidence-scoring.md) and sourcing
 - [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the : # Osint, Storage, Presales, Mcp, Etc. domain with self-healing capabilities
 - [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md), monitoring, and event tracking
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -43,12 +43,12 @@ This agent integrates with the following platform components:
 |-----------|-------------|
 | Czech Registries | ARES, Justice.cz, ISIR, CUZK integration |
 | Prismatic OSINT | Provider orchestration and data collection |
-| KuzuDB | Graph-based entity relationship storage |
+| [KuzuDB](@/glossary/kuzudb.md) | Graph-based entity relationship storage |
 ## Related Agents
 
 **Strategic Command (L3) Agents:**
 - [**wireless-security-specialist**](@/agents/wireless-security-specialist.md) - Wireless network security and encryption validation
-- [**API Design Specialist Agent**](@/agents/api-design-specialist-agent.md) - The API Design Specialist agent provides rest/graphql api ar...
+- [**API Design Specialist Agent**](@/agents/api-design-specialist-agent.md) - The API Design Specialist agent provides rest/[graphql](@/glossary/graphql.md) api ar...
 - [**email-intelligence-specialist**](@/agents/email-intelligence-specialist.md) - Build complete digital profiles from email addresses through...
 
 

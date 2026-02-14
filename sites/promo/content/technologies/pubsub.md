@@ -12,9 +12,9 @@ color = "orange"
 
 ## Overview
 
-Phoenix PubSub is the distributed messaging system that connects all real-time components of the Prismatic Platform. It enables processes to subscribe to topics and receive messages when events occur, providing the communication backbone for [LiveView](@/technologies/phoenix-liveview.md) updates, agent notifications, security alerts, and cross-application event propagation.
+[Phoenix](@/glossary/phoenix.md) PubSub is the distributed messaging system that connects all real-time components of the Prismatic Platform. It enables processes to subscribe to topics and receive messages when events occur, providing the communication backbone for [LiveView](@/technologies/phoenix-liveview.md) updates, agent notifications, security alerts, and cross-application event propagation.
 
-The Prismatic Platform uses PubSub for real-time dashboard updates (security rating changes, new vulnerability discoveries), agent coordination (task distribution, status broadcasting), system-wide event notification (deployment events, quality gate results), and search index synchronization (keeping [Meilisearch](@/technologies/meilisearch.md) current when data changes). PubSub's distributed nature means events published on one cluster node are automatically delivered to subscribers on all nodes, which is essential for the platform's multi-node deployment on [Fly.io](@/technologies/flyio.md).
+The Prismatic Platform uses PubSub for real-time dashboard updates ([security rating](@/glossary/security-rating.md) changes, new vulnerability discoveries), agent coordination (task distribution, status broadcasting), system-wide event notification (deployment events, quality gate results), and search index synchronization (keeping [Meilisearch](@/technologies/meilisearch.md) current when data changes). PubSub's distributed nature means events published on one cluster node are automatically delivered to subscribers on all nodes, which is essential for the platform's multi-node deployment on [Fly.io](@/technologies/flyio.md).
 
 PubSub supports multiple adapters -- the platform uses the PG2 adapter for distributed Erlang clusters on Fly.io and the [Redis](@/technologies/redis.md) adapter as an alternative for environments without Distributed Erlang. The adapter is selected at configuration time, and the publishing/subscribing API remains identical regardless of the backend.
 
@@ -22,15 +22,15 @@ PubSub supports multiple adapters -- the platform uses the PG2 adapter for distr
 
 - **Topic-Based Routing**: Hierarchical topic strings with pattern-based subscription for fine-grained event filtering
 - **Distributed by Default**: Automatic message propagation across all connected cluster nodes
-- **Process Integration**: Any Elixir/Erlang process can subscribe, not just LiveView -- GenServers, Tasks, and agents all participate
+- **Process Integration**: Any [Elixir](@/glossary/elixir.md)/Erlang process can subscribe, not just LiveView -- GenServers, Tasks, and agents all participate
 - **Multiple Adapters**: PG2 (default for Distributed Erlang), Redis (for non-EPMD environments), and custom adapters
 - **Broadcast**: One-to-many message delivery from a single publish call to all subscribers on all nodes
 - **Direct Send**: Targeted message delivery to specific subscribers when broadcast is too broad
-- **Zero Configuration**: Works out of the box with PG2 in a clustered BEAM deployment
+- **Zero Configuration**: Works out of the box with PG2 in a clustered [BEAM](@/glossary/beam.md) deployment
 
 ## Platform Integration
 
-PubSub connects all real-time components across the platform. Events flow from publishers (security scanners, agent coordinators, data pipelines) to subscribers (LiveView processes, search indexers, notification handlers).
+PubSub connects all real-time components across the platform. Events flow from publishers (security scanners, agent coordinators, [data pipeline](@/glossary/data-pipeline.md)s) to subscribers (LiveView processes, search indexers, notification handlers).
 
 ```elixir
 # Publishing security events from the Perimeter module

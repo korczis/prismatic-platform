@@ -22,7 +22,7 @@ VirusTotal is Google's free online service that analyzes files and URLs for viru
 |---------|-------------|
 | **File Analysis** | Scan files against 70+ AV engines |
 | **URL Scanning** | Check URLs for malware and phishing |
-| **Domain Intel** | WHOIS, DNS, subdomains, reputation |
+| **Domain Intel** | [WHOIS](@/glossary/whois.md), DNS, subdomains, reputation |
 | **IP Intelligence** | Geolocation, ASN, passive DNS |
 | **Behavior** | Sandbox execution results |
 | **Graph** | Relationship visualization |

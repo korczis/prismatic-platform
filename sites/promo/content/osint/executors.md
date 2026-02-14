@@ -14,9 +14,9 @@ capabilities = ["Execution Search", "Debtor Check", "Proceeding Status", "Execut
 
 ## Overview
 
-The Czech Executors Registry (Centralni evidence exekuci, CEE) is the central database of all bailiff enforcement proceedings in the Czech Republic, maintained by the Chamber of Executors (Exekutorska komora CR) under Act No. 120/2001 Coll. (Execution Code). When a creditor obtains an enforceable court decision or arbitration award, they may initiate execution proceedings through a court-appointed executor (soudni exekutor). All such proceedings are registered in CEE.
+The Czech Executors [Registry](@/glossary/registry-otp.md) (Centralni evidence exekuci, CEE) is the central database of all bailiff enforcement proceedings in the Czech Republic, maintained by the Chamber of Executors (Exekutorska komora CR) under Act No. 120/2001 Coll. (Execution Code). When a creditor obtains an enforceable court decision or arbitration award, they may initiate execution proceedings through a court-appointed executor (soudni exekutor). All such proceedings are registered in CEE.
 
-For OSINT purposes, execution proceedings are among the most critical negative indicators for entity and individual risk assessment. The presence of active executions against a company or individual signals severe financial distress, failed debt obligations, and potential inability to fulfill contractual commitments. Unlike [insolvency proceedings](@/osint/insolvencni-rejstrik.md), which are collective and typically result in a structured process, executions represent individual creditor enforcement actions and can accumulate -- an entity may have dozens of simultaneous execution proceedings.
+For [OSINT](@/glossary/osint.md) purposes, execution proceedings are among the most critical negative indicators for entity and individual risk assessment. The presence of active executions against a company or individual signals severe financial distress, failed debt obligations, and potential inability to fulfill contractual commitments. Unlike [insolvency proceedings](@/osint/insolvencni-rejstrik.md), which are collective and typically result in a structured process, executions represent individual creditor enforcement actions and can accumulate -- an entity may have dozens of simultaneous execution proceedings.
 
 ## Data Coverage
 

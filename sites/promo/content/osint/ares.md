@@ -20,7 +20,7 @@ ARES (Administrativní registr ekonomických subjektů) is the central informati
 
 ARES aggregates data from:
 
-| Registry | Data Type |
+| [Registry](@/glossary/registry-otp.md) | Data Type |
 |----------|-----------|
 | **Obchodní rejstřík** | Commercial companies |
 | **Živnostenský rejstřík** | Trade licenses |

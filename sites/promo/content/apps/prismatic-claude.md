@@ -13,7 +13,7 @@ port = "N/A"
 
 ## Abstract
 
-Prismatic Claude provides the deep integration layer between the Prismatic Platform and Anthropic's Claude AI models, implementing stack-based conversation management, session lifecycle hooks, and the infrastructure for AI-assisted development, quality enforcement, and autonomous platform evolution. The StackConversation GenServer implements a frame-based conversation model where every interaction is tracked as an immutable frame on a stack, supporting operations including checkpoint creation, conversation forking, frame popping, and checkpoint restoration. The SessionLifecycle GenServer manages hooks that execute at four session boundaries (session_start, pre_command, post_command, session_end), ensuring quality gates, evolution triggers, and context preservation happen automatically. A circuit breaker pattern protects against cascading failures from flaky mix tasks, auto-opening after three consecutive failures and auto-resetting after 60 seconds. The application manages bidirectional communication between human operators and the 404+ agent ecosystem through [Prismatic Agents](/apps/prismatic-agents/).
+Prismatic Claude provides the deep integration layer between the Prismatic Platform and Anthropic's Claude AI models, implementing stack-based conversation management, session lifecycle hooks, and the infrastructure for AI-assisted development, quality enforcement, and autonomous platform evolution. The StackConversation [GenServer](@/glossary/genserver.md) implements a frame-based conversation model where every interaction is tracked as an immutable frame on a stack, supporting operations including checkpoint creation, conversation forking, frame popping, and checkpoint restoration. The SessionLifecycle GenServer manages hooks that execute at four session boundaries (session_start, pre_command, post_command, session_end), ensuring [quality gates](@/glossary/quality-gates.md), evolution triggers, and context preservation happen automatically. A [circuit breaker](@/glossary/circuit-breaker.md) pattern protects against cascading failures from flaky [mix task](@/glossary/mix-task.md)s, auto-opening after three consecutive failures and auto-resetting after 60 seconds. The application manages bidirectional communication between human operators and the 404+ agent ecosystem through [Prismatic Agents](/apps/prismatic-agents/).
 
 ## 1. Introduction
 
@@ -21,7 +21,7 @@ Prismatic Claude provides the deep integration layer between the Prismatic Platf
 
 AI-assisted development requires structured conversation management that preserves context across interactions, enforces quality gates at session boundaries, and enables exploration of alternative approaches through conversation branching. Without structured conversation tracking, context is lost between sessions, quality checks are skipped, and the relationship between AI interactions and code changes becomes untraceable.
 
-Prismatic Claude solves this by providing an OTP-compliant infrastructure for conversation state management, session lifecycle automation, and quality DNA persistence across sessions.
+Prismatic Claude solves this by providing an [OTP](@/glossary/otp.md)-compliant infrastructure for conversation state management, session lifecycle automation, and [quality DNA](@/glossary/quality-dna.md) persistence across sessions.
 
 ### 1.2 Design Goals
 
@@ -30,7 +30,7 @@ Prismatic Claude solves this by providing an OTP-compliant infrastructure for co
 3. **Circuit breaker protection** -- flaky mix tasks cannot cascade into session lifecycle failures.
 4. **Quality DNA persistence** -- cross-session quality state enables trend analysis and intervention tracking.
 5. **Agent integration** -- structured dispatch to the 404+ agent ecosystem.
-6. **Telemetry coverage** -- every significant operation emits telemetry events for monitoring.
+6. **[Telemetry](@/glossary/telemetry.md) coverage** -- every significant operation emits telemetry events for monitoring.
 
 ### 1.3 Scope
 
@@ -63,11 +63,11 @@ User Input
 
 | Module | Responsibility |
 |--------|----------------|
-| `PrismaticClaude.StackConversation` | GenServer: frame-based conversation tracking with ETS and disk persistence |
+| `PrismaticClaude.StackConversation` | GenServer: frame-based conversation tracking with [ETS](@/glossary/ets.md) and disk persistence |
 | `PrismaticClaude.SessionLifecycle` | GenServer: hook execution at session boundaries with circuit breaker |
 | `PrismaticClaude.SessionHooks` | Default hook implementations for quality gates and evolution triggers |
 | `PrismaticClaude.QualityDna` | Cross-session quality state persistence in JSON format |
-| `PrismaticClaude.Telemetry` | Telemetry event setup for conversation and session metrics |
+| `PrismaticClaude.Telemetry` | Telemetry event setup for conversation and session [metrics](@/glossary/metrics.md) |
 
 ### 2.3 Process Topology
 
@@ -91,7 +91,7 @@ User input triggers frame creation in StackConversation. The frame records input
 
 ### 3.1 Key Algorithms
 
-**Frame Immutability**. Once a frame is created and completed, it cannot be modified. The `pop` operation removes frames from the stack but does not alter them. The `fork` operation creates a new branch starting from a specified frame, preserving the original stack.
+**Frame [Immutability](@/glossary/immutability.md)**. Once a frame is created and completed, it cannot be modified. The `pop` operation removes frames from the stack but does not alter them. The `fork` operation creates a new branch starting from a specified frame, preserving the original stack.
 
 **Circuit Breaker**. The SessionLifecycle circuit breaker tracks consecutive failures per hook. After three failures, the circuit opens, bypassing the hook for 60 seconds. After the reset timeout, the circuit enters half-open state, allowing one test execution. Success closes the circuit; failure reopens it.
 
@@ -194,11 +194,11 @@ config :prismatic_claude,
 
 ### 4.3 Inter-Process Communication
 
-StackConversation uses ETS for fast frame access with periodic disk persistence. SessionLifecycle executes hooks as isolated processes with timeout protection. Telemetry events provide asynchronous observability.
+StackConversation uses ETS for fast frame access with periodic disk persistence. SessionLifecycle executes hooks as isolated processes with timeout protection. Telemetry events provide asynchronous [observability](@/glossary/observability.md).
 
 ### 4.4 External Integrations
 
-Anthropic Claude API for AI model interaction. Ollama for local AI model execution. Mix build system for quality gate tasks.
+Anthropic Claude API for AI model interaction. [Ollama](@/glossary/ollama.md) for local AI model execution. Mix build system for quality gate tasks.
 
 ## 5. Performance
 
@@ -251,7 +251,7 @@ Prismatic Claude is a development-time tool with local filesystem access. No net
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release. Persistence directories are created on first run.
+Deploys as part of the umbrella [release](@/glossary/release.md). Persistence directories are created on first run.
 
 ### 8.2 Monitoring
 

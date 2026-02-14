@@ -17,9 +17,9 @@ capabilities = ["Host Search", "Web App Search", "Banner Analysis", "Component D
 
 ## Overview
 
-ZoomEye is a cyberspace search engine developed by Knownsec, a major Chinese cybersecurity firm. Often described as the "Chinese Shodan," ZoomEye scans the entire IPv4 address space and indexes exposed services, web applications, and network devices. It uses two scanning engines: Xmap for host-level port and service detection, and Wmap for web application fingerprinting. ZoomEye provides particularly strong coverage of Chinese and Asia-Pacific internet infrastructure.
+ZoomEye is a cyberspace search engine developed by Knownsec, a major Chinese cybersecurity firm. Often described as the "Chinese [Shodan](@/glossary/shodan.md)," ZoomEye scans the entire IPv4 address space and indexes exposed services, web applications, and network devices. It uses two scanning engines: Xmap for host-level port and service detection, and Wmap for web application fingerprinting. ZoomEye provides particularly strong coverage of Chinese and Asia-Pacific internet infrastructure.
 
-For OSINT investigators, ZoomEye provides an additional scanning perspective that complements Shodan and Censys. Its Asia-Pacific coverage, web application fingerprinting, and component-level detection make it valuable for investigations targeting organizations with infrastructure in that region.
+For [OSINT](@/glossary/osint.md) investigators, ZoomEye provides an additional scanning perspective that complements Shodan and [Censys](@/glossary/censys.md). Its Asia-Pacific coverage, web application fingerprinting, and component-level detection make it valuable for investigations targeting organizations with infrastructure in that region.
 
 ## Key Features
 
@@ -32,7 +32,7 @@ For OSINT investigators, ZoomEye provides an additional scanning perspective tha
 
 | Data Type | Description |
 |-----------|-------------|
-| **Open Ports** | Detected services with protocol identification |
+| **Open Ports** | Detected services with [protocol](@/glossary/protocol.md) identification |
 | **Service Banners** | Detailed banner information including versions |
 | **Web Components** | CMS, framework, server, and language detection |
 | **SSL Certificates** | Certificate details including issuer and validity |
@@ -41,7 +41,7 @@ For OSINT investigators, ZoomEye provides an additional scanning perspective tha
 
 ## API Access
 
-ZoomEye provides a REST API at `https://api.zoomeye.org/` with JSON responses. Free accounts receive 10,000 results per month after registration. VIP plans offer increased quotas and access to advanced features. Authentication uses API token obtained after login. The API supports host search, web search, and individual resource queries. The search syntax supports filters for port, service, country, city, OS, and application.
+ZoomEye provides a [REST API](@/glossary/rest-api.md) at `https://api.zoomeye.org/` with JSON responses. Free accounts receive 10,000 results per month after registration. VIP plans offer increased quotas and access to advanced features. Authentication uses API token obtained after login. The API supports host search, web search, and individual resource queries. The search syntax supports filters for port, service, country, city, OS, and application.
 
 ## Use Cases
 

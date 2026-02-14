@@ -12,11 +12,11 @@ color = "purple"
 
 ## Overview
 
-GenServer is the OTP behaviour that implements the stateful process pattern underpinning virtually every component of the Prismatic Platform. Every agent, registry, cache, coordinator, and service in the platform is a GenServer -- a process that maintains state, handles synchronous calls, asynchronous casts, and system messages in a standardized, fault-tolerant manner.
+GenServer is the [OTP](@/glossary/otp.md) [behaviour](@/glossary/behaviour.md) that implements the stateful process pattern underpinning virtually every component of the Prismatic Platform. Every agent, [registry](@/glossary/registry-otp.md), cache, coordinator, and service in the platform is a GenServer -- a process that maintains state, handles synchronous calls, asynchronous casts, and system messages in a standardized, fault-tolerant manner.
 
-The Prismatic Platform has over 400 GenServer-based processes running concurrently, each supervised by an OTP Supervisor. GenServer's standardized callback interface (`init/1`, `handle_call/3`, `handle_cast/2`, `handle_info/2`) provides a consistent programming model that makes every stateful component in the platform structurally identical, simplifying debugging and maintenance.
+The Prismatic Platform has over 400 GenServer-based processes running concurrently, each supervised by an OTP [Supervisor](@/glossary/supervisor.md). GenServer's standardized callback interface (`init/1`, `handle_call/3`, `handle_cast/2`, `handle_info/2`) provides a consistent programming model that makes every stateful component in the platform structurally identical, simplifying debugging and maintenance.
 
-GenServer's integration with OTP supervision means that when a process crashes (and the BEAM's "let it crash" philosophy encourages accepting crashes), the Supervisor automatically restarts it with clean state, ensuring system-wide resilience.
+GenServer's integration with OTP supervision means that when a process crashes (and the [BEAM](@/glossary/beam.md)'s "[let it crash](@/glossary/let-it-crash.md)" philosophy encourages accepting crashes), the Supervisor automatically restarts it with clean state, ensuring system-wide resilience.
 
 ## Key Features
 

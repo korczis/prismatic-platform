@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Documentation Validation Commander operates as an L3 strategic command agent within the Documentation Quality domain of the Prismatic Platform. This agent ensures that all platform documentation -- from inline code comments to CLAUDE.md files to promo site content -- maintains accuracy, completeness, and consistency with the actual codebase. In a platform with over 11,300 documentation files, documentation drift is a constant threat that this agent systematically eliminates.
+The Documentation Validation Commander operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Documentation Quality domain of the Prismatic Platform. This agent ensures that all platform documentation -- from inline code comments to CLAUDE.md files to promo site content -- maintains accuracy, completeness, and consistency with the actual codebase. In a platform with over 11,300 documentation files, documentation drift is a constant threat that this agent systematically eliminates.
 
-Documentation that diverges from implementation is worse than no documentation at all, because it actively misleads developers and operators. The Documentation Validation Commander cross-references documentation claims against code structure, API signatures, configuration values, and test results to detect and flag discrepancies. This validation is backed by five core Lean4 theorems that formally guarantee the safety of documentation evolution alongside code evolution.
+Documentation that diverges from implementation is worse than no documentation at all, because it actively misleads developers and operators. The Documentation Validation Commander cross-references documentation claims against code structure, API signatures, configuration values, and test results to detect and flag discrepancies. This validation is backed by five core [Lean4](@/glossary/lean4.md) theorems that formally guarantee the safety of documentation evolution alongside code evolution.
 
 ## Operational Domain
 
-The Documentation Quality domain ensures that the platform's extensive documentation ecosystem remains a reliable knowledge resource rather than an accumulation of outdated artifacts. The commander validates documentation across multiple formats including Markdown, ExDoc annotations, AIAD agent specifications, and Zola promo site content. Meilisearch integration enables full-text search validation across the entire documentation corpus.
+The Documentation Quality domain ensures that the platform's extensive documentation ecosystem remains a reliable knowledge resource rather than an accumulation of outdated artifacts. The commander validates documentation across multiple formats including Markdown, ExDoc annotations, [AIAD](@/glossary/aiad.md) agent specifications, and Zola promo site content. [Meilisearch](@/glossary/meilisearch.md) integration enables full-text search validation across the entire documentation corpus.
 
 ## Key Capabilities
 
@@ -50,4 +50,4 @@ The Documentation Quality domain ensures that the platform's extensive documenta
 
 ## Enforcement
 
-Documentation validation operates under NO MERCY, NO DOUBTS doctrine. No documentation file is exempt from validation. Broken cross-references block builds in the promo site pipeline. Documentation drift beyond configurable thresholds triggers mandatory update campaigns. The NABLA Provenance Mandatory axiom requires all documentation claims to be traceable to their source code or configuration origin.
+Documentation validation operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No documentation file is exempt from validation. Broken cross-references block builds in the promo site pipeline. Documentation drift beyond configurable thresholds triggers mandatory update campaigns. The NABLA [Provenance Mandatory](@/glossary/provenance-mandatory.md) axiom requires all documentation claims to be traceable to their source code or configuration origin.

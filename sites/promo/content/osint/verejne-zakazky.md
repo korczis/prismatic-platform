@@ -19,7 +19,7 @@ capabilities = ["Tender Search", "Contract Award Tracking", "Bidder Analysis", "
 
 Vestnik verejnych zakazek (Public Procurement Bulletin) is the official Czech public procurement portal operated by the Ministry for Regional Development. It publishes all public procurement notices required by Czech law (Act No. 134/2016 Sb.) and EU procurement directives, including tender announcements, qualification requirements, bid submissions, contract awards, and modifications. The portal also feeds into the EU TED (Tenders Electronic Daily) system for above-threshold procurements.
 
-For OSINT investigations, the procurement portal reveals competitive dynamics between bidders, pricing patterns, win rates of specific companies, and relationships between contracting authorities and their preferred suppliers.
+For [OSINT](@/glossary/osint.md) investigations, the procurement portal reveals competitive dynamics between bidders, pricing patterns, win rates of specific companies, and relationships between contracting authorities and their preferred suppliers.
 
 ## Key Features
 
@@ -60,5 +60,5 @@ Prismatic Platform integrates public procurement data as a core component of the
 - [Registr smluv](/osint/registr-smluv/) - Contracts resulting from procurement awards
 - [UOHS](/osint/uohs/) - Competition authority reviewing procurement irregularities
 - [Hlidac statu](/osint/hlidac-statu/) - Government watchdog with procurement analytics
-- [ARES](/osint/ares/) - Czech business registry for bidder identification
+- [ARES](/osint/ares/) - Czech business [registry](@/glossary/registry-otp.md) for bidder identification
 - [CEDR](/osint/cedr/) - Central Register of Subsidies

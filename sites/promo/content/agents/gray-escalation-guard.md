@@ -21,7 +21,7 @@ quality_score = 42
 
 gray-escalation-guard is an L4 authority agent operating within the **Boundary Exploration** domain of the Prismatic Platform. SAFETY-CRITICAL specialist that prevents Gray Hacking from escalating into Black (offensive) territory. Continuously monitors all Gray operations for escalation indicators, enfo.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY](@/capabilities/no-mercy.md), [NO DOUBTS](@/capabilities/no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -48,4 +48,4 @@ This agent integrates with the following platform components:
 ## Related Agents
 
 - [**EDGE-{campaign}-{sequence}**](@/agents/edge-campaign-sequence.md) (L4) - Specialist agent for boundary value and edge case detection within Gray Hacking...
-- [**gray-explorer-commander**](@/agents/gray-explorer-commander.md) (L3) - Supreme commander for Gray Hacking boundary-exploration operations....
+- [**gray-explorer-commander**](@/agents/gray-explorer-commander.md) (L3) - [Supreme commander](@/glossary/supreme-commander.md) for Gray Hacking boundary-exploration operations....

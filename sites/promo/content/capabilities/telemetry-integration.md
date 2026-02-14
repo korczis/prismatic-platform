@@ -9,7 +9,7 @@ description = "Comprehensive telemetry system for agent operations, system healt
 
 ## Overview
 
-Telemetry Integration provides the foundational instrumentation layer for the entire Prismatic Platform. Every agent operation, system event, and quality metric is tracked through the Elixir `:telemetry` library with custom handlers and ETS-backed aggregation.
+[Telemetry](@/glossary/telemetry.md) Integration provides the foundational instrumentation layer for the entire Prismatic Platform. Every agent operation, system event, and quality metric is tracked through the [Elixir](@/glossary/elixir.md) `:telemetry` library with custom handlers and [ETS](@/glossary/ets.md)-backed aggregation.
 
 ## Telemetry Events
 
@@ -18,7 +18,7 @@ Telemetry Integration provides the foundational instrumentation layer for the en
 | Category | Event Pattern | Data |
 |----------|---------------|------|
 | **Agent Operations** | `[:prismatic, :agent, :execute]` | Agent name, duration, result |
-| **Quality Metrics** | `[:prismatic, :quality, :check]` | Domain, score, violations |
+| **Quality [Metrics](@/glossary/metrics.md)** | `[:prismatic, :quality, :check]` | Domain, score, violations |
 | **Session Lifecycle** | `[:prismatic_claude, :session_lifecycle, *]` | Phase, hooks, status |
 | **Stack Conversation** | `[:prismatic_claude, :stack_conversation, *]` | Frame ops, checkpoints |
 | **HTTP Requests** | `[:prismatic_web, :request, *]` | Path, status, duration |
@@ -49,8 +49,8 @@ Telemetry Integration provides the foundational instrumentation layer for the en
 | Backend | Purpose | Retention |
 |---------|---------|-----------|
 | **ETS** | Real-time counters, gauges | Session lifetime |
-| **PostgreSQL** | Historical metrics | 90 days |
-| **LiveView** | Dashboard visualization | Real-time |
+| **[PostgreSQL](@/glossary/postgresql.md)** | Historical metrics | 90 days |
+| **[LiveView](@/glossary/liveview.md)** | Dashboard visualization | Real-time |
 
 ## Integration
 

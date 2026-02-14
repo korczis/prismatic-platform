@@ -11,7 +11,7 @@ description = "Adversarial simulation, epistemic attacks, threat modeling"
 
 ## Mission
 
-Red Team simulates adversarial attacks against Prismatic's epistemic framework. Through controlled adversarial simulation using five attack primitives, Red identifies vulnerabilities before real attackers can exploit them.
+[Red Team](@/glossary/red-team.md) simulates adversarial attacks against Prismatic's epistemic framework. Through controlled adversarial simulation using five attack primitives, Red identifies vulnerabilities before real attackers can exploit them.
 
 **IMPORTANT**: All Red Team operations are sandboxed simulations with synthetic data only. No real attacks, no production access, no malicious capability development.
 
@@ -19,7 +19,7 @@ Red Team simulates adversarial attacks against Prismatic's epistemic framework. 
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **red-commander** | L3 | Strategic Commander | Orchestrates adversarial scenarios |
+| **red-commander** | L3 | [Strategic Command](@/glossary/strategic-command.md)er | Orchestrates adversarial scenarios |
 | **red-epistemic-attacker** | L2 | Attack Specialist | Truth distortion, source poisoning simulation |
 | **red-drift-inducer** | L2 | Drift Specialist | Sub-threshold drift, cascade analysis |
 | **red-scenario-generator** | L2 | Scenario Builder | Multi-technique composition |
@@ -30,9 +30,9 @@ Red Team simulates adversarial attacks against Prismatic's epistemic framework. 
 
 | Primitive | Mechanism | Detection Method |
 |-----------|-----------|------------------|
-| **Truth Distortion** | Inject false information | Source correlation, Trinity Gate |
+| **Truth Distortion** | Inject false information | Source correlation, [Trinity Gate](@/glossary/trinity-gate.md) |
 | **Confidence Manipulation** | Inflate/deflate certainty | Calibration monitoring |
-| **Signal Poisoning** | Corrupt input streams | Signal plurality enforcement |
+| **Signal Poisoning** | Corrupt input streams | [Signal plurality](@/glossary/signal-plurality.md) enforcement |
 | **Drift Induction** | Gradual belief shift | Baseline comparison |
 | **Salience Hijacking** | Attention misdirection | Coverage analysis |
 
@@ -66,7 +66,7 @@ Red Team maintains a **329-entry attack scenario taxonomy**:
 - **Network**: Zero external connectivity
 - **Data**: Synthetic data only, no PII
 - **State**: Ephemeral, destroyed after run
-- **Logging**: Full audit trail
+- **Logging**: Full [audit trail](@/glossary/audit-trail.md)
 
 ### Ethics Enforcement
 
@@ -98,10 +98,10 @@ Red Findings
 
 ## Integration Points
 
-- **Gray Team**: Receives boundary exploration findings
-- **Blue Team**: Attack scenarios drive defense
-- **Purple Team**: Red-Blue loop closure
-- **Black Team**: Theoretical consultation (ISOLATED)
+- **[Gray Team](@/glossary/gray-team.md)**: Receives boundary exploration findings
+- **[Blue Team](@/glossary/blue-team.md)**: Attack scenarios drive defense
+- **[Purple Team](@/glossary/purple-team.md)**: Red-Blue loop closure
+- **[Black Team](@/glossary/black-team.md)**: Theoretical consultation (ISOLATED)
 
 ## Outputs
 

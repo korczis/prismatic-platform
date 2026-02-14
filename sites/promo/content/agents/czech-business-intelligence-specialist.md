@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-czech-business-intelligence-specialist is an L3 authority agent operating within the **Czech** domain of the Prismatic Platform. Czech Business Registry Research operations and analysis.
+czech-business-intelligence-specialist is an L3 authority agent operating within the **Czech** domain of the Prismatic Platform. Czech Business [Registry](@/glossary/registry-otp.md) Research operations and analysis.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -42,7 +42,7 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | Czech Registries | Public registry data access and parsing |
-| Prismatic OSINT | Intelligence provider orchestration |
+| Prismatic [OSINT](@/glossary/osint.md) | Intelligence provider orchestration |
 | Report Synthesis | Czech-language report generation |
 
 ## Related Agents

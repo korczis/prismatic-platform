@@ -14,7 +14,7 @@ capabilities = ["Entity Resolution", "Link Analysis", "Graph Visualization", "Tr
 
 ## Overview
 
-Maltego is the premier visual link analysis tool used by law enforcement, intelligence agencies, and corporate investigators worldwide. It provides an interactive graph environment where entities (people, companies, domains, IPs, etc.) are connected through automated transforms that query hundreds of data sources. Maltego turns raw OSINT data into actionable visual intelligence by revealing hidden relationships.
+Maltego is the premier visual link analysis tool used by law enforcement, intelligence agencies, and corporate investigators worldwide. It provides an interactive graph environment where entities (people, companies, domains, IPs, etc.) are connected through automated transforms that query hundreds of data sources. Maltego turns raw [OSINT](@/glossary/osint.md) data into actionable visual intelligence by revealing hidden relationships.
 
 ## Data Available
 
@@ -58,7 +58,7 @@ Profile  Owner   Records Scan    Topology
 
 ## Integration
 
-Prismatic Platform integrates with Maltego through the Transform Hub API, enabling automated graph construction and enrichment as part of OSINT workflows. Entity resolution results feed into the platform's knowledge graph for cross-source correlation and temporal analysis.
+Prismatic Platform integrates with Maltego through the Transform Hub API, enabling automated graph construction and enrichment as part of OSINT workflows. [Entity resolution](@/glossary/entity-resolution.md) results feed into the platform's [knowledge graph](@/glossary/knowledge-graph.md) for cross-source correlation and temporal analysis.
 
 ```elixir
 # Execute a transform on an entity
@@ -84,6 +84,6 @@ Prismatic Platform integrates with Maltego through the Transform Hub API, enabli
 
 - [Shodan](/osint/shodan/) - Internet device scanning for infrastructure context
 - [Censys](/osint/censys/) - Certificate and host intelligence
-- [Open Corporates](/osint/open-corporates/) - Global corporate registry data
+- [Open Corporates](/osint/open-corporates/) - Global corporate [registry](@/glossary/registry-otp.md) data
 - [Hunter.io](/osint/hunter-io/) - Email discovery and verification
 - [SecurityTrails](/osint/securitytrails/) - DNS and domain history

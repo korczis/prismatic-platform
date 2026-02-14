@@ -14,7 +14,7 @@ capabilities = ["Company Profile Aggregation", "ICO Lookup", "Business Activity 
 
 ## Overview
 
-Podnikatel.cz is a prominent Czech business information aggregator that compiles company profiles from multiple public registers into a user-friendly format. It aggregates data from [ARES](@/osint/ares.md), [Justice.cz](@/osint/justice-cz.md), [RZP](@/osint/rzp.md), the [DPH](@/osint/dph.md) registry, and other public sources into unified company profile pages. While not an official government register, Podnikatel.cz serves as a convenient single-access-point for Czech business intelligence.
+Podnikatel.cz is a prominent Czech business information aggregator that compiles company profiles from multiple public registers into a user-friendly format. It aggregates data from [ARES](@/osint/ares.md), [Justice.cz](@/osint/justice-cz.md), [RZP](@/osint/rzp.md), the [DPH](@/osint/dph.md) [registry](@/glossary/registry-otp.md), and other public sources into unified company profile pages. While not an official government register, Podnikatel.cz serves as a convenient single-access-point for Czech business intelligence.
 
 For OSINT purposes, Podnikatel.cz is valuable as a rapid reconnaissance tool -- it provides a quick consolidated view of a Czech entity that would otherwise require queries across multiple separate registers. The platform covers approximately 2.7 million economic subjects and is frequently the first result in Czech company searches.
 
@@ -102,7 +102,7 @@ end
 |--------|---------|
 | **Authentication** | None required for basic access |
 | **API** | No public API; web scraping required |
-| **Rate Limit** | Rate limiting on heavy scraping |
+| **Rate Limit** | [Rate limiting](@/glossary/rate-limiting.md) on heavy scraping |
 | **Data Format** | HTML (web only) |
 | **Cost** | Free basic access; premium features available |
 | **Coverage** | ~2.7 million Czech economic subjects |

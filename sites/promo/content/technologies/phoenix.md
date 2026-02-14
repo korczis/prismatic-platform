@@ -12,20 +12,20 @@ color = "orange"
 
 ## Overview
 
-Phoenix is the web framework powering the Prismatic Platform's HTTP interfaces, real-time dashboards, and API endpoints. Built on Elixir and the BEAM, Phoenix achieves microsecond response times while handling thousands of concurrent connections -- performance characteristics that are essential for the platform's real-time intelligence processing and monitoring dashboards.
+Phoenix is the web framework powering the Prismatic Platform's HTTP interfaces, real-time dashboards, and API endpoints. Built on [Elixir](@/glossary/elixir.md) and the [BEAM](@/glossary/beam.md), Phoenix achieves microsecond response times while handling thousands of concurrent connections -- performance characteristics that are essential for the platform's real-time intelligence processing and monitoring dashboards.
 
-Phoenix's channel system and LiveView enable the platform to push real-time updates to connected clients without the complexity of client-side JavaScript frameworks. The Prismatic Platform's security monitoring dashboards, agent status displays, and OSINT data feeds all leverage Phoenix's real-time capabilities to deliver instant updates.
+Phoenix's [channel](@/glossary/channel.md) system and [LiveView](@/glossary/liveview.md) enable the platform to push real-time updates to connected clients without the complexity of client-side JavaScript frameworks. The Prismatic Platform's security monitoring dashboards, agent status displays, and [OSINT](@/glossary/osint.md) data feeds all leverage Phoenix's real-time capabilities to deliver instant updates.
 
 The framework's emphasis on convention over configuration, combined with its powerful routing, controller, and template systems, enables rapid development of new platform features while maintaining clean separation of concerns across the 90-application umbrella structure.
 
 ## Key Features
 
 - **Microsecond Routing**: Compiled route dispatch for sub-millisecond request handling
-- **Channels**: WebSocket-based real-time communication with presence tracking
+- **Channels**: [WebSocket](@/glossary/websocket.md)-based real-time communication with presence tracking
 - **LiveView**: Server-rendered real-time UI (see dedicated page)
-- **PubSub**: Distributed publish-subscribe for cross-node messaging
-- **Telemetry**: Built-in instrumentation for monitoring and metrics
-- **Code Generation**: Mix tasks for scaffolding controllers, contexts, and schemas
+- **[PubSub](@/glossary/pubsub.md)**: Distributed publish-subscribe for cross-node messaging
+- **[Telemetry](@/glossary/telemetry.md)**: Built-in instrumentation for monitoring and [metrics](@/glossary/metrics.md)
+- **Code Generation**: [Mix task](@/glossary/mix-task.md)s for scaffolding controllers, contexts, and schemas
 
 ## Platform Integration
 
@@ -75,10 +75,10 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 - [Phoenix LiveView](@/technologies/phoenix-liveview.md) - Real-time server-rendered UI
 - [Plug](@/technologies/plug.md) - Middleware specification
 - [Ecto](@/technologies/ecto.md) - Database layer
-- [WebSockets](@/technologies/websockets.md) - Real-time communication protocol
+- [WebSockets](@/technologies/websockets.md) - Real-time communication [protocol](@/glossary/protocol.md)
 - [Phoenix PubSub](@/technologies/pubsub.md) - Distributed messaging
 
 ## Related Apps
 
 - [prismatic_web](@/apps/prismatic-web.md) - Main web interface (port 4000)
-- [prismatic_api](@/apps/prismatic-api.md) - REST API gateway (port 4004)
+- [prismatic_api](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md) (port 4004)

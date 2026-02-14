@@ -12,7 +12,7 @@ color = "gray"
 
 ## Overview
 
-Ollama is the local AI inference engine that enables the Prismatic Platform to run AI models entirely on-premises, ensuring complete data privacy and eliminating cloud API dependencies for routine AI operations. It provides a simple interface for downloading, running, and managing large language models on local hardware.
+Ollama is the local AI [inference](@/glossary/inference.md) engine that enables the Prismatic Platform to run AI models entirely on-premises, ensuring complete data privacy and eliminating cloud API dependencies for routine AI operations. It provides a simple interface for downloading, running, and managing large language models on local hardware.
 
 The Prismatic Platform integrates Ollama as a first-class AI provider, running models like qwen3-coder (7B), gpt-oss (20B), and deepseek-coder (6.7B) for code generation, analysis, and natural language processing tasks. Ollama's response times of under 3 seconds for 7B models and under 5 seconds for 20B models meet the platform's interactive usage requirements.
 
@@ -23,7 +23,7 @@ Ollama operates as the primary AI backend for development and testing, with auto
 - **Local Execution**: Complete data privacy with no cloud dependencies
 - **Model Library**: Access to Llama, Mistral, CodeLlama, Qwen, DeepSeek, and more
 - **GPU Acceleration**: NVIDIA CUDA and Apple Metal support
-- **REST API**: Simple HTTP interface compatible with OpenAI API format
+- **[REST API](@/glossary/rest-api.md)**: Simple HTTP interface compatible with OpenAI API format
 - **Model Management**: Pull, list, copy, and remove models
 - **Concurrent Inference**: Multiple model serving and request queuing
 
@@ -71,7 +71,7 @@ ollama list
 
 - [Claude](@/technologies/claude.md) - Cloud AI provider (Anthropic)
 - [OpenAI](@/technologies/openai.md) - Cloud AI provider (OpenAI)
-- [Lean 4](@/technologies/lean4.md) - Formal verification integration
+- [Lean 4](@/technologies/lean4.md) - [Formal verification](@/glossary/formal-verification.md) integration
 
 ## Related Apps
 

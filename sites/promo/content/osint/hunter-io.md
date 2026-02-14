@@ -17,7 +17,7 @@ capabilities = ["Domain Email Search", "Email Finder", "Email Verification", "Co
 
 ## Overview
 
-Hunter.io is a leading email intelligence platform that discovers and verifies professional email addresses associated with companies and domains. It crawls billions of web pages, indexes email addresses found in public sources, and identifies the email naming patterns used by organizations. Hunter.io is widely used in sales, recruiting, and OSINT investigations to find contact information for specific individuals at target organizations.
+Hunter.io is a leading email intelligence platform that discovers and verifies professional email addresses associated with companies and domains. It crawls billions of web pages, indexes email addresses found in public sources, and identifies the email naming patterns used by organizations. Hunter.io is widely used in sales, recruiting, and [OSINT](@/glossary/osint.md) investigations to find contact information for specific individuals at target organizations.
 
 For OSINT analysts, Hunter.io provides a fast path to identifying individuals within an organization, mapping organizational communication patterns, and verifying the deliverability of discovered email addresses before using them in social engineering assessments or contact attempts.
 
@@ -41,7 +41,7 @@ For OSINT analysts, Hunter.io provides a fast path to identifying individuals wi
 
 ## API Access
 
-Hunter.io provides a REST API at `https://api.hunter.io/v2/` with JSON responses. Authentication is via API key. The free tier includes 25 searches and 50 verifications per month. Paid plans range from Starter (500 searches/mo) to Enterprise (custom). All API endpoints support domain search, email finder, email verification, and account management. Rate limiting is per-plan with clear quota tracking.
+Hunter.io provides a [REST API](@/glossary/rest-api.md) at `https://api.hunter.io/v2/` with JSON responses. Authentication is via API key. The free tier includes 25 searches and 50 verifications per month. Paid plans range from Starter (500 searches/mo) to Enterprise (custom). All API endpoints support domain search, email finder, email verification, and account management. [Rate limiting](@/glossary/rate-limiting.md) is per-plan with clear quota tracking.
 
 ## Use Cases
 

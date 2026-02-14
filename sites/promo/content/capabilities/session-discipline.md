@@ -9,7 +9,7 @@ description = "Mandatory GitLab tracking, continuous commits, and push enforceme
 
 ## Overview
 
-The Mandatory Session Discipline Protocol ensures that every development session is tracked, committed continuously, and pushed to remote. No work is ever lost, no changes go untracked.
+The Mandatory Session Discipline [Protocol](@/glossary/protocol.md) ensures that every development session is tracked, committed continuously, and pushed to remote. No work is ever lost, no changes go untracked.
 
 ## Session Requirements
 

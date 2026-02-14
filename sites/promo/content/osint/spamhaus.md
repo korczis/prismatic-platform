@@ -18,7 +18,7 @@ Spamhaus is the world's most trusted provider of IP and domain reputation data, 
 
 Spamhaus blocklists are used by the majority of the world's email providers, ISPs, and security companies as a fundamental layer of protection. The organization operates a global network of threat researchers who identify and track malicious infrastructure, making Spamhaus data one of the most reliable indicators of IP and domain reputation available.
 
-Within the Prismatic Platform, Spamhaus provides foundational threat reputation data for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) security rating engine and the [OSINT Core](@/apps/prismatic-osint-core.md) IP/domain assessment pipeline.
+Within the Prismatic Platform, Spamhaus provides foundational threat reputation data for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) engine and the [OSINT Core](@/apps/prismatic-osint-core.md) IP/domain assessment pipeline.
 
 ## Data Coverage
 
@@ -163,5 +163,5 @@ dig 4.3.2.1.zen.spamhaus.org
 - [AbuseIPDB](@/osint/abuseipdb.md) - Community-driven IP abuse reporting
 - [GreyNoise](@/osint/greynoise.md) - Internet noise and scanner classification
 - [PhishTank](@/osint/phishtank.md) - Community phishing URL verification
-- [Pulsedive](@/osint/pulsedive.md) - Threat intelligence aggregation with risk scoring
+- [Pulsedive](@/osint/pulsedive.md) - [Threat intelligence](@/glossary/threat-intelligence.md) aggregation with risk scoring
 - [ThreatFox](@/osint/threatfox.md) - Malware IOC sharing platform

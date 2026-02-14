@@ -42,7 +42,7 @@ While [ARES](/osint/ares/) aggregates trade license data, RZP is the authoritati
 
 ## Integration with Prismatic
 
-RZP integrates with the Prismatic platform as part of the Czech registry intelligence pipeline, feeding into due diligence, compliance, and entity verification workflows.
+RZP integrates with the Prismatic platform as part of the Czech [registry](@/glossary/registry-otp.md) intelligence pipeline, feeding into due diligence, compliance, and entity verification workflows.
 
 ```elixir
 # Search by company ICO
@@ -127,7 +127,7 @@ end
 | **Coverage** | All active and historical trade licenses |
 
 ### Technical Notes
-- No official REST API; data accessed via web scraping or ARES integration
+- No official [REST API](@/glossary/rest-api.md); data accessed via web scraping or ARES integration
 - [ARES](/osint/ares/) provides a structured API that includes RZP data
 - Historical data available for expired and suspended licenses
 - Establishment addresses may differ from registered company address

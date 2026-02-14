@@ -14,7 +14,7 @@ capabilities = ["Property Search", "Ownership Lookup", "Encumbrance Check", "Par
 
 ## Overview
 
-Nahlizeni do katastru nemovitosti (Remote Access to the Land Registry) is the public web interface to the Czech Cadastral Office (CUZK) database. It provides free access to basic property information including ownership, encumbrances, property descriptions, and geographic data. For OSINT purposes, it reveals who owns specific properties, what liens or mortgages exist, and the history of ownership transfers. The complete dataset is the authoritative source for all real estate intelligence in the Czech Republic.
+Nahlizeni do katastru nemovitosti (Remote Access to the Land [Registry](@/glossary/registry-otp.md)) is the public web interface to the Czech Cadastral Office (CUZK) database. It provides free access to basic property information including ownership, encumbrances, property descriptions, and geographic data. For [OSINT](@/glossary/osint.md) purposes, it reveals who owns specific properties, what liens or mortgages exist, and the history of ownership transfers. The complete dataset is the authoritative source for all real estate intelligence in the Czech Republic.
 
 ## Data Available
 

@@ -19,7 +19,7 @@ capabilities = ["Transaction Lookup", "Address Balance", "Block Explorer", "Wall
 
 Blockchain.com is one of the oldest and most widely used blockchain explorers, providing real-time access to Bitcoin and Ethereum transaction data. Founded in 2011, its explorer allows analysts to trace cryptocurrency flows across wallets, verify transaction histories, examine block details, and investigate address clustering patterns. With over 80 million wallets created on its platform, Blockchain.com also provides network statistics and market data.
 
-For OSINT and financial crime investigations, blockchain explorers are essential tools for tracing cryptocurrency payments associated with ransomware, fraud, sanctions evasion, and money laundering. Blockchain.com's explorer provides the raw transaction data that feeds more advanced analytics tools.
+For [OSINT](@/glossary/osint.md) and financial crime investigations, blockchain explorers are essential tools for tracing cryptocurrency payments associated with ransomware, fraud, sanctions evasion, and money laundering. Blockchain.com's explorer provides the raw transaction data that feeds more advanced analytics tools.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT and financial crime investigations, blockchain explorers are essential
 
 ## API Access
 
-Blockchain.com provides a REST API at `https://blockchain.info/` (Bitcoin) and supports Ethereum through its explorer. The API offers transaction lookups, address queries, block data, and market statistics. Basic access is free with rate limiting. API keys are available for higher quotas. The API supports single address queries, multi-address queries, and raw transaction data. WebSocket feeds are available for real-time transaction monitoring.
+Blockchain.com provides a [REST API](@/glossary/rest-api.md) at `https://blockchain.info/` (Bitcoin) and supports Ethereum through its explorer. The API offers transaction lookups, address queries, block data, and market statistics. Basic access is free with [rate limiting](@/glossary/rate-limiting.md). API keys are available for higher quotas. The API supports single address queries, multi-address queries, and raw transaction data. [WebSocket](@/glossary/websocket.md) feeds are available for real-time transaction monitoring.
 
 ## Use Cases
 
@@ -53,7 +53,7 @@ Blockchain.com provides a REST API at `https://blockchain.info/` (Bitcoin) and s
 
 ## Integration
 
-Prismatic Platform integrates Blockchain.com as the primary cryptocurrency intelligence source. Wallet addresses discovered during investigations are automatically queried for balance, transaction history, and associated addresses. Transaction data feeds into the platform's financial intelligence pipeline, where it is correlated with sanctions lists (OFAC, EU) and threat intelligence databases. The adapter supports monitoring mode for alerting on new transactions to watched addresses.
+Prismatic Platform integrates Blockchain.com as the primary cryptocurrency intelligence source. Wallet addresses discovered during investigations are automatically queried for balance, transaction history, and associated addresses. Transaction data feeds into the platform's financial intelligence pipeline, where it is correlated with sanctions lists (OFAC, EU) and [threat intelligence](@/glossary/threat-intelligence.md) databases. The adapter supports monitoring mode for alerting on new transactions to watched addresses.
 
 ## Related Sources
 

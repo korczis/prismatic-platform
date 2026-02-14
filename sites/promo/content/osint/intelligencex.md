@@ -28,7 +28,7 @@ Within the Prismatic Platform, Intelligence X serves as the deep intelligence la
 | **Dark Web** | Archived Tor hidden service content (marketplaces, forums) |
 | **Paste Sites** | Pastebin, Ghostbin, and other paste platform content |
 | **Public Records** | Government documents, court records, regulatory filings |
-| **Whois History** | Historical WHOIS records for domains |
+| **[Whois](@/glossary/whois.md) History** | Historical WHOIS records for domains |
 | **DNS Records** | Current and historical DNS configurations |
 | **Cryptocurrency** | Bitcoin and other cryptocurrency address tracking |
 | **Email Intelligence** | Email appearances across indexed sources |
@@ -140,7 +140,7 @@ Intelligence X data includes sensitive leaked information. Usage must comply wit
 ### Corporate Threat Assessment
 - Discover if organizational data has appeared on dark web leak sites
 - Monitor ransomware gang blogs for mentions of client organizations
-- Feed deep intelligence into [Perimeter](@/apps/prismatic-perimeter.md) security ratings
+- Feed deep intelligence into [Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md)s
 
 ### Investigation and Attribution
 - Trace cryptocurrency transactions associated with threat actors

@@ -14,7 +14,7 @@ color = "green"
 
 Ecto is the data mapping and query library used throughout the Prismatic Platform for all database interactions. It provides a unified interface for defining schemas, composing queries, validating data through changesets, and managing database migrations. Ecto's design philosophy of explicit over implicit aligns perfectly with the platform's [NO MERCY](@/capabilities/no-mercy.md) quality standards.
 
-The Prismatic Platform uses Ecto primarily with PostgreSQL for persistent storage, but its adapter pattern also supports interactions with other data stores. Ecto's composable query syntax enables the platform to build complex intelligence queries that can be dynamically assembled based on user filters, agent parameters, and automated analysis requirements.
+The Prismatic Platform uses Ecto primarily with [PostgreSQL](@/glossary/postgresql.md) for persistent storage, but its [adapter pattern](@/glossary/adapter-pattern.md) also supports interactions with other data stores. Ecto's composable query syntax enables the platform to build complex intelligence queries that can be dynamically assembled based on user filters, agent parameters, and automated analysis requirements.
 
 Ecto's changeset system provides a powerful data validation pipeline that ensures all data entering the platform's databases meets strict type and business rule requirements -- a critical quality gate in the platform's zero-defect approach.
 
@@ -22,7 +22,7 @@ Ecto's changeset system provides a powerful data validation pipeline that ensure
 
 - **Schemas**: Declarative data structure definitions with type specifications
 - **Changesets**: Composable data validation and transformation pipelines
-- **Query Composition**: SQL generation through composable Elixir expressions
+- **Query Composition**: SQL generation through composable [Elixir](@/glossary/elixir.md) expressions
 - **Migrations**: Version-controlled database schema changes
 - **Multi-Tenancy**: Built-in prefix support for schema-based multi-tenancy
 - **Preloading**: Explicit association loading to prevent N+1 queries

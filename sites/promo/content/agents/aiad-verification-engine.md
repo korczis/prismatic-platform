@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The AIAD Verification Engine operates as an L4 domain specialist agent within the Infrastructure domain of the Prismatic Platform. This agent validates the structural integrity, semantic correctness, and schema compliance of all AIAD agent specifications, command definitions, pipeline configurations, and policy documents. Every artifact in the AIAD ecosystem must pass verification before it can be registered, deployed, or referenced by other agents.
+The [AIAD](@/glossary/aiad.md) Verification Engine operates as an L4 domain specialist agent within the Infrastructure domain of the Prismatic Platform. This agent validates the structural integrity, semantic correctness, and schema compliance of all AIAD agent specifications, command definitions, pipeline configurations, and policy documents. Every artifact in the AIAD ecosystem must pass verification before it can be registered, deployed, or referenced by other agents.
 
-Verification in the AIAD ecosystem encompasses multiple dimensions. Structural validation ensures that manifest files conform to the AIAD schema with all required fields present and correctly typed. Semantic validation checks that referenced agents, commands, and capabilities actually exist and that dependency declarations form a valid directed acyclic graph. Cross-reference validation confirms that agent coordination tables reference agents that exist in the registry and that authority level claims are consistent with the agent's domain classification.
+Verification in the AIAD ecosystem encompasses multiple dimensions. Structural validation ensures that manifest files conform to the AIAD schema with all required fields present and correctly typed. Semantic validation checks that referenced agents, commands, and capabilities actually exist and that dependency declarations form a valid directed acyclic graph. Cross-reference validation confirms that agent coordination tables reference agents that exist in the [registry](@/glossary/registry-otp.md) and that authority level claims are consistent with the agent's domain classification.
 
 ## Operational Domain
 
@@ -33,7 +33,7 @@ The Infrastructure domain handles all operational concerns for the Prismatic Pla
 - **Cross-reference integrity checking** that validates all agent references, command links, capability claims, and coordination table entries resolve to existing ecosystem artifacts
 - **Dependency graph analysis** ensuring that agent dependency declarations form a valid DAG with no circular references, missing dependencies, or version conflicts
 - **Behavioral rule verification** that confirms agent specifications include all required behavioral rules, escalation paths, and doctrine compliance declarations
-- **Continuous ecosystem scanning** with periodic full-ecosystem verification runs that detect specification drift, orphaned references, and consistency violations across the entire agent registry
+- **Continuous ecosystem scanning** with periodic full-ecosystem verification runs that detect specification drift, orphaned references, and consistency violations across the entire [agent registry](@/glossary/agent-registry.md)
 
 ## Authority Level
 
@@ -43,10 +43,10 @@ The Infrastructure domain handles all operational concerns for the Prismatic Pla
 
 | Agent | Relationship | Purpose |
 |-------|-------------|---------|
-| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Pre-deploy Gate | Validates deployment artifacts before release pipeline execution |
+| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Pre-deploy Gate | Validates deployment artifacts before [release](@/glossary/release.md) pipeline execution |
 | [aiad-backup-manager](@/agents/aiad-backup-manager.md) | Backup Validator | Verifies backup integrity by validating restored specifications |
 | [aiad-hot-reload-coordinator](@/agents/aiad-hot-reload-coordinator.md) | Reload Gate | Validates specifications before hot reload execution |
 
 ## Enforcement
 
-All verification operations are governed by the NO MERCY, NO DOUBTS doctrine. Verification failures are blocking, non-bypassable quality gates. No specification enters the AIAD registry without passing full schema validation and cross-reference integrity checks. Verification results are immutable audit records that provide evidence for compliance and traceability requirements. Periodic ecosystem scans that detect inconsistencies trigger immediate remediation workflows.
+All verification operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Verification failures are blocking, non-bypassable [quality gates](@/glossary/quality-gates.md). No specification enters the AIAD registry without passing full schema validation and cross-reference integrity checks. Verification results are immutable audit records that provide evidence for compliance and traceability requirements. Periodic ecosystem scans that detect inconsistencies trigger immediate remediation workflows.

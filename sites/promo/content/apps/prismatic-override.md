@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic Override provides emergency intervention capabilities for critical situations across the platform. It implements kill switches, emergency shutdowns, and override mechanisms that allow operators to immediately halt or modify platform behavior when automated systems behave unexpectedly or during security incidents. In a platform running hundreds of autonomous [AIAD](@/glossary/aiad.md) agents and processing continuous OSINT data streams, the ability to instantly and safely stop specific subsystems is not optional -- it is a fundamental safety requirement.
+Prismatic Override provides emergency intervention capabilities for critical situations across the platform. It implements kill switches, emergency shutdowns, and override mechanisms that allow operators to immediately halt or modify platform behavior when automated systems behave unexpectedly or during security incidents. In a platform running hundreds of autonomous [AIAD](@/glossary/aiad.md) agents and processing continuous [OSINT](@/glossary/osint.md) data streams, the ability to instantly and safely stop specific subsystems is not optional -- it is a fundamental safety requirement.
 
 Override operates on the principle of minimal blast radius. Rather than requiring full platform shutdown for any incident, it provides granular controls at the service, feature, and endpoint level. An operator can halt OSINT collection from a specific source without affecting other collection pipelines, disable a single API endpoint without taking down the entire REST gateway, or suspend a specific agent's execution without impacting the broader agent framework.
 
@@ -20,9 +20,9 @@ Every override action is immutably logged with the operator identity, reason, ti
 
 ## Architecture
 
-Override is implemented as a GenServer backed by both ETS (for sub-millisecond lookup during request processing) and PostgreSQL (for durable audit trail). The **Override Registry** maintains the active set of overrides in an ETS table that other modules query on every operation. The **Audit Logger** writes every override action to an append-only PostgreSQL table with tamper-detection checksums. The **Expiry Monitor** is a periodic Task that sweeps expired overrides and emits telemetry events for observability.
+Override is implemented as a [GenServer](@/glossary/genserver.md) backed by both [ETS](@/glossary/ets.md) (for sub-millisecond lookup during request processing) and [PostgreSQL](@/glossary/postgresql.md) (for durable [audit trail](@/glossary/audit-trail.md)). The **Override [Registry](@/glossary/registry-otp.md)** maintains the active set of overrides in an ETS table that other modules query on every operation. The **Audit Logger** writes every override action to an append-only PostgreSQL table with tamper-detection checksums. The **Expiry Monitor** is a periodic Task that sweeps expired overrides and emits [telemetry](@/glossary/telemetry.md) events for [observability](@/glossary/observability.md).
 
-The module exposes a Phoenix LiveView dashboard at `/admin/overrides` showing all active overrides, recent actions, and one-click activation for pre-defined emergency scenarios.
+The module exposes a [Phoenix LiveView](@/glossary/phoenix-liveview.md) dashboard at `/admin/overrides` showing all active overrides, recent actions, and one-click activation for pre-defined emergency scenarios.
 
 ## Key Features
 
@@ -33,7 +33,7 @@ The module exposes a Phoenix LiveView dashboard at `/admin/overrides` showing al
 - Background job suspension with automatic resume on override expiry
 
 ### Emergency Overrides
-- Configuration hot-patching without deployment for rate limits, thresholds, and feature flags
+- Configuration hot-patching without deployment for rate limits, thresholds, and [feature flag](@/glossary/feature-flag.md)s
 - Rate limit emergency adjustment to mitigate DDoS or runaway client behavior
 - Alert threshold override to temporarily silence non-critical alerts during incidents
 - Feature flag emergency toggle for instant rollback of problematic features
@@ -42,7 +42,7 @@ The module exposes a Phoenix LiveView dashboard at `/admin/overrides` showing al
 - All overrides logged with operator identity, reason, and full context
 - Automatic expiry enforcement for temporary overrides with configurable durations
 - Review workflow requirement for permanent override requests
-- Real-time notification to platform administrators via PubSub and email
+- Real-time notification to platform administrators via [PubSub](@/glossary/pubsub.md) and email
 
 ## Usage
 
@@ -78,7 +78,7 @@ Override is queried by virtually every platform module on critical paths. [Prism
 
 ## Related Components
 
-- [Prismatic Safety](@/apps/prismatic-safety.md) -- Quality Floor Guardian can trigger overrides on quality regression
+- [Prismatic Safety](@/apps/prismatic-safety.md) -- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) can trigger overrides on quality regression
 - [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert suppression during active override scenarios
 - [Prismatic CER](@/apps/prismatic-cer.md) -- Override audit logs stored as compliance evidence
 - [Prismatic Embodiment](@/apps/prismatic-embodiment.md) -- Physical anomalies trigger emergency override scenarios

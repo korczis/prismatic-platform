@@ -12,11 +12,11 @@ status = "Production"
 
 ## Overview
 
-Prismatic Traits implements a comprehensive behavioral trait system built on Elixir [behaviours](@/glossary/behaviour.md) and [protocols](@/glossary/protocol.md). Rather than storing static attributes about entities, Traits computes dynamic behavioral fingerprints from observed data across multiple intelligence dimensions. Each entity receives scores along axes such as security posture, compliance responsiveness, risk appetite, and operational maturity, producing a multi-dimensional vector that enables comparison, clustering, and anomaly detection at scale.
+Prismatic Traits implements a comprehensive behavioral trait system built on [Elixir](@/glossary/elixir.md) [behaviours](@/glossary/behaviour.md) and [protocols](@/glossary/protocol.md). Rather than storing static attributes about entities, Traits computes dynamic behavioral fingerprints from observed data across multiple intelligence dimensions. Each entity receives scores along axes such as security posture, compliance responsiveness, risk appetite, and operational maturity, producing a multi-dimensional vector that enables comparison, clustering, and anomaly detection at scale.
 
-The trait computation pipeline ingests evidence from across the platform -- OSINT collections, security scans, compliance assessments, and historical observations -- and distills them into normalized trait scores with confidence weights. Traits evolve over time as new evidence arrives, with temporal decay ensuring that recent observations carry more weight than historical data. This evidence-based approach aligns with the platform's [NABLA epistemic framework](@/glossary/nabla-infinity.md), where every trait score maintains full provenance traceability.
+The trait computation pipeline ingests evidence from across the platform -- [OSINT](@/glossary/osint.md) collections, security scans, compliance assessments, and historical observations -- and distills them into normalized trait scores with confidence weights. Traits evolve over time as new evidence arrives, with temporal decay ensuring that recent observations carry more weight than historical data. This evidence-based approach aligns with the platform's [NABLA epistemic framework](@/glossary/nabla-infinity.md), where every trait score maintains full provenance traceability.
 
-The system serves as the foundation for entity intelligence throughout the Prismatic Platform. Downstream consumers such as [Prismatic Detection Engine](@/apps/prismatic-detection-engine.md) use trait vectors to establish behavioral baselines, while [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) leverages trait scores as inputs to security rating algorithms.
+The system serves as the foundation for entity intelligence throughout the Prismatic Platform. Downstream consumers such as [Prismatic Detection Engine](@/apps/prismatic-detection-engine.md) use trait vectors to establish behavioral baselines, while [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) leverages trait scores as inputs to [security rating](@/glossary/security-rating.md) algorithms.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ Evidence Sources → Trait Computation Pipeline → Trait Store (ETS/Ecto)
   Compliance Data    Temporal Decay             Clustering Engine
 ```
 
-The architecture follows [OTP](@/glossary/otp.md) principles with dedicated GenServer processes managing trait computation queues and an [ETS](@/glossary/ets.md)-backed cache for high-throughput trait lookups. The computation pipeline uses GenStage for backpressure-aware processing of large evidence batches.
+The architecture follows [OTP](@/glossary/otp.md) principles with dedicated [GenServer](@/glossary/genserver.md) processes managing trait computation queues and an [ETS](@/glossary/ets.md)-backed cache for high-throughput trait lookups. The computation pipeline uses [GenStage](@/glossary/genstage.md) for [backpressure](@/glossary/backpressure.md)-aware processing of large evidence batches.
 
 ## Key Features
 
@@ -36,13 +36,13 @@ The architecture follows [OTP](@/glossary/otp.md) principles with dedicated GenS
 - Multi-dimensional entity profiling across 12+ trait axes
 - Evidence-based trait scoring with confidence weights
 - Temporal trait evolution tracking with configurable decay rates
-- Confidence-weighted trait assignment following NABLA axioms
+- Confidence-weighted trait assignment following [NABLA axioms](@/capabilities/nabla-axioms.md)
 
 ### Trait Catalog
 - Security posture traits (patching cadence, configuration hardening, exposure surface)
 - Compliance behavior traits (responsiveness, completeness, remediation speed)
 - Risk appetite traits (technology choices, exposure tolerance, patch deferral)
-- Operational traits (uptime, change frequency, incident response time)
+- Operational traits (uptime, change frequency, [incident response](@/glossary/incident-response.md) time)
 
 ### Analysis Capabilities
 - Entity similarity comparison via cosine distance on trait vectors
@@ -73,7 +73,7 @@ The architecture follows [OTP](@/glossary/otp.md) principles with dedicated GenS
 
 - **[Prismatic Detection Engine](@/apps/prismatic-detection-engine.md)** -- Trait vectors establish behavioral baselines for anomaly detection
 - **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Trait scores feed into security rating computation
-- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Trait changes emit signals for downstream processing
+- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Trait changes emit signals for down[stream processing](@/glossary/stream-processing.md)
 - **[Prismatic Storage Core](@/apps/prismatic-storage-core.md)** -- Trait data persisted through the unified storage adapter protocol
 
 ## Related Components

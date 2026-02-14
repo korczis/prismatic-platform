@@ -42,7 +42,7 @@ ISIR is critical for due diligence, credit risk assessment, and compliance workf
 
 ## Integration with Prismatic
 
-The Insolvency Register is a core data source for the Prismatic platform's risk assessment and due diligence pipelines, integrated with the Czech registry intelligence layer.
+The Insolvency Register is a core data source for the Prismatic platform's risk assessment and due diligence pipelines, integrated with the Czech [registry](@/glossary/registry-otp.md) intelligence layer.
 
 ```elixir
 # Search by company ICO
@@ -137,7 +137,7 @@ end
 | Aspect | Details |
 |--------|---------|
 | **Authentication** | None required (public register) |
-| **API** | ISIR REST API available (isir.justice.cz) |
+| **API** | ISIR [REST API](@/glossary/rest-api.md) available (isir.justice.cz) |
 | **Rate Limit** | No official limit; responsible use expected |
 | **Data Format** | JSON (REST API), HTML (web interface) |
 | **Cost** | Free access |
@@ -172,4 +172,4 @@ Unlike most Czech public registers, ISIR provides a proper REST API:
 - [Justice.cz](/osint/justice-cz/) - Commercial Register with filings
 - [RZP](/osint/rzp/) - Trade Licensing Register
 - [VR.cz](/osint/vr-cz/) - Czech Business Registry
-- [EU Sanctions](/osint/eu-sanctions/) - Sanctions screening for compliance
+- [EU Sanctions](/osint/eu-sanctions/) - [Sanctions screening](@/glossary/sanctions-screening.md) for compliance

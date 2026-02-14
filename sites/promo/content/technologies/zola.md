@@ -14,9 +14,9 @@ color = "teal"
 
 Zola is the static site generator that powers the Prismatic Platform's promotional website and documentation site. Written in Rust, Zola compiles Markdown content with TOML frontmatter into a complete static website in milliseconds, supporting custom templates, Sass compilation, syntax highlighting, and search index generation.
 
-The Prismatic Platform's promotional site uses Zola with a custom template system built on TailwindCSS, Flowbite, and Alpine.js. Zola's section/page model maps naturally to the platform's content organization -- each technology, agent, command, and OSINT source has its own Markdown page with structured frontmatter metadata.
+The Prismatic Platform's promotional site uses Zola with a custom template system built on [TailwindCSS](@/glossary/tailwindcss.md), [Flowbite](@/glossary/flowbite.md), and Alpine.js. Zola's section/page model maps naturally to the platform's content organization -- each technology, agent, command, and [OSINT](@/glossary/osint.md) source has its own Markdown page with structured frontmatter metadata.
 
-Zola's single-binary architecture and zero runtime dependencies make it ideal for CI/CD pipelines -- the GitLab CI pipeline builds and deploys the promotional site in seconds without managing Node.js, Ruby, or other runtime dependencies.
+Zola's single-binary architecture and zero runtime dependencies make it ideal for CI/CD pipelines -- the [GitLab CI](@/glossary/gitlab-ci.md) pipeline builds and deploys the promotional site in seconds without managing Node.js, Ruby, or other runtime dependencies.
 
 ## Key Features
 

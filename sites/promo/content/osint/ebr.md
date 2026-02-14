@@ -14,9 +14,9 @@ capabilities = ["Cross-Border Company Search", "EU-Wide Entity Verification", "I
 
 ## Overview
 
-The European Business Registry (EBR) and its successor, the Business Registers Interconnection System (BRIS), provide interconnected access to company registers across EU/EEA member states. Mandated by EU Directive 2012/17/EU (as amended by Directive 2019/1151/EU), BRIS ensures that all national business registers are interconnected, enabling cross-border company searches, automatic notification of branch registrations, and sharing of disqualified director information.
+The European Business [Registry](@/glossary/registry-otp.md) (EBR) and its successor, the Business Registers Interconnection System (BRIS), provide interconnected access to company registers across EU/EEA member states. Mandated by EU Directive 2012/17/EU (as amended by Directive 2019/1151/EU), BRIS ensures that all national business registers are interconnected, enabling cross-border company searches, automatic notification of branch registrations, and sharing of disqualified director information.
 
-For OSINT purposes, BRIS/EBR provides the critical capability to trace corporate structures across European borders. When a Czech company operates a branch in Germany, or a French entity has a subsidiary registered in the Czech Republic, BRIS connects these registrations. This is essential for pan-European due diligence, beneficial ownership tracing, and understanding multi-jurisdictional corporate groups. The system covers 27 EU member states plus Iceland, Liechtenstein, and Norway.
+For [OSINT](@/glossary/osint.md) purposes, BRIS/EBR provides the critical capability to trace corporate structures across European borders. When a Czech company operates a branch in Germany, or a French entity has a subsidiary registered in the Czech Republic, BRIS connects these registrations. This is essential for pan-European due diligence, beneficial ownership tracing, and understanding multi-jurisdictional corporate groups. The system covers 27 EU member states plus Iceland, Liechtenstein, and Norway.
 
 ## Data Coverage
 
@@ -166,7 +166,7 @@ end
 - Verify branch registrations for compliance
 
 ### Multi-Jurisdictional Compliance
-- NIS2 supply chain due diligence across EU borders
+- [NIS2](@/glossary/nis2.md) supply chain due diligence across EU borders
 - KYC/AML entity verification for cross-border transactions
 - Cross-reference with national registers for detailed data
 - Combine with [OFAC](@/osint/ofac.md) for US nexus entities
@@ -177,5 +177,5 @@ end
 - [Justice.cz](@/osint/justice-cz.md) - Czech Commercial Register (BRIS source)
 - [Companies House](@/osint/companies-house.md) - UK register (connected via BRIS)
 - [SEC EDGAR](@/osint/sec-edgar.md) - US filings for EU companies listed in US
-- [EU Sanctions](@/osint/eu-sanctions.md) - EU sanctions screening
+- [EU Sanctions](@/osint/eu-sanctions.md) - EU [sanctions screening](@/glossary/sanctions-screening.md)
 - [OFAC](@/osint/ofac.md) - US sanctions for entities with US exposure

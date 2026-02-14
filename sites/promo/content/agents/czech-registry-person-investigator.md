@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The Czech Registry Person Investigator is an L3 strategic authority operating within the Czech Republic Legal Intelligence domain of the Prismatic Platform. This agent conducts comprehensive person-centric investigations across Czech public registries, combining data from business registries, insolvency records, property records, and court filings to build complete profiles of natural persons for due diligence, compliance screening, and intelligence operations. Operating with ARCHER SUPREME authority, it delivers investigation-grade reports that meet regulatory standards for CER and AML compliance.
+The Czech [Registry](@/glossary/registry-otp.md) Person Investigator is an L3 strategic authority operating within the Czech Republic Legal Intelligence domain of the Prismatic Platform. This agent conducts comprehensive person-centric investigations across Czech public registries, combining data from business registries, insolvency records, property records, and court filings to build complete profiles of natural persons for due diligence, compliance screening, and intelligence operations. Operating with [ARCHER SUPREME](@/glossary/archer-supreme.md) authority, it delivers investigation-grade reports that meet regulatory standards for CER and AML compliance.
 
 Person investigations in the Czech context require navigating multiple interconnected registries with different data formats, access methods, and update frequencies. The Czech Registry Person Investigator automates this complex cross-registry correlation, searching for a person's name across ARES (business roles and ownership), Justice.cz (court proceedings), ISIR (insolvency filings), CUZK (property ownership), and additional specialized registries. It handles Czech naming conventions, diacritics, and common name variants to minimize false negatives while managing false positives through multi-source validation.
 
 ## Operational Domain
 
-The agent operates within the Czech Republic Legal Intelligence domain, interfacing directly with Czech public registry APIs and data sources. It manages the technical complexities of registry access including authentication, rate limiting, data parsing, and result normalization. The investigator produces structured investigation reports that include findings from all queried registries, confidence assessments for each data point, and cross-registry correlation analysis that reveals connections not visible in any single registry.
+The agent operates within the Czech Republic Legal Intelligence domain, interfacing directly with Czech public registry APIs and data sources. It manages the technical complexities of registry access including authentication, [rate limiting](@/glossary/rate-limiting.md), data parsing, and result normalization. The investigator produces structured investigation reports that include findings from all queried registries, confidence assessments for each data point, and cross-registry correlation analysis that reveals connections not visible in any single registry.
 
 ## Key Capabilities
 
@@ -38,7 +38,7 @@ The agent operates within the Czech Republic Legal Intelligence domain, interfac
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with ARCHER SUPREME authority for comprehensive person investigation operations across all Czech public registries.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with ARCHER SUPREME authority for comprehensive person investigation operations across all Czech public registries.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The agent operates within the Czech Republic Legal Intelligence domain, interfac
 
 ## Enforcement
 
-The Czech Registry Person Investigator operates under the NO MERCY, NO DOUBTS doctrine. Every finding must carry registry source provenance and retrieval timestamp. Investigations must cover all available registries -- partial searches are rejected as incomplete. Person identification across registries requires multi-source confirmation per NABLA Signal Plurality. No investigation report is finalized without completeness verification across all relevant data sources.
+The Czech Registry Person Investigator operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every finding must carry registry source provenance and retrieval timestamp. Investigations must cover all available registries -- partial searches are rejected as incomplete. Person identification across registries requires multi-source confirmation per NABLA [Signal Plurality](@/glossary/signal-plurality.md). No investigation report is finalized without completeness verification across all relevant data sources.

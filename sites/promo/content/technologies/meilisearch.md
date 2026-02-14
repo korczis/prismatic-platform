@@ -12,11 +12,11 @@ color = "purple"
 
 ## Overview
 
-Meilisearch is the full-text search engine that powers the Prismatic Platform's search functionality across agents, commands, OSINT sources, security findings, and documentation. It delivers sub-50ms search responses with typo tolerance, faceted filtering, and ranking customization -- enabling users to find any platform resource instantly.
+Meilisearch is the full-text search engine that powers the Prismatic Platform's search functionality across agents, commands, [OSINT](@/glossary/osint.md) sources, security findings, and documentation. It delivers sub-50ms search responses with typo tolerance, faceted filtering, and ranking customization -- enabling users to find any platform resource instantly.
 
 The Prismatic Platform indexes its 404 agents, 211 commands, 121+ OSINT sources, and thousands of intelligence records into Meilisearch for instant search and discovery. Meilisearch's typo tolerance means users find what they need even with imprecise queries (searching "perimitr" still returns Perimeter-related results), while its faceted search enables filtering by category, status, domain, and other attributes simultaneously.
 
-Meilisearch's simple HTTP API and the platform's Elixir client wrapper make integration straightforward, with real-time index synchronization through [PubSub](@/technologies/pubsub.md)-triggered updates whenever data changes. When a new agent is registered or a security finding is created, a PubSub event triggers an immediate index update so the resource becomes searchable within seconds.
+Meilisearch's simple HTTP API and the platform's [Elixir](@/glossary/elixir.md) client wrapper make integration straightforward, with real-time index synchronization through [PubSub](@/technologies/pubsub.md)-triggered updates whenever data changes. When a new agent is registered or a security finding is created, a PubSub event triggers an immediate index update so the resource becomes searchable within seconds.
 
 ## Key Features
 
@@ -120,7 +120,7 @@ config :prismatic, :meilisearch,
 - **Use facets for filter UIs** -- faceted search returns counts per filter value, enabling dynamic filter interfaces
 - **Keep documents denormalized** -- Meilisearch performs best with flat, denormalized documents rather than nested structures
 - **Sync incrementally** -- update individual documents rather than re-indexing entire collections on each change
-- **Handle service unavailability gracefully** -- the adapter includes circuit breaker logic to prevent cascading failures when Meilisearch is down
+- **Handle service unavailability gracefully** -- the adapter includes [circuit breaker](@/glossary/circuit-breaker.md) logic to prevent cascading failures when Meilisearch is down
 
 ## Related Technologies
 
@@ -132,4 +132,4 @@ config :prismatic, :meilisearch,
 ## Related Apps
 
 - [prismatic_storage_meilisearch](@/apps/prismatic-storage-meilisearch.md) - Meilisearch storage adapter
-- [prismatic_web](@/apps/prismatic-web.md) - Search UI components and LiveView search integration
+- [prismatic_web](@/apps/prismatic-web.md) - Search UI components and [LiveView](@/glossary/liveview.md) search integration

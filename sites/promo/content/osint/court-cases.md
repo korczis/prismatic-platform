@@ -16,7 +16,7 @@ capabilities = ["Decision Search", "Case Law Lookup", "Judge Identification", "L
 
 The Czech Court Decisions database (rozhodnuti.justice.cz) is the official public repository of court decisions maintained by the Czech Ministry of Justice. It provides access to decisions from the Supreme Court (Nejvyssi soud), Supreme Administrative Court (Nejvyssi spravni soud), Constitutional Court (Ustavni soud), and selected lower court decisions. The database is searchable by case number, subject matter, judge, date, and full-text content.
 
-For OSINT purposes, Czech court decisions reveal critical intelligence about entities and individuals: criminal convictions, civil disputes, administrative sanctions, insolvency proceedings, and intellectual property disputes. This data is essential for comprehensive due diligence, litigation risk assessment, and compliance verification. Decisions often name parties, their representatives, and contain detailed factual findings.
+For [OSINT](@/glossary/osint.md) purposes, Czech court decisions reveal critical intelligence about entities and individuals: criminal convictions, civil disputes, administrative sanctions, insolvency proceedings, and intellectual property disputes. This data is essential for comprehensive due diligence, litigation risk assessment, and compliance verification. Decisions often name parties, their representatives, and contain detailed factual findings.
 
 Within Prismatic, the Court Cases module provides legal intelligence that complements corporate data from [ARES](@/osint/ares.md), competition decisions from [UOHS](@/osint/uohs.md), and insolvency data from the [Insolvency Registry](@/osint/insolvencni-rejstrik.md).
 

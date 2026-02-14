@@ -14,7 +14,7 @@ capabilities = ["Passive DNS", "Web Crawling", "SSL Intelligence", "Host Pairs",
 
 ## Overview
 
-RiskIQ (now Microsoft Defender Threat Intelligence) provides internet-scale data collection and threat intelligence. It continuously maps the internet through passive DNS collection, web crawling, SSL certificate monitoring, and host pair analysis. The platform maintains one of the largest passive DNS databases globally, making it invaluable for infrastructure investigation and attack surface management.
+RiskIQ (now Microsoft Defender [Threat Intelligence](@/glossary/threat-intelligence.md)) provides internet-scale data collection and threat intelligence. It continuously maps the internet through passive DNS collection, web crawling, SSL certificate monitoring, and host pair analysis. The platform maintains one of the largest passive DNS databases globally, making it invaluable for infrastructure investigation and [attack surface](@/glossary/attack-surface.md) management.
 
 ## Data Available
 
@@ -23,7 +23,7 @@ RiskIQ (now Microsoft Defender Threat Intelligence) provides internet-scale data
 | **Passive DNS** | Historical DNS resolution data (billions of records) |
 | **Host Pairs** | Parent-child relationships between hosts |
 | **SSL Certificates** | Certificate history and chain analysis |
-| **WHOIS** | Current and historical registration data |
+| **[WHOIS](@/glossary/whois.md)** | Current and historical registration data |
 | **Web Components** | Technology detection and tracking |
 | **Trackers** | Analytics IDs, ad network codes linking sites |
 | **Cookies** | Cookie names linking related infrastructure |
@@ -89,5 +89,5 @@ Trackers → Linked Sites
 - [SecurityTrails](/osint/securitytrails/) - DNS and domain intelligence
 - [Censys](/osint/censys/) - Internet-wide scanning and certificate data
 - [Shodan](/osint/shodan/) - Internet device discovery
-- [crt.sh](/osint/crtsh/) - Certificate transparency logs
+- [crt.sh](/osint/crtsh/) - [Certificate transparency](@/glossary/certificate-transparency.md) logs
 - [WhoisXML API](/osint/whoisxml/) - WHOIS and DNS intelligence

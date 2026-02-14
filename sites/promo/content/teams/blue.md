@@ -11,13 +11,13 @@ description = "Defensive posture, signal aggregation, drift detection"
 
 ## Mission
 
-Blue Team maintains the defensive posture of Prismatic's epistemic framework. Through continuous monitoring, signal aggregation, and drift detection, Blue ensures system integrity against both external threats and internal degradation.
+[Blue Team](@/glossary/blue-team.md) maintains the defensive posture of Prismatic's epistemic framework. Through continuous monitoring, signal aggregation, and drift detection, Blue ensures system integrity against both external threats and internal degradation.
 
 ## Team Composition
 
 | Agent | Level | Role | Primary Function |
 |-------|-------|------|------------------|
-| **blue-commander** | L3 | Strategic Commander | Synthesizes evidence into unified posture |
+| **blue-commander** | L3 | [Strategic Command](@/glossary/strategic-command.md)er | Synthesizes evidence into unified posture |
 | **blue-auth-sentinel** | L2 | Auth Specialist | Authentication boundary monitoring |
 | **blue-drift-detector** | L2 | Drift Specialist | Behavioral, config, dependency drift |
 | **blue-signal-aggregator** | L2 | Signal Specialist | Cross-domain signal correlation |
@@ -52,14 +52,14 @@ Signal Sources
 
 ## NABLA Plurality Enforcement
 
-Blue Team enforces NABLA Axiom 1 (Signal Plurality):
+Blue Team enforces NABLA Axiom 1 ([Signal Plurality](@/glossary/signal-plurality.md)):
 
 | Requirement | Threshold | Enforcement |
 |-------------|-----------|-------------|
 | Minimum signals | 2+ | HARD |
 | Source independence | Verified | HARD |
 | Provenance tracking | Complete | HARD |
-| Contradiction preservation | Both sides | HARD |
+| [Contradiction preservation](@/glossary/contradiction-preservation.md) | Both sides | HARD |
 
 ## Monitoring Systems
 
@@ -116,9 +116,9 @@ Purple Team (Synthesis)
 
 ## Integration Points
 
-- **Red Team**: Receives attack scenarios for defense development
-- **Purple Team**: Contributes to synthesis and closure
-- **Platform**: Telemetry integration via `:telemetry`
+- **[Red Team](@/glossary/red-team.md)**: Receives attack scenarios for defense development
+- **[Purple Team](@/glossary/purple-team.md)**: Contributes to synthesis and closure
+- **Platform**: [Telemetry integration](@/capabilities/telemetry-integration.md) via `:telemetry`
 - **Alerts**: PagerDuty, Slack, Email integration
 
 ## Outputs

@@ -12,25 +12,25 @@ color = "green"
 
 ## Overview
 
-Nginx serves as the reverse proxy and load balancer in the Prismatic Platform's production infrastructure. It handles TLS termination, HTTP/2 multiplexing, WebSocket upgrade, static asset serving, and request routing to the platform's [Phoenix](@/technologies/phoenix.md) application servers running behind it.
+Nginx serves as the reverse proxy and load balancer in the Prismatic Platform's production infrastructure. It handles [TLS](@/glossary/tls.md) termination, HTTP/2 multiplexing, [WebSocket](@/glossary/websocket.md) upgrade, static asset serving, and request routing to the platform's [Phoenix](@/technologies/phoenix.md) application servers running behind it.
 
 The Prismatic Platform uses Nginx for its ability to handle tens of thousands of concurrent connections with minimal resource usage. Nginx efficiently serves static assets (CSS, JavaScript, images) directly while proxying dynamic requests to the Phoenix application, reducing load on the [BEAM VM](@/technologies/beam.md) for non-application traffic. In production on [Fly.io](@/technologies/flyio.md), Nginx sits at the edge and distributes requests across multiple application instances.
 
-Nginx's WebSocket proxy support is critical for the platform's [LiveView](@/technologies/phoenix-liveview.md) and Channel connections, which require long-lived bidirectional connections between the browser and server. Without proper WebSocket upgrade handling, real-time dashboards and agent coordination would fail silently.
+Nginx's WebSocket proxy support is critical for the platform's [LiveView](@/technologies/phoenix-liveview.md) and [Channel](@/glossary/channel.md) connections, which require long-lived bidirectional connections between the browser and server. Without proper WebSocket upgrade handling, real-time dashboards and agent coordination would fail silently.
 
 ## Key Features
 
 - **Reverse Proxy**: Route requests to upstream application servers with health checking
-- **Load Balancing**: Round-robin, least-connections, and IP-hash strategies for multi-instance deployments
+- **[Load Balancing](@/glossary/load-balancing.md)**: Round-robin, least-connections, and IP-hash strategies for multi-instance deployments
 - **TLS Termination**: [SSL/TLS](@/technologies/ssl-tls.md) handling with HTTP/2 support, offloading encryption from the application
 - **WebSocket Proxy**: Bidirectional WebSocket connection forwarding with proper upgrade headers
 - **Static File Serving**: Efficient direct serving with cache headers, gzip, and brotli compression
-- **Rate Limiting**: Request rate limiting and connection throttling to protect the application from abuse
+- **[Rate Limiting](@/glossary/rate-limiting.md)**: Request rate limiting and connection throttling to protect the application from abuse
 - **Caching**: Response caching for API endpoints that change infrequently
 
 ## Platform Integration
 
-Nginx proxies traffic to the Phoenix application servers with separate handling for standard HTTP, WebSocket connections, and the API gateway.
+Nginx proxies traffic to the Phoenix application servers with separate handling for standard HTTP, WebSocket connections, and the [API gateway](@/glossary/api-gateway.md).
 
 ```nginx
 upstream prismatic_web {
@@ -141,6 +141,6 @@ http {
 
 ## Related Apps
 
-- Infrastructure layer serving all Prismatic web applications
+- Infrastructure layer serving all [Prismatic web](@/glossary/prismatic-web.md) applications
 - [prismatic_web](@/apps/prismatic-web.md) - Primary upstream application
 - [prismatic_api](@/apps/prismatic-api.md) - API gateway upstream

@@ -12,9 +12,9 @@ status = "Production"
 
 ## Overview
 
-Prismatic Crawler Core is the platform's web crawling engine, providing HTTP-based data collection with comprehensive rate limiting, robots.txt compliance, and structured content extraction. It manages prioritized crawl queues, handles authentication for protected resources, respects politeness policies, and extracts structured data from HTML pages using configurable CSS and XPath selectors.
+Prismatic Crawler Core is the platform's web crawling engine, providing HTTP-based data collection with comprehensive [rate limiting](@/glossary/rate-limiting.md), robots.txt compliance, and structured content extraction. It manages prioritized crawl queues, handles authentication for protected resources, respects politeness policies, and extracts structured data from HTML pages using configurable CSS and XPath selectors.
 
-The crawler serves as the foundational collection mechanism for several platform subsystems. [OSINT monitoring](@/apps/prismatic-osint-monitoring.md) uses it to periodically check web-accessible intelligence sources. The [Czech autocrawler](@/apps/prismatic-czech-autocrawler.md) leverages its extraction capabilities for registry data collection. [Prismatic Perimeter](@/apps/prismatic-perimeter.md) relies on it for web technology fingerprinting and content analysis during attack surface discovery.
+The crawler serves as the foundational collection mechanism for several platform subsystems. [OSINT monitoring](@/apps/prismatic-osint-monitoring.md) uses it to periodically check web-accessible intelligence sources. The [Czech autocrawler](@/apps/prismatic-czech-autocrawler.md) leverages its extraction capabilities for [registry](@/glossary/registry-otp.md) data collection. [Prismatic Perimeter](@/apps/prismatic-perimeter.md) relies on it for web technology fingerprinting and content analysis during [attack surface](@/glossary/attack-surface.md) discovery.
 
 Resilience is a core design principle. The crawler implements retry with exponential backoff, proxy rotation with health checking, [circuit breakers](@/glossary/circuit-breaker.md) for persistently failing domains, and a dead letter queue for pages that cannot be successfully fetched after all retry attempts. This ensures that transient failures do not prevent data collection while persistent failures are surfaced for operator attention.
 
@@ -30,7 +30,7 @@ Seed URLs → Queue Manager → Fetcher Pool → Parser → Extractor → Storag
           Dead Letter      Circuit Breaker  Schema Map
 ```
 
-The architecture follows [OTP](@/glossary/otp.md) supervision patterns. The fetcher pool uses a configurable number of worker processes managed under a pool supervisor, with each worker handling one HTTP request at a time. Per-domain [rate limiting](@/glossary/rate-limiting.md) is enforced through token bucket counters stored in [ETS](@/glossary/ets.md), preventing any single crawl job from overwhelming target servers.
+The architecture follows [OTP](@/glossary/otp.md) supervision patterns. The fetcher pool uses a configurable number of worker processes managed under a pool [supervisor](@/glossary/supervisor.md), with each worker handling one HTTP request at a time. Per-domain [rate limiting](@/glossary/rate-limiting.md) is enforced through token bucket counters stored in [ETS](@/glossary/ets.md), preventing any single crawl job from overwhelming target servers.
 
 ## Key Features
 

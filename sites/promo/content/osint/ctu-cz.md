@@ -14,13 +14,13 @@ capabilities = ["Operator Registry", "Spectrum Allocation", "Number Portability"
 
 ## Overview
 
-The Czech Telecommunication Office (CTU - Cesky telekomunikacni urad) is the national regulatory authority for electronic communications and postal services. It maintains registries of telecom operators, spectrum allocations, number assignments, and market data. For OSINT and infrastructure intelligence, CTU data reveals telecommunications landscape, operator licenses, and network coverage across the Czech Republic.
+The Czech Telecommunication Office (CTU - Cesky telekomunikacni urad) is the national regulatory authority for electronic communications and postal services. It maintains registries of telecom operators, spectrum allocations, number assignments, and market data. For [OSINT](@/glossary/osint.md) and infrastructure intelligence, CTU data reveals telecommunications landscape, operator licenses, and network coverage across the Czech Republic.
 
 ## Data Available
 
 | Data Type | Description |
 |-----------|-------------|
-| **Operator Registry** | Licensed telecom and ISP operators |
+| **Operator [Registry](@/glossary/registry-otp.md)** | Licensed telecom and ISP operators |
 | **Spectrum Data** | Frequency allocation and assignments |
 | **Number Registry** | Assigned number ranges and portability |
 | **Coverage Maps** | Mobile and broadband coverage data |

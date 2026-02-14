@@ -14,9 +14,9 @@ capabilities = ["License Holder Search", "Price Decision Lookup", "Market Partic
 
 ## Overview
 
-ERU (Energeticky regulacni urad) is the Czech Republic's independent energy regulatory authority, operating under Act No. 458/2000 Coll. (Energy Act). ERU licenses and supervises all participants in the Czech electricity, gas, and heat supply markets. Every entity generating, transmitting, distributing, or trading electricity or gas in the Czech Republic must hold an ERU license, making this registry the authoritative source for energy sector entity verification.
+ERU (Energeticky regulacni urad) is the Czech Republic's independent energy regulatory authority, operating under Act No. 458/2000 Coll. (Energy Act). ERU licenses and supervises all participants in the Czech electricity, gas, and heat supply markets. Every entity generating, transmitting, distributing, or trading electricity or gas in the Czech Republic must hold an ERU license, making this [registry](@/glossary/registry-otp.md) the authoritative source for energy sector entity verification.
 
-For OSINT purposes, ERU data reveals the structure of the Czech energy market -- who holds which licenses, renewable energy installations (supported sources), pricing decisions, and regulatory penalties. Combined with [ARES](@/osint/ares.md) corporate data and [CUZK](@/osint/cuzk.md) property records, it enables comprehensive energy sector intelligence.
+For [OSINT](@/glossary/osint.md) purposes, ERU data reveals the structure of the Czech energy market -- who holds which licenses, renewable energy installations (supported sources), pricing decisions, and regulatory penalties. Combined with [ARES](@/osint/ares.md) corporate data and [CUZK](@/osint/cuzk.md) property records, it enables comprehensive energy sector intelligence.
 
 ## Data Coverage
 
@@ -32,7 +32,7 @@ For OSINT purposes, ERU data reveals the structure of the Czech energy market --
 
 ### License Categories
 
-| License | Description | NIS2 Relevance |
+| License | Description | [NIS2](@/glossary/nis2.md) Relevance |
 |---------|-------------|---------------|
 | **Generation** | Electricity/heat production | Critical infrastructure |
 | **Transmission** | High-voltage grid operation (CEPS) | Critical infrastructure |

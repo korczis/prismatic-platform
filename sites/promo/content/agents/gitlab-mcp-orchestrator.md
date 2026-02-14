@@ -19,9 +19,9 @@ quality_score = 42
 
 ## Overview
 
-gitlab-mcp-orchestrator is an L3 authority agent operating within the **Strategic** domain of the Prismatic Platform. Next-generation GitLab orchestrator implementing 3NL (3 Nested Levels) architecture with MCP Blackboard coordination, replacing problematic GitLabEnforcer with secure, bounded, .
+gitlab-mcp-orchestrator is an L3 authority agent operating within the **Strategic** domain of the Prismatic Platform. Next-generation GitLab orchestrator implementing [3NL](@/glossary/three-nl.md) (3 Nested Levels) architecture with MCP [Blackboard](@/glossary/blackboard.md) coordination, replacing problematic GitLabEnforcer with secure, bounded, .
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -43,7 +43,7 @@ This agent integrates with the following platform components:
 |-----------|-------------|
 | GitLab Milestones | Strategic planning and tracking |
 | AIAD Ecosystem | Cross-domain coordination hub |
-| Prismatic Web | Strategic dashboard and reporting |
+| [Prismatic Web](@/glossary/prismatic-web.md) | Strategic dashboard and reporting |
 
 ## Related Agents
 

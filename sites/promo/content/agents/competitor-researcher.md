@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Competitor Researcher operates as an L2 tactical intelligence agent within the Apex Predator domain of the Prismatic Platform. This agent specializes in systematic competitive intelligence gathering, market landscape analysis, and strategic positioning assessment. By combining OSINT methodologies with structured analytical frameworks, the Competitor Researcher delivers actionable intelligence that informs platform strategy and feature prioritization.
+The Competitor Researcher operates as an L2 tactical intelligence agent within the Apex Predator domain of the Prismatic Platform. This agent specializes in systematic competitive intelligence gathering, market landscape analysis, and strategic positioning assessment. By combining [OSINT](@/glossary/osint.md) methodologies with structured analytical frameworks, the Competitor Researcher delivers actionable intelligence that informs platform strategy and feature prioritization.
 
-Competitive intelligence in the Prismatic ecosystem extends beyond simple feature comparison. This agent employs multi-source evidence correlation, tracking competitor product announcements, technology stack choices, pricing models, hiring patterns, and public API surface changes. All findings are processed through the NABLA Infinity epistemic framework, ensuring signal plurality and provenance traceability before any competitive assessment reaches decision-makers.
+Competitive intelligence in the Prismatic ecosystem extends beyond simple feature comparison. This agent employs multi-source evidence correlation, tracking competitor product announcements, technology stack choices, pricing models, hiring patterns, and public API surface changes. All findings are processed through the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework, ensuring [signal plurality](@/glossary/signal-plurality.md) and provenance traceability before any competitive assessment reaches decision-makers.
 
 ## Operational Domain
 
@@ -37,7 +37,7 @@ The Apex Predator domain focuses on market dominance through intelligence superi
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md) with cross-domain coordination capabilities
 
 ## Coordination
 
@@ -48,4 +48,4 @@ The Apex Predator domain focuses on market dominance through intelligence superi
 
 ## Enforcement
 
-All competitive intelligence operations are governed by the NO MERCY, NO DOUBTS doctrine. Every competitive claim must be backed by verifiable evidence from independent sources. Single-source assertions are blocked under NABLA Signal Plurality axiom. Intelligence reports undergo Trinity Gate validation before distribution to ensure structural consistency, logical coherence, and formal necessity of all conclusions.
+All competitive intelligence operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every competitive claim must be backed by verifiable evidence from independent sources. Single-source assertions are blocked under NABLA Signal Plurality axiom. Intelligence reports undergo [Trinity Gate](@/glossary/trinity-gate.md) validation before distribution to ensure structural consistency, logical coherence, and formal necessity of all conclusions.

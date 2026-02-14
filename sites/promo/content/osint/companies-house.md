@@ -14,9 +14,9 @@ capabilities = ["Company Search", "Director Lookup", "Filing History", "Annual A
 
 ## Overview
 
-Companies House is the official UK company registry, maintaining records of over 5 million companies incorporated in England, Wales, Scotland, and Northern Ireland. Under the Companies Act 2006, all limited companies, limited liability partnerships (LLPs), and certain other business entities must register with Companies House and file annual returns, accounts, and notification of changes.
+Companies House is the official UK company [registry](@/glossary/registry-otp.md), maintaining records of over 5 million companies incorporated in England, Wales, Scotland, and Northern Ireland. Under the Companies Act 2006, all limited companies, limited liability partnerships (LLPs), and certain other business entities must register with Companies House and file annual returns, accounts, and notification of changes.
 
-For OSINT purposes, Companies House provides one of the most comprehensive and accessible company registries globally. Its free REST API and bulk data downloads make it a model for open corporate data. The registry includes company details, director appointments and resignations, filing histories, annual accounts, Persons with Significant Control (PSC) data, and insolvency indicators. This makes it indispensable for due diligence on UK entities, cross-border investigations, and beneficial ownership tracing.
+For [OSINT](@/glossary/osint.md) purposes, Companies House provides one of the most comprehensive and accessible company registries globally. Its free [REST API](@/glossary/rest-api.md) and bulk data downloads make it a model for open corporate data. The registry includes company details, director appointments and resignations, filing histories, annual accounts, Persons with Significant Control (PSC) data, and insolvency indicators. This makes it indispensable for due diligence on UK entities, cross-border investigations, and beneficial ownership tracing.
 
 ## Data Coverage
 
@@ -171,6 +171,6 @@ end
 - [EBR](@/osint/ebr.md) - European Business Registry for cross-EU lookups
 - [SEC EDGAR](@/osint/sec-edgar.md) - US filings for dual-listed UK companies
 - [ARES](@/osint/ares.md) - Czech entity cross-referencing
-- [EU Sanctions](@/osint/eu-sanctions.md) - Sanctions screening
+- [EU Sanctions](@/osint/eu-sanctions.md) - [Sanctions screening](@/glossary/sanctions-screening.md)
 - [OFAC](@/osint/ofac.md) - US sanctions for UK entities with US exposure
 - [Justice.cz](@/osint/justice-cz.md) - Czech corporate details for UK-CZ connections

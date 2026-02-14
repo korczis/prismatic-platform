@@ -20,16 +20,16 @@ Beyond simple data collection, Embodiment provides anomaly detection on sensor s
 
 ## Architecture
 
-Embodiment is structured around a **Device Registry** and a **Stream Processor**. The Device Registry is an ETS-backed GenServer that maintains metadata for all connected sensors -- device ID, protocol, location, measurement types, and health status. The Stream Processor is a Broadway pipeline that consumes messages from protocol-specific producers (MQTT, CoAP, AMQP), normalizes readings, applies anomaly detection, and writes results to both TimescaleDB for persistence and PubSub for real-time distribution.
+Embodiment is structured around a **Device [Registry](@/glossary/registry-otp.md)** and a **Stream Processor**. The Device Registry is an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) that maintains metadata for all connected sensors -- device ID, [protocol](@/glossary/protocol.md), location, measurement types, and health status. The Stream Processor is a [Broadway](@/glossary/broadway.md) pipeline that consumes messages from protocol-specific producers (MQTT, CoAP, AMQP), normalizes readings, applies anomaly detection, and writes results to both TimescaleDB for persistence and [PubSub](@/glossary/pubsub.md) for real-time distribution.
 
-Each protocol adapter runs as a supervised child under the Embodiment supervisor, and new protocols can be added by implementing the `PrismaticEmbodiment.Protocol` behaviour without modifying existing code.
+Each protocol adapter runs as a supervised child under the Embodiment [supervisor](@/glossary/supervisor.md), and new protocols can be added by implementing the `PrismaticEmbodiment.Protocol` [behaviour](@/glossary/behaviour.md) without modifying existing code.
 
 ## Key Features
 
 ### Sensor Integration
 - IoT protocol support for MQTT 5.0, CoAP, and AMQP with automatic reconnection
 - Sensor data normalization into unified `%Reading{}` structs with metadata
-- Time-series ingestion pipeline using Broadway for backpressure-aware processing
+- Time-series ingestion pipeline using Broadway for [backpressure](@/glossary/backpressure.md)-aware processing
 - Device health monitoring with automatic stale-device detection and alerting
 
 ### Physical Intelligence
@@ -39,7 +39,7 @@ Each protocol adapter runs as a supervised child under the Embodiment supervisor
 - Asset location intelligence through BLE beacon and RFID reader integration
 
 ### Data Processing
-- Real-time sensor data stream processing with configurable window functions
+- Real-time sensor data [stream processing](@/glossary/stream-processing.md) with configurable window functions
 - Anomaly detection using rolling baseline comparison with adaptive thresholds
 - Historical trend analysis with automatic downsampling for long-range queries
 - Multi-sensor data fusion combining readings from co-located sensors for higher confidence
@@ -72,7 +72,7 @@ end)
 
 ## Integration Points
 
-Embodiment feeds sensor data into the platform's event bus where [Prismatic Override](@/apps/prismatic-override.md) can trigger emergency responses based on physical anomalies. Location data enriches entity intelligence in [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md). Sensor anomaly events contribute to the security posture assessed by [Prismatic Perimeter](@/apps/prismatic-perimeter.md) for physical attack surface considerations.
+Embodiment feeds sensor data into the platform's event bus where [Prismatic Override](@/apps/prismatic-override.md) can trigger emergency responses based on physical anomalies. Location data enriches entity intelligence in [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md). Sensor anomaly events contribute to the security posture assessed by [Prismatic Perimeter](@/apps/prismatic-perimeter.md) for physical [attack surface](@/glossary/attack-surface.md) considerations.
 
 ## Related Components
 

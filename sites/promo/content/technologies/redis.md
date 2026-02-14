@@ -12,11 +12,11 @@ color = "red"
 
 ## Overview
 
-Redis serves as the Prismatic Platform's external caching layer and distributed data structure store. While [ETS](@/technologies/ets.md) handles in-process caching, Redis provides shared caching across multiple nodes, persistent session storage, rate limiting counters, and distributed locking -- capabilities essential for the platform's clustered deployment on [Fly.io](@/technologies/flyio.md).
+Redis serves as the Prismatic Platform's external caching layer and distributed data structure store. While [ETS](@/technologies/ets.md) handles in-process caching, Redis provides shared caching across multiple nodes, persistent session storage, [rate limiting](@/glossary/rate-limiting.md) counters, and distributed locking -- capabilities essential for the platform's clustered deployment on [Fly.io](@/technologies/flyio.md).
 
 The Prismatic Platform uses Redis for API response caching (reducing [PostgreSQL](@/technologies/postgresql.md) load by 80%+), distributed rate limiting (ensuring fair API usage across all nodes), session storage for web authentication, and as a backing store for [Phoenix PubSub](@/technologies/pubsub.md) in multi-node deployments where Distributed Erlang is unavailable.
 
-Redis's data structures -- strings, hashes, lists, sets, sorted sets, streams, and HyperLogLog -- provide purpose-built tools for each caching scenario. The platform uses sorted sets for security rating leaderboards, hashes for session data, strings with TTL for response caches, and HyperLogLog for unique visitor counting in the [Hawkeye visitor intelligence](@/apps/prismatic-visitor-intelligence.md) module.
+Redis's data structures -- strings, hashes, lists, sets, sorted sets, streams, and HyperLogLog -- provide purpose-built tools for each caching scenario. The platform uses sorted sets for [security rating](@/glossary/security-rating.md) leaderboards, hashes for session data, strings with TTL for response caches, and HyperLogLog for unique visitor counting in the [Hawkeye visitor intelligence](@/apps/prismatic-visitor-intelligence.md) module.
 
 ## Key Features
 
@@ -102,7 +102,7 @@ config :prismatic_web, PrismaticWeb.PubSub,
 - **Use Lua scripts for atomic operations** -- rate limiting and conditional updates must be atomic to avoid race conditions across nodes
 - **Prefer ETS for single-node caching** -- ETS has zero network overhead and is faster for local-only data
 - **Monitor memory usage** -- configure `maxmemory-policy allkeys-lru` in production to evict least-recently-used keys under memory pressure
-- **Use connection pooling** -- the Redix library pool prevents connection exhaustion under concurrent load
+- **Use [connection pooling](@/glossary/connection-pooling.md)** -- the Redix library pool prevents connection exhaustion under concurrent load
 
 ## Related Technologies
 

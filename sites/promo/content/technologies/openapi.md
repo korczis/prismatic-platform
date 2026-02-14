@@ -12,9 +12,9 @@ color = "green"
 
 ## Overview
 
-OpenAPI (formerly Swagger) is the API documentation standard used by the Prismatic Platform's auto-introspecting REST API. The platform generates a complete OpenAPI 3.0 specification automatically by scanning all Prismatic facade modules at boot time, mapping Elixir `@spec` type annotations to JSON Schema, and exposing the result through Swagger UI for interactive API exploration.
+OpenAPI (formerly Swagger) is the API documentation standard used by the Prismatic Platform's auto-introspecting [REST API](@/glossary/rest-api.md). The platform generates a complete OpenAPI 3.0 specification automatically by scanning all Prismatic facade modules at boot time, mapping [Elixir](@/glossary/elixir.md) `@spec` type annotations to JSON Schema, and exposing the result through Swagger UI for interactive API exploration.
 
-The Prismatic API's auto-introspection approach means the OpenAPI specification is always synchronized with the actual codebase -- when a module's `@spec` changes, the API documentation updates automatically on the next application restart. This eliminates the common problem of documentation drift and ensures that API consumers always have accurate, up-to-date documentation without any manual authoring.
+The [Prismatic API](@/glossary/prismatic-api.md)'s auto-introspection approach means the OpenAPI specification is always synchronized with the actual codebase -- when a module's `@spec` changes, the API documentation updates automatically on the next application restart. This eliminates the common problem of documentation drift and ensures that API consumers always have accurate, up-to-date documentation without any manual authoring.
 
 The [OpenApiSpex](https://hex.pm/packages/open_api_spex) library generates schemas, validates request parameters at runtime, and serves the interactive Swagger UI at `/api/swaggerui`, providing developers with a complete API exploration and testing interface. The [Prismatic API](@/apps/prismatic-api.md) application on port 4004 is the sole consumer of this OpenAPI infrastructure.
 
@@ -79,7 +79,7 @@ defmodule PrismaticApi.Scanner do
 end
 ```
 
-The type mapper converts Elixir typespec AST into OpenAPI JSON Schema definitions:
+The type mapper converts Elixir [typespec](@/glossary/typespec.md) AST into OpenAPI JSON Schema definitions:
 
 ```elixir
 defmodule PrismaticApi.TypeMapper do
@@ -130,5 +130,5 @@ end
 
 ## Related Apps
 
-- [prismatic_api](@/apps/prismatic-api.md) - The auto-introspecting REST API gateway on port 4004
+- [prismatic_api](@/apps/prismatic-api.md) - The auto-introspecting REST [API gateway](@/glossary/api-gateway.md) on port 4004
 - [prismatic_web](@/apps/prismatic-web.md) - The main web application whose facades are exposed through the API

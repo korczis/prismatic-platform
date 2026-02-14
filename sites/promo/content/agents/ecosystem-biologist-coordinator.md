@@ -21,7 +21,7 @@ quality_score = 42
 
 ecosystem-biologist-coordinator is an L3 authority agent operating within the **Supreme** domain of the Prismatic Platform. The Ecosystem Biologist Coordinator treats the Prismatic Platform as a living ecosystem:.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination and specialized operational command
 
 ## Integration
 
@@ -41,12 +41,12 @@ This agent integrates with the following platform components:
 
 | Component | Relationship |
 |-----------|-------------|
-| SEADF | Self-evolving development framework coordination |
-| Prismatic Safety | Quality floor guardian integration |
-| Mycelial Network | Cross-domain pattern propagation |
+| [SEADF](@/glossary/seadf.md) | Self-evolving development framework coordination |
+| Prismatic Safety | [Quality floor guardian](@/glossary/quality-floor-guardian.md) integration |
+| [Mycelial Network](@/glossary/mycelial-network.md) | Cross-domain pattern propagation |
 
 ## Related Agents
 
 - [**autonomous-healing-commander**](@/agents/autonomous-healing-commander.md) (L3) - The Autonomous Healing Commander provides L1-L5 healing capabilities for the...
 - [**darwinian-evolution-coordinator**](@/agents/darwinian-evolution-coordinator.md) (L3) - The Darwinian Evolution Coordinator applies survival-of-the-fittest principles:
-- [**GARDENER SUPREME**](@/agents/gardener-supreme.md) (L3) - Automatically detect new garden submodules
+- [**GARDENER SUPREME**](@/agents/gardener-supreme.md) (L3) - Automatically detect new [garden](@/glossary/garden.md) submodules

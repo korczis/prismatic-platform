@@ -26,7 +26,7 @@ NO DOUBTS is the epistemic foundation of Prismatic operations. It demands comple
 | Check existing patterns | Reinventing existing solutions |
 | Verify assumptions with tests | "This should work" |
 
-**Investigation Protocol**:
+**Investigation [Protocol](@/glossary/protocol.md)**:
 ```elixir
 defmodule Prismatic.Investigation do
   @doc """
@@ -95,8 +95,8 @@ end
 |----------------|------------------|
 | Passing test suite | "I tested it manually" |
 | Benchmark results | "It should be faster" |
-| Dialyzer analysis | "The types look right" |
-| Code coverage report | "I think I covered everything" |
+| [Dialyzer](@/glossary/dialyzer.md) analysis | "The types look right" |
+| [Code coverage](@/glossary/code-coverage.md) report | "I think I covered everything" |
 
 **Evidence Requirements**:
 ```elixir
@@ -151,12 +151,12 @@ mix dialyzer
 
 ## NABLA Integration
 
-NO DOUBTS aligns with NABLA Infinity axioms:
+NO DOUBTS aligns with [NABLA Infinity](@/glossary/nabla-infinity.md) axioms:
 
 | NO DOUBTS Pillar | NABLA Axiom |
 |------------------|-------------|
-| Full investigation | Signal Plurality (min 2 sources) |
-| Evidence-backed | Provenance Mandatory |
+| Full investigation | [Signal Plurality](@/glossary/signal-plurality.md) (min 2 sources) |
+| Evidence-backed | [Provenance Mandatory](@/glossary/provenance-mandatory.md) |
 | Verified results | Contradiction Evidence (preserve both) |
 | No assumptions | Unknown Valid ("I don't know" is OK) |
 
@@ -192,9 +192,9 @@ Doubt Detected → Investigation Required → Evidence Gathered → Action Autho
 ## Integration Points
 
 - **NABLA Infinity**: Epistemic framework alignment
-- **Trinity Gate**: 3-layer verification requirement
+- **[Trinity Gate](@/glossary/trinity-gate.md)**: 3-layer verification requirement
 - **Agent Operations**: Investigation before agent action
-- **Quality Gates**: Evidence requirements
+- **[Quality Gates](@/glossary/quality-gates.md)**: Evidence requirements
 
 ## Commands
 

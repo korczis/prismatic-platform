@@ -26,12 +26,12 @@ MaxMind provides the industry-standard GeoIP databases for IP address geolocatio
 | **Connection Type** | Broadband, cellular, satellite, enterprise |
 | **Anonymous IPs** | VPN, proxy, Tor exit node detection |
 | **Domain** | Associated domain for the IP block |
-| **Risk Score** | Fraud risk assessment (minFraud) |
+| **[Risk Score](@/glossary/risk-score.md)** | Fraud risk assessment (minFraud) |
 
 ## Use Cases
 
 ### Intelligence Enrichment
-- Geolocate IP addresses from OSINT findings
+- Geolocate IP addresses from [OSINT](@/glossary/osint.md) findings
 - Identify ISP and hosting provider
 - Detect VPN/proxy/Tor usage
 - Map network topology by geography

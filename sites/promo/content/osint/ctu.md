@@ -16,7 +16,7 @@ capabilities = ["Operator Registry", "Spectrum License Search", "Numbering Plan 
 
 CTU (Cesky telekomunikacni urad) is the Czech Republic's national regulatory authority for electronic communications and postal services, operating under Act No. 127/2005 Coll. (Electronic Communications Act). CTU maintains registries of all authorized telecom operators, spectrum license holders, numbering allocations, and regulatory decisions. Any entity providing electronic communications services or networks in the Czech Republic must notify CTU.
 
-For OSINT purposes, CTU data reveals the structure of the Czech telecommunications market -- who operates networks, holds spectrum licenses, and provides services. This is critical for NIS2 compliance (telecom operators are essential service providers), competitive intelligence in the telecom sector, and infrastructure mapping. Combined with [ERU](@/osint/eru.md) energy data, CTU completes the critical infrastructure intelligence picture.
+For [OSINT](@/glossary/osint.md) purposes, CTU data reveals the structure of the Czech telecommunications market -- who operates networks, holds spectrum licenses, and provides services. This is critical for [NIS2](@/glossary/nis2.md) compliance (telecom operators are essential service providers), competitive intelligence in the telecom sector, and infrastructure mapping. Combined with [ERU](@/osint/eru.md) energy data, CTU completes the critical infrastructure intelligence picture.
 
 ## Data Coverage
 

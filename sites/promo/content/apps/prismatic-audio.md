@@ -12,7 +12,7 @@ status = "Development"
 
 ## Abstract
 
-Prismatic Audio provides audio intelligence capabilities for the Prismatic Platform, implementing speech-to-text transcription, speaker diarization, language detection, and acoustic analysis for intelligence extraction from audio content. The system processes audio collected from OSINT sources -- podcasts, interviews, public recordings, and conference proceedings -- to extract named entities, identify speakers, detect language and sentiment, and produce timestamp-aligned transcripts suitable for further analysis by the [Prismatic 3NL](/apps/prismatic-3nl/) epistemic processing pipeline. The architecture separates audio processing into three stages: acoustic analysis (language detection, noise classification, manipulation detection), transcription (multi-language speech-to-text with speaker diarization), and intelligence extraction (entity extraction, topic identification, relationship detection from transcript text).
+Prismatic Audio provides audio intelligence capabilities for the Prismatic Platform, implementing speech-to-text transcription, speaker diarization, language detection, and acoustic analysis for intelligence extraction from audio content. The system processes audio collected from [OSINT](@/glossary/osint.md) sources -- podcasts, interviews, public recordings, and conference proceedings -- to extract named entities, identify speakers, detect language and sentiment, and produce timestamp-aligned transcripts suitable for further analysis by the [Prismatic 3NL](/apps/prismatic-3nl/) epistemic processing pipeline. The architecture separates audio processing into three stages: acoustic analysis (language detection, noise classification, manipulation detection), transcription (multi-language speech-to-text with speaker diarization), and intelligence extraction (entity extraction, topic identification, relationship detection from transcript text).
 
 ## 1. Introduction
 
@@ -84,7 +84,7 @@ Audio files enter through the facade, which queues them for processing. The acou
 
 ### 3.1 Key Algorithms
 
-**Speaker Diarization**. Speaker segmentation uses voice activity detection to identify speech regions, followed by speaker embedding extraction and clustering. Similar embeddings are grouped into speaker identities, and segments are labeled accordingly.
+**Speaker Diarization**. Speaker segmentation uses voice activity detection to identify speech regions, followed by speaker [embedding](@/glossary/embedding.md) extraction and clustering. Similar embeddings are grouped into speaker identities, and segments are labeled accordingly.
 
 **Language Detection**. Acoustic features (pitch patterns, phoneme distributions) are analyzed against language models to determine the primary language of the audio content before transcription begins.
 
@@ -162,7 +162,7 @@ config :prismatic_audio,
 
 ### 4.3 Inter-Process Communication
 
-Audio processing jobs are dispatched as supervised tasks. Job status is tracked in the ProcessingQueue GenServer.
+Audio processing jobs are dispatched as supervised tasks. Job status is tracked in the ProcessingQueue [GenServer](@/glossary/genserver.md).
 
 ### 4.4 External Integrations
 
@@ -181,7 +181,7 @@ Whisper model for speech-to-text transcription (local deployment). No cloud tran
 
 ### 5.2 Scalability
 
-Audio processing is CPU-intensive and parallelizes across jobs via Task.Supervisor. GPU acceleration reduces transcription time by 5-10x.
+Audio processing is CPU-intensive and parallelizes across jobs via Task.[Supervisor](@/glossary/supervisor.md). GPU acceleration reduces transcription time by 5-10x.
 
 ### 5.3 Resource Requirements
 
@@ -208,7 +208,7 @@ StreamData generators produce random audio parameters to verify that the process
 
 ### 7.1 Threat Model
 
-Audio content may contain personally identifiable information. Processing output is subject to GDPR retention policies. Audio files are not retained after processing unless explicitly configured.
+Audio content may contain personally identifiable information. Processing output is subject to [GDPR](@/glossary/gdpr.md) retention policies. Audio files are not retained after processing unless explicitly configured.
 
 ### 7.2 Access Control
 
@@ -222,7 +222,7 @@ Requires Whisper model files deployed alongside the application. GPU support opt
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :audio, :transcribe]`, `[:prismatic, :audio, :diarize]`. Key metrics include processing time per minute of audio, transcription accuracy, and queue depth.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :audio, :transcribe]`, `[:prismatic, :audio, :diarize]`. Key [metrics](@/glossary/metrics.md) include processing time per minute of audio, transcription accuracy, and queue depth.
 
 ### 8.3 Troubleshooting
 

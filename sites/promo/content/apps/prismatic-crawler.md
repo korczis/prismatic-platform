@@ -13,7 +13,7 @@ port = "N/A"
 
 ## Overview
 
-Prismatic Crawler provides the platform's web crawling and data extraction infrastructure. It powers the automated data collection from Czech government registries, OSINT web sources, and target websites for the [Prismatic Perimeter](/apps/prismatic-perimeter/) attack surface discovery and [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence systems.
+Prismatic Crawler provides the platform's web crawling and data extraction infrastructure. It powers the automated data collection from Czech government registries, [OSINT](@/glossary/osint.md) web sources, and target websites for the [Prismatic Perimeter](/apps/prismatic-perimeter/) [attack surface](@/glossary/attack-surface.md) discovery and [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence systems.
 
 The crawler implements strict politeness policies, respects robots.txt, enforces rate limits per domain, and manages a supervised pool of concurrent crawl workers. It is designed for intelligence gathering, not mass scraping -- quality and accuracy of extracted data take priority over volume.
 
@@ -175,13 +175,13 @@ Orchestrator → Queue (URL Frontier)
 | [Prismatic OSINT Core](/apps/prismatic-osint-core/) | OSINT data collection |
 | [Prismatic Cache](/apps/prismatic-cache/) | Crawl result caching |
 | [Prismatic Storage](/apps/prismatic-storage/) | Crawl data persistence |
-| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Crawl metrics and monitoring |
+| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Crawl [metrics](@/glossary/metrics.md) and monitoring |
 
 ## Integration Points
 
 ### Perimeter Discovery
 
-The crawler feeds into the [Prismatic Perimeter](/apps/prismatic-perimeter/) EASM pipeline for web-based asset discovery, complementing data from [Shodan](/osint/shodan/), [Censys](/osint/censys/), and [crt.sh](/osint/crtsh/).
+The crawler feeds into the [Prismatic Perimeter](/apps/prismatic-perimeter/) [EASM](@/glossary/easm.md) pipeline for web-based asset discovery, complementing data from [Shodan](/osint/shodan/), [Censys](/osint/censys/), and [crt.sh](/osint/crtsh/).
 
 ### Czech Registry Intelligence
 
@@ -197,7 +197,7 @@ Specialized crawlers extract structured data from Czech registries ([ARES](/osin
 
 **Status**: Production Core
 **Concurrent Workers**: 10 (configurable)
-**Politeness**: robots.txt + per-domain rate limiting
-**Registry Crawlers**: 5 Czech registries supported
+**Politeness**: robots.txt + per-domain [rate limiting](@/glossary/rate-limiting.md)
+**[Registry](@/glossary/registry-otp.md) Crawlers**: 5 Czech registries supported
 **Data Extraction**: 5 pluggable extractor modules
 **Crawl History**: Full history retained for trend analysis

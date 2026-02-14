@@ -14,7 +14,7 @@ capabilities = ["Email Finder", "Email Verification", "Domain Search", "Author F
 
 ## Overview
 
-Hunter.io is the leading email intelligence platform, enabling discovery and verification of professional email addresses associated with any domain. It crawls the web, indexing publicly available email addresses and their associated metadata, and uses pattern recognition to predict email formats for organizations. With over 100 million indexed email addresses, Hunter.io is a critical component of any email-based OSINT workflow.
+Hunter.io is the leading email intelligence platform, enabling discovery and verification of professional email addresses associated with any domain. It crawls the web, indexing publicly available email addresses and their associated metadata, and uses pattern recognition to predict email formats for organizations. With over 100 million indexed email addresses, Hunter.io is a critical component of any email-based [OSINT](@/glossary/osint.md) workflow.
 
 In the Prismatic Platform ecosystem, Hunter.io serves as the primary email discovery engine, feeding verified contact data into investigation pipelines, social engineering assessments, and organizational mapping workflows. It complements breach-focused tools like [Have I Been Pwned](@/osint/haveibeenpwned.md) by providing the discovery layer that identifies which email addresses exist for a target domain.
 

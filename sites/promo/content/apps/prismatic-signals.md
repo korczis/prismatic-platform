@@ -14,9 +14,9 @@ status = "Production"
 
 Prismatic Signals processes real-time event streams for threat detection, anomaly identification, and pattern recognition across the entire platform. It provides a streaming pipeline that ingests signals from [OSINT](@/glossary/osint.md) sources, network monitoring, security tools, and internal platform events, applying rule-based and statistical detection to identify threats as they emerge.
 
-The signal processing pipeline is built on [GenStage](@/glossary/genstage.md), Elixir's demand-driven data processing framework. This architecture provides automatic [backpressure](@/glossary/backpressure.md) management -- when downstream consumers cannot keep up with signal volume, the pipeline naturally slows ingestion rather than dropping events or exhausting memory. This is critical for security workloads where losing a signal could mean missing a threat indicator.
+The signal processing pipeline is built on [GenStage](@/glossary/genstage.md), [Elixir](@/glossary/elixir.md)'s demand-driven data processing framework. This architecture provides automatic [backpressure](@/glossary/backpressure.md) management -- when downstream consumers cannot keep up with signal volume, the pipeline naturally slows ingestion rather than dropping events or exhausting memory. This is critical for security workloads where losing a signal could mean missing a threat indicator.
 
-Signals flow through a multi-stage pipeline: ingestion with rate limiting, normalization to a common schema, enrichment from context sources, detection through rule and anomaly engines, cross-source correlation, and finally alert generation for signals that exceed severity thresholds. Each stage runs as an independent supervised process, enabling horizontal scaling of bottleneck stages without redesigning the pipeline.
+Signals flow through a multi-stage pipeline: ingestion with [rate limiting](@/glossary/rate-limiting.md), normalization to a common schema, enrichment from context sources, detection through rule and anomaly engines, cross-source correlation, and finally alert generation for signals that exceed severity thresholds. Each stage runs as an independent supervised process, enabling horizontal scaling of bottleneck stages without redesigning the pipeline.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ Sources → Ingestion → Normalization → Enrichment → Detection → Correla
          Ordering      Type Coerce     Trait Data   Pattern      Windowing
 ```
 
-The pipeline leverages [OTP](@/glossary/otp.md) supervision for fault tolerance. If any processing stage crashes, it restarts independently without affecting other stages. Signal state is checkpointed to [ETS](@/glossary/ets.md) for fast recovery, ensuring at-least-once processing guarantees.
+The pipeline leverages [OTP](@/glossary/otp.md) supervision for [fault tolerance](@/glossary/fault-tolerance.md). If any processing stage crashes, it restarts independently without affecting other stages. Signal state is checkpointed to [ETS](@/glossary/ets.md) for fast recovery, ensuring at-least-once processing guarantees.
 
 ## Key Features
 
@@ -41,13 +41,13 @@ The pipeline leverages [OTP](@/glossary/otp.md) supervision for fault tolerance.
 ### Detection Capabilities
 - Rule-based detection with YAML-defined rules and Sigma compatibility
 - Statistical anomaly detection using z-score, CUSUM, and Holt-Winters methods
-- Pattern matching across event sequences with temporal constraints
+- [Pattern matching](@/glossary/pattern-matching.md) across event sequences with temporal constraints
 - Multi-source signal correlation for complex threat identification
 
 ### Signal Management
 - Signal deduplication with configurable time windows and key functions
 - Priority routing based on severity classification and entity criticality
-- Signal enrichment from trait data, geolocation, and threat intelligence
+- Signal enrichment from trait data, geolocation, and [threat intelligence](@/glossary/threat-intelligence.md)
 - Retention policies with configurable TTLs and archival to cold storage
 
 ## Usage
@@ -90,5 +90,5 @@ PrismaticSignals.emit(%Signal{
 ## Related Components
 
 - [Prismatic Storage DuckDB](@/apps/prismatic-storage-duckdb.md) -- Analytical queries over historical signal data
-- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Pipeline performance metrics and throughput monitoring
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Pipeline performance [metrics](@/glossary/metrics.md) and throughput monitoring
 - [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) -- Visitor behavior signals from web traffic analysis

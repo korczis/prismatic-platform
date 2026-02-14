@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Employee Screening Specialist operates as an L3 strategic command agent within the Compliance domain of the Prismatic Platform. This agent performs systematic background verification of personnel against Czech public registries, sanction lists, and regulatory databases to support Critical Entity Resilience (CER) compliance requirements. Employee screening is a mandatory obligation under both the EU NIS2 Directive and Czech ZKB legislation for organizations operating critical infrastructure.
+The Employee Screening Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Compliance domain of the Prismatic Platform. This agent performs systematic background verification of personnel against Czech public registries, sanction lists, and regulatory databases to support Critical Entity Resilience (CER) compliance requirements. Employee screening is a mandatory obligation under both the EU [NIS2](@/glossary/nis2.md) Directive and Czech [ZKB](@/glossary/zkb.md) legislation for organizations operating critical infrastructure.
 
-Screening operations require careful balance between thoroughness and privacy compliance. The Employee Screening Specialist queries Czech business registries, insolvency registers, and criminal record abstracts through authorized channels while maintaining strict GDPR compliance throughout the process. Each screening result is produced with explicit confidence scores, source attribution, and temporal validity markers, ensuring that screening decisions are evidence-based and auditable.
+Screening operations require careful balance between thoroughness and privacy compliance. The Employee Screening Specialist queries Czech business registries, insolvency registers, and criminal record abstracts through authorized channels while maintaining strict [GDPR](@/glossary/gdpr.md) compliance throughout the process. Each screening result is produced with explicit confidence scores, source attribution, and temporal validity markers, ensuring that screening decisions are evidence-based and auditable.
 
 ## Operational Domain
 
@@ -29,8 +29,8 @@ The Compliance domain requires continuous verification of personnel trustworthin
 
 ## Key Capabilities
 
-- **Multi-registry screening** querying Czech business registries, insolvency databases, and sanction lists to build comprehensive personnel risk profiles
-- **Risk scoring** computing configurable risk scores based on screening findings, combining multiple risk factors with weighted scoring models
+- **Multi-[registry](@/glossary/registry-otp.md) screening** querying Czech business registries, insolvency databases, and sanction lists to build comprehensive personnel risk profiles
+- **Risk scoring** computing configurable [risk score](@/glossary/risk-score.md)s based on screening findings, combining multiple risk factors with weighted scoring models
 - **GDPR-compliant processing** ensuring all personal data processing adheres to data minimization, purpose limitation, and retention policies required by European privacy regulations
 - **Batch screening operations** processing large sets of personnel records efficiently during organizational onboarding or periodic re-screening campaigns
 - **Temporal validity tracking** recording when each screening was performed and flagging results that have exceeded their validity period for re-screening
@@ -50,4 +50,4 @@ The Compliance domain requires continuous verification of personnel trustworthin
 
 ## Enforcement
 
-Employee screening operates under NO MERCY, NO DOUBTS doctrine. No screening report is issued without verified source data from at least two independent registries, per NABLA Signal Plurality. Screening results without explicit confidence scores and provenance chains are rejected as incomplete. GDPR violations in screening operations trigger immediate L3 escalation and process halt.
+Employee screening operates under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No screening report is issued without verified source data from at least two independent registries, per NABLA [Signal Plurality](@/glossary/signal-plurality.md). Screening results without explicit confidence scores and provenance chains are rejected as incomplete. GDPR violations in screening operations trigger immediate L3 escalation and process halt.

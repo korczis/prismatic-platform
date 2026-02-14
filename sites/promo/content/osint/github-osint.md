@@ -14,7 +14,7 @@ capabilities = ["Secret Detection", "Code Search", "Developer Profiling", "Repos
 
 ## Overview
 
-GitHub is the world's largest source code hosting platform with over 100 million repositories. For OSINT, GitHub is an invaluable source for discovering leaked credentials, exposed configuration files, developer identity mapping, technology stack identification, and organizational intelligence. The GitHub API and search functionality enable systematic collection of code intelligence.
+GitHub is the world's largest source code hosting platform with over 100 million repositories. For [OSINT](@/glossary/osint.md), GitHub is an invaluable source for discovering leaked credentials, exposed configuration files, developer identity mapping, technology stack identification, and organizational intelligence. The GitHub API and search functionality enable systematic collection of code intelligence.
 
 ## Data Available
 

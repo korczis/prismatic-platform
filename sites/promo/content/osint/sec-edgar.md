@@ -16,7 +16,7 @@ capabilities = ["Filing Search", "Company Lookup", "Insider Trading Data", "Fina
 
 EDGAR (Electronic Data Gathering, Analysis, and Retrieval) is the SEC's primary system for receiving, processing, and disseminating corporate filings required under the Securities Exchange Act of 1934 and the Securities Act of 1933. All publicly traded companies in the United States, as well as foreign private issuers listed on US exchanges, must file periodic reports, registration statements, proxy materials, and other disclosures through EDGAR.
 
-For OSINT purposes, EDGAR is among the most valuable financial intelligence sources globally. It provides access to annual reports (10-K), quarterly reports (10-Q), insider trading disclosures (Form 4), beneficial ownership reports (Schedule 13D/G), proxy statements (DEF 14A), and hundreds of other filing types. The data reveals executive compensation, related-party transactions, risk factors, legal proceedings, and material contracts -- intelligence that is directly relevant to due diligence, competitive analysis, and investment research.
+For [OSINT](@/glossary/osint.md) purposes, EDGAR is among the most valuable financial intelligence sources globally. It provides access to annual reports (10-K), quarterly reports (10-Q), insider trading disclosures (Form 4), beneficial ownership reports (Schedule 13D/G), proxy statements (DEF 14A), and hundreds of other filing types. The data reveals executive compensation, related-party transactions, risk factors, legal proceedings, and material contracts -- intelligence that is directly relevant to due diligence, competitive analysis, and investment research.
 
 ## Data Coverage
 
@@ -165,7 +165,7 @@ end
 ## Related Sources
 
 - [Companies House](@/osint/companies-house.md) - UK company data for dual-listed entities
-- [EBR](@/osint/ebr.md) - European Business Registry for EU subsidiaries
+- [EBR](@/osint/ebr.md) - European Business [Registry](@/glossary/registry-otp.md) for EU subsidiaries
 - [OFAC](@/osint/ofac.md) - US sanctions (same jurisdiction)
 - [EU Sanctions](@/osint/eu-sanctions.md) - EU sanctions for cross-border screening
 - [ARES](@/osint/ares.md) - Czech subsidiary identification

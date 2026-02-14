@@ -62,7 +62,7 @@ Color Teams implement epistemic security through adversarial-defensive synthesis
 |--------|-------|
 | Contract validation | L1-L2 |
 | Property testing | L3 |
-| Formal proofs (Lean4) | L4-L5 |
+| Formal proofs ([Lean4](@/glossary/lean4.md)) | L4-L5 |
 
 ### Black Team - Theoretical Threat Modeling
 

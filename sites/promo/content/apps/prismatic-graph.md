@@ -13,9 +13,9 @@ port = "N/A"
 
 ## Overview
 
-Prismatic Graph provides the graph database integration layer built on KuzuDB, an embedded graph database optimized for analytical workloads. It enables relationship-centric queries across the platform's entity data, powering the knowledge graph, entity relationship mapping, and graph-based intelligence analysis.
+Prismatic Graph provides the graph database integration layer built on [KuzuDB](@/glossary/kuzudb.md), an embedded graph database optimized for analytical workloads. It enables relationship-centric queries across the platform's entity data, powering the [knowledge graph](@/glossary/knowledge-graph.md), entity relationship mapping, and graph-based intelligence analysis.
 
-Graph databases excel where relational databases struggle: traversing deep relationship chains, finding shortest paths between entities, detecting communities, and uncovering hidden connections. For an intelligence platform like Prismatic, graph queries are essential for connecting the dots across [OSINT sources](/osint/), company registries, and threat intelligence.
+Graph databases excel where relational databases struggle: traversing deep relationship chains, finding shortest paths between entities, detecting communities, and uncovering hidden connections. For an intelligence platform like Prismatic, graph queries are essential for connecting the dots across [OSINT sources](/osint/), company registries, and [threat intelligence](@/glossary/threat-intelligence.md).
 
 ## Key Features
 
@@ -125,7 +125,7 @@ OSINT Sources → Entity Extraction → Graph Ingestion → KuzuDB
 |-------------|-------------|
 | [Prismatic Storage](/apps/prismatic-storage/) | KuzuDB adapter via Graphable trait |
 | [Prismatic OSINT Core](/apps/prismatic-osint-core/) | Entity data ingestion |
-| [Prismatic Perimeter](/apps/prismatic-perimeter/) | Attack surface relationship mapping |
+| [Prismatic Perimeter](/apps/prismatic-perimeter/) | [Attack surface](@/glossary/attack-surface.md) relationship mapping |
 | [Prismatic Web](/apps/prismatic-web/) | Graph visualization in dashboards |
 
 ## Integration Points

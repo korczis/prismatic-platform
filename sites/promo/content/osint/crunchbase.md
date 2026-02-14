@@ -19,7 +19,7 @@ capabilities = ["Company Profiles", "Funding Rounds", "Acquisition Tracking", "P
 
 Crunchbase is the leading platform for business and startup intelligence, tracking information on over 2 million companies, 1 million funding rounds, and 700,000 key personnel. Originally a community-curated database, Crunchbase now combines user contributions with AI-powered data collection and partnerships with venture capital firms, accelerators, and news organizations. It provides the most comprehensive view of the startup and technology investment ecosystem.
 
-For OSINT analysts, Crunchbase reveals the financial backing, leadership, acquisition history, and competitive landscape of technology companies and startups. This intelligence is valuable for understanding the power dynamics, financial health, and strategic direction of investigated entities.
+For [OSINT](@/glossary/osint.md) analysts, Crunchbase reveals the financial backing, leadership, acquisition history, and competitive landscape of technology companies and startups. This intelligence is valuable for understanding the power dynamics, financial health, and strategic direction of investigated entities.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT analysts, Crunchbase reveals the financial backing, leadership, acquis
 
 ## API Access
 
-Crunchbase provides a REST API at `https://api.crunchbase.com/api/v4/` with JSON responses. The Basic API (free) provides limited access with restricted fields. Crunchbase Pro ($49/month) includes enhanced search and data access. Enterprise API plans provide full programmatic access with bulk data downloads, advanced filtering, and higher rate limits. Authentication uses API key. The API supports entity search, autocomplete, and relationship queries.
+Crunchbase provides a [REST API](@/glossary/rest-api.md) at `https://api.crunchbase.com/api/v4/` with JSON responses. The Basic API (free) provides limited access with restricted fields. Crunchbase Pro ($49/month) includes enhanced search and data access. Enterprise API plans provide full programmatic access with bulk data downloads, advanced filtering, and higher rate limits. Authentication uses API key. The API supports entity search, autocomplete, and relationship queries.
 
 ## Use Cases
 
@@ -57,7 +57,7 @@ Prismatic Platform integrates Crunchbase as a business intelligence enrichment s
 
 ## Related Sources
 
-- [OpenCorporates](/osint/open-corporates/) - Global company registry data
+- [OpenCorporates](/osint/open-corporates/) - Global company [registry](@/glossary/registry-otp.md) data
 - [SEC EDGAR](/osint/sec-edgar/) - US corporate filings and financial data
 - [Companies House](/osint/companies-house/) - UK company registry
 - [ARES](/osint/ares/) - Czech business registry

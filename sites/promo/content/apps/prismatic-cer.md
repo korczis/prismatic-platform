@@ -12,7 +12,7 @@ status = "Development"
 
 ## Overview
 
-Prismatic CER (Compliance and Evidence Repository) provides structured storage and management of compliance evidence, audit artifacts, and regulatory documentation. It supports [NIS2](@/glossary/nis2.md), GDPR, and custom compliance frameworks by maintaining a tamper-proof repository of evidence collected from platform operations. In regulated industries, the ability to demonstrate compliance is as important as being compliant -- CER ensures the platform can produce auditable evidence chains for any compliance claim at any time.
+Prismatic CER (Compliance and Evidence Repository) provides structured storage and management of compliance evidence, audit artifacts, and regulatory documentation. It supports [NIS2](@/glossary/nis2.md), [GDPR](@/glossary/gdpr.md), and custom [compliance framework](@/glossary/compliance-framework.md)s by maintaining a tamper-proof repository of evidence collected from platform operations. In regulated industries, the ability to demonstrate compliance is as important as being compliant -- CER ensures the platform can produce auditable evidence chains for any compliance claim at any time.
 
 The repository is designed around the concept of evidence chains. Each piece of evidence is linked to specific regulatory requirements, tagged with collection metadata (source, timestamp, collector identity, confidence level), and stored with a cryptographic hash that enables tamper detection. When an auditor requests evidence for a specific NIS2 article or GDPR obligation, CER can produce a complete chain showing what was collected, when, from which source, and how it relates to the requirement.
 
@@ -20,9 +20,9 @@ CER also performs continuous gap analysis. By mapping collected evidence against
 
 ## Architecture
 
-CER is structured around three core components. The **Evidence Store** is a PostgreSQL-backed repository with content-addressable storage using SHA-256 hashes for tamper detection. Each evidence record includes the raw artifact, structured metadata, framework mapping, and a hash chain linking it to related evidence. The **Framework Registry** maintains definitions of supported compliance frameworks (NIS2, GDPR, ZKB) with their requirement hierarchies, evidence mapping templates, and assessment criteria. The **Assessment Engine** continuously evaluates collected evidence against framework requirements, producing compliance scores and gap reports.
+CER is structured around three core components. The **Evidence Store** is a [PostgreSQL](@/glossary/postgresql.md)-backed repository with content-addressable storage using SHA-256 hashes for tamper detection. Each evidence record includes the raw artifact, structured metadata, framework mapping, and a hash chain linking it to related evidence. The **Framework [Registry](@/glossary/registry-otp.md)** maintains definitions of supported compliance frameworks (NIS2, GDPR, [ZKB](@/glossary/zkb.md)) with their requirement hierarchies, evidence mapping templates, and assessment criteria. The **Assessment Engine** continuously evaluates collected evidence against framework requirements, producing compliance scores and gap reports.
 
-An Auditor Portal implemented as a Phoenix LiveView dashboard at `/compliance` provides read-only access to evidence chains, compliance reports, and gap analysis for authorized reviewers.
+An Auditor Portal implemented as a [Phoenix LiveView](@/glossary/phoenix-liveview.md) dashboard at `/compliance` provides read-only access to evidence chains, compliance reports, and gap analysis for authorized reviewers.
 
 ## Key Features
 
@@ -39,7 +39,7 @@ An Auditor Portal implemented as a Phoenix LiveView dashboard at `/compliance` p
 - Custom framework definition allowing organizations to define internal compliance standards
 
 ### Audit Support
-- Complete audit trail with evidence chains linking claims to source artifacts
+- Complete [audit trail](@/glossary/audit-trail.md) with evidence chains linking claims to source artifacts
 - Compliance report generation in PDF, HTML, and structured JSON formats
 - Gap analysis with remediation tracking and responsible party assignment
 - Auditor access portal with granular permissions and activity logging

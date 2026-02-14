@@ -32,7 +32,7 @@ The domain adaptation layer provides runtime reconfiguration of agent behavior t
 - **Context Switching Protocols**: Dynamic loading of domain-specific behavioral patterns
 - **State Management**: Preservation of operational state during domain transitions
 - **Resource Allocation**: Dynamic allocation of computational resources based on domain requirements
-- **Performance Monitoring**: Real-time tracking of effectiveness metrics across domains
+- **Performance Monitoring**: Real-time tracking of effectiveness [metrics](@/glossary/metrics.md) across domains
 
 ### Adaptive Specialization Engine
 

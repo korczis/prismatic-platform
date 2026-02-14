@@ -11,7 +11,7 @@ description = "Supreme orchestration and multi-domain coordination"
 
 ## Overview
 
-Strategic Command agents form the apex of the Prismatic agent hierarchy. These L3-L5 agents coordinate complex multi-agent operations, manage mission-critical decisions, and maintain platform-wide coherence.
+[Strategic Command](@/glossary/strategic-command.md) agents form the apex of the Prismatic agent hierarchy. These L3-L5 agents coordinate complex multi-agent operations, manage mission-critical decisions, and maintain platform-wide coherence.
 
 ## Agent Roster
 
@@ -21,7 +21,7 @@ Strategic Command agents form the apex of the Prismatic agent hierarchy. These L
 | **archer-supreme** | L4 | Crisis Commander | Impossible missions, zero-error requirements |
 | **strategic-command** | L4 | Mission Planner | Multi-phase operation coordination |
 | **archer-command-center** | L4 | Tactical Hub | Real-time mission control |
-| **tactical-command** | L3 | Field Operations | Domain-specific tactical execution |
+| **tactical-command** | L3 | Field Operations | Domain-specific [tactical execution](@/glossary/tactical-execution.md) |
 
 ## Key Capabilities
 
@@ -52,9 +52,9 @@ Strategic Command agents form the apex of the Prismatic agent hierarchy. These L
 
 ## Integration Points
 
-- **Quality Gates**: All strategic decisions pass Trinity Gate verification
-- **Epistemic Framework**: NABLA Infinity 7-axiom compliance
-- **Audit Trail**: Immutable decision logging with provenance
+- **[Quality Gates](@/glossary/quality-gates.md)**: All strategic decisions pass [Trinity Gate](@/glossary/trinity-gate.md) verification
+- **Epistemic Framework**: [NABLA Infinity](@/glossary/nabla-infinity.md) 7-axiom compliance
+- **[Audit Trail](@/glossary/audit-trail.md)**: Immutable decision logging with provenance
 
 ## Commands
 
@@ -63,4 +63,4 @@ Strategic Command agents form the apex of the Prismatic agent hierarchy. These L
 | `/orchestrate` | Multi-agent task orchestration | L3+ |
 | `/archer-supreme` | Crisis/impossible mission activation | L4 |
 | `/coordinate` | Cross-domain coordination | L3+ |
-| `/emergency` | Emergency response protocol | L4 |
+| `/emergency` | Emergency response [protocol](@/glossary/protocol.md) | L4 |

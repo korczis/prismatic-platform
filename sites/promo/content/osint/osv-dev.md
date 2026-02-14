@@ -14,7 +14,7 @@ capabilities = ["Vulnerability Search", "Package Scanning", "Ecosystem Coverage"
 
 ## Overview
 
-OSV.dev is Google's open-source vulnerability database that aggregates vulnerability advisories from multiple ecosystems into a unified, machine-readable format. It covers vulnerabilities in open-source packages across all major ecosystems including npm, PyPI, crates.io, Hex, Go, Maven, and more. OSV provides precise version-level affected ranges, making it ideal for automated dependency scanning and software composition analysis.
+OSV.dev is Google's open-source vulnerability database that aggregates vulnerability advisories from multiple ecosystems into a unified, machine-readable format. It covers vulnerabilities in open-source packages across all major ecosystems including npm, PyPI, crates.io, [Hex](@/glossary/hex.md), Go, Maven, and more. OSV provides precise version-level affected ranges, making it ideal for automated dependency scanning and software composition analysis.
 
 ## Data Available
 
@@ -23,7 +23,7 @@ OSV.dev is Google's open-source vulnerability database that aggregates vulnerabi
 | **Vulnerability Details** | Description, severity, affected versions |
 | **Affected Packages** | Precise version ranges per ecosystem |
 | **Fix Information** | Fixed versions and patch details |
-| **References** | CVE IDs, advisories, patches |
+| **References** | [CVE](@/glossary/cve.md) IDs, advisories, patches |
 | **Ecosystem Coverage** | npm, PyPI, Go, crates.io, Hex, Maven, etc. |
 | **SBOM Integration** | CycloneDX and SPDX format support |
 
@@ -37,9 +37,9 @@ OSV.dev is Google's open-source vulnerability database that aggregates vulnerabi
 
 ### Elixir/Hex Security
 - Check Hex packages for known vulnerabilities
-- Monitor Erlang/OTP advisories
-- Track security fixes across Elixir ecosystem
-- Integrate with mix audit workflows
+- Monitor Erlang/[OTP](@/glossary/otp.md) advisories
+- Track security fixes across [Elixir](@/glossary/elixir.md) ecosystem
+- Integrate with [mix](@/glossary/mix.md) audit workflows
 
 ### CI/CD Integration
 - Automated vulnerability scanning in pipelines

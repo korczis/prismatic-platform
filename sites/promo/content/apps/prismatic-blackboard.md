@@ -12,13 +12,13 @@ status = "Production"
 
 ## Abstract
 
-Prismatic Blackboard implements the blackboard architecture pattern for multi-agent collaborative problem solving within the Prismatic Platform. The system provides a shared knowledge space backed by ETS where specialized agents post partial solutions, triggering other agents to contribute their expertise through a publish-subscribe notification mechanism. A controller component manages agent scheduling, quorum-based decision making, and convergence detection. Knowledge entries are typed and schema-validated, with temporal versioning and provenance tracking integrated with the [Prismatic Nabla](/apps/prismatic-nabla/) epistemic framework. The architecture supports complex intelligence analysis tasks -- such as multi-source entity resolution, comprehensive threat assessment, and security rating computation -- where no single agent possesses complete knowledge and the solution emerges from the collaboration of specialists.
+Prismatic [Blackboard](@/glossary/blackboard.md) implements the blackboard architecture pattern for multi-agent collaborative problem solving within the Prismatic Platform. The system provides a shared knowledge space backed by [ETS](@/glossary/ets.md) where specialized agents post partial solutions, triggering other agents to contribute their expertise through a publish-subscribe notification mechanism. A controller component manages agent scheduling, quorum-based decision making, and convergence detection. Knowledge entries are typed and schema-validated, with temporal versioning and provenance tracking integrated with the [Prismatic Nabla](/apps/prismatic-nabla/) epistemic framework. The architecture supports complex intelligence analysis tasks -- such as multi-source [entity resolution](@/glossary/entity-resolution.md), comprehensive threat assessment, and [security rating](@/glossary/security-rating.md) computation -- where no single agent possesses complete knowledge and the solution emerges from the collaboration of specialists.
 
 ## 1. Introduction
 
 ### 1.1 Problem Statement
 
-Complex intelligence analysis tasks require integrating knowledge from multiple specialized domains. Assessing the security posture of an entity requires network intelligence (from Shodan, Censys), vulnerability data (from NVD, CVE databases), reputation intelligence (from AbuseIPDB, GreyNoise), business context (from ARES, Justice.cz), and compliance status (from regulatory frameworks). No single analysis module possesses all this knowledge. A coordination mechanism is needed where specialists contribute partial assessments that collectively form a comprehensive intelligence picture.
+Complex intelligence analysis tasks require integrating knowledge from multiple specialized domains. Assessing the security posture of an entity requires network intelligence (from [Shodan](@/glossary/shodan.md), [Censys](@/glossary/censys.md)), vulnerability data (from NVD, [CVE](@/glossary/cve.md) databases), reputation intelligence (from AbuseIPDB, [GreyNoise](@/glossary/greynoise.md)), business context (from ARES, Justice.cz), and compliance status (from regulatory frameworks). No single analysis module possesses all this knowledge. A coordination mechanism is needed where specialists contribute partial assessments that collectively form a comprehensive intelligence picture.
 
 The blackboard architecture solves this by providing a shared workspace where partial solutions trigger further analysis, enabling emergent problem solving without rigid workflow definitions.
 
@@ -28,7 +28,7 @@ The blackboard architecture solves this by providing a shared workspace where pa
 2. **Trigger-based coordination** -- agents are activated by knowledge changes relevant to their expertise.
 3. **Quorum-based decisions** -- configurable quorum requirements before conclusions are accepted.
 4. **Temporal versioning** -- all knowledge entries maintain version history with timestamps.
-5. **Provenance tracking** -- every contribution carries contributor identity and confidence per NABLA axioms.
+5. **Provenance tracking** -- every contribution carries contributor identity and confidence per [NABLA axioms](@/capabilities/nabla-axioms.md).
 6. **Convergence detection** -- the controller detects when the knowledge state has stabilized and declares the problem solved.
 
 ### 1.3 Scope
@@ -66,7 +66,7 @@ Agent Pool (Specialized Knowledge Sources)
 | `PrismaticBlackboard` | Public facade: `post/2`, `query/2`, `subscribe/2` |
 | `PrismaticBlackboard.KnowledgeStore` | ETS-backed knowledge entry storage with versioning |
 | `PrismaticBlackboard.Controller` | Agent scheduling, quorum management, convergence detection |
-| `PrismaticBlackboard.Notifier` | PubSub-based change notification to subscribed agents |
+| `PrismaticBlackboard.Notifier` | [PubSub](@/glossary/pubsub.md)-based change notification to subscribed agents |
 | `PrismaticBlackboard.ConflictResolver` | Resolution strategies for concurrent knowledge updates |
 | `PrismaticBlackboard.ProvenanceTracker` | NABLA-compliant contributor attribution and confidence |
 | `PrismaticBlackboard.Schema` | Knowledge entry type definitions and validation |
@@ -163,13 +163,13 @@ config :prismatic_blackboard,
 
 | Application | Relationship |
 |-------------|--------------|
-| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | Multi-source intelligence fusion |
+| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | Multi-source [intelligence fusion](@/glossary/intelligence-fusion.md) |
 | [Prismatic Perimeter](/apps/prismatic-perimeter/) | Multi-factor security rating |
 | [Prismatic Detection Engine](/apps/prismatic-detection-engine/) | Collaborative threat assessment |
 
 ### 4.3 Inter-Process Communication
 
-Knowledge updates are posted as GenServer calls. Change notifications are dispatched via Phoenix PubSub. Agent activation signals are sent through the [Prismatic Agents](/apps/prismatic-agents/) dispatcher.
+Knowledge updates are posted as [GenServer](@/glossary/genserver.md) calls. Change notifications are dispatched via [Phoenix](@/glossary/phoenix.md) PubSub. Agent activation signals are sent through the [Prismatic Agents](/apps/prismatic-agents/) dispatcher.
 
 ### 4.4 External Integrations
 
@@ -225,11 +225,11 @@ Blackboard access is restricted to registered agents operating within their auth
 
 ### 8.1 Deployment
 
-Deploys as part of the umbrella release. Knowledge state is volatile (ETS); persistent conclusions are saved through consuming applications.
+Deploys as part of the umbrella [release](@/glossary/release.md). Knowledge state is volatile (ETS); persistent conclusions are saved through consuming applications.
 
 ### 8.2 Monitoring
 
-Telemetry events: `[:prismatic, :blackboard, :post]`, `[:prismatic, :blackboard, :converged]`, `[:prismatic, :blackboard, :quorum_reached]`.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :blackboard, :post]`, `[:prismatic, :blackboard, :converged]`, `[:prismatic, :blackboard, :quorum_reached]`.
 
 ### 8.3 Troubleshooting
 

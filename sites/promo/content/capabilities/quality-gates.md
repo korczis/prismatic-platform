@@ -43,7 +43,7 @@ Code Change
 |-------|---------|-----------|
 | Format | `mix format --check-formatted` | 100% |
 | Compile | `mix compile --warnings-as-errors` | 0 warnings |
-| Credo | `mix credo --strict` | 0 issues |
+| [Credo](@/glossary/credo.md) | `mix credo --strict` | 0 issues |
 | Quick Test | `mix test --only quick` | 100% pass |
 
 ### CI Pipeline (Remote)
@@ -51,7 +51,7 @@ Code Change
 | Check | Command | Threshold |
 |-------|---------|-----------|
 | Full Compile | `mix compile --force --warnings-as-errors` | 0 warnings |
-| Dialyzer | `mix dialyzer` | 0 errors |
+| [Dialyzer](@/glossary/dialyzer.md) | `mix dialyzer` | 0 errors |
 | Tests | `mix test --cover` | 100% pass |
 | Coverage | ExCoveralls | ≥ 80% |
 | Security | mix_audit | 0 vulnerabilities |

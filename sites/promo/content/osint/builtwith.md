@@ -19,7 +19,7 @@ capabilities = ["Technology Detection", "CMS Identification", "Analytics Trackin
 
 BuiltWith is the leading technology profiling platform that identifies the software, frameworks, plugins, analytics tools, CDN providers, and hosting infrastructure used by any website. It tracks over 100,000 web technologies across 673 million websites and maintains historical data on technology adoption and changes. BuiltWith's database is continuously updated through automated web crawling and JavaScript analysis.
 
-For OSINT investigations, BuiltWith reveals the technical infrastructure of target organizations. This intelligence supports vulnerability assessment (identifying outdated software), competitive analysis, and technology-based targeting. Knowing that a target runs a specific CMS version or uses certain analytics tools can inform both defensive and offensive security assessments.
+For [OSINT](@/glossary/osint.md) investigations, BuiltWith reveals the technical infrastructure of target organizations. This intelligence supports [vulnerability assessment](@/glossary/vulnerability-assessment.md) (identifying outdated software), competitive analysis, and technology-based targeting. Knowing that a target runs a specific CMS version or uses certain analytics tools can inform both defensive and offensive security assessments.
 
 ## Key Features
 
@@ -41,7 +41,7 @@ For OSINT investigations, BuiltWith reveals the technical infrastructure of targ
 
 ## API Access
 
-BuiltWith provides a REST API with JSON responses. The free tier offers limited lookups through the website. Paid API plans start at $246/month (Basic) and $495/month (Pro). The API supports single domain lookups, bulk queries, and technology-based lead lists. Enterprise plans include historical data access, relationship mapping, and dedicated support. Rate limits vary by plan.
+BuiltWith provides a [REST API](@/glossary/rest-api.md) with JSON responses. The free tier offers limited lookups through the website. Paid API plans start at $246/month (Basic) and $495/month (Pro). The API supports single domain lookups, bulk queries, and technology-based lead lists. Enterprise plans include historical data access, relationship mapping, and dedicated support. Rate limits vary by plan.
 
 ## Use Cases
 
@@ -53,7 +53,7 @@ BuiltWith provides a REST API with JSON responses. The free tier offers limited 
 
 ## Integration
 
-Prismatic Platform integrates BuiltWith as a technology intelligence source in the Prismatic Perimeter EASM module. Detected technologies are cross-referenced with vulnerability databases (NVD, Exploit-DB) to identify potential security weaknesses. Technology profiles also feed into organizational assessment reports, providing context about the technical sophistication and investment patterns of investigated entities.
+Prismatic Platform integrates BuiltWith as a technology intelligence source in the [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) [EASM](@/glossary/easm.md) module. Detected technologies are cross-referenced with vulnerability databases (NVD, Exploit-DB) to identify potential security weaknesses. Technology profiles also feed into organizational assessment reports, providing context about the technical sophistication and investment patterns of investigated entities.
 
 ## Related Sources
 

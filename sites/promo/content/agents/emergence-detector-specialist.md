@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The Emergence Detector Specialist is an L3 strategic authority operating within the Emergence Detection domain of the Prismatic Platform. This agent specializes in identifying emergent patterns -- behaviors that arise from the collective interaction of many agents but are not present in any individual agent's behavior. Through advanced pattern recognition and swarm intelligence analysis, it monitors the mycelial network for signals of emergent capability, emergent risk, and emergent optimization opportunities that would be invisible to single-agent observation.
+The Emergence Detector Specialist is an L3 strategic authority operating within the Emergence Detection domain of the Prismatic Platform. This agent specializes in identifying emergent patterns -- behaviors that arise from the collective interaction of many agents but are not present in any individual agent's behavior. Through advanced pattern recognition and swarm intelligence analysis, it monitors the [mycelial network](@/glossary/mycelial-network.md) for signals of emergent capability, emergent risk, and emergent optimization opportunities that would be invisible to single-agent observation.
 
 In complex adaptive systems like the Prismatic Platform's 422-agent ecosystem, emergence is both an opportunity and a risk. Positive emergence produces unexpected capabilities -- agents collectively solving problems none could solve individually. Negative emergence produces unexpected failures -- cascading behaviors that no single agent intended. The Emergence Detector monitors for both, providing early warning when collective agent behavior deviates from expected patterns and identifying beneficial emergent capabilities that should be preserved and amplified.
 
@@ -38,7 +38,7 @@ The Emergence Detection domain operates at the meta-level above individual agent
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to issue emergence alerts, trigger protective measures for harmful emergence, and recommend preservation of beneficial emergent capabilities.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to issue emergence alerts, trigger protective measures for harmful emergence, and recommend preservation of beneficial emergent capabilities.
 
 ## Coordination
 
@@ -50,4 +50,4 @@ The Emergence Detection domain operates at the meta-level above individual agent
 
 ## Enforcement
 
-The Emergence Detector Specialist operates under the NO MERCY, NO DOUBTS doctrine. Emergent patterns are classified and reported without suppression, whether they indicate positive capability or negative risk. Detection findings require evidence from multiple observation points per NABLA Signal Plurality. Harmful emergence triggers immediate containment protocols. Beneficial emergence is documented with full provenance for reproducibility analysis.
+The Emergence Detector Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Emergent patterns are classified and reported without suppression, whether they indicate positive capability or negative risk. Detection findings require evidence from multiple observation points per NABLA [Signal Plurality](@/glossary/signal-plurality.md). Harmful emergence triggers immediate containment protocols. Beneficial emergence is documented with full provenance for reproducibility analysis.

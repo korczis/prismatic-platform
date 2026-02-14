@@ -19,7 +19,7 @@ quality_score = 31
 
 ## Overview
 
-mycelial-network-supreme is a L3 agent operating in the **mycelial** domain of the Prismatic Platform. Supreme manager of mycelial propagation networks, orchestrating intelligent pattern distribution across OSINT, Nabla Infinity, CATCH, and Agent Societies domains with adaptive l...
+mycelial-network-supreme is a L3 agent operating in the **mycelial** domain of the Prismatic Platform. Supreme manager of mycelial propagation networks, orchestrating intelligent pattern distribution across [OSINT](@/glossary/osint.md), [Nabla Infinity](@/glossary/nabla-infinity.md), CATCH, and Agent Societies domains with adaptive l...
 
 This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
 
@@ -32,15 +32,15 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, cont
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination
 
 ## Integration
 
 | Component | Relationship |
 |-----------|-------------|
-| Prismatic Agents | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance metrics and event tracking |
-| AIAD Registry | Agent specification and discovery |
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
 
 ## Related Agents
 

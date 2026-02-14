@@ -12,11 +12,11 @@ status = "Development"
 
 ## Overview
 
-Prismatic OSINT Social Media provides adapters for social media intelligence collection and analysis across major platforms. The module supports profile discovery from identifiers (email, username, phone), content monitoring with real-time keyword alerting, sentiment analysis on public posts, and network mapping of connections and follower relationships.
+Prismatic [OSINT](@/glossary/osint.md) Social Media provides adapters for social media intelligence collection and analysis across major platforms. The module supports profile discovery from identifiers (email, username, phone), content monitoring with real-time keyword alerting, sentiment analysis on public posts, and network mapping of connections and follower relationships.
 
-All collection respects platform terms of service, rate limits, and applicable privacy regulations including GDPR. The module operates exclusively on publicly accessible data and implements configurable data minimization policies to collect only what is necessary for the intelligence objective. Source attribution is maintained throughout the pipeline so that every piece of intelligence can be traced back to its origin for [provenance verification](@/glossary/provenance-mandatory.md).
+All collection respects platform terms of service, rate limits, and applicable privacy regulations including [GDPR](@/glossary/gdpr.md). The module operates exclusively on publicly accessible data and implements configurable data minimization policies to collect only what is necessary for the intelligence objective. Source attribution is maintained throughout the pipeline so that every piece of intelligence can be traced back to its origin for [provenance verification](@/glossary/provenance-mandatory.md).
 
-The social media adapters integrate with the broader OSINT pipeline through the [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) adapter protocol, enabling social media signals to be correlated with technical intelligence from sources like Shodan, Censys, and DNS records.
+The social media adapters integrate with the broader OSINT pipeline through the [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) adapter [protocol](@/glossary/protocol.md), enabling social media signals to be correlated with technical intelligence from sources like [Shodan](@/glossary/shodan.md), [Censys](@/glossary/censys.md), and DNS records.
 
 ## Architecture
 
@@ -44,7 +44,7 @@ Resolver  Analyzer  Mapper
   Intelligence Output
 ```
 
-Each social platform has a dedicated adapter that handles authentication, rate limiting, pagination, and response normalization. The Platform Router dispatches queries to the appropriate adapters based on the requested platforms and query type. Results pass through a normalization layer that produces uniform data structures regardless of source platform.
+Each social platform has a dedicated adapter that handles authentication, [rate limiting](@/glossary/rate-limiting.md), pagination, and response normalization. The Platform Router dispatches queries to the appropriate adapters based on the requested platforms and query type. Results pass through a normalization layer that produces uniform data structures regardless of source platform.
 
 ## Key Features
 
@@ -102,7 +102,7 @@ Social media intelligence feeds into [Prismatic Tracking](@/apps/prismatic-track
 
 ## Related Components
 
-- [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Adapter protocol and source registry
-- [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal intelligence fusion
+- [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) -- Adapter protocol and source [registry](@/glossary/registry-otp.md)
+- [Prismatic Modalities](@/apps/prismatic-modalities.md) -- Multi-modal [intelligence fusion](@/glossary/intelligence-fusion.md)
 - [Prismatic Storage KuzuDB](@/apps/prismatic-storage-kuzudb.md) -- Social network graph storage
 - [Prismatic Tracking](@/apps/prismatic-tracking.md) -- Entity change monitoring

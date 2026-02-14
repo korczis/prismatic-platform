@@ -16,9 +16,9 @@ capabilities = ["IP Prefix Information", "ASN Analysis", "BGP Routing Data", "Ge
 
 RIPEstat is the official data analysis and statistics service of RIPE NCC (Reseaux IP Europeens Network Coordination Centre), one of the five Regional Internet Registries (RIRs) responsible for allocating and registering Internet number resources in Europe, the Middle East, and Central Asia. RIPEstat provides authoritative data about IP prefixes, Autonomous System Numbers (ASNs), BGP routing, abuse contacts, and network ownership.
 
-Unlike commercial IP intelligence services, RIPEstat data is authoritative -- it comes directly from the registry responsible for allocating the IP resources. This makes it the definitive source for network ownership verification, BGP routing analysis, and abuse contact resolution in the RIPE service region. The data extends globally through partnerships with other RIRs (ARIN, APNIC, AfriNIC, LACNIC).
+Unlike commercial IP intelligence services, RIPEstat data is authoritative -- it comes directly from the [registry](@/glossary/registry-otp.md) responsible for allocating the IP resources. This makes it the definitive source for network ownership verification, BGP routing analysis, and abuse contact resolution in the RIPE service region. The data extends globally through partnerships with other RIRs (ARIN, APNIC, AfriNIC, LACNIC).
 
-Within the Prismatic Platform, RIPEstat provides authoritative network intelligence for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) EASM module, validating IP ownership and routing data that commercial sources may have less accurately.
+Within the Prismatic Platform, RIPEstat provides authoritative network intelligence for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [EASM](@/glossary/easm.md) module, validating IP ownership and routing data that commercial sources may have less accurately.
 
 ## Data Coverage
 

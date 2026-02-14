@@ -25,7 +25,7 @@ Dialyzer's PLT (Persistent Lookup Table) caches analysis results for dependencie
 - **Dead Code**: Identifies unreachable code paths
 - **Race Conditions**: Detects certain classes of concurrency issues
 - **PLT Caching**: Persistent analysis cache for fast incremental checks
-- **Pattern Matching**: Validates pattern match completeness
+- **[Pattern Matching](@/glossary/pattern-matching.md)**: Validates pattern match completeness
 
 ## Platform Integration
 
@@ -72,7 +72,7 @@ end
 
 - [Credo](@/technologies/credo.md) - Code quality analysis complement
 - [ExUnit](@/technologies/exunit.md) - Runtime testing complement
-- [Lean 4](@/technologies/lean4.md) - Formal verification
+- [Lean 4](@/technologies/lean4.md) - [Formal verification](@/glossary/formal-verification.md)
 
 ## Related Apps
 

@@ -16,7 +16,7 @@ capabilities = ["Transaction Screening", "Wallet Screening", "Risk Scoring", "Sa
 
 Elliptic is a blockchain analytics company that provides cryptocurrency compliance and financial crime detection solutions. Founded in 2013, Elliptic was one of the first companies to apply data science to blockchain analysis, and it now covers over 100 blockchains including Bitcoin, Ethereum, and all major DeFi and NFT ecosystems.
 
-Elliptic's core technology is the Elliptic Lens and Navigator suite. **Lens** provides real-time wallet and transaction screening with risk scores, while **Navigator** enables investigators to visually trace fund flows across blockchains, through mixers, and across cross-chain bridges. The platform's Holistic Screening technology is particularly notable: it screens not just direct counterparty risk but also the risk of funds that have passed through multiple intermediaries, providing a more complete picture of exposure to illicit activity.
+Elliptic's core technology is the Elliptic Lens and Navigator suite. **Lens** provides real-time wallet and transaction screening with [risk score](@/glossary/risk-score.md)s, while **Navigator** enables investigators to visually trace fund flows across blockchains, through mixers, and across cross-chain bridges. The platform's Holistic Screening technology is particularly notable: it screens not just direct counterparty risk but also the risk of funds that have passed through multiple intermediaries, providing a more complete picture of exposure to illicit activity.
 
 For the Prismatic platform, Elliptic serves as a complementary cryptocurrency compliance source alongside [Chainalysis](@/osint/chainalysis.md), providing independent risk assessments and cross-validation. The dual-provider approach is considered best practice in cryptocurrency compliance, as different analytics firms may have different attribution databases and risk methodologies. When combined with raw blockchain data from [Blockchain.com](@/osint/blockchain-com.md) and [Etherscan](@/osint/etherscan.md), Elliptic completes the cryptocurrency intelligence stack.
 
@@ -30,7 +30,7 @@ For the Prismatic platform, Elliptic serves as a complementary cryptocurrency co
 | **Destination of Funds** | Where screened funds ultimately flow |
 | **Entity Attribution** | Known entity labels (exchange, darknet, ransomware, etc.) |
 | **Sanctions Matches** | OFAC, EU, UN sanctions list screening |
-| **DeFi Exposure** | Protocol-level risk for DeFi interactions |
+| **DeFi Exposure** | [Protocol](@/glossary/protocol.md)-level risk for DeFi interactions |
 | **Cross-Chain Tracing** | Fund flow tracking across bridge transactions |
 
 ### Holistic Screening Model
@@ -190,4 +190,4 @@ API key required. Enterprise contracts with dedicated onboarding and support.
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in security ratings
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in [security rating](@/glossary/security-rating.md)s

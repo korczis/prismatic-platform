@@ -19,7 +19,7 @@ quality_score = 31
 
 ## Overview
 
-The pvm-tracer operates as an L3 Strategic Command authority within the Prismatic Platform's execution-intelligence domain, providing comprehensive real-time monitoring and tracing of the Prismatic Virtual Machine ([PVM](@/glossary/pvm.md)) execution environment. This agent captures and analyzes execution traces across all platform operations, recording function invocations, data transformations, decision points, and inter-agent coordination events. PVM tracing provides the observability foundation that enables debugging, performance analysis, and behavioral verification across the platform's autonomous agent ecosystem.
+The [pvm](@/glossary/pvm.md)-tracer operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's execution-intelligence domain, providing comprehensive [real-time monitoring](@/capabilities/real-time-monitoring.md) and tracing of the Prismatic Virtual Machine ([PVM](@/glossary/pvm.md)) execution environment. This agent captures and analyzes execution traces across all platform operations, recording function invocations, data transformations, decision points, and inter-agent coordination events. PVM tracing provides the [observability](@/glossary/observability.md) foundation that enables debugging, performance analysis, and behavioral verification across the platform's autonomous agent ecosystem.
 
 Built on the [AIAD](@/glossary/aiad.md) standard, the pvm-tracer implements structured trace capture with full causal ordering -- every traced event carries a vector clock timestamp enabling precise reconstruction of execution sequences across concurrent processes. The agent applies the [NO DOUBTS](@/glossary/no-doubts.md) principle to trace analysis: execution behavior claims are derived exclusively from measured trace data, never from architectural assumptions. Trace data is stored in [PostgreSQL](@/glossary/postgresql.md) for long-term analysis and [KuzuDB](@/glossary/kuzudb.md) for graph-based execution flow queries.
 
@@ -34,7 +34,7 @@ The execution-intelligence domain encompasses real-time trace capture, trace sto
 - **Anomaly detection** -- Identifies unusual execution patterns including unexpected code paths, abnormal latency distributions, and behavioral deviations from established execution baselines
 - **Historical trace analysis** -- Queries archived trace data for post-incident investigation, regression analysis, and long-term execution pattern trend detection
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with adaptive trace sampling rates based on current system load and investigation priorities
-- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing trace summary metrics and anomaly detection alerts
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing trace summary [metrics](@/glossary/metrics.md) and anomaly detection alerts
 
 ## Authority Level
 
@@ -53,7 +53,7 @@ The execution-intelligence domain encompasses real-time trace capture, trace sto
 | Agent | Relationship |
 |-------|-------------|
 | [performance-profiling-agent](@/agents/performance-profiling-agent.md) | Trace data provides execution context for profiling investigations |
-| [service-mesh-specialist](@/agents/service-mesh-specialist.md) | Distributed tracing integrates with service mesh observability |
+| [service-mesh-specialist](@/agents/service-mesh-specialist.md) | [Distributed tracing](@/glossary/distributed-tracing.md) integrates with service mesh observability |
 | [white-contract-validator](@/agents/white-contract-validator.md) | Execution traces verify that runtime behavior matches contract specifications |
 
 ## Enforcement

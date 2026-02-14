@@ -21,7 +21,7 @@ quality_score = 42
 
 commit-coordinator is an L2 authority agent operating within the **Medium Predator** domain of the Prismatic Platform. Specialized coordinator for Git commit operations with intelligent message generation, quality gate enforcement, conventional commit compliance, and MANDATORY GitLab issue valid.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the AIAD (Autonomous Intelligence Agent Design) standard. It operates under the NO MERCY, NO DOUBTS doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
+This agent is part of the platform's 422-strong autonomous agent ecosystem, built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. It operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine, ensuring complete execution without compromise and evidence-based decision-making at every step.
 
 ## Capabilities
 
@@ -33,7 +33,7 @@ This agent is part of the platform's 422-strong autonomous agent ecosystem, buil
 
 ## Authority Level
 
-**L2** - Tactical Operations - Domain-specific tactical execution with cross-domain coordination capabilities
+**L2** - Tactical Operations - Domain-specific [tactical execution](@/glossary/tactical-execution.md) with cross-domain coordination capabilities
 
 ## Integration
 
@@ -42,7 +42,7 @@ This agent integrates with the following platform components:
 | Component | Relationship |
 |-----------|-------------|
 | All Platform Domains | Ecosystem-wide authority and oversight |
-| SEADF | Evolutionary pressure and fitness evaluation |
+| [SEADF](@/glossary/seadf.md) | Evolutionary pressure and fitness evaluation |
 | Genetic Engine | Population-level optimization |
 
 ## Related Agents

@@ -19,7 +19,7 @@ quality_score = 62
 
 ## Overview
 
-The Data Sync Specialist is an L3 strategic authority operating within the Integration domain of the Prismatic Platform. This agent manages cross-system data synchronization and consistency between the platform's multiple data stores, ensuring that data replicated across PostgreSQL databases, ETS caches, Meilisearch indexes, and KuzuDB graph stores remains consistent and current. In a platform with diverse storage backends optimized for different access patterns, keeping synchronized copies consistent is a fundamental architectural challenge.
+The Data Sync Specialist is an L3 strategic authority operating within the Integration domain of the Prismatic Platform. This agent manages cross-system data synchronization and consistency between the platform's multiple data stores, ensuring that data replicated across [PostgreSQL](@/glossary/postgresql.md) databases, [ETS](@/glossary/ets.md) caches, [Meilisearch](@/glossary/meilisearch.md) indexes, and [KuzuDB](@/glossary/kuzudb.md) graph stores remains consistent and current. In a platform with diverse storage backends optimized for different access patterns, keeping synchronized copies consistent is a fundamental architectural challenge.
 
 Data synchronization in the Prismatic ecosystem goes beyond simple replication. Different storage backends serve different purposes -- PostgreSQL for transactional integrity, ETS for high-speed read access, Meilisearch for full-text search, and KuzuDB for graph queries. Each store may hold a different projection of the same underlying data, and the Data Sync Specialist ensures that when the authoritative source (typically PostgreSQL) changes, all derived projections are updated within defined consistency windows while handling the unique write semantics of each target system.
 
@@ -38,16 +38,16 @@ The agent operates in the data consistency layer between the platform's heteroge
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination with authority to mandate synchronization standards, configure consistency requirements, and trigger corrective re-synchronization across all data stores.
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination with authority to mandate synchronization standards, configure consistency requirements, and trigger corrective re-synchronization across all data stores.
 
 ## Coordination
 
 | Agent | Relationship | Domain |
 |-------|-------------|--------|
-| [etl-pipeline-specialist](@/agents/etl-pipeline-specialist.md) | Coordinates on data pipeline design for synchronization workflows | Integration |
+| [etl-pipeline-specialist](@/agents/etl-pipeline-specialist.md) | Coordinates on [data pipeline](@/glossary/data-pipeline.md) design for synchronization workflows | Integration |
 | [data-integrity-specialist](@/agents/data-integrity-specialist.md) | Validates cross-store data consistency during verification cycles | Infrastructure |
 | [adapter-pattern-specialist](@/agents/adapter-pattern-specialist.md) | Provides store-specific adapter implementations for write operations | Integration |
 
 ## Enforcement
 
-The Data Sync Specialist operates under the NO MERCY, NO DOUBTS doctrine. Synchronization pipelines must have monitoring and alerting configured before activation. Consistency verification runs on mandatory schedules. Synchronization drift that exceeds SLA thresholds triggers immediate investigation and corrective action. No dependent store is considered authoritative -- all sync flows from designated source of truth stores only.
+The Data Sync Specialist operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Synchronization pipelines must have monitoring and alerting configured before activation. Consistency verification runs on mandatory schedules. Synchronization drift that exceeds SLA thresholds triggers immediate investigation and corrective action. No dependent store is considered authoritative -- all sync flows from designated source of truth stores only.

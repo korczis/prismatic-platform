@@ -14,7 +14,7 @@ capabilities = ["TTP Mapping", "Adversary Profiling", "Detection Engineering", "
 
 ## Overview
 
-MITRE ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) is the global standard framework for understanding adversary behavior. It documents real-world observations of threat actor TTPs organized into a matrix covering the full attack lifecycle from initial access through impact. Every serious security operation uses ATT&CK as the common language for threat intelligence.
+MITRE ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) is the global standard framework for understanding adversary behavior. It documents real-world observations of threat actor TTPs organized into a matrix covering the full attack lifecycle from initial access through impact. Every serious security operation uses ATT&CK as the common language for [threat intelligence](@/glossary/threat-intelligence.md).
 
 ## Data Available
 
@@ -39,12 +39,12 @@ MITRE ATT&CK (Adversarial Tactics, Techniques, and Common Knowledge) is the glob
 ### Detection Engineering
 - Assess detection coverage against the ATT&CK matrix
 - Prioritize detection rule development
-- Map SIEM rules to techniques for gap analysis
+- Map [SIEM](@/glossary/siem.md) rules to techniques for gap analysis
 - Build detection-as-code aligned to ATT&CK IDs
 
 ### Security Assessment
-- Red team operation planning and reporting
-- Purple team exercise structure
+- [Red team](@/glossary/red-team.md) operation planning and reporting
+- [Purple team](@/glossary/purple-team.md) exercise structure
 - Security posture assessment against real threats
 - Risk-based prioritization of defensive investments
 
@@ -61,7 +61,7 @@ Reconnaissance → Resource Dev → Initial Access → Execution → Persistence
 
 ## Integration
 
-Prismatic Platform uses ATT&CK as the canonical taxonomy for threat classification across all security modules. Perimeter findings, OSINT intelligence, and detection events are automatically mapped to ATT&CK technique IDs.
+Prismatic Platform uses ATT&CK as the canonical taxonomy for threat classification across all security modules. Perimeter findings, [OSINT](@/glossary/osint.md) intelligence, and detection events are automatically mapped to ATT&CK technique IDs.
 
 ```elixir
 # Map finding to ATT&CK techniques
@@ -89,7 +89,7 @@ The ATT&CK knowledge base is available as STIX 2.1 bundles via the MITRE CTI Git
 ## Related Sources
 
 - [Exploit-DB](/osint/exploit-db/) - Exploit database mapped to CVEs and TTPs
-- [NVD](/osint/nvd/) - National Vulnerability Database for CVE context
+- [NVD](/osint/nvd/) - National Vulnerability Database for [CVE](@/glossary/cve.md) context
 - [VirusTotal](/osint/virustotal/) - Malware analysis with behavioral TTPs
 - [ThreatFox](/osint/threatfox/) - IOC sharing with ATT&CK mapping
 - [GreyNoise](/osint/greynoise/) - Scanner identification with technique context

@@ -19,13 +19,13 @@ quality_score = 62
 
 ## Overview
 
-The AIAD Backup Manager operates as an L4 domain specialist agent within the Infrastructure domain of the Prismatic Platform. This agent is responsible for maintaining versioned backups of all AIAD agent specifications, command definitions, pipeline configurations, and policy documents. In a platform with over 400 autonomous agents, the ability to restore any agent specification to a known-good state is a critical infrastructure capability that prevents configuration drift from causing cascading failures.
+The [AIAD](@/glossary/aiad.md) Backup Manager operates as an L4 domain specialist agent within the Infrastructure domain of the Prismatic Platform. This agent is responsible for maintaining versioned backups of all AIAD agent specifications, command definitions, pipeline configurations, and policy documents. In a platform with over 400 autonomous agents, the ability to restore any agent specification to a known-good state is a critical infrastructure capability that prevents configuration drift from causing cascading failures.
 
 The backup strategy extends beyond simple file copying. The AIAD Backup Manager maintains a versioned history of agent specifications with semantic diff tracking, enabling operators to understand exactly what changed between versions and why. When an agent specification update causes unexpected behavior, the backup manager provides instant rollback to any previous version with full provenance tracking of who made the change and which session context was active at the time.
 
 ## Operational Domain
 
-The Infrastructure domain encompasses all operational concerns for the Prismatic Platform including deployment, storage, monitoring, and disaster recovery. The AIAD Backup Manager specifically focuses on the persistence and recoverability of the AIAD ecosystem's configuration layer, ensuring that the platform's agent intelligence can survive hardware failures, misconfigurations, and accidental deletions.
+The Infrastructure domain encompasses all operational concerns for the Prismatic Platform including deployment, storage, monitoring, and [disaster recovery](@/glossary/disaster-recovery.md). The AIAD Backup Manager specifically focuses on the persistence and recoverability of the AIAD ecosystem's configuration layer, ensuring that the platform's agent intelligence can survive hardware failures, misconfigurations, and accidental deletions.
 
 ## Key Capabilities
 
@@ -49,4 +49,4 @@ The Infrastructure domain encompasses all operational concerns for the Prismatic
 
 ## Enforcement
 
-All backup operations are governed by the NO MERCY, NO DOUBTS doctrine. No deployment may proceed without a verified backup of the current state. Backup integrity checks run on a continuous schedule and any checksum mismatch triggers immediate investigation. Backup retention policies are enforced without exception, and backup storage capacity is monitored with proactive alerting before space exhaustion can compromise recovery capability.
+All backup operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment may proceed without a verified backup of the current state. Backup integrity checks run on a continuous schedule and any checksum mismatch triggers immediate investigation. Backup retention policies are enforced without exception, and backup storage capacity is monitored with proactive alerting before space exhaustion can compromise recovery capability.

@@ -17,11 +17,15 @@ defmodule PrismaticWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
+  import Phoenix.ConnTest
+  import Phoenix.LiveViewTest
+
   using do
     quote do
       use PrismaticWeb, :verified_routes
 
       import Phoenix.ConnTest
+      import Phoenix.LiveViewTest
       import Plug.Conn
       import PrismaticWeb.ConnCase
       # The default endpoint for testing
@@ -91,5 +95,43 @@ defmodule PrismaticWeb.ConnCase do
       |> Plug.Conn.assign(:current_user, user)
 
     %{conn: conn, user: user}
+  end
+
+  @doc """
+  Safe LiveView connection that handles non-200 responses gracefully.
+
+  Auto-generated tests may call paths that return non-200 status codes
+  (like /health returning 503). This helper handles such cases without
+  crashing the test framework.
+
+  ## Usage
+
+      case safe_live(conn, ~p"/health") do
+        {:ok, view, html} ->
+          # LiveView established successfully
+          assert html =~ "healthy"
+        {:error, %{status: status, body: body}} ->
+          # Non-200 response, test the HTTP response directly
+          assert status in [200, 503]
+          assert body =~ "status"
+      end
+
+  ## Returns
+
+  - `{:ok, view, html}` - LiveView established successfully
+  - `{:error, %{status: status, body: body}}` - HTTP response with non-200 status
+  """
+  def safe_live(conn, path, opts \\ []) do
+    # Ensure conn has proper endpoint
+    conn = conn |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticWeb.Endpoint)
+
+    try do
+      Phoenix.LiveViewTest.live(conn, path, opts)
+    rescue
+      FunctionClauseError ->
+        # Handle connect_from_static_token failures for non-200 responses
+        response = Phoenix.ConnTest.get(conn, path)
+        {:error, %{status: response.status, body: response.resp_body}}
+    end
   end
 end

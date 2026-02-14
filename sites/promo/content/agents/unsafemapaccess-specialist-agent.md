@@ -19,13 +19,13 @@ quality_score = 31
 
 ## Overview
 
-The UnsafeMapAccess Specialist Agent operates as an L3 Strategic Command authority within the Prismatic Platform's quality specialist domain, dedicated to detecting and eliminating unsafe map access patterns across the entire Elixir codebase. Unsafe map access -- using `map.field` dot notation or `map[:key]` bracket syntax on potentially nil maps -- represents a critical memory safety concern in [OTP](@/glossary/otp.md) applications, as it produces runtime `KeyError` or `nil` propagation that can crash [GenServer](@/glossary/genserver.md) processes and cascade through supervision trees.
+The UnsafeMapAccess Specialist Agent operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's quality specialist domain, dedicated to detecting and eliminating unsafe map access patterns across the entire [Elixir](@/glossary/elixir.md) codebase. Unsafe map access -- using `map.field` dot notation or `map[:key]` bracket syntax on potentially nil maps -- represents a critical memory safety concern in [OTP](@/glossary/otp.md) applications, as it produces runtime `KeyError` or `nil` propagation that can crash [GenServer](@/glossary/genserver.md) processes and cascade through [supervision tree](@/glossary/supervision-tree.md)s.
 
-This agent enforces the platform's zero-tolerance policy for unsafe map access under the [NO MERCY](@/glossary/no-mercy.md) doctrine. The platform maintains 0 violations in the Unsafe Map Access quality domain as part of its 100/100 quality score. Every map access must use safe patterns: `Map.get/3` with explicit defaults, `Map.fetch/2` with `{:ok, value}` / `:error` handling, or pattern matching in function heads. The agent scans the codebase's 6,652 `.ex` files using AST analysis to detect violations that static analysis tools like Dialyzer and Credo cannot catch on their own.
+This agent enforces the platform's zero-tolerance policy for unsafe map access under the [NO MERCY](@/glossary/no-mercy.md) doctrine. The platform maintains 0 violations in the Unsafe Map Access quality domain as part of its 100/100 quality score. Every map access must use safe patterns: `Map.get/3` with explicit defaults, `Map.fetch/2` with `{:ok, value}` / `:error` handling, or [pattern matching](@/glossary/pattern-matching.md) in function heads. The agent scans the codebase's 6,652 `.ex` files using AST analysis to detect violations that static analysis tools like [Dialyzer](@/glossary/dialyzer.md) and [Credo](@/glossary/credo.md) cannot catch on their own.
 
 ## Operational Domain
 
-The specialist domain covers map access safety across all Elixir source files in the umbrella application. This includes struct field access, nested map traversal, configuration lookups, and external data handling where map structure is not guaranteed. The agent understands Elixir's type system and uses [ETS](@/glossary/ets.md)-cached analysis results for incremental scanning performance.
+The specialist domain covers map access safety across all Elixir source files in the [umbrella application](@/glossary/umbrella-application.md). This includes struct field access, nested map traversal, configuration lookups, and external data handling where map structure is not guaranteed. The agent understands Elixir's type system and uses [ETS](@/glossary/ets.md)-cached analysis results for incremental scanning performance.
 
 ## Key Capabilities
 
@@ -34,7 +34,7 @@ The specialist domain covers map access safety across all Elixir source files in
 - **[CASCADE](@/glossary/cascade.md) pattern integration** -- Operates as part of the CASCADE elimination pipeline, contributing to the platform's systematic anti-pattern removal infrastructure
 - **Incremental scanning** -- Targets only modified files and their dependents rather than full-codebase scans, leveraging ETS-cached analysis state
 - **[Autonomous operation](@/capabilities/autonomous-self-healing.md)** with self-directed scanning and remediation cycles
-- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing violation counts and remediation metrics
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** publishing violation counts and remediation [metrics](@/glossary/metrics.md)
 
 ## Authority Level
 
@@ -54,7 +54,7 @@ The specialist domain covers map access safety across all Elixir source files in
 |-------|-------------|
 | [code-quality-commander](@/agents/code-quality-commander.md) | Reports violation counts to the supreme quality authority |
 | [Performance Benchmarking Agent](@/agents/performance-benchmarking-agent.md) | Validates that safe-access replacements maintain performance characteristics |
-| [quality-floor-guardian](@/agents/quality.md) | Feeds into the Quality Floor Guardian's domain monitoring |
+| [quality-floor-guardian](@/agents/quality.md) | Feeds into the [Quality Floor Guardian](@/glossary/quality-floor-guardian.md)'s domain monitoring |
 
 ## Enforcement
 

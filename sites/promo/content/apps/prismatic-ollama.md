@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic Ollama provides the platform's local AI inference capability through integration with Ollama. It enables sovereign, on-premise language model usage without sending data to external cloud providers. The module manages model lifecycle, request routing, response processing, and quality gate enforcement for AI-generated outputs.
+Prismatic [Ollama](@/glossary/ollama.md) provides the platform's local AI [inference](@/glossary/inference.md) capability through integration with Ollama. It enables sovereign, on-premise language model usage without sending data to external cloud providers. The module manages model lifecycle, request routing, response processing, and quality gate enforcement for AI-generated outputs.
 
 ## Key Features
 

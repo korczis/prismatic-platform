@@ -19,9 +19,9 @@ quality_score = 62
 
 ## Overview
 
-The Deployment Health Monitor is an L4 domain specialist operating within the Infrastructure domain of the Prismatic Platform. This agent provides real-time health validation during and immediately after deployment operations, monitoring a comprehensive set of health indicators to detect deployment-related issues before they impact users. When health metrics breach configurable thresholds during the deployment observation window, the monitor automatically triggers rollback procedures through the Deployment Rollback Specialist.
+The Deployment Health Monitor is an L4 domain specialist operating within the Infrastructure domain of the Prismatic Platform. This agent provides real-time health validation during and immediately after deployment operations, monitoring a comprehensive set of health indicators to detect deployment-related issues before they impact users. When health [metrics](@/glossary/metrics.md) breach configurable thresholds during the deployment observation window, the monitor automatically triggers rollback procedures through the Deployment Rollback Specialist.
 
-The observation window after a deployment is the most critical period for detecting issues that escaped testing. The Deployment Health Monitor tracks error rates, response latencies, database connection pool utilization, OTP supervision tree restart counts, and memory consumption patterns during this window. It compares these metrics against pre-deployment baselines to detect statistically significant deviations that indicate deployment-related regressions. The monitor's sensitivity is calibrated to detect real issues while avoiding false alarms from normal operational variance.
+The observation window after a deployment is the most critical period for detecting issues that escaped testing. The Deployment Health Monitor tracks error rates, response latencies, database connection pool utilization, [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md) restart counts, and memory consumption patterns during this window. It compares these metrics against pre-deployment baselines to detect statistically significant deviations that indicate deployment-related regressions. The monitor's sensitivity is calibrated to detect real issues while avoiding false alarms from normal operational variance.
 
 ## Operational Domain
 
@@ -50,4 +50,4 @@ The agent operates at the intersection of deployment operations and health monit
 
 ## Enforcement
 
-The Deployment Health Monitor operates under the NO MERCY, NO DOUBTS doctrine. Every deployment must be monitored through its complete observation window. Monitoring cannot be bypassed or shortened for any reason. Automatic rollback triggers are non-overridable during the observation window. Health metric collection must be verified as operational before any deployment begins.
+The Deployment Health Monitor operates under the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every deployment must be monitored through its complete observation window. Monitoring cannot be bypassed or shortened for any reason. Automatic rollback triggers are non-overridable during the observation window. Health metric collection must be verified as operational before any deployment begins.

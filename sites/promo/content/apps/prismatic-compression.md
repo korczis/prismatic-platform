@@ -12,7 +12,7 @@ status = "Production"
 
 ## Overview
 
-Prismatic Compression provides data compression and archival services for the platform. With a continuously growing OSINT data store, historical intelligence archives, and high-volume inter-node communication, efficient data encoding is essential for both cost control and performance. Compression handles three distinct concerns: reducing storage footprint for historical data, optimizing network transfer between distributed platform components, and managing long-term data retention with configurable archival policies.
+Prismatic Compression provides data compression and archival services for the platform. With a continuously growing [OSINT](@/glossary/osint.md) data store, historical intelligence archives, and high-volume inter-node communication, efficient data encoding is essential for both cost control and performance. Compression handles three distinct concerns: reducing storage footprint for historical data, optimizing network transfer between distributed platform components, and managing long-term data retention with configurable archival policies.
 
 The module implements an adaptive algorithm selection strategy. Rather than applying a single compression algorithm uniformly, it profiles incoming data and selects the optimal algorithm based on data characteristics. Structured JSON payloads from API responses compress well with Zstandard's dictionary mode, while binary sensor data from [Prismatic Embodiment](@/apps/prismatic-embodiment.md) achieves better ratios with LZ4. The selection is transparent to callers -- they compress and decompress through a unified interface while the module handles algorithm selection, dictionary management, and format versioning internally.
 
@@ -20,9 +20,9 @@ For archival, Compression implements a tiered storage strategy. Recent data rema
 
 ## Architecture
 
-The module is organized around a **Codec Registry**, a **Archival Scheduler**, and a **Transfer Optimizer**. The Codec Registry maintains available compression algorithms with their performance profiles and selects the optimal codec per data type. The Archival Scheduler is a periodic GenServer that scans storage tables, identifies data eligible for archival or purging, and processes it according to configured retention policies. The Transfer Optimizer wraps inter-node Erlang distribution with optional compression for large messages, configurable per message type.
+The module is organized around a **Codec [Registry](@/glossary/registry-otp.md)**, a **Archival Scheduler**, and a **Transfer Optimizer**. The Codec Registry maintains available compression algorithms with their performance profiles and selects the optimal codec per data type. The Archival Scheduler is a periodic [GenServer](@/glossary/genserver.md) that scans storage tables, identifies data eligible for archival or purging, and processes it according to configured retention policies. The Transfer Optimizer wraps inter-node Erlang distribution with optional compression for large messages, configurable per message type.
 
-All operations are instrumented with Telemetry events reporting compression ratios, processing times, and storage savings.
+All operations are instrumented with [Telemetry](@/glossary/telemetry.md) events reporting compression ratios, processing times, and storage savings.
 
 ## Key Features
 
@@ -40,7 +40,7 @@ All operations are instrumented with Telemetry events reporting compression rati
 
 ### Transfer Optimization
 - HTTP response compression with content-type-aware algorithm selection
-- WebSocket frame compression for LiveView data push efficiency
+- [WebSocket](@/glossary/websocket.md) frame compression for [LiveView](@/glossary/liveview.md) data push efficiency
 - Inter-node Erlang distribution compression for large message payloads
 - Streaming compression for large dataset exports without memory buffering
 

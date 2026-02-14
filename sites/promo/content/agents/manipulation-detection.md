@@ -19,9 +19,9 @@ quality_score = 31
 
 ## Overview
 
-The manipulation-detection agent operates as an L3 Strategic Command authority within the Prismatic Platform's safety domain, responsible for real-time identification of active information manipulation campaigns. Unlike the research and forensics agents that study manipulation historically, this agent functions as the live detection layer -- continuously monitoring content streams, communication patterns, and behavioral signals to identify manipulation operations as they unfold. Early detection is critical to limiting the impact of narrative distortion, confidence manipulation, and coordinated inauthentic behavior.
+The manipulation-detection agent operates as an L3 [Strategic Command](@/glossary/strategic-command.md) authority within the Prismatic Platform's safety domain, responsible for real-time identification of active information manipulation campaigns. Unlike the research and forensics agents that study manipulation historically, this agent functions as the live detection layer -- continuously monitoring content streams, communication patterns, and behavioral signals to identify manipulation operations as they unfold. Early detection is critical to limiting the impact of narrative distortion, confidence manipulation, and coordinated inauthentic behavior.
 
-Governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy.md) doctrine and built on the [AIAD](@/glossary/aiad.md) standard, the detection agent applies the [NABLA Infinity](@/glossary/nabla-infinity.md) framework's signal plurality axiom to minimize false positives. Every detection alert requires corroboration from at least two independent signal sources before escalation. The agent publishes detection events through the platform's [telemetry](@/glossary/telemetry.md) infrastructure, enabling immediate response coordination across the [color-team](@/glossary/color-teams.md) security architecture.
+Governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy.md) doctrine and built on the [AIAD](@/glossary/aiad.md) standard, the detection agent applies the [NABLA Infinity](@/glossary/nabla-infinity.md) framework's [signal plurality](@/glossary/signal-plurality.md) axiom to minimize false positives. Every detection alert requires corroboration from at least two independent signal sources before escalation. The agent publishes detection events through the platform's [telemetry](@/glossary/telemetry.md) infrastructure, enabling immediate response coordination across the [color-team](@/glossary/color-teams.md) security architecture.
 
 ## Operational Domain
 
@@ -29,7 +29,7 @@ The safety domain for manipulation detection encompasses real-time content analy
 
 ## Key Capabilities
 
-- **Real-time pattern matching** -- Applies detection signatures derived from the manipulation technique taxonomy to incoming content streams, identifying known manipulation patterns as they appear
+- **Real-time [pattern matching](@/glossary/pattern-matching.md)** -- Applies detection signatures derived from the manipulation technique taxonomy to incoming content streams, identifying known manipulation patterns as they appear
 - **Behavioral anomaly detection** -- Identifies coordinated inauthentic behavior through temporal analysis, volume anomalies, and network topology indicators that diverge from established baselines
 - **Confidence-scored alerting** -- Every detection alert carries a quantified confidence score, with escalation thresholds enforced to prevent alert fatigue from low-confidence signals
 - **Adaptive detection models** -- Continuously incorporates new technique signatures from research outputs and forensic findings, evolving detection capabilities alongside manipulation tactics
@@ -46,7 +46,7 @@ The safety domain for manipulation detection encompasses real-time content analy
 |---------|-------------|-----------|
 | `/manipulation-detect scan` | Initiate targeted detection scan on specified content | L3+ |
 | `/manipulation-detect status` | Display current detection pipeline status and alert counts | L3+ |
-| `/manipulation-detect threshold` | View or adjust detection confidence thresholds | L3+ |
+| `/manipulation-detect threshold` | View or adjust detection [confidence threshold](@/glossary/confidence-threshold.md)s | L3+ |
 
 ## Coordination
 

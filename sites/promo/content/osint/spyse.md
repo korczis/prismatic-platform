@@ -27,7 +27,7 @@ Spyse differentiates itself through its relational data model -- rather than pre
 | **IP Addresses** | Geolocation, ports, services, hosting provider |
 | **SSL Certificates** | Issuance, expiry, SANs, chain analysis |
 | **DNS Records** | A, AAAA, MX, NS, TXT, SOA, CNAME history |
-| **WHOIS** | Registration, registrar, dates, contact data |
+| **[WHOIS](@/glossary/whois.md)** | Registration, registrar, dates, contact data |
 | **Autonomous Systems** | ASN lookup, prefix lists, peering |
 | **Technologies** | Web frameworks, CMS, CDN, analytics detection |
 | **CVEs** | Vulnerability mapping based on detected software |
@@ -42,7 +42,7 @@ Spyse maps bidirectional relationships between entities:
 
 ## Integration with Prismatic
 
-Spyse serves as a comprehensive Internet intelligence source within the Prismatic platform, particularly for the [Prismatic Perimeter](/apps/prismatic-perimeter/) attack surface discovery and the [OSINT Core](/apps/prismatic-osint-core/) enrichment pipeline.
+Spyse serves as a comprehensive Internet intelligence source within the Prismatic platform, particularly for the [Prismatic Perimeter](/apps/prismatic-perimeter/) [attack surface](@/glossary/attack-surface.md) discovery and the [OSINT Core](/apps/prismatic-osint-core/) enrichment pipeline.
 
 ```elixir
 # Get comprehensive domain intelligence
@@ -138,6 +138,6 @@ API token required for all API access. Free tier available with registration.
 
 - [Censys](/osint/censys/) - Internet-wide scanning with certificate intelligence
 - [Shodan](/osint/shodan/) - Device and service discovery
-- [crt.sh](/osint/crtsh/) - Certificate Transparency log search
-- [VirusTotal](/osint/virustotal/) - Domain reputation and threat intelligence
-- [ARES](/osint/ares/) - Czech business registry for entity correlation
+- [crt.sh](/osint/crtsh/) - [Certificate Transparency](@/glossary/certificate-transparency.md) log search
+- [VirusTotal](/osint/virustotal/) - Domain reputation and [threat intelligence](@/glossary/threat-intelligence.md)
+- [ARES](/osint/ares/) - Czech business [registry](@/glossary/registry-otp.md) for entity correlation
