@@ -12,41 +12,77 @@ status = "Production"
 
 ## Overview
 
-Prismatic Detection Engine combines rule-based and statistical detection methods to identify threats, anomalies, and policy violations across platform data. It processes events from OSINT collection, security scans, and system monitoring to generate actionable findings with severity scores and recommended responses.
+Prismatic Detection Engine combines rule-based and statistical detection methods to identify threats, anomalies, and policy violations across all platform intelligence streams. It processes events from [OSINT](@/glossary/osint.md) collection, security scans, and system monitoring to generate actionable findings with severity scores, evidence links, and recommended response actions.
+
+The engine supports two complementary detection paradigms. Rule-based detection uses YAML-defined rules with Sigma compatibility for precise, deterministic matching against known threat patterns. Statistical detection employs time-series anomaly scoring, behavioral baseline deviation, and clustering algorithms to surface previously unknown threats that evade signature-based approaches. Both paradigms feed findings into a unified management layer that handles deduplication, correlation, and MITRE ATT&CK technique mapping.
+
+Detection rules are version-controlled and support A/B testing, allowing security teams to evaluate new detection logic against historical data before promoting rules to production. The engine integrates tightly with [Prismatic Signals](@/apps/prismatic-signals.md) for real-time event ingestion and with [Prismatic Traits](@/apps/prismatic-traits.md) for behavioral baseline computation.
+
+## Architecture
+
+```
+Event Sources → Ingestion Layer → Detection Pipeline → Finding Store
+      ↓               ↓                  ↓                  ↓
+  OSINT Data      Normalization     Rule Engine         Deduplication
+  Scan Results    Schema Mapping    Anomaly Detector    Correlation
+  System Events   Enrichment        Pattern Matcher     ATT&CK Mapping
+                                         ↓
+                                  Alert Generation
+```
+
+The pipeline is built on [GenStage](@/glossary/genstage.md) for backpressure-aware processing. Each detection stage runs as a supervised [OTP](@/glossary/otp.md) process, enabling independent scaling of rule evaluation and statistical computation based on load.
 
 ## Key Features
 
 ### Rule Engine
-- YAML-defined detection rules
-- Sigma rule compatibility for threat detection
-- Multi-condition logic with temporal operators
-- Rule versioning and A/B testing
+- YAML-defined detection rules with multi-condition logic
+- Sigma rule compatibility for industry-standard threat detection
+- Temporal operators for sequence-based and time-windowed rules
+- Rule versioning, A/B testing, and effectiveness scoring
 
 ### Statistical Detection
-- Time-series anomaly detection
-- Behavioral baseline and deviation scoring
-- Clustering for pattern discovery
-- Predictive models for emerging threats
+- Time-series anomaly detection using z-score and CUSUM algorithms
+- Behavioral baseline computation with configurable training windows
+- Clustering for pattern discovery across entity populations
+- Predictive models for emerging threat trajectory analysis
 
 ### Finding Management
-- Severity-scored findings with evidence
-- Automatic deduplication and correlation
-- False positive management and tuning
-- MITRE ATT&CK technique mapping
+- Severity-scored findings with linked evidence artifacts
+- Automatic deduplication across detection methods and time windows
+- False positive management with feedback-driven tuning
+- MITRE ATT&CK technique mapping for standardized threat classification
 
 ## Usage
 
 ```elixir
-# Evaluate event against rules
+# Evaluate an event against all active detection rules
 {:ok, findings} = PrismaticDetectionEngine.evaluate(event)
 
-# Load detection rules
-{:ok, _} = PrismaticDetectionEngine.load_rules("rules/network/*.yaml")
+# Load detection rules from YAML directory
+{:ok, loaded} = PrismaticDetectionEngine.load_rules("rules/network/*.yaml")
+# => %{loaded: 47, valid: 45, errors: 2}
 
-# Check anomaly score
+# Compute anomaly score for entity metrics
 {:ok, score} = PrismaticDetectionEngine.anomaly_score(entity, metrics)
+# => %{score: 3.2, baseline: 1.1, deviation: :high}
 
-# Get findings for entity
+# Query findings for a specific entity
 {:ok, findings} = PrismaticDetectionEngine.findings(
-  entity: "example.com", severity: [:high, :critical])
+  entity: "example.com",
+  severity: [:high, :critical],
+  from: ~U[2026-01-01 00:00:00Z]
+)
 ```
+
+## Integration Points
+
+- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Real-time event stream ingestion for detection processing
+- **[Prismatic Traits](@/apps/prismatic-traits.md)** -- Behavioral baselines for anomaly detection thresholds
+- **[Prismatic IR PVM](@/apps/prismatic-ir-pvm.md)** -- Finding escalation triggers incident creation
+- **[Prismatic OSINT Monitoring](@/apps/prismatic-osint-monitoring.md)** -- OSINT change events as detection inputs
+
+## Related Components
+
+- [Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md) -- Security rating adjustments based on detection findings
+- [Prismatic Safety](@/apps/prismatic-safety.md) -- Safety constraints on automated detection responses
+- [Prismatic Hawkeye](@/apps/prismatic-hawkeye.md) -- Visitor behavior detection for web threat analysis

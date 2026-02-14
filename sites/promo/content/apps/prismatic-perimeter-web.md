@@ -12,37 +12,83 @@ status = "Production"
 
 ## Overview
 
-Prismatic Perimeter Web provides the LiveView-based dashboard for External Attack Surface Management. It presents security ratings, asset inventories, compliance assessments, and risk trends through real-time interactive visualizations. The dashboard updates automatically as new intelligence is collected.
+Prismatic Perimeter Web provides the [LiveView](@/glossary/liveview.md)-based dashboard for [External Attack Surface Management](@/glossary/easm.md). It presents security ratings, asset inventories, compliance assessments, and risk trend visualizations through real-time interactive interfaces that update automatically as new intelligence is collected. The dashboard enables security teams to monitor their organization's external attack surface without manual refresh cycles.
+
+The interface is structured around four primary views: the overview dashboard with summary metrics and grade displays, the asset inventory with filtering, sorting, and drill-down capabilities, the compliance assessment view with framework-level and article-level detail, and the advanced EASM view for power users requiring full analytical access. Each view renders server-side through Phoenix LiveView, delivering a rich interactive experience without the complexity of a client-side JavaScript framework.
+
+All visualization components are built with [TailwindCSS](@/glossary/tailwindcss.md) and Flowbite, following the platform's design system for consistent styling across dashboard applications. Security rating gauges, asset topology maps, compliance heatmaps, and risk trend charts are server-rendered with minimal JavaScript, ensuring fast load times and accessibility compliance.
+
+## Architecture
+
+```
+Prismatic Perimeter Core (Business Logic)
+        ↓ PubSub Events
+Perimeter Web LiveView Processes
+        ↓ WebSocket Push
+Browser Dashboard (Server-Rendered HTML)
+        ↓
+TailwindCSS + Flowbite Components + Chart.js
+```
+
+Each dashboard session runs as an independent LiveView process under [OTP](@/glossary/otp.md) supervision. Real-time updates flow through [PubSub](@/glossary/pubsub.md) subscriptions, so security rating changes, new asset discoveries, and compliance status updates appear instantly across all connected operator sessions.
 
 ## Key Features
 
 ### Dashboard Views
-- Overview dashboard with key security metrics
-- Asset inventory with filtering and sorting
-- Compliance assessment detail views
-- Security rating history and trends
+- Overview dashboard with security grade gauge and key metrics summary
+- Asset inventory with multi-criteria filtering, sorting, and bulk operations
+- Compliance assessment detail views with article-level gap analysis
+- Security rating history with trend lines and trajectory projections
 
 ### Real-Time Updates
-- LiveView WebSocket connections for instant updates
-- Real-time asset discovery notifications
-- Live security rating changes
-- Compliance status change alerts
+- LiveView [WebSocket](@/glossary/websocket.md) connections for sub-second update delivery
+- Real-time asset discovery notifications as scanners complete
+- Live security rating changes reflected immediately on grade gauge
+- Compliance status change alerts with severity indicators
 
-### Visualization
-- Security rating gauge with grade display
-- Asset topology map
-- Compliance framework coverage heatmap
-- Risk trend charts with drill-down
+### Visualization Components
+- Security rating gauge with animated grade transitions
+- Asset topology map showing infrastructure relationships
+- Compliance framework coverage heatmap with drill-down
+- Risk trend charts with configurable time windows and overlays
 
 ## Routes
 
 | Route | View |
 |-------|------|
-| `/perimeter` | Main dashboard overview |
-| `/perimeter/assets` | Asset inventory |
-| `/perimeter/compliance` | Compliance assessment |
-| `/perimeter/easm` | Advanced EASM view |
+| `/perimeter` | Main dashboard overview with grade and summary metrics |
+| `/perimeter/assets` | Asset inventory with filtering and detail panels |
+| `/perimeter/compliance` | Compliance assessment with NIS2 and ZKB detail |
+| `/perimeter/easm` | Advanced EASM view with full analytical controls |
 
-## Technology
+## Usage
 
-Built with Phoenix LiveView, TailwindCSS, and Flowbite components. All visualizations are server-rendered with minimal JavaScript. Real-time updates via WebSocket push.
+```elixir
+# LiveView mount subscribes to real-time events
+def mount(_params, session, socket) do
+  if connected?(socket) do
+    PrismaticPerimeter.subscribe(:rating_updates)
+    PrismaticPerimeter.subscribe(:asset_discoveries)
+    PrismaticPerimeter.subscribe(:compliance_changes)
+  end
+
+  {:ok, assign(socket,
+    rating: load_current_rating(),
+    assets: load_asset_summary(),
+    compliance: load_compliance_status()
+  )}
+end
+```
+
+## Integration Points
+
+- **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Business logic for rating computation and compliance assessment
+- **[Prismatic Perimeter](@/apps/prismatic-perimeter.md)** -- Orchestration layer for discovery and scanning workflows
+- **[Prismatic Web](@/apps/prismatic-web.md)** -- Host Phoenix application providing layout and authentication
+- **[Prismatic Auth](@/apps/prismatic-auth.md)** -- Authentication and RBAC enforcement for dashboard access
+
+## Related Components
+
+- [Prismatic Hawkeye Web](@/apps/prismatic-hawkeye-web.md) -- Sibling dashboard for visitor intelligence, sharing design patterns
+- [Prismatic IR PVM Web](@/apps/prismatic-ir-pvm-web.md) -- Incident response dashboard with similar architecture
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Dashboard performance metrics and monitoring

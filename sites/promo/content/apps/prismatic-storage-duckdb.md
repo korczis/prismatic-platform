@@ -12,32 +12,50 @@ status = "Development"
 
 ## Overview
 
-Prismatic Storage DuckDB implements the storage adapter protocol using DuckDB, an embedded analytical database. It provides columnar storage and vectorized query execution for analytical workloads like log analysis, time-series aggregation, and large-scale data exploration. DuckDB excels at OLAP queries over datasets that are too large for in-memory processing but do not warrant a full PostgreSQL deployment.
+Prismatic Storage DuckDB implements the platform's storage adapter protocol using [DuckDB](@/glossary/duckdb.md), an embedded analytical database optimized for columnar storage and vectorized query execution. It serves analytical workloads such as log analysis, time-series aggregation, OSINT data exploration, and large-scale security metric computation -- use cases where the columnar layout and parallel query engine deliver orders-of-magnitude performance improvements over row-oriented databases.
+
+DuckDB fills a specific niche in the platform's storage architecture. Datasets that are too large for in-memory [ETS](@/glossary/ets.md) processing but do not warrant the operational overhead of a dedicated [PostgreSQL](@/glossary/postgresql.md) instance can be served efficiently by DuckDB's embedded engine. The adapter supports zero-copy integration with Parquet and CSV files, enabling direct analytical queries over data exports from other platform components without requiring explicit import steps.
+
+The adapter implements the same storage behaviour defined in [Prismatic Storage Core](@/apps/prismatic-storage-core.md), making it interchangeable with other storage backends through the platform's adapter pattern. Applications can switch between ETS, Ecto/PostgreSQL, and DuckDB storage by changing a configuration value, without modifying business logic.
+
+## Architecture
+
+```
+Application Layer → Storage Adapter Protocol → DuckDB Adapter
+        ↓                    ↓                       ↓
+  Business Logic      Protocol Dispatch        DuckDB Engine
+  Query Interface     Adapter Selection        Columnar Storage
+  Result Mapping      Error Handling           Vectorized Execution
+        ↓                                          ↓
+  External Data ← Zero-Copy Integration → Parquet/CSV/Arrow
+```
+
+The adapter uses NIF bindings to the DuckDB C library, with query execution managed through a supervised [OTP](@/glossary/otp.md) process pool to prevent long-running analytical queries from blocking other operations.
 
 ## Key Features
 
 ### Analytical Performance
-- Columnar storage with compression
-- Vectorized query execution
-- Parallel query processing
-- Zero-copy Parquet/CSV integration
+- Columnar storage with automatic compression (LZ4, Zstd)
+- Vectorized query execution for batch processing efficiency
+- Parallel query processing across all available CPU cores
+- Zero-copy Parquet, CSV, and Arrow interchange format integration
 
 ### Query Capabilities
-- Full SQL support with window functions
-- JSON extraction and path queries
-- Regular expression operations
-- Pivot and unpivot operations
+- Full SQL support including window functions and CTEs
+- JSON extraction with path queries for semi-structured data
+- Regular expression operations for pattern matching in text fields
+- Pivot and unpivot operations for flexible data reshaping
 
 ### Data Integration
-- Direct Parquet file querying
-- CSV import with type inference
-- PostgreSQL foreign data wrapper
-- Arrow interchange format
+- Direct Parquet file querying without import overhead
+- CSV import with automatic type inference and schema detection
+- PostgreSQL foreign data wrapper for cross-database queries
+- Arrow interchange format for interoperability with Python analytics tools
 
 ## Usage
 
 ```elixir
-# Analytical query
+# Analytical query with aggregation
 {:ok, results} = PrismaticStorageDuckdb.query("""
   SELECT date_trunc('day', created_at) as day,
          count(*) as signals,
@@ -48,6 +66,29 @@ Prismatic Storage DuckDB implements the storage adapter protocol using DuckDB, a
   ORDER BY 1
 """)
 
-# Import from Parquet
+# Import from Parquet file
 {:ok, _} = PrismaticStorageDuckdb.import("signals.parquet", :signals)
+
+# Direct query over external Parquet without import
+{:ok, results} = PrismaticStorageDuckdb.query("""
+  SELECT * FROM read_parquet('exports/osint_*.parquet')
+  WHERE severity >= 7
+""")
+
+# Export query results to Parquet
+{:ok, path} = PrismaticStorageDuckdb.export(:signals, "output.parquet",
+  format: :parquet, compression: :zstd)
 ```
+
+## Integration Points
+
+- **[Prismatic Storage Core](@/apps/prismatic-storage-core.md)** -- Implements the core storage adapter behaviour
+- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Analytical queries over signal history
+- **[Prismatic OSINT Core](@/apps/prismatic-osint-core.md)** -- Large-scale OSINT data exploration
+- **[Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md)** -- Simulation result storage and analysis
+
+## Related Components
+
+- [Prismatic Storage ETS](@/apps/prismatic-storage-ets.md) -- In-memory adapter for hot path data
+- [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) -- PostgreSQL adapter for transactional workloads
+- [Prismatic Storage](@/apps/prismatic-storage.md) -- Unified storage coordination layer

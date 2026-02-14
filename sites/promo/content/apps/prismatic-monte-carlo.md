@@ -12,32 +12,49 @@ status = "Production"
 
 ## Overview
 
-Prismatic Monte Carlo provides probabilistic simulation capabilities for risk analysis, uncertainty quantification, and decision support. It runs thousands of simulations with varying parameters to model outcome distributions, enabling the platform to express security assessments and threat probabilities with statistical rigor rather than point estimates.
+Prismatic Monte Carlo provides probabilistic simulation capabilities for risk analysis, uncertainty quantification, and evidence-based decision support. By running thousands to millions of simulations with varying parameters, the engine models outcome distributions that capture the full range of possible results -- enabling the platform to express security assessments and threat probabilities with statistical rigor rather than point estimates.
+
+In security and intelligence contexts, uncertainty is not a weakness but a fundamental property of the problem domain. A security rating of "B" is far more informative when accompanied by a confidence interval showing the 95th percentile range. Monte Carlo simulation makes this possible by sampling from probability distributions that model real-world variability in vulnerability discovery rates, patch deployment times, attacker capabilities, and defensive effectiveness.
+
+The engine operates as part of the platform's QEVE (Quantitative Epistemic Verification Engine) alongside [Prismatic Lean](@/apps/prismatic-lean.md) for formal proof. Where Lean verifies that properties hold with mathematical certainty, Monte Carlo quantifies the likelihood of outcomes under uncertainty -- complementary approaches that together provide both rigor and practical utility.
+
+## Architecture
+
+```
+Model Definition → Parameter Sampling → Simulation Engine → Result Analysis
+       ↓                  ↓                    ↓                   ↓
+  Distribution       Random Variable      Parallel Execution   Distribution
+  Specifications     Generation           Across CPU Cores     Statistics
+  Correlation        Seed Management      Early Convergence    Confidence
+  Matrices           Stratified Sampling  Detection            Intervals
+```
+
+The simulation engine leverages Elixir's concurrency model to distribute iterations across all available CPU cores through [OTP](@/glossary/otp.md) task supervision. Early convergence detection monitors result stability and terminates simulation runs once statistical significance thresholds are met, avoiding unnecessary computation.
 
 ## Key Features
 
 ### Simulation Engine
-- Configurable simulation count (1K to 1M iterations)
-- Parallel execution across available cores
-- Early convergence detection
-- Reproducible results with seed management
+- Configurable simulation count from 1,000 to 1,000,000 iterations
+- Parallel execution across all available CPU cores via Task.async_stream
+- Early convergence detection with configurable stability thresholds
+- Reproducible results with explicit seed management for auditability
 
 ### Distribution Support
-- Normal, log-normal, uniform, beta distributions
-- Custom empirical distributions from historical data
-- Correlated variable sampling
-- Time-dependent parameter evolution
+- Normal, log-normal, uniform, beta, Poisson, and exponential distributions
+- Custom empirical distributions fitted from historical platform data
+- Correlated variable sampling using Cholesky decomposition
+- Time-dependent parameter evolution for dynamic risk scenarios
 
 ### Analysis Output
-- Probability distributions for outcomes
-- Confidence intervals at configurable levels
-- Sensitivity analysis (tornado diagrams)
-- Value-at-Risk (VaR) calculations
+- Full probability distributions for all modeled outcomes
+- Confidence intervals at configurable significance levels (90%, 95%, 99%)
+- Sensitivity analysis with tornado diagrams identifying dominant factors
+- Value-at-Risk (VaR) and Conditional VaR calculations for risk quantification
 
 ## Usage
 
 ```elixir
-# Risk simulation
+# Risk simulation with multiple uncertain parameters
 {:ok, result} = PrismaticMonteCarlo.simulate(%{
   model: :breach_probability,
   parameters: %{
@@ -47,15 +64,29 @@ Prismatic Monte Carlo provides probabilistic simulation capabilities for risk an
   },
   iterations: 100_000
 })
-# => %{mean: 0.23, p95: 0.41, p99: 0.58}
+# => %{mean: 0.23, median: 0.21, p95: 0.41, p99: 0.58, std_dev: 0.09}
 
-# Sensitivity analysis
+# Sensitivity analysis identifying key risk drivers
 {:ok, sensitivity} = PrismaticMonteCarlo.sensitivity(result)
+# => %{patch_time: 0.62, vuln_count: 0.31, attack_frequency: 0.07}
+
+# Security investment ROI analysis
+{:ok, roi} = PrismaticMonteCarlo.simulate(%{
+  model: :investment_roi,
+  parameters: %{cost: {:fixed, 50_000}, risk_reduction: {:beta, 2, 5}},
+  iterations: 50_000
+})
 ```
 
 ## Integration Points
 
-- Perimeter risk scoring with uncertainty quantification
-- Threat probability modeling for intelligence assessments
-- Security investment ROI analysis
-- Compliance risk estimation
+- **[Prismatic Perimeter Core](@/apps/prismatic-perimeter-core.md)** -- Risk scoring with uncertainty quantification for security ratings
+- **[Prismatic Lean](@/apps/prismatic-lean.md)** -- Complementary verification: simulation (Monte Carlo) + proof (Lean)
+- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Threat probability modeling from signal stream data
+- **[Prismatic Detection Engine](@/apps/prismatic-detection-engine.md)** -- Statistical thresholds for anomaly detection calibration
+
+## Related Components
+
+- [Prismatic Algorithms](@/apps/prismatic-algorithms.md) -- Mathematical foundations for distribution sampling and analysis
+- [Prismatic Nabla](@/apps/prismatic-nabla.md) -- Epistemic confidence scoring informed by simulation results
+- [Prismatic Storage DuckDB](@/apps/prismatic-storage-duckdb.md) -- Analytical storage for simulation result datasets
