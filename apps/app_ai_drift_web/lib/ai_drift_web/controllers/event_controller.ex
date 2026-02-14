@@ -48,7 +48,9 @@ defmodule AppAiDriftWeb.EventController do
       tenant_id = get_tenant_id(conn)
 
       # Log the API call with timing START
-      Logger.info("[POST /api/v1/events] START - event_count=#{length(events)} tenant_id=#{tenant_id}")
+      Logger.info(
+        "[POST /api/v1/events] START - event_count=#{length(events)} tenant_id=#{tenant_id}"
+      )
 
       AuditLogger.log_api_call(%{
         user: user_context.user,
@@ -280,33 +282,47 @@ defmodule AppAiDriftWeb.EventController do
 
     tenant_id = get_tenant_id(conn)
 
-    # Find event by id and tenant_id
-    case Repo.get_by(Event, id: id, tenant_id: tenant_id) do
-      nil ->
+    # Validate UUID format before querying
+    case validate_uuid(id) do
+      {:error, reason} ->
         conn
-        |> put_status(:not_found)
+        |> put_status(:bad_request)
         |> json(%{
           error: %{
-            code: "not_found",
-            message: "Event not found"
+            code: "invalid_uuid",
+            message: "Invalid UUID format: #{reason}"
           }
         })
 
-      event ->
-        json(conn, %{
-          id: event.id,
-          event_type: event.event_type,
-          system_id: event.system_id,
-          tenant_id: event.tenant_id,
-          timestamp: event.timestamp,
-          confidence: event.confidence,
-          payload: event.payload,
-          features: event.features,
-          metadata: event.metadata,
-          outcome: event.outcome,
-          baseline_version: event.baseline_version,
-          inserted_at: event.inserted_at
-        })
+      {:ok, valid_id} ->
+        # Find event by id and tenant_id
+        case Repo.get_by(Event, id: valid_id, tenant_id: tenant_id) do
+          nil ->
+            conn
+            |> put_status(:not_found)
+            |> json(%{
+              error: %{
+                code: "not_found",
+                message: "Event not found"
+              }
+            })
+
+          event ->
+            json(conn, %{
+              id: event.id,
+              event_type: event.event_type,
+              system_id: event.system_id,
+              tenant_id: event.tenant_id,
+              timestamp: event.timestamp,
+              confidence: event.confidence,
+              payload: event.payload,
+              features: event.features,
+              metadata: event.metadata,
+              outcome: event.outcome,
+              baseline_version: event.baseline_version,
+              inserted_at: event.inserted_at
+            })
+        end
     end
   rescue
     e ->
@@ -381,6 +397,7 @@ defmodule AppAiDriftWeb.EventController do
       |> Map.put("tenant_id", tenant_id)
       |> Map.put_new("timestamp", now)
       |> Map.update("timestamp", now, &ensure_datetime/1)
+
       # Keep all keys as strings for Ecto changeset compatibility
       # DO NOT atomize - causes mixed keys error
     end)
@@ -410,4 +427,14 @@ defmodule AppAiDriftWeb.EventController do
       {[], events}
     end
   end
+
+  # Validate UUID format
+  defp validate_uuid(id) when is_binary(id) do
+    case Ecto.UUID.cast(id) do
+      {:ok, uuid} -> {:ok, uuid}
+      :error -> {:error, "must be a valid UUID"}
+    end
+  end
+
+  defp validate_uuid(_), do: {:error, "must be a string"}
 end

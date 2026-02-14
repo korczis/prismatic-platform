@@ -1,19 +1,16 @@
 defmodule AppAiDriftWeb.FallbackController do
   @moduledoc """
   Fallback controller for handling errors in API endpoints.
+
+  Uses the unified ErrorJSON module to ensure consistent error responses
+  across all AI Drift controllers.
   """
 
   use AppAiDriftWeb, :controller
 
-  def call(conn, {:error, :not_found}) do
-    conn
-    |> put_status(:not_found)
-    |> put_view(json: %{error: "Resource not found"})
-  end
+  alias AppAiDriftWeb.ErrorJSON
 
   def call(conn, {:error, reason}) do
-    conn
-    |> put_status(:bad_request)
-    |> put_view(json: %{error: reason})
+    ErrorJSON.render_error(conn, reason)
   end
 end

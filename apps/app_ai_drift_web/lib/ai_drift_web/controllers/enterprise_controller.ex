@@ -35,9 +35,7 @@ defmodule AppAiDriftWeb.EnterpriseController do
       # Extract and validate tenant_id
       tenant_id = Map.get(params, "tenant_id") || get_tenant_id(conn)
 
-      Logger.info(
-        "[POST /api/v1/enterprise/audit-packs] START - tenant_id=#{tenant_id}"
-      )
+      Logger.info("[POST /api/v1/enterprise/audit-packs] START - tenant_id=#{tenant_id}")
 
       # Validate tenant_id format
       unless valid_tenant_id?(tenant_id) do
