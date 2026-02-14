@@ -144,11 +144,12 @@ defmodule AppAiDrift.Enterprise.DeterministicUtilsTest do
       result = DeterministicUtils.canonical_order(records)
 
       timestamps = Enum.map(result, & &1.timestamp)
+
       assert timestamps == [
-        ~U[2024-01-01 00:00:00Z],
-        ~U[2024-01-02 00:00:00Z],
-        ~U[2024-01-03 00:00:00Z]
-      ]
+               ~U[2024-01-01 00:00:00Z],
+               ~U[2024-01-02 00:00:00Z],
+               ~U[2024-01-03 00:00:00Z]
+             ]
     end
 
     test "uses id as secondary key when timestamps match" do

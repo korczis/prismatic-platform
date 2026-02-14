@@ -123,7 +123,9 @@ defmodule AppAiDrift.Enterprise.ComplianceMapperTest do
     end
 
     test "returns error for unmappable events" do
-      assert {:error, :unmappable} = ComplianceMapper.map_event_to_obligations(:custom_metric, %{})
+      assert {:error, :unmappable} =
+               ComplianceMapper.map_event_to_obligations(:custom_metric, %{})
+
       assert {:error, :unmappable} = ComplianceMapper.map_event_to_obligations(:unknown_type, %{})
       assert {:error, :unmappable} = ComplianceMapper.map_event_to_obligations(:debug_trace, %{})
     end
@@ -186,7 +188,10 @@ defmodule AppAiDrift.Enterprise.ComplianceMapperTest do
       assert length(article_61_provisions) == 3
 
       # Total: 12 provisions
-      total_provisions = length(article_9_provisions) + length(article_14_provisions) + length(article_61_provisions)
+      total_provisions =
+        length(article_9_provisions) + length(article_14_provisions) +
+          length(article_61_provisions)
+
       assert total_provisions == 12
     end
   end
@@ -202,12 +207,15 @@ defmodule AppAiDrift.Enterprise.ComplianceMapperTest do
 
     test "coverage_weight reflects articles covered" do
       # Drift event covers Article 9 (45% weight)
-      {:ok, drift_mapping} = ComplianceMapper.map_event_to_obligations(:drift, %{risk_level: :low})
+      {:ok, drift_mapping} =
+        ComplianceMapper.map_event_to_obligations(:drift, %{risk_level: :low})
+
       assert drift_mapping.coverage_weight == 0.45
 
       # Alert event covers Articles 14 and 61
       {:ok, alert_mapping} = ComplianceMapper.map_event_to_obligations(:alert, %{severity: :high})
-      assert alert_mapping.coverage_weight == 0.55  # 30% + 25%
+      # 30% + 25%
+      assert alert_mapping.coverage_weight == 0.55
     end
   end
 end

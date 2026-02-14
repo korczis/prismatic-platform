@@ -135,13 +135,16 @@ defmodule AppAiDrift.Enterprise.CryptoUtilsTest do
       # Test with map inputs (sha512_hash takes maps, not strings)
       test_cases = [
         {%{text: "hello"},
-         :crypto.hash(:sha512, Jason.encode!(%{text: "hello"}, sort_keys: true)) |> Base.encode16(case: :lower)},
+         :crypto.hash(:sha512, Jason.encode!(%{text: "hello"}, sort_keys: true))
+         |> Base.encode16(case: :lower)},
         {%{text: "world"},
-         :crypto.hash(:sha512, Jason.encode!(%{text: "world"}, sort_keys: true)) |> Base.encode16(case: :lower)}
+         :crypto.hash(:sha512, Jason.encode!(%{text: "world"}, sort_keys: true))
+         |> Base.encode16(case: :lower)}
       ]
 
       for {input, expected} <- test_cases do
         actual = CryptoUtils.sha512_hash(input)
+
         assert actual == expected,
                "SHA-512 of '#{inspect(input)}' should be #{expected}, got #{actual}"
       end

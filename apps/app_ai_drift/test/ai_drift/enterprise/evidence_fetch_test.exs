@@ -20,11 +20,12 @@ defmodule AppAiDrift.Enterprise.EvidenceFetchTest do
       sorted = DeterministicUtils.canonical_order(events)
 
       timestamps = Enum.map(sorted, & &1.timestamp)
+
       assert timestamps == [
-        ~U[2024-01-15 10:00:00Z],
-        ~U[2024-01-15 11:00:00Z],
-        ~U[2024-01-15 12:00:00Z]
-      ]
+               ~U[2024-01-15 10:00:00Z],
+               ~U[2024-01-15 11:00:00Z],
+               ~U[2024-01-15 12:00:00Z]
+             ]
     end
 
     test "canonical_order uses id as secondary key" do
@@ -154,10 +155,11 @@ defmodule AppAiDrift.Enterprise.EvidenceFetchTest do
       from_time = ~U[2024-01-15 10:00:00Z]
       to_time = ~U[2024-01-15 11:30:00Z]
 
-      filtered = Enum.filter(events, fn e ->
-        DateTime.compare(e.timestamp, from_time) in [:gt, :eq] and
-        DateTime.compare(e.timestamp, to_time) == :lt
-      end)
+      filtered =
+        Enum.filter(events, fn e ->
+          DateTime.compare(e.timestamp, from_time) in [:gt, :eq] and
+            DateTime.compare(e.timestamp, to_time) == :lt
+        end)
 
       assert length(filtered) == 2
       assert Enum.map(filtered, & &1.id) == [2, 3]
@@ -171,10 +173,11 @@ defmodule AppAiDrift.Enterprise.EvidenceFetchTest do
       from_time = ~U[2024-01-20 00:00:00Z]
       to_time = ~U[2024-01-21 00:00:00Z]
 
-      filtered = Enum.filter(events, fn e ->
-        DateTime.compare(e.timestamp, from_time) in [:gt, :eq] and
-        DateTime.compare(e.timestamp, to_time) == :lt
-      end)
+      filtered =
+        Enum.filter(events, fn e ->
+          DateTime.compare(e.timestamp, from_time) in [:gt, :eq] and
+            DateTime.compare(e.timestamp, to_time) == :lt
+        end)
 
       assert filtered == []
     end
@@ -188,10 +191,10 @@ defmodule AppAiDrift.Enterprise.EvidenceFetchTest do
         %{timestamp: ~U[2024-01-15 12:00:00Z], id: 3, tenant_id: "tenant-a", system_id: "s1"}
       ]
 
-      tenant_a_events = Enum.filter(events, & &1.tenant_id == "tenant-a")
+      tenant_a_events = Enum.filter(events, &(&1.tenant_id == "tenant-a"))
 
       assert length(tenant_a_events) == 2
-      assert Enum.all?(tenant_a_events, & &1.tenant_id == "tenant-a")
+      assert Enum.all?(tenant_a_events, &(&1.tenant_id == "tenant-a"))
     end
   end
 end

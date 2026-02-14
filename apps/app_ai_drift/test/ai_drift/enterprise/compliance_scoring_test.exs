@@ -38,7 +38,7 @@ defmodule AppAiDrift.Enterprise.ComplianceScoringTest do
   describe "canonical weight calculation" do
     test "Article 9: 45%, Article 14: 30%, Article 61: 25%" do
       # Weighted score = (0.85 * 0.45) + (0.92 * 0.30) + (0.78 * 0.25)
-      expected_score = (0.85 * 0.45) + (0.92 * 0.30) + (0.78 * 0.25)
+      expected_score = 0.85 * 0.45 + 0.92 * 0.30 + 0.78 * 0.25
 
       # Should equal 0.8535 when rounded to 4 decimal places
       assert Float.round(expected_score, 4) == 0.8535
@@ -92,7 +92,9 @@ defmodule AppAiDrift.Enterprise.ComplianceScoringTest do
     end
 
     test "returns error for unmappable events" do
-      assert {:error, :unmappable} = ComplianceMapper.map_event_to_obligations(:custom_metric, %{})
+      assert {:error, :unmappable} =
+               ComplianceMapper.map_event_to_obligations(:custom_metric, %{})
+
       assert {:error, :unmappable} = ComplianceMapper.map_event_to_obligations(:unknown_type, %{})
     end
   end

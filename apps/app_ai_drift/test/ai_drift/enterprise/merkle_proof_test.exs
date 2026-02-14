@@ -88,7 +88,9 @@ defmodule AppAiDrift.Enterprise.MerkleProofTest do
       assert hash =~ ~r/^[0-9a-f]+$/
 
       # Known SHA-512 of "test data"
-      expected = "0e1e21ecf105ec853d24d728867ad70613c21663a4693074b2a3619c1bd39d66b588c33723bb466c72424e80e3ca63c249078ab347bab9428500e7ee43059d0d"
+      expected =
+        "0e1e21ecf105ec853d24d728867ad70613c21663a4693074b2a3619c1bd39d66b588c33723bb466c72424e80e3ca63c249078ab347bab9428500e7ee43059d0d"
+
       assert hash == expected
 
       IO.puts("\nSHA-512 Verification:")
@@ -117,9 +119,10 @@ defmodule AppAiDrift.Enterprise.MerkleProofTest do
 
     test "builds proper binary tree structure" do
       # Test with power of 2 (4 leaves)
-      hashes = Enum.map(1..4, fn i ->
-        :crypto.hash(:sha512, "leaf#{i}") |> Base.encode16(case: :lower)
-      end)
+      hashes =
+        Enum.map(1..4, fn i ->
+          :crypto.hash(:sha512, "leaf#{i}") |> Base.encode16(case: :lower)
+        end)
 
       tree = CryptoUtils.build_merkle_tree(hashes)
 
