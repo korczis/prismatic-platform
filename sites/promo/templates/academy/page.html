@@ -260,32 +260,6 @@
                 </div>
                 {% endif %}
 
-                <!-- Explore Platform -->
-                <div class="p-6 bg-gray-800 rounded-xl border border-gray-700"
-                     x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 600)"
-                     x-show="shown"
-                     x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 transform translate-x-4"
-                     x-transition:enter-end="opacity-100 transform translate-x-0">
-                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                        </svg>
-                        Explore Platform
-                    </h3>
-                    <ul class="space-y-1.5">
-                        <li><a href="{{ config.base_url }}/agents/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>Agent Ecosystem<span class="ml-auto text-xs text-gray-500">434 agents</span></a></li>
-                        <li><a href="{{ config.base_url }}/apps/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Applications<span class="ml-auto text-xs text-gray-500">88 apps</span></a></li>
-                        <li><a href="{{ config.base_url }}/commands/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Commands<span class="ml-auto text-xs text-gray-500">217 cmds</span></a></li>
-                        <li><a href="{{ config.base_url }}/architecture/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Architecture</a></li>
-                        <li><a href="{{ config.base_url }}/teams/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Color Teams<span class="ml-auto text-xs text-gray-500">6 teams</span></a></li>
-                        <li><a href="{{ config.base_url }}/technologies/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>Technologies</a></li>
-                        <li><a href="{{ config.base_url }}/glossary/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Glossary<span class="ml-auto text-xs text-gray-500">217 terms</span></a></li>
-                        <li><a href="{{ config.base_url }}/osint/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-green-400"></span>OSINT Sources</a></li>
-                        <li><a href="{{ config.base_url }}/capabilities/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-all"><span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>Capabilities</a></li>
-                    </ul>
-                </div>
-            
                 {{ sidebar::full_sidebar(current_path=current_path) }}
 </div>
         </div>
