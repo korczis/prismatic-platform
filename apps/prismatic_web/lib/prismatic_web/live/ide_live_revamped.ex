@@ -785,6 +785,7 @@ defmodule PrismaticWeb.IdeLiveRevamped do
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-gray-950">
+      <.platform_quick_links active={:ide} />
       <!-- Top Navigation Bar -->
       <.navbar {assigns} />
       

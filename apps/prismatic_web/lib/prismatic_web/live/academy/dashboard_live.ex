@@ -26,6 +26,7 @@ defmodule PrismaticWeb.Academy.DashboardLive do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
+      <.platform_quick_links active={:academy} />
       <!-- Breadcrumb -->
       <nav class="flex mb-4" aria-label="Breadcrumb">
         <ol class="inline-flex items-center space-x-1 md:space-x-3">

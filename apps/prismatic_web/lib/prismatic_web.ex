@@ -96,6 +96,7 @@ defmodule PrismaticWeb do
       import PrismaticWeb.Components.DegradedModeBanner
       import PrismaticWeb.Components.Navigation
       import PrismaticWeb.Components.PageHeader
+      import PrismaticWeb.Components.PlatformQuickLinks
       import PrismaticWeb.Components.TypographyComponents
       import PrismaticWeb.Components.UIComponents
 

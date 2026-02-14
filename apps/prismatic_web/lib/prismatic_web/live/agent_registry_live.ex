@@ -457,6 +457,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950">
+      <.platform_quick_links active={:agents} />
       <!-- Breadcrumbs with enhanced accessibility -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <nav aria-label="Breadcrumb navigation">

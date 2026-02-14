@@ -248,6 +248,7 @@ defmodule PrismaticWeb.PromptLibraryLive do
   def render(assigns) do
     ~H"""
     <div class="container mx-auto px-4 py-8">
+      <.platform_quick_links active={:prompts} />
       <!-- Header -->
       <div class="flex justify-between items-center mb-8">
         <div>
