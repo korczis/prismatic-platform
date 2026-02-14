@@ -28,7 +28,7 @@ The module wraps Credo's plugin architecture with a `PrismaticCredo.CheckRegistr
 - Prismatic naming convention enforcement (no `Manager`, `Handler`, `Utils`, or `Helper` suffixes)
 - OTP pattern compliance checking for proper GenServer, Supervisor, and Task usage
 - Storage adapter protocol compliance verification against `PrismaticStorageCore` behaviours
-- [NABLA](@/glossary/nabla.md) axiom annotation verification on epistemic pipeline modules
+- [NABLA](@/glossary/nabla-infinity.md) axiom annotation verification on epistemic pipeline modules
 
 ### Rule Management
 - Priority-based check ordering with critical checks blocking commit

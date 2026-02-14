@@ -54,7 +54,7 @@ The safety domain for manipulation detection encompasses real-time content analy
 |-------|-------------|
 | [manipulation-research](@/agents/manipulation-research.md) | Consumes technique taxonomy for detection rule generation |
 | [manipulation-forensics](@/agents/manipulation-forensics.md) | Escalates confirmed detections for forensic investigation |
-| [blue-drift-detector](@/agents/blue-drift-detector.md) | Shares behavioral drift signals for cross-domain correlation |
+| [blue-drift-detector](@/agents/red-drift-inducer.md) | Shares behavioral drift signals for cross-domain correlation |
 | [red-scenario-generator](@/agents/red-scenario-generator.md) | Receives adversarial scenarios for detection model stress testing |
 
 ## Enforcement

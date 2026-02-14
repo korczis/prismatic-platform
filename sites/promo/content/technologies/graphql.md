@@ -105,7 +105,7 @@ The schema itself uses Absinthe's module-based type system, with types organized
 
 ## Best Practices
 
-- **Use Dataloader** for all resolver data fetching to prevent N+1 query problems -- Absinthe's [Dataloader](@/glossary/dataloader.md) batches database calls automatically
+- **Use Dataloader** for all resolver data fetching to prevent N+1 query problems -- Absinthe's Dataloader batches database calls automatically
 - **Define input types** for mutations rather than accepting raw arguments, ensuring validation at the schema level
 - **Limit query depth** to prevent abusive deeply-nested queries that could overwhelm the server
 - **Version through schema evolution** -- add new fields freely, deprecate old ones, never remove without migration

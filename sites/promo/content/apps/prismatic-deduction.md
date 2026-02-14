@@ -16,7 +16,7 @@ Prismatic Deduction provides automated logical reasoning capabilities for derivi
 
 The module operates on a knowledge base of facts (observed data) and rules (domain expertise encoded as logical implications). Forward chaining proactively applies rules to known facts to discover everything that can be concluded, surfacing connections that analysts might miss. Backward chaining works in reverse, starting from a hypothesis and searching for supporting evidence. Abductive reasoning generates the most likely explanations for observed anomalies, producing ranked hypotheses that guide further investigation.
 
-Every conclusion produced by Deduction carries a full explanation chain -- the sequence of rules and facts that led to it. This is not merely a debugging convenience; it is a [NABLA](@/glossary/nabla.md) framework requirement. The provenance axiom mandates that all beliefs in the platform be traceable to their origins. Deduction enforces this by construction: no conclusion exists without a derivation path.
+Every conclusion produced by Deduction carries a full explanation chain -- the sequence of rules and facts that led to it. This is not merely a debugging convenience; it is a [NABLA](@/glossary/nabla-infinity.md) framework requirement. The provenance axiom mandates that all beliefs in the platform be traceable to their origins. Deduction enforces this by construction: no conclusion exists without a derivation path.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ The knowledge base is stored in ETS for fast pattern matching, with persistent s
 - Rule provenance tracking linking each rule to its author, version, and domain context
 
 ### Integration
-- [NABLA](@/glossary/nabla.md) axiom-compliant inference enforcing signal plurality and provenance on all conclusions
+- [NABLA](@/glossary/nabla-infinity.md) axiom-compliant inference enforcing signal plurality and provenance on all conclusions
 - Knowledge graph traversal for premises using [KuzuDB](@/glossary/kuzudb.md) entity relationships as facts
 - Confidence propagation through deduction chains with configurable attenuation per inference step
 - Prolog-compatible rule import from [Prismatic Logic Prolog](@/apps/prismatic-logic-prolog.md) knowledge bases

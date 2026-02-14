@@ -137,5 +137,5 @@ DynamicSupervisor.init(
 ## Related Apps
 
 - All 90 Prismatic Platform applications use Supervisor trees
-- [prismatic_supervisor](@/apps/prismatic-supervisor.md) - Compositional supervision with dependency resolution
+- [prismatic_supervisor](@/apps/prismatic-web.md) - Compositional supervision with dependency resolution
 - [prismatic_agents](@/apps/prismatic-agents.md) - DynamicSupervisor-managed agent lifecycle
