@@ -70,7 +70,7 @@ defmodule PrismaticWeb.BlackboardLive do
       |> assign(:page_title, "Blackboard Dashboard")
       # Default tab
       |> assign(:active_tab, "overview")
-      |> assign(:loading, true)
+      |> assign(:loading, !connected?(socket))
       |> assign(:error, nil)
       # Alpine-Mycelial: Loading states
       |> assign(:loading_frames, false)
@@ -83,7 +83,13 @@ defmodule PrismaticWeb.BlackboardLive do
       |> assign(:per_page, 50)
       |> assign(:selected_namespace, nil)
       |> assign(:expired_count, 0)
-      |> load_initial_data()
+      |> then(fn s ->
+        if connected?(socket) do
+          load_initial_data(s)
+        else
+          assign_default_data(s)
+        end
+      end)
 
     {:ok, socket}
   end
@@ -1624,6 +1630,21 @@ defmodule PrismaticWeb.BlackboardLive do
   end
 
   # Helper Functions
+
+  defp assign_default_data(socket) do
+    socket
+    |> assign(:memory_status, default_memory_status())
+    |> assign(:pattern_analysis, default_pattern_analysis())
+    |> assign(:system_status, get_system_status())
+    |> assign(:recent_frames, [])
+    |> assign(:all_frames, [])
+    |> assign(:recent_activations, [])
+    |> assign(:knowledge_sources, [])
+    |> assign(:frame_count, 0)
+    |> assign(:allowed_ks_modules, @allowed_ks_modules)
+    |> assign(:completed_activations, 0)
+    |> assign(:failed_activations, 0)
+  end
 
   defp load_initial_data(socket) do
     # Load memory status from real Blackboard API
