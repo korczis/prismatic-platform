@@ -1,14 +1,19 @@
 defmodule PrismaticWeb.Plugs.PromoSite do
   @moduledoc """
-  Serves the Zola-built promo site at `/promo/`.
+  Serves the Zola-built promo site as the home page.
 
-  Handles directory index resolution (e.g., `/promo/capabilities/` serves
-  `/promo/capabilities/index.html`) and serves static files with proper
+  Handles directory index resolution (e.g., `/capabilities/` serves
+  `/capabilities/index.html`) and serves static files with proper
   content types, gzip support, and caching headers.
 
   The promo site is built during Docker image creation with Zola and copied
-  to `priv/static/promo/`. This plug intercepts all `/promo` requests and
-  serves files directly, bypassing the Phoenix router.
+  to `priv/static/promo/`. This plug intercepts requests and serves promo
+  files when they exist, falling through to the Phoenix router otherwise.
+
+  Phoenix app routes (`/dashboard`, `/perimeter`, `/api/v1/*`, etc.) pass
+  through automatically since no matching promo files exist for them.
+  Framework paths (`/live`, `/socket`, `/phoenix`, `/health`) are explicitly
+  skipped for performance.
   """
 
   @behaviour Plug
@@ -17,7 +22,29 @@ defmodule PrismaticWeb.Plugs.PromoSite do
 
   require Logger
 
-  @promo_prefix "/promo"
+  # Paths that must NEVER be intercepted by promo (framework/critical paths)
+  @skip_prefixes ~w(
+    /live
+    /socket
+    /phoenix
+    /health
+    /api/v1
+    /api/browser
+    /api/billing
+    /api/beacon
+    /api/enrichment
+    /api/candidates
+    /api/visitors
+    /api/cer
+    /api/perimeter
+    /admin
+    /monitoring
+    /swaggerui
+    /webhooks
+    /mcp
+    /dev
+    /assets
+  )
 
   @content_types %{
     ".html" => "text/html",
@@ -48,20 +75,21 @@ defmodule PrismaticWeb.Plugs.PromoSite do
   @spec call(Plug.Conn.t(), term()) :: Plug.Conn.t()
   @impl true
   def call(%Plug.Conn{request_path: path} = conn, _opts) do
-    if String.starts_with?(path, @promo_prefix) do
-      serve_promo(conn, path)
-    else
+    if skip_path?(path) do
       conn
+    else
+      serve_promo(conn, path)
     end
   end
 
-  defp serve_promo(conn, path) do
-    relative_path = String.trim_leading(path, @promo_prefix)
-    relative_path = if relative_path == "", do: "/", else: relative_path
+  defp skip_path?(path) do
+    Enum.any?(@skip_prefixes, &String.starts_with?(path, &1))
+  end
 
+  defp serve_promo(conn, path) do
     promo_root = promo_static_dir()
 
-    case resolve_file(promo_root, relative_path) do
+    case resolve_file(promo_root, path) do
       {:ok, file_path} ->
         serve_file(conn, file_path)
 

@@ -93,9 +93,9 @@ RUN --mount=type=cache,id=npm-promo-cache,sharing=locked,target=/root/.npm \
 RUN cd sites/promo && \
     npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
 
-# Build promo site with /promo base path for Fly.dev serving
+# Build promo site as home page for Fly.dev
 RUN cd sites/promo && \
-    zola build --base-url https://prismatic-prod.fly.dev/promo --output-dir /app/promo-output
+    zola build --base-url https://prismatic-prod.fly.dev --output-dir /app/promo-output
 
 # =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)
