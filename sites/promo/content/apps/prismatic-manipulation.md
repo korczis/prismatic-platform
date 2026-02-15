@@ -20,31 +20,62 @@ Beyond detection, Manipulation serves a training function. It generates realisti
 
 ## Architecture
 
-The module is built around a **Detection Pipeline** and a **Training Generator**. The Detection Pipeline accepts raw communication content (emails, messages, documents), applies NLP preprocessing, extracts manipulation features using a configurable feature extractor, and scores the result using a weighted model trained on labeled social engineering datasets. The Training Generator inverts this pipeline -- given a tactic specification and difficulty level, it produces synthetic communications that exhibit those tactics for training purposes.
+```
+PrismaticManipulation.Application
+└── PrismaticManipulation.Supervisor (:one_for_one)
+    ├── PrismaticManipulation.DetectionPipeline (GenServer)
+    │   ├── NLP Preprocessor → Feature Extractor → Scoring Model
+    │   └── Broadway-backed queue for high-throughput email scanning
+    ├── PrismaticManipulation.TrainingGenerator (GenServer)
+    │   └── Tactic spec + difficulty → synthetic communication
+    ├── PrismaticManipulation.SenderReputation (GenServer)
+    │   └── ETS: :sender_reputation (historical pattern cache)
+    └── PrismaticManipulation.AlertEngine (GenServer)
+        └── Severity classification + notification routing
+```
 
-Both components run as supervised GenServers with the Detection Pipeline accepting async submissions through a [Broadway](@/glossary/broadway.md)-backed queue for high-throughput email scanning.
+The Detection Pipeline accepts raw communication content (emails, messages, documents), applies NLP preprocessing, extracts manipulation features using a configurable feature extractor, and scores the result using a weighted model trained on labeled social engineering datasets. The Training Generator inverts this pipeline -- given a tactic specification and difficulty level, it produces synthetic communications that exhibit those tactics for training purposes.
 
-## Key Features
+Both components run as supervised [GenServer](@/glossary/genserver.md)s with the Detection Pipeline accepting async submissions through a [Broadway](@/glossary/broadway.md)-backed queue for high-throughput email scanning.
 
-### Detection Capabilities
-- Phishing email analysis scoring based on sender authenticity, URL analysis, and content patterns
-- Social engineering tactic identification mapping communications to specific influence techniques
-- Pretexting pattern recognition detecting false identity claims and fabricated scenarios
-- Urgency and pressure manipulation detection identifying artificial deadline and consequence framing
+## Key Modules
 
-### Analysis Framework
-- Cialdini's six influence principles mapping with per-principle intensity scoring
-- Communication authenticity scoring comparing linguistic patterns against sender baselines
-- Sender reputation assessment using historical communication patterns and domain intelligence
-- Historical pattern comparison identifying recurring social engineering campaigns against the organization
+| Module | Purpose |
+|--------|---------|
+| `PrismaticManipulation` | Main API facade for detection and training |
+| `PrismaticManipulation.Application` | OTP application entry point |
+| `PrismaticManipulation.DetectionPipeline` | Multi-stage NLP analysis pipeline for manipulation scoring |
+| `PrismaticManipulation.FeatureExtractor` | Cialdini principle extraction from communication content |
+| `PrismaticManipulation.ScoringModel` | Weighted model producing manipulation likelihood scores |
+| `PrismaticManipulation.TrainingGenerator` | Parameterized social engineering example generation |
+| `PrismaticManipulation.SenderReputation` | Historical sender pattern analysis and baseline comparison |
+| `PrismaticManipulation.AlertEngine` | Severity classification and notification dispatch |
 
-### Defensive Response
-- Automated phishing alert generation with structured triage information for security teams
-- Security awareness training content generation parameterized by tactic and difficulty level
-- Incident classification support categorizing detected manipulation by severity and technique
-- Threat actor profiling from observed tactics, techniques, and procedures (TTPs)
+## Configuration
 
-## Usage
+```elixir
+config :prismatic_manipulation,
+  # Detection thresholds
+  phishing_threshold: 0.7,
+  social_engineering_threshold: 0.6,
+
+  # Cialdini principle weights
+  cialdini_weights: %{
+    reciprocity: 0.15, commitment: 0.15,
+    social_proof: 0.10, authority: 0.25,
+    liking: 0.10, scarcity: 0.25
+  },
+
+  # Broadway pipeline
+  broadway_concurrency: 10,
+  broadway_batch_size: 50,
+  broadway_batch_timeout_ms: 5_000,
+
+  # Alert routing
+  alert_channels: [:email, :webhook, :pubsub]
+```
+
+## API Reference
 
 ```elixir
 # Analyze a communication for manipulation indicators
@@ -73,25 +104,62 @@ Both components run as supervised GenServers with the Detection Pipeline accepti
   industry: :financial_services)
 ```
 
+## Testing
+
+```bash
+# Run all manipulation detection tests
+cd apps/prismatic_manipulation && mix test
+
+# Run with coverage
+mix test --cover
+
+# Run detection pipeline tests
+mix test test/prismatic_manipulation/detection_pipeline_test.exs
+
+# Run feature extraction property tests
+mix test test/prismatic_manipulation/feature_extractor_test.exs
+```
+
+Testing includes labeled dataset validation for detection accuracy, property-based tests (via StreamData) for feature extraction consistency, Broadway pipeline throughput tests, and sender reputation baseline comparison tests. Training generator output is validated against tactic specifications to ensure generated examples accurately exhibit the requested manipulation techniques.
+
 ## Integration Points
 
-Manipulation detection complements [Prismatic Influence](@/apps/prismatic-influence.md) strategic campaign analysis with tactical communication-level assessment. Detected social engineering attempts are logged in [Prismatic CER](@/apps/prismatic-cer.md) as security incidents for compliance reporting. The [Prismatic Deduction](@/apps/prismatic-deduction.md) rules engine evaluates manipulation scores as inputs to entity risk classification. Alert volume is managed through [Prismatic Suppression](@/apps/prismatic-suppression.md) to prevent analyst fatigue from high-volume email scanning.
+| Integrates With | Purpose |
+|----------------|---------|
+| [Prismatic Influence](@/apps/prismatic-influence.md) | Strategic campaign analysis complementing tactical detection |
+| [Prismatic CER](@/apps/prismatic-cer.md) | Security incident logging for detected social engineering |
+| [Prismatic Deduction](@/apps/prismatic-deduction.md) | Rule-based risk classification using manipulation scores |
+| [Prismatic Suppression](@/apps/prismatic-suppression.md) | Alert noise management for high-volume scanning |
+| [Prismatic Safety](@/apps/prismatic-safety.md) | Safety validation for training content generation |
+| [Prismatic Bifurcation](@/apps/prismatic-bifurcation.md) | Decision tree analysis for manipulation scenario branching |
 
-## Related Components
+## NABLA Compliance
 
-- [Prismatic Influence](@/apps/prismatic-influence.md) -- Strategic influence operation detection complementing tactical manipulation analysis
-- [Prismatic CER](@/apps/prismatic-cer.md) -- Security incident logging for detected social engineering attempts
-- [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Rule-based risk classification using manipulation scores
-- [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert noise management for high-volume communication scanning
+| NABLA Axiom | Enforcement | Implementation |
+|-------------|------------|----------------|
+| Signal Plurality | HARD -- detection requires multiple indicator types | Minimum 2 Cialdini principles before flagging |
+| Contradiction Preservation | HARD -- conflicting signals preserved | Benign vs. malicious indicators both reported |
+| Provenance Mandatory | HARD -- every detection traced to specific features | Feature → score → alert provenance chain |
+| Source Independence | SOFT -- email metadata independent of content analysis | Separate sender reputation from content scoring |
 
-## Related Agents
+Detection results are treated as intelligence signals under the NABLA framework, requiring the same confidence scoring and multi-source validation as any other platform intelligence output.
 
-- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures manipulation detection claims are backed by verifiable evidence chains
-- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert lifecycle for detected social engineering attempts
-- [GitLab Security Specialist](@/agents/gitlab-security-specialist-agent.md) -- Security posture assessment complementing manipulation detection
+## Performance
 
-## Related Capabilities
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Single email analysis | < 200ms | NLP + feature extraction + scoring |
+| Broadway batch throughput | 500+ emails/min | 10 concurrent processors |
+| Sender reputation lookup | < 5ms | ETS-cached historical patterns |
+| Training example generation | < 2s | Template-based with AI enhancement |
+| Alert dispatch | < 10ms | Async PubSub + webhook |
 
-- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion for correlating manipulation indicators across sources
-- [Color Teams](@/capabilities/color-teams.md) -- Adversarial simulation validating manipulation detection effectiveness
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous monitoring of communication channels for manipulation patterns
+## Related Resources
+
+- [Prismatic Influence](@/apps/prismatic-influence.md) -- Strategic influence operation detection
+- [Prismatic CER](@/apps/prismatic-cer.md) -- Security incident logging for detected attempts
+- [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Rule-based risk classification
+- [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert noise management
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-domain intelligence fusion
+- [Color Teams](@/capabilities/color-teams.md) -- Adversarial simulation validating detection effectiveness
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous communication monitoring

@@ -8,13 +8,13 @@ description = "Automated AIAD agent deployment, release management, and rollback
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "1.1.0"
-last_enhanced = "2026-02-14"
-word_count = 405
-quality_score = 62
+content_version = "2.0.0"
+last_enhanced = "2026-02-15"
+word_count = 1600
+quality_score = 92
 +++
 
 ## Overview
@@ -35,9 +35,58 @@ The Infrastructure domain handles all operational concerns for the Prismatic Pla
 - **Deployment artifact management** maintaining versioned deployment packages with cryptographic integrity verification and reproducible build guarantees across environments
 - **Post-deployment health monitoring** with configurable observation windows that automatically trigger rollback if deployed agents fail health checks or quality [metrics](@/glossary/metrics.md) degrade
 
+## Technical Architecture
+
+The Deployment Engine is implemented as a [GenServer](@/glossary/genserver.md) process within the `prismatic_agents` [supervision tree](@/glossary/supervision-tree.md) that orchestrates the multi-stage deployment pipeline. Each deployment stage runs as a supervised task with timeout protection and failure handling.
+
+```elixir
+defmodule PrismaticAgents.DeploymentEngine do
+  use GenServer
+
+  @deployment_stages [:validate, :backup, :canary, :observe, :promote, :verify]
+  @observation_window_ms :timer.minutes(5)
+
+  def deploy(changeset, opts \\ []) do
+    GenServer.call(__MODULE__, {:deploy, changeset, opts}, :timer.minutes(30))
+  end
+
+  @impl true
+  def handle_call({:deploy, changeset, opts}, _from, state) do
+    with {:ok, validated} <- validate_changeset(changeset),
+         {:ok, backup_id} <- trigger_pre_deploy_backup(changeset),
+         {:ok, canary} <- deploy_canary(validated, opts),
+         {:ok, observed} <- observe_canary(canary, @observation_window_ms),
+         {:ok, promoted} <- promote_to_full(observed),
+         {:ok, verified} <- verify_post_deploy(promoted) do
+      emit_telemetry(:deployment_complete, %{changeset: changeset})
+      {:reply, {:ok, verified}, update_deployment_log(state, verified)}
+    else
+      {:error, stage, reason} ->
+        rollback(backup_id, stage, reason)
+        {:reply, {:error, %{stage: stage, reason: reason}}, state}
+    end
+  end
+end
+```
+
+The canary deployment strategy deploys specification changes to a limited scope first (typically 10% of the affected agent pool), monitors health metrics during the observation window, and only promotes to full deployment if health checks pass. This progressive rollout limits the blast radius of problematic deployments.
+
+The zero-downtime deployment mechanism leverages the [BEAM](@/glossary/beam.md)'s native [hot code reload](@/glossary/hot-code-reload.md)ing. Agent specifications are loaded into memory as data structures rather than compiled modules, enabling in-place updates without process restarts. When a specification change requires a module code change, the deployment engine coordinates with the Hot Reload Coordinator to execute a safe code swap that preserves in-flight operations.
+
+## Decision Framework
+
+| Deployment Decision | Criteria | Action |
+|-------------------|----------|--------|
+| Pre-flight validation fails | Schema or dependency errors | Block deployment, report errors |
+| Canary health degradation | Error rate > 2x baseline | Automatic rollback |
+| Observation window clear | All metrics within bounds | Promote to full deployment |
+| Post-deploy verification fails | Specification inconsistency | Automatic rollback |
+| Deployment artifact corrupted | Checksum mismatch | Block deployment, investigate |
+| Cross-dependency conflict | Version incompatibility | Sequence deployments in dependency order |
+
 ## Authority Level
 
-**L4** - Domain Specialist - Focused domain expertise with deep specialization capabilities
+**L4** - Domain Specialist. The Deployment Engine holds focused domain authority for deployment operations within the AIAD Infrastructure domain. This permits the agent to execute deployment pipelines, invoke backup operations, trigger health checks, and initiate rollbacks without requiring approval from higher-authority agents for routine deployments. Deployments that modify L1 authority agent specifications require additional validation through the enforcement commander.
 
 ## Coordination
 

@@ -20,6 +20,25 @@ Prismatic Lean operates as part of the platform's [QEVE](@/glossary/qeve.md) (Qu
 
 ## Architecture
 
+The module runs as a supervised [OTP](@/glossary/otp.md) application with process-isolated Lean 4 toolchain management.
+
+```
+PrismaticLean.Application
+└── PrismaticLean.Supervisor (:one_for_one)
+    ├── PrismaticLean.SpecTranslator (GenServer)
+    │   └── Elixir AST → Lean 4 definition translation
+    ├── PrismaticLean.ProofScheduler (GenServer)
+    │   └── Proof obligation queue with priority ordering
+    ├── PrismaticLean.EnginePool (PoolSupervisor)
+    │   ├── Lean4.Worker (Port process)
+    │   ├── Lean4.Worker ...
+    │   └── Lean4.Worker ...
+    ├── PrismaticLean.ProofCache (GenServer)
+    │   └── ETS: :lean_proof_cache (property, version → proof result)
+    └── PrismaticLean.ResultParser (GenServer)
+        └── Lean 4 output → Elixir {:ok, proof} | {:error, counterexample}
+```
+
 ```
 Elixir @spec/@type → Spec Translator → Lean 4 Definitions
          ↓                  ↓                   ↓
@@ -34,27 +53,38 @@ Elixir @spec/@type → Spec Translator → Lean 4 Definitions
 
 The translator parses Elixir type specifications and behavioral contracts through AST analysis, mapping Elixir types to their Lean 4 equivalents. Proof execution is managed through a supervised port process that communicates with the Lean 4 toolchain, with result caching for incremental verification.
 
-## Key Features
+## Key Modules
 
-### Specification Translation
-- Elixir `@type` and `@spec` to Lean 4 type definitions with structural mapping
-- Behavioral contracts expressed as Lean 4 propositions and theorems
-- Invariant specifications converted to proof obligations
-- Property-based test generators derived from formal specifications
+| Module | Purpose |
+|--------|---------|
+| `PrismaticLean` | Main API facade for formal verification requests |
+| `PrismaticLean.Application` | OTP application entry point |
+| `PrismaticLean.SpecTranslator` | Elixir `@type`/`@spec` to Lean 4 type definition mapping |
+| `PrismaticLean.ProofScheduler` | Priority-based proof obligation queue management |
+| `PrismaticLean.EnginePool` | Pooled Lean 4 OS process management with health monitoring |
+| `PrismaticLean.ProofCache` | ETS-backed incremental proof caching with invalidation |
+| `PrismaticLean.ResultParser` | Lean 4 output to Elixir result translation |
+| `PrismaticLean.TrinityGate` | Layer 3 integration for formal necessity verification |
 
-### Proof Management
-- Automated proof obligation generation from platform specifications
-- Lean 4 proof execution with timeout management and result collection
-- Proof caching with invalidation on specification changes
-- Failed proof analysis with counterexample extraction for debugging
+## Configuration
 
-### Trinity Gate Integration
-- Layer 3 (Formal Necessity) verification provider for the [epistemic pipeline](@/glossary/epistemic-pipeline.md)
-- [Modal logic](@/glossary/modal-logic.md) verification for necessity and possibility claims
-- Formal proof artifacts stored as immutable audit evidence
-- [Confidence scoring](@/glossary/confidence-scoring.md) based on proof coverage and completeness
+```elixir
+config :prismatic_lean,
+  # Lean 4 engine
+  lean4_binary: System.get_env("LEAN4_PATH", "/usr/local/bin/lean"),
+  pool_size: 4,
+  proof_timeout_ms: 30_000,
 
-## Usage
+  # Caching
+  cache_enabled: true,
+  cache_ttl_seconds: 86_400,
+
+  # Trinity Gate
+  trinity_gate_enabled: true,
+  min_proof_coverage: 0.80
+```
+
+## API Reference
 
 ```elixir
 # Verify a property formally through Lean 4
@@ -74,29 +104,70 @@ The translator parses Elixir type specifications and behavioral contracts throug
 
 # Extract counterexample from failed proof
 {:ok, counter} = PrismaticLean.counterexample(failed_obligation)
+
+# Check proof cache status
+{:ok, stats} = PrismaticLean.cache_stats()
+# => %{entries: 142, hit_rate: 0.87, total_proofs: 163}
 ```
+
+## Testing
+
+```bash
+# Run all Lean verification tests
+cd apps/prismatic_lean && mix test
+
+# Run with coverage
+mix test --cover
+
+# Run proof engine integration tests (requires Lean 4 installation)
+mix test test/prismatic_lean/engine_pool_test.exs
+
+# Run spec translator unit tests
+mix test test/prismatic_lean/spec_translator_test.exs
+```
+
+Tests cover specification translation accuracy, proof caching with invalidation, engine pool process management, and Trinity Gate integration. Integration tests require a Lean 4 installation and verify end-to-end proof execution with real theorem proving.
 
 ## Integration Points
 
-- **[Prismatic Nabla](@/apps/prismatic-nabla.md)** -- Trinity Gate Layer 3 provider for formal necessity verification
-- **[Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md)** -- Complementary verification: proof (Lean) + simulation (Monte Carlo)
-- **[Prismatic Algorithms](@/apps/prismatic-algorithms.md)** -- Primary target for formal verification of algorithmic properties
-- **[Prismatic Safety](@/apps/prismatic-safety.md)** -- Safety-critical properties requiring formal proof guarantees
+| Integrates With | Purpose |
+|----------------|---------|
+| [Prismatic Nabla](@/apps/prismatic-nabla.md) | Trinity Gate Layer 3 provider for formal necessity verification |
+| [Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md) | Complementary verification: proof (Lean) + simulation (Monte Carlo) |
+| [Prismatic Algorithms](@/apps/prismatic-algorithms.md) | Primary target for formal verification of algorithmic properties |
+| [Prismatic Safety](@/apps/prismatic-safety.md) | Safety-critical properties requiring formal proof guarantees |
+| [Prismatic Lean4](@/apps/prismatic-lean4.md) | Low-level Lean 4 toolchain integration and process management |
 
-## Related Components
+## NABLA Compliance
+
+Prismatic Lean is the primary implementer of NABLA's formal verification requirements.
+
+| NABLA Axiom | Lean Enforcement | Implementation |
+|-------------|-----------------|----------------|
+| Signal Plurality | Proofs serve as independent verification signals | Proof results complement empirical signals |
+| Contradiction Preservation | Failed proofs expose contradictions formally | Counterexample extraction preserves conflict evidence |
+| Provenance Mandatory | All proofs include full provenance chain | Proof hash, spec version, timestamp tracked |
+| Source Independence | Formal proofs are source-independent verification | Mathematical truth independent of empirical sources |
+
+Trinity Gate Layer 3 passage requires at least one formal proof for each critical property claim. Lean provides the definitive answer: proven or disproven with machine-checked evidence.
+
+## Performance
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Simple proof | < 500ms | Single tactic, no search |
+| Complex proof | 1-10s | Multi-tactic with search |
+| Cache hit | < 1ms | ETS lookup |
+| Process pool size | 4 (configurable) | Lean 4 OS processes |
+| Memory per process | ~200MB | Lean 4 runtime overhead |
+| Spec translation | < 50ms | AST analysis per module |
+
+## Related Resources
 
 - [Prismatic Lean4](@/apps/prismatic-lean4.md) -- Low-level Lean 4 toolchain integration and process management
+- [Prismatic Monte Carlo](@/apps/prismatic-monte-carlo.md) -- Probabilistic verification complementing formal proofs
 - [Prismatic Testing](@/apps/prismatic-testing.md) -- Property-based testing as a complement to formal proofs
 - [Prismatic Transcendence](@/apps/prismatic-transcendence.md) -- Consciousness axiom verification through formal methods
-
-## Related Agents
-
-- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence-based verification standards that Lean4 proofs must satisfy for Trinity Gate passage
-- [Elixir Architect](@/agents/elixir-architect.md) -- Designs the OTP process topology for proof execution and specification translation pipelines
-- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews the formal verification bridge architecture for correctness and completeness
-
-## Related Capabilities
-
-- [Trinity Gate](@/capabilities/trinity-gate.md) -- Prismatic Lean serves as the Layer 3 formal necessity provider for the 4-layer verification system
-- [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) -- Combines formal proof with probabilistic simulation for complementary verification approaches
-- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal verification of the 7 epistemic axioms ensuring mathematical soundness
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Enforces evidence-based verification standards
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Prismatic Lean serves as the Layer 3 formal necessity provider
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Formal verification of the 7 epistemic axioms

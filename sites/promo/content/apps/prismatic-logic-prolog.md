@@ -21,6 +21,24 @@ A primary use case is compliance rule evaluation. Regulatory requirements such a
 ## Architecture
 
 ```
+PrismaticLogicProlog.Application
+└── PrismaticLogicProlog.Supervisor (:one_for_one)
+    ├── PrismaticLogicProlog.KnowledgeBaseManager (GenServer)
+    │   ├── Domain: :compliance (NIS2, ZKB, GDPR rules)
+    │   ├── Domain: :risk (entity risk classification)
+    │   ├── Domain: :entity (entity resolution rules)
+    │   └── Domain: :custom (user-defined rule sets)
+    ├── PrismaticLogicProlog.PoolSupervisor (DynamicSupervisor)
+    │   ├── Prolog.Worker (NIF-backed SWI-Prolog)
+    │   ├── Prolog.Worker ...
+    │   └── Prolog.Worker ...
+    ├── PrismaticLogicProlog.QueryDispatcher (GenServer)
+    │   └── Term translation, timeout, result limits
+    └── PrismaticLogicProlog.RuleVersioner (GenServer)
+        └── Provenance tracking: rule → conclusion audit trail
+```
+
+```
 Rule Files (.pl) → Knowledge Base Manager → Prolog Engine Pool → Query Results
        ↓                    ↓                       ↓                  ↓
   Version Control     Domain Databases          SWI-Prolog NIF     Elixir Terms
@@ -29,37 +47,42 @@ Rule Files (.pl) → Knowledge Base Manager → Prolog Engine Pool → Query Res
   Audit Trail         Hot-Reload Support        Depth Limits        Provenance Link
 ```
 
-The Prolog engine runs as a supervised [GenServer](@/glossary/genserver.md) wrapping an embedded SWI-Prolog instance via a NIF bridge. The **Knowledge Base Manager** maintains separate Prolog databases per domain (compliance, risk, [entity resolution](@/glossary/entity-resolution.md)), each loaded from versioned `.pl` files stored alongside the application. The **Query Dispatcher** accepts Elixir-native queries, translates them into Prolog goals, executes them with configurable timeout and result limits, and returns structured results. A **Rule Versioner** tracks which rule definitions produced which conclusions, enabling full provenance auditing required by the [audit trail](@/glossary/audit-trail.md) [compliance framework](@/glossary/compliance-framework.md).
+Multiple Prolog worker processes run concurrently under a `PoolSupervisor`, preventing a single long-running query from blocking other reasoning tasks. Each worker runs in [process isolation](@/glossary/process-isolation.md) so that a runaway unification or infinite backtracking loop is contained and terminated without affecting the platform.
 
-Multiple Prolog worker processes can run concurrently under a `PoolSupervisor`, preventing a single long-running query from blocking other reasoning tasks. Each worker runs in [process isolation](@/glossary/process-isolation.md) so that a runaway unification or infinite backtracking loop is contained and terminated without affecting the platform.
+## Key Modules
 
-## Key Features
+| Module | Purpose |
+|--------|---------|
+| `PrismaticLogicProlog` | Main API facade for rule assertion and querying |
+| `PrismaticLogicProlog.Application` | OTP application entry point |
+| `PrismaticLogicProlog.KnowledgeBaseManager` | Domain-separated Prolog database management |
+| `PrismaticLogicProlog.PoolSupervisor` | DynamicSupervisor for concurrent Prolog workers |
+| `PrismaticLogicProlog.QueryDispatcher` | Query translation, execution, and result marshalling |
+| `PrismaticLogicProlog.RuleVersioner` | Rule provenance and version tracking |
+| `PrismaticLogicProlog.TermTranslator` | Elixir-to-Prolog and Prolog-to-Elixir term conversion |
 
-### Logic Programming
-- Horn clause knowledge representation with full first-order logic support
-- Unification and backtracking search with configurable depth limits
-- Negation as failure for closed-world assumption reasoning
-- Constraint logic programming over finite domains (CLP/FD) for numerical constraints
+## Configuration
 
-### Expert Systems
-- Rule-based entity classification (sanctioned, high-risk, PEP, shell company) feeding [knowledge graph](@/glossary/knowledge-graph.md) enrichment
-- Compliance requirement checking against NIS2, [GDPR](@/glossary/gdpr.md), and ZKB rule sets
-- Risk factor evaluation with weighted rule scoring and [confidence scoring](@/glossary/confidence-scoring.md) propagation
-- Diagnostic reasoning chains with human-readable explanation generation
+```elixir
+config :prismatic_logic_prolog,
+  # Engine settings
+  pool_size: 4,
+  query_timeout_ms: 10_000,
+  max_result_count: 1000,
+  max_depth: 100,
 
-### Elixir Integration
-- Automatic Elixir-to-Prolog term translation for maps, lists, and structs
-- Bidirectional query interface returning native Elixir data types with [immutability](@/glossary/immutability.md)
-- Knowledge base persistence with versioned rule files and migration support
-- Rule provenance tracking linking conclusions to source rules and input facts
+  # Knowledge base
+  rule_directory: "priv/rules/",
+  hot_reload: true,
 
-### Operational Safety
-- [Circuit breaker](@/glossary/circuit-breaker.md) on long-running queries with configurable timeout thresholds
-- [Telemetry](@/glossary/telemetry.md) instrumentation for query latency, success rate, and knowledge base size [metrics](@/glossary/metrics.md)
-- [Hot code reload](@/glossary/hot-code-reload.md) of rule files without engine restart using BEAM code swapping
-- Memory usage monitoring per Prolog worker with automatic eviction of oversized sessions
+  # Memory limits per worker
+  max_worker_memory_mb: 256,
 
-## Usage
+  # Telemetry
+  telemetry_prefix: [:prismatic_logic_prolog, :query]
+```
+
+## API Reference
 
 ```elixir
 # Define compliance rules in Prolog syntax
@@ -79,36 +102,74 @@ PrismaticLogicProlog.assert_rules(:compliance, """
 {:ok, results} = PrismaticLogicProlog.query(:compliance, "high_risk(X)")
 # => [%{x: "entity_123"}, %{x: "entity_456"}]
 
-# Check a specific entity with explanation
+# Check a specific entity with explanation chain
 {:ok, %{result: true, explanation: chain}} =
-  PrismaticLogicProlog.query_with_explanation(:compliance, "requires_enhanced_due_diligence(entity_789)")
+  PrismaticLogicProlog.query_with_explanation(:compliance,
+    "requires_enhanced_due_diligence(entity_789)")
 
 # Load rules from versioned file
 PrismaticLogicProlog.load_rules(:risk, "priv/rules/risk_v2.3.pl")
+
+# Hot-reload rules without engine restart
+PrismaticLogicProlog.reload_rules(:compliance)
 ```
+
+## Testing
+
+```bash
+# Run all Prolog engine tests
+cd apps/prismatic_logic_prolog && mix test
+
+# Run with coverage
+mix test --cover
+
+# Run knowledge base management tests
+mix test test/prismatic_logic_prolog/knowledge_base_test.exs
+
+# Run term translation property tests
+mix test test/prismatic_logic_prolog/term_translator_test.exs
+```
+
+Testing includes property-based tests (via PropCheck and StreamData) for bidirectional term translation, integration tests for Prolog query execution with timeout enforcement, and unit tests for knowledge base versioning and provenance tracking. Worker isolation tests verify that runaway queries are contained without affecting other workers.
 
 ## Integration Points
 
-- **[Prismatic Deduction](@/apps/prismatic-deduction.md)** -- Orchestrates higher-level [inference](@/glossary/inference.md) workflows using Prolog as the reasoning backend
-- **[Prismatic CER](@/apps/prismatic-cer.md)** -- Rule evaluation results stored as compliance evidence with full provenance chains
-- **[Prismatic Influence](@/apps/prismatic-influence.md)** -- Entity classifications from Prolog rules consumed for threat assessment
-- **[Prismatic Lean](@/apps/prismatic-lean.md)** -- Complementary [formal verification](@/glossary/formal-verification.md): Prolog for search-based reasoning, Lean4 for mathematical proof
+| Integrates With | Purpose |
+|----------------|---------|
+| [Prismatic Deduction](@/apps/prismatic-deduction.md) | Orchestrates higher-level inference workflows using Prolog as reasoning backend |
+| [Prismatic CER](@/apps/prismatic-cer.md) | Rule evaluation results stored as compliance evidence with full provenance |
+| [Prismatic Influence](@/apps/prismatic-influence.md) | Entity classifications consumed for threat assessment |
+| [Prismatic Lean](@/apps/prismatic-lean.md) | Complementary verification: Prolog for search-based reasoning, Lean4 for proof |
+| [Prismatic Storage Core](@/apps/prismatic-storage-core.md) | Data access through storage traits for rule fact population |
 
-## Related Components
+## NABLA Compliance
+
+| NABLA Axiom | Prolog Enforcement | Implementation |
+|-------------|-------------------|----------------|
+| Signal Plurality | HARD -- conclusions require multiple supporting facts | Rule evaluation tracks fact count per conclusion |
+| Contradiction Preservation | HARD -- contradictory rule results preserved | Conflicting conclusions surfaced as paired findings |
+| Provenance Mandatory | HARD -- every conclusion traced to source rules | RuleVersioner tracks rule ID + fact sources per result |
+| Source Independence | SOFT -- rules can reference independent data sources | Multi-domain knowledge base separation |
+
+Rule provenance tracking ensures that every deduced conclusion links back through the specific rules and facts that produced it. This satisfies the NABLA provenance mandatory axiom and enables auditing of all reasoning chains. Conclusions from Prolog pass through [Trinity Gate](@/glossary/trinity-gate.md) Gate 2 (logical consistency) validation.
+
+## Performance
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Simple query | < 5ms | Single fact lookup |
+| Complex backtracking | 10-100ms | Multi-rule with unification |
+| Term translation | < 1ms | Elixir ↔ Prolog per term |
+| Knowledge base load | < 100ms | Per domain .pl file |
+| Hot reload | < 50ms | Rule replacement without restart |
+| Max concurrent queries | Pool size (4 default) | One query per worker |
+
+## Related Resources
 
 - [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Orchestrates inference workflows using Prolog as a reasoning backend
 - [Prismatic CER](@/apps/prismatic-cer.md) -- Stores rule evaluation results as compliance evidence
 - [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Renders Prolog explanation chains as human-readable reports
 - [Prismatic Labs](@/apps/prismatic-labs.md) -- Experimental rule sets prototyped before production deployment
-
-## Related Agents
-
-- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Validates that Prolog-derived conclusions meet evidentiary standards
-- [Elixir Architect](@/agents/elixir-architect.md) -- Reviews NIF bridge implementation for safety and OTP compliance
-- [CER Compliance Commander](@/agents/cer-compliance-commander.md) -- Ensures compliance rule sets cover all regulatory requirements
-
-## Related Capabilities
-
-- [Multi-Paradigm Problem Solving](@/capabilities/multi-paradigm-solving.md) -- Prolog as the logic programming paradigm in the multi-paradigm toolkit
-- [Trinity Gate](@/capabilities/trinity-gate.md) -- Prolog-derived conclusions validated through Gate 2 logical consistency
-- [Nabla Axioms](@/capabilities/nabla-axioms.md) -- Rule provenance tracking enforces the provenance mandatory axiom
+- [Multi-Paradigm Problem Solving](@/capabilities/multi-paradigm-solving.md) -- Prolog as the logic programming paradigm
+- [Trinity Gate](@/capabilities/trinity-gate.md) -- Prolog conclusions validated through Gate 2 logical consistency
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Rule provenance tracking enforces provenance mandatory axiom

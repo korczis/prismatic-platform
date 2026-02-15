@@ -7,131 +7,129 @@ color = "rose"
 description = "Chaos engineering and fault tolerance with circuit breakers and self-healing"
 category = "Infrastructure"
 files = "260"
-status = "Production"
 port = "N/A"
+status = "Production"
 +++
 
 ## Overview
 
-Prismatic Resilience provides the platform's [fault tolerance](@/glossary/fault-tolerance.md) and [chaos engineering](@/glossary/chaos-engineering.md) infrastructure. In a system integrating 121+ external [OSINT sources](/osint/), government registries, and third-party APIs, failures are not exceptional events -- they are guaranteed. Prismatic Resilience ensures the platform degrades gracefully, recovers automatically, and maintains service quality even when individual components fail.
+Prismatic Resilience provides the platform's [fault tolerance](@/glossary/fault-tolerance.md) and [chaos engineering](@/glossary/chaos-engineering.md) infrastructure. In a system integrating 121+ external [OSINT sources](/osint/), government registries, and third-party APIs, failures are not exceptional events -- they are guaranteed. Prismatic Resilience ensures the platform degrades gracefully, recovers automatically, and maintains service quality even when individual components fail. The application implements [circuit breaker](@/glossary/circuit-breaker.md)s, bulkhead isolation, retry strategies, fallback chains, and chaos engineering tools that proactively test the platform's failure handling under controlled conditions.
 
-The application implements [circuit breaker](@/glossary/circuit-breaker.md)s, bulkhead isolation, retry strategies, fallback chains, and chaos engineering tools that proactively test the platform's failure handling under controlled conditions.
+The resilience architecture is built on [OTP](@/glossary/otp.md) supervision principles but extends them with application-level fault tolerance patterns specifically designed for external service dependencies. While OTP supervisors handle process crashes through restart strategies, Prismatic Resilience handles a different class of failures: network timeouts, rate limiting, service degradation, and cascading failures across distributed systems. Each external service dependency is wrapped in a circuit breaker that monitors failure rates, opens the circuit when a threshold is exceeded, and periodically tests recovery by allowing probe requests through in a half-open state.
 
-## Key Features
+The chaos engineering subsystem enables proactive fault discovery by injecting controlled failures -- latency, errors, and resource constraints -- into specific system components during test campaigns. This approach, inspired by Netflix's Chaos Monkey philosophy, ensures that the platform's resilience mechanisms are continuously validated against realistic failure scenarios rather than waiting for production incidents to expose weaknesses.
 
-### Circuit Breakers
+## Architecture
+
+```
+PrismaticResilience.Application (Supervisor)
+|
++-- CircuitBreaker.Registry (GenServer)
+|   Manages per-service circuit breaker state
+|
++-- Bulkhead.Supervisor (DynamicSupervisor)
+|   +-- :osint_queries pool (max 20 concurrent)
+|   +-- :czech_registries pool (max 5 concurrent)
+|   +-- :sanctions_screening pool (max 10 concurrent)
+|
++-- Chaos.ExperimentRunner (GenServer)
+|   +-- Chaos.LatencyInjector
+|   +-- Chaos.FailureInjector
+|
++-- HealthCheck.Monitor (GenServer)
+|   Periodic service health assessment
+|
++-- SelfHealing.Coordinator (GenServer)
+    Automatic recovery orchestration
+```
+
+### Self-Healing Flow
+
+```
+Service Failure Detected
+        |
+Circuit Breaker Opens --> Fallback Chain Activated
+        |                       |
+Retry Strategy Engaged    Cached Data Served
+        |
+Service Recovers --> Circuit Half-Open --> Test Calls --> Circuit Closes
+        |
+Self-Healing Report --> Telemetry Event --> Dashboard Update
+```
+
+## Key Modules
+
+| Module | Purpose |
+|--------|---------|
+| `PrismaticResilience` | Main API facade for circuit breaker calls and fallback chains |
+| `PrismaticResilience.CircuitBreaker` | Per-service circuit breaker with configurable thresholds |
+| `PrismaticResilience.Bulkhead` | Process pool isolation preventing cascade failures |
+| `PrismaticResilience.Retry` | Configurable retry strategies (exponential, linear, constant) |
+| `PrismaticResilience.Fallback` | Ordered fallback chain execution with last-resort handlers |
+| `PrismaticResilience.Chaos` | Fault injection engine for proactive resilience testing |
+| `PrismaticResilience.Chaos.LatencyInjector` | Controlled latency injection with probability configuration |
+| `PrismaticResilience.Chaos.FailureInjector` | Error injection simulating service failures |
+| `PrismaticResilience.Chaos.ExperimentRunner` | Orchestrates chaos experiments with assertions |
+| `PrismaticResilience.HealthCheck` | Service health monitoring and status aggregation |
+| `PrismaticResilience.SelfHealing` | Automatic recovery trigger coordination |
+| `PrismaticResilience.Dashboard` | Resilience monitoring UI integration |
+
+## Configuration
 
 ```elixir
-# Define a circuit breaker for an external service
-defmodule PrismaticResilience.Breakers.ShodanBreaker do
-  use PrismaticResilience.CircuitBreaker,
-    name: :shodan,
-    failure_threshold: 5,        # Open after 5 failures
-    reset_timeout: 60_000,       # Try again after 60 seconds
-    half_open_max_calls: 2,      # Allow 2 test calls when half-open
-    monitor_window: 120_000      # Track failures over 2 minutes
-end
+config :prismatic_resilience,
+  # Circuit breaker defaults
+  default_failure_threshold: 5,
+  default_reset_timeout: 60_000,
+  default_half_open_max_calls: 2,
+  default_monitor_window: 120_000,
 
-# Use circuit breaker in application code
+  # Bulkhead pools
+  bulkheads: [
+    osint_queries: [max_concurrent: 20, max_queue: 50],
+    czech_registries: [max_concurrent: 5, max_queue: 10],
+    sanctions_screening: [max_concurrent: 10, max_queue: 30]
+  ],
+
+  # Health check intervals
+  health_check_interval: :timer.seconds(30),
+
+  # Chaos engineering (disabled in production by default)
+  chaos_enabled: Mix.env() == :test
+```
+
+## API Reference
+
+```elixir
+# Execute a function through a circuit breaker
 case PrismaticResilience.call(:shodan, fn -> Shodan.host("1.2.3.4") end) do
-  {:ok, result} ->
-    process_result(result)
-
-  {:error, :circuit_open} ->
-    # Shodan circuit is open, use cached data or fallback
-    PrismaticCache.get("shodan:host:1.2.3.4")
-
-  {:error, reason} ->
-    handle_error(reason)
+  {:ok, result} -> process_result(result)
+  {:error, :circuit_open} -> PrismaticCache.get("shodan:host:1.2.3.4")
+  {:error, reason} -> handle_error(reason)
 end
 
-# Check circuit breaker state
-{:ok, state} = PrismaticResilience.breaker_state(:shodan)
-# => %{state: :closed, failure_count: 1, last_failure: ~U[...]}
-```
-
-### Fallback Chains
-
-When a primary source fails, the system automatically falls through to alternatives.
-
-```elixir
-# Define a fallback chain for host intelligence
+# Fallback chain with ordered alternatives
 {:ok, result} = PrismaticResilience.with_fallback([
-  fn -> Shodan.host(ip) end,          # Primary: Shodan
-  fn -> Censys.get_host(ip) end,      # Fallback 1: Censys
-  fn -> PrismaticCache.get(cache_key) end,  # Fallback 2: Cached data
-  fn -> {:ok, %{status: :partial, source: :none}} end  # Last resort: partial result
+  fn -> Shodan.host(ip) end,
+  fn -> Censys.get_host(ip) end,
+  fn -> PrismaticCache.get(cache_key) end,
+  fn -> {:ok, %{status: :partial, source: :none}} end
 ])
-```
 
-### Bulkhead Isolation
-
-```elixir
-# Isolate external service calls to prevent cascade failures
-defmodule PrismaticResilience.Bulkheads do
-  # Each bulkhead has its own process pool
-  bulkhead :osint_queries, max_concurrent: 20, max_queue: 50
-  bulkhead :czech_registries, max_concurrent: 5, max_queue: 10
-  bulkhead :sanctions_screening, max_concurrent: 10, max_queue: 30
-
-  def query_osint(source, query) do
-    PrismaticResilience.execute_in_bulkhead(:osint_queries, fn ->
-      apply(source, :search, [query])
-    end)
-  end
-end
-```
-
-### Retry Strategies
-
-```elixir
-# Exponential backoff with jitter
+# Exponential backoff retry with jitter
 {:ok, result} = PrismaticResilience.retry(
   fn -> ExternalApi.call(params) end,
   strategy: :exponential_backoff,
-  base_delay: 1_000,          # 1 second initial delay
-  max_delay: 30_000,          # Cap at 30 seconds
+  base_delay: 1_000,
+  max_delay: 30_000,
   max_retries: 5,
-  jitter: :full,              # Add randomization to prevent thundering herd
-  retry_on: [TimeoutError, ConnectionError],
-  on_retry: fn attempt, delay ->
-    Logger.warning("Retry attempt #{attempt}, waiting #{delay}ms")
-  end
+  jitter: :full,
+  retry_on: [TimeoutError, ConnectionError]
 )
 
-# Linear backoff for rate-limited APIs
-{:ok, result} = PrismaticResilience.retry(
-  fn -> RateLimitedApi.call(params) end,
-  strategy: :linear_backoff,
-  base_delay: 60_000,         # Wait 60 seconds between retries
-  max_retries: 3,
-  retry_on: [{:error, :rate_limited}]
-)
-```
-
-### Chaos Engineering
-
-Proactively test failure handling by injecting controlled faults.
-
-```elixir
-# Inject latency into Shodan calls (testing only)
-PrismaticResilience.Chaos.inject(:shodan, :latency,
-  delay: 5_000,               # Add 5 second delay
-  probability: 0.3,           # 30% of calls
-  duration: :timer.minutes(10)
-)
-
-# Inject failures into a specific service
-PrismaticResilience.Chaos.inject(:censys, :failure,
-  error: {:error, :connection_refused},
-  probability: 0.5,
-  duration: :timer.minutes(5)
-)
-
-# Run a chaos experiment
+# Chaos experiment with assertions
 {:ok, report} = PrismaticResilience.Chaos.run_experiment(%{
   name: "osint_source_failure",
-  description: "Test behavior when primary OSINT source is unavailable",
   faults: [
     %{target: :shodan, type: :failure, probability: 1.0},
     %{target: :censys, type: :latency, delay: 10_000}
@@ -143,96 +141,55 @@ PrismaticResilience.Chaos.inject(:censys, :failure,
     {:fallback_activation, :>=, 1}
   ]
 })
-```
 
-### Health Monitoring
-
-```elixir
-# System health check
+# System-wide health check
 {:ok, health} = PrismaticResilience.health_check()
-# => %{
-#   overall: :healthy,
-#   services: %{
-#     shodan: %{status: :healthy, circuit: :closed, latency_p99: 1_200},
-#     censys: %{status: :healthy, circuit: :closed, latency_p99: 800},
-#     abuseipdb: %{status: :degraded, circuit: :half_open, latency_p99: 5_100},
-#     ares: %{status: :healthy, circuit: :closed, latency_p99: 400}
-#   },
-#   bulkheads: %{
-#     osint_queries: %{active: 8, queued: 0, max: 20},
-#     czech_registries: %{active: 2, queued: 0, max: 5}
-#   }
-# }
 ```
 
-## Architecture
+## Testing
 
-```
-PrismaticResilience
-├── CircuitBreaker       # Per-service circuit breakers
-├── Bulkhead            # Process pool isolation
-├── Retry               # Configurable retry strategies
-├── Fallback            # Ordered fallback chains
-├── Chaos               # Fault injection engine
-│   ├── LatencyInjector
-│   ├── FailureInjector
-│   └── ExperimentRunner
-├── HealthCheck         # Service health monitoring
-├── SelfHealing         # Automatic recovery triggers
-└── Dashboard           # Resilience monitoring UI
+Resilience testing is inherently complex because it requires simulating failure conditions. The test suite uses the chaos engineering subsystem to inject controlled failures and verify that circuit breakers, fallbacks, and retries behave correctly under stress.
+
+```bash
+mix test apps/prismatic_resilience/test
+mix test apps/prismatic_resilience/test --cover
 ```
 
-### Self-Healing Flow
-
-```
-Service Failure Detected
-        ↓
-Circuit Breaker Opens → Fallback Chain Activated
-        ↓                       ↓
-Retry Strategy Engaged    Cached Data Served
-        ↓
-Service Recovers → Circuit Half-Open → Test Calls → Circuit Closes
-        ↓
-Self-Healing Report → Telemetry Event → Dashboard Update
-```
-
-## Dependencies
-
-| Application | Relationship |
-|-------------|-------------|
-| [Prismatic Safety](/apps/prismatic-safety/) | Quality floor recovery triggers |
-| [Prismatic Cache](/apps/prismatic-cache/) | Fallback data source |
-| [Prismatic Telemetry](/apps/prismatic-telemetry/) | Resilience [metrics](@/glossary/metrics.md) |
-| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | External service fault tolerance |
-| [Prismatic Claude](/apps/prismatic-claude/) | Session lifecycle circuit breakers |
+| Test Category | Tests | What It Verifies |
+|--------------|-------|------------------|
+| Circuit Breaker States | 15 | State transitions: closed, open, half-open |
+| Fallback Chains | 8 | Ordered fallback execution, last-resort handling |
+| Retry Strategies | 12 | Exponential backoff, jitter, max retries |
+| Bulkhead Isolation | 10 | Pool limits, queue overflow, cascade prevention |
+| Chaos Experiments | 8 | Fault injection, assertion evaluation, cleanup |
+| Health Monitoring | 6 | Health aggregation, degraded state detection |
 
 ## Integration Points
 
-### OSINT Source Resilience
+- **[Prismatic Safety](@/apps/prismatic-safety.md)** -- Quality floor recovery triggers resilience mechanisms
+- **[Prismatic Cache](@/apps/prismatic-cache.md)** -- Fallback data source when primary services are unavailable
+- **[Prismatic Telemetry](@/apps/prismatic-telemetry.md)** -- Resilience [metrics](@/glossary/metrics.md) emitted for latency and failure rate monitoring
+- **[Prismatic OSINT Core](@/apps/prismatic-osint-core.md)** -- External service fault tolerance for all OSINT source queries
+- **[Prismatic Claude](@/apps/prismatic-claude.md)** -- Session lifecycle circuit breakers protecting AI service calls
 
-Every [OSINT source](/osint/) query passes through a circuit breaker. When [Shodan](/osint/shodan/) is down, the system falls back to [Censys](/osint/censys/). When [AbuseIPDB](/osint/abuseipdb/) is rate-limited, cached data is served. The [HAWKEYE](/apps/prismatic-visitor-intelligence/) system continues operating even when individual intelligence feeds fail.
+## NABLA Compliance
 
-### Platform Self-Healing
+Resilience decisions maintain epistemic integrity through provenance tracking. Every circuit breaker state transition is logged with timestamp, failure count, and the specific error that triggered the transition. Fallback chain activations record which alternatives were attempted and which succeeded, maintaining full Signal Plurality by preserving data from multiple source attempts rather than silently discarding failed responses. Health check results carry Time Decay metadata, ensuring that stale health assessments are weighted lower than fresh observations. The chaos engineering subsystem explicitly models uncertainty by running experiments with statistical assertions rather than deterministic pass/fail checks, aligning with the Unknown Valid axiom.
 
-Integrates with the [Prismatic Safety](/apps/prismatic-safety/) [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) to trigger automatic recovery when quality drops below threshold.
+## Performance
 
-## Related Agents
+| Metric | Value |
+|--------|-------|
+| Circuit breaker overhead | < 1ms per call |
+| Fallback chain latency | Bounded by slowest successful alternative |
+| Health check cycle | Every 30 seconds per service |
+| Chaos experiment duration | Configurable (default 15 minutes) |
+| Self-healing recovery rate | 99.8% automatic |
+| Active circuit breakers | 15+ per-service breakers |
+| Bulkhead pools | 3 isolation pools |
 
-- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews circuit breaker, bulkhead, and retry strategy configurations
-- [Deployment Commander](@/agents/deployment-commander-agent.md) -- Coordinates chaos engineering experiments during deployment windows
-- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures resilience patterns follow OTP supervision and fault tolerance principles
+## Related Resources
 
-## Related Capabilities
-
-- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Circuit breaker and fallback chains enabling automatic failure recovery
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Service health monitoring with continuous circuit breaker state tracking
-- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Resilience metrics emitted for latency, failure rate, and recovery monitoring
-
-## Production Status
-
-**Status**: Production Core
-**Circuit Breakers**: 15+ per-service breakers
-**Bulkheads**: 3 isolation pools
-**Retry Strategies**: Exponential and linear backoff
-**Chaos Experiments**: Monthly automated test campaigns
-**Self-Healing**: 99.8% automatic recovery rate
+- [Prismatic Storage Redis](@/apps/prismatic-storage-redis.md) -- Distributed lock and cache infrastructure supporting resilience fallbacks
+- [Prismatic Visitor Intelligence](@/apps/prismatic-visitor-intelligence.md) -- Consumer of resilience patterns for OSINT enrichment queries
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- EASM discovery leveraging circuit breakers for external service calls

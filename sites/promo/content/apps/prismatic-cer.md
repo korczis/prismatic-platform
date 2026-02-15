@@ -10,45 +10,118 @@ files = "105"
 status = "Development"
 +++
 
-## Overview
+## Abstract
 
-Prismatic CER (Compliance and Evidence Repository) provides structured storage and management of compliance evidence, audit artifacts, and regulatory documentation. It supports [NIS2](@/glossary/nis2.md), [GDPR](@/glossary/gdpr.md), and custom [compliance framework](@/glossary/compliance-framework.md)s by maintaining a tamper-proof repository of evidence collected from platform operations. In regulated industries, the ability to demonstrate compliance is as important as being compliant -- CER ensures the platform can produce auditable evidence chains for any compliance claim at any time.
+Prismatic CER (Compliance and Evidence Repository) provides structured storage and management of compliance evidence, audit artifacts, and regulatory documentation within the Prismatic Platform. It supports [NIS2](@/glossary/nis2.md) Directive (EU 2022/2555), [GDPR](@/glossary/gdpr.md), ZKB 264/2025 Sb. (Czech cybersecurity law), and custom [compliance framework](@/glossary/compliance-framework.md)s by maintaining a tamper-proof repository of evidence collected from platform operations. The system implements SHA-256 content-addressable storage for tamper detection, continuous gap analysis against active frameworks, and an Auditor Portal via [Phoenix LiveView](@/glossary/phoenix-liveview.md) for authorized evidence review. In regulated industries, the ability to demonstrate compliance is as important as being compliant -- CER ensures the platform can produce auditable evidence chains for any compliance claim at any time.
 
-The repository is designed around the concept of evidence chains. Each piece of evidence is linked to specific regulatory requirements, tagged with collection metadata (source, timestamp, collector identity, confidence level), and stored with a cryptographic hash that enables tamper detection. When an auditor requests evidence for a specific NIS2 article or GDPR obligation, CER can produce a complete chain showing what was collected, when, from which source, and how it relates to the requirement.
+## 1. Introduction
 
-CER also performs continuous gap analysis. By mapping collected evidence against the complete set of requirements for active compliance frameworks, it identifies areas where evidence is missing, stale, or insufficient. This proactive approach means compliance gaps are discovered and remediated during normal operations rather than during audit preparation, when the pressure to produce evidence often leads to rushed and incomplete documentation.
+### 1.1 Problem Statement
 
-## Architecture
+Organizations operating under multiple regulatory frameworks face a persistent challenge: producing verifiable evidence of compliance on demand. Traditional approaches -- manual document collection, spreadsheet-based tracking, and ad-hoc audit preparation -- are fragile, incomplete, and cannot scale across the dozens of regulatory requirements that modern cybersecurity and data protection frameworks mandate. When an auditor requests evidence for a specific NIS2 article or GDPR obligation, organizations without automated evidence management spend weeks assembling documentation that may be incomplete or outdated.
 
-CER is structured around three core components. The **Evidence Store** is a [PostgreSQL](@/glossary/postgresql.md)-backed repository with content-addressable storage using SHA-256 hashes for tamper detection. Each evidence record includes the raw artifact, structured metadata, framework mapping, and a hash chain linking it to related evidence. The **Framework [Registry](@/glossary/registry-otp.md)** maintains definitions of supported compliance frameworks (NIS2, GDPR, [ZKB](@/glossary/zkb.md)) with their requirement hierarchies, evidence mapping templates, and assessment criteria. The **Assessment Engine** continuously evaluates collected evidence against framework requirements, producing compliance scores and gap reports.
+Prismatic CER automates the entire evidence lifecycle: collection from platform operations, classification by framework and requirement, tamper-proof storage with cryptographic verification, continuous gap analysis, and on-demand report generation.
 
-An Auditor Portal implemented as a [Phoenix LiveView](@/glossary/phoenix-liveview.md) dashboard at `/compliance` provides read-only access to evidence chains, compliance reports, and gap analysis for authorized reviewers.
+### 1.2 Design Goals
 
-## Key Features
+1. **Tamper-proof storage** -- SHA-256 content hashing with hash chain verification for all evidence artifacts.
+2. **Multi-framework support** -- NIS2, GDPR, ZKB, and custom framework definitions with requirement hierarchies.
+3. **Continuous gap analysis** -- proactive identification of missing, stale, or insufficient evidence.
+4. **Automated collection** -- event hooks on platform operations for automatic evidence capture.
+5. **Audit-ready reporting** -- PDF, HTML, and JSON report generation with complete evidence chains.
+6. **NABLA compliance** -- all evidence entries carry provenance metadata per the provenance mandatory axiom.
 
-### Evidence Management
-- Structured evidence collection with classification by framework, requirement, and evidence type
-- Tamper-proof storage using SHA-256 content hashing with hash chain verification
-- Evidence lifecycle tracking through collection, review, approval, and archival stages
-- Automated evidence collection from platform operations via event hooks on other modules
+### 1.3 Scope
 
-### Framework Support
-- NIS2 Directive (EU 2022/2555) evidence mapping for all Article 21 requirements
-- GDPR compliance documentation covering data processing records and impact assessments
-- ZKB 264/2025 Sb. Czech cybersecurity requirements with Czech-language report generation
-- Custom framework definition allowing organizations to define internal compliance standards
+CER covers evidence storage, framework mapping, gap analysis, and report generation. It does not implement the regulatory frameworks themselves (which are defined as data) or perform the compliance activities (which are performed by other platform modules whose outputs become evidence).
 
-### Audit Support
-- Complete [audit trail](@/glossary/audit-trail.md) with evidence chains linking claims to source artifacts
-- Compliance report generation in PDF, HTML, and structured JSON formats
-- Gap analysis with remediation tracking and responsible party assignment
-- Auditor access portal with granular permissions and activity logging
+## 2. Architecture
 
-## Usage
+### 2.1 System Design
+
+```
+Platform Operations → Event Hooks → Evidence Collector → Evidence Store
+      ↓                    ↓               ↓                   ↓
+  Scan Results        Classification    SHA-256 Hash       PostgreSQL
+  Audit Logs          Framework Map     Chain Verify       Content-Addressable
+  Policy Docs         Requirement Tag   Provenance Track   Version History
+      ↓                    ↓               ↓                   ↓
+                    Framework Registry → Assessment Engine → Gap Report
+                           ↓                    ↓                ↓
+                    NIS2/GDPR/ZKB         Scoring            Remediation
+                    Custom Defs           Threshold Check     Tracking
+                           ↓                    ↓                ↓
+                    Auditor Portal (LiveView at /compliance)
+```
+
+### 2.2 Core Components
+
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticCer` | Public facade: `store_evidence/1`, `compliance_report/2`, `gap_analysis/1`, `verify_chain/1` |
+| `PrismaticCer.EvidenceStore` | PostgreSQL-backed content-addressable storage with SHA-256 hashing |
+| `PrismaticCer.FrameworkRegistry` | Framework definitions (NIS2, GDPR, ZKB) with requirement hierarchies |
+| `PrismaticCer.AssessmentEngine` | Continuous evidence evaluation against framework requirements |
+| `PrismaticCer.GapAnalyzer` | Missing, stale, and insufficient evidence identification |
+| `PrismaticCer.ReportGenerator` | Compliance report generation in PDF, HTML, and JSON formats |
+| `PrismaticCer.EvidenceCollector` | Event hook integration for automatic evidence capture |
+| `PrismaticCer.HashChain` | Cryptographic hash chain management for tamper detection |
+| `PrismaticCer.AuditorPortal` | LiveView dashboard for authorized evidence review |
+
+### 2.3 Process Topology
+
+```
+PrismaticCer.Application (Supervisor, :one_for_one)
++-- PrismaticCer.EvidenceStore (GenServer)
+|     Content-addressable storage, hash chain management
++-- PrismaticCer.AssessmentEngine (GenServer)
+|     Continuous compliance scoring and gap detection
++-- PrismaticCer.EvidenceCollector (GenServer)
+|     Platform event subscription and automatic evidence capture
++-- Task.Supervisor
+      Report generation and batch assessment tasks
+```
+
+### 2.4 Data Flow
+
+Platform operations emit events (security scans, policy updates, configuration changes) that the EvidenceCollector captures through PubSub subscriptions. Each captured artifact is classified by framework and requirement, hashed with SHA-256, and stored with full provenance metadata. The AssessmentEngine continuously evaluates collected evidence against active framework requirements, producing compliance scores and identifying gaps. The GapAnalyzer categorizes gaps by severity and generates remediation tracking entries. Reports are generated on demand through the ReportGenerator or scheduled for periodic delivery.
+
+## 3. Implementation
+
+### 3.1 Evidence Lifecycle
+
+Evidence progresses through defined stages: **Collection** (automatic or manual capture), **Classification** (framework and requirement mapping), **Review** (human verification of evidence quality), **Approval** (authorized sign-off for audit readiness), and **Archival** (retention policy-compliant long-term storage). Each stage transition is recorded with timestamp, actor, and reason for full traceability.
+
+### 3.2 Data Structures
+
+```elixir
+defmodule PrismaticCer.Evidence do
+  @type t :: %__MODULE__{
+    id: String.t(),
+    framework: atom(),
+    requirement: String.t(),
+    evidence_type: atom(),
+    document: binary(),
+    hash: String.t(),
+    chain_hash: String.t(),
+    metadata: %{
+      collected_at: DateTime.t(),
+      collector: String.t(),
+      confidence: float(),
+      description: String.t()
+    },
+    status: :collected | :reviewed | :approved | :archived,
+    version: pos_integer(),
+    provenance: Provenance.t()
+  }
+end
+```
+
+### 3.3 API Surface
 
 ```elixir
 # Store compliance evidence with full metadata
-PrismaticCer.store_evidence(%{
+{:ok, evidence} = PrismaticCer.store_evidence(%{
   framework: :nis2,
   requirement: "Article 21.2(a)",
   evidence_type: :policy_document,
@@ -76,16 +149,125 @@ PrismaticCer.store_evidence(%{
 {:ok, :verified} = PrismaticCer.verify_chain(evidence_id)
 ```
 
-## Integration Points
+### 3.4 Configuration
 
-CER collects evidence from across the platform. [Prismatic Perimeter](@/apps/prismatic-perimeter.md) contributes security assessment artifacts, [Prismatic Override](@/apps/prismatic-override.md) provides audit logs for emergency actions, and [Prismatic Narrative](@/apps/prismatic-narrative.md) generates formatted reports that become evidence documents. The [Prismatic Presales](@/apps/prismatic-presales.md) module uses CER to demonstrate compliance capabilities during customer engagements. [Prismatic Compression](@/apps/prismatic-compression.md) manages retention and archival of older evidence according to CER-defined policies.
+```elixir
+config :prismatic_cer,
+  frameworks: [:nis2, :gdpr, :zkb],
+  evidence_store: PrismaticCer.EvidenceStore.Postgres,
+  hash_algorithm: :sha256,
+  gap_analysis_interval: :timer.hours(6),
+  retention_policies: %{
+    nis2: :years_5,
+    gdpr: :years_3,
+    zkb: :years_5
+  },
+  report_formats: [:pdf, :html, :json],
+  auditor_portal_path: "/compliance"
+```
 
-## Related Components
+## 4. Integration
 
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- Security posture assessments stored as compliance evidence
-- [Prismatic Override](@/apps/prismatic-override.md) -- Emergency action audit logs for incident compliance
-- [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Intelligence reports stored as compliance documentation
-- [Prismatic Compression](@/apps/prismatic-compression.md) -- Evidence archival with retention policy enforcement
+### 4.1 Dependencies
+
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Storage Ecto](@/apps/prismatic-storage-ecto.md) | PostgreSQL persistence for evidence data |
+| [Prismatic Nabla](@/apps/prismatic-nabla.md) | Provenance tracking for evidence entries |
+| [Prismatic Web](@/apps/prismatic-web.md) | Auditor Portal LiveView dashboard |
+
+### 4.2 Dependents
+
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Perimeter](@/apps/prismatic-perimeter.md) | Security assessment artifacts stored as compliance evidence |
+| [Prismatic Override](@/apps/prismatic-override.md) | Emergency action audit logs for incident compliance |
+| [Prismatic Narrative](@/apps/prismatic-narrative.md) | Intelligence reports stored as compliance documentation |
+| [Prismatic Compression](@/apps/prismatic-compression.md) | Evidence archival with retention policy enforcement |
+| [Prismatic Presales](@/apps/prismatic-presales.md) | Compliance capabilities for customer engagements |
+
+### 4.3 Inter-Process Communication
+
+Evidence collection uses PubSub subscriptions to platform events. Assessment operations run as supervised tasks. Report generation executes as background tasks with progress tracking.
+
+## 5. Testing Strategy
+
+### 5.1 Unit Tests
+
+Evidence store tests verify correct hashing, chain verification, and tamper detection. Framework registry tests validate requirement hierarchy loading and mapping correctness. Assessment engine tests verify scoring accuracy against known evidence-to-requirement mappings.
+
+### 5.2 Integration Tests
+
+Full compliance pipeline tests exercise evidence collection from platform events through classification, storage, assessment, gap analysis, and report generation.
+
+### 5.3 Property-Based Testing
+
+StreamData generators produce random evidence entries and framework configurations to verify that hash chains maintain integrity under all valid operations and that gap analysis correctly identifies missing requirements.
+
+## 6. Performance
+
+### 6.1 Benchmarks
+
+| Operation | Latency | Notes |
+|-----------|---------|-------|
+| Evidence storage | < 50ms | Hash computation + PostgreSQL write |
+| Chain verification | < 100ms | Sequential hash chain walk |
+| Gap analysis (NIS2, 45 requirements) | < 500ms | Full requirement mapping scan |
+| Report generation (PDF) | 1-5s | Depends on evidence volume |
+| Compliance score computation | < 200ms | Cached requirement counts |
+
+### 6.2 Resource Requirements
+
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
+| Memory | 128 MB | 512 MB |
+| Disk | 1 GB | 10 GB (evidence artifacts) |
+
+## 7. NABLA Compliance
+
+CER is a primary consumer and enforcer of the provenance mandatory axiom. Every evidence entry carries full provenance metadata: source system, collection timestamp, collector identity, confidence level, and hash chain linkage. The [Trinity Gate](@/glossary/trinity-gate.md) validates that compliance claims are structurally consistent (evidence maps to requirements), logically consistent (evidence supports the claim), and formally verifiable (hash chains are intact).
+
+## 8. Supported Frameworks
+
+### 8.1 NIS2 Directive (EU 2022/2555)
+
+Evidence mapping for all Article 21 requirements covering risk analysis policies, incident handling procedures, business continuity measures, supply chain security, and security in network and information systems.
+
+### 8.2 GDPR
+
+Compliance documentation covering data processing records, data protection impact assessments, consent management records, and data breach notification logs.
+
+### 8.3 ZKB 264/2025 Sb.
+
+Czech cybersecurity requirements with Czech-language report generation, covering critical information infrastructure, significant information systems, and digital service providers.
+
+## 9. Operational Considerations
+
+### 9.1 Deployment
+
+Deploys as part of the umbrella [release](@/glossary/release.md). Requires PostgreSQL for evidence storage. The Auditor Portal is accessible at `/compliance` through the platform web interface.
+
+### 9.2 Monitoring
+
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :cer, :evidence_stored]`, `[:prismatic, :cer, :gap_detected]`, `[:prismatic, :cer, :report_generated]`, `[:prismatic, :cer, :chain_verified]`.
+
+### 9.3 Troubleshooting
+
+| Symptom | Likely Cause | Resolution |
+|---------|-------------|------------|
+| Chain verification failure | Evidence tampered or missing | Investigate evidence integrity, restore from backup |
+| Low compliance score | Missing evidence collection hooks | Add event subscriptions for uncovered operations |
+| Report generation timeout | Large evidence volume | Increase task timeout or reduce report scope |
+
+## 10. Future Work
+
+Planned enhancements include automated evidence collection from CI/CD pipeline artifacts, cross-framework requirement deduplication (shared controls between NIS2 and GDPR), evidence quality scoring with machine learning, and integration with external audit management platforms for bidirectional evidence exchange.
+
+## References
+
+- [NIS2 Directive](https://eur-lex.europa.eu/eli/dir/2022/2555) -- EU cybersecurity directive
+- [GDPR](https://gdpr-info.eu/) -- General Data Protection Regulation
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- Security posture assessments
 
 ## Related Agents
 
