@@ -72,6 +72,32 @@ COPY apps/prismatic_web/lib apps/prismatic_web/lib
 RUN cd apps/prismatic_web/assets && npm run deploy
 
 # =============================================================================
+# STAGE 2b: Build Promo Site (Zola + TailwindCSS)
+# =============================================================================
+FROM node:20-bookworm-slim AS promo
+
+WORKDIR /app
+
+# Install Zola
+RUN apt-get update -y && apt-get install -y curl && \
+    curl -sL https://github.com/getzola/zola/releases/download/v0.19.2/zola-v0.19.2-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy promo site source
+COPY sites/promo ./sites/promo
+
+# Install TailwindCSS dependencies and build CSS
+RUN --mount=type=cache,id=npm-promo-cache,sharing=locked,target=/root/.npm \
+    cd sites/promo && npm ci --no-audit --no-fund
+
+RUN cd sites/promo && \
+    npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
+
+# Build promo site with /promo base path for Fly.dev serving
+RUN cd sites/promo && \
+    zola build --base-url https://prismatic-prod.fly.dev/promo --output-dir /app/promo-output
+
+# =============================================================================
 # STAGE 3: Compile + Release (single stage with _build cache)
 # =============================================================================
 # Merging compile + release into one stage with persistent _build cache
@@ -86,6 +112,9 @@ RUN rm -rf apps/prismatic_property_intelligence
 
 # Copy compiled assets from assets stage
 COPY --from=assets /app/apps/prismatic_web/priv/static apps/prismatic_web/priv/static
+
+# Copy promo site into priv/static/promo for PromoSite plug
+COPY --from=promo /app/promo-output apps/prismatic_web/priv/static/promo
 
 # Compile deps + app + digest + release in single RUN with cached _build
 # _build cache persists between Docker builds -> deps stay compiled
@@ -137,6 +166,9 @@ WORKDIR /app
 
 # Copy release from builder (was copied out of cache mount)
 COPY --from=builder --chown=prismatic:prismatic /app/_release ./
+
+# Copy AIAD agent definitions for runtime agent registry
+COPY --from=builder --chown=prismatic:prismatic /app/.aiad ./.aiad
 
 RUN mkdir -p /app/data /app/tmp /app/log && \
     chown -R prismatic:prismatic /app

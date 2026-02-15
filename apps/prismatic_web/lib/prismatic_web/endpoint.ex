@@ -101,6 +101,9 @@ defmodule PrismaticWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  # Promo site - serves Zola-built static site at /promo/
+  plug PrismaticWeb.Plugs.PromoSite
+
   # Security headers
   plug PrismaticWeb.Plugs.SecurityHeaders
 
