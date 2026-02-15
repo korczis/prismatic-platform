@@ -190,8 +190,8 @@ The fourth stage evaluates overall quality health:
 | [/quality-hbfs](@/commands/quality-hbfs.md) | Peer | HBFS prioritization informs gate focus |
 | [/quality-enforce](@/commands/quality-enforce.md) | Peer | Enforcement policies drive gate thresholds |
 | [/regression-check](@/commands/regression-check.md) | Component | Regression checks are a gate stage 2 component |
-| [Pre-commit Hook](@/glossary/pre-commit.md) | Caller | Git pre-commit invokes `--pre-commit` mode |
-| [CI/CD Pipeline](@/glossary/cicd.md) | Caller | GitLab CI invokes `--ci` mode |
+| [Pre-commit Hook](@/glossary/pre-commit-hooks.md) | Caller | Git pre-commit invokes `--pre-commit` mode |
+| [CI/CD Pipeline](@/glossary/gitlab-ci.md) | Caller | GitLab CI invokes `--ci` mode |
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Gate execution metrics and trends |
 
 ## Best Practices

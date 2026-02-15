@@ -137,7 +137,7 @@ The ecosystem health score is a weighted composite of individual subsystem healt
 | [Quality Gates](@/glossary/quality-gates.md) | Quality metrics source | 13 quality domains with scores |
 | [Telemetry](@/glossary/telemetry.md) | Metrics aggregation | Runtime performance and health metrics |
 | [SEADF](@/glossary/seadf.md) | Evolution status | Self-evolution subsystem health |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Session tracking | Active session count and health |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Session tracking | Active session count and health |
 | [Git Trees](@/commands/git-trees.md) | Codebase metrics | File counts, LOC, recent changes |
 | OTP Supervision | Process health | Supervisor tree status and restart counts |
 

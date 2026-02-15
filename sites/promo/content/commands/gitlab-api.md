@@ -137,7 +137,7 @@ The command authenticates using the `GITLAB_TOKEN` environment variable, which s
 | [/gitlab-ci](@/commands/gitlab-ci.md) | Pipeline management | API provides pipeline control capabilities |
 | [/gitlab-enforce](@/commands/gitlab-enforce.md) | Compliance enforcement | API validates compliance requirements |
 | [/cicd-unified](@/commands/cicd-unified.md) | CI/CD operations | API backend for pipeline operations |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Issue tracking | Mandatory session-to-issue correlation |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Issue tracking | Mandatory session-to-issue correlation |
 | [Telemetry](@/glossary/telemetry.md) | API [metrics](@/glossary/metrics.md) | Request timing and error rates |
 | [AIAD Registry](@/glossary/aiad.md) | Command specification | API command configuration |
 

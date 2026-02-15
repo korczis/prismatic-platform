@@ -15,7 +15,7 @@ usage = "medium"
 
 **/git-forensics** is a production command in the **Intelligence** category of the Prismatic Platform that performs cynical, evidence-based analysis of git repository histories to distinguish genuine progress from mere activity, substantive changes from cosmetic churn, and real collaboration from performative workflow compliance. Where standard git analytics tools produce flattering dashboards of commit counts and contribution graphs, git forensics applies skeptical analysis to reveal what actually happened in a codebase's history.
 
-This command operates under the **L2+** authority level and is executed by the `git-forensics-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The forensics approach treats git history as an evidence corpus subject to the same rigorous analysis standards that the [NABLA](@/glossary/nabla.md) framework applies to all epistemic claims.
+This command operates under the **L2+** authority level and is executed by the `git-forensics-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The forensics approach treats git history as an evidence corpus subject to the same rigorous analysis standards that the [NABLA](@/glossary/nabla-infinity.md) framework applies to all epistemic claims.
 
 Git forensics serves multiple purposes within the Prismatic ecosystem. During M&A due diligence, it assesses the true health and development velocity of target codebases. During security investigations, it detects suspicious patterns such as credential commits, unauthorized changes, or systematic backdoor insertion. During development process improvement, it identifies workflow friction, knowledge silos, and quality regression patterns.
 
@@ -51,7 +51,7 @@ Git Repository -> History Extraction -> Statistical Analysis -> Pattern Detectio
 
 ### Forensic Evidence Model
 
-Every forensic finding is structured as an evidence-backed claim with provenance, following the platform's [NABLA](@/glossary/nabla.md) epistemic framework.
+Every forensic finding is structured as an evidence-backed claim with provenance, following the platform's [NABLA](@/glossary/nabla-infinity.md) epistemic framework.
 
 ```elixir
 %ForensicFinding{
@@ -144,7 +144,7 @@ Every forensic finding is structured as an evidence-backed claim with provenance
 | [Git Trees](@/commands/git-trees.md) | Optimized data extraction | ~100x faster repository access |
 | [/dx-brutalist-analysis](@/commands/dx-brutalist-analysis.md) | Complementary DX analysis | Developer experience insights |
 | [/investigate](@/commands/investigate.md) | Parent investigation suite | Forensics as investigation component |
-| [NABLA Framework](@/glossary/nabla.md) | Evidence model | All findings follow epistemic standards |
+| [NABLA Framework](@/glossary/nabla-infinity.md) | Evidence model | All findings follow epistemic standards |
 | [Quality Gates](@/glossary/quality-gates.md) | Quality trajectory | Historical quality metric correlation |
 | [Telemetry](@/glossary/telemetry.md) | Execution [metrics](@/glossary/metrics.md) | Analysis performance tracking |
 | [M&A Operations](@/commands/ma-analyze.md) | Due diligence input | Codebase health assessment for deals |
@@ -220,7 +220,7 @@ Build a comprehensive timeline of significant events in a repository's history.
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for comfortable illusions about codebase health. The forensic analysis reports exactly what the evidence shows, without diplomatic softening.
-- **NO DOUBTS**: Full investigation before conclusions. Every finding is backed by specific evidence with confidence scoring and source provenance per [NABLA](@/glossary/nabla.md) standards.
+- **NO DOUBTS**: Full investigation before conclusions. Every finding is backed by specific evidence with confidence scoring and source provenance per [NABLA](@/glossary/nabla-infinity.md) standards.
 
 ## Related Commands
 

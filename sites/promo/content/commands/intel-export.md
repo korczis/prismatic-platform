@@ -17,7 +17,7 @@ usage = "low"
 
 This command operates under the **L3** authority level and is executed by the `intelligence-export-coordinator` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The L3 authority level reflects the sensitivity of intelligence products and ensures that export operations are restricted to authorized operators with appropriate clearance.
 
-Intelligence packages differ from raw command output in several critical ways. They include executive summaries suitable for non-technical stakeholders, structured data sections optimized for LLM context windows, provenance metadata that traces every finding to its source, confidence assessments calibrated to the [NABLA](@/glossary/nabla.md) framework, and recommended follow-up actions based on the findings. The export format is deliberately designed to be self-contained so that the receiving analyst or LLM has all necessary context without needing access to the Prismatic Platform itself.
+Intelligence packages differ from raw command output in several critical ways. They include executive summaries suitable for non-technical stakeholders, structured data sections optimized for LLM context windows, provenance metadata that traces every finding to its source, confidence assessments calibrated to the [NABLA](@/glossary/nabla-infinity.md) framework, and recommended follow-up actions based on the findings. The export format is deliberately designed to be self-contained so that the receiving analyst or LLM has all necessary context without needing access to the Prismatic Platform itself.
 
 ## Architecture
 
@@ -131,7 +131,7 @@ Raw Intelligence -> Deduplicator -> Enricher -> Scorer -> Formatter -> Package B
 | [/investigate](@/commands/investigate.md) | Primary data source | Investigation results feed exports |
 | [/email-osint](@/commands/email-osint.md) | Email intel source | Email-specific findings included |
 | [/ghost-recon](@/commands/ghost-recon.md) | Passive intel source | Zero-footprint findings included |
-| [NABLA Framework](@/glossary/nabla.md) | Confidence calibration | Epistemic scoring and provenance |
+| [NABLA Framework](@/glossary/nabla-infinity.md) | Confidence calibration | Epistemic scoring and provenance |
 | [Quality Gates](@/glossary/quality-gates.md) | Export quality | Package completeness validation |
 | [Telemetry](@/glossary/telemetry.md) | Export [metrics](@/glossary/metrics.md) | Package size, generation time tracking |
 
@@ -200,7 +200,7 @@ Integrate intel export into automated intelligence workflows.
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Every export package includes completeness verification and section validation.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding in the export includes full provenance, confidence scoring, and source attribution per [NABLA](@/glossary/nabla.md) requirements.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding in the export includes full provenance, confidence scoring, and source attribution per [NABLA](@/glossary/nabla-infinity.md) requirements.
 
 ## Related Commands
 

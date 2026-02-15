@@ -17,281 +17,303 @@ capabilities = ["Tender Search", "Contract Award Tracking", "Bidder Analysis", "
 
 ## Overview
 
-Vestnik verejnych zakazek (Public Procurement Bulletin) is the official Czech public procurement portal operated by the Ministry for Regional Development. It publishes all public procurement notices required by Czech law (Act No. 134/2016 Sb. on Public Procurement) and EU procurement directives (2014/24/EU and 2014/25/EU), including tender announcements, qualification requirements, bid submissions, contract awards, and modifications. The portal also feeds into the EU TED (Tenders Electronic Daily) system for above-threshold procurements, creating a bidirectional flow of procurement intelligence between Czech and EU databases.
+Vestnik verejnych zakazek (VVZ -- Public Procurement Bulletin) is the official Czech public procurement portal operated by the Ministry for Regional Development under the legal framework of Act No. 134/2016 Sb. on Public Procurement. The portal serves as the mandatory publication venue for all public procurement notices required by Czech law and EU procurement directives, covering the complete lifecycle of public procurement from initial tender announcements through qualification requirements, bid submissions, evaluation decisions, contract awards, and post-award modifications.
 
-For [OSINT](@/glossary/osint.md) investigations, the procurement portal reveals competitive dynamics between bidders, pricing patterns, win rates of specific companies, and relationships between contracting authorities and their preferred suppliers. Public procurement in the Czech Republic represents approximately CZK 600-700 billion annually, making procurement data an essential intelligence source for understanding government-private sector financial relationships. The complete lifecycle from tender notice through contract award provides transparency into how public funds are allocated to private companies.
+For [OSINT](@/glossary/osint.md) analysts, the Czech public procurement portal represents one of the most intelligence-rich open data sources in the Czech Republic. Unlike most business intelligence sources that provide static snapshots of company profiles, procurement data reveals dynamic competitive interactions: which companies compete against each other, how they price their offerings, who wins and who loses, and how government agencies make purchasing decisions. This behavioral intelligence is invaluable for competitive analysis, due diligence, corruption detection, and market mapping.
 
-The portal is complemented by ISVZ (Informacni system o verejnych zakazkach), the Information System on Public Contracts, which maintains structured data on all procurement procedures. Together, these systems provide the most comprehensive view of Czech public procurement available, covering everything from small municipal purchases to major infrastructure projects worth billions of CZK.
+The portal publishes notices for all procurement procedures conducted by contracting authorities covered by the Public Procurement Act, including state agencies, municipalities, state-owned enterprises, and entities receiving public funding for specific projects. Above-threshold procurements are simultaneously published in the EU's Tenders Electronic Daily (TED) system, enabling cross-border procurement intelligence for above-threshold contracts. Below-threshold procurements are published only on the national portal, making it the exclusive source for a significant volume of Czech government purchasing activity.
 
-For OSINT analysts, the combination of procurement data with [Registr smluv](@/osint/registr-smluv.md) contract data creates a complete pipeline from procurement procedure through contract execution. This enables analysis of the full procurement lifecycle: how contracts are tendered, who competes, who wins, at what price, and what the resulting contracts contain.
+The procurement data ecosystem in the Czech Republic is further enriched by integration with the Registr smluv (Contract Registry), where resulting contracts above CZK 50,000 are published, and with CEDR (Central Register of Subsidies), where public funding connected to procurement is tracked. Together with analytical platforms like Hlidac statu, these interconnected registries enable comprehensive tracking of public money flows from budget allocation through procurement to contract execution.
 
 ## Data Sources and Coverage
 
-The portal covers all procurement procedures subject to Czech procurement law, with data available from multiple integration points.
+The VVZ portal aggregates procurement data from multiple sources and covers the full procurement lifecycle:
 
-| Data Category | Description | Completeness |
-|--------------|-------------|-------------|
-| **Tender Notices** | Public contract opportunities with specifications and deadlines | Complete (legally required) |
-| **Bidder Information** | Companies that submitted bids, their prices, and evaluation scores | Complete for awarded contracts |
-| **Contract Awards** | Winning bidder, final price, award criteria and scoring | Complete |
-| **Contracting Authority** | Issuing entity, contact details, procurement department | Complete |
-| **Contract Modifications** | Amendments, price changes, scope modifications | Complete (post-2016) |
-| **Cancellations** | Cancelled procedures with stated reasons | Complete |
-| **Qualification Requirements** | Technical, economic, and professional requirements | Complete |
-| **Evaluation Criteria** | Award criteria weightings and evaluation methodology | Complete |
-| **Subcontractor Declarations** | Declared subcontractors for awarded contracts | Where applicable |
+| Lifecycle Stage | Data Published | Intelligence Value |
+|----------------|---------------|-------------------|
+| **Tender Notice** | Procurement object, estimated value, deadlines, qualification criteria | Market opportunity identification, competitor awareness |
+| **Qualification Phase** | Required certifications, financial thresholds, experience requirements | Barrier analysis, eligible supplier mapping |
+| **Bid Submission** | Bidding companies, submitted prices, technical proposals (summary) | Competitive pricing intelligence, market participant identification |
+| **Evaluation** | Evaluation criteria scores, ranking, evaluation committee report | Evaluation methodology, competitive positioning |
+| **Contract Award** | Winner identification, award price, contract duration | Win/loss analysis, pricing benchmarks |
+| **Contract Modification** | Amendments, price changes, scope modifications, extensions | Contract execution patterns, scope creep indicators |
+| **Cancellation** | Cancellation notices with stated reasons | Procurement integrity indicators, market withdrawal |
 
-### Procurement Categories
+### Data Fields per Procurement Notice
 
-| Category | Description | Annual Volume |
-|----------|-------------|---------------|
-| **Supply Contracts** | Purchase of goods, materials, equipment | 15,000+ |
-| **Service Contracts** | Consultancy, IT services, maintenance, cleaning | 20,000+ |
-| **Works Contracts** | Construction, renovation, infrastructure | 10,000+ |
-| **Framework Agreements** | Multi-year agreements with periodic ordering | 5,000+ |
-| **Dynamic Purchasing Systems** | Electronic ordering systems for routine purchases | 2,000+ |
-| **Concession Contracts** | Service or works concessions | 500+ |
+| Category | Fields | Analytical Use |
+|----------|--------|---------------|
+| **Contracting Authority** | Name, ICO, address, contact person, procurement department | Client identification, relationship mapping |
+| **Procurement Object** | Title, CPV codes, description, estimated value, duration | Market segmentation, demand analysis |
+| **Procedure Type** | Open, restricted, negotiated, competitive dialogue, innovation partnership | Procurement transparency assessment |
+| **Qualification Requirements** | Financial capacity, technical capability, professional experience | Market access barriers, supplier qualification |
+| **Evaluation Criteria** | Price weight, quality criteria, scoring methodology | Procurement strategy intelligence |
+| **Bidders** | Company names, ICO numbers, submitted prices, evaluation scores | Competitive intelligence, pricing analysis |
+| **Award Decision** | Winner, contract price, award date, contract period | Market outcome intelligence |
+| **CPV Codes** | Common Procurement Vocabulary classification | Sector-specific procurement mapping |
 
-### Procurement Procedure Types
+## API Integration and Data Access
 
-| Procedure | Description | Threshold |
-|-----------|-------------|-----------|
-| **Open Procedure** | Any interested operator may submit a tender | Above-threshold |
-| **Restricted Procedure** | Two-stage: qualification then invitation to tender | Above-threshold |
-| **Negotiated Without Publication** | Direct negotiation with selected suppliers | Below-threshold or exceptions |
-| **Simplified Undercut** | Simplified procedure for below-threshold contracts | Below EU thresholds |
-| **Innovation Partnership** | R&D-focused procurement for novel solutions | Any value |
-| **Design Contest** | Competitive selection for creative/design work | Any value |
+The VVZ portal provides open data through XML feeds and structured data export services. Additional access is available through the Czech National Open Data Catalogue (data.gov.cz) and the ISVZ (Information System for Public Procurement).
 
-## API Integration
+```elixir
+defmodule Prismatic.Osint.VerejneZakazky do
+  @moduledoc """
+  Czech Public Procurement portal OSINT adapter.
 
-The portal provides structured data through XML feeds, open data exports, and the ISVZ data service. The Czech National Open Data Catalogue (data.gov.cz) provides machine-readable procurement datasets.
+  Provides structured access to public procurement data including
+  tenders, bids, contract awards, and procurement analytics. Implements
+  both XML feed parsing and structured data extraction.
+  """
 
-### Data Access Points
+  @base_url "https://www.vestnikverejnychzakazek.cz"
+  @opendata_url "https://data.gov.cz"
 
-| Access Point | Format | Description |
-|-------------|--------|-------------|
-| **Vestnik VZ Web** | HTML | Web search interface at vestnikverejnychzakazek.cz |
-| **ISVZ Open Data** | XML/JSON | Structured procurement data exports |
-| **data.gov.cz** | CSV/JSON | National Open Data Catalogue |
-| **TED/EU** | XML | EU Tenders Electronic Daily (above-threshold) |
-| **Profil zadavatele** | XML | Contracting authority procurement profiles |
+  @doc """
+  Search for procurement notices matching query criteria.
+  Supports full-text search and structured filtering.
+  """
+  @spec search(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def search(query, opts \\ []) do
+    cpv = Keyword.get(opts, :cpv, nil)
+    since = Keyword.get(opts, :since, Date.add(Date.utc_today(), -365))
+    status = Keyword.get(opts, :status, :all)
 
-### ISVZ Data Endpoints
+    with {:ok, results} <- execute_search(query, cpv: cpv, since: since, status: status),
+         parsed <- Enum.map(results, &parse_procurement_notice/1) do
+      {:ok, %{
+        query: query,
+        total: length(parsed),
+        notices: parsed,
+        source: :verejne_zakazky,
+        collected_at: DateTime.utc_now()
+      }}
+    end
+  end
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/isvz/search` | GET | Search procurement procedures |
-| `/isvz/detail/{id}` | GET | Get procedure details |
-| `/isvz/export` | GET | Bulk data export |
-| `/isvz/stats` | GET | Procurement statistics |
+  @doc """
+  Retrieve all procurement activity for a specific supplier (by ICO).
+  Returns bid history, win/loss record, and pricing patterns.
+  """
+  @spec by_supplier(keyword()) :: {:ok, map()} | {:error, term()}
+  def by_supplier(opts) do
+    ico = Keyword.fetch!(opts, :ico)
+    since = Keyword.get(opts, :since, ~D[2016-01-01])
+
+    with {:ok, bids} <- fetch_supplier_bids(ico, since),
+         {:ok, awards} <- fetch_supplier_awards(ico, since) do
+      {:ok, %{
+        ico: ico,
+        total_bids: length(bids),
+        total_wins: length(awards),
+        win_rate: safe_division(length(awards), length(bids)),
+        total_awarded_value: sum_values(awards),
+        average_award_value: average_value(awards),
+        contracting_authorities: extract_unique_authorities(bids ++ awards),
+        cpv_distribution: analyze_cpv_distribution(bids ++ awards),
+        pricing_patterns: analyze_pricing(bids),
+        source: :verejne_zakazky,
+        collected_at: DateTime.utc_now()
+      }}
+    end
+  end
+
+  @doc """
+  Retrieve procurement history for a specific contracting authority.
+  Returns tender patterns, supplier base, and spending analytics.
+  """
+  @spec by_authority(keyword()) :: {:ok, map()} | {:error, term()}
+  def by_authority(opts) do
+    ico = Keyword.fetch!(opts, :ico)
+    since = Keyword.get(opts, :since, ~D[2016-01-01])
+
+    with {:ok, tenders} <- fetch_authority_tenders(ico, since) do
+      {:ok, %{
+        authority_ico: ico,
+        total_tenders: length(tenders),
+        total_value: sum_estimated_values(tenders),
+        procedure_types: analyze_procedure_types(tenders),
+        top_suppliers: extract_top_suppliers(tenders),
+        cpv_profile: analyze_cpv_distribution(tenders),
+        cancellation_rate: calculate_cancellation_rate(tenders),
+        average_bidder_count: calculate_average_bidders(tenders),
+        source: :verejne_zakazky,
+        collected_at: DateTime.utc_now()
+      }}
+    end
+  end
+
+  @doc """
+  Analyze competitive dynamics between bidders in specific CPV sectors.
+  Returns head-to-head competition data and pricing comparisons.
+  """
+  @spec competitive_analysis(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def competitive_analysis(cpv_code, opts \\ []) do
+    since = Keyword.get(opts, :since, ~D[2020-01-01])
+
+    with {:ok, procurements} <- fetch_by_cpv(cpv_code, since) do
+      {:ok, %{
+        cpv_code: cpv_code,
+        total_procurements: length(procurements),
+        market_participants: extract_all_bidders(procurements),
+        win_rate_by_company: calculate_win_rates(procurements),
+        average_prices: calculate_average_prices(procurements),
+        competition_intensity: calculate_avg_bidder_count(procurements),
+        price_dispersion: calculate_price_variance(procurements),
+        source: :verejne_zakazky,
+        collected_at: DateTime.utc_now()
+      }}
+    end
+  end
+
+  defp safe_division(_numerator, 0), do: 0.0
+  defp safe_division(numerator, denominator), do: numerator / denominator
+end
+```
 
 ## Query Examples
 
-### curl Examples
-
-```bash
-# Search procurement notices (web scraping)
-curl "https://www.vestnikverejnychzakazek.cz/SearchForm/Search?query=IT+services"
-
-# Download open data from national catalogue
-curl -O "https://data.gov.cz/datova-sada/verejne-zakazky-2025.csv"
-
-# Search EU TED for Czech above-threshold procurements
-curl "https://ted.europa.eu/api/v3.0/notices/search?query=CY%3D%22CZ%22&limit=100"
-
-# Get contracting authority procurement profile
-curl "https://www.vestnikverejnychzakazek.cz/ProfilZadavatele/Detail/{profile_id}"
-
-# Download ISVZ structured data
-curl "https://isvz.nipez.cz/isvz/export?format=json&year=2025"
-```
-
-### Elixir Integration
+Practical procurement intelligence collection scenarios:
 
 ```elixir
-# Search procurement procedures by keyword
-{:ok, results} = PrismaticOsint.VerejneZakazky.search("kyberneticka bezpecnost",
-  year: 2025,
-  status: :awarded
+# Search for cybersecurity procurement opportunities
+{:ok, tenders} = Prismatic.Osint.VerejneZakazky.search("kyberneticka bezpecnost",
+  status: :open,
+  since: ~D[2025-01-01]
 )
-# => %{
-#   total: 47,
-#   procurements: [
-#     %{id: "VZ-2025-012345",
-#       title: "Cybersecurity monitoring services",
-#       contracting_authority: %{name: "Ministerstvo vnitra", ico: "00007064"},
-#       estimated_value: 25_000_000,
-#       procedure_type: :open,
-#       award: %{
-#         winner: %{name: "Security Corp s.r.o.", ico: "12345678"},
-#         final_price: 22_500_000,
-#         bid_count: 5,
-#         award_date: ~D[2025-06-15]
-#       }}
-#   ]
-# }
+IO.puts("Open cybersecurity tenders: #{tenders.total}")
 
-# Get all procurements for a specific company (as bidder or winner)
-{:ok, company_procurement} = PrismaticOsint.VerejneZakazky.by_company("12345678",
-  role: :any,
-  year_from: 2020
-)
-# => %{
-#   ico: "12345678",
-#   company_name: "IT Services s.r.o.",
-#   as_winner: %{count: 23, total_value: 145_000_000},
-#   as_bidder: %{count: 45, total_value: 320_000_000},
-#   win_rate: 0.51,
-#   avg_bid_to_award_ratio: 0.92,
-#   top_clients: [
-#     %{name: "Min. financí", contracts: 8, total: 65_000_000},
-#     %{name: "CSSZ", contracts: 5, total: 45_000_000}
-#   ]
-# }
+# Analyze a company's procurement track record
+{:ok, supplier} = Prismatic.Osint.VerejneZakazky.by_supplier(ico: "25672541")
+IO.puts("Total bids: #{supplier.total_bids}")
+IO.puts("Win rate: #{Float.round(supplier.win_rate * 100, 1)}%")
+IO.puts("Total awarded value: CZK #{supplier.total_awarded_value}")
 
-# Analyze contracting authority procurement patterns
-{:ok, authority} = PrismaticOsint.VerejneZakazky.authority_profile("00007064",
-  year: 2025
-)
-# => %{
-#   name: "Ministerstvo vnitra",
-#   ico: "00007064",
-#   total_procurements_2025: 156,
-#   total_value_2025: 2_350_000_000,
-#   by_procedure: %{open: 45, restricted: 12, negotiated: 99},
-#   top_suppliers: [
-#     %{name: "Big IT a.s.", contracts: 15, total: 450_000_000}
-#   ],
-#   single_bidder_rate: 0.35,  # 35% with only one bid
-#   cancellation_rate: 0.08    # 8% cancelled
-# }
+# Profile a contracting authority's procurement behavior
+{:ok, authority} = Prismatic.Osint.VerejneZakazky.by_authority(ico: "00006947")
+IO.puts("Total tenders: #{authority.total_tenders}")
+IO.puts("Average bidders: #{authority.average_bidder_count}")
+IO.puts("Cancellation rate: #{authority.cancellation_rate}")
 
-# Detect procurement anomalies
-{:ok, anomalies} = PrismaticOsint.VerejneZakazky.detect_anomalies("00007064",
-  checks: [:single_bidder, :price_clustering, :bid_rotation, :winner_concentration]
+# Competitive landscape analysis for IT services
+{:ok, analysis} = Prismatic.Osint.VerejneZakazky.competitive_analysis("72000000",
+  since: ~D[2023-01-01]
 )
-# => %{
-#   single_bidder_anomaly: :elevated,  # 35% vs 25% national average
-#   price_clustering: :none,
-#   bid_rotation: :suspected,  # Pattern: A->B->C->A among 3 suppliers
-#   winner_concentration: :high  # Top 3 suppliers win 60% of contracts
-# }
+IO.puts("Market participants: #{length(analysis.market_participants)}")
+IO.puts("Average competition: #{analysis.competition_intensity} bidders")
 
-# Cross-reference with contract registry
-{:ok, lifecycle} = PrismaticOsint.Pipeline.procurement_lifecycle("VZ-2025-012345",
-  sources: [:verejne_zakazky, :registr_smluv, :uohs, :hlidac_statu]
-)
+# Cross-reference with Hlidac statu for enriched procurement intelligence
+{:ok, vz_data} = Prismatic.Osint.VerejneZakazky.by_supplier(ico: "12345678")
+{:ok, hs_data} = Prismatic.Osint.HlidacStatu.company("12345678")
+{:ok, uohs_data} = Prismatic.Osint.Uohs.procurement_reviews("12345678")
+
+procurement_risk = %{
+  entity_ico: "12345678",
+  procurement_win_rate: vz_data.win_rate,
+  total_awarded_value: vz_data.total_awarded_value,
+  hlidac_risk_rating: hs_data.risk_rating,
+  uohs_procurement_violations: length(uohs_data),
+  political_connections: length(hs_data.political_connections),
+  risk_score: calculate_procurement_risk(vz_data, hs_data, uohs_data)
+}
 ```
-
-## Data Schema
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `procurement.id` | string | Unique procurement identifier |
-| `procurement.title` | string | Procurement title/subject |
-| `procurement.cpv_codes` | array | Common Procurement Vocabulary codes |
-| `procurement.estimated_value` | number | Estimated contract value in CZK |
-| `procurement.procedure_type` | enum | Open, restricted, negotiated, simplified |
-| `procurement.status` | enum | Published, open, evaluation, awarded, cancelled |
-| `procurement.publication_date` | date | Date of notice publication |
-| `procurement.submission_deadline` | datetime | Deadline for bid submission |
-| `authority.name` | string | Contracting authority legal name |
-| `authority.ico` | string | Contracting authority ICO |
-| `authority.type` | enum | Ministry, agency, municipality, state enterprise |
-| `award.winner_name` | string | Name of the winning bidder |
-| `award.winner_ico` | string | Winner's company identification number |
-| `award.final_price` | number | Awarded contract price in CZK |
-| `award.bid_count` | integer | Number of bids received |
-| `award.award_date` | date | Date of contract award decision |
-| `award.criteria` | array | Evaluation criteria and weights |
-| `bidders[].name` | string | Bidder company name |
-| `bidders[].ico` | string | Bidder ICO |
-| `bidders[].price` | number | Bid price in CZK |
-| `bidders[].score` | number | Evaluation score |
-| `modification.type` | enum | Price change, scope change, duration change |
-| `modification.original_value` | number | Original contract value |
-| `modification.modified_value` | number | Modified contract value |
 
 ## Use Cases
 
-### Bid-Rigging Detection
+### Competitive Intelligence and Bid Strategy
 
-Analysis of bidding patterns across multiple procurement procedures reveals potential bid-rigging indicators. Consistent bid rotation among a small group of companies, unusually narrow price spreads between bidders, and companies that submit losing bids with predictably higher prices all suggest coordinated bidding. Cross-referencing with [UOHS](@/osint/uohs.md) cartel decisions provides confirmed examples of these patterns.
+Public procurement data provides detailed competitive intelligence that is rarely available in private sector markets. Analysts can examine actual bid prices submitted by competitors, track win/loss records across multiple procurement procedures, identify which companies compete in the same sectors, understand how competitors position themselves on price versus quality criteria, and assess how procurement evaluation methodologies favor different types of bidders.
 
-### Supplier Dependency Analysis
+This intelligence directly supports bid strategy development for companies competing in government markets. Understanding competitor pricing patterns, typical bid-to-award ratios, and evaluation criteria preferences enables more competitive bid preparation.
 
-By aggregating procurement data over multiple years, analysts identify companies whose revenue is heavily concentrated in public procurement. High dependency on a single contracting authority or government sector creates business risk and may indicate preferential relationships that warrant investigation.
+### Due Diligence on Government Revenue Dependency
 
-### Contracting Authority Assessment
+For due diligence on companies that derive significant revenue from public procurement, the portal reveals the concentration of government revenue (how dependent a company is on specific contracting authorities), the stability of revenue streams (whether win rates are trending up or down), pricing patterns that may indicate unsustainably aggressive bidding, and the breadth of the company's government client base.
 
-Analysis of procurement patterns by contracting authority reveals institutional procurement practices. Authorities with high rates of single-bidder procedures, frequent use of negotiated procedures without publication, or concentration of contracts among a few suppliers may have procurement governance issues.
+Companies heavily dependent on a small number of government clients face concentration risk that should be factored into investment and partnership decisions.
 
-### Competitive Intelligence
+### Procurement Integrity and Corruption Detection
 
-Procurement data reveals the pricing strategies and competitive positioning of companies in public markets. Bid prices, win rates, and the types of contracts pursued provide intelligence about competitor capabilities and market positioning that is unavailable through any other public source.
+Statistical analysis of procurement data can reveal indicators of potential procurement fraud or corruption, including unusually high win rates for specific companies with specific contracting authorities, pricing patterns suggesting bid coordination (nearly identical prices, systematic price rotation), disproportionate use of non-competitive procurement procedures, frequent contract modifications that significantly increase post-award values, and systematic exclusion of qualified bidders through discriminatory qualification criteria.
 
-### Due Diligence
+The Prismatic Platform applies statistical anomaly detection to procurement data, flagging patterns that warrant further investigation. These flags are cross-referenced with [UOHS](@/osint/uohs.md) procurement review decisions and [Hlidac statu](@/osint/hlidac-statu.md) risk ratings for corroborating evidence.
 
-Companies involved in public procurement generate extensive public records through the procurement process. Due diligence on these companies should include analysis of their procurement win rates, pricing patterns, the types of contracts they pursue, and any procurement review decisions from [UOHS](@/osint/uohs.md) that involve them.
+### Market Sizing and Demand Forecasting
 
-### Procurement Integrity Monitoring
+Procurement data provides concrete market sizing intelligence for government-facing sectors. By analyzing tender volumes, estimated values, and CPV code distribution over time, analysts can estimate the total addressable market in specific government procurement categories, identify growing and shrinking demand sectors, forecast future procurement opportunities based on historical patterns, and assess seasonal procurement cycles.
 
-Civil society organizations and investigative journalists use procurement data to monitor the integrity of public spending. Statistical analysis of procurement patterns identifies systemic issues including market concentration, procedural shortcuts, and potential corruption indicators.
+### Supply Chain Intelligence
 
-## Limitations
+For critical infrastructure and defense procurement, supplier analysis reveals the government's supply chain dependencies. Identifying single-source suppliers, assessing supplier concentration in critical categories, and tracking supplier financial health through procurement revenue trends all contribute to supply chain risk assessment.
+
+## Limitations and Constraints
 
 | Limitation | Impact | Mitigation |
 |------------|--------|------------|
-| **Below-threshold gaps** | Small contracts below procurement thresholds not published | Use [Registr smluv](@/osint/registr-smluv.md) for contracts above CZK 50,000 |
-| **Data quality variability** | Free-text fields (titles, descriptions) vary in quality | Use CPV codes and ICO numbers for structured analysis |
-| **Complex data model** | Procurement procedures have many stages and statuses | Build simplified analytical models for investigation use |
-| **Historical data limits** | Comprehensive digital records begin around 2006 | Supplement with UOHS decision history for older cases |
-| **Bid details** | Individual bid prices not always published for below-threshold | Focus on above-threshold procurements for full bid data |
-| **No beneficial ownership** | Procurement records show company names but not owners | Cross-reference with [Justice.cz](@/osint/justice-cz.md) for ownership |
+| **Below-threshold not always published** | Smallest procurements may not appear | Combine with Registr smluv for contract-level data |
+| **Bid price data inconsistently available** | Some procedures publish only winner, not all bids | Use available data, note coverage gaps |
+| **Historical data completeness** | Electronic publication improved over time, older data less complete | Focus analysis on post-2016 data (current Act) |
+| **CPV code accuracy** | Contracting authorities may misclassify procurement objects | Cross-validate with procurement descriptions |
+| **Redacted bid details** | Some evaluation details may be restricted | Use available summary data, request details through FOI |
+| **XML feed complexity** | Data feeds use complex XML schemas requiring specialized parsing | Prismatic adapter handles schema mapping |
 
 ## Legal and Ethical Considerations
 
-**Public Data by Law**: Czech procurement law (Act 134/2016 Sb.) mandates publication of procurement notices, contract awards, and related documents. This data is explicitly intended for public access and transparency.
+Czech public procurement data is published as open data under the Public Procurement Act and the Czech government's open data policy. The data is intended for public scrutiny to ensure transparency and accountability in government spending. There are no legal restrictions on accessing, analyzing, or republishing procurement data published through the VVZ portal.
 
-**EU Transparency**: Above-threshold procurements are also published in the EU TED system pursuant to EU procurement directives. EU-level data is freely accessible for analysis and research purposes.
+The Prismatic Platform processes procurement data in compliance with the purpose of public procurement transparency. Individual bidder information is processed as business data submitted voluntarily through participation in public procurement procedures, which is a matter of public record. Analysis of procurement patterns for integrity assessment serves the public interest in government accountability.
 
-**Commercial Sensitivity**: Published bid prices and evaluation scores are public by law, but analysts should be aware that this data reveals pricing strategies that companies may consider commercially sensitive.
+When conducting procurement fraud detection analysis, the Prismatic Platform clearly distinguishes between statistical indicators (patterns that may warrant investigation) and confirmed findings (decisions by UOHS or courts). Statistical anomalies are presented as analytical indicators, not accusations.
 
-**Statistical Analysis**: Using procurement data for statistical analysis of patterns (bid-rigging indicators, concentration metrics) is a legitimate analytical activity widely practiced by competition authorities, academics, and investigative journalists.
+## Platform Integration
 
-## Integration with Prismatic Platform
+Public procurement data is a core component of the Prismatic Platform's Czech business intelligence pipeline, feeding into entity risk assessment, competitive intelligence, and government transparency monitoring.
 
-Within the [Prismatic Platform](@/apps/prismatic.md), public procurement data serves as a core component of the Czech business intelligence pipeline.
+```elixir
+defmodule Prismatic.Pipeline.ProcurementIntelligence do
+  @moduledoc """
+  Procurement intelligence pipeline combining VVZ data with
+  Hlidac statu analytics, UOHS decisions, and ARES registry
+  data for comprehensive procurement analysis.
+  """
 
-- **Procurement Analytics Dashboard**: The platform provides real-time procurement monitoring with statistical anomaly detection for bid-rigging, concentration, and procedural irregularity indicators.
-- **Supplier Intelligence**: Procurement records build comprehensive supplier profiles including win rates, pricing patterns, client concentration, and competitive positioning.
-- **Cross-Registry Correlation**: Procurement data is cross-referenced with [ARES](@/osint/ares.md) company data, [Registr smluv](@/osint/registr-smluv.md) contracts, [CEDR](@/osint/cedr.md) subsidies, and [Hlidac statu](@/osint/hlidac-statu.md) analytics for comprehensive government-business relationship mapping.
-- **Integrity Monitoring**: Statistical analysis of procurement patterns feeds into the platform's entity risk scoring, flagging companies and authorities with anomalous procurement behavior.
-- **UOHS Cross-Reference**: Procurement data is automatically cross-referenced with [UOHS](@/osint/uohs.md) procurement review decisions to identify entities with regulatory enforcement history.
-- **EU TED Integration**: Above-threshold procurements are correlated with EU TED data for cross-border procurement intelligence.
+  def assess_procurement_risk(ico) do
+    tasks = [
+      Task.async(fn -> Prismatic.Osint.VerejneZakazky.by_supplier(ico: ico) end),
+      Task.async(fn -> Prismatic.Osint.HlidacStatu.company(ico) end),
+      Task.async(fn -> Prismatic.Osint.Uohs.procurement_reviews(ico) end),
+      Task.async(fn -> Prismatic.Osint.Ares.lookup(ico) end)
+    ]
+
+    [vz, hs, uohs, ares] = Task.await_many(tasks, :timer.seconds(30))
+
+    %{
+      ico: ico,
+      entity_name: extract_name(ares),
+      procurement_profile: summarize_procurement(vz),
+      risk_rating: extract_risk(hs),
+      regulatory_history: summarize_regulatory(uohs),
+      composite_risk: calculate_composite_procurement_risk(vz, hs, uohs),
+      anomaly_indicators: detect_anomalies(vz, hs)
+    }
+  end
+end
+```
 
 ## Best Practices
 
-1. **Use CPV codes for sector analysis**: Common Procurement Vocabulary codes provide standardized classification of procurement subjects, enabling sector-level analysis across contracting authorities.
+For effective procurement intelligence using the Czech VVZ portal, start analysis with CPV code segmentation to focus on relevant procurement categories rather than attempting to analyze the entire procurement landscape. Use ICO-based lookups for precise entity matching, as company names may vary across procurement notices.
 
-2. **Calculate win rates over time**: A company's win rate across multiple procurement procedures is more informative than individual contract awards. Track win rates over 3-5 year periods for reliable patterns.
+Cross-reference procurement data with [Registr smluv](@/osint/registr-smluv.md) to track the complete lifecycle from tender through contract execution, including any post-award modifications that may significantly change the economic terms. Combine with [Hlidac statu](@/osint/hlidac-statu.md) analytics for pre-computed risk assessments and political connection mapping of procurement participants.
 
-3. **Monitor single-bidder rates**: Procurement procedures with only one bidder may indicate market issues (too restrictive requirements, insufficient competition) or deliberate restriction. Compare against sector averages.
+For procurement integrity analysis, establish statistical baselines before flagging anomalies. Win rates, price dispersion, and competitive intensity vary significantly across procurement categories and should be assessed relative to sector-specific norms rather than universal thresholds. Track anomaly indicators over time to distinguish persistent patterns from one-time occurrences.
 
-4. **Cross-reference with Registr smluv**: The procurement award only tells part of the story. Cross-reference with [Registr smluv](@/osint/registr-smluv.md) to see the actual contract terms, amendments, and final costs.
+## Related Sources
 
-5. **Track price-to-estimate ratios**: Compare awarded prices against estimated values. Consistently high ratios may indicate inflated estimates; very low ratios may indicate predatory pricing or unsustainable bids.
-
-6. **Analyze modification patterns**: Contract modifications that significantly increase price or scope after award may indicate strategic underbidding followed by change-order exploitation.
-
-7. **Use Hlidac statu analytics**: [Hlidac statu](@/osint/hlidac-statu.md) provides pre-computed procurement analytics for many Czech entities, saving analysis time for common investigations.
-
-## Related Providers
-
-- [Registr smluv](@/osint/registr-smluv.md) - Contracts resulting from procurement awards
-- [UOHS](@/osint/uohs.md) - Competition authority reviewing procurement irregularities
-- [Hlidac statu](@/osint/hlidac-statu.md) - Government watchdog with procurement analytics
-- [ARES](@/osint/ares.md) - Czech business registry for bidder identification
-- [Justice.cz](@/osint/justice-cz.md) - Commercial Register for ownership of procurement winners
-- [CEDR](@/osint/cedr.md) - Central Register of Subsidies for cross-funding analysis
+- [Registr smluv](/osint/registr-smluv/) - Contracts resulting from procurement awards
+- [UOHS](/osint/uohs/) - Competition authority reviewing procurement irregularities
+- [Hlidac statu](/osint/hlidac-statu/) - Government watchdog with procurement analytics and risk ratings
+- [ARES](/osint/ares/) - Czech business [registry](@/glossary/registry-otp.md) for bidder identification
+- [CEDR](/osint/cedr/) - Central Register of Subsidies for public funding context
+- [Justice.cz](/osint/justice-cz/) - Commercial Register for company ownership verification
+- [Databaze firem](/osint/databaze-firem/) - Business directory for supplementary company data

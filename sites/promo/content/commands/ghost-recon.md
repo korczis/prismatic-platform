@@ -140,7 +140,7 @@ The zero-footprint guarantee is enforced through several architectural safeguard
 | [/investigate](@/commands/investigate.md) | Parent investigation suite | Ghost recon is one collection mode |
 | [/email-osint](@/commands/email-osint.md) | Email-centric variant | Complementary email-focused collection |
 | [/intel-export](@/commands/intel-export.md) | Report packaging | Exports findings for external analysis |
-| [NABLA Framework](@/glossary/nabla.md) | Epistemic validation | Source plurality enforced |
+| [NABLA Framework](@/glossary/nabla-infinity.md) | Epistemic validation | Source plurality enforced |
 | [Quality Gates](@/glossary/quality-gates.md) | Intelligence quality | Confidence scoring and validation |
 | [Telemetry](@/glossary/telemetry.md) | Execution [metrics](@/glossary/metrics.md) | Source response times and coverage |
 | [Prismatic Perimeter](@/apps/prismatic-perimeter.md) | Attack surface context | EASM data enriches ghost recon findings |
@@ -224,7 +224,7 @@ Feed ghost recon findings directly into the Prismatic Perimeter for ongoing moni
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations. All available passive sources are queried; the investigation is thorough and complete within the zero-footprint constraint.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding includes source attribution, confidence scoring, and temporal context per [NABLA](@/glossary/nabla.md) axioms.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding includes source attribution, confidence scoring, and temporal context per [NABLA](@/glossary/nabla-infinity.md) axioms.
 
 ## Related Commands
 

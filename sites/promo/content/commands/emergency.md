@@ -131,11 +131,11 @@ The emergency response follows a structured incident management lifecycle based 
 |-----------|-------------|---------|
 | [Prismatic Agents](@/glossary/prismatic-agents.md) | Multi-agent coordination | All crisis-capable agents mobilized |
 | [/archer-supreme](@/commands/archer-supreme.md) | Supreme authority | Activated for SEV-1 and SEV-2 |
-| [Color Team](@/glossary/color-team.md) | Security response | Blue/Red/Purple teams for security emergencies |
+| [Color Team](@/glossary/color-teams.md) | Security response | Blue/Red/Purple teams for security emergencies |
 | [Quality Gates](@/glossary/quality-gates.md) | Suspended during emergency | Restored upon resolution |
 | [Telemetry](@/glossary/telemetry.md) | Enhanced monitoring | Telemetry collection rate increased during emergency |
 | [/cicd-unified](@/commands/cicd-unified.md) | Deployment actions | Rollback and hotfix deployment |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Audit trail | Full emergency timeline persisted |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Audit trail | Full emergency timeline persisted |
 | [AIAD Registry](@/glossary/aiad.md) | Agent discovery | Crisis-capable agent identification |
 
 ## Best Practices

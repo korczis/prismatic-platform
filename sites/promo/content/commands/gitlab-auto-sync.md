@@ -143,7 +143,7 @@ The synchronization state is maintained in an ETS table with disk persistence to
 | [/gitlab-api](@/commands/gitlab-api.md) | API backend | All GitLab operations go through the API client |
 | [/gitlab-ci](@/commands/gitlab-ci.md) | Pipeline sync | Pipeline status reflected in sync state |
 | [/gitlab-enforce](@/commands/gitlab-enforce.md) | Compliance | Enforcement actions synced to GitLab |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Session tracking | Session start/end creates/updates issues |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Session tracking | Session start/end creates/updates issues |
 | [Quality Gates](@/glossary/quality-gates.md) | Quality sync | Gate results synced as issue labels |
 | [Telemetry](@/glossary/telemetry.md) | Event source | AIAD events collected from telemetry stream |
 | [AIAD Registry](@/glossary/aiad.md) | Entity mapping | AIAD entities mapped to GitLab resources |

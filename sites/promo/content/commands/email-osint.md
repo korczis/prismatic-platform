@@ -135,7 +135,7 @@ The correlation engine uses entity resolution techniques to link discoveries acr
 | [/investigate](@/commands/investigate.md) | Parent command | Email OSINT is a subcommand of the investigation suite |
 | [/ghost-recon](@/commands/ghost-recon.md) | Passive collection | Ghost recon provides zero-footprint alternative |
 | [/intel-export](@/commands/intel-export.md) | Report packaging | Exports findings for external analysis |
-| [NABLA Framework](@/glossary/nabla.md) | Epistemic validation | Signal plurality enforced across sources |
+| [NABLA Framework](@/glossary/nabla-infinity.md) | Epistemic validation | Signal plurality enforced across sources |
 | [Quality Gates](@/glossary/quality-gates.md) | Result validation | Intelligence quality scoring |
 | [Telemetry](@/glossary/telemetry.md) | Execution [metrics](@/glossary/metrics.md) | Source response times and success rates |
 
@@ -221,7 +221,7 @@ Email OSINT is frequently used during M&A due diligence to assess target company
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
 - **NO MERCY**: Zero tolerance for incomplete execution or quality violations. All available sources are queried; partial failures are reported but do not stop the investigation.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding includes provenance, confidence scoring, and source attribution per [NABLA](@/glossary/nabla.md) requirements.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Every finding includes provenance, confidence scoring, and source attribution per [NABLA](@/glossary/nabla-infinity.md) requirements.
 
 ## Related Commands
 

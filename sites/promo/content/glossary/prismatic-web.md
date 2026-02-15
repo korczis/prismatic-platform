@@ -7,30 +7,315 @@ description = "Phoenix LiveView web interface serving platform dashboards on por
 related_terms = ["phoenix", "liveview", "tailwindcss", "flowbite", "easm", "hawkeye"]
 +++
 
-## Definition
+## Definition and Overview
 
-Prismatic Web (`prismatic_web`) is the Phoenix-based web application that serves the Prismatic Platform's interactive dashboards and user interfaces. Running on port 4000, it uses Phoenix LiveView for real-time, server-rendered interfaces with TailwindCSS and Flowbite for styling. The application provides routes for the Perimeter EASM dashboard (`/perimeter`), asset inventory, compliance assessment, and visitor intelligence. It integrates RBAC authentication, CSRF protection, and Content Security Policy headers for security.
+Prismatic Web (`prismatic_web`) is the Phoenix-based web application that serves the Prismatic Platform's interactive dashboards and user interfaces on port 4000. Built on Phoenix LiveView, it provides real-time, server-rendered interfaces that maintain persistent WebSocket connections between the client and server, enabling live data updates without page reloads or client-side JavaScript frameworks. The application uses TailwindCSS for utility-first styling and Flowbite for pre-built UI components, enforcing a strict mandate of zero inline styles and zero custom CSS.
 
-## Context in Prismatic
+Phoenix LiveView represents a paradigm shift in web application architecture. Traditional web applications separate into server-rendered HTML (request-response cycle) or client-side SPAs (React, Vue, Angular) with API backends. LiveView occupies a third position: the server renders HTML and maintains a stateful process per connection, pushing DOM patches over WebSocket when state changes. The user experience matches an SPA -- interactive, responsive, real-time -- but the programming model remains server-side Elixir with full access to the platform's OTP processes, ETS caches, and GenServer state.
 
-Within the Prismatic Platform's 89-app umbrella, prismatic_web serves as the primary user-facing application. It renders LiveView dashboards that connect to backend applications like prismatic_perimeter for EASM data, prismatic_agents for agent status, and prismatic_storage adapters for data retrieval. The web layer enforces the TailwindCSS-first mandate with zero inline styles or custom CSS. Routes include `/perimeter` (EASM dashboard), `/perimeter/assets` (asset inventory), `/perimeter/compliance` (compliance assessment), and `/perimeter/easm` (advanced EASM views).
+This architecture is particularly well-suited to the Prismatic Platform because the data it displays (security ratings, asset inventories, compliance assessments, agent status) lives in server-side OTP processes. A traditional SPA would require building and maintaining a REST or GraphQL API layer to expose this data to the client. With LiveView, the dashboard processes can directly query the GenServer state, ETS tables, and Ecto repositories without serialization overhead. When underlying data changes (a new asset is discovered, a security rating is updated, an agent completes a task), the LiveView process is notified through PubSub or direct message passing, and the updated HTML is pushed to the client instantly.
 
-## Key Characteristics
+The TailwindCSS-first mandate ensures visual consistency across the platform while enabling rapid UI development. TailwindCSS provides a comprehensive set of utility classes (spacing, colors, typography, layout, responsive design) that compose directly in HTML templates. Combined with Flowbite's component library (cards, tables, modals, dropdowns, navigation), developers can build professional dashboards without writing CSS or managing stylesheets. This approach eliminates CSS specificity conflicts, reduces bundle size through tree-shaking, and ensures that all UI elements follow the same design system.
 
-- **LiveView Real-Time**: Server-rendered interactive UI with WebSocket-driven updates, no client-side framework
-- **TailwindCSS + Flowbite**: Utility-first styling with component library for consistent design
-- **RBAC Protected**: Role-based access control on every route and LiveView component
-- **Multi-Dashboard**: Serves EASM, compliance, asset inventory, and intelligence dashboards from a single application
+## Technical Deep Dive
 
-## Related Terms
+### LiveView Architecture
 
-- [Phoenix](@/glossary/phoenix.md) - Web framework powering prismatic_web's HTTP and WebSocket handling
-- [LiveView](@/glossary/liveview.md) - Server-rendered interactive UI technology used throughout
-- [TailwindCSS](@/glossary/tailwindcss.md) - Utility-first CSS framework mandated for all styling
-- [Flowbite](@/glossary/flowbite.md) - Component library providing UI building blocks
-- [EASM](@/glossary/easm.md) - External attack surface management dashboards served by prismatic_web
+LiveView manages the connection lifecycle through a well-defined series of callbacks:
+
+```elixir
+defmodule PrismaticWeb.PerimeterDashboardLive do
+  @moduledoc """
+  LiveView for Prismatic Perimeter EASM dashboard.
+  Displays security ratings, asset inventory, and compliance status.
+  """
+  use PrismaticWeb, :live_view
+
+  @impl Phoenix.LiveView
+  def mount(_params, _session, socket) do
+    # Subscribe to real-time updates
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(PrismaticWeb.PubSub, "perimeter:updates")
+      :timer.send_interval(30_000, :refresh_metrics)
+    end
+
+    socket =
+      socket
+      |> assign(:page_title, "Perimeter Dashboard")
+      |> assign(:security_rating, load_security_rating())
+      |> assign(:asset_count, load_asset_count())
+      |> assign(:critical_findings, load_critical_findings())
+      |> assign(:compliance_summary, load_compliance_summary())
+      |> assign(:recent_discoveries, load_recent_discoveries())
+
+    {:ok, socket}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_params(params, _uri, socket) do
+    # Handle URL changes for filtering and navigation
+    domain_filter = Map.get(params, "domain")
+
+    socket =
+      if domain_filter do
+        assign(socket, :filtered_domain, domain_filter)
+      else
+        assign(socket, :filtered_domain, nil)
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_event("discover", %{"domain" => domain}, socket) do
+    # Trigger new discovery from the UI
+    case PrismaticPerimeter.discover(domain) do
+      {:ok, result} ->
+        {:noreply,
+          socket
+          |> put_flash(:info, "Discovery completed: #{length(result.assets)} assets found")
+          |> assign(:recent_discoveries, [result | socket.assigns.recent_discoveries])}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, "Discovery failed: #{inspect(reason)}")}
+    end
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info(:refresh_metrics, socket) do
+    {:noreply,
+      socket
+      |> assign(:security_rating, load_security_rating())
+      |> assign(:asset_count, load_asset_count())}
+  end
+
+  @impl Phoenix.LiveView
+  def handle_info({:perimeter_update, update}, socket) do
+    # Real-time update from PubSub
+    {:noreply, apply_update(socket, update)}
+  end
+end
+```
+
+### Template Architecture
+
+LiveView templates use HEEx (HTML + Embedded Elixir) with TailwindCSS utilities:
+
+```heex
+<div class="min-h-screen bg-gray-900">
+  <!-- Dashboard Header -->
+  <div class="px-6 py-4 border-b border-gray-700">
+    <h1 class="text-2xl font-bold text-white">Perimeter Dashboard</h1>
+    <p class="text-gray-400 mt-1">External Attack Surface Management</p>
+  </div>
+
+  <!-- Metrics Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-6">
+    <!-- Security Rating Card -->
+    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="text-sm font-medium text-gray-400">Security Rating</div>
+      <div class="mt-2 flex items-baseline">
+        <span class={"text-4xl font-bold #{rating_color(@security_rating.grade)}"}>
+          <%= @security_rating.grade %>
+        </span>
+        <span class="ml-2 text-lg text-gray-400"><%= @security_rating.score %>/900</span>
+      </div>
+    </div>
+
+    <!-- Asset Count Card -->
+    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="text-sm font-medium text-gray-400">Discovered Assets</div>
+      <div class="mt-2 text-4xl font-bold text-white"><%= @asset_count %></div>
+    </div>
+
+    <!-- Critical Findings Card -->
+    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="text-sm font-medium text-gray-400">Critical Findings</div>
+      <div class="mt-2 text-4xl font-bold text-red-400"><%= length(@critical_findings) %></div>
+    </div>
+
+    <!-- Compliance Card -->
+    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+      <div class="text-sm font-medium text-gray-400">Compliance Score</div>
+      <div class="mt-2 text-4xl font-bold text-emerald-400">
+        <%= format_percent(@compliance_summary.score) %>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Route Structure
+
+| Route | LiveView Module | Purpose |
+|-------|----------------|---------|
+| `/` | `HomeLive` | Platform overview and navigation |
+| `/perimeter` | `PerimeterDashboardLive` | Security rating, asset count, top findings |
+| `/perimeter/assets` | `AssetInventoryLive` | Searchable, filterable asset inventory |
+| `/perimeter/compliance` | `ComplianceAssessmentLive` | NIS2/ZKB compliance status |
+| `/perimeter/easm` | `EASMDashboardLive` | Advanced EASM with pipeline status |
+
+### Performance Enforcement
+
+All pages must meet strict performance requirements:
+
+| Metric | Hard Limit | Measurement |
+|--------|-----------|-------------|
+| **Total page load** | < 250ms | Browser timing API |
+| **Server-side render** | < 100ms | Telemetry event duration |
+| **LiveView mount** | < 150ms | `mount/3` callback duration |
+| **LiveView handle_event** | < 50ms | Event handler duration |
+| **Health check** | < 10ms | `/health` endpoint response |
+
+```elixir
+defmodule PrismaticWeb.Telemetry do
+  @moduledoc """
+  Telemetry event handlers for performance monitoring.
+  Enforces page load performance standards.
+  """
+
+  def handle_event([:phoenix, :live_view, :mount, :stop], measurements, metadata, _config) do
+    duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
+
+    if duration_ms > 150 do
+      Logger.warning("LiveView mount exceeded 150ms limit: #{duration_ms}ms for #{inspect(metadata.socket.view)}")
+    end
+
+    :telemetry.execute(
+      [:prismatic_web, :performance, :mount],
+      %{duration_ms: duration_ms},
+      %{view: metadata.socket.view}
+    )
+  end
+
+  def handle_event([:phoenix, :live_view, :handle_event, :stop], measurements, metadata, _config) do
+    duration_ms = System.convert_time_unit(measurements.duration, :native, :millisecond)
+
+    if duration_ms > 50 do
+      Logger.warning("LiveView handle_event exceeded 50ms limit: #{duration_ms}ms")
+    end
+  end
+end
+```
+
+## Architecture and Implementation
+
+### Application Structure
+
+```
+prismatic_web/
+├── lib/
+│   ├── prismatic_web/
+│   │   ├── components/          # Reusable UI components
+│   │   │   ├── layouts.ex       # Application layouts
+│   │   │   └── core_components.ex # Shared components
+│   │   ├── controllers/         # Traditional controllers
+│   │   ├── live/                # LiveView modules
+│   │   │   ├── perimeter/       # Perimeter dashboards
+│   │   │   ├── agents/          # Agent management
+│   │   │   └── home_live.ex     # Home page
+│   │   ├── plugs/               # Authentication, RBAC
+│   │   │   ├── api_auth.ex      # API authentication
+│   │   │   └── rbac.ex          # Role-based access control
+│   │   ├── router.ex            # Route definitions
+│   │   └── endpoint.ex          # HTTP endpoint configuration
+│   └── prismatic_web.ex         # Module definition
+├── assets/                      # Static assets
+│   ├── css/                     # TailwindCSS input
+│   └── js/                      # LiveView hooks
+└── test/                        # Test files
+```
+
+### Security Infrastructure
+
+| Security Layer | Implementation | Purpose |
+|----------------|---------------|---------|
+| **Authentication** | Session-based + JWT | User identity verification |
+| **Authorization** | RBAC via Plugs | Route and component-level access control |
+| **CSRF Protection** | Phoenix CSRF tokens | Cross-site request forgery prevention |
+| **CSP Headers** | Content-Security-Policy | Script injection prevention |
+| **Rate Limiting** | Token bucket per IP | Denial-of-service protection |
+| **Input Validation** | Ecto changesets | Server-side input sanitization |
+
+## Usage in Prismatic Platform
+
+Within the 90-app umbrella, prismatic_web serves as the primary user-facing application, rendering dashboards that connect to backend applications.
+
+### Integration Points
+
+| Backend Application | Integration Method | Dashboard |
+|--------------------|-------------------|-----------|
+| `prismatic_perimeter` | Direct function calls | Security ratings, asset inventory |
+| `prismatic_agents` | GenServer queries | Agent status, task monitoring |
+| `prismatic_storage_*` | Behaviour-based access | Data retrieval for displays |
+| `prismatic_safety` | Quality gate queries | Quality score dashboard |
+| `prismatic_hawkeye` | PubSub subscriptions | Visitor intelligence alerts |
+
+### LiveView Hooks for Client-Side Interactivity
+
+```javascript
+// assets/js/hooks.js
+let Hooks = {};
+
+Hooks.CopyToClipboard = {
+  mounted() {
+    this.el.addEventListener("click", () => {
+      const text = this.el.dataset.clipboardText;
+      navigator.clipboard.writeText(text);
+    });
+  }
+};
+
+Hooks.ChartUpdate = {
+  mounted() {
+    this.handleEvent("chart_data", ({data}) => {
+      this.updateChart(data);
+    });
+  },
+  updateChart(data) {
+    // Update chart rendering
+  }
+};
+
+export default Hooks;
+```
+
+## Best Practices
+
+**Use LiveView for interactive dashboards, controllers for static pages.** LiveView adds a persistent WebSocket connection per user. For pages that display static content or simple forms, traditional controller-based rendering is more resource-efficient.
+
+**Minimize assigns in mount.** Only assign data that the template needs for initial render. Defer expensive data loading to `handle_continue` or background processes that push updates via PubSub. This keeps mount times under the 150ms limit.
+
+**Subscribe to PubSub for real-time updates.** Rather than polling with timers, subscribe to PubSub topics that receive events when underlying data changes. This produces instant updates with minimal server load.
+
+**Use components for reusable UI elements.** Extract common patterns (metric cards, data tables, status badges) into function components. This ensures visual consistency and reduces template duplication across dashboards.
+
+**Enforce the TailwindCSS-first mandate.** Never add inline styles or custom CSS. Every visual property should be expressed through TailwindCSS utility classes. If a utility does not exist for a needed style, extend the TailwindCSS configuration rather than writing custom CSS.
+
+## Common Pitfalls
+
+**Loading too much data in mount.** Expensive database queries or API calls in `mount/3` block the initial page render. Use `connected?/1` to defer data loading until after the initial static render, then push updates over the socket.
+
+**Breaking `phx-click` dropdown navigation.** The platform's navigation uses `phx-click` event handlers for dropdown menus. Template changes that modify the DOM structure around these elements can break interactivity. Test navigation after every template change.
+
+**Stale assigns after PubSub updates.** When a PubSub message triggers an assign update, ensure the new value is actually different from the current assign. Pushing identical DOM patches wastes bandwidth and can cause flickering.
+
+**Missing responsive design.** Dashboards must work across screen sizes. Use TailwindCSS responsive prefixes (`sm:`, `md:`, `lg:`, `xl:`) to adapt layouts. Test on mobile viewports, not just desktop.
+
+**Not testing LiveView mount and events.** LiveView provides `Phoenix.LiveViewTest` for testing mount, events, and DOM assertions. Every LiveView should have tests verifying mount succeeds, critical data is displayed, and user events produce expected state changes.
+
+## Related Concepts
+
+- [Phoenix](@/glossary/phoenix.md) -- Web framework powering prismatic_web
+- [LiveView](@/glossary/liveview.md) -- Server-rendered interactive UI technology
+- [TailwindCSS](@/glossary/tailwindcss.md) -- Utility-first CSS framework mandated for all styling
+- [Flowbite](@/glossary/flowbite.md) -- Component library providing UI building blocks
+- [EASM](@/glossary/easm.md) -- External attack surface management dashboards
+- [Prismatic API](@/glossary/prismatic-api.md) -- Companion REST API application on port 4004
+- [Prismatic Perimeter](@/glossary/prismatic-perimeter.md) -- Backend providing security data for dashboards
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Platform architecture overview
-- [Technologies](@/technologies/_index.md) - Technology stack details
+- [Architecture](@/architecture/_index.md) -- Platform architecture overview
+- [Technologies](@/technologies/_index.md) -- Technology stack details
+- [Apps](@/apps/_index.md) -- Umbrella applications including prismatic_web

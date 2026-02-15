@@ -155,7 +155,7 @@ Name Validation -> Frame Resolution -> Record Creation -> ETS Registration
 | [/stack](@/commands/stack.md) | Stack visualization | Displays checkpoints alongside frames |
 | [/pop](@/commands/pop.md) | Destructive stack operation | Checkpoints survive pop operations on later frames |
 | [/fork](@/commands/fork.md) | Branch creation | Checkpoints can serve as fork points |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Cross-session persistence | Checkpoints persist via disk storage |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Cross-session persistence | Checkpoints persist via disk storage |
 | [AIAD Registry](@/glossary/aiad.md) | Command specification | Checkpoint command registered in AIAD |
 | [Telemetry](@/glossary/telemetry.md) | Event tracking | All checkpoint operations emit telemetry |
 

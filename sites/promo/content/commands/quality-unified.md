@@ -194,8 +194,8 @@ The final report includes: overall score, per-domain scores, violation details, 
 | [/quality-hbfs](@/commands/quality-hbfs.md) | Peer | HBFS rankings inform unified priority display |
 | [/regression-check](@/commands/regression-check.md) | Component | Regression checks run as part of unified pipeline |
 | [/verify-patterns](@/commands/verify-patterns.md) | Component | Pattern verification is a unified domain |
-| [Pre-commit Hook](@/glossary/pre-commit.md) | Caller | Hook invokes `--mode pre-commit` |
-| [CI/CD Pipeline](@/glossary/cicd.md) | Caller | Pipeline invokes `--mode ci` |
+| [Pre-commit Hook](@/glossary/pre-commit-hooks.md) | Caller | Hook invokes `--mode pre-commit` |
+| [CI/CD Pipeline](@/glossary/gitlab-ci.md) | Caller | Pipeline invokes `--mode ci` |
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Quality metrics and execution timing |
 | [Quality DNA](@/glossary/quality-dna.md) | State | Cross-session quality continuity |
 

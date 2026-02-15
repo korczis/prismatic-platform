@@ -15,7 +15,7 @@ usage = "low"
 
 **/chatgpt-workflow** is a production command in the **Development** category of the Prismatic Platform that orchestrates multi-step workflow coordination across heterogeneous AI assistants. Rather than relying on a single language model for every stage of a complex task, this command decomposes workflows into discrete steps and routes each step to the most capable assistant available, whether that is a local [Ollama](@/glossary/ollama.md) model, a cloud-hosted Claude instance, or a ChatGPT session accessible through the platform's bridge infrastructure.
 
-This command operates under the **L2+** authority level and is executed by the `chatgpt-bridge` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The workflow engine supports sequential, parallel, and conditional step execution, with full provenance tracking to satisfy the platform's [NABLA](@/glossary/nabla.md) epistemic requirements.
+This command operates under the **L2+** authority level and is executed by the `chatgpt-bridge` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The workflow engine supports sequential, parallel, and conditional step execution, with full provenance tracking to satisfy the platform's [NABLA](@/glossary/nabla-infinity.md) epistemic requirements.
 
 Cross-assistant workflow coordination addresses a fundamental limitation of single-model interactions: no single LLM excels at every task. Code generation, creative writing, data analysis, and formal reasoning each benefit from different model strengths. The `/chatgpt-workflow` command allows operators to define workflows that leverage these complementary capabilities while maintaining a unified execution context and audit trail.
 
@@ -150,9 +150,9 @@ This command integrates with the following platform components.
 | [AIAD Registry](@/glossary/aiad.md) | Command and workflow specification | Workflow definitions stored as AIAD artifacts |
 | [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution validation | Workflow outputs validated against quality criteria |
 | [Telemetry](@/glossary/telemetry.md) | Execution [metrics](@/glossary/metrics.md) | Step timing, token usage, and success rates tracked |
-| [NABLA Framework](@/glossary/nabla.md) | Epistemic provenance | Signal plurality enforced across multi-assistant outputs |
+| [NABLA Framework](@/glossary/nabla-infinity.md) | Epistemic provenance | Signal plurality enforced across multi-assistant outputs |
 | [Ollama](@/glossary/ollama.md) | Local LLM bridge | Zero-cost local model execution for suitable steps |
-| [Session Lifecycle](@/glossary/session-lifecycle.md) | Context persistence | Workflow state survives session boundaries |
+| [Session Lifecycle](@/glossary/session-discipline.md) | Context persistence | Workflow state survives session boundaries |
 
 ## Best Practices
 
