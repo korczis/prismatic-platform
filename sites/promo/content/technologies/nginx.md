@@ -8,29 +8,32 @@ url = "https://nginx.org"
 version = "1.25+"
 icon = "nginx"
 color = "green"
+status = "active"
+reading_time = "9 min"
 +++
 
 ## Overview
 
-Nginx serves as the reverse proxy and load balancer in the Prismatic Platform's production infrastructure. It handles [TLS](@/glossary/tls.md) termination, HTTP/2 multiplexing, [WebSocket](@/glossary/websocket.md) upgrade, static asset serving, and request routing to the platform's [Phoenix](@/technologies/phoenix.md) application servers running behind it.
+Nginx serves as the reverse proxy and load balancer in the Prismatic Platform's production infrastructure. It handles TLS termination, HTTP/2 multiplexing, WebSocket upgrade, static asset serving, and request routing to the platform's [Phoenix](@/technologies/phoenix.md) application servers running behind it. Nginx is the first point of contact for every external request to the platform, making its configuration critical for both performance and security.
 
-The Prismatic Platform uses Nginx for its ability to handle tens of thousands of concurrent connections with minimal resource usage. Nginx efficiently serves static assets (CSS, JavaScript, images) directly while proxying dynamic requests to the Phoenix application, reducing load on the [BEAM VM](@/technologies/beam.md) for non-application traffic. In production on [Fly.io](@/technologies/flyio.md), Nginx sits at the edge and distributes requests across multiple application instances.
+The Prismatic Platform uses Nginx for its ability to handle tens of thousands of concurrent connections with minimal resource usage. Nginx efficiently serves static assets (CSS, JavaScript, images) directly while proxying dynamic requests to the Phoenix application, reducing load on the [BEAM](@/technologies/beam.md) VM for non-application traffic. In production on [Fly.io](@/technologies/flyio.md), Nginx sits at the edge and distributes requests across multiple application instances, providing a layer of request buffering and connection management that protects the application from traffic spikes.
 
-Nginx's WebSocket proxy support is critical for the platform's [LiveView](@/technologies/phoenix-liveview.md) and [Channel](@/glossary/channel.md) connections, which require long-lived bidirectional connections between the browser and server. Without proper WebSocket upgrade handling, real-time dashboards and agent coordination would fail silently.
+Nginx's WebSocket proxy support is critical for the platform's [Phoenix LiveView](@/technologies/phoenix-liveview.md) and Channel connections, which require long-lived bidirectional connections between the browser and server. Without proper WebSocket upgrade handling, real-time dashboards and agent coordination would fail silently. The platform's LiveView connections can persist for hours during security monitoring sessions, and Nginx must maintain these connections without timeout interruption.
 
 ## Key Features
 
-- **Reverse Proxy**: Route requests to upstream application servers with health checking
-- **[Load Balancing](@/glossary/load-balancing.md)**: Round-robin, least-connections, and IP-hash strategies for multi-instance deployments
-- **TLS Termination**: [SSL/TLS](@/technologies/ssl-tls.md) handling with HTTP/2 support, offloading encryption from the application
-- **WebSocket Proxy**: Bidirectional WebSocket connection forwarding with proper upgrade headers
+- **Reverse Proxy**: Route requests to upstream application servers with health checking and automatic failover
+- **Load Balancing**: Round-robin, least-connections, and IP-hash strategies for multi-instance deployments
+- **TLS Termination**: SSL/TLS handling with HTTP/2 support, offloading encryption from the application
+- **WebSocket Proxy**: Bidirectional WebSocket connection forwarding with proper upgrade headers and long timeouts
 - **Static File Serving**: Efficient direct serving with cache headers, gzip, and brotli compression
-- **[Rate Limiting](@/glossary/rate-limiting.md)**: Request rate limiting and connection throttling to protect the application from abuse
+- **Rate Limiting**: Request rate limiting and connection throttling to protect the application from abuse
 - **Caching**: Response caching for API endpoints that change infrequently
+- **Security Headers**: Content-Security-Policy, X-Frame-Options, and other security headers injected at the proxy level
 
 ## Platform Integration
 
-Nginx proxies traffic to the Phoenix application servers with separate handling for standard HTTP, WebSocket connections, and the [API gateway](@/glossary/api-gateway.md).
+Nginx proxies traffic to the Phoenix application servers with separate handling for standard HTTP, WebSocket connections, and the API gateway.
 
 ```nginx
 upstream prismatic_web {
@@ -52,6 +55,14 @@ server {
     ssl_certificate /etc/ssl/certs/prismatic.pem;
     ssl_certificate_key /etc/ssl/private/prismatic.key;
     ssl_protocols TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256;
+    ssl_prefer_server_ciphers on;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
     # Static assets with aggressive caching
     location /assets/ {
@@ -71,8 +82,9 @@ server {
         proxy_read_timeout 86400s;
     }
 
-    # API gateway
+    # API gateway with rate limiting
     location /api/ {
+        limit_req zone=api burst=50 nodelay;
         proxy_pass http://prismatic_api;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -92,6 +104,49 @@ server {
 }
 ```
 
+## Architecture
+
+Nginx operates at the edge of the platform's infrastructure, sitting between external clients and the Phoenix application servers.
+
+| Traffic Type | Nginx Handling | Upstream | Timeout |
+|-------------|---------------|----------|---------|
+| Static assets | Served directly from disk | None (direct) | N/A |
+| HTML pages | Proxied to Phoenix | prismatic_web (4000) | 60s |
+| LiveView WebSocket | Proxied with upgrade | prismatic_web (4000) | 86400s (24h) |
+| REST API | Proxied with caching | prismatic_api (4004) | 30s |
+| GraphQL | Proxied | prismatic_web (4000) | 60s |
+| Health checks | Direct response or proxy | prismatic_web (4000) | 5s |
+
+The request flow through Nginx follows a deterministic routing pattern.
+
+| Step | Action | Configuration |
+|------|--------|---------------|
+| 1 | TLS termination | `ssl_protocols TLSv1.3` |
+| 2 | HTTP/2 demultiplexing | `listen 443 ssl http2` |
+| 3 | Rate limit check | `limit_req zone=api` |
+| 4 | Location matching | `location /api/`, `/live`, `/assets/`, `/` |
+| 5 | Static file check | `try_files $uri @proxy` (for static assets) |
+| 6 | Upstream proxy | `proxy_pass http://upstream` |
+| 7 | Response caching | `proxy_cache api_cache` |
+| 8 | Response delivery | Compressed if supported |
+
+## Performance Characteristics
+
+Nginx's performance characteristics directly impact the platform's ability to meet the 250ms page load requirement defined by the [quality gates](@/capabilities/quality-gates.md).
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Concurrent connections | 10,000+ | Per worker process |
+| Static asset response | < 5ms | From disk with sendfile |
+| Proxy overhead | < 2ms | Added latency per proxied request |
+| TLS handshake | < 30ms | TLSv1.3 with session resumption |
+| WebSocket upgrade | < 5ms | HTTP upgrade to WebSocket |
+| Gzip compression ratio | 5-10x | For text/html, text/css, application/json |
+| Memory per connection | ~8 KB | Nginx event-driven architecture |
+| Worker processes | Auto (CPU count) | `worker_processes auto` |
+
+The low proxy overhead (~2ms) is critical because it is added to every request. With the platform's 100ms server-side render target, the Nginx proxy layer consumes less than 2% of the total latency budget.
+
 ## Configuration
 
 Performance tuning is critical for handling the platform's concurrent WebSocket connections alongside standard HTTP traffic.
@@ -110,37 +165,79 @@ events {
 http {
     keepalive_timeout 65;
     client_max_body_size 10m;
+    server_tokens off;
 
+    # Compression
     gzip on;
-    gzip_types text/plain text/css application/json application/javascript;
+    gzip_types text/plain text/css application/json application/javascript
+               text/xml application/xml image/svg+xml;
     gzip_min_length 1000;
+    gzip_vary on;
+    gzip_proxied any;
 
-    # Rate limiting zone
+    # Rate limiting zones
     limit_req_zone $binary_remote_addr zone=api:10m rate=100r/s;
+    limit_req_zone $binary_remote_addr zone=login:10m rate=5r/s;
 
-    # Cache zone for API responses
-    proxy_cache_path /var/cache/nginx/api levels=1:2 keys_zone=api_cache:10m max_size=1g;
+    # Cache zones
+    proxy_cache_path /var/cache/nginx/api levels=1:2
+                     keys_zone=api_cache:10m max_size=1g
+                     inactive=60m use_temp_path=off;
+
+    # Logging
+    log_format json escape=json '{'
+        '"time": "$time_iso8601",'
+        '"remote_addr": "$remote_addr",'
+        '"request": "$request",'
+        '"status": $status,'
+        '"body_bytes_sent": $body_bytes_sent,'
+        '"request_time": $request_time,'
+        '"upstream_response_time": "$upstream_response_time"'
+    '}';
+
+    access_log /var/log/nginx/access.log json;
 }
 ```
 
 ## Best Practices
 
 - **Use `least_conn` for upstream balancing** -- distributes load more evenly than round-robin when request processing times vary
-- **Set long `proxy_read_timeout` for WebSockets** -- LiveView connections are long-lived and should not be terminated by default timeouts
+- **Set long `proxy_read_timeout` for WebSockets** -- LiveView connections are long-lived and should not be terminated by default timeouts; use 86400s (24 hours)
 - **Enable `gzip_static`** -- serve pre-compressed assets from the Phoenix digest pipeline without CPU overhead
 - **Configure proper `X-Forwarded` headers** -- Phoenix needs these to generate correct URLs and enforce HTTPS redirects
-- **Rate limit API endpoints** -- protect the [Prismatic API](@/apps/prismatic-api.md) from abuse with `limit_req`
+- **Rate limit API endpoints** -- protect the platform from abuse with `limit_req` zones; use separate zones for different endpoint sensitivity levels
+- **Use JSON logging** -- structured JSON logs integrate with the platform's monitoring stack for request tracing
+- **Set `server_tokens off`** -- do not expose the Nginx version in response headers for security
+- **Enable TLSv1.3 only** -- older TLS versions have known vulnerabilities; the platform enforces TLSv1.3 exclusively
+
+## Comparison with Alternatives
+
+| Feature | Nginx | Caddy | HAProxy | Envoy | Traefik |
+|---------|-------|-------|---------|-------|---------|
+| Static File Serving | Excellent | Good | None | None | None |
+| WebSocket Support | Full | Full | Full | Full | Full |
+| Configuration | Static files | Caddyfile | Static files | YAML/xDS | YAML/labels |
+| Auto TLS | Module | Built-in | No | No | Built-in |
+| HTTP/2 | Full | Full | Full | Full | Full |
+| Load Balancing | Multiple strategies | Round-robin | Advanced | Advanced | Multiple |
+| Performance | Excellent | Good | Excellent | Good | Good |
+| Memory Usage | Very low | Low | Very low | Moderate | Low |
+| Elixir Community | Standard | Growing | Used | Kubernetes-focused | Docker-focused |
+
+Nginx was chosen for its combination of proven reliability, minimal resource usage, excellent static file serving, and broad community knowledge. Its static configuration model is simpler to reason about than dynamic service discovery systems for the platform's deployment scale.
+
+Nginx's request buffering capability also plays an important role in protecting the Phoenix application from slow-client attacks. By fully buffering incoming request bodies before forwarding them to the upstream, Nginx prevents slow POST requests from tying up Phoenix handler processes for extended periods. This is especially valuable for the API gateway, where large payloads from automated integrations could otherwise exhaust the connection pool.
 
 ## Related Technologies
 
-- [Phoenix Framework](@/technologies/phoenix.md) - Application server behind Nginx
-- [SSL/TLS](@/technologies/ssl-tls.md) - TLS termination at the Nginx layer
-- [WebSockets](@/technologies/websockets.md) - WebSocket proxy support for LiveView
+- [Phoenix](@/technologies/phoenix.md) - Application server behind Nginx
 - [Fly.io](@/technologies/flyio.md) - Deployment platform hosting the Nginx instances
 - [Docker](@/technologies/docker.md) - Nginx container in the production stack
+- [Phoenix LiveView](@/technologies/phoenix-liveview.md) - WebSocket connections proxied through Nginx
+- [TailwindCSS](@/technologies/tailwindcss.md) - Static CSS assets served by Nginx
 
 ## Related Apps
 
-- Infrastructure layer serving all [Prismatic web](@/glossary/prismatic-web.md) applications
-- [prismatic_web](@/apps/prismatic-web.md) - Primary upstream application
-- [prismatic_api](@/apps/prismatic-api.md) - API gateway upstream
+- Infrastructure layer serving all Prismatic Platform web applications
+- [prismatic_web](@/apps/prismatic-web.md) - Primary upstream application receiving proxied requests
+- [prismatic_api](@/apps/prismatic-api.md) - API gateway upstream with rate limiting and caching

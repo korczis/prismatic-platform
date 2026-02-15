@@ -2,20 +2,25 @@
 title = "Intelligence Synthesis"
 weight = 9
 [extra]
-icon = "shield"
-color = "blue"
-description = "Multi-source intelligence aggregation and synthesis across OSINT, security, and business domains"
+icon = "light-bulb"
+color = "amber"
+description = "Multi-source intelligence aggregation and synthesis across 121+ OSINT sources with NABLA-compliant epistemic verification, entity resolution, and belief graph construction"
+category = "intelligence"
+status = "active"
+reading_time = "15 min"
 +++
 
 ## Overview
 
-Intelligence Synthesis is the platform capability for aggregating, correlating, and synthesizing intelligence from multiple sources across [OSINT](@/glossary/osint.md), security, and business domains. It transforms raw data into actionable intelligence through the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework. Every synthesized intelligence product carries provenance metadata, confidence scores, and temporal validity markers, ensuring consumers can assess reliability without independently re-evaluating source material.
+Intelligence Synthesis is the platform capability for aggregating, correlating, and synthesizing intelligence from multiple sources across OSINT, security, and business domains. It transforms raw data into actionable intelligence through the NABLA Infinity epistemic framework. Every synthesized intelligence product carries provenance metadata, confidence scores, and temporal validity markers, ensuring consumers can assess reliability without independently re-evaluating source material.
 
-The synthesis pipeline processes data from 121+ [OSINT](@/glossary/osint.md) sources, applying [Signal Plurality](@/glossary/signal-plurality.md) requirements, [Contradiction Preservation](@/glossary/contradiction-preservation.md) protocols, and multi-layer verification before any finding achieves "verified" status. This approach eliminates the common intelligence analysis failure mode of premature convergence on a single narrative.
+The synthesis pipeline processes data from 121+ OSINT sources, applying Signal Plurality requirements, Contradiction Preservation protocols, and multi-layer verification before any finding achieves "verified" status. This approach eliminates the common intelligence analysis failure mode of premature convergence on a single narrative.
 
-## Synthesis Pipeline
+Intelligence synthesis is not data aggregation. Aggregation collects; synthesis reasons. The platform does not simply merge data from multiple sources into a combined dataset. It resolves entity identities across heterogeneous schemas, detects contradictions between sources, preserves conflicting signals for consumer evaluation, scores confidence based on source reliability and corroboration, and validates conclusions through the [Trinity Gate](@/capabilities/trinity-gate.md) verification pipeline. The result is intelligence that is traceable, calibrated, and epistemically sound.
 
-### Data Flow Architecture
+## Synthesis Pipeline Architecture
+
+The synthesis pipeline operates as a series of independent OTP processes connected by message passing, with backpressure management ensuring graceful degradation under high load.
 
 ```
 Sources --> Collection --> Normalization --> Correlation --> Synthesis --> Verification --> Reports
@@ -24,57 +29,93 @@ Sources --> Collection --> Normalization --> Correlation --> Synthesis --> Verif
  OSINT      Extract       Mapping         Matching       Scoring         Gate
 ```
 
-Each stage operates as an independent [OTP](@/glossary/otp.md) process with [backpressure](@/glossary/backpressure.md) management, ensuring the pipeline degrades gracefully under high load rather than dropping data or producing incomplete assessments.
+Each stage operates as an independent OTP process with backpressure management, ensuring the pipeline degrades gracefully under high load rather than dropping data or producing incomplete assessments.
 
 ### Stage Details
 
 | Stage | Process | Output | Quality Gate |
 |-------|---------|--------|-------------|
-| **Collection** | Adapter-specific extraction with [rate limiting](@/glossary/rate-limiting.md) | Raw structured data | Source availability check |
+| **Collection** | Adapter-specific extraction with rate limiting | Raw structured data | Source availability check |
 | **Normalization** | Schema mapping, encoding normalization, deduplication | Canonical entity records | Schema validation |
 | **Correlation** | Cross-source entity linking, temporal alignment | Correlated entity clusters | Minimum 2-source requirement |
-| **Synthesis** | Evidence fusion, contradiction detection, gap analysis | Intelligence assessments | [NABLA axiom](@/capabilities/nabla-axioms.md) compliance |
+| **Synthesis** | Evidence fusion, contradiction detection, gap analysis | Intelligence assessments | [NABLA Axioms](@/capabilities/nabla-axioms.md) compliance |
 | **Verification** | [Trinity Gate](@/capabilities/trinity-gate.md) passage, peer review, confidence calibration | Verified intelligence products | All 3 Trinity layers pass |
 | **Reporting** | Structured output with provenance chain | Consumable intelligence reports | Completeness validation |
 
-### Source Categories
+## Source Coverage
+
+The platform collects from 121+ sources organized into five intelligence domains, each with domain-specific adapters that handle authentication, rate limiting, schema mapping, and error recovery.
 
 | Category | Sources | Coverage | Key Adapters |
 |----------|---------|----------|-------------|
 | **Czech Registries** | 15+ | Business, legal, financial | ARES, Justice.cz, ISIR, CNB, RZP |
 | **EU Databases** | 10+ | Sanctions, compliance, corporate | EU Sanctions List, EIOPA, ESMA |
-| **Global OSINT** | 50+ | Technical, social, financial | [Shodan](@/glossary/shodan.md), [Censys](@/glossary/censys.md), Have I Been Pwned |
-| **Security Intel** | 30+ | Threat, vulnerability, exposure | [CVE](@/glossary/cve.md) databases, [Certificate Transparency](@/glossary/certificate-transparency.md) |
-| **Financial** | 16+ | AML, crypto, [sanctions](@/glossary/sanctions-screening.md) | Blockchain explorers, PEP lists |
+| **Global OSINT** | 50+ | Technical, social, financial | Shodan, Censys, Have I Been Pwned |
+| **Security Intel** | 30+ | Threat, vulnerability, exposure | CVE databases, Certificate Transparency |
+| **Financial** | 16+ | AML, crypto, sanctions | Blockchain explorers, PEP lists |
 
-## Multi-Source OSINT Fusion
+Each source adapter implements a common behavior contract defined by the [AIAD Standard](@/capabilities/aiad-standard.md), ensuring consistent error handling, rate limiting, and telemetry across all 121+ sources.
 
-The core challenge of intelligence synthesis is fusing data from heterogeneous sources with different schemas, update frequencies, reliability levels, and coverage domains. The platform addresses this through a layered fusion architecture.
+## Entity Resolution
 
-### Entity Resolution
-
-[Entity resolution](@/glossary/entity-resolution.md) links records from different sources that refer to the same real-world entity:
+Entity resolution links records from different sources that refer to the same real-world entity. This is the foundational capability that makes multi-source synthesis possible -- without reliable entity resolution, cross-source correlation produces false positives and misattributions.
 
 ```elixir
-# Entity resolution across Czech registries
-{:ok, unified_entity} = PrismaticOsint.resolve_entity(%{
-  ares_record: %{ico: "12345678", name: "Firma s.r.o."},
-  justice_record: %{ico: "12345678", name: "FIRMA, s.r.o."},
-  isir_record: %{debtor_ico: "12345678", name: "Firma sro"},
-  confidence: 0.97  # High confidence despite name variations
-})
+defmodule PrismaticOsint.EntityResolver do
+  @moduledoc """
+  Multi-strategy entity resolution across heterogeneous OSINT sources.
+  Combines deterministic, fuzzy, network-based, and temporal methods
+  for high-confidence entity linking.
+  """
+
+  @spec resolve(list(source_record())) :: {:ok, unified_entity()} | {:error, term()}
+  def resolve(source_records) when length(source_records) >= 2 do
+    candidates =
+      source_records
+      |> apply_deterministic_matching()
+      |> apply_fuzzy_matching()
+      |> apply_network_matching()
+      |> apply_temporal_matching()
+      |> score_candidates()
+
+    case select_best_match(candidates) do
+      {:ok, match} when match.confidence >= 0.85 ->
+        unified = build_unified_entity(match, source_records)
+        {:ok, unified}
+
+      {:ok, match} ->
+        {:ok, %{unified_entity: build_unified_entity(match, source_records),
+                 confidence_warning: :below_threshold,
+                 score: match.confidence}}
+
+      :no_match ->
+        {:error, :no_reliable_match}
+    end
+  end
+
+  defp apply_deterministic_matching(records) do
+    # Exact identifier matching: ICO, DUNS, LEI, VAT number
+    Enum.group_by(records, fn r ->
+      r.identifiers
+      |> Enum.filter(& &1.type in [:ico, :duns, :lei, :vat])
+      |> Enum.map(& &1.value)
+    end)
+  end
+end
 ```
 
-| Resolution Method | Application | Accuracy |
-|-------------------|-------------|----------|
-| **Deterministic** | Exact identifier match (ICO, DUNS, LEI) | 100% |
-| **Fuzzy** | Name similarity with normalization | 85-95% |
-| **Network-based** | Shared address, directors, ownership | 90-98% |
-| **Temporal** | Historical record linkage with time windows | 80-95% |
+### Resolution Methods
 
-### Belief Graph Construction
+| Resolution Method | Application | Accuracy | Speed |
+|-------------------|-------------|----------|-------|
+| **Deterministic** | Exact identifier match (ICO, DUNS, LEI) | 100% | < 1ms |
+| **Fuzzy** | Name similarity with normalization | 85-95% | < 10ms |
+| **Network-based** | Shared address, directors, ownership | 90-98% | < 50ms |
+| **Temporal** | Historical record linkage with time windows | 80-95% | < 100ms |
 
-The [Belief Graph](@/glossary/belief-graph.md) represents synthesized intelligence as a directed acyclic graph where nodes are claims and edges represent evidential support or contradiction:
+## Belief Graph Construction
+
+The Belief Graph represents synthesized intelligence as a directed acyclic graph where nodes are claims and edges represent evidential support or contradiction. This structure enables consumers to trace any conclusion back to its supporting evidence and evaluate the strength of the reasoning chain.
 
 ```
 Claim: "Entity X is high risk"
@@ -91,35 +132,70 @@ Claim: "Entity X is high risk"
         +-- Sub-evidence: Active business license
 ```
 
-The belief graph preserves contradictions rather than resolving them, following the [Addiction Preservation](@/glossary/contradiction-preservation.md) doctrine. Consumers receive the full evidence picture with calibrated confidence scores.
+The belief graph preserves contradictions rather than resolving them, following the Addiction Preservation doctrine. Consumers receive the full evidence picture with calibrated confidence scores. This approach is critical for regulatory compliance contexts where premature resolution of ambiguity can lead to both false positives (over-blocking legitimate entities) and false negatives (missing genuine risks).
 
 ## Confidence Framework
 
-Intelligence synthesis follows all 7 [NABLA axioms](@/capabilities/nabla-axioms.md) with strict enforcement:
+Intelligence synthesis follows all 7 [NABLA Axioms](@/capabilities/nabla-axioms.md) with strict enforcement.
 
 | Axiom | Synthesis Application | Enforcement |
 |-------|----------------------|-------------|
-| **[Signal Plurality](@/glossary/signal-plurality.md)** | Minimum 2 independent sources per finding | HARD -- blocked until met |
-| **[Contradiction Preservation](@/glossary/contradiction-preservation.md)** | Conflicting signals preserved and flagged | HARD -- never discard |
+| **Signal Plurality** | Minimum 2 independent sources per finding | HARD -- blocked until met |
+| **Contradiction Preservation** | Conflicting signals preserved and flagged | HARD -- never discard |
 | **Absence Informative** | Missing data from expected sources tracked | SOFT -- investigation triggered |
-| **[Time Decay](@/glossary/time-decay.md)** | Recency weighting on all intelligence | HARD -- mandatory timestamps |
+| **Time Decay** | Recency weighting on all intelligence | HARD -- mandatory timestamps |
 | **Unknown Valid** | "Insufficient data" is a valid assessment | HARD -- no forced conclusions |
 | **Source Independence** | Weight independent sources higher than derivatives | SOFT -- bias assessment required |
-| **[Provenance Mandatory](@/glossary/provenance-mandatory.md)** | Every finding traceable to original source | HARD -- blocked without provenance |
+| **Provenance Mandatory** | Every finding traceable to original source | HARD -- blocked without provenance |
 
 ### Confidence Scoring Model
 
-[Confidence scoring](@/glossary/confidence-scoring.md) combines source reliability, evidence strength, and temporal relevance:
+Confidence scoring combines source reliability, evidence strength, and temporal relevance into a calibrated score.
 
-```
-Confidence = f(source_reliability, evidence_count, corroboration_factor, time_decay)
+```elixir
+defmodule PrismaticOsint.ConfidenceScorer do
+  @moduledoc """
+  NABLA-compliant confidence scoring for synthesized intelligence.
+  Combines source reliability, evidence count, corroboration, and time decay.
+  """
 
-Where:
-  source_reliability  = historical accuracy rating of each source (0.0-1.0)
-  evidence_count      = number of independent supporting signals
-  corroboration_factor = degree of cross-source agreement (0.0-1.0)
-  time_decay          = exponential decay based on evidence age
+  @spec score(list(evidence())) :: confidence_score()
+  def score(evidence_list) do
+    source_reliability = calculate_source_reliability(evidence_list)
+    evidence_count = length(evidence_list)
+    corroboration = calculate_corroboration_factor(evidence_list)
+    time_decay = calculate_time_decay(evidence_list)
+
+    raw_score = source_reliability * corroboration * time_decay *
+                :math.log(evidence_count + 1) / :math.log(10)
+
+    # Normalize to [0.0, 1.0] range
+    normalized = min(raw_score, 1.0)
+
+    %{
+      score: normalized,
+      components: %{
+        source_reliability: source_reliability,
+        evidence_count: evidence_count,
+        corroboration: corroboration,
+        time_decay: time_decay
+      },
+      timestamp: DateTime.utc_now()
+    }
+  end
+
+  defp calculate_time_decay(evidence_list) do
+    half_life_hours = 720  # 30 days
+    Enum.map(evidence_list, fn e ->
+      age_hours = DateTime.diff(DateTime.utc_now(), e.timestamp, :hour)
+      :math.exp(-age_hours / half_life_hours)
+    end)
+    |> Enum.max()
+  end
+end
 ```
+
+### Confidence Level Interpretation
 
 | Confidence Level | Score Range | Interpretation | Action |
 |-----------------|-------------|----------------|--------|
@@ -131,42 +207,54 @@ Where:
 
 ## Verification Pipeline
 
-All synthesized intelligence passes through [Trinity Gate](@/capabilities/trinity-gate.md) verification before achieving "verified" status:
+All synthesized intelligence passes through [Trinity Gate](@/capabilities/trinity-gate.md) verification before achieving "verified" status.
 
 | Gate Layer | Verification | Synthesis Application |
 |------------|-------------|----------------------|
 | **Structural** (Graph Theory) | Belief graph forms valid DAG | No circular reasoning, evidence chains are acyclic |
 | **Logical** (Rule-Based) | Propositions follow logical rules | No contradictory conclusions without flagging |
-| **Formal** ([Modal Logic](@/glossary/modal-logic.md)) | Claims proven in formal systems | Compliance assessments formally verified |
+| **Formal** (Modal Logic) | Claims proven in formal systems | Compliance assessments formally verified |
 | **Consciousness** | Meta-verification of reasoning quality | Assessment of assessment methodology |
-
-## QEVE Integration
-
-The [Quantitative Epistemic Verification Engine](@/glossary/qeve.md) combines [Lean4](@/glossary/lean4.md) formal proofs with Monte Carlo simulation to validate synthesis outputs:
-
-- **Formal proofs** verify that logical inference chains are valid
-- **Monte Carlo simulation** stress-tests confidence scores against evidence perturbation
-- **Combined result** provides both deterministic and probabilistic validation
 
 ## Agent Infrastructure
 
-Intelligence synthesis is executed by 62+ specialized [OSINT agents](@/agents/_index.md) organized by domain:
+Intelligence synthesis is executed by 62+ specialized OSINT agents organized by domain, each operating under [AIAD Standard](@/capabilities/aiad-standard.md) specifications with full [AIAD Compliance](@/capabilities/aiad-compliance.md).
 
-| Agent Domain | Agent Count | Specialization |
-|-------------|-------------|----------------|
-| **Czech Legal** | 12 | Registry, court, and compliance intelligence |
-| **Network** | 15 | DNS, certificate, port, and cloud discovery |
-| **Financial** | 10 | AML, sanctions, crypto, and transaction analysis |
-| **Social** | 8 | Social media, forum, and reputation intelligence |
-| **Security** | 17 | Vulnerability, exposure, and threat intelligence |
+| Agent Domain | Agent Count | Specialization | Key Capabilities |
+|-------------|-------------|----------------|-----------------|
+| **Czech Legal** | 12 | Registry, court, and compliance intelligence | ARES lookup, insolvency check, UBO extraction |
+| **Network** | 15 | DNS, certificate, port, and cloud discovery | Subdomain enum, cert chain analysis, port scan |
+| **Financial** | 10 | AML, sanctions, crypto, and transaction analysis | PEP screening, blockchain tracing, transaction flow |
+| **Social** | 8 | Social media, forum, and reputation intelligence | Profile aggregation, sentiment analysis, influence mapping |
+| **Security** | 17 | Vulnerability, exposure, and threat intelligence | CVE matching, exposure scoring, threat correlation |
+
+## Performance and Metrics
+
+| Metric | Current Value | Target |
+|--------|--------------|--------|
+| **OSINT sources integrated** | 121+ | 150+ |
+| **Entity resolution accuracy** | 95%+ | 98% |
+| **Mean synthesis latency** | < 5s per entity | < 3s |
+| **Signal Plurality compliance** | 100% | 100% |
+| **Trinity Gate pass rate** | 92%+ | 95% |
+| **False positive rate** | < 3% | < 1% |
+| **Provenance completeness** | 100% | 100% |
+| **Active OSINT agents** | 62+ | 80+ |
 
 ## Integration
 
-- Powered by 62+ [OSINT agents](@/agents/_index.md) across 5 intelligence domains
-- Validated through [Trinity Gate](@/capabilities/trinity-gate.md) 4-layer verification
-- Governed by [NABLA Axioms](@/capabilities/nabla-axioms.md) epistemic framework
-- Enforces [NO DOUBTS](@/capabilities/no-doubts.md) evidence standards
-- Fed by [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) for operational intelligence
-- Supports [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) with domain-specific analytical outputs
+- Validated through [Trinity Gate](@/capabilities/trinity-gate.md) 4-layer verification for all intelligence products
+- Governed by [NABLA Axioms](@/capabilities/nabla-axioms.md) epistemic framework for all belief formation
+- Enforces [NO DOUBTS](@/capabilities/no-doubts.md) evidence standards for all assessments
 - Quality enforced by [NO MERCY](@/capabilities/no-mercy.md) zero-tolerance standards
+- Agent specifications defined by [AIAD Standard](@/capabilities/aiad-standard.md) with OSINT-specific capability declarations
+- Compliance verified by [AIAD Compliance](@/capabilities/aiad-compliance.md) for all 62+ OSINT agents
+- Fed by [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) for operational intelligence
 - Tracked through [Telemetry Integration](@/capabilities/telemetry-integration.md) for pipeline performance
+- Supports [Multi-Paradigm Solving](@/capabilities/multi-paradigm-solving.md) with domain-specific analytical outputs
+- Security validated by [Color Teams](@/capabilities/color-teams.md) for pipeline integrity
+- Pipeline quality maintained by [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md)
+- [Quality Gates](@/capabilities/quality-gates.md) enforced at every synthesis pipeline stage
+- [Cross-Domain Flexibility](@/capabilities/cross-domain-flexibility.md) enables multi-domain investigation workflows
+- Supports [EASM](@/capabilities/easm.md) with external attack surface intelligence
+- Supports [Compliance](@/capabilities/compliance.md) with regulatory assessment data
