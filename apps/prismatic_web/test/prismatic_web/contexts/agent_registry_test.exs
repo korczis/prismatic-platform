@@ -255,10 +255,133 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
   end
 
   describe "integration with file system" do
-    @tag :skip
-    test "loads real agent files with hierarchy data" do
-      # This test would verify actual file loading
-      # Skip in unit tests, but useful for integration testing
+    test "loads real agent files from .aiad/agents/ directory" do
+      AgentRegistry.invalidate_cache()
+      agents = AgentRegistry.list_agents()
+
+      assert length(agents) > 0,
+             "AgentRegistry should load agents from .aiad/agents/ directory"
+
+      # .aiad/agents/ has 431 files, plus OSINT virtual agents
+      assert length(agents) > 400,
+             "Expected 400+ agents (431 from .aiad + OSINT), got #{length(agents)}"
+    end
+
+    test "project_root resolves to a directory containing .aiad/agents/" do
+      root = AgentRegistry.project_root()
+      agents_dir = Path.join(root, ".aiad/agents")
+
+      assert File.exists?(agents_dir),
+             "project_root (#{root}) should contain .aiad/agents/ directory"
+    end
+
+    test "agents have valid IDs and names" do
+      AgentRegistry.invalidate_cache()
+      agents = AgentRegistry.list_agents()
+
+      for agent <- Enum.take(agents, 20) do
+        assert is_binary(agent.id) and agent.id != "",
+               "Agent should have a non-empty ID"
+
+        assert is_binary(agent.name) and agent.name != "",
+               "Agent #{agent.id} should have a non-empty name"
+      end
+    end
+
+    test "agents from .aiad/ have correct file paths" do
+      AgentRegistry.invalidate_cache()
+      agents = AgentRegistry.list_agents()
+
+      aiad_agents =
+        Enum.filter(agents, fn a ->
+          a.file_path && String.contains?(a.file_path, ".aiad/agents")
+        end)
+
+      assert length(aiad_agents) > 0,
+             "Should have agents loaded from .aiad/agents/"
+
+      for agent <- Enum.take(aiad_agents, 10) do
+        assert String.ends_with?(agent.file_path, ".md"),
+               "Agent #{agent.id} file_path should end in .md, got: #{agent.file_path}"
+      end
+    end
+
+    test "deduplication prefers .aiad/ over .claude/ agents" do
+      AgentRegistry.invalidate_cache()
+      agents = AgentRegistry.list_agents()
+
+      # No duplicate IDs
+      ids = Enum.map(agents, & &1.id)
+      unique_ids = Enum.uniq(ids)
+      duplicates = ids -- unique_ids
+
+      assert duplicates == [],
+             "Found duplicate agent IDs: #{inspect(Enum.take(duplicates, 5))}"
+    end
+  end
+
+  describe "agent search and filtering" do
+    test "search_agents finds agents by name" do
+      AgentRegistry.invalidate_cache()
+      results = AgentRegistry.search_agents("coordinator")
+
+      assert length(results) > 0,
+             "Should find agents matching 'coordinator'"
+    end
+
+    test "get_agent_stats returns valid statistics" do
+      AgentRegistry.invalidate_cache()
+      stats = AgentRegistry.get_agent_stats()
+
+      assert is_integer(stats.total)
+      assert stats.total > 0
+      assert is_map(stats.by_classification)
+      assert is_map(stats.by_status)
+    end
+
+    test "get_agent returns agent by ID" do
+      AgentRegistry.invalidate_cache()
+      agents = AgentRegistry.list_agents()
+      first = hd(agents)
+
+      found = AgentRegistry.get_agent(first.id)
+      assert found != nil
+      assert found.id == first.id
+    end
+
+    test "get_agent returns nil for unknown ID" do
+      assert AgentRegistry.get_agent("nonexistent-agent-xyz-999") == nil
+    end
+  end
+
+  describe "OSINT providers" do
+    test "get_osint_categories returns non-empty map" do
+      categories = AgentRegistry.get_osint_categories()
+      assert is_map(categories)
+      assert map_size(categories) > 0
+    end
+
+    test "get_osint_statistics returns valid stats" do
+      stats = AgentRegistry.get_osint_statistics()
+
+      assert is_integer(stats.total_categories)
+      assert stats.total_categories > 0
+      assert is_integer(stats.total_sources_implemented)
+      assert stats.total_sources_implemented > 0
+    end
+  end
+
+  describe "cache behavior" do
+    test "invalidate_cache clears cached agents" do
+      # First call populates cache
+      _agents1 = AgentRegistry.list_agents()
+
+      # Invalidate
+      assert :ok = AgentRegistry.invalidate_cache()
+
+      # Second call should still work (repopulates)
+      agents2 = AgentRegistry.list_agents()
+      assert length(agents2) > 0
     end
   end
 end

@@ -11,10 +11,41 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
 
   alias __MODULE__.Agent
 
-  @agents_directory Path.expand("../../../../../.claude/agents", __DIR__)
-  @coordinators_directory Path.expand("../../../../../.claude/coordinators", __DIR__)
-  @squads_directory Path.expand("../../../../../.claude/squads", __DIR__)
-  @osint_providers_directory Path.expand("../../../../../.claude/osint_providers", __DIR__)
+  # Compile-time fallback paths (used when app env not configured)
+  @compile_time_root Path.expand("../../../../..", __DIR__)
+
+  @doc false
+  def project_root do
+    Application.get_env(:prismatic_web, :project_root) ||
+      find_project_root()
+  end
+
+  defp find_project_root do
+    # In production release, .aiad/ is at /app/.aiad/
+    # In development, navigate up from __DIR__
+    cond do
+      File.exists?("/app/.aiad/agents") -> "/app"
+      File.exists?(Path.join(@compile_time_root, ".aiad/agents")) -> @compile_time_root
+      true -> File.cwd!()
+    end
+  end
+
+  defp agents_directories do
+    root = project_root()
+
+    # Primary: .aiad/agents/ (431 agents, always available in Docker)
+    # Secondary: .claude/agents/ (69 agents, dev environment)
+    [
+      {Path.join(root, ".aiad/agents"), "STANDARD"},
+      {Path.join(root, ".claude/agents"), "STANDARD"},
+      {Path.join(root, ".claude/coordinators"), "COORDINATOR"},
+      {Path.join(root, ".claude/squads"), "TACTICAL_SQUAD"}
+    ]
+  end
+
+  defp osint_providers_directory do
+    Path.join(project_root(), ".claude/osint_providers")
+  end
 
   # OSINT Categories with 1000+ sources
   @osint_categories %{
@@ -516,12 +547,26 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   # Private functions
 
   defp load_agents_from_directories do
-    []
-    |> load_agents_from_directory(@agents_directory, "STANDARD")
-    |> load_agents_from_directory(@coordinators_directory, "COORDINATOR")
-    |> load_agents_from_directory(@squads_directory, "TACTICAL_SQUAD")
+    dirs = agents_directories()
+
+    dirs
+    |> Enum.reduce([], fn {directory, classification}, agents ->
+      load_agents_from_directory(agents, directory, classification)
+    end)
     |> load_osint_providers()
+    |> deduplicate_agents()
     |> Enum.sort_by(&{&1.classification, &1.tier || 999, &1.name})
+  end
+
+  defp deduplicate_agents(agents) do
+    # When same agent ID exists in both .aiad/ and .claude/, prefer .aiad/ version
+    agents
+    |> Enum.group_by(& &1.id)
+    |> Enum.map(fn {_id, versions} ->
+      Enum.find(versions, fn agent ->
+        String.contains?(agent.file_path || "", ".aiad/")
+      end) || hd(versions)
+    end)
   end
 
   defp load_agents_from_directory(agents, directory, default_classification) do
@@ -813,7 +858,9 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   # OSINT-specific functions
 
   defp load_osint_providers(agents) do
-    if File.exists?(@osint_providers_directory) do
+    osint_dir = osint_providers_directory()
+
+    if File.exists?(osint_dir) do
       osint_agents = load_osint_agents_from_categories()
       agents ++ osint_agents
     else
@@ -857,7 +904,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
         "Cross-source correlation and analysis",
         "Strategic intelligence planning"
       ],
-      file_path: Path.join([@agents_directory, "specialists", "#{category_info.commander}.md"]),
+      file_path: Path.join([project_root(), ".aiad/agents", "specialists", "#{category_info.commander}.md"]),
       tier: 1,
       languages: ["english", "multiple_european"],
       clearance_level: "SECRET",
@@ -893,7 +940,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
       ],
       file_path:
         Path.join([
-          @osint_providers_directory,
+          osint_providers_directory(),
           category_key,
           "#{sanitize_filename(source_name)}-agent.md"
         ]),
