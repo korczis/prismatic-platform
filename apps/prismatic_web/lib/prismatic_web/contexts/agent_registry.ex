@@ -532,7 +532,6 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
           by_status: %{String.t() => integer()},
           by_tier: %{integer() => integer()}
         }
-  @spec get_agent_stats() :: {:ok, term()} | {:error, term()}
   def get_agent_stats do
     agents = list_agents()
 
@@ -611,7 +610,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     end
   end
 
-  @spec parse_agent_metadata(term(), term(), term()) :: term()
+  @spec parse_agent_metadata(String.t(), String.t(), String.t()) :: Agent.t()
   def parse_agent_metadata(content, file_path, default_classification) do
     lines = String.split(content, "\n")
     agent_name = extract_title(lines)
@@ -751,22 +750,22 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     end
   end
 
-  @spec extract_reports_to(term()) :: term()
+  @spec extract_reports_to(String.t()) :: String.t() | nil
   def extract_reports_to(content) do
     extract_frontmatter_field(content, "reports_to")
   end
 
-  @spec extract_manages(term()) :: term()
+  @spec extract_manages(String.t()) :: [String.t()]
   def extract_manages(content) do
     extract_frontmatter_list_field(content, "manages") || []
   end
 
-  @spec extract_peers(term()) :: term()
+  @spec extract_peers(String.t()) :: [String.t()]
   def extract_peers(content) do
     extract_frontmatter_list_field(content, "peers") || []
   end
 
-  @spec extract_coordinates_with(term()) :: term()
+  @spec extract_coordinates_with(String.t()) :: [String.t()] | String.t() | nil
   def extract_coordinates_with(content) do
     # coordinates_with can be either a string or a list
     case extract_frontmatter_field(content, "coordinates_with") do
@@ -1005,7 +1004,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Gets all OSINT categories and their information.
   """
-  @spec get_osint_categories() :: {:ok, term()} | {:error, term()}
+  @spec get_osint_categories() :: map()
   def get_osint_categories do
     @osint_categories
   end
@@ -1013,7 +1012,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Gets information about a specific OSINT category.
   """
-  @spec get_osint_category(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_osint_category(String.t()) :: map() | nil
   def get_osint_category(category_key) do
     Map.get(@osint_categories, category_key)
   end
@@ -1021,7 +1020,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Gets all OSINT intelligence commanders.
   """
-  @spec get_osint_commanders() :: {:ok, term()} | {:error, term()}
+  @spec get_osint_commanders() :: [Agent.t()]
   def get_osint_commanders do
     @osint_categories
     |> Enum.map(fn {_key, info} -> info.commander end)
@@ -1032,7 +1031,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Gets all source agents for a specific OSINT category.
   """
-  @spec get_osint_source_agents(term()) :: {:ok, term()} | {:error, term()}
+  @spec get_osint_source_agents(String.t()) :: [Agent.t()]
   def get_osint_source_agents(category_key) do
     category_info = get_osint_category(category_key)
 
@@ -1052,7 +1051,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Gets comprehensive OSINT registry statistics.
   """
-  @spec get_osint_statistics() :: {:ok, term()} | {:error, term()}
+  @spec get_osint_statistics() :: map()
   def get_osint_statistics do
     total_sources =
       @osint_categories
@@ -1125,7 +1124,6 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   """
   @spec deploy_agent(String.t(), map()) ::
           {:ok, map()} | {:error, :agent_not_found | :invalid_params}
-  @spec deploy_agent(term(), term()) :: term()
   def deploy_agent(agent_type, params) when is_binary(agent_type) and is_map(params) do
     # Validate agent exists in registry
     case get_agent(agent_type) do
@@ -1174,7 +1172,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
   @doc """
   Generates a comprehensive agent registry report.
   """
-  @spec generate_registry_report() :: term()
+  @spec generate_registry_report() :: String.t()
   def generate_registry_report do
     _agents = list_agents()
     osint_stats = get_osint_statistics()
