@@ -1037,6 +1037,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   def render(assigns) do
     ~H"""
     <div class="p-6 bg-gray-950 min-h-screen">
+      <.platform_quick_links active={:dd} />
       <!-- Header -->
       <div class="mb-6 flex items-center justify-between">
         <div>
