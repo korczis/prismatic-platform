@@ -264,9 +264,9 @@ defmodule AppAiDriftWeb.RiskControllerTest do
     test "validates error handling code paths exist" do
       # This test confirms the controller compiles with the error handling code
       # The actual error handling is tested via smoke tests which simulate errors
-      assert AppAiDriftWeb.RiskController
-      assert AppAiDriftWeb.ErrorJSON
-      assert AppAiDriftWeb.FallbackController
+      assert {:module, _} = Code.ensure_loaded(AppAiDriftWeb.RiskController)
+      assert {:module, _} = Code.ensure_loaded(AppAiDriftWeb.ErrorJSON)
+      assert {:module, _} = Code.ensure_loaded(AppAiDriftWeb.FallbackController)
 
       # Verify the error JSON module has the expected functions
       assert function_exported?(AppAiDriftWeb.ErrorJSON, :render_error, 2)

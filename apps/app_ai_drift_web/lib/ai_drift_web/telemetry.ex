@@ -1,4 +1,8 @@
 defmodule AppAiDriftWeb.Telemetry do
+  @moduledoc """
+  Telemetry metrics and measurements for AI Drift Web.
+  """
+
   use Supervisor
   import Telemetry.Metrics
 

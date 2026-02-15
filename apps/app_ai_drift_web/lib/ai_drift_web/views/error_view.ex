@@ -1,4 +1,8 @@
 defmodule AppAiDriftWeb.ErrorView do
+  @moduledoc """
+  Error view for rendering HTML and JSON error responses.
+  """
+
   use AppAiDriftWeb, :html
 
   # JSON error responses
