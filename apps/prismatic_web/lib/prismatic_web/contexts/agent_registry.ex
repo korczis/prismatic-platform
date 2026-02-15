@@ -564,7 +564,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistry do
     |> Enum.map(fn {_id, versions} ->
       Enum.find(versions, fn agent ->
         String.contains?(agent.file_path || "", ".aiad/")
-      end) || hd(versions)
+      end) || List.first(versions)
     end)
   end
 

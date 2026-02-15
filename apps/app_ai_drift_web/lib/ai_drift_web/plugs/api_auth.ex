@@ -179,11 +179,19 @@ defmodule AppAiDriftWeb.Plugs.APIAuth do
     end)
   end
 
+  @valid_scopes ~w(read write admin analyze manage audit monitor export)a
+
   @spec parse_scopes(String.t()) :: list(atom())
   defp parse_scopes(scopes_string) do
     scopes_string
     |> String.split("|", trim: true)
-    |> Enum.map(&String.to_atom/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.flat_map(fn scope_str ->
+      case Enum.find(@valid_scopes, fn s -> Atom.to_string(s) == scope_str end) do
+        nil -> []
+        valid_scope -> [valid_scope]
+      end
+    end)
   end
 
   @spec load_database_api_keys() :: map()

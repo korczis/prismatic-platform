@@ -225,20 +225,32 @@ defmodule AppAiDriftWeb.RiskController do
     }
   end
 
+  @valid_drift_types ~w(none behavioral performance data_quality distribution confidence)a
+  @valid_severities ~w(negligible low medium high critical)a
+
   defp build_drift_event(detections, system_id) do
     # Find detection for specific system or use most recent
     detection = Enum.find(detections, &(&1.system_id == system_id)) || List.first(detections)
+    metrics = detection.metrics || %{}
 
     %{
-      drift_type: String.to_existing_atom(detection.drift_type || "none"),
+      drift_type: safe_atom(detection.drift_type, @valid_drift_types, :none),
       confidence: detection.confidence || 0.0,
-      severity: String.to_existing_atom(detection.severity || "negligible"),
-      sample_size: detection.metrics["sample_size"] || 100,
-      confidence_delta: detection.metrics["confidence_delta"] || 0.0,
+      severity: safe_atom(detection.severity, @valid_severities, :negligible),
+      sample_size: Map.get(metrics, "sample_size", 100),
+      confidence_delta: Map.get(metrics, "confidence_delta", 0.0),
       temporal_pattern: detect_temporal_pattern(detections),
       business_impact: estimate_business_impact(detection)
     }
   end
+
+  defp safe_atom(nil, _valid, default), do: default
+
+  defp safe_atom(value, valid_atoms, default) when is_binary(value) do
+    Enum.find(valid_atoms, default, fn a -> Atom.to_string(a) == value end)
+  end
+
+  defp safe_atom(value, _valid, _default) when is_atom(value), do: value
 
   defp detect_temporal_pattern(detections) when length(detections) < 2, do: :unknown
 

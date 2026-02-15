@@ -141,7 +141,7 @@ defmodule AppAiDriftWeb.GovernanceController do
   Create non-conclusion record
   """
   def create_non_conclusion(conn, params) do
-    category = Map.get(params, "category", "unclassified") |> String.to_existing_atom()
+    category = safe_non_conclusion_category(Map.get(params, "category", "unclassified"))
     attrs = Map.drop(params, ["category"])
 
     case Governance.NonConclusionRegistry.register_non_conclusion(category, attrs) do
@@ -314,9 +314,9 @@ defmodule AppAiDriftWeb.GovernanceController do
 
     narrative_type =
       case params["narrative_type"] do
-        nil -> :executive
+        nil -> :executive_summary
         type when is_atom(type) -> type
-        type when is_binary(type) -> String.to_existing_atom(type)
+        type when is_binary(type) -> safe_narrative_type(type)
       end
 
     context = params["context"] || %{}
@@ -360,5 +360,21 @@ defmodule AppAiDriftWeb.GovernanceController do
         |> put_status(:bad_request)
         |> json(%{error: reason})
     end
+  end
+
+  @valid_non_conclusion_categories ~w(behavioral performance intent predictive causal evaluative discriminative unclassified)a
+
+  defp safe_non_conclusion_category(str) when is_binary(str) do
+    Enum.find(@valid_non_conclusion_categories, :unclassified, fn cat ->
+      Atom.to_string(cat) == str
+    end)
+  end
+
+  @valid_narrative_types ~w(executive_summary technical_report compliance_documentation incident_report trend_analysis)a
+
+  defp safe_narrative_type(str) when is_binary(str) do
+    Enum.find(@valid_narrative_types, :executive_summary, fn t ->
+      Atom.to_string(t) == str
+    end)
   end
 end
