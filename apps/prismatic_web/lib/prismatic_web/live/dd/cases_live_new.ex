@@ -472,6 +472,21 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   @impl true
+  def handle_event("quick_investigate_entity", %{"entity_id" => entity_id}, socket) do
+    case_id = socket.assigns.case_data.id
+
+    {:noreply,
+     push_navigate(socket,
+       to: ~p"/dd/cases/#{case_id}/investigate?preselect=#{entity_id}"
+     )}
+  end
+
+  @impl true
+  def handle_event("explore_entity_graph", %{"entity_id" => entity_id}, socket) do
+    {:noreply, push_navigate(socket, to: ~p"/dd/entities/#{entity_id}")}
+  end
+
+  @impl true
   def handle_event("sort_cases", %{"field" => field}, socket) do
     field_atom = String.to_existing_atom(field)
 
@@ -1764,37 +1779,68 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div class="space-y-2">
               <%= for entity <- Enum.take(@entities, 6) do %>
-                <.link
-                  navigate={~p"/dd/entities/#{entity.id}"}
-                  class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors"
-                >
-                  <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors group">
+                  <.link
+                    navigate={~p"/dd/entities/#{entity.id}"}
+                    class="flex items-center gap-3 min-w-0 flex-1"
+                  >
                     <span class={entity_icon_class(entity.type) <> " !p-1.5 !text-sm flex-shrink-0"}>
                       {entity_icon(entity.type)}
                     </span>
                     <div class="min-w-0">
                       <div class="text-sm font-medium text-white truncate">{entity.name}</div>
-                      <div class="text-xs text-gray-400">
-                        {String.capitalize(to_string(entity.type))}
+                      <div class="text-xs text-gray-500 flex items-center gap-2">
+                        <span>{String.capitalize(to_string(entity.type))}</span>
+                        <%= if risk = get_in(entity.analysis, ["risk_assessment", "results", "overall_risk"]) do %>
+                          <span class={[
+                            "px-1 py-0 text-[9px] font-semibold rounded",
+                            entity_risk_class(risk)
+                          ]}>{risk}</span>
+                        <% end %>
                       </div>
                     </div>
-                  </div>
-                  <div class="flex items-center gap-2 flex-shrink-0">
-                    <%= if map_size(entity.identifiers) > 0 do %>
-                      <span class="px-2 py-0.5 text-xs bg-white/10 rounded text-gray-400">
-                        {map_size(entity.identifiers)} IDs
-                      </span>
+                  </.link>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <!-- Social links from entity identifiers -->
+                    <%= for {k, v} <- Enum.take(Enum.filter(entity.identifiers, fn {_k, v} -> identifier_is_url?(v) end), 3) do %>
+                      <a
+                        href={v}
+                        target="_blank"
+                        rel="noopener"
+                        class="p-1 rounded hover:bg-white/10 transition-colors"
+                        title={identifier_display_key(k)}
+                      >
+                        <span class={[
+                          "flex items-center justify-center w-5 h-5 rounded text-[8px] font-bold",
+                          social_icon_class(k)
+                        ]}>
+                          {social_icon_letter(k)}
+                        </span>
+                      </a>
                     <% end %>
-                    <%= if length(entity.documents) > 0 do %>
-                      <span class="px-2 py-0.5 text-xs bg-white/10 rounded text-gray-400">
-                        {length(entity.documents)} docs
-                      </span>
-                    <% end %>
-                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                    <span class="px-2 py-0.5 text-xs bg-white/10 rounded text-gray-400">
+                      {map_size(entity.identifiers)} IDs
+                    </span>
+                    <button
+                      phx-click="quick_investigate_entity"
+                      phx-value-entity_id={entity.id}
+                      class="p-1.5 rounded text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Investigate"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </button>
+                    <.link
+                      navigate={~p"/dd/entities/#{entity.id}"}
+                      class="p-1.5 rounded text-gray-500 hover:text-blue-400 hover:bg-blue-500/10"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </.link>
                   </div>
-                </.link>
+                </div>
               <% end %>
             </div>
           </div>
@@ -1928,15 +1974,85 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
         
-    <!-- Metadata -->
-        <%= if map_size(@case_data.metadata) > 0 do %>
+    <!-- Digital Footprint -->
+        <%= if is_map(@case_data.metadata) and is_map(@case_data.metadata["digital_footprint"]) do %>
           <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
-            <h3 class="text-sm font-semibold text-white mb-3">Metadata</h3>
-            <dl class="space-y-2">
-              <%= for {key, value} <- @case_data.metadata do %>
-                <div>
-                  <dt class="text-xs text-gray-400 uppercase">{key}</dt>
-                  <dd class="text-sm text-white mt-0.5">{inspect(value)}</dd>
+            <h3 class="text-sm font-semibold text-white mb-3">Digital Footprint</h3>
+            <div class="space-y-2">
+              <%= for {platform, url} <- @case_data.metadata["digital_footprint"] do %>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors group"
+                >
+                  <span class={[
+                    "flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold",
+                    social_icon_class(platform)
+                  ]}>
+                    {social_icon_letter(platform)}
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm text-white group-hover:text-blue-400 capitalize">{platform}</div>
+                    <div class="text-xs text-gray-500 truncate">{url}</div>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-gray-600 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Investigation Stats -->
+        <%= if is_map(@case_data.metadata) and map_size(@case_data.metadata) > 0 do %>
+          <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
+            <h3 class="text-sm font-semibold text-white mb-3">Investigation Stats</h3>
+            <dl class="space-y-2.5">
+              <%= if @case_data.metadata["confidence"] do %>
+                <div class="flex items-center justify-between">
+                  <dt class="text-xs text-gray-400">Confidence</dt>
+                  <dd class="flex items-center gap-2">
+                    <div class="w-20 bg-white/10 rounded-full h-1.5">
+                      <div class="bg-green-500 h-1.5 rounded-full" style={"width: #{(@case_data.metadata["confidence"] || 0) * 100}%"}></div>
+                    </div>
+                    <span class="text-sm font-medium text-green-400">{Float.round((@case_data.metadata["confidence"] || 0) * 100, 0)}%</span>
+                  </dd>
+                </div>
+              <% end %>
+              <%= if @case_data.metadata["findings_count"] do %>
+                <div class="flex items-center justify-between">
+                  <dt class="text-xs text-gray-400">Findings</dt>
+                  <dd class="text-sm font-medium text-white">{@case_data.metadata["findings_count"]}</dd>
+                </div>
+              <% end %>
+              <%= if @case_data.metadata["investigation_level"] do %>
+                <div class="flex items-center justify-between">
+                  <dt class="text-xs text-gray-400">Investigation Level</dt>
+                  <dd class="text-sm font-medium text-white">L{@case_data.metadata["investigation_level"]}</dd>
+                </div>
+              <% end %>
+              <%= if @case_data.metadata["agents_deployed"] do %>
+                <div class="flex items-center justify-between">
+                  <dt class="text-xs text-gray-400">Agents Deployed</dt>
+                  <dd class="text-sm font-medium text-white">{@case_data.metadata["agents_deployed"]}</dd>
+                </div>
+              <% end %>
+              <%= if @case_data.metadata["execution_waves"] do %>
+                <div class="flex items-center justify-between">
+                  <dt class="text-xs text-gray-400">Execution Waves</dt>
+                  <dd class="text-sm font-medium text-white">{@case_data.metadata["execution_waves"]}</dd>
+                </div>
+              <% end %>
+              <%= if is_list(@case_data.metadata["osint_sources_used"]) do %>
+                <div class="border-t border-white/5 pt-2.5">
+                  <dt class="text-xs text-gray-400 mb-1.5">OSINT Sources ({length(@case_data.metadata["osint_sources_used"])})</dt>
+                  <dd class="flex flex-wrap gap-1">
+                    <%= for source <- @case_data.metadata["osint_sources_used"] do %>
+                      <span class="px-1.5 py-0.5 text-[10px] bg-blue-500/10 text-blue-400 rounded">{source}</span>
+                    <% end %>
+                  </dd>
                 </div>
               <% end %>
             </dl>
@@ -1947,6 +2063,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-3">Quick Actions</h3>
           <div class="space-y-2">
+            <.link
+              navigate={~p"/dd/cases/#{@case_data.id}/investigate"}
+              class="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-left rounded-lg bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-600/20 transition-colors font-medium"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              Run OSINT Investigation
+            </.link>
             <button
               phx-click="switch_tab"
               phx-value-tab="entities"
@@ -1955,7 +2080,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
-              Manage Entities
+              Manage Entities ({length(@entities)})
             </button>
             <button
               phx-click="switch_tab"
@@ -1970,7 +2095,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
                 />
               </svg>
-              View Relationship Graph
+              View Relationship Graph ({length(@graph)})
+            </button>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="readme"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-white/5 text-gray-300 transition-colors"
+            >
+              <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              View Investigation Report
             </button>
             <button
               phx-click="switch_tab"
@@ -2066,38 +2201,137 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </.link>
       </div>
     <% else %>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <%= for entity <- @entities do %>
-          <div class="border border-white/5 rounded-lg p-4 hover:shadow-md transition-shadow">
-            <div class="flex items-start justify-between">
+          <div class="border border-white/5 rounded-lg p-4 hover:border-white/10 transition-all">
+            <!-- Entity Header -->
+            <div class="flex items-start justify-between mb-3">
               <div class="flex items-center gap-3">
                 <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
                 <div>
                   <.link
                     navigate={~p"/dd/entities/#{entity.id}"}
-                    class="font-medium text-white hover:text-blue-600"
+                    class="font-medium text-white hover:text-blue-400"
                   >
                     {entity.name}
                   </.link>
-                  <div class="text-sm text-gray-400">{entity.type}</div>
+                  <div class="text-xs text-gray-500">{String.capitalize(to_string(entity.type))}</div>
                 </div>
               </div>
-              <button
-                phx-click="remove_entity"
-                phx-value-id={entity.id}
-                class="text-gray-400 hover:text-red-600"
-                title="Remove from case"
-              >
-                ✕
-              </button>
+              <div class="flex items-center gap-1.5">
+                <%= if entity.analysis["risk_assessment"] do %>
+                  <% risk = get_in(entity.analysis, ["risk_assessment", "results", "overall_risk"]) %>
+                  <%= if risk do %>
+                    <span class={[
+                      "px-2 py-0.5 text-[10px] font-semibold rounded border",
+                      entity_risk_class(risk)
+                    ]}>
+                      {risk}
+                    </span>
+                  <% end %>
+                <% end %>
+                <button
+                  phx-click="remove_entity"
+                  phx-value-id={entity.id}
+                  class="p-1 text-gray-500 hover:text-red-400 rounded hover:bg-red-500/10"
+                  title="Remove from case"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
+
+            <!-- Key Identifiers -->
             <%= if map_size(entity.identifiers) > 0 do %>
-              <div class="mt-2 text-xs text-gray-400">
-                <%= for {k, v} <- Enum.take(entity.identifiers, 2) do %>
-                  <span class="mr-2">{k}: {v}</span>
+              <div class="space-y-1.5 mb-3">
+                <%= for {k, v} <- entity.identifiers, identifier_is_url?(v) do %>
+                  <a
+                    href={v}
+                    target="_blank"
+                    rel="noopener"
+                    class="flex items-center gap-2 text-xs text-gray-400 hover:text-blue-400 group"
+                  >
+                    <span class={[
+                      "flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0",
+                      social_icon_class(k)
+                    ]}>
+                      {social_icon_letter(k)}
+                    </span>
+                    <span class="truncate group-hover:text-blue-400">{identifier_display_key(k)}</span>
+                    <svg class="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                <% end %>
+                <!-- Non-URL identifiers -->
+                <div class="flex flex-wrap gap-1.5 mt-1">
+                  <%= for {k, v} <- Enum.take(Enum.reject(entity.identifiers, fn {_k, v} -> identifier_is_url?(v) end), 4) do %>
+                    <span class="px-1.5 py-0.5 text-[10px] bg-white/5 rounded text-gray-400" title={"#{k}: #{v}"}>
+                      {identifier_display_key(k)}: <span class="text-gray-300">{String.slice(to_string(v), 0, 30)}</span>
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Analysis Summary -->
+            <%= if entity.analysis != %{} and map_size(entity.analysis) > 0 do %>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <%= if entity.analysis["identity_verification"] do %>
+                  <% verification = get_in(entity.analysis, ["identity_verification", "results", "verification_status"]) %>
+                  <%= if verification do %>
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-green-500/10 text-green-400">
+                      ID: {verification}
+                    </span>
+                  <% end %>
+                <% end %>
+                <%= if entity.analysis["digital_footprint"] do %>
+                  <% score = get_in(entity.analysis, ["digital_footprint", "results", "footprint_score"]) %>
+                  <%= if score do %>
+                    <span class="px-1.5 py-0.5 text-[10px] rounded bg-purple-500/10 text-purple-400">
+                      Footprint: {score}/10
+                    </span>
+                  <% end %>
+                <% end %>
+                <%= if entity.analysis["nabla_compliance"] do %>
+                  <% trinity = get_in(entity.analysis, ["nabla_compliance", "results", "trinity_gate"]) %>
+                  <%= if trinity do %>
+                    <span class={[
+                      "px-1.5 py-0.5 text-[10px] rounded",
+                      if(trinity == "PASS", do: "bg-emerald-500/10 text-emerald-400", else: "bg-red-500/10 text-red-400")
+                    ]}>
+                      Trinity: {trinity}
+                    </span>
+                  <% end %>
                 <% end %>
               </div>
             <% end %>
+
+            <!-- Stats & Actions Row -->
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+              <div class="flex items-center gap-3 text-[10px] text-gray-500">
+                <span>{map_size(entity.identifiers)} IDs</span>
+                <span>{length(entity.documents)} docs</span>
+                <span>{map_size(entity.analysis)} analyses</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <.link
+                  navigate={~p"/dd/entities/#{entity.id}"}
+                  class="px-2 py-1 text-[10px] text-blue-400 hover:bg-blue-500/10 rounded"
+                >
+                  Details
+                </.link>
+                <button
+                  phx-click="quick_investigate_entity"
+                  phx-value-entity_id={entity.id}
+                  class="px-2 py-1 text-[10px] text-indigo-400 hover:bg-indigo-500/10 rounded"
+                >
+                  Investigate
+                </button>
+              </div>
+            </div>
           </div>
         <% end %>
       </div>
@@ -2416,5 +2650,59 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   defp format_date(%DateTime{} = dt) do
     Calendar.strftime(dt, "%Y-%m-%d %H:%M")
+  end
+
+  defp social_icon_class(platform) do
+    case String.downcase(to_string(platform)) do
+      "github" -> "bg-gray-700 text-white"
+      "gitlab" -> "bg-orange-500/20 text-orange-400"
+      "linkedin" -> "bg-blue-600/20 text-blue-400"
+      "medium" -> "bg-green-600/20 text-green-400"
+      "twitter" -> "bg-sky-500/20 text-sky-400"
+      "keybase" -> "bg-orange-400/20 text-orange-300"
+      "kaggle" -> "bg-cyan-500/20 text-cyan-400"
+      "npm" -> "bg-red-500/20 text-red-400"
+      _ -> "bg-white/10 text-gray-400"
+    end
+  end
+
+  defp social_icon_letter(platform) do
+    case String.downcase(to_string(platform)) do
+      "github" -> "GH"
+      "gitlab" -> "GL"
+      "linkedin" -> "LI"
+      "medium" -> "M"
+      "twitter" -> "X"
+      "keybase" -> "KB"
+      "kaggle" -> "KG"
+      "npm" -> "npm"
+      other -> String.upcase(String.slice(other, 0, 2))
+    end
+  end
+
+  defp identifier_is_url?(value) when is_binary(value) do
+    String.starts_with?(value, "http://") or String.starts_with?(value, "https://")
+  end
+
+  defp identifier_is_url?(_), do: false
+
+  defp identifier_display_key(key) do
+    key
+    |> to_string()
+    |> String.replace("_", " ")
+    |> String.split(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
+
+  defp entity_risk_class(risk) do
+    case to_string(risk) do
+      "LOW" -> "bg-green-500/10 text-green-400 border-green-500/20"
+      "MEDIUM" -> "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
+      "HIGH" -> "bg-orange-500/10 text-orange-400 border-orange-500/20"
+      "CRITICAL" -> "bg-red-500/10 text-red-400 border-red-500/20"
+      "NEGLIGIBLE" -> "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+      "INFORMATIONAL" -> "bg-blue-500/10 text-blue-400 border-blue-500/20"
+      _ -> "bg-gray-500/10 text-gray-400 border-gray-500/20"
+    end
   end
 end

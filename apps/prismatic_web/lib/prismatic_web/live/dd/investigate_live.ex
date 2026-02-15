@@ -33,16 +33,30 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   end
 
   @impl true
-  def handle_params(%{"case_id" => case_id}, _uri, socket) do
+  def handle_params(%{"case_id" => case_id} = params, _uri, socket) do
     case PrismaticDd.get_case(case_id) do
       {:ok, case_data} ->
         {:ok, entities} = PrismaticDd.case_entities(case_id)
 
-        # Pre-select all entities and recommended sources
-        entity_ids = MapSet.new(entities, & &1.id)
+        # Check for preselected entity from query params
+        preselect = params["preselect"]
 
-        # Get all entity types present
-        entity_types = entities |> Enum.map(& &1.type) |> Enum.uniq()
+        entity_ids =
+          if preselect do
+            # Pre-select only the specified entity
+            if Enum.any?(entities, &(&1.id == preselect)) do
+              MapSet.new([preselect])
+            else
+              MapSet.new(entities, & &1.id)
+            end
+          else
+            # Pre-select all entities
+            MapSet.new(entities, & &1.id)
+          end
+
+        # Get entity types for selected entities only
+        selected_entities = Enum.filter(entities, &MapSet.member?(entity_ids, &1.id))
+        entity_types = selected_entities |> Enum.map(& &1.type) |> Enum.uniq()
 
         # Get recommended source modules for these entity types
         recommended_modules =
