@@ -38,8 +38,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       {:ok, case_data} ->
         {:ok, entities} = PrismaticDd.case_entities(case_id)
         {:ok, graph} = PrismaticDd.case_graph(case_id)
-        {:ok, readme} = PrismaticDd.get_case_readme(case_id)
-        {:ok, agents_md} = PrismaticDd.get_case_agents(case_id)
+
+        readme =
+          case PrismaticDd.get_case_readme(case_id) do
+            {:ok, content} -> content
+            _ -> ""
+          end
+
+        agents_md =
+          case PrismaticDd.get_case_agents(case_id) do
+            {:ok, content} -> content
+            _ -> ""
+          end
 
         socket =
           socket
@@ -580,11 +590,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <nav class="mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+            <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/cases"} class="text-blue-600 hover:underline text-blue-400">Cases</.link>
+            <.link navigate={~p"/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">New</li>
@@ -690,11 +700,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <nav class="mb-6">
         <ol class="flex items-center space-x-2 text-sm">
           <li>
-            <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+            <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li>
-            <.link navigate={~p"/dd/cases"} class="text-blue-600 hover:underline text-blue-400">Cases</.link>
+            <.link navigate={~p"/dd/cases"} class="text-blue-400 hover:underline hover:text-blue-300">Cases</.link>
           </li>
           <li class="text-gray-500">/</li>
           <li class="text-gray-300">{@case_data.name}</li>
@@ -729,7 +739,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </form>
           <% else %>
             <p
-              class="mt-2 text-gray-400 cursor-pointer hover:text-gray-200 hover:text-gray-200 group"
+              class="mt-2 text-gray-400 cursor-pointer hover:text-gray-200 group"
               phx-click="edit_description"
             >
               {@case_data.description}
@@ -843,7 +853,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <button
             phx-click="delete_case_detail"
             data-confirm={"Delete case '#{@case_data.name}'? This cannot be undone."}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-400 bg-red-50 bg-red-500/10/20 border border-red-500/20 rounded-lg hover:bg-red-100 hover:bg-red-900/40"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -934,7 +944,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <nav class="mb-2">
             <ol class="flex items-center space-x-2 text-sm">
               <li>
-                <.link navigate={~p"/dd"} class="text-blue-600 hover:underline text-blue-400">DD</.link>
+                <.link navigate={~p"/dd"} class="text-blue-400 hover:underline hover:text-blue-300">DD</.link>
               </li>
               <li class="text-gray-500">/</li>
               <li class="text-gray-300">Cases</li>
@@ -1087,7 +1097,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <td class="px-6 py-4">
                     <.link
                       navigate={~p"/dd/cases/#{c.id}"}
-                      class="font-medium text-blue-600 hover:underline text-blue-400"
+                      class="font-medium text-blue-400 hover:underline hover:text-blue-300"
                     >
                       {c.name}
                     </.link>
@@ -1598,7 +1608,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
       <div class="bg-gray-950 rounded-lg p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-500/10/50">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-purple-500/10">
             <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -1616,7 +1626,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       <div class="bg-gray-950 rounded-lg p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10/50">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-blue-500/10">
             <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -1634,7 +1644,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       <div class="bg-gray-950 rounded-lg p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500/10/50">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-green-500/10">
             <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -1652,7 +1662,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </div>
       <div class="bg-gray-950 rounded-lg p-4 border border-white/5">
         <div class="flex items-center gap-3">
-          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-500/10/50">
+          <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-lg bg-yellow-500/10">
             <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
@@ -1861,7 +1871,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div class="flex flex-wrap gap-2">
               <%= for {label, count} <- @rel_types do %>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-50 bg-blue-500/10/30 text-blue-300 rounded-lg border border-blue-500/20">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-500/10 text-blue-300 rounded-lg border border-blue-500/20">
                   {label}
                   <span class="px-1.5 py-0.5 text-xs font-medium bg-blue-500/10 rounded">{count}</span>
                 </span>
@@ -1875,7 +1885,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-semibold text-white">Investigation Notes</h3>
             <%= if not @editing_notes do %>
-              <button phx-click="edit_notes" class="text-xs text-blue-600 hover:underline text-blue-400">Edit</button>
+              <button phx-click="edit_notes" class="text-xs text-blue-400 hover:underline hover:text-blue-300">Edit</button>
             <% end %>
           </div>
           <%= if @editing_notes do %>
@@ -1902,7 +1912,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <% else %>
               <div class="text-center py-6">
                 <svg
-                  class="mx-auto h-8 w-8 text-gray-300 text-gray-500"
+                  class="mx-auto h-8 w-8 text-gray-500"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -2157,14 +2167,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       </button>
     </div>
     <%= if @show_add_entity do %>
-      <div class="mb-4 p-4 bg-blue-50 bg-blue-500/10/20 rounded-lg border border-blue-500/20">
+      <div class="mb-4 p-4 bg-blue-500/10 rounded-lg border border-blue-500/20">
         <h4 class="text-sm font-medium text-white mb-3">Add Entity to Case</h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
           <%= for entity <- @available_entities, entity.id not in @case_entity_ids do %>
             <button
               phx-click="add_entity_to_case"
               phx-value-entity_id={entity.id}
-              class="flex items-center gap-2 p-2 text-left rounded-lg border border-white/5 hover:bg-blue-100 hover:bg-blue-900/40 transition-colors"
+              class="flex items-center gap-2 p-2 text-left rounded-lg border border-white/5 hover:bg-blue-900/40 transition-colors"
             >
               <span class={entity_icon_class(entity.type)}>{entity_icon(entity.type)}</span>
               <div>
@@ -2436,10 +2446,28 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp markdown_tab(assigns) do
+    rendered =
+      case Earmark.as_html(assigns.content || "", %Earmark.Options{code_class_prefix: "language-"}) do
+        {:ok, html, _warnings} -> html
+        {:error, _html, _errors} -> "<pre>#{Phoenix.HTML.html_escape(assigns.content || "")}</pre>"
+      end
+
+    assigns = assign(assigns, :rendered_html, rendered)
+
     ~H"""
     <div>
       <h2 class="text-xl font-semibold text-white mb-4">{@title}</h2>
-      <pre class="whitespace-pre-wrap text-sm text-gray-200 bg-gray-950 p-4 rounded-lg overflow-auto max-h-96">{@content}</pre>
+      <div class="prose prose-invert prose-sm max-w-none overflow-auto max-h-[80vh]
+                  prose-headings:text-white prose-p:text-gray-300 prose-a:text-blue-400
+                  prose-strong:text-white prose-code:text-emerald-400
+                  prose-pre:bg-gray-950 prose-pre:border prose-pre:border-white/10
+                  prose-table:border-collapse prose-th:border prose-th:border-white/10
+                  prose-th:bg-white/5 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-white
+                  prose-td:border prose-td:border-white/10 prose-td:px-3 prose-td:py-2 prose-td:text-gray-300
+                  prose-li:text-gray-300 prose-blockquote:border-blue-500 prose-blockquote:text-gray-400
+                  prose-hr:border-white/10">
+        {raw(@rendered_html)}
+      </div>
     </div>
     """
   end
