@@ -30,7 +30,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
     meilisearch: %{loading: false, result: nil, error: nil},
     system_health: %{loading: false, result: nil, error: nil},
     audit_trail: %{loading: false, result: nil, error: nil},
-    visitor_intelligence: %{loading: false, result: nil, error: nil, streaming: false}
+    visitor_intelligence: %{loading: false, result: nil, error: nil, streaming: false},
+    dd_investigation: %{loading: false, result: nil, error: nil}
   }
 
   @impl true
@@ -49,9 +50,33 @@ defmodule PrismaticWeb.Labs.IndexLive do
       |> assign(:stats, get_real_stats())
       |> assign(:visitor_connections, get_visitor_connections())
       |> assign(:recent_visitors, [])
+      |> assign(:dd_case, nil)
+      |> assign(:dd_entities, [])
+      |> assign(:dd_case_id, nil)
+      |> assign(:dd_entity_id, nil)
       |> assign_async(:initial_quota, fn -> load_initial_quota() end)
 
     {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    case_id = Map.get(params, "case_id")
+    entity_id = Map.get(params, "entity_id")
+
+    socket =
+      if case_id do
+        send(self(), {:load_dd_context, case_id, entity_id})
+
+        socket
+        |> assign(:dd_case_id, case_id)
+        |> assign(:dd_entity_id, entity_id)
+        |> assign(:page_title, "Labs - DD Investigation")
+      else
+        socket
+      end
+
+    {:noreply, socket}
   end
 
   @impl true
@@ -216,7 +241,206 @@ defmodule PrismaticWeb.Labs.IndexLive do
     end
   end
 
+  # DD Investigation: Run entity signal classification on a DD entity
+  def handle_event("dd_investigate_entity", %{"entity_id" => entity_id}, socket) do
+    socket =
+      socket
+      |> update(:tiles, &put_in(&1, [:dd_investigation, :loading], true))
+      |> update(:tiles, &put_in(&1, [:dd_investigation, :error], nil))
+
+    send(self(), {:execute_dd_investigation, entity_id})
+    {:noreply, socket}
+  end
+
+  # DD Investigation: Run agent task on the DD case
+  def handle_event("dd_run_agent", %{"task_type" => task_type}, socket) do
+    socket =
+      socket
+      |> update(:tiles, &put_in(&1, [:dd_investigation, :loading], true))
+      |> update(:tiles, &put_in(&1, [:dd_investigation, :error], nil))
+
+    send(self(), {:execute_dd_agent_task, task_type, socket.assigns.dd_case_id})
+    {:noreply, socket}
+  end
+
+  # DD Investigation: Classify entity text inline
+  def handle_event("dd_classify_entity", %{"entity_text" => text}, socket) do
+    if String.trim(text) == "" do
+      {:noreply, put_flash(socket, :error, "Please enter entity text to classify")}
+    else
+      socket =
+        socket
+        |> update(:tiles, &put_in(&1, [:dd_investigation, :loading], true))
+        |> update(:tiles, &put_in(&1, [:dd_investigation, :error], nil))
+
+      send(self(), {:execute_dd_classify, text})
+      {:noreply, socket}
+    end
+  end
+
   @impl true
+  def handle_info({:load_dd_context, case_id, entity_id}, socket) do
+    case PrismaticDd.get_case(case_id) do
+      {:ok, case_data} ->
+        entities =
+          case PrismaticDd.case_entities(case_id) do
+            {:ok, ents} -> ents
+            {:error, _} -> []
+          end
+
+        focused_entity =
+          if entity_id do
+            Enum.find(entities, fn e -> e.id == entity_id end)
+          else
+            nil
+          end
+
+        socket =
+          socket
+          |> assign(:dd_case, case_data)
+          |> assign(:dd_entities, entities)
+          |> assign(:dd_entity_id, entity_id)
+
+        # Auto-run entity classification if focused entity has identifiers
+        socket =
+          if focused_entity do
+            entity_text = dd_entity_primary_identifier(focused_entity)
+
+            if entity_text && String.trim(entity_text) != "" do
+              send(self(), {:execute_dd_classify, entity_text})
+
+              update(socket, :tiles, &put_in(&1, [:dd_investigation, :loading], true))
+            else
+              socket
+            end
+          else
+            socket
+          end
+
+        {:noreply, socket}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "DD Case '#{case_id}' not found")}
+    end
+  end
+
+  def handle_info({:execute_dd_investigation, entity_id}, socket) do
+    case PrismaticDd.get_entity(entity_id) do
+      {:ok, entity} ->
+        identifier = dd_entity_primary_identifier(entity)
+
+        case Labs.entity_to_signal(identifier || entity.name) do
+          {:ok, signal_result} ->
+            result = %{
+              entity: entity,
+              signal: signal_result,
+              investigated_at: DateTime.utc_now()
+            }
+
+            socket =
+              update(
+                socket,
+                :tiles,
+                &put_in(&1, [:dd_investigation], %{loading: false, result: result, error: nil})
+              )
+
+            {:noreply, socket}
+
+          {:error, error} ->
+            socket =
+              socket
+              |> update(
+                :tiles,
+                &put_in(&1, [:dd_investigation], %{loading: false, result: nil, error: "Signal classification failed: #{error}"})
+              )
+              |> put_flash(:error, "Entity investigation failed")
+
+            {:noreply, socket}
+        end
+
+      {:error, _} ->
+        socket =
+          update(
+            socket,
+            :tiles,
+            &put_in(&1, [:dd_investigation], %{loading: false, result: nil, error: "Entity not found"})
+          )
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_info({:execute_dd_agent_task, task_type, case_id}, socket) do
+    task = %{
+      type: task_type,
+      requirements: dd_task_requirements(task_type),
+      data: %{case_id: case_id, entities: Enum.map(socket.assigns.dd_entities, & &1.name)}
+    }
+
+    case PrismaticAgents.route_task(task) do
+      {:ok, result} ->
+        agent_result = %{
+          task_type: task_type,
+          result: result,
+          executed_at: DateTime.utc_now()
+        }
+
+        socket =
+          update(
+            socket,
+            :tiles,
+            &put_in(&1, [:dd_investigation], %{loading: false, result: agent_result, error: nil})
+          )
+
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          socket
+          |> update(
+            :tiles,
+            &put_in(&1, [:dd_investigation], %{
+              loading: false,
+              result: nil,
+              error: "Agent task failed: #{inspect(error)}"
+            })
+          )
+          |> put_flash(:error, "Agent execution failed")
+
+        {:noreply, socket}
+    end
+  end
+
+  def handle_info({:execute_dd_classify, text}, socket) do
+    case Labs.entity_to_signal(text) do
+      {:ok, signal_result} ->
+        result = %{
+          input: text,
+          signal: signal_result,
+          classified_at: DateTime.utc_now()
+        }
+
+        socket =
+          update(
+            socket,
+            :tiles,
+            &put_in(&1, [:dd_investigation], %{loading: false, result: result, error: nil})
+          )
+
+        {:noreply, socket}
+
+      {:error, error} ->
+        socket =
+          update(
+            socket,
+            :tiles,
+            &put_in(&1, [:dd_investigation], %{loading: false, result: nil, error: "Classification failed: #{error}"})
+          )
+
+        {:noreply, socket}
+    end
+  end
+
   def handle_info({:execute_epistemic_ping, claim}, socket) do
     case Labs.epistemic_ping(claim) do
       {:ok, result} ->
@@ -607,7 +831,55 @@ defmodule PrismaticWeb.Labs.IndexLive do
           />
         </div>
       </div>
-      
+
+    <!-- DD Investigation Panel (shown when navigated from DD case) -->
+      <%= if @dd_case do %>
+        <div id="dd-investigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+          <div class="border-t border-white/10 pt-12">
+            <div class="flex items-center justify-between mb-8">
+              <div>
+                <h2 class="text-3xl font-bold text-white flex items-center gap-3">
+                  <span class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                    <.icon name="hero-magnifying-glass" class="w-5 h-5 text-orange-400" />
+                  </span>
+                  DD Case Investigation
+                </h2>
+                <p class="mt-2 text-gray-400">
+                  Interactive investigation tools for case
+                  <span class="text-white font-semibold">{@dd_case.name}</span>
+                  &mdash; {length(@dd_entities)} entities loaded
+                </p>
+              </div>
+              <.link
+                navigate={~p"/dd/cases/#{@dd_case.id}"}
+                class="text-sm text-gray-400 hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <.icon name="hero-arrow-left" class="w-4 h-4" /> Back to Case
+              </.link>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Entity Classification Tile -->
+              <.tile_dd_classify
+                tile_state={@tiles.dd_investigation}
+                dd_entities={@dd_entities}
+                dd_entity_id={@dd_entity_id}
+              />
+
+              <!-- Entity List with Investigate Actions -->
+              <.tile_dd_entities dd_entities={@dd_entities} dd_case={@dd_case} />
+
+              <!-- Agent Task Execution -->
+              <.tile_dd_agent_tasks
+                tile_state={@tiles.dd_investigation}
+                dd_case={@dd_case}
+                dd_entities={@dd_entities}
+              />
+            </div>
+          </div>
+        </div>
+      <% end %>
+
     <!-- Footer CTA -->
       <div class="bg-white/[0.03] border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -1831,5 +2103,337 @@ defmodule PrismaticWeb.Labs.IndexLive do
       <% end %>
     </div>
     """
+  end
+
+  # ==========================================
+  # DD INVESTIGATION TILE COMPONENTS
+  # ==========================================
+
+  # Tile: Entity Classification - classify entities from DD case using Labs.entity_to_signal
+  defp tile_dd_classify(assigns) do
+    ~H"""
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-orange-500/20 p-6 hover:shadow-xl transition-all duration-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center">
+          <div class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+            <.icon name="hero-signal" class="w-5 h-5 text-orange-400" />
+          </div>
+          <div class="ml-3">
+            <h3 class="text-lg font-semibold text-white">Entity Classifier</h3>
+            <p class="text-sm text-gray-400">Signal classification engine</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick classify from DD entities -->
+      <%= if @dd_entities != [] do %>
+        <div class="mb-4">
+          <label class="block text-xs font-medium text-gray-400 mb-2">Quick Classify Entity</label>
+          <div class="flex flex-wrap gap-2">
+            <%= for entity <- Enum.take(@dd_entities, 6) do %>
+              <button
+                phx-click="dd_investigate_entity"
+                phx-value-entity_id={entity.id}
+                class={[
+                  "text-xs px-3 py-1.5 rounded-full border transition-all",
+                  if(@dd_entity_id == entity.id,
+                    do: "bg-orange-500/20 border-orange-500/50 text-orange-300",
+                    else: "bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:border-white/20"
+                  )
+                ]}
+              >
+                {dd_entity_icon(entity.type)} {String.slice(entity.name, 0, 20)}
+              </button>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Manual classify input -->
+      <form phx-submit="dd_classify_entity" class="mb-4">
+        <div class="mb-3">
+          <label for="entity_text" class="block text-sm font-medium text-gray-300 mb-1">
+            Or Enter Text
+          </label>
+          <input
+            type="text"
+            id="entity_text"
+            name="entity_text"
+            class="block w-full rounded-md border-white/10 shadow-sm focus:border-orange-500 focus:ring-orange-500 bg-white/5 border-white/5 text-white text-sm"
+            placeholder="email, domain, IČO, phone..."
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={@tile_state.loading}
+          class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50"
+        >
+          <%= if @tile_state.loading do %>
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Classifying...
+          <% else %>
+            <.icon name="hero-bolt" class="w-4 h-4 mr-2" /> Classify
+          <% end %>
+        </button>
+      </form>
+
+      <!-- Classification Result -->
+      <%= if @tile_state.result && Map.has_key?(@tile_state.result, :signal) do %>
+        <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-gray-300">Type Detected</span>
+            <span class={[
+              "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium",
+              dd_signal_type_class(@tile_state.result.signal.entity_type)
+            ]}>
+              {String.upcase(to_string(@tile_state.result.signal.entity_type))}
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-gray-300">Confidence</span>
+            <span class="text-sm font-bold text-orange-400">
+              {Float.round(@tile_state.result.signal.confidence * 100, 1)}%
+            </span>
+          </div>
+          <%= if @tile_state.result.signal.signals != [] do %>
+            <div>
+              <span class="text-xs font-medium text-gray-400 block mb-1">Signals</span>
+              <div class="flex flex-wrap gap-1">
+                <%= for signal <- @tile_state.result.signal.signals do %>
+                  <span class="text-xs px-2 py-0.5 rounded bg-orange-500/10 text-orange-300 border border-orange-500/20">
+                    {signal}
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Error State -->
+      <%= if @tile_state.error do %>
+        <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Tile: Entity list from DD case
+  defp tile_dd_entities(assigns) do
+    ~H"""
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6 hover:shadow-xl transition-all duration-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center">
+          <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+            <.icon name="hero-user-group" class="w-5 h-5 text-blue-400" />
+          </div>
+          <div class="ml-3">
+            <h3 class="text-lg font-semibold text-white">Case Entities</h3>
+            <p class="text-sm text-gray-400">{length(@dd_entities)} in case</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-h-96 overflow-y-auto">
+        <%= for entity <- @dd_entities do %>
+          <div class="bg-white/[0.03] rounded-lg p-3 border border-white/5 hover:border-white/10 transition-colors">
+            <div class="flex items-start justify-between">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">{dd_entity_icon(entity.type)}</span>
+                  <span class="text-sm font-medium text-white truncate">{entity.name}</span>
+                </div>
+                <span class="text-xs text-gray-500 capitalize">{entity.type}</span>
+                <!-- Show key identifiers -->
+                <%= if entity.identifiers != %{} do %>
+                  <div class="mt-1 flex flex-wrap gap-1">
+                    <%= for {key, value} <- Enum.take(Map.to_list(entity.identifiers || %{}), 3) do %>
+                      <span class="text-xs px-1.5 py-0.5 bg-white/5 rounded text-gray-400 font-mono truncate max-w-[140px]">
+                        {key}: {value}
+                      </span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+              <button
+                phx-click="dd_investigate_entity"
+                phx-value-entity_id={entity.id}
+                class="ml-2 text-xs px-2 py-1 rounded bg-orange-600/20 text-orange-400 hover:bg-orange-600/30 transition-colors flex-shrink-0"
+              >
+                Classify
+              </button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%= if @dd_entities == [] do %>
+        <div class="text-center py-8">
+          <.icon name="hero-user-group" class="w-8 h-8 text-gray-600 mx-auto mb-2" />
+          <p class="text-sm text-gray-500">No entities in this case</p>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Tile: Agent task execution
+  defp tile_dd_agent_tasks(assigns) do
+    ~H"""
+    <div class="bg-white/[0.03] rounded-xl shadow-lg border border-purple-500/20 p-6 hover:shadow-xl transition-all duration-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center">
+          <div class="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
+            <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-400" />
+          </div>
+          <div class="ml-3">
+            <h3 class="text-lg font-semibold text-white">Agent Tasks</h3>
+            <p class="text-sm text-gray-400">Run agents on case data</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 mb-4">
+        <button
+          phx-click="dd_run_agent"
+          phx-value-task_type="osint_analysis"
+          disabled={@tile_state.loading}
+          class="w-full flex items-center justify-between px-4 py-3 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 hover:border-purple-500/30 transition-all disabled:opacity-50"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 bg-purple-500/10 rounded flex items-center justify-center">
+              <.icon name="hero-globe-alt" class="w-4 h-4 text-purple-400" />
+            </span>
+            <div class="text-left">
+              <div class="text-sm font-medium text-white">OSINT Analysis</div>
+              <div class="text-xs text-gray-500">Open source intelligence</div>
+            </div>
+          </div>
+          <.icon name="hero-play" class="w-4 h-4 text-gray-400" />
+        </button>
+
+        <button
+          phx-click="dd_run_agent"
+          phx-value-task_type="risk_assessment"
+          disabled={@tile_state.loading}
+          class="w-full flex items-center justify-between px-4 py-3 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 hover:border-purple-500/30 transition-all disabled:opacity-50"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 bg-red-500/10 rounded flex items-center justify-center">
+              <.icon name="hero-shield-exclamation" class="w-4 h-4 text-red-400" />
+            </span>
+            <div class="text-left">
+              <div class="text-sm font-medium text-white">Risk Assessment</div>
+              <div class="text-xs text-gray-500">Threat and risk scoring</div>
+            </div>
+          </div>
+          <.icon name="hero-play" class="w-4 h-4 text-gray-400" />
+        </button>
+
+        <button
+          phx-click="dd_run_agent"
+          phx-value-task_type="entity_correlation"
+          disabled={@tile_state.loading}
+          class="w-full flex items-center justify-between px-4 py-3 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 hover:border-purple-500/30 transition-all disabled:opacity-50"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 bg-blue-500/10 rounded flex items-center justify-center">
+              <.icon name="hero-link" class="w-4 h-4 text-blue-400" />
+            </span>
+            <div class="text-left">
+              <div class="text-sm font-medium text-white">Entity Correlation</div>
+              <div class="text-xs text-gray-500">Cross-reference analysis</div>
+            </div>
+          </div>
+          <.icon name="hero-play" class="w-4 h-4 text-gray-400" />
+        </button>
+      </div>
+
+      <!-- Loading indicator -->
+      <%= if @tile_state.loading do %>
+        <div class="flex items-center justify-center py-4">
+          <svg class="animate-spin h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="ml-2 text-sm text-purple-300">Running agent task...</span>
+        </div>
+      <% end %>
+
+      <!-- Agent Result -->
+      <%= if @tile_state.result && Map.has_key?(@tile_state.result, :task_type) do %>
+        <div class="bg-white/[0.03] rounded-lg p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs text-gray-400">Task: {@tile_state.result.task_type}</span>
+            <span class="text-xs text-gray-500">
+              {Calendar.strftime(@tile_state.result.executed_at, "%H:%M:%S")}
+            </span>
+          </div>
+          <div class="text-sm text-gray-300 font-mono bg-white/[0.03] rounded p-2 max-h-40 overflow-y-auto">
+            <pre class="whitespace-pre-wrap text-xs">{inspect(@tile_state.result.result, pretty: true, limit: 500)}</pre>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Error State -->
+      <%= if @tile_state.error do %>
+        <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">
+          <p class="text-sm text-red-400">{@tile_state.error}</p>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # ==========================================
+  # DD HELPER FUNCTIONS
+  # ==========================================
+
+  defp dd_entity_icon(type) do
+    case to_string(type) do
+      "person" -> "\u{1F464}"
+      "company" -> "\u{1F3E2}"
+      "domain" -> "\u{1F310}"
+      "email" -> "\u{1F4E7}"
+      "phone" -> "\u{1F4F1}"
+      _ -> "\u{1F50D}"
+    end
+  end
+
+  defp dd_entity_primary_identifier(entity) do
+    identifiers = entity.identifiers || %{}
+
+    cond do
+      Map.has_key?(identifiers, "email") -> identifiers["email"]
+      Map.has_key?(identifiers, "ico") -> identifiers["ico"]
+      Map.has_key?(identifiers, "domain") -> identifiers["domain"]
+      Map.has_key?(identifiers, "phone") -> identifiers["phone"]
+      Map.has_key?(identifiers, "linkedin") -> identifiers["linkedin"]
+      true -> entity.name
+    end
+  end
+
+  defp dd_signal_type_class(type) do
+    case type do
+      :email -> "bg-blue-500/20 text-blue-300"
+      :domain -> "bg-green-500/20 text-green-300"
+      :ico -> "bg-purple-500/20 text-purple-300"
+      :phone -> "bg-yellow-500/20 text-yellow-300"
+      _ -> "bg-gray-500/20 text-gray-300"
+    end
+  end
+
+  defp dd_task_requirements(task_type) do
+    case task_type do
+      "osint_analysis" -> ["osint", "data_analysis"]
+      "risk_assessment" -> ["security_analysis", "risk_assessment"]
+      "entity_correlation" -> ["analysis", "correlation"]
+      _ -> ["analysis"]
+    end
   end
 end
