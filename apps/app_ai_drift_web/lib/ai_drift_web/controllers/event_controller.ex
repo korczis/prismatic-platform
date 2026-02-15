@@ -183,8 +183,8 @@ defmodule AppAiDriftWeb.EventController do
     import Ecto.Query
 
     # Extract pagination parameters
-    page = Map.get(params, "page", "1") |> String.to_integer() |> max(1)
-    per_page = Map.get(params, "per_page", "50") |> String.to_integer() |> min(100)
+    page = Map.get(params, "page", "1") |> safe_to_integer(1) |> max(1)
+    per_page = Map.get(params, "per_page", "50") |> safe_to_integer(50) |> min(100)
     offset = (page - 1) * per_page
 
     # Extract filtering parameters
@@ -437,4 +437,14 @@ defmodule AppAiDriftWeb.EventController do
   end
 
   defp validate_uuid(_), do: {:error, "must be a string"}
+
+  defp safe_to_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> default
+    end
+  end
+
+  defp safe_to_integer(value, _default) when is_integer(value), do: value
+  defp safe_to_integer(_, default), do: default
 end

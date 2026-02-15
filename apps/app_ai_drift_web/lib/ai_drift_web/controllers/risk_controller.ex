@@ -130,8 +130,8 @@ defmodule AppAiDriftWeb.RiskController do
         severity: params["severity"],
         start_time: parse_datetime(params["start_time"]),
         end_time: parse_datetime(params["end_time"]),
-        limit: String.to_integer(params["limit"] || "100"),
-        offset: String.to_integer(params["offset"] || "0")
+        limit: safe_to_integer(params["limit"] || "100", 100),
+        offset: safe_to_integer(params["offset"] || "0", 0)
       ]
 
       # Handle both list_risk_scores and statistics calls with proper error semantics
@@ -416,4 +416,14 @@ defmodule AppAiDriftWeb.RiskController do
       end)
     end)
   end
+
+  defp safe_to_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> default
+    end
+  end
+
+  defp safe_to_integer(value, _default) when is_integer(value), do: value
+  defp safe_to_integer(_, default), do: default
 end

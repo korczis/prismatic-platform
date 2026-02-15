@@ -136,8 +136,8 @@ defmodule AppAiDriftWeb.BaselineController do
       opts = [
         system_id: params["system_id"],
         baseline_type: params["baseline_type"],
-        limit: String.to_integer(params["limit"] || "100"),
-        offset: String.to_integer(params["offset"] || "0")
+        limit: safe_to_integer(params["limit"] || "100", 100),
+        offset: safe_to_integer(params["offset"] || "0", 0)
       ]
 
       case BaselineStore.list_baselines(tenant_id, opts) do
@@ -344,4 +344,14 @@ defmodule AppAiDriftWeb.BaselineController do
   end
 
   defp extract_values(_), do: []
+
+  defp safe_to_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> default
+    end
+  end
+
+  defp safe_to_integer(value, _default) when is_integer(value), do: value
+  defp safe_to_integer(_, default), do: default
 end

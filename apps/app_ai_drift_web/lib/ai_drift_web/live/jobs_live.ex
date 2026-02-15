@@ -88,7 +88,7 @@ defmodule AppAiDriftWeb.JobsLive do
 
   @impl true
   def handle_event("retry_job", %{"job_id" => job_id}, socket) do
-    job_id = String.to_integer(job_id)
+    job_id = safe_to_integer(job_id)
 
     case retry_failed_job(job_id) do
       {:ok, _job} ->
@@ -107,7 +107,7 @@ defmodule AppAiDriftWeb.JobsLive do
 
   @impl true
   def handle_event("cancel_job", %{"job_id" => job_id}, socket) do
-    job_id = String.to_integer(job_id)
+    job_id = safe_to_integer(job_id)
 
     case cancel_job(job_id) do
       {:ok, _job} ->
@@ -701,4 +701,14 @@ defmodule AppAiDriftWeb.JobsLive do
   end
 
   defp calculate_percentage(_, _), do: 0
+
+  defp safe_to_integer(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> 0
+    end
+  end
+
+  defp safe_to_integer(value) when is_integer(value), do: value
+  defp safe_to_integer(_), do: 0
 end

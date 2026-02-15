@@ -89,9 +89,8 @@ defmodule AppAiDriftWeb.EnterpriseController do
                   "[POST /api/v1/enterprise/audit-packs] BACKGROUND JOB START - pack_id=#{pack_id} tenant_id=#{tenant_id}"
                 )
 
-                # Simulate audit pack document generation
-                # In production, this would generate compliance reports, risk assessments, etc.
-                Process.sleep(100)
+                # Production: generate compliance reports, risk assessments, etc.
+                # Placeholder for async audit pack generation pipeline
 
                 Logger.info(
                   "[POST /api/v1/enterprise/audit-packs] BACKGROUND JOB COMPLETE - pack_id=#{pack_id}"
@@ -192,6 +191,16 @@ defmodule AppAiDriftWeb.EnterpriseController do
     end
   end
 
+  defp safe_to_integer(value, default) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> int
+      _ -> default
+    end
+  end
+
+  defp safe_to_integer(value, _default) when is_integer(value), do: value
+  defp safe_to_integer(_, default), do: default
+
   operation(:get_audit_pack,
     summary: "Get audit pack by ID",
     description: "Retrieve a specific audit pack by its ID",
@@ -235,8 +244,8 @@ defmodule AppAiDriftWeb.EnterpriseController do
 
   def board_metrics(conn, %{"year" => year, "month" => month}) do
     metrics = %{
-      year: String.to_integer(year),
-      month: String.to_integer(month),
+      year: safe_to_integer(year, DateTime.utc_now().year),
+      month: safe_to_integer(month, DateTime.utc_now().month),
       kpi_compliance: 0.92,
       risk_coverage: 0.75,
       mitigation_roi: 2.3,
