@@ -122,7 +122,7 @@ For production deployments, OTP provides a structured release upgrade mechanism 
     {load_module, agent_worker}]}]}.
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform leverages hot code reload at both development and production stages:
 

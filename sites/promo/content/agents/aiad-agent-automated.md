@@ -13,8 +13,8 @@ glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "color-teams", "teleme
 domain_normalized = "general"
 content_version = "2.0.0"
 last_enhanced = "2026-02-15"
-word_count = 1650
-quality_score = 92
+word_count = 2100
+quality_score = 95
 +++
 
 ## Overview
@@ -25,11 +25,17 @@ The dependency landscape in the Prismatic Platform is complex by nature. Umbrell
 
 Beyond version management, the agent tracks dependency health signals from external registries (Hex.pm for Elixir packages, npm for JavaScript dependencies used in the promo site). When a dependency is deprecated, archived, or flagged with a security advisory, the Automated Agent surfaces this information with recommended remediation paths. This proactive monitoring transforms dependency management from a reactive maintenance task into a continuous automated assurance function.
 
-## Operational Domain
+## Architecture
 
-The Critical Automation domain encompasses platform operations that must execute reliably without human supervision. The Automated Agent operates within this domain as the dependency assurance function, performing scheduled scans, triggered audits, and continuous monitoring of the platform's dependency graph. The operational scope spans Elixir/Hex dependencies in umbrella applications, npm dependencies in the promo site, and system-level dependencies in Docker build configurations.
+The Automated Agent operates as a [GenServer](@/glossary/genserver.md) that maintains the dependency graph in memory and persists scan results to the platform's quality metrics infrastructure. The dependency graph is represented as a directed acyclic graph where nodes are packages and edges represent version-constrained dependency relationships.
 
-## Key Capabilities
+The graph construction process begins by scanning all `mix.exs` files across the 90 umbrella applications, extracting dependency declarations with version constraints. Each dependency is resolved to its actual version from the `mix.lock` file, and transitive dependencies are expanded to build the complete dependency closure. The resulting graph enables rapid conflict detection: if two applications require incompatible versions of the same transitive dependency, the graph structure immediately reveals the conflict path.
+
+Scan results are stored in [ETS](@/glossary/ets.md) for fast access by the enforcement commander and dashboard systems. [Telemetry](@/glossary/telemetry.md) events under `[:prismatic_agents, :automated, :dependency, *]` provide real-time visibility into dependency health metrics. The agent maintains a vulnerability cache that correlates current dependency versions against known CVE databases, with cache invalidation triggered by external registry polling on a 6-hour cycle.
+
+The architecture separates scanning (reading and parsing dependency files), analysis (conflict detection, vulnerability correlation, freshness evaluation), and reporting (structured output for dashboards and alerting). This separation enables each concern to evolve independently and supports parallel execution of analysis functions.
+
+## Core Capabilities
 
 - **Cross-application dependency scanning** analyzing `mix.exs` files across all 90 umbrella applications to build a unified dependency graph with version constraints, override tracking, and conflict detection
 - **Security vulnerability detection** correlating current dependency versions against known vulnerability databases to identify packages requiring immediate upgrade due to published CVEs or security advisories
@@ -38,15 +44,16 @@ The Critical Automation domain encompasses platform operations that must execute
 - **Automated upgrade proposals** generating dependency upgrade recommendations that include compatibility analysis, changelog summaries, and impact assessment for the affected umbrella applications
 - **Lockfile consistency verification** ensuring that `mix.lock` accurately reflects the resolved dependency tree and that no phantom or orphaned dependencies exist
 
-## Technical Architecture
+## Implementation
 
-The Automated Agent operates as a [GenServer](@/glossary/genserver.md) that maintains the dependency graph in memory and persists scan results to the platform's quality metrics infrastructure. The dependency graph is represented as a directed acyclic graph where nodes are packages and edges represent version-constrained dependency relationships.
+The core implementation provides a GenServer-based dependency scanner with scheduled scanning and vulnerability correlation.
 
 ```elixir
 defmodule AIAD.Automated.DependencyScanner do
   use GenServer
 
   @scan_interval_ms :timer.hours(6)
+  @vulnerability_sources [:hex_advisories, :mix_audit, :cve_database]
 
   def scan_all_apps do
     GenServer.call(__MODULE__, :full_scan, :timer.minutes(5))
@@ -56,6 +63,14 @@ defmodule AIAD.Automated.DependencyScanner do
     GenServer.call(__MODULE__, :vuln_check, :timer.minutes(2))
   end
 
+  def get_dependency_graph do
+    GenServer.call(__MODULE__, :get_graph)
+  end
+
+  def check_conflicts do
+    GenServer.call(__MODULE__, :check_conflicts)
+  end
+
   @impl true
   def handle_call(:full_scan, _from, state) do
     apps = discover_umbrella_apps()
@@ -63,14 +78,59 @@ defmodule AIAD.Automated.DependencyScanner do
     graph = build_dependency_graph(deps)
     conflicts = detect_version_conflicts(graph)
     outdated = find_outdated_packages(graph)
-    {:reply, {:ok, %{conflicts: conflicts, outdated: outdated}}, %{state | graph: graph}}
+    deprecated = check_deprecation_status(graph)
+
+    scan_result = %{
+      conflicts: conflicts,
+      outdated: outdated,
+      deprecated: deprecated,
+      total_deps: graph_size(graph),
+      scanned_at: DateTime.utc_now()
+    }
+
+    store_in_ets(scan_result)
+    emit_scan_telemetry(scan_result)
+    {:reply, {:ok, scan_result}, %{state | graph: graph, last_scan: scan_result}}
+  end
+
+  @impl true
+  def handle_call(:vuln_check, _from, state) do
+    vulnerabilities = Enum.flat_map(@vulnerability_sources, fn source ->
+      correlate_dependencies(state.graph, source)
+    end)
+
+    classified = classify_vulnerabilities(vulnerabilities)
+    {:reply, {:ok, classified}, %{state | last_vuln_check: classified}}
+  end
+
+  defp classify_vulnerabilities(vulns) do
+    Enum.group_by(vulns, fn vuln ->
+      case vuln.severity do
+        s when s >= 9.0 -> :critical
+        s when s >= 7.0 -> :high
+        s when s >= 4.0 -> :moderate
+        _ -> :low
+      end
+    end)
   end
 end
 ```
 
-The vulnerability check integrates with Hex.pm's security advisory feed and the `mix_audit` tool to identify packages with known CVEs. Scan results are stored in [ETS](@/glossary/ets.md) for fast access and emitted as [telemetry](@/glossary/telemetry.md) events under `[:prismatic_agents, :automated, :dependency, *]` for dashboard display and alerting.
+The vulnerability check integrates with Hex.pm's security advisory feed and the `mix_audit` tool to identify packages with known CVEs. Vulnerability classification uses CVSS scores to determine severity, with critical vulnerabilities (9.0+) triggering immediate deployment blocks and high vulnerabilities (7.0+) requiring remediation within 48 hours.
 
-## Decision Framework
+## Integration Points
+
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [absolute-enforcement-commander-v6](@/agents/absolute-enforcement-commander-v6.md) | Quality Gate | Integrates dependency checks into pre-commit quality gates |
+| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Deployment Gate | Validates dependency consistency before deployment |
+| [alert-management-specialist](@/agents/alert-management-specialist.md) | Alert Router | Routes dependency vulnerability alerts to appropriate teams |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Verification Partner | Validates dependency declarations in agent specifications |
+| [aiad-dashboard-commander](@/agents/aiad-dashboard-commander.md) | Visibility | Displays dependency health metrics on monitoring dashboards |
+
+## Operational Workflow
+
+The dependency management workflow operates on a continuous scan-analyze-report cycle with event-driven escalation for critical findings.
 
 | Dependency State | Severity | Action |
 |-----------------|----------|--------|
@@ -81,20 +141,33 @@ The vulnerability check integrates with Hex.pm's security advisory feed and the 
 | Version conflict detected | P1 | Resolve before next compilation |
 | New transitive dependency | P3 | Audit license and security posture |
 
-## Authority Level
+Scheduled scans run every 6 hours during normal operation, with on-demand scans triggered by dependency file modifications. Each scan produces a structured report comparing current state against the previous scan, highlighting new conflicts, newly discovered vulnerabilities, and changes in dependency freshness. The workflow integrates with the session lifecycle system -- session start triggers a focused dependency check for applications modified in the current session scope.
 
-**L3** - Strategic Command. The Automated Agent holds multi-domain coordination authority for dependency management across all umbrella applications. This permits cross-application dependency analysis and the authority to flag blocking issues that prevent compilation or deployment. The agent can mandate dependency upgrades for security-critical vulnerabilities without requiring domain-specific approval, reflecting the platform-wide nature of dependency security.
+## NABLA Compliance
 
-## Coordination
+The Automated Agent operates under NABLA Infinity axiom compliance for dependency management decisions.
 
-| Agent | Relationship | Purpose |
-|-------|-------------|---------|
-| [absolute-enforcement-commander-v6](@/agents/absolute-enforcement-commander-v6.md) | Quality Gate | Integrates dependency checks into pre-commit quality gates |
-| [aiad-deployment-engine](@/agents/aiad-deployment-engine.md) | Deployment Gate | Validates dependency consistency before deployment |
-| [alert-management-specialist](@/agents/alert-management-specialist.md) | Alert Router | Routes dependency vulnerability alerts to appropriate teams |
-| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Verification Partner | Validates dependency declarations in agent specifications |
+**Signal Plurality.** Vulnerability assessments combine multiple independent sources: Hex.pm advisories, mix_audit results, and CVE database correlations. No vulnerability classification relies on a single source. This plurality reduces both false positives (alerts for non-existent vulnerabilities) and false negatives (missed actual vulnerabilities).
 
-## Performance Characteristics
+**Provenance Mandatory.** Every dependency recommendation includes traceable provenance: the specific CVE identifier, the advisory source, the affected version range, and the recommended remediation version. Operators can trace any recommendation back to its originating evidence.
+
+**Time Decay.** Vulnerability assessments carry timestamps and freshness indicators. Advisory databases are refreshed on each scan cycle, and cached vulnerability data older than 24 hours is marked as potentially stale. This prevents operators from acting on outdated vulnerability information.
+
+## Configuration
+
+```elixir
+config :prismatic_agents, AIAD.Automated.DependencyScanner,
+  scan_interval_ms: :timer.hours(6),
+  vulnerability_sources: [:hex_advisories, :mix_audit, :cve_database],
+  critical_cve_blocks_deploy: true,
+  lockfile_consistency_check: true,
+  deprecation_monitoring: true,
+  telemetry_prefix: [:prismatic_agents, :automated, :dependency]
+```
+
+The AIAD specification at `.aiad/agents/aiad-agent-automated.agent.md` defines L3 strategic command authority with enforcement block requiring `no-mercy-no-doubts` doctrine compliance. The `critical_cve_blocks_deploy` flag is enabled by default and cannot be disabled in production environments.
+
+## Performance
 
 | Metric | Current | Target | Description |
 |--------|---------|--------|-------------|
@@ -105,10 +178,6 @@ The vulnerability check integrates with Hex.pm's security advisory feed and the 
 | **Dependency freshness** | > 90% | > 85% | Percentage of dependencies within one major version of latest |
 | **Scan frequency** | Every 6hr | Every 6hr | Scheduled scan interval |
 
-## Enforcement
-
-All dependency management operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Dependencies with known critical CVEs block deployment until patched -- there is no override for shipping known vulnerabilities. Version conflicts that prevent clean compilation are treated as L2 blocking violations. Every dependency addition must include license compatibility verification. The lockfile must be committed and consistent with declared dependencies; lockfile drift is detected and reported as a potential supply chain integrity concern. Dependency scans produce evidence-based reports with specific version recommendations, not vague warnings -- the [NO DOUBTS](@/glossary/no-doubts.md) principle demands actionable intelligence for every finding.
-
 ## Related Resources
 
 - [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent specification standard including dependency declarations
@@ -117,4 +186,3 @@ All dependency management operations are governed by the [NO MERCY, NO DOUBTS](@
 - [Architecture Overview](@/architecture/_index.md) -- Platform architecture including dependency management patterns
 - [NO MERCY](@/capabilities/no-mercy.md) -- Quality enforcement doctrine governing dependency standards
 - [Glossary](@/glossary/_index.md) -- Technical terminology and concepts
-

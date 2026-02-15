@@ -33,6 +33,20 @@ Tidewave follows a pipeline architecture with three stages. The **Analyzer** sta
 
 All three stages are supervised under a `DynamicSupervisor`, allowing concurrent generation across multiple target modules with automatic restart on failure. Each worker process is monitored by [Telemetry](@/glossary/telemetry.md) events that report generation times, validation pass rates, and output artifact counts for [observability](@/glossary/observability.md).
 
+## Introspection-First Design
+
+The fundamental design principle of Tidewave is that code generation should be informed by actual module behavior rather than assumptions based on naming conventions. The Analyzer stage uses four Elixir reflection mechanisms to build a complete semantic model of each target module:
+
+**`Code.fetch_docs/1`** retrieves the module's documentation, including `@moduledoc`, `@doc`, and `@typedoc` attributes. This documentation provides semantic context that guides API endpoint naming, test description generation, and OpenAPI documentation content.
+
+**`Code.Typespec.fetch_specs/1`** retrieves function type specifications. These specs define the input types, output types, and error conditions for each function, enabling Tidewave to generate accurate request validation, response serialization, and property-based test generators without manual type annotation.
+
+**`Module.__info__(:functions)`** lists all exported functions with their arities. Combined with the documentation and specs, this provides a complete catalog of the module's public interface.
+
+**Behaviour detection** identifies which behaviours the module implements (GenServer, Supervisor, Application, custom behaviours). This information guides the generation of supervision tree integration, process lifecycle tests, and GenServer-specific API patterns.
+
+The semantic model produced by the Analyzer is a structured representation of the module's public interface that the Generator stage uses as input. This model captures function signatures, return types, documentation strings, callback implementations, and dependency relationships in a format that is independent of the generation templates.
+
 ## Key Features
 
 ### API Generation
@@ -59,6 +73,14 @@ All three stages are supervised under a `DynamicSupervisor`, allowing concurrent
 - [AIAD](@/glossary/aiad.md) compliance checking for generated agent modules
 - Output artifacts tracked by [Quality DNA](@/glossary/quality-dna.md) for cross-session continuity
 
+## Generation Templates
+
+The Generator stage uses configurable templates that encode the platform's coding patterns. Templates are version-controlled and updated as platform conventions evolve, ensuring that generated code always reflects current standards.
+
+The API generation template produces a Phoenix controller with proper error handling, a router scope with authentication pipeline, an OpenAPI operation spec, and request/response serialization modules. The test generation template produces a comprehensive test file with unit tests for each function, property-based tests for data transformation functions, and integration tests with proper test setup and teardown.
+
+Templates are extensible through a hook system. Before and after each generation step, hooks can modify the generated code to add application-specific logic. This extensibility enables domain teams to customize generated code for their specific requirements while inheriting the base quality standards from the platform templates.
+
 ## Usage
 
 ```elixir
@@ -79,12 +101,31 @@ All three stages are supervised under a `DynamicSupervisor`, allowing concurrent
   generate: [:api, :tests, :docs])
 ```
 
+## Testing
+
+```bash
+mix test apps/prismatic_tidewave/test
+mix test apps/prismatic_tidewave/test --cover
+```
+
+| Test Category | Tests | What It Verifies |
+|--------------|-------|------------------|
+| Module Introspection | 10 | Spec extraction, doc parsing, behaviour detection |
+| API Generation | 8 | Endpoint correctness, router integration, OpenAPI accuracy |
+| Test Generation | 8 | Property test validity, integration test setup, coverage |
+| Validation Pipeline | 6 | Credo compliance, Dialyzer pass, compilation success |
+| Template System | 4 | Hook execution, customization, version compatibility |
+
 ## Integration Points
 
 - **[Prismatic Credo](@/apps/prismatic-credo.md)** -- Validates generated code against platform quality rules before writing output
 - **[Prismatic API](@/apps/prismatic-api.md)** -- Module introspection capabilities to understand existing endpoint patterns and avoid duplication
 - **[Prismatic Safety](@/apps/prismatic-safety.md)** -- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) verifies generated code meets platform minimums
 - **[Prismatic Storage Core](@/apps/prismatic-storage-core.md)** -- Generated tests integrate with `PrismaticStorage.AdapterContractTest` for storage-layer modules
+
+## NABLA Compliance
+
+Generated code carries provenance metadata in module attributes that trace each generated artifact back to the source module, generation timestamp, and template version, satisfying the Provenance Mandatory axiom. The validation pipeline ensures that generated code meets the same quality standards as hand-written code, preventing quality degradation from automated generation. The introspection-first approach satisfies the Signal Plurality axiom by deriving code from multiple independent sources (specs, docs, behaviours, function signatures) rather than relying on a single convention.
 
 ## Related Components
 

@@ -44,6 +44,18 @@ Primary   Read
 
 The adapter separates write operations (routed to the primary database) from read operations (distributed across read replicas when configured). The Migration Manager handles schema evolution across all tenants, and the Multi-Tenant Isolator ensures that queries are scoped to the correct tenant context through row-level security policies and schema-based isolation.
 
+## Adapter Pattern and PrismaticStorageCore.Behaviour
+
+The Ecto adapter is the most feature-rich implementation of the [Prismatic Storage Core](@/apps/prismatic-storage-core.md) contract, declaring support for the broadest set of traits: Storable, Identifiable, Queryable, Transactional, Batchable, Streamable, and Subscribable. This comprehensive trait coverage reflects PostgreSQL's versatility as a general-purpose database that supports everything from simple key-value operations to complex analytical queries with ACID guarantees.
+
+The Storable trait implementation maps Elixir structs to Ecto schemas through a reflection-based approach. Rather than requiring manual schema definitions for each entity type, the adapter inspects the struct's fields and type annotations to generate appropriate Ecto changeset validations. This reduces boilerplate when onboarding new entity types -- implementing the `Storable` protocol for a struct is sufficient to enable full CRUD operations through the Ecto adapter.
+
+The Transactional trait provides ACID transaction boundaries that span multiple operations. Unlike simpler adapters where `transaction/1` wraps a single operation, the Ecto implementation supports nested transactions via PostgreSQL savepoints, configurable isolation levels (read committed, repeatable read, serializable), and advisory locks for distributed coordination. These capabilities are essential for investigation workflows where multiple related entities must be updated atomically.
+
+The Queryable trait maps the platform's generic query interface to Ecto's composable query DSL. Filter conditions, sort specifications, and pagination parameters are translated into Ecto query fragments that compose cleanly with application-specific query logic. The adapter also exposes PostgreSQL-specific features through extension points -- JSONB path queries, full-text search with `tsvector`/`tsquery`, and recursive CTEs are accessible through the query interface without breaking the adapter abstraction.
+
+Contract compliance is verified through both the shared `PrismaticStorageCore.ContractTest` suite and Ecto-specific integration tests that exercise PostgreSQL features beyond the common contract. The test suite uses Ecto's SQL sandbox for test isolation, ensuring that concurrent test execution does not produce flaky results from shared database state.
+
 ## Key Features
 
 ### PostgreSQL Integration
@@ -66,6 +78,14 @@ The adapter separates write operations (routed to the primary database) from rea
 - Soft delete with audit trail preserving complete entity history
 - Batch operations with `Repo.stream/2` for memory-efficient large dataset processing
 - Upsert support for idempotent entity ingestion from OSINT sources
+
+## Schema Migration Strategy
+
+The Migration Manager implements a disciplined approach to schema evolution that accommodates the platform's multi-tenant architecture. Each migration is written as a pair of `up/0` and `down/0` functions, enabling clean rollback when a migration introduces issues. Migrations are versioned with timestamps and tracked in a `schema_migrations` table, ensuring that each migration executes exactly once regardless of deployment cadence.
+
+For multi-tenant deployments, migrations must account for schema-per-tenant isolation. The Migration Manager iterates over all tenant schemas when applying migrations, wrapping each tenant's migration in its own transaction. This ensures that a failed migration for one tenant does not block migration progress for others. Tenant-specific migration state is tracked independently, allowing partial deployment recovery.
+
+PostgreSQL's transactional DDL -- the ability to roll back schema changes within a transaction -- is leveraged extensively. Complex migrations that involve creating tables, adding indexes, and populating data can be written as single transactional units. If any step fails, the entire migration rolls back cleanly, preventing the partially-applied schema states that plague databases without transactional DDL support.
 
 ## Usage
 
@@ -109,9 +129,47 @@ PrismaticStorageEcto.stream(:entities, where: [type: :domain])
 |> Stream.run()
 ```
 
+## Connection Pool Management
+
+The adapter manages PostgreSQL connections through DBConnection with careful attention to pool sizing, connection health, and failure recovery. The connection pool is configured with a base size, a maximum overflow capacity, and a checkout timeout that prevents application threads from blocking indefinitely when the pool is exhausted.
+
+Connection health checking runs on a configurable interval, executing a lightweight `SELECT 1` query against each idle connection. Connections that fail the health check are removed from the pool and replaced with fresh connections. This prevents stale connections from accumulating after network interruptions or PostgreSQL restarts.
+
+For read-heavy workloads, the adapter supports read replica routing. Queries annotated as read-only are distributed across configured read replicas using round-robin selection, while write operations and transactions are always routed to the primary instance. This distribution is transparent to application code -- the adapter inspects the operation type and routes accordingly.
+
+## Testing
+
+```bash
+mix test apps/prismatic_storage_ecto/test
+mix test apps/prismatic_storage_ecto/test --cover
+```
+
+| Test Category | Tests | What It Verifies |
+|--------------|-------|------------------|
+| Adapter Contract | Shared suite | All declared trait compliance |
+| Schema Migrations | 10 | Up/down migration correctness, rollback safety |
+| JSONB Operations | 8 | Path queries, nested access, index utilization |
+| Multi-Tenant | 6 | Tenant isolation, cross-tenant query prevention |
+| Concurrency | 8 | Connection pool behavior under load |
+| Transactions | 12 | Nested transactions, isolation levels, advisory locks |
+
 ## Integration Points
 
 Every storage adapter in the platform ultimately derives from or synchronizes with the Ecto layer. [Redis](@/apps/prismatic-storage-redis.md) cache entries are populated from PostgreSQL queries on cache miss. [Meilisearch](@/apps/prismatic-storage-meilisearch.md) indexes are synchronized from PostgreSQL entity tables on a configurable interval. [KuzuDB](@/apps/prismatic-storage-kuzudb.md) graph nodes reference PostgreSQL entity IDs as their canonical identifiers. [Prismatic Auth](@/apps/prismatic-auth.md) persists user accounts, API keys, and audit logs through the Ecto adapter.
+
+## NABLA Compliance
+
+The Ecto adapter enforces epistemic provenance through PostgreSQL's audit capabilities. Every entity modification is tracked with timestamps, user identifiers, and change descriptions in audit tables, satisfying the Provenance Mandatory axiom. JSONB metadata columns preserve the original source data alongside normalized fields, maintaining the raw evidence trail required by the Contradiction Preservation axiom. Multi-source entity ingestion through upsert operations preserves all contributing sources rather than overwriting previous data, supporting Signal Plurality.
+
+## Performance
+
+| Metric | Value |
+|--------|-------|
+| Connection pool size | 10-50 (configurable) |
+| Read replica routing | Transparent round-robin |
+| Query compilation cache | Ecto-managed with prepared statements |
+| Batch insert throughput | 10,000+ entities/second |
+| Migration execution | Transactional DDL with rollback |
 
 ## Related Components
 

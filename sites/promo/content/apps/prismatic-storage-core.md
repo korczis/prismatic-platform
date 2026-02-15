@@ -42,6 +42,22 @@ The architecture uses three complementary Elixir mechanisms to define the contra
 | **Behaviour** | Required callback contract for adapters | Compile-time (`@callback` + Dialyzer) |
 | **Trait** | Composable capability modules via `use` | Runtime (capability checking) |
 
+The separation between protocols and behaviours is deliberate and mirrors a fundamental distinction in type system design. Protocols dispatch on the data being stored -- the entity type determines how serialization, key extraction, and schema mapping occur. Behaviours dispatch on the storage backend -- the adapter module determines how data is persisted, retrieved, and queried. Traits compose on top of behaviours to declare optional capabilities that extend the base contract without breaking backward compatibility.
+
+This layered approach means that adding a new storage backend requires implementing the behaviour callbacks and declaring supported traits, while adding a new entity type requires implementing the protocol for that struct. Neither change affects existing code, achieving the open-closed principle at both the storage and data layers simultaneously.
+
+## Design Principles
+
+The Storage Core abstraction layer is governed by several design principles that ensure long-term maintainability and correctness across the platform's multi-backend architecture.
+
+**Contract-First Design.** Every interaction between application code and storage backends is mediated by an explicit contract -- either a protocol function signature or a behaviour callback specification. These contracts are enforced at compile time through Dialyzer type checking and at runtime through pattern matching on return tuples. The `{:ok, result}` / `{:error, reason}` convention is universal, eliminating the possibility of silent failures.
+
+**Capability Discovery.** Rather than assuming all backends support all operations, Storage Core implements a capability discovery mechanism. Adapters declare their supported traits at module definition time, and the storage router queries these capabilities before dispatching operations. Attempting to execute a full-text search against an ETS adapter, which lacks the Searchable trait, produces a clear `{:error, :unsupported_trait}` error rather than a runtime crash or incorrect behavior.
+
+**Zero Abstraction Leak.** Backend-specific features are accessible through trait-gated extensions, not through leaky abstractions that expose implementation details. When PostgreSQL's JSONB path queries or KuzuDB's Cypher traversals are needed, the application explicitly requests those capabilities through the appropriate trait interface, making backend coupling visible and intentional rather than accidental.
+
+**Minimal Core, Rich Extensions.** The base behaviour contract covers only CRUD operations and basic querying. All advanced capabilities -- transactions, batch operations, full-text search, graph traversal, caching with TTL -- are implemented as optional traits. This keeps the core contract small enough that implementing a new adapter is straightforward, while allowing sophisticated backends to expose their full power through composable trait declarations.
+
 ## Key Modules
 
 | Module | Purpose |
@@ -59,6 +75,25 @@ The architecture uses three complementary Elixir mechanisms to define the contra
 | `PrismaticStorageCore.Traits.Subscribable` | Optional trait for change notifications |
 | `PrismaticStorageCore.ContractTest` | Shared contract test suite for adapter verification |
 | `PrismaticStorageCore.Health` | Trait system health monitoring |
+
+## Trait Composition System
+
+The trait system is the most distinctive architectural feature of Storage Core. Inspired by Rust's trait bounds and Haskell's type classes, it provides a mechanism for adapters to declare optional capabilities beyond the base CRUD contract. Each trait defines a set of additional callbacks that an adapter may implement, along with compile-time verification that all required callbacks are present when a trait is declared.
+
+The trait hierarchy is deliberately flat rather than hierarchical. There is no trait inheritance -- Queryable does not extend Storable, and Transactional does not require Batchable. This prevents the diamond inheritance problems that plague deeply nested type hierarchies and keeps each trait independently composable.
+
+| Trait | Callbacks | Use Case |
+|-------|-----------|----------|
+| **Queryable** | `filter/3`, `sort/3`, `paginate/3`, `aggregate/3` | Complex queries with filtering and sorting |
+| **Transactional** | `begin_transaction/0`, `commit/1`, `rollback/1` | ACID transaction boundaries |
+| **Batchable** | `batch_put/2`, `batch_delete/2`, `batch_update/2` | Bulk operations with atomicity guarantees |
+| **Searchable** | `search/3`, `index/2`, `configure_ranking/2` | Full-text search with relevance scoring |
+| **GraphTraversable** | `traverse/3`, `shortest_path/3`, `neighbors/2` | Graph relationship queries |
+| **Cacheable** | `cache_get/2`, `cache_put/3`, `invalidate/2` | TTL-based caching with expiration |
+| **Subscribable** | `subscribe/2`, `unsubscribe/2`, `notify/3` | Real-time change notifications |
+| **Streamable** | `stream/2`, `stream_chunk/3` | Memory-efficient large dataset iteration |
+
+When an adapter declares `use PrismaticStorageCore.Adapter, traits: [Queryable, Transactional]`, the macro system verifies at compile time that all callbacks from both the base adapter behaviour and the declared traits are implemented. Missing callbacks produce clear compile-time errors rather than runtime surprises.
 
 ## Configuration
 
@@ -128,6 +163,16 @@ defmodule PrismaticStorageEts.AdapterTest do
 end
 ```
 
+## Storage Router and Backend Selection
+
+The storage router is the runtime component that selects the optimal backend for each operation based on trait requirements, performance characteristics, and data locality. When application code issues a storage operation, the router inspects the operation type, checks which adapters support the required traits, and dispatches to the most appropriate backend.
+
+The routing decision considers several factors in priority order: trait compatibility (the adapter must support all required traits), data locality (prefer the adapter where the data already resides), latency requirements (time-sensitive operations route to ETS over PostgreSQL), and consistency requirements (operations requiring ACID guarantees route to transactional adapters).
+
+For read operations, the router implements a cache hierarchy: ETS (L1, microseconds) is checked first, then Redis (L2, sub-millisecond), then PostgreSQL (L3, milliseconds). Write operations follow the reverse path, writing to the durable store first and then populating caches asynchronously. This hierarchy is transparent to application code, which simply calls `StorageCore.get/2` without awareness of which backend serves the response.
+
+Multi-adapter query federation enables complex operations that span multiple backends. A search query might use Meilisearch for relevance-ranked full-text matching, join the results with entity attributes from PostgreSQL, and enrich them with relationship data from KuzuDB -- all through a single federated query interface that the storage router coordinates.
+
 ## Testing
 
 Contract testing is the primary testing mechanism for Storage Core. The shared contract test suite verifies that every adapter correctly implements the required protocols and behaviors.
@@ -157,6 +202,8 @@ property "round-trip consistency" do
   end
 end
 ```
+
+The contract test suite is designed to be reusable across all adapter implementations. Each adapter test module includes the shared suite via `use PrismaticStorageCore.ContractTest`, which generates a comprehensive set of test cases that exercise every callback in the behaviour and every function in each declared trait. Adapters can extend the shared suite with backend-specific tests for features that go beyond the common contract.
 
 ## Integration Points
 

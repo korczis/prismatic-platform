@@ -17,55 +17,17 @@ usage = "medium"
 
 This command operates under the **L3** authority level and is executed by the `integration-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The L3 authority level reflects the architectural significance of integration work: poorly designed integrations can introduce coupling, data inconsistency, and cascading failure modes that undermine the entire platform.
 
-The integration-specialist agent approaches every integration through the lens of OTP principles: supervision trees for fault tolerance, GenServer patterns for state management, and behaviour contracts for interface definition. Integrations are never ad-hoc HTTP calls scattered throughout the codebase; they are structured components with defined contracts, error handling, retry policies, and circuit breakers.
+The integration-specialist agent approaches every integration through the lens of OTP principles: supervision trees for fault tolerance, GenServer patterns for state management, and behaviour contracts for interface definition. Integrations are never ad-hoc HTTP calls scattered throughout the codebase; they are structured components with defined contracts, error handling, retry policies, and circuit breakers. This disciplined approach to integration design reflects a core platform conviction: the boundaries between systems are where most failures originate, and therefore where the most rigorous engineering practices must be applied.
 
-## Architecture
+The command covers the complete integration lifecycle: design (analyzing source and target systems to determine the optimal integration pattern), implementation (generating adapter code with proper OTP supervision), testing (generating integration tests that cover failure modes), documentation (producing integration specifications), and monitoring (configuring health checks and alerting for the live integration).
 
-The integration framework follows a layered architecture that separates interface definition from protocol implementation.
+## Syntax and Usage
 
-### Integration Layers
-
-```
-Business Logic Layer
-         |
-         v
-Integration Contract (Behaviour)
-         |
-         v
-Adapter Layer (Protocol-specific)
-         |
-         v
-Transport Layer (HTTP, gRPC, AMQP, etc.)
-         |
-         v
-External System
+```bash
+/integrate <action> [options]
 ```
 
-### Integration Patterns
-
-| Pattern | Use Case | Implementation |
-|---------|----------|---------------|
-| **Request-Response** | Synchronous API calls | GenServer + HTTP client |
-| **Event-Driven** | Asynchronous notifications | PubSub + event handlers |
-| **Polling** | External systems without webhooks | GenServer + timer |
-| **Batch** | Bulk data transfer | Flow + batch processor |
-| **Saga** | Multi-step distributed transactions | Saga orchestrator |
-| **Circuit Breaker** | Fault isolation | Circuit breaker GenServer |
-
-### Adapter Architecture
-
-Every external integration is implemented as an adapter that conforms to a platform-defined behaviour. This allows the business logic to remain decoupled from the specific external service.
-
-```elixir
-defmodule PrismaticIntegration.Adapter do
-  @callback connect(config :: map()) :: {:ok, state :: term()} | {:error, reason :: term()}
-  @callback request(state :: term(), operation :: atom(), params :: map()) :: {:ok, result :: term()} | {:error, reason :: term()}
-  @callback disconnect(state :: term()) :: :ok
-  @callback health_check(state :: term()) :: :healthy | :degraded | :unhealthy
-end
-```
-
-## Usage
+The command accepts a required action parameter that determines the operation: design, implement, test, list, health, docs, configure, verify, or analyze.
 
 ```bash
 # Design a new integration
@@ -96,23 +58,71 @@ end
 /integrate analyze --dependency-map
 ```
 
-## Options
+## Parameters and Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `action` | string | required | Action: design, implement, test, list, health, docs, configure, verify, analyze |
+| `action` | string | required | Action: `design`, `implement`, `test`, `list`, `health`, `docs`, `configure`, `verify`, `analyze` |
 | `--source` | string | none | Source system for integration design |
 | `--target` | string | none | Target system for integration design |
 | `--adapter` | string | none | Adapter name for implementation/test |
-| `--protocol` | string | rest | Communication protocol: rest, grpc, amqp, websocket |
-| `--retries` | integer | 3 | Number of retry attempts |
-| `--circuit-breaker` | boolean | true | Enable circuit breaker pattern |
-| `--timeout` | integer | 30 | Request timeout in seconds |
-| `--format` | string | text | Output format: text, json, markdown |
-| `--verbose` | flag | false | Show detailed output |
-| `--dependency-map` | flag | false | Generate dependency visualization |
+| `--protocol` | string | `rest` | Communication protocol: `rest`, `grpc`, `amqp`, `websocket` |
+| `--retries` | integer | `3` | Number of retry attempts |
+| `--circuit-breaker` | boolean | `true` | Enable circuit breaker pattern |
+| `--timeout` | integer | `30` | Request timeout in seconds |
+| `--format` | string | `text` | Output format: `text`, `json`, `markdown` |
+| `--verbose` | flag | `false` | Show detailed output |
+| `--dependency-map` | flag | `false` | Generate dependency visualization |
+| `--pattern` | string | `auto` | Integration pattern: `request-response`, `event-driven`, `polling`, `batch`, `saga` |
+| `--backoff` | string | `exponential` | Retry backoff strategy: `linear`, `exponential`, `constant` |
 
-## Execution Flow
+## Implementation Architecture
+
+The integration framework follows a layered architecture that separates interface definition from protocol implementation. This separation ensures that business logic remains decoupled from the specific external service, enabling adapter substitution without modifying consuming code.
+
+### Integration Layers
+
+```
+Business Logic Layer
+         |
+         v
+Integration Contract (Behaviour)
+         |
+         v
+Adapter Layer (Protocol-specific)
+         |
+         v
+Transport Layer (HTTP, gRPC, AMQP, etc.)
+         |
+         v
+External System
+```
+
+### Adapter Architecture
+
+Every external integration is implemented as an adapter that conforms to a platform-defined behaviour:
+
+```elixir
+defmodule PrismaticIntegration.Adapter do
+  @callback connect(config :: map()) :: {:ok, state :: term()} | {:error, reason :: term()}
+  @callback request(state :: term(), operation :: atom(), params :: map()) :: {:ok, result :: term()} | {:error, reason :: term()}
+  @callback disconnect(state :: term()) :: :ok
+  @callback health_check(state :: term()) :: :healthy | :degraded | :unhealthy
+end
+```
+
+### Integration Patterns
+
+| Pattern | Use Case | Implementation | Fault Tolerance |
+|---------|----------|---------------|-----------------|
+| **Request-Response** | Synchronous API calls | GenServer + HTTP client | Circuit breaker + retry |
+| **Event-Driven** | Asynchronous notifications | PubSub + event handlers | Dead letter queue |
+| **Polling** | External systems without webhooks | GenServer + timer | Backoff on failure |
+| **Batch** | Bulk data transfer | Flow + batch processor | Checkpoint + resume |
+| **Saga** | Multi-step distributed transactions | Saga orchestrator | Compensating transactions |
+| **Circuit Breaker** | Fault isolation for all patterns | Circuit breaker GenServer | Automatic recovery |
+
+### Execution Flow
 
 1. **Integration Assessment**: The integration-specialist agent analyzes the source and target systems to determine the optimal integration pattern. System characteristics (synchronous vs. asynchronous, reliability requirements, data volume) inform the pattern selection.
 
@@ -128,50 +138,9 @@ end
 
 7. **Registration**: The completed integration is registered in the platform's integration registry, making it discoverable by other commands and agents.
 
-## Integration Points
-
-| Component | Relationship | Details |
-|-----------|-------------|---------|
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `integration-specialist` | Designs and implements integrations |
-| [/analyze](@/commands/analyze.md) | Architecture analysis | Integration dependency mapping |
-| [/architect](@/commands/architect.md) | Architecture design | Integration fits within architecture |
-| [/code](@/commands/code.md) | Implementation | Adapter code generation |
-| [/test](@/commands/test.md) | Testing | Integration test generation |
-| [Quality Gates](@/glossary/quality-gates.md) | Quality validation | Integration code quality |
-| [Telemetry](@/glossary/telemetry.md) | Health monitoring | Integration health [metrics](@/glossary/metrics.md) |
-| [OTP Supervision](@/glossary/otp.md) | Fault tolerance | Supervision tree management |
-
-## Best Practices
-
-**Define contracts before implementing.** Always start with the behaviour definition that specifies what the integration must do. Implementation details should follow from the contract, not drive it.
-
-**Use circuit breakers for all external integrations.** External services fail. Circuit breakers prevent cascading failures by stopping requests to unhealthy services and allowing them time to recover.
-
-**Test failure modes, not just happy paths.** Integration tests should cover timeout scenarios, authentication failures, rate limiting, malformed responses, and service unavailability. Happy path testing alone provides false confidence.
-
-**Separate configuration from code.** Integration endpoints, credentials, timeout values, and retry policies should be configurable through environment variables or configuration files, not hardcoded.
-
-**Monitor integration health continuously.** Use the `health` action regularly to check the status of all integrations. Degraded integrations should be investigated before they become outages.
-
-**Document error codes and recovery procedures.** Every integration should have clear documentation of what errors can occur and what the operator should do when they encounter each error type.
-
-## Error Handling
-
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| `connection_refused` | Target system unreachable | Verify network connectivity and target service status |
-| `authentication_failed` | Invalid credentials | Update credentials in environment configuration |
-| `timeout` | Request exceeded configured timeout | Increase timeout or investigate target system performance |
-| `circuit_open` | Circuit breaker has tripped | Wait for recovery period or manually reset circuit |
-| `schema_mismatch` | Response does not match expected format | Update adapter to handle new response format |
-| `rate_limited` | External API rate limit exceeded | Reduce request frequency or implement request queuing |
-| `adapter_not_found` | Referenced adapter does not exist | Create the adapter or fix the reference |
-
-## Advanced Usage
+## Examples
 
 ### Custom Adapter Development
-
-Develop adapters for new external services.
 
 ```elixir
 defmodule PrismaticIntegration.Adapters.CustomService do
@@ -201,35 +170,78 @@ defmodule PrismaticIntegration.Adapters.CustomService do
 end
 ```
 
-### Integration Dependency Analysis
-
-Map and visualize the integration dependency graph.
-
-```bash
-# Generate dependency map
-/integrate analyze --dependency-map --format=json --output=integration-map.json
-
-# Identify critical integration paths
-/integrate analyze --critical-path
-
-# Find circular dependencies
-/integrate analyze --cycles
-```
-
 ### Saga Pattern for Distributed Transactions
-
-Implement multi-step transactions across integrated systems.
 
 ```bash
 /integrate design --pattern=saga --steps="create_order,reserve_inventory,process_payment"
 ```
 
-## Doctrine Compliance
+This generates a saga orchestrator that manages the multi-step transaction with compensating actions for each step. If payment processing fails, the saga automatically releases the inventory reservation and cancels the order creation.
+
+### Integration Dependency Analysis
+
+```bash
+/integrate analyze --dependency-map --format=json --output=integration-map.json
+/integrate analyze --critical-path
+/integrate analyze --cycles
+```
+
+## Integration with Platform
+
+| Component | Relationship | Details |
+|-----------|-------------|---------|
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `integration-specialist` | Designs and implements integrations |
+| [/analyze](@/commands/analyze.md) | Architecture analysis | Integration dependency mapping |
+| [/architect](@/commands/architect.md) | Architecture design | Integration fits within architecture |
+| [/code](@/commands/code.md) | Implementation | Adapter code generation |
+| [/test](@/commands/test.md) | Testing | Integration test generation |
+| [Quality Gates](@/glossary/quality-gates.md) | Quality validation | Integration code quality |
+| [Telemetry](@/glossary/telemetry.md) | Health monitoring | Integration health [metrics](@/glossary/metrics.md) |
+| [OTP Supervision](@/glossary/otp.md) | Fault tolerance | Supervision tree management |
+| Circuit Breaker | Fault isolation | Per-integration circuit breaker GenServers |
+
+## Workflow Integration
+
+The /integrate command participates in several platform workflows:
+
+1. **New Service Integration**: When adding a new external service dependency, the full lifecycle runs: design the integration pattern, implement the adapter, generate tests, document the contract, and register the integration. This ensures every external dependency is properly encapsulated from day one.
+
+2. **Integration Health Monitoring**: The `health` action is invoked periodically (via SEADF evolution cycles) to assess the health of all active integrations. Degraded integrations trigger automatic investigation and alerting.
+
+3. **Migration Planning**: When migrating between external service providers (e.g., switching payment processors), the adapter pattern allows implementing the new adapter alongside the old one, testing both in parallel, and switching atomically.
+
+4. **Architecture Review**: During architecture reviews, `/integrate analyze --dependency-map` reveals the full integration topology, identifying single points of failure, critical path dependencies, and potential cascading failure scenarios.
+
+5. **Incident Response**: When an external service fails, the circuit breaker configuration managed by `/integrate configure` determines how the platform degrades gracefully rather than cascading the failure.
+
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Every integration must have error handling, circuit breakers, and tests. No ad-hoc integrations permitted.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Integration design is based on thorough analysis of both source and target system characteristics.
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Every integration must have error handling, circuit breakers, and tests. No ad-hoc integrations permitted. Adapters without health checks are rejected.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Integration design is based on thorough analysis of both source and target system characteristics. Retry policies and timeout values are derived from measured behavior, not assumptions.
+
+NABLA axiom compliance for integrations:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Signal Plurality** | Multiple health check signals (latency, error rate, availability) |
+| **Contradiction Preservation** | Conflicting health signals (fast response but high error rate) preserved |
+| **Provenance Mandatory** | Every integration request/response logged with timestamps |
+| **Time Decay** | Health status expires; stale health data triggers re-check |
+| **Source Independence** | Health checks independent from business request monitoring |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| Integration design analysis | < 30s | ~10s |
+| Adapter code generation | < 10s | ~3s |
+| Integration test generation | < 15s | ~5s |
+| Health check execution (all) | < 30s | ~10s |
+| Circuit breaker transition | < 1ms | ~0.1ms (ETS state) |
+| Retry with exponential backoff | Configurable | 1s, 2s, 4s, 8s... |
+| Dependency map generation | < 5s | ~2s |
 
 ## Related Commands
 
@@ -239,3 +251,4 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/test](@/commands/test.md) - Comprehensive test generation and verification
 - [/migrate](@/commands/migrate.md) - Safe migration planning with rollback strategies
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+- [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access

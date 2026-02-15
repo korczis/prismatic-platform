@@ -15,7 +15,7 @@ The model was formalized in the context of the [CAP theorem](@/glossary/cap-theo
 
 The convergence time depends on the system's replication topology, network latency, conflict resolution strategy, and write volume. In practice, most eventually consistent systems converge within milliseconds to seconds under normal conditions. Conflict-free Replicated Data Types (CRDTs) provide a mathematical foundation for eventual consistency by defining data structures that can be updated independently at multiple replicas and merged deterministically without coordination, guaranteeing convergence regardless of update order.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform uses eventual consistency in its multi-store architecture as a deliberate design choice. The authoritative data store is [PostgreSQL](@/glossary/postgresql.md), which provides strong consistency for critical writes. Read-optimized stores -- ETS caches, Meilisearch search indices, [KuzuDB](@/glossary/knowledge-graph.md) graph projections, and [Redis](@/glossary/redis.md) caches -- are eventually consistent with PostgreSQL, accepting brief staleness in exchange for query performance and specialized access patterns.
 
@@ -160,7 +160,25 @@ Effective use of eventual consistency requires monitoring the convergence lag:
 | **Convergence Time** | Time from write to all stores consistent | > 30 seconds |
 | **Conflict Rate** | Conflicts requiring resolution per hour | > 100/hour |
 
-## Related Terms
+## Best Practices
+
+**Define Staleness Budgets Per Store**: Assign explicit maximum acceptable staleness to each read store (e.g., ETS < 1 second, Meilisearch < 5 seconds). Monitor actual convergence times against these budgets and alert when budgets are exceeded.
+
+**Implement Read-Your-Writes for User-Facing Mutations**: After a user performs a write operation, ensure the response reflects the updated state by reading from the write model rather than an eventually consistent cache, preventing confusing UI states.
+
+**Use CRDTs for Coordination-Free Convergence**: When data structures support it, use CRDTs (via Horde or custom implementations) to guarantee convergence without requiring coordination protocols. CRDTs eliminate the possibility of conflicting updates by mathematical construction.
+
+**Monitor Convergence Lag Continuously**: Track replication lag, stale read rate, and convergence time as operational metrics. Increasing lag indicates infrastructure degradation that may lead to user-visible staleness.
+
+## Use Cases
+
+- **Multi-Store Architecture**: Maintaining eventually consistent read replicas across ETS, Meilisearch, KuzuDB, and Redis from the authoritative PostgreSQL write store
+- **Distributed Agent Registry**: Using CRDT-based convergence via Horde for distributed process registrations across cluster nodes
+- **Quality DNA Propagation**: Propagating quality metric snapshots across session boundaries through file-based persistence with eventual convergence
+- **Dashboard Caching**: Serving pre-computed dashboard metrics from ETS caches with periodic refresh, accepting brief staleness for sub-millisecond read latency
+- **Search Index Updates**: Maintaining Meilisearch full-text search indices through Broadway pipeline processing with configurable indexing delay
+
+## Related Concepts
 
 - [Distributed System](@/glossary/distributed-system.md) - Systems where eventual consistency is a design choice
 - [CAP Theorem](@/glossary/cap-theorem.md) - Theoretical foundation for consistency trade-offs

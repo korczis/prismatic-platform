@@ -15,7 +15,7 @@ The fundamental insight of chaos engineering is that complex [distributed system
 
 Chaos engineering differs from traditional failure testing in scope and philosophy. Failure testing verifies that a specific component handles a specific failure correctly (e.g., "does the [circuit breaker](@/glossary/circuit-breaker.md) trip when the database is unavailable?"). Chaos engineering asks broader questions about system behavior (e.g., "does the system maintain acceptable latency and correctness when 30% of database connections fail intermittently?"). The practice operates in production or production-like environments because staging environments cannot reproduce the full complexity of production traffic patterns, data distributions, and timing relationships.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform leverages Erlang/OTP's inherent [fault tolerance](@/glossary/fault-tolerance.md) design as its primary resilience mechanism, but chaos engineering validates that [supervision trees](@/glossary/supervisor.md), circuit breakers, and [self-healing](@/glossary/self-healing.md) mechanisms perform correctly under realistic failure conditions. The [BEAM](@/glossary/beam.md) virtual machine's [let-it-crash](@/glossary/let-it-crash.md) philosophy means that individual process failures are expected and handled through supervision -- chaos engineering validates that the supervision hierarchy restores correct operation within acceptable time bounds.
 
@@ -158,7 +158,28 @@ The platform's current position at Level 2 means chaos experiments run automatic
 
 Together, property-based tests verify that individual components maintain their contracts under arbitrary inputs, while chaos experiments verify that the assembled system maintains its service levels under arbitrary failures.
 
-## Related Terms
+## Best Practices
+
+**Start with Steady State**: Before running chaos experiments, establish clear metrics defining normal system behavior (response latency percentiles, error rates, throughput). Without a baseline, experiment results are uninterpretable.
+
+**Minimize Blast Radius**: Begin experiments with the smallest possible scope -- a single process, a single node, a single service. Only expand scope after building confidence in the system's recovery capabilities at smaller scales.
+
+**Automate Continuously**: Chaos experiments should run regularly in CI/CD pipelines and scheduled jobs, not just during dedicated testing sessions. Intermittent manual testing misses regressions introduced between sessions.
+
+**Combine with Property-Based Testing**: Use property-based testing for function-level invariant verification and chaos engineering for system-level resilience validation. Together they cover the full spectrum from logical correctness to operational resilience.
+
+**Document Findings**: Every chaos experiment should produce a documented finding -- either confirming the hypothesis (the system handled the failure correctly) or identifying a gap (the system did not recover within acceptable bounds). These findings feed into the platform's resilience backlog.
+
+## Use Cases
+
+- **Supervision Tree Validation**: Verifying that OTP supervisors restart crashed processes within acceptable time bounds across all 90 umbrella applications
+- **Circuit Breaker Testing**: Confirming that circuit breakers trip at configured failure thresholds and recover correctly during half-open states
+- **Network Partition Simulation**: Testing cluster behavior when nodes lose connectivity, verifying PubSub message delivery and Horde process redistribution
+- **Epistemic Chaos**: Red Team injection of false intelligence signals, confidence manipulation, and drift induction to validate NABLA axiom enforcement
+- **Deployment Resilience**: Validating that rolling deployments on Fly.io maintain service availability during node restarts
+- **Resource Exhaustion**: Testing system behavior under memory pressure and high process counts to verify BEAM scheduler fairness
+
+## Related Concepts
 
 - [Circuit Breaker](@/glossary/circuit-breaker.md) - Fault tolerance pattern validated by chaos testing
 - [Supervisor](@/glossary/supervisor.md) - OTP process hierarchy tested under chaos conditions

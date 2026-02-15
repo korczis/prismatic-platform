@@ -15,11 +15,52 @@ port = "4000"
 
 Prismatic Visitor Intelligence (codename: [HAWKEYE](@/glossary/hawkeye.md)) is the platform's advanced visitor analysis system. It goes beyond basic web analytics to provide behavioral profiling, threat detection, risk scoring, and real-time intelligence about every visitor interacting with monitored web properties.
 
-HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral analysis, and external [threat intelligence](@/glossary/threat-intelligence.md) feeds ([AbuseIPDB](/osint/abuseipdb/), [GreyNoise](/osint/greynoise/), [Shodan](/osint/shodan/)) to build a comprehensive visitor profile and assign a dynamic [risk score](@/glossary/risk-score.md).
+HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral analysis, and external [threat intelligence](@/glossary/threat-intelligence.md) feeds ([AbuseIPDB](/osint/abuseipdb/), [GreyNoise](/osint/greynoise/), [Shodan](/osint/shodan/)) to build a comprehensive visitor profile and assign a dynamic [risk score](@/glossary/risk-score.md). The system processes each visitor request in under 100 milliseconds, enabling real-time threat assessment without perceptible impact on page load times.
 
-## Key Features
+The intelligence pipeline operates as a multi-stage analysis chain where each stage enriches the visitor profile with additional context. Browser-side collection gathers device and behavioral signals, server-side processing correlates these signals with external intelligence, and the risk engine synthesizes all available data into an actionable threat assessment. This layered approach ensures that the system can provide useful assessments even when individual intelligence sources are unavailable or rate-limited.
 
-### Visitor Profiling
+## Architecture
+
+```
+PrismaticVisitorIntelligence (HAWKEYE)
++-- Collector          # Browser-side data collection (JS)
++-- Fingerprinter      # Device fingerprinting engine
++-- Geolocator         # IP geolocation and network analysis
++-- BehavioralEngine   # Behavioral pattern analysis
+|   +-- MouseAnalyzer  # Mouse movement patterns
+|   +-- ScrollAnalyzer # Scroll behavior analysis
+|   +-- ClickAnalyzer  # Click pattern analysis
+|   +-- BotDetector    # Automated behavior detection
++-- Enrichment         # External intelligence integration
+|   +-- AbuseIPDB      # IP reputation
+|   +-- GreyNoise      # Scanner identification
+|   +-- Shodan         # Infrastructure intelligence
++-- RiskEngine         # Dynamic risk scoring
++-- Classification     # Visitor classification
++-- Dashboard          # LiveView real-time monitoring
+```
+
+### Processing Pipeline
+
+```
+Browser --> JS Collector --> WebSocket --> Collector GenServer
+                                         |
+                                   Fingerprinting
+                                         |
+                                   Geolocation + Enrichment (parallel)
+                                         |
+                                   Behavioral Analysis
+                                         |
+                                   Risk Scoring --> Classification
+                                         |
+                                   Dashboard Update (PubSub)
+```
+
+The pipeline processes visitor data through supervised [OTP](@/glossary/otp.md) processes with backpressure management. The Collector GenServer receives WebSocket messages from the browser-side JavaScript collector and dispatches them through the analysis chain. Fingerprinting and geolocation execute concurrently through `Task.async_stream/3`, and enrichment queries to external intelligence sources run in parallel with configurable timeouts to prevent slow sources from blocking the pipeline.
+
+## Visitor Profiling
+
+HAWKEYE constructs comprehensive visitor profiles that combine device characteristics, network context, behavioral patterns, and external intelligence into a unified representation.
 
 ```elixir
 # Get comprehensive visitor profile
@@ -61,7 +102,11 @@ HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral an
 # }
 ```
 
-### Threat Detection
+Cross-session identification uses a combination of fingerprint hashing and probabilistic matching to recognize returning visitors even when cookies are cleared or different browsers are used. The identification algorithm weighs stable features (screen resolution, timezone, installed fonts) more heavily than volatile features (browser version, user agent string) to maintain identification accuracy across browser updates.
+
+## Threat Detection and Risk Scoring
+
+The threat detection system synthesizes signals from multiple independent sources into a unified risk assessment. Each signal source produces a confidence-weighted indicator, and the risk engine combines these indicators using a Bayesian fusion model that accounts for source independence and correlation.
 
 ```elixir
 # Real-time threat assessment
@@ -80,9 +125,19 @@ HAWKEYE combines signals from browser fingerprinting, geolocation, behavioral an
 # }
 ```
 
-### Intelligence Enrichment
+The risk scoring model uses a 0-100 scale with five classification levels:
 
-HAWKEYE enriches visitor data by querying external intelligence sources.
+| Score Range | Level | Classification | Typical Action |
+|------------|-------|---------------|----------------|
+| 0-20 | Low | Legitimate user | Allow |
+| 21-40 | Moderate | Suspicious activity | Monitor |
+| 41-60 | Elevated | Potential threat | Challenge (CAPTCHA) |
+| 61-80 | High | Likely threat | Rate limit |
+| 81-100 | Critical | Confirmed threat | Block |
+
+## Intelligence Enrichment
+
+HAWKEYE enriches visitor data by querying external intelligence sources in parallel with configurable timeout and fallback behavior.
 
 ```elixir
 defmodule PrismaticVisitorIntelligence.Enrichment do
@@ -112,7 +167,11 @@ defmodule PrismaticVisitorIntelligence.Enrichment do
 end
 ```
 
-### Behavioral Analysis
+Enrichment results are cached in [ETS](@/apps/prismatic-storage-ets.md) with configurable TTL (default: 1 hour for IP reputation, 24 hours for infrastructure data) to minimize external API calls. Cache keys include the IP address and the source identifier, enabling selective invalidation when a specific source's data changes.
+
+When external sources are unavailable (rate limited, network error, or timeout), the enrichment module gracefully degrades by using cached data if available or by computing risk scores from local signals only. The risk engine adjusts confidence weights downward when enrichment data is missing, ensuring that the final risk score accurately reflects the available evidence.
+
+## Behavioral Analysis
 
 ```elixir
 # Bot detection through behavioral analysis
@@ -137,11 +196,12 @@ end
 )
 ```
 
-### Dashboard
+The behavioral analysis engine processes client-side interaction events (mouse movements, scroll patterns, click timing, keyboard dynamics) to distinguish human visitors from automated agents. Human behavior exhibits characteristic patterns: mouse movements follow smooth curves with acceleration and deceleration, scrolling includes pauses at content boundaries, and typing speed varies with content complexity. Automated agents typically lack these naturalistic patterns.
 
-The HAWKEYE dashboard is accessible at `/visitors` within the [Prismatic Web](/apps/prismatic-web/) interface.
+## Dashboard
 
-```
+The HAWKEYE dashboard is accessible at `/visitors` within the [Prismatic Web](/apps/prismatic-web/) interface, providing real-time visibility into visitor activity.
+
 Dashboard Features:
 - Live visitor feed with real-time risk scores
 - Geographic distribution heat map
@@ -150,44 +210,22 @@ Dashboard Features:
 - Bot vs. human traffic ratio
 - Top risk indicators
 - Session replay capability
+
+## Testing
+
+```bash
+mix test apps/prismatic_visitor_intelligence/test
+mix test apps/prismatic_visitor_intelligence/test --cover
 ```
 
-## Architecture
-
-```
-PrismaticVisitorIntelligence (HAWKEYE)
-├── Collector          # Browser-side data collection (JS)
-├── Fingerprinter      # Device fingerprinting engine
-├── Geolocator         # IP geolocation and network analysis
-├── BehavioralEngine   # Behavioral pattern analysis
-│   ├── MouseAnalyzer  # Mouse movement patterns
-│   ├── ScrollAnalyzer # Scroll behavior analysis
-│   ├── ClickAnalyzer  # Click pattern analysis
-│   └── BotDetector    # Automated behavior detection
-├── Enrichment         # External intelligence integration
-│   ├── AbuseIPDB      # IP reputation
-│   ├── GreyNoise      # Scanner identification
-│   └── Shodan         # Infrastructure intelligence
-├── RiskEngine         # Dynamic risk scoring
-├── Classification     # Visitor classification
-└── Dashboard          # LiveView real-time monitoring
-```
-
-### Processing Pipeline
-
-```
-Browser → JS Collector → WebSocket → Collector GenServer
-                                         ↓
-                                   Fingerprinting
-                                         ↓
-                                   Geolocation + Enrichment (parallel)
-                                         ↓
-                                   Behavioral Analysis
-                                         ↓
-                                   Risk Scoring → Classification
-                                         ↓
-                                   Dashboard Update (PubSub)
-```
+| Test Category | Tests | What It Verifies |
+|--------------|-------|------------------|
+| Fingerprinting | 12 | Hash stability, feature extraction, cross-browser consistency |
+| Behavioral Analysis | 10 | Bot detection accuracy, human pattern recognition |
+| Risk Scoring | 12 | Score calculation, source fusion, confidence weighting |
+| Enrichment | 8 | Parallel queries, caching, graceful degradation |
+| Classification | 6 | Level assignment, recommended action accuracy |
+| Dashboard | 4 | LiveView rendering, PubSub update propagation |
 
 ## Dependencies
 
@@ -199,6 +237,10 @@ Browser → JS Collector → WebSocket → Collector GenServer
 | [Prismatic Telemetry](/apps/prismatic-telemetry/) | Visitor [metrics](@/glossary/metrics.md) |
 | [Prismatic Storage](/apps/prismatic-storage/) | Visitor data persistence |
 | [Prismatic Auth](/apps/prismatic-auth/) | Dashboard access control |
+
+## NABLA Compliance
+
+HAWKEYE's risk scoring model maintains full provenance for every risk assessment, recording which intelligence sources contributed, their individual confidence scores, and the fusion algorithm used, satisfying the Provenance Mandatory axiom. The multi-source enrichment pipeline implements Signal Plurality by querying independent intelligence sources (AbuseIPDB, GreyNoise, Shodan) and preserving their individual assessments rather than simply averaging them. When sources disagree (AbuseIPDB reports clean while GreyNoise reports scanner), both assessments are preserved in the visitor profile, satisfying Contradiction Preservation. The risk score's confidence weight is adjusted downward to reflect the disagreement, and analysts can inspect both assessments to form their own judgment.
 
 ## Related OSINT Sources
 

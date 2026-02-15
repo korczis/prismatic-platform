@@ -19,9 +19,15 @@ Performance profiling in the Prismatic Platform context presents unique challeng
 
 This command operates under the **L3** authority level and is executed by the `performance-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The L3 authority level reflects the performance impact of profiling operations, which can introduce observable overhead in production-like environments.
 
-The platform enforces strict performance standards: all pages must load under 250ms, server-side rendering must complete within 100ms, and LiveView mount operations must finish within 150ms. The `/perf-profile` command is the primary diagnostic tool for identifying violations of these standards and guiding their resolution.
+The platform enforces strict performance standards: all pages must load under 250ms, server-side rendering must complete within 100ms, and LiveView mount operations must finish within 150ms. The `/perf-profile` command is the primary diagnostic tool for identifying violations of these standards and guiding their resolution. It transforms abstract performance requirements into concrete, file-level, function-level optimization targets.
 
 ## Syntax and Usage
+
+```bash
+/perf-profile [options]
+```
+
+The command accepts options that specify the profiling target, mode, and output format.
 
 ```bash
 # Profile specific function
@@ -59,20 +65,22 @@ The platform enforces strict performance standards: all pages must load under 25
 | `--function` | string | none | Target function in `Module.function/arity` format |
 | `--liveview` | string | none | LiveView route to profile |
 | `--task` | string | none | Mix task to profile |
-| `--mode` | enum | cpu | Profiling mode: `cpu`, `memory`, `system`, `ets`, `mailbox`, `io` |
-| `--duration` | string | 10s | Profiling duration for system-wide mode |
-| `--format` | enum | table | Output format: `table`, `flamegraph`, `callgrind`, `json`, `markdown` |
+| `--mode` | enum | `cpu` | Profiling mode: `cpu`, `memory`, `system`, `ets`, `mailbox`, `io` |
+| `--duration` | string | `10s` | Profiling duration for system-wide mode |
+| `--format` | enum | `table` | Output format: `table`, `flamegraph`, `callgrind`, `json`, `markdown` |
 | `--output` | path | stdout | Output destination |
 | `--app` | string | all | Target umbrella application |
 | `--profiler` | enum | auto | Profiler backend: `fprof`, `eprof`, `cprof`, `auto` |
 | `--benchmark` | boolean | false | Enable Benchee benchmarking mode |
 | `--iterations` | integer | 100 | Benchmark iteration count |
-| `--warmup` | string | 2s | Benchmark warmup duration |
+| `--warmup` | string | `2s` | Benchmark warmup duration |
 | `--threshold` | integer | 10 | Minimum call count or queue depth for reporting |
-| `--sort` | enum | time | Sort results: `time`, `calls`, `memory`, `reductions` |
+| `--sort` | enum | `time` | Sort results: `time`, `calls`, `memory`, `reductions` |
 | `--top` | integer | 20 | Number of top results to display |
 | `--trace-gc` | boolean | false | Include garbage collection events |
 | `--include-nifs` | boolean | false | Include NIF call profiling |
+
+The `--profiler` parameter defaults to auto-selection based on the profiling mode and environment. The auto-selection logic chooses `:cprof` for quick call counting (lowest overhead), `:eprof` for time distribution analysis (moderate overhead), and `:fprof` for detailed call graphs (highest overhead). The custom telemetry-based profiler is selected for production environments where the overhead of `:fprof` would be unacceptable.
 
 ## Implementation Architecture
 
@@ -117,7 +125,17 @@ Profiling Request
     +---> Benchmark comparisons
 ```
 
-The profiler selection is automatic by default: `:cprof` for quick call counting, `:eprof` for time distribution analysis, and `:fprof` for detailed call graphs. The custom telemetry-based profiler is selected for production environments where the overhead of `:fprof` would be unacceptable.
+### Profiler Backend Characteristics
+
+| Backend | Overhead | Data Granularity | Best For |
+|---------|----------|-----------------|----------|
+| `:cprof` | < 5% | Call counts per function | Quick overview, production-safe |
+| `:eprof` | 10-30% | Time per function | Development, time distribution |
+| `:fprof` | 50-200% | Full call graph with timing | Detailed analysis, development only |
+| Telemetry | < 1% | Sampling-based metrics | Production monitoring |
+| Benchee | N/A | Statistical analysis | Comparative benchmarking |
+
+The analysis engine processes raw profiling data to identify actionable hotspots. Call graph construction reveals which functions consume the most time both individually (self time) and inclusively (including calls to child functions). Critical path analysis identifies the longest execution path through the call graph. Anomaly detection flags functions whose execution characteristics deviate significantly from historical baselines.
 
 ## Examples
 
@@ -149,6 +167,14 @@ The profiler selection is automatic by default: `:cprof` for quick call counting
 # Produces Benchee-style comparison with P50/P95/P99 latencies
 ```
 
+### Flamegraph Generation
+
+```bash
+/perf-profile --function="PrismaticWeb.Router.call/2" --format=flamegraph \
+  --output=/tmp/router-flame.svg
+# Generates an interactive SVG flamegraph for visual hotspot identification
+```
+
 ## Integration with Platform
 
 | Component | Relationship | Details |
@@ -159,16 +185,35 @@ The profiler selection is automatic by default: `:cprof` for quick call counting
 | [/benchmark](@/commands/benchmark.md) | Benchmarking backend | Benchee integration for comparative analysis |
 | [/quality-gates](@/commands/quality-gates.md) | Performance validation | Profile results feed gate decisions |
 | BEAM VM | Profiling backends | :fprof, :eprof, :cprof native tools |
+| [/fix](@/commands/fix.md) | Optimization workflow | Profile -> identify -> fix -> re-profile |
+| [/deploy](@/commands/deploy.md) | Post-deployment validation | Performance regression detection |
 
 ## Workflow Integration
 
-The `/perf-profile` command integrates into the platform's performance management workflow at multiple stages. During development, it provides rapid feedback on the performance characteristics of new code. Before commits, it validates that changes do not introduce performance regressions. During code review, profiling results provide empirical evidence for performance claims. In production monitoring, the telemetry-based profiler mode enables lightweight continuous profiling without impacting user experience.
+The `/perf-profile` command integrates into the platform's performance management workflow at multiple stages:
 
-The command works in conjunction with the page load performance standard (P0 ABSOLUTE) that mandates all pages load under 250ms. When a performance regression is detected, the typical workflow is: `/perf-profile --liveview=<route>` to identify the bottleneck, then `/fix` to implement the optimization, then `/perf-profile` again to verify the improvement, and finally `/quality-gates` to confirm the fix meets all performance thresholds.
+1. **Development-Time Profiling**: During development, rapid `:cprof` profiling provides immediate feedback on the performance characteristics of new code. This catches performance regressions before they reach code review.
+
+2. **Pre-Commit Validation**: Before commits affecting performance-sensitive paths, `:eprof` time distribution analysis validates that changes do not introduce bottlenecks. The page load performance standard (P0 ABSOLUTE) mandates all pages load under 250ms.
+
+3. **Performance Regression Investigation**: When a performance regression is detected, the typical workflow is: `/perf-profile --liveview=<route>` to identify the bottleneck, then [/fix](@/commands/fix.md) to implement the optimization, then `/perf-profile` again to verify the improvement, and finally [/quality-gates](@/commands/quality-gates.md) to confirm the fix meets all performance thresholds.
+
+4. **Benchmarking**: Before and after optimization work, the Benchee integration provides statistically rigorous performance comparisons with P50/P95/P99 latency metrics.
+
+5. **Production Monitoring**: The telemetry-based profiler mode enables lightweight continuous profiling without impacting user experience, feeding data into the platform's monitoring infrastructure.
 
 ## NABLA Compliance
 
-Profiling results adhere to [NABLA](@/glossary/nabla-infinity.md) epistemic standards. The **Evidence-Based** principle requires all performance claims to be backed by profiling data rather than assumptions. **Provenance Mandatory** is satisfied by including profiling configuration (profiler backend, iteration count, warmup duration) in every report, ensuring results are reproducible. **Signal Plurality** is reflected in multi-backend profiling -- CPU time, memory, and call counts provide independent signals about performance characteristics, and contradictions between them (e.g., low CPU time but high memory) are preserved and highlighted.
+Profiling results adhere to [NABLA](@/glossary/nabla-infinity.md) epistemic standards:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Evidence-Based** | All performance claims backed by profiling data, not assumptions |
+| **Provenance Mandatory** | Profiling configuration (backend, iterations, warmup) included in every report |
+| **Signal Plurality** | Multi-backend profiling (CPU, memory, call counts) provides independent signals |
+| **Contradiction Preservation** | Contradictions between metrics (low CPU but high memory) highlighted |
+| **Time Decay** | Profiling results timestamped; stale baselines flagged for re-measurement |
+| **Source Independence** | Different profiler backends operate independently; consensus increases confidence |
 
 ## Performance
 
@@ -179,6 +224,10 @@ Profiling results adhere to [NABLA](@/glossary/nabla-infinity.md) epistemic stan
 | :fprof (full call graph) | 50-200% | Development only |
 | Telemetry profiler | < 1% | Production-safe, sampling-based |
 | Benchee mode | N/A | Dedicated benchmark process |
+| Flamegraph generation | < 5s | Post-processing overhead |
+| Report generation | < 2s | Analysis and formatting |
+
+The overhead figures represent the performance impact of the profiling itself on the target application. The `:cprof` backend is suitable for production environments due to its minimal overhead. The `:fprof` backend should never be used in production due to its 50-200% overhead, which would violate the platform's performance standards.
 
 ## Related Commands
 
@@ -188,3 +237,4 @@ Profiling results adhere to [NABLA](@/glossary/nabla-infinity.md) epistemic stan
 - [/quality-gates](@/commands/quality-gates.md) - Enforce quality gate checkpoints with zero-warning compilation validation
 - [/quality-enforce](@/commands/quality-enforce.md) - Mandatory progressive [quality debt](@/glossary/quality-debt.md) elimination with AIAD enforcement
 - [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis
+- [/deploy](@/commands/deploy.md) - Deployment to staging environment via GitLab CI/CD

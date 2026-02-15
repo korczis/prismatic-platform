@@ -32,6 +32,26 @@ Application Layer --> Storage Adapter Protocol --> DuckDB Adapter
 
 The adapter is implemented as an OTP application (`PrismaticStorage.DuckDB.Application`) with a supervised connection pool. The connection pool manages access to the embedded DuckDB database file, serializing write operations while allowing concurrent read access through DuckDB's MVCC isolation. The query engine translates both structured API calls and raw SQL queries into DuckDB operations, with results serialized back through the adapter protocol's standard `{:ok, result}` / `{:error, reason}` tuple pattern.
 
+## Adapter Pattern and PrismaticStorageCore.Behaviour
+
+The DuckDB adapter follows the contract-first design mandated by [Prismatic Storage Core](@/apps/prismatic-storage-core.md). At the module level, it declares `use PrismaticStorageCore.Adapter, traits: [Storable, Identifiable, Queryable, Streamable]`, which triggers compile-time verification that all required callbacks are implemented. This declaration serves as both documentation and enforcement -- Dialyzer catches missing callbacks during compilation rather than allowing runtime failures.
+
+The Storable trait implementation handles the translation between Elixir maps and DuckDB's columnar representation. Unlike row-oriented adapters where entities map naturally to individual records, the DuckDB adapter batches entities into column-oriented chunks for efficient insertion. The `to_storage/1` callback decomposes entity maps into column arrays, while `from_storage/2` reconstructs entities from columnar query results. This translation layer is invisible to application code, which continues to work with standard Elixir maps through the protocol interface.
+
+The Queryable trait implementation deserves particular attention because DuckDB's SQL dialect supports analytical functions that other adapters cannot match. Window functions, common table expressions with recursive queries, and vectorized aggregations are exposed through the trait's `aggregate/3` and `query/2` callbacks. When application code requests aggregations through the standard trait interface, the DuckDB adapter generates optimized SQL that leverages the columnar engine's parallel execution capabilities.
+
+The Streamable trait enables memory-efficient processing of large result sets. Rather than materializing entire query results into memory, the adapter returns lazy `Stream` values that fetch rows in configurable batch sizes. This is essential for analytical workloads where result sets may contain millions of rows -- the streaming interface allows downstream processing pipelines to consume results incrementally without memory pressure.
+
+Contract compliance is verified through the shared test suite provided by `PrismaticStorageCore.ContractTest`. The DuckDB adapter's test module includes `use PrismaticStorageCore.ContractTest, adapter_module: PrismaticStorage.DuckDB`, which generates test cases for every callback in every declared trait. Additional backend-specific tests cover DuckDB-unique features such as Parquet integration, columnar compression, and vectorized execution performance.
+
+## Columnar Storage and Vectorized Execution
+
+DuckDB's columnar storage model fundamentally differs from the row-oriented storage used by PostgreSQL and ETS. In a row-oriented store, each record's fields are stored contiguously in memory, making individual record access fast but aggregation over many records slow due to poor cache utilization. In DuckDB's columnar model, values for each column are stored contiguously, enabling the CPU's SIMD (Single Instruction, Multiple Data) instructions to process entire columns in parallel.
+
+This architectural difference has profound implications for query performance. Aggregation queries -- counting records, computing averages, finding minimums and maximums -- operate on contiguous memory regions that fit efficiently in CPU cache lines. For the Prismatic Platform's analytical workloads, which frequently involve computing statistics over millions of OSINT findings or security scan results, the columnar layout delivers 10-100x performance improvements compared to equivalent queries against PostgreSQL.
+
+The vectorized execution engine processes data in batches of 1,024 values rather than one row at a time. Each operator in the query plan -- filter, project, aggregate, sort -- operates on these fixed-size vectors, maximizing CPU pipeline utilization and minimizing branch misprediction overhead. The adapter exposes this vectorized execution transparently through the standard query interface; application code benefits from the performance without awareness of the underlying execution model.
+
 ## Key Modules
 
 | Module | Purpose |
@@ -52,6 +72,14 @@ config :prismatic_storage_duckdb, PrismaticStorage.DuckDB,
   threads: 4,
   timeout: 15_000
 ```
+
+## External Data Integration
+
+One of DuckDB's most powerful features for the Prismatic Platform is its ability to query external files directly without importing them into the database. The `read_parquet()`, `read_csv()`, and `read_json()` functions enable zero-copy queries over data exports from other platform components. This means that OSINT collection results exported as Parquet files by the [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) can be analyzed immediately without a separate ingestion step.
+
+The Import module provides automatic schema detection for external files. When a Parquet file is first queried, DuckDB reads the file's embedded schema metadata and creates an appropriate virtual table. For CSV files without embedded schema, the Import module samples the first 10,000 rows to infer column types. This schema detection is cached in ETS for subsequent queries, avoiding repeated inference overhead.
+
+Export capabilities complete the analytical pipeline. After computing aggregations, trend analyses, or statistical summaries, results can be exported to Parquet with configurable compression (Snappy, Zstd, or LZ4). These exports integrate with the platform's reporting infrastructure, where [Prismatic Web](@/apps/prismatic-web.md) dashboards visualize analytical results and [Prismatic API](@/apps/prismatic-api.md) endpoints serve them as downloadable reports.
 
 ## API Reference
 
@@ -98,6 +126,8 @@ mix test apps/prismatic_storage_duckdb/test --cover
 | SQL Queries | 12 | Aggregation, window functions, CTEs |
 | Parquet I/O | 8 | Import/export correctness, compression |
 | Concurrency | 6 | Read/write isolation under concurrent access |
+| Schema Detection | 6 | Automatic type inference for CSV and JSON sources |
+| Streaming | 4 | Memory-efficient iteration over large result sets |
 
 ## Integration Points
 
@@ -119,6 +149,7 @@ DuckDB operations carry full provenance metadata through telemetry events. Query
 | Parallel query threads | Configurable (default: 4) |
 | Parquet read throughput | Hundreds of MB/s |
 | Memory-efficient streaming | Constant memory for large datasets |
+| Vectorized batch size | 1,024 values per operation |
 
 ## Related Resources
 

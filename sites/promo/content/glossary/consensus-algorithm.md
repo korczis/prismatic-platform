@@ -15,7 +15,7 @@ Practical consensus algorithms work around this theoretical impossibility by int
 
 Consensus algorithms guarantee three properties: **Agreement** (all non-faulty nodes decide on the same value), **Validity** (the decided value was proposed by some node), and **Termination** (all non-faulty nodes eventually decide). These guarantees hold as long as a majority of nodes (typically 2f+1 out of 3f for f failures) remain operational and can communicate. When a majority is unavailable, the system sacrifices availability to preserve consistency -- the "C" side of the [CAP theorem](@/glossary/cap-theorem.md) trade-off.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform leverages consensus indirectly through its distributed infrastructure layers. [PostgreSQL](@/glossary/postgresql.md) uses write-ahead logging and synchronous replication for data durability, with Raft-based consensus in PostgreSQL HA configurations. When running in distributed mode with Horde, the platform uses CRDT-based (Conflict-free Replicated Data Type) convergence for distributed process registry and supervision -- a weaker form of consensus that trades strong consistency for availability and partition tolerance, aligning with the platform's AP design choice.
 
@@ -167,7 +167,25 @@ All three gates must pass (unanimous "consensus") before a claim is established 
 | **PBFT** | 1,000-10,000 | 5-20ms | 50-200ms | Blocks (CP) |
 | **CRDTs** | 100,000+ | < 1ms | < 5ms | Available (AP) |
 
-## Related Terms
+## Best Practices
+
+**Prefer CRDTs for Non-Critical State**: Use CRDTs (via Horde) for process registries and eventually consistent state. Reserve strong consensus (Raft/Paxos) for operations requiring strict ordering such as leader election and distributed locks.
+
+**Design for Partition**: Always consider what happens when nodes cannot communicate. Choose between CP (block during partition) and AP (serve stale data during partition) based on the specific use case's consistency requirements.
+
+**Use Odd Node Counts**: Deploy clusters with 3, 5, or 7 nodes to ensure a clear majority exists during partitions. Even node counts risk split-brain scenarios where neither partition has majority.
+
+**Monitor Consensus Latency**: Track the time required for consensus rounds. Increasing latency indicates network degradation or overloaded nodes that may lead to consensus failures.
+
+## Use Cases
+
+- **Leader Election**: Selecting a coordinator node for cluster-wide operations such as quality gate enforcement and agent scheduling
+- **Distributed Process Registry**: Maintaining a consistent view of which processes run on which nodes across the cluster
+- **Epistemic Verification**: Trinity Gate consensus requiring agreement from three independent verification gates before establishing claims
+- **Configuration Propagation**: Ensuring configuration changes are consistently applied across all cluster nodes
+- **Distributed Locking**: Coordinating exclusive access to shared resources during critical operations
+
+## Related Concepts
 
 - [Distributed System](@/glossary/distributed-system.md) - Systems requiring consensus for coordination
 - [CAP Theorem](@/glossary/cap-theorem.md) - Theoretical constraints on consensus achievability

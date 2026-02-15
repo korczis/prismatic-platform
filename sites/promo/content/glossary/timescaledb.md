@@ -130,7 +130,7 @@ SELECT add_retention_policy('security_ratings_hourly', INTERVAL '2 years');
 | **`approximate_row_count()`** | Fast approximate count | Dashboard counters |
 | **`chunks_detailed_size()`** | Per-chunk storage statistics | Capacity planning |
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform uses TimescaleDB for all time-series data workloads, integrated through [Ecto](@/glossary/ecto.md) and the platform's storage adapter layer:
 

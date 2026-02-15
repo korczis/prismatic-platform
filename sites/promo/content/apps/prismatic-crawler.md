@@ -15,159 +15,115 @@ port = "N/A"
 
 Prismatic Crawler provides the platform's web crawling and data extraction infrastructure. It powers the automated data collection from Czech government registries, [OSINT](@/glossary/osint.md) web sources, and target websites for the [Prismatic Perimeter](/apps/prismatic-perimeter/) [attack surface](@/glossary/attack-surface.md) discovery and [HAWKEYE](/apps/prismatic-hawkeye/) visitor intelligence systems.
 
-The crawler implements strict politeness policies, respects robots.txt, enforces rate limits per domain, and manages a supervised pool of concurrent crawl workers. It is designed for intelligence gathering, not mass scraping -- quality and accuracy of extracted data take priority over volume.
+The crawler implements strict politeness policies, respects robots.txt, enforces rate limits per domain, and manages a supervised pool of concurrent crawl workers. It is designed for intelligence gathering, not mass scraping -- quality and accuracy of extracted data take priority over volume. The application builds on [Prismatic Crawler Core](/apps/prismatic-crawler-core/) primitives while adding higher-level orchestration, specialized Czech registry crawlers, and pluggable extractor modules for technology detection, metadata extraction, email discovery, and form analysis.
 
-## Key Features
-
-### Crawl Orchestration
-
-```elixir
-# Start a crawl job for a target domain
-{:ok, job} = PrismaticCrawler.crawl("example.com",
-  depth: 3,
-  max_pages: 500,
-  rate_limit: {1, :second},   # 1 request per second
-  respect_robots: true,
-  follow_external: false,
-  extractors: [:links, :emails, :technologies, :metadata]
-)
-# => %{job_id: "crawl_abc123", status: :running, pages_crawled: 0}
-
-# Monitor crawl progress
-{:ok, status} = PrismaticCrawler.status(job.job_id)
-# => %{status: :running, pages_crawled: 127, pages_queued: 373, errors: 2}
-
-# Get crawl results
-{:ok, results} = PrismaticCrawler.results(job.job_id)
-# => %{
-#   pages: [%{url: "...", status: 200, title: "...", links: [...]}],
-#   discovered_emails: ["contact@example.com"],
-#   technologies: ["nginx", "WordPress", "PHP 8.1"],
-#   external_links: ["https://cdn.example.com", ...],
-#   sitemap: %{...}
-# }
-
-# Stop a running crawl
-:ok = PrismaticCrawler.stop(job.job_id)
-```
-
-### Registry Crawlers
-
-Specialized crawlers for Czech government registries where structured APIs are unavailable.
-
-```elixir
-# Czech registry crawlers
-defmodule PrismaticCrawler.Registries.JusticeCz do
-  @moduledoc "Crawler for the Czech Commercial Register (or.justice.cz)"
-
-  def crawl_company(ico) do
-    PrismaticCrawler.crawl_structured("https://or.justice.cz", %{
-      entry_point: "/ias/ui/rejstrik-firma.vysledky?subjektId=#{ico}",
-      extractors: [
-        {:table, selector: ".company-details", fields: @company_fields},
-        {:table, selector: ".statutory-bodies", fields: @statutory_fields},
-        {:links, selector: ".filing-collection a", follow: true}
-      ],
-      rate_limit: {1, :second}
-    })
-  end
-end
-
-# Similar crawlers exist for RZP, VR.cz, etc.
-```
-
-### Data Extraction
-
-```elixir
-# Configure custom extractors
-defmodule PrismaticCrawler.Extractors.TechnologyDetector do
-  @behaviour PrismaticCrawler.Extractor
-
-  def extract(html, url) do
-    %{
-      server: extract_server_header(html),
-      frameworks: detect_frameworks(html),
-      javascript_libs: detect_js_libraries(html),
-      cms: detect_cms(html),
-      analytics: detect_analytics(html),
-      cdn: detect_cdn(url)
-    }
-  end
-end
-
-# Meta extraction
-defmodule PrismaticCrawler.Extractors.MetadataExtractor do
-  @behaviour PrismaticCrawler.Extractor
-
-  def extract(html, _url) do
-    %{
-      title: extract_title(html),
-      description: extract_meta("description", html),
-      keywords: extract_meta("keywords", html),
-      og_tags: extract_og_tags(html),
-      structured_data: extract_json_ld(html)
-    }
-  end
-end
-```
-
-### Politeness Controls
-
-```elixir
-# Crawl configuration with strict politeness
-config :prismatic_crawler,
-  global_rate_limit: {10, :second},       # Max 10 req/sec globally
-  per_domain_rate_limit: {1, :second},    # Max 1 req/sec per domain
-  respect_robots_txt: true,               # Always honor robots.txt
-  respect_crawl_delay: true,              # Honor Crawl-delay directive
-  user_agent: "PrismaticBot/1.0 (+https://prismatic.fly.dev/bot)",
-  max_concurrent_domains: 5,              # Max 5 domains simultaneously
-  request_timeout: 30_000,                # 30 second timeout
-  retry_on_failure: true,
-  max_retries: 3,
-  backoff_strategy: :exponential
-```
+The module contains a rich set of specialized crawlers including JusticeCz for the Czech Commercial Register, RZP for the Trade Register, Insolvency Register monitoring, InfoDeska Justice crawlers (with both standard and v2 implementations), and a Podnikatel crawler for business entity data. Each registry crawler handles the specific authentication patterns, anti-bot protections, HTML structures, and data formats used by its target portal. A pipeline orchestrator coordinates multi-step extraction jobs, and an LLM extractor and validator leverage AI for complex unstructured content extraction.
 
 ## Architecture
 
 ```
 PrismaticCrawler
-├── Orchestrator      # Job management and scheduling
-├── WorkerPool        # Supervised crawl workers (poolboy)
-├── Queue             # URL frontier with priority queue
-├── PolitenessEngine  # Rate limiting, robots.txt, Crawl-delay
-├── Extractors        # Pluggable data extraction modules
-│   ├── LinkExtractor
-│   ├── TechnologyDetector
-│   ├── MetadataExtractor
-│   ├── EmailExtractor
-│   └── FormExtractor
-├── Registries        # Specialized Czech registry crawlers
-│   ├── JusticeCz
-│   ├── Rzp
-│   ├── VrCz
-│   └── InsolvencniRejstrik
-├── Cache             # Crawl result caching
-└── Storage           # Persistent crawl data storage
++-- Orchestrator      # Job management and scheduling
++-- WorkerPool        # Supervised crawl workers (poolboy)
++-- Queue             # URL frontier with priority queue
++-- PolitenessEngine  # Rate limiting, robots.txt, Crawl-delay
++-- Extractors        # Pluggable data extraction modules
+|   +-- LinkExtractor
+|   +-- TechnologyDetector
+|   +-- MetadataExtractor
+|   +-- EmailExtractor
+|   +-- FormExtractor
++-- Registries        # Specialized Czech registry crawlers
+|   +-- JusticeCz
+|   +-- Rzp
+|   +-- VrCz
+|   +-- InsolvencniRejstrik
++-- Pipeline          # Multi-step extraction orchestration
++-- Cache             # Crawl result caching
++-- Storage           # Persistent crawl data storage
 ```
 
-### Worker Pool
+The worker pool pattern uses supervised processes under a pool supervisor:
 
 ```
-Orchestrator → Queue (URL Frontier)
-                   ↓
+Orchestrator --> Queue (URL Frontier)
+                   |
           WorkerPool (10 workers)
-          ↓    ↓    ↓    ↓    ↓
+          |    |    |    |    |
         W1   W2   W3   W4   W5 ...
-          ↓    ↓    ↓    ↓    ↓
+          |    |    |    |    |
     PolitenessEngine (rate limiting)
-          ↓
-    HTTP Client → Target
-          ↓
-    Extractors → Results
+          |
+    HTTP Client --> Target
+          |
+    Extractors --> Results
 ```
 
-## Dependencies
+## Key Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticCrawler` | Public facade: `crawl/2`, `status/1`, `results/1`, `stop/1` |
+| `PrismaticCrawler.Application` | OTP application entry point |
+| `PrismaticCrawler.HttpClient` | HTTP client with retry, proxy rotation, and timeout management |
+| `PrismaticCrawler.TokenBucketRateLimiter` | Per-domain rate limiting via token bucket algorithm |
+| `PrismaticCrawler.StateManager` | Crawl state management across long-running jobs |
+| `PrismaticCrawler.PipelineOrchestrator` | Multi-step extraction pipeline coordination |
+| `PrismaticCrawler.LlmExtractor` | AI-powered content extraction for unstructured data |
+| `PrismaticCrawler.LlmValidator` | AI-powered validation of extracted data quality |
+| `PrismaticCrawler.SearchStrategy` | Intelligent URL frontier prioritization |
+| `PrismaticCrawler.Ingestion` | Extracted data ingestion into platform storage |
+| `PrismaticCrawler.CzechRegistryCrawler` | Base module for Czech registry-specific crawling |
+| `PrismaticCrawler.InfodeskaJusticeCrawler` | Czech InfoDeska Justice portal crawler |
+| `PrismaticCrawler.PodnikatelCrawler` | Czech business entity data crawler |
+| `PrismaticCrawler.MeilisearchIndexJob` | Search index population from crawled data |
+
+## Configuration
+
+```elixir
+config :prismatic_crawler,
+  global_rate_limit: {10, :second},
+  per_domain_rate_limit: {1, :second},
+  respect_robots_txt: true,
+  respect_crawl_delay: true,
+  user_agent: "PrismaticBot/1.0 (+https://prismatic.fly.dev/bot)",
+  max_concurrent_domains: 5,
+  request_timeout: 30_000,
+  retry_on_failure: true,
+  max_retries: 3,
+  backoff_strategy: :exponential,
+  worker_pool_size: 10
+```
+
+## API Reference
+
+```elixir
+# Start a crawl job for a target domain
+{:ok, job} = PrismaticCrawler.crawl("example.com",
+  depth: 3, max_pages: 500, rate_limit: {1, :second},
+  respect_robots: true, follow_external: false,
+  extractors: [:links, :emails, :technologies, :metadata])
+
+# Monitor crawl progress
+{:ok, status} = PrismaticCrawler.status(job.job_id)
+
+# Get crawl results with extracted data
+{:ok, results} = PrismaticCrawler.results(job.job_id)
+
+# Czech registry crawling
+{:ok, data} = PrismaticCrawler.Registries.JusticeCz.crawl_company(ico)
+
+# Stop a running crawl
+:ok = PrismaticCrawler.stop(job.job_id)
+```
+
+## Testing
+
+Worker pool tests verify correct allocation, release, and timeout handling. Rate limiter tests verify token bucket behavior including burst handling and per-domain isolation. Registry crawler tests use HTML fixtures from Czech government portals to verify extraction accuracy against known data.
+
+Integration tests exercise the full crawl lifecycle from seed URL through extraction and storage. Politeness tests verify robots.txt parsing and Crawl-delay directive compliance. Pipeline orchestrator tests verify multi-step extraction coordination with simulated registry responses.
+
+## Integration Points
 
 | Application | Relationship |
 |-------------|-------------|
@@ -176,34 +132,38 @@ Orchestrator → Queue (URL Frontier)
 | [Prismatic Cache](/apps/prismatic-cache/) | Crawl result caching |
 | [Prismatic Storage](/apps/prismatic-storage/) | Crawl data persistence |
 | [Prismatic Telemetry](/apps/prismatic-telemetry/) | Crawl [metrics](@/glossary/metrics.md) and monitoring |
+| [Prismatic Browser](/apps/prismatic-browser/) | JavaScript rendering for SPA targets |
 
-## Integration Points
+The crawler feeds into the [EASM](@/glossary/easm.md) pipeline for web-based asset discovery, complementing data from [Shodan](/osint/shodan/), [Censys](/osint/censys/), and [crt.sh](/osint/crtsh/). Specialized crawlers extract structured data from Czech registries ([ARES](/osint/ares/), [Justice.cz](/osint/justice-cz/), [RZP](/osint/rzp/), [VR.cz](/osint/vr-cz/), [Insolvency Register](/osint/insolvencni-rejstrik/)).
 
-### Perimeter Discovery
+## NABLA Compliance
 
-The crawler feeds into the [Prismatic Perimeter](/apps/prismatic-perimeter/) [EASM](@/glossary/easm.md) pipeline for web-based asset discovery, complementing data from [Shodan](/osint/shodan/), [Censys](/osint/censys/), and [crt.sh](/osint/crtsh/).
+| NABLA Axiom | Crawler Enforcement | Implementation |
+|-------------|-------------------|----------------|
+| Provenance Mandatory | Every crawled page carries full source metadata | URL, timestamp, HTTP headers, and extraction method recorded |
+| Signal Plurality | Multiple extractors provide independent data signals | Technology, metadata, link, and email extractors run independently |
+| Time Decay | Crawl timestamps enable data freshness tracking | Full crawl history retained for trend analysis |
+| Unknown Valid | Failed extractions and ambiguous results explicitly flagged | Error categorization in dead letter queue |
 
-### Czech Registry Intelligence
+## Performance
 
-Specialized crawlers extract structured data from Czech registries ([ARES](/osint/ares/), [Justice.cz](/osint/justice-cz/), [RZP](/osint/rzp/), [VR.cz](/osint/vr-cz/), [Insolvency Register](/osint/insolvencni-rejstrik/)) for the intelligence pipeline.
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Concurrent workers | 10 (configurable) | Per deployment |
+| Pages per second | 5-10 | With politeness compliance |
+| Registry crawlers | 5 | Czech registries supported |
+| Extractor modules | 5 | Pluggable extraction |
 
-## Related Agents
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :crawler, :fetch]`, `[:prismatic, :crawler, :extract]`, `[:prismatic, :crawler, :job_complete]`.
 
-- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages crawler infrastructure for competitive intelligence gathering
-- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Ensures crawler extractors follow consistent pluggable patterns
-- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Reviews worker pool architecture and politeness control design
+## Related Resources
 
-## Related Capabilities
-
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous crawl job health and throughput monitoring
-- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic retry, circuit breaker, and fallback for crawl failures
-- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Crawled data feeds into multi-source intelligence fusion pipeline
-
-## Production Status
-
-**Status**: Production Core
-**Concurrent Workers**: 10 (configurable)
-**Politeness**: robots.txt + per-domain [rate limiting](@/glossary/rate-limiting.md)
-**[Registry](@/glossary/registry-otp.md) Crawlers**: 5 Czech registries supported
-**Data Extraction**: 5 pluggable extractor modules
-**Crawl History**: Full history retained for trend analysis
+- [Prismatic Crawler Core](/apps/prismatic-crawler-core/) -- Low-level crawling primitives
+- [Prismatic Browser](/apps/prismatic-browser/) -- JavaScript rendering support
+- [Prismatic Czech Autocrawler](/apps/prismatic-czech-autocrawler/) -- Higher-level Czech registry automation
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Competitive intelligence gathering
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Extractor pattern compliance
+- [Architecture Review Specialist](@/agents/architecture-review-specialist.md) -- Worker pool and politeness design review
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Crawl job health and throughput monitoring
+- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Automatic retry and circuit breaker recovery
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Crawled data feeds into multi-source intelligence fusion

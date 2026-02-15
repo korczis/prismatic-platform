@@ -83,7 +83,7 @@ defmodule PrismaticMetrics do
 end
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform tracks metrics across 13 quality domains, maintaining a perfect 100/100 quality score. The metrics infrastructure serves multiple purposes:
 

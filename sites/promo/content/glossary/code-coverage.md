@@ -15,7 +15,7 @@ Coverage analysis operates at multiple granularities. Line coverage (the most co
 
 In the Elixir ecosystem, coverage is measured through Erlang's `:cover` module, which performs compile-time instrumentation of [BEAM](@/glossary/beam.md) bytecode. When a covered module executes, the instrumented code increments counters for each line and clause, producing a detailed execution map after tests complete. The `mix test --cover` command provides basic coverage reporting, while ExCoveralls and `mix coveralls` provide richer reporting with HTML output, threshold enforcement, and CI integration.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform enforces 100% code coverage for all new code as a non-negotiable requirement of the NO MERCY doctrine. Coverage is measured via `mix test --cover` and enforced through quality gates, CI/CD pipelines, and the Quality Floor Guardian. The platform's 5,532 test files achieve comprehensive coverage across all 90 umbrella applications. The Mandatory Regression Test Protocol requires that every bug fix includes a regression test proving the bug existed before the fix and is resolved after -- ensuring that coverage is not just broad but targeted at actual failure modes.
 
@@ -203,7 +203,25 @@ test:coverage:
 | **Excluding files** | Coverage gaps hidden by config | Minimize exclusions, justify each one |
 | **Mocking everything** | Tests pass but integration fails | Use contract tests and integration tests |
 
-## Related Terms
+## Best Practices
+
+**Measure Branch Coverage**: Line coverage alone is insufficient. A function with multiple conditional paths can achieve 100% line coverage while leaving critical branches untested. Branch coverage ensures both true and false paths of every conditional are exercised.
+
+**Pair Coverage with Assertions**: Coverage without meaningful assertions provides false confidence. Every test should verify behavior, not just execute code paths. The Mandatory Regression Test Protocol ensures that bug fix tests prove both the existence of the bug and its resolution.
+
+**Set Minimum Thresholds**: Configure coverage thresholds in CI (90%+ for blocking, 95%+ for warning) to catch coverage drops before they accumulate into significant gaps.
+
+**Focus on Business Logic**: Prioritize high coverage on domain logic modules (risk scoring, compliance assessment, security rating calculation) over boilerplate modules (schemas, migrations, configuration).
+
+## Use Cases
+
+- **Regression Prevention**: Ensuring that every bug fix includes a test that would have caught the bug, verified by coverage analysis
+- **Quality Gate Enforcement**: Blocking merge requests that reduce overall coverage below the configured threshold
+- **Dead Code Detection**: Identifying modules with 0% coverage as candidates for removal or documentation
+- **Test Suite Health Assessment**: Monitoring coverage trends across sessions through Quality DNA persistence
+- **CI/CD Integration**: Generating coverage reports in Cobertura format for GitLab merge request annotations
+
+## Related Concepts
 
 - [ExUnit](@/glossary/exunit.md) - Test framework that generates coverage data
 - [Clean Run](@/glossary/clean-run.md) - Zero-warning standard including coverage requirements

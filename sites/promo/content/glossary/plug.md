@@ -229,7 +229,7 @@ defmodule PrismaticHealth.Router do
 end
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform uses Plug extensively across its [Phoenix](@/glossary/phoenix.md) applications. Custom plugs enforce platform-specific concerns:
 

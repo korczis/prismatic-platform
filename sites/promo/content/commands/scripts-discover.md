@@ -19,54 +19,15 @@ This command operates under the **L2+** authority level and is executed by the `
 
 In a platform with 50+ shell scripts covering deployment, testing, validation, data management, and development utilities, remembering script names, their parameters, and their interactions is a significant cognitive burden. `/scripts-discover` eliminates this burden by providing a searchable, categorized, intelligently documented interface to the entire script ecosystem.
 
-## Architecture
+Shell scripts represent a unique category of platform infrastructure: they are often the oldest, least documented, and most critical components of an operational workflow. Deployment scripts, database migration helpers, and environment setup tools frequently accumulate over years without formal documentation. The AI-powered documentation generation capability of `/scripts-discover` addresses this documentation debt by analyzing script source code to infer purpose, parameters, and safety characteristics.
 
-The script discovery system combines static analysis, AI-powered documentation generation, and interactive execution support.
+## Syntax and Usage
 
-### Discovery Architecture
-
-```
-             /scripts-discover
-                    |
-           Script Scanner
-                    |
-          +--------+--------+
-          |        |        |
-       Header   Code      Dependency
-       Parser   Analyzer   Resolver
-          |        |        |
-          +--------+--------+
-                   |
-           AI Documenter
-                   |
-          +--------+--------+
-          |        |        |
-       Purpose   Param    Safety
-       Extractor Detector  Analyzer
-          |        |        |
-          +--------+--------+
-                   |
-          Interactive Executor
-                   |
-          +--------+--------+
-          |        |        |
-       Param    Dry-Run   Execute
-       Complete  Preview   Monitor
+```bash
+/scripts-discover [options]
 ```
 
-### Script Categories
-
-| Category | Pattern | Examples |
-|----------|---------|---------|
-| **Deployment** | `deploy-*.sh`, `release-*.sh` | Fly.io deployment, release management |
-| **Testing** | `test-*.sh`, `validate-*.sh` | Validation suites, integration tests |
-| **Development** | `dev-*.sh`, `setup-*.sh` | Development environment, MCP setup |
-| **Data** | `data-*.sh`, `migrate-*.sh` | Data migrations, seed scripts |
-| **Quality** | `quality-*.sh`, `check-*.sh` | Quality checks, linting scripts |
-| **Infrastructure** | `infra-*.sh`, `docker-*.sh` | Docker builds, infrastructure management |
-| **Git** | `git-*.sh` | Git utilities, hooks, tree operations |
-
-## Usage
+The command supports discovery, search, documentation generation, and guided execution.
 
 ```bash
 # Discover all scripts with descriptions
@@ -98,11 +59,7 @@ The script discovery system combines static analysis, AI-powered documentation g
 
 # Export script catalog as JSON
 /scripts-discover --format json --export ./script-catalog.json
-```
 
-### Practical Examples
-
-```bash
 # Find all scripts related to database operations
 /scripts-discover --search "database OR migrate OR seed"
 
@@ -111,61 +68,140 @@ The script discovery system combines static analysis, AI-powered documentation g
 
 # Discover scripts that depend on specific environment variables
 /scripts-discover --env-var GITLAB_TOKEN
-
-# Generate markdown documentation for all scripts
-/scripts-discover --generate-docs --output ./docs/scripts/
-
-# Find scripts that have not been run recently
-/scripts-discover --unused --since 30d
 ```
 
-## Options
+## Parameters and Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `--search` | `string` | none | Search scripts by keyword or pattern |
-| `--info` | `path` | none | Show detailed information for specific script |
-| `--run` | `path` | none | Execute script with parameter assistance |
-| `--category` | `string` | all | Filter by category |
-| `--format` | `enum` | `text` | Output format: `text`, `json`, `markdown` |
-| `--export` | `path` | none | Export catalog to file |
-| `--undocumented` | `flag` | false | Show only undocumented scripts |
-| `--generate-docs` | `flag` | false | Generate documentation for scripts |
-| `--deps` | `flag` | false | Include dependency analysis |
-| `--recent` | `duration` | all | Filter by modification time |
-| `--unused` | `flag` | false | Show scripts not recently executed |
-| `--env-var` | `string` | none | Filter by required environment variable |
-| `--guided` | `flag` | false | Interactive guided execution mode |
-| `--dry-run` | `flag` | false | Show what script would do without executing |
-| `--verbose` | `flag` | false | Detailed analysis output |
+| `--search` | string | none | Search scripts by keyword or pattern |
+| `--info` | path | none | Show detailed information for specific script |
+| `--run` | path | none | Execute script with parameter assistance |
+| `--category` | string | all | Filter by category |
+| `--format` | enum | `text` | Output format: `text`, `json`, `markdown` |
+| `--export` | path | none | Export catalog to file |
+| `--undocumented` | flag | false | Show only undocumented scripts |
+| `--generate-docs` | flag | false | Generate documentation for scripts |
+| `--deps` | flag | false | Include dependency analysis |
+| `--recent` | duration | all | Filter by modification time |
+| `--unused` | flag | false | Show scripts not recently executed |
+| `--env-var` | string | none | Filter by required environment variable |
+| `--guided` | flag | false | Interactive guided execution mode |
+| `--dry-run` | flag | false | Show what script would do without executing |
+| `--verbose` | flag | false | Detailed analysis output |
+| `--scan-dirs` | string | `scripts/` | Directories to scan for scripts |
+| `--health` | flag | false | Generate health overview of all scripts |
+| `--output` | path | none | Output destination for generated docs |
 
-## Execution Flow
+### Script Categories
 
-### Phase 1: Script Enumeration
+| Category | Pattern | Examples |
+|----------|---------|---------|
+| **Deployment** | `deploy-*.sh`, `release-*.sh` | Fly.io deployment, release management |
+| **Testing** | `test-*.sh`, `validate-*.sh` | Validation suites, integration tests |
+| **Development** | `dev-*.sh`, `setup-*.sh` | Development environment, MCP setup |
+| **Data** | `data-*.sh`, `migrate-*.sh` | Data migrations, seed scripts |
+| **Quality** | `quality-*.sh`, `check-*.sh` | Quality checks, linting scripts |
+| **Infrastructure** | `infra-*.sh`, `docker-*.sh` | Docker builds, infrastructure management |
+| **Git** | `git-*.sh` | Git utilities, hooks, tree operations |
 
-The command scans the `scripts/` directory and other configured locations for executable shell scripts. Each script is identified by its shebang line, file extension, and executable permissions.
+## Implementation Architecture
 
-### Phase 2: Header Analysis
+The script discovery system combines static analysis, AI-powered documentation generation, and interactive execution support.
 
-Script headers are parsed for documentation comments (lines starting with `#`), extracting purpose descriptions, author information, parameter documentation, and usage examples.
+```
+             /scripts-discover
+                    |
+           Script Scanner
+                    |
+          +--------+--------+
+          |        |        |
+       Header   Code      Dependency
+       Parser   Analyzer   Resolver
+          |        |        |
+          +--------+--------+
+                   |
+           AI Documenter
+                   |
+          +--------+--------+
+          |        |        |
+       Purpose   Param    Safety
+       Extractor Detector  Analyzer
+          |        |        |
+          +--------+--------+
+                   |
+          Interactive Executor
+                   |
+          +--------+--------+
+          |        |        |
+       Param    Dry-Run   Execute
+       Complete  Preview   Monitor
+```
 
-### Phase 3: Code Analysis
+### Execution Phases
 
-The script body is analyzed for parameter usage (`$1`, `$2`, `$@`), environment variable references (`$ENV_VAR`), external command dependencies, file system operations, and network calls. This analysis builds a comprehensive profile of what the script does and what it needs.
+**Phase 1 -- Script Enumeration**: The command scans the `scripts/` directory and other configured locations for executable shell scripts. Each script is identified by its shebang line, file extension, and executable permissions.
 
-### Phase 4: AI Documentation
+**Phase 2 -- Header Analysis**: Script headers are parsed for documentation comments (lines starting with `#`), extracting purpose descriptions, author information, parameter documentation, and usage examples.
 
-For scripts lacking adequate documentation, the AI documenter generates purpose descriptions, parameter documentation, and safety assessments based on code analysis. Generated documentation is clearly marked as AI-generated.
+**Phase 3 -- Code Analysis**: The script body is analyzed for parameter usage (`$1`, `$2`, `$@`), environment variable references (`$ENV_VAR`), external command dependencies, file system operations, and network calls. This analysis builds a comprehensive profile of what the script does and what it needs.
 
-### Phase 5: Interactive Execution (when --run)
+**Phase 4 -- AI Documentation**: For scripts lacking adequate documentation, the AI documenter generates purpose descriptions, parameter documentation, and safety assessments based on code analysis. Generated documentation is clearly marked as AI-generated to distinguish it from human-authored documentation.
 
-When executing a script, the system presents discovered parameters with descriptions and suggested defaults. The user confirms or modifies each parameter. A dry-run preview shows what the script will do before actual execution.
+**Phase 5 -- Interactive Execution**: When executing a script (`--run`), the system presents discovered parameters with descriptions and suggested defaults. The user confirms or modifies each parameter. A dry-run preview shows what the script will do before actual execution.
 
-### Phase 6: Catalog Output
+**Phase 6 -- Catalog Output**: The final catalog is formatted according to the requested format, with scripts organized by category, purpose, and recency. The catalog includes health indicators (documentation quality, last execution, dependency status).
 
-The final catalog is formatted according to the requested format, with scripts organized by category, purpose, and recency. The catalog includes health indicators (documentation quality, last execution, dependency status).
+## Examples
 
-## Integration Points
+### Comprehensive Script Discovery
+
+```bash
+/scripts-discover --verbose
+# Discovered 52 scripts in scripts/:
+#   Deployment: 12 scripts (10 documented, 2 undocumented)
+#   Testing: 8 scripts (7 documented, 1 undocumented)
+#   Development: 6 scripts (all documented)
+#   Quality: 15 scripts (all documented)
+#   Git: 5 scripts (all documented)
+#   Infrastructure: 6 scripts (4 documented, 2 undocumented)
+```
+
+### Guided Deployment Execution
+
+```bash
+/scripts-discover --run scripts/deploy-production.sh --guided
+# Script: deploy-production.sh
+# Purpose: Deploy to production via Fly.io
+# Parameters:
+#   $1 - Version tag (default: latest) [Enter version]: v2.1.0
+#   $FLYCTL_TOKEN - Fly.io authentication token [Set: Yes]
+# Safety: MEDIUM - Modifies production environment
+# Dry-run output:
+#   flyctl deploy --config fly.production.toml --image v2.1.0
+# Execute? [y/N]:
+```
+
+### Documentation Generation
+
+```bash
+/scripts-discover --generate-docs --output ./docs/scripts/ --format markdown
+# Generated documentation for 52 scripts:
+#   - 47 from existing comments
+#   - 5 AI-generated (marked as such)
+```
+
+### Environment Variable Audit
+
+```bash
+/scripts-discover --env-var GITLAB_TOKEN
+# Scripts requiring GITLAB_TOKEN:
+#   scripts/deploy-production.sh (deployment)
+#   scripts/create-gitlab-issue.sh (development)
+#   scripts/ci-quality-check.sh (quality)
+```
+
+## Integration with Platform
 
 | Component | Integration Type | Description |
 |-----------|-----------------|-------------|
@@ -175,68 +211,53 @@ The final catalog is formatted according to the requested format, with scripts o
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Script execution tracking |
 | [Quality Gates](@/glossary/quality-gates.md) | Enforcement | Script quality standards |
 | [GARDEN](@/glossary/garden.md) | Data Source | Legacy scripts from GARDEN repos |
+| [/ramon-mode](@/commands/ramon-mode.md) | Guidance | Ramon Mode provides guided execution context |
 
-## Best Practices
+## Workflow Integration
 
-### Script Documentation
+The /scripts-discover command participates in several platform workflows:
 
-Always add documentation headers to new scripts. While the AI documenter can generate descriptions, human-written documentation is more accurate and trustworthy. Use the standard format with purpose, parameters, and examples.
+1. **Operational Knowledge Management**: Regular discovery scans (`/scripts-discover --undocumented`) identify documentation debt in the script ecosystem. AI-generated documentation provides a baseline that human operators can refine.
 
-### Parameter Safety
+2. **Safe Script Execution**: The guided execution mode (`--run --guided`) ensures that scripts are executed with correct parameters and appropriate safety awareness. This is particularly important for deployment and data modification scripts where incorrect parameters can cause production issues.
 
-When using `--run` mode, always review the dry-run output before confirming execution. Scripts may perform irreversible operations (database modifications, deployments) that require careful parameter verification.
+3. **CI/CD Documentation**: Generated documentation is committed to the repository as part of the development workflow, ensuring the team's operational knowledge base stays current.
 
-### Regular Discovery
+4. **Script Health Monitoring**: The health dashboard (`--health`) provides an overview of script ecosystem health: documentation coverage, execution recency, dependency status, and permission configurations.
 
-Run `/scripts-discover --undocumented` periodically to identify scripts that need documentation. Undocumented scripts become knowledge silos that only their authors can safely operate.
+5. **Onboarding**: New team members use `/scripts-discover` to understand available operational tooling without reading each script individually. The categorized, searchable catalog accelerates the learning curve.
 
-### Catalog Export
-
-Export the script catalog to documentation (`--generate-docs`) as part of the development workflow. This keeps the team's operational knowledge base current.
-
-## Error Handling
-
-| Error Code | Description | Resolution |
-|------------|-------------|------------|
-| `SCRIPT_NOT_FOUND` | Specified script does not exist | Check path and filename |
-| `NOT_EXECUTABLE` | Script lacks execute permissions | Run `chmod +x script.sh` |
-| `MISSING_DEPENDENCY` | Script requires unavailable command | Install missing dependency |
-| `ENV_VAR_MISSING` | Required environment variable not set | Set the variable or provide as parameter |
-| `PARSE_FAILURE` | Cannot parse script structure | Check script for syntax errors |
-| `EXECUTION_TIMEOUT` | Script execution exceeded timeout | Investigate script for infinite loops |
-
-## Advanced Usage
-
-### Custom Script Locations
-
-Scan additional directories beyond the default `scripts/`:
-
-```bash
-/scripts-discover --scan-dirs "scripts/,devops/,tools/" --verbose
-```
-
-### Script Health Dashboard
-
-Generate a health overview of all scripts:
-
-```bash
-/scripts-discover --health --format json --export ./script-health.json
-```
-
-### Automated Documentation Updates
-
-Integrate script documentation generation into CI:
-
-```bash
-/scripts-discover --generate-docs --output ./docs/scripts/ --format markdown
-```
-
-## Doctrine Compliance
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Undocumented scripts are flagged for remediation.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Script analysis is based on actual code examination, not filename guessing.
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Undocumented scripts are flagged for remediation. AI-generated documentation is clearly marked and subject to human review.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Script analysis is based on actual code examination, not filename guessing. Parameter detection uses code analysis, not heuristics.
+
+NABLA axiom compliance:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Provenance Mandatory** | Script source, analysis method, and documentation origin tracked |
+| **Signal Plurality** | Multiple analysis methods (header, code, dependency) provide independent signals |
+| **Unknown Valid** | AI-generated documentation clearly labeled as inferred, not authoritative |
+| **Evidence-Based** | All discoveries based on actual code analysis, not assumptions |
+| **Source Independence** | Header analysis and code analysis operate independently |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| Script enumeration | < 2s | ~500ms |
+| Header analysis (all) | < 5s | ~2s |
+| Code analysis (all) | < 10s | ~4s |
+| AI documentation (per script) | < 5s | ~2s |
+| Full discovery | < 30s | ~10s |
+| Guided execution setup | < 3s | ~1s |
+| Documentation generation (all) | < 60s | ~20s |
+| Catalog export | < 5s | ~2s |
+
+The discovery process is optimized for rapid scanning. Git Trees provides fast file enumeration. Header analysis uses simple line parsing for minimal overhead. Code analysis uses regular expressions for parameter and dependency detection, avoiding the overhead of full shell script parsing. AI documentation generation is the most expensive operation but is only invoked for scripts lacking adequate documentation.
 
 ## Related Commands
 
@@ -246,3 +267,4 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/integrate](@/commands/integrate.md) - Cross-system integration design and implementation
+- [/ramon-mode](@/commands/ramon-mode.md) - Ramon mode guardian for specialized help and assistance

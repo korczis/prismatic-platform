@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
 
 {% block title %}Lab - Prismatic Platform{% endblock %}
 
@@ -14,7 +15,8 @@
 <!-- Hero Section -->
 <section class="py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="mb-8">
+                {{ breadcrumbs::section(section_title=section.title) }}
+<div class="mb-8">
             <div
                 class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-emerald-400 bg-emerald-900/30 rounded-full uppercase border border-emerald-700/30">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,7 +155,7 @@
                     </button>
                     <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
                         <div class="space-y-1">
-                            <a href="/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/academy/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -163,7 +165,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Structured learning paths that build on lab results</p>
                             </a>
-                            <a href="/technologies/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/technologies/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -173,7 +175,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">The technology stack powering experimental workflows</p>
                             </a>
-                            <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -183,7 +185,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Design patterns validated through lab experimentation</p>
                             </a>
-                            <a href="/api/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/api/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -193,7 +195,7 @@
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Graduated experiments exposed as REST API endpoints</p>
                             </a>
-                            <a href="/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -207,9 +209,6 @@
                     </div>
                 </div>
 
-            </div>
-            <!-- Sidebar -->
-            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
             </div>
         </div>

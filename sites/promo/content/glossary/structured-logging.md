@@ -111,7 +111,7 @@ end
 | **`:warning`** | Unexpected but handled conditions | Retry triggered, cache miss, deprecated API used | Monitor trends |
 | **`:error`** | Failures requiring attention | Database connection lost, agent crash, validation failure | Immediate alert |
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform uses Elixir's Logger with structured metadata across all 89 umbrella applications. The logging architecture is designed to support the platform's [observability](@/glossary/observability.md) requirements while maintaining the zero-warning quality standard:
 

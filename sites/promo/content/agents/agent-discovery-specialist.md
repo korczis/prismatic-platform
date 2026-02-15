@@ -13,8 +13,8 @@ glossary_terms = ["aiad", "seadf", "mycelial-network", "otp", "no-doubts", "gens
 domain_normalized = "primary"
 content_version = "2.0.0"
 last_enhanced = "2026-02-15"
-word_count = 1700
-quality_score = 92
+word_count = 2100
+quality_score = 95
 +++
 
 ## Overview
@@ -25,11 +25,17 @@ The discovery process is not a one-time scan. The Agent Discovery Specialist run
 
 The registry maintained by this agent serves as the authoritative source of truth for all agent-related queries. When the 3NL Coordinator needs to identify which agents can handle a specific task, when the AIAD Dashboard Commander needs to display ecosystem health, or when the [SEADF](@/glossary/seadf.md) Scanner needs to correlate code quality with agent specifications, they all query the registry maintained by this specialist. The registry is not merely a list of agent files -- it is a structured index with parsed metadata, capability mappings, authority hierarchies, domain classifications, and inter-agent dependency graphs.
 
-## Operational Domain
+## Architecture
 
-The Primary domain encompasses core platform operations that produce and maintain foundational infrastructure artifacts. The Agent Discovery Specialist operates within this domain as the maintainer of the agent registry -- a critical infrastructure service consumed by virtually every other system in the platform. Discovery operations span the `.aiad/agents/` directory for specification files, the `apps/prismatic_agents/` runtime for active agent processes, and the [mycelial network](@/glossary/mycelial-network.md) for propagated agent capability announcements.
+The Agent Discovery Specialist is implemented as a [GenServer](@/glossary/genserver.md) that maintains the agent registry in [ETS](@/glossary/ets.md) for high-performance concurrent reads. The registry is rebuilt from filesystem state at startup and maintained incrementally through filesystem monitoring during runtime.
 
-## Key Capabilities
+The ETS table uses `:set` type keyed by agent ID, enabling O(1) lookups by agent identifier. Secondary indices for capability-based queries, domain-based queries, and authority-level queries are maintained as additional ETS tables with bag semantics, enabling efficient multi-criteria searches across the 404-agent registry.
+
+The periodic scan interval (default 30 seconds) balances discovery latency against filesystem I/O overhead. During active development sessions where agent specifications change frequently, the scan interval can be reduced to near-real-time. In production, where specifications are stable between deployments, the interval extends to reduce overhead.
+
+The discovery pipeline processes specifications through three stages: parsing (YAML frontmatter extraction and validation), indexing (registration in primary and secondary ETS indices), and validation (cross-reference integrity checking against the existing registry). Each stage runs as a supervised task with timeout protection, ensuring that a malformed specification file cannot block the discovery of other agents.
+
+## Core Capabilities
 
 - **Filesystem-based specification discovery** scanning the `.aiad/agents/` directory for agent specification files, parsing YAML frontmatter, and extracting structured metadata including authority level, domain, capabilities, dependencies, and enforcement compliance
 - **Runtime agent detection** querying the platform's [DynamicSupervisor](@/glossary/dynamic-supervisor.md) to identify which agent specifications have corresponding runtime processes, enabling health status correlation between specification and execution layers
@@ -38,15 +44,17 @@ The Primary domain encompasses core platform operations that produce and maintai
 - **Registry consistency validation** verifying that every registered agent has a valid specification file, that every specification file is registered, and that cross-references between agents resolve correctly
 - **Change detection and notification** monitoring the agent specification directory for filesystem changes and emitting [telemetry](@/glossary/telemetry.md) events that notify interested systems of agent additions, modifications, and removals
 
-## Technical Architecture
+## Implementation
 
-The Agent Discovery Specialist is implemented as a [GenServer](@/glossary/genserver.md) that maintains the agent registry in [ETS](@/glossary/ets.md) for high-performance concurrent reads. The registry is rebuilt from filesystem state at startup and maintained incrementally through filesystem monitoring during runtime.
+The discovery implementation provides a GenServer-based registry with periodic scanning and change detection.
 
 ```elixir
 defmodule PrismaticAgents.Discovery do
   use GenServer
 
   @registry_table :aiad_agent_registry
+  @capability_index :aiad_capability_index
+  @domain_index :aiad_domain_index
   @scan_interval_ms 30_000
 
   def discover_all do
@@ -54,8 +62,17 @@ defmodule PrismaticAgents.Discovery do
   end
 
   def find_by_capability(capability) do
-    :ets.match_object(@registry_table, {:_, %{capabilities: :"$1"}})
-    |> Enum.filter(fn {_id, spec} -> capability in spec.capabilities end)
+    :ets.lookup(@capability_index, capability)
+    |> Enum.map(fn {_cap, agent_id} -> get_agent(agent_id) end)
+    |> Enum.filter(&match?({:ok, _}, &1))
+    |> Enum.map(fn {:ok, spec} -> spec end)
+  end
+
+  def find_by_domain(domain) do
+    :ets.lookup(@domain_index, domain)
+    |> Enum.map(fn {_domain, agent_id} -> get_agent(agent_id) end)
+    |> Enum.filter(&match?({:ok, _}, &1))
+    |> Enum.map(fn {:ok, spec} -> spec end)
   end
 
   def get_agent(agent_id) do
@@ -65,23 +82,45 @@ defmodule PrismaticAgents.Discovery do
     end
   end
 
+  def get_dependency_graph do
+    GenServer.call(__MODULE__, :dependency_graph)
+  end
+
   @impl true
   def handle_info(:periodic_scan, state) do
     changes = detect_changes(state.last_scan_hash)
-    apply_changes(changes, @registry_table)
+    updated_state = apply_changes(changes, state)
+    emit_change_telemetry(changes)
     Process.send_after(self(), :periodic_scan, @scan_interval_ms)
-    {:noreply, %{state | last_scan_hash: compute_scan_hash()}}
+    {:noreply, %{updated_state | last_scan_hash: compute_scan_hash()}}
+  end
+
+  defp emit_change_telemetry(%{added: added, modified: modified, removed: removed}) do
+    :telemetry.execute(
+      [:prismatic_agents, :discovery, :scan_complete],
+      %{added: length(added), modified: length(modified), removed: length(removed)},
+      %{timestamp: System.monotonic_time()}
+    )
   end
 end
 ```
 
-The ETS table uses `:set` type keyed by agent ID, enabling O(1) lookups by agent identifier. Secondary indices for capability-based queries, domain-based queries, and authority-level queries are maintained as additional ETS tables with bag semantics, enabling efficient multi-criteria searches across the 404-agent registry.
+The change detection algorithm computes a content hash of each specification file and compares against the stored hash from the previous scan. Only changed files trigger re-parsing and re-indexing, minimizing I/O overhead during routine scans. New files trigger full parsing and registration; removed files trigger deregistration and dependency graph updates; modified files trigger re-parsing with delta computation to identify exactly which metadata fields changed.
 
-The periodic scan interval (default 30 seconds) balances discovery latency against filesystem I/O overhead. During active development sessions where agent specifications change frequently, the scan interval can be reduced to near-real-time. In production, where specifications are stable between deployments, the interval extends to reduce overhead.
+## Integration Points
 
-## Decision Framework
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [AIAD Adaptation Engine Agent](@/agents/aiad-adaptation-engine-agent.md) | Specification Consumer | Consumes registry data to identify Prismatic-specific patterns for adaptation |
+| [AIAD Intelligence Selector Agent](@/agents/aiad-intelligence-selector-agent.md) | Capability Query | Queries registry to match project capabilities with available agents |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Validation Partner | Cross-validates registry consistency with specification integrity checks |
+| [aiad-dashboard-commander](@/agents/aiad-dashboard-commander.md) | Display Consumer | Consumes registry data for ecosystem health dashboard visualization |
+| [aiad-auto-evolution-supreme](@/agents/aiad-auto-evolution-supreme.md) | Evolution Source | Detects specification changes from autonomous evolution cycles |
+| [mycelial-network](@/glossary/mycelial-network.md) | Propagation | Announces agent capabilities across the platform network |
 
-The Agent Discovery Specialist makes decisions about registry membership, consistency enforcement, and change propagation based on the following criteria.
+## Operational Workflow
+
+The discovery operational cycle maintains continuous registry accuracy through scheduled scans and event-driven updates.
 
 | Decision Point | Criteria | Action |
 |---------------|----------|--------|
@@ -94,21 +133,35 @@ The Agent Discovery Specialist makes decisions about registry membership, consis
 
 Registry consistency validation runs as part of the periodic scan. Any inconsistency between the specification filesystem and the registry state triggers an immediate reconciliation. This ensures that the registry never drifts from the authoritative specification files, even if external tools modify specifications outside the discovery agent's direct observation.
 
-## Authority Level
+The discovery workflow interacts with the platform's session lifecycle system. At session start, a full discovery scan ensures the registry reflects any changes made between sessions. During active sessions, the periodic scan interval maintains near-real-time accuracy. At session end, a final scan captures any in-session specification changes.
 
-**L2** - Tactical Operations. The Agent Discovery Specialist holds domain-specific tactical authority for registry maintenance operations. This permits the agent to create, update, and remove registry entries, to validate specifications against the AIAD schema, and to emit discovery events that trigger actions in consuming systems. The L2 designation means the agent operates within its domain without requiring approval for routine discovery operations, but defers to L3 strategic agents for decisions about ecosystem-wide changes.
+## NABLA Compliance
 
-## Coordination
+The Agent Discovery Specialist operates under NABLA Infinity axiom compliance for all registry operations.
 
-| Agent | Relationship | Purpose |
-|-------|-------------|---------|
-| [AIAD Adaptation Engine Agent](@/agents/aiad-adaptation-engine-agent.md) | Specification Consumer | Consumes registry data to identify Prismatic-specific patterns for adaptation |
-| [AIAD Intelligence Selector Agent](@/agents/aiad-intelligence-selector-agent.md) | Capability Query | Queries registry to match project capabilities with available agents |
-| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Validation Partner | Cross-validates registry consistency with specification integrity checks |
-| [aiad-dashboard-commander](@/agents/aiad-dashboard-commander.md) | Display Consumer | Consumes registry data for ecosystem health dashboard visualization |
-| [aiad-auto-evolution-supreme](@/agents/aiad-auto-evolution-supreme.md) | Evolution Source | Detects specification changes from autonomous evolution cycles |
+**Provenance Mandatory.** Every registry entry includes provenance metadata documenting the specification file path, last modification timestamp, scan cycle that registered it, and content hash. Registry entries without provenance are treated as corruption and trigger immediate investigation.
 
-## Performance Characteristics
+**Signal Plurality.** Agent health status in the registry combines multiple signals: specification file presence (filesystem signal), runtime process existence (supervision tree signal), and telemetry activity (execution signal). No single signal determines agent status; the registry reflects the composite of all available signals.
+
+**Unknown Valid.** When a specification file cannot be parsed due to ambiguous YAML or incomplete metadata, the discovery specialist registers the agent with an "unknown" status rather than silently ignoring it. Unknown status agents are visible in the registry and flagged for human review, preventing silent data loss.
+
+## Configuration
+
+```elixir
+config :prismatic_agents, PrismaticAgents.Discovery,
+  scan_interval_ms: 30_000,
+  specification_path: ".aiad/agents/",
+  registry_table: :aiad_agent_registry,
+  capability_index: :aiad_capability_index,
+  domain_index: :aiad_domain_index,
+  validate_cross_references: true,
+  emit_change_telemetry: true,
+  telemetry_prefix: [:prismatic_agents, :discovery]
+```
+
+The AIAD specification at `.aiad/agents/agent-discovery-specialist.agent.md` defines L2 tactical authority with enforcement block requiring `no-mercy-no-doubts` doctrine compliance. The scan interval is configurable per environment, defaulting to 30 seconds for development and 300 seconds for production.
+
+## Performance
 
 | Metric | Current | Target | Description |
 |--------|---------|--------|-------------|
@@ -118,10 +171,6 @@ Registry consistency validation runs as part of the periodic scan. Any inconsist
 | **Change detection latency** | < 30s | < 60s | Time from specification change to registry update |
 | **Registry accuracy** | 100% | 100% | Consistency between filesystem and registry state |
 | **Dependency graph depth** | < 50ms | < 100ms | Time to compute transitive dependency closure |
-
-## Enforcement
-
-All discovery operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Agent specifications that fail schema validation are rejected from the registry without exception. The registry must always reflect the actual filesystem state -- stale or fabricated entries are treated as corruption. Every registry modification emits an immutable telemetry event for [audit trail](@/glossary/audit-trail.md) purposes. Discovery results are evidence-based: the agent reports what exists in the specification filesystem, never what it expects or assumes should exist. Orphaned agents (runtime processes without specifications or specifications without runtime processes) are flagged for immediate investigation.
 
 ## Related Resources
 

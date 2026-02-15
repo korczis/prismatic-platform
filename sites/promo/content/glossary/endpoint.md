@@ -15,7 +15,7 @@ Each Phoenix application has exactly one endpoint module, which is started as a 
 
 The endpoint sits between the web server and the router in Phoenix's request processing pipeline. Its plug chain executes in order for every request, making it the correct place for cross-cutting concerns like request logging, CORS headers, security headers, and [rate limiting](@/glossary/rate-limiting.md). The router, by contrast, handles path-specific dispatching to controllers and [LiveView](@/glossary/liveview.md) modules.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform operates multiple Phoenix endpoints across its umbrella architecture, each serving a distinct concern. `PrismaticWeb.Endpoint` (port 4000) serves the [LiveView](@/glossary/liveview.md) dashboard with real-time security monitoring, agent status feeds, the Perimeter [EASM](@/glossary/easm.md) interface, and quality floor guardian views. `PrismaticApi.Endpoint` (port 4004) handles the auto-introspecting [REST API](@/glossary/rest-api.md) with [OpenAPI](@/glossary/openapi.md) spec generation and SwaggerUI. Each endpoint configures its own plug pipeline, socket connections, static asset paths, and PubSub adapter independently, while sharing the same [BEAM](@/glossary/beam.md) node and supervision infrastructure.
 
@@ -180,7 +180,24 @@ Umbrella applications like Prismatic can run multiple endpoints on different por
 
 This separation ensures that API traffic (high volume, stateless) does not contend with dashboard traffic (lower volume, stateful WebSocket connections) for resources or configuration.
 
-## Related Terms
+## Best Practices
+
+**Configure Separate Endpoints for Different Concerns**: Use independent endpoints for web dashboards and API gateways, each with their own plug pipelines, authentication mechanisms, and rate limits. This prevents cross-contamination of security policies.
+
+**Enable Gzip Compression for Static Assets**: Configure `Plug.Static` with `gzip: true` and pre-compress assets during build to reduce bandwidth and improve page load times without runtime CPU overhead.
+
+**Use Runtime Configuration for Secrets**: Never hardcode `secret_key_base` or signing salts in compile-time config. Use `config/runtime.exs` with `System.fetch_env!/1` to inject secrets from the deployment environment.
+
+**Order Plugs by Execution Cost**: Place fast, short-circuiting plugs (like health check paths) early in the pipeline, and expensive plugs (like body parsing) later, to minimize wasted work on rejected requests.
+
+## Use Cases
+
+- **Web Dashboard Serving**: Hosting the Prismatic LiveView dashboard with session-based authentication, CSRF protection, and real-time WebSocket connections for the Perimeter EASM interface
+- **REST API Gateway**: Serving the auto-introspecting REST API with JWT authentication, request validation against OpenAPI schemas, and Swagger UI documentation
+- **Development Hot Reload**: Configuring development-only code reloading and live reload sockets for sub-second feedback during development
+- **Multi-Tenant Isolation**: Running multiple endpoints on separate ports with independent security configurations for different user populations
+
+## Related Concepts
 
 - [Phoenix](@/glossary/phoenix.md) - Framework defining the Endpoint behaviour
 - [Plug](@/glossary/plug.md) - Composable middleware modules in the endpoint pipeline

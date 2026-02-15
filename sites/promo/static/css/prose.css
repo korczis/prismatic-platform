@@ -230,12 +230,12 @@
     border: 1px solid var(--prose-border);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     -webkit-overflow-scrolling: touch;
+    position: relative;
 }
 
 .prose pre code {
     padding: 0;
     background: transparent;
-    color: var(--prose-pre-text);
     font-size: 0.8125rem;         /* 13px - standard for code */
     line-height: 1.65;            /* Match body rhythm */
     font-weight: 400;
@@ -243,6 +243,11 @@
     letter-spacing: 0;            /* Neutral for monospace */
     tab-size: 2;
     word-break: normal;
+}
+
+/* Let Prism handle token colors when active, fallback to prose default */
+.prose pre code:not([class*="language-"]) {
+    color: var(--prose-pre-text);
 }
 
 /* ==================== Tables ==================== */

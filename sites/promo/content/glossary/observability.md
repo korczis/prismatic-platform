@@ -92,7 +92,7 @@ defmodule TelemetrySetup do
 end
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform achieves deep observability through a multi-layered instrumentation strategy:
 

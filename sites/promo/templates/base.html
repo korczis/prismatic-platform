@@ -8,7 +8,11 @@
     <title>{% block title %}{{ config.title }}{% endblock %}</title>
 
     {% block meta %}
+    {% if page.date %}
+    <meta property="og:type" content="article">
+    {% else %}
     <meta property="og:type" content="website">
+    {% endif %}
     <meta property="og:url" content="{{ current_url | default(value=config.base_url ~ '/') }}">
 
     {% if page.title %}
@@ -51,10 +55,27 @@
     <meta name="twitter:image" content="{{ config.base_url }}/images/twitter-card.png">
     {% endif %}
 
+    {# OG Image dimensions and alt text #}
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    {% if page.title %}
+    <meta property="og:image:alt" content="{{ page.title }} - {{ config.title }}">
+    {% elif section.title %}
+    <meta property="og:image:alt" content="{{ section.title }} - {{ config.title }}">
+    {% else %}
+    <meta property="og:image:alt" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
+    {% endif %}
     <meta property="og:site_name" content="Prismatic Platform">
     <meta property="og:locale" content="en_US">
+
+    {# Article metadata for pages with dates #}
+    {% if page.date %}
+    <meta property="article:published_time" content="{{ page.date | date(format='%Y-%m-%dT%H:%M:%S+00:00') }}">
+    {% if page.updated %}
+    <meta property="article:modified_time" content="{{ page.updated | date(format='%Y-%m-%dT%H:%M:%S+00:00') }}">
+    {% endif %}
+    {% endif %}
+
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ current_url | default(value=config.base_url ~ '/') }}">
     {% if page.extra.description %}
@@ -67,6 +88,13 @@
     <meta name="twitter:description" content="{{ section.description }}">
     {% else %}
     <meta name="twitter:description" content="{{ config.description }}">
+    {% endif %}
+    {% if page.title %}
+    <meta name="twitter:image:alt" content="{{ page.title }} - {{ config.title }}">
+    {% elif section.title %}
+    <meta name="twitter:image:alt" content="{{ section.title }} - {{ config.title }}">
+    {% else %}
+    <meta name="twitter:image:alt" content="{{ config.title }} - AI-Orchestrated Intelligence Platform">
     {% endif %}
     <meta name="twitter:creator" content="@korczis">
     {% endblock meta %}
@@ -87,7 +115,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <!-- Content Security Policy - block unauthorized cross-origin requests -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none';">
 
     <!-- Pre-compiled TailwindCSS + Flowbite (zero CDN dependency) -->
     <link rel="stylesheet" href="{{ config.base_url }}/css/tailwind.css">
@@ -103,6 +131,15 @@
 
     <!-- Custom Prose Styles for Markdown -->
     <link rel="stylesheet" href="{{ config.base_url }}/css/prose.css">
+
+    <!-- Prism.js Syntax Highlighting Theme -->
+    <link rel="stylesheet" href="{{ config.base_url }}/css/prism-prismatic.css">
+
+    <!-- Diagram Toggle (Mermaid Source/Interactive) -->
+    <link rel="stylesheet" href="{{ config.base_url }}/css/diagram-toggle.css">
+
+    <!-- Prism.js: set manual mode before loading -->
+    <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
 
     <style>
         body {
@@ -309,6 +346,13 @@
 
     <!-- Flowbite JS -->
     <script src="{{ config.base_url }}/js/vendor/flowbite.min.js"></script>
+
+    <!-- Prism.js Syntax Highlighting -->
+    <script src="{{ config.base_url }}/js/vendor/prism.min.js"></script>
+    <script src="{{ config.base_url }}/js/prism-init.js"></script>
+
+    <!-- Code Copy Buttons -->
+    <script src="{{ config.base_url }}/js/code-copy.js"></script>
 
     <!-- Chart.js (for distribution charts on detail pages) -->
     <script src="{{ config.base_url }}/js/vendor/chart.umd.min.js"></script>

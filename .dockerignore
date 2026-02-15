@@ -3,6 +3,7 @@
 # ==============================================================================
 # CRITICAL: Keep this file minimal and effective. Order matters!
 # Negation patterns (!) re-include previously excluded items.
+# Docker does NOT respect .gitignore -- everything must be explicit here.
 # Target: <100MB Docker build context (from 31GB repo)
 
 # ==============================================================================
@@ -26,7 +27,7 @@ deps/
 # Lean4 verification artifacts (7.1GB)
 apps/prismatic_lean/prismatic_verification/
 
-# Sites/promo (390MB)
+# Sites (522MB) - excluded first, selectively re-included below
 sites/
 
 # Node modules everywhere (247MB+)
@@ -229,10 +230,16 @@ scripts/
 !apps/*/priv/
 !apps/*/priv/**
 
+# ---- CRITICAL: Re-exclude build artifacts inside priv that get rebuilt in Docker ----
+# prismatic_web/priv/static is rebuilt by esbuild + phx.digest + promo stage
+# Including it adds ~344MB of stale build output to context for no reason
+apps/prismatic_web/priv/static/
+# Lean4 deduction verification (24MB, not needed at runtime)
+apps/prismatic_lean4/priv/deduction_verification/
+
 # Web assets (for esbuild)
 !apps/prismatic_web/assets/
 !apps/prismatic_web/assets/**
-
 # Re-exclude node_modules inside web assets (overridden by above)
 apps/prismatic_web/assets/node_modules/
 
@@ -240,8 +247,23 @@ apps/prismatic_web/assets/node_modules/
 !escript/
 !escript/**
 
-# Promo site (for Zola build in Docker)
-!sites/promo/
-!sites/promo/**
-# Re-exclude promo node_modules (overridden by above)
+# Promo site source only (for Zola build in Docker)
+# Only need: content/, templates/, static/, config.toml, package.json, package-lock.json,
+# tailwind.config.js, postcss.config.js
+!sites/promo/content/
+!sites/promo/content/**
+!sites/promo/templates/
+!sites/promo/templates/**
+!sites/promo/static/
+!sites/promo/static/**
+!sites/promo/config.toml
+!sites/promo/package.json
+!sites/promo/package-lock.json
+!sites/promo/tailwind.config.js
+!sites/promo/postcss.config.js
+# Explicitly exclude promo build outputs (Docker does NOT respect .gitignore)
+sites/promo/public/
+sites/promo/public-test/
 sites/promo/node_modules/
+sites/promo/playwright-report/
+sites/promo/test-results/

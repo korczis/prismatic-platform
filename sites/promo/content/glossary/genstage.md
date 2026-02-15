@@ -221,7 +221,7 @@ GenStage and [Broadway](@/glossary/broadway.md) serve different levels of abstra
 
 For most data processing needs, Broadway is the preferred choice. GenStage is used directly when the pipeline topology does not fit Broadway's three-stage model, or when fine-grained control over demand, dispatching, and subscription management is needed.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform uses GenStage patterns in the [SEADF](@/glossary/seadf.md) pipeline for processing intelligence data, quality scan results, and agent telemetry streams. The scanner subsystem collects raw data (producer), normalizes and enriches it (producer-consumer stages), and delivers structured output to storage and analysis consumers.
 

@@ -173,7 +173,7 @@ Phoenix ships with comprehensive [telemetry](@/glossary/metrics.md) instrumentat
 
 The Prismatic Platform aggregates these telemetry events through its [observability](@/glossary/observability.md) infrastructure, feeding them into dashboards, alerting systems, and the quality floor guardian.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 Phoenix powers the Prismatic Platform's web interfaces through two separate Phoenix applications within the umbrella:
 

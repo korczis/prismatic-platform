@@ -206,7 +206,7 @@ docker build --target runtime -t registry.gitlab.com/korczis/prismatic:$CI_COMMI
 docker run --rm --network host registry.gitlab.com/korczis/prismatic:$CI_COMMIT_SHA eval "mix test"
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 Docker is the deployment artifact format for the entire Prismatic Platform. Every [release](@/glossary/release.md) is packaged into a Docker image, tested in CI, and deployed to [Fly.io](@/glossary/fly-io.md). The production image contains:
 
@@ -218,7 +218,26 @@ Docker is the deployment artifact format for the entire Prismatic Platform. Ever
 
 The staging environment (`prismatic-staging.fly.dev`) receives automatic deployments on merge to main, while production (`prismatic.fly.dev`) requires manual approval, both using the same Docker image to ensure deployment consistency.
 
-## Related Terms
+## Best Practices
+
+**Use Multi-Stage Builds**: Separate build-time dependencies from runtime to minimize production image size. The Prismatic Platform's runtime image is approximately 120MB compared to the 1.2GB build image.
+
+**Order Layers by Change Frequency**: Place rarely-changed layers (dependency manifests) before frequently-changed layers (application code) to maximize Docker layer cache hits.
+
+**Run as Non-Root**: Create a dedicated user for the application process. Never run BEAM releases as root inside containers.
+
+**Use BuildKit Cache Mounts**: Cache Hex packages, npm modules, and compiled dependencies across builds using BuildKit mount features to reduce incremental build times from minutes to seconds.
+
+**Keep Secrets Out of Images**: Never bake secrets, API keys, or credentials into Docker layers. Inject them at runtime through environment variables via the deployment platform.
+
+## Use Cases
+
+- **Production Deployment**: Packaging OTP releases into Docker images for deployment to Fly.io with staging and production environments
+- **CI/CD Testing**: Running the full test suite, linting, and Dialyzer analysis inside Docker containers for environment consistency
+- **Development Dependencies**: Running PostgreSQL, Redis, Meilisearch, and KuzuDB as Docker Compose services for development parity with production
+- **Reproducible Builds**: Ensuring identical build artifacts regardless of the developer's local environment through containerized compilation
+
+## Related Concepts
 
 - [Release](@/glossary/release.md) - OTP release packaged inside Docker containers
 - [Fly.io](@/glossary/fly-io.md) - Deployment platform running Docker containers as Firecracker VMs

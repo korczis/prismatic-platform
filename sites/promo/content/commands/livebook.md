@@ -19,45 +19,15 @@ This command operates under the **L2+** authority level and is executed by the `
 
 In the context of the Prismatic Platform's nearly 100 umbrella applications, Livebook serves as an interactive exploration tool that allows developers to experiment with modules, test hypotheses about system behavior, and visualize data flows without the overhead of writing full test suites or Mix tasks. The `/livebook` command streamlines this workflow by managing server instances, generating contextual notebooks, and ensuring that Livebook sessions have access to the platform's compiled modules.
 
-## Architecture
+The interactive notebook paradigm represents a fundamentally different interaction model from traditional command-line tooling. Where most platform commands execute and produce static output, Livebook sessions create living documents where code, output, and documentation coexist. This makes Livebook particularly valuable for onboarding, where new team members can explore the platform interactively rather than reading static documentation.
 
-The Livebook integration operates through a managed server process that connects to the platform's BEAM runtime.
+## Syntax and Usage
 
-### Server Architecture
-
-```
-/livebook command -> Server Manager -> Livebook Instance
-                          |                  |
-                          v                  v
-                    Process Monitor     Web Interface (port 8080)
-                    Health Checker      Notebook Storage
-                    Config Manager      Runtime Attachment
-                          |                  |
-                          v                  v
-                    Platform BEAM        File System
-                    (attached node)      (.livemd files)
+```bash
+/livebook <action> [options]
 ```
 
-### Runtime Attachment
-
-Livebook can operate in two modes within the platform.
-
-| Mode | Configuration | Use Case |
-|------|-------------|----------|
-| **Attached** | Connects to running platform node | Full access to all compiled modules and running processes |
-| **Standalone** | Independent BEAM instance | Isolated experimentation without affecting running system |
-
-### Notebook Types
-
-| Type | Purpose | Generated Content |
-|------|---------|-------------------|
-| **Explorer** | Codebase exploration | Module documentation, function examples |
-| **Debugger** | Interactive debugging | Process inspection, state examination |
-| **Analyzer** | Data analysis | Query execution, result visualization |
-| **Documentation** | Living docs | Executable examples with explanations |
-| **Training** | Onboarding material | Step-by-step tutorials with exercises |
-
-## Usage
+The command accepts a required action parameter: `start`, `stop`, `status`, `generate`, `open`, `list`, `import`, or `validate`.
 
 ```bash
 # Start Livebook server attached to platform runtime
@@ -94,37 +64,104 @@ Livebook can operate in two modes within the platform.
 /livebook import https://example.com/notebook.livemd
 ```
 
-## Options
+## Parameters and Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `action` | string | status | Action: start, stop, status, generate, open, list, import |
-| `--mode` | string | attached | Server mode: attached, standalone |
-| `--port` | integer | 8080 | HTTP port for Livebook web interface |
-| `--type` | string | explorer | Notebook type: explorer, debugger, analyzer, documentation, training |
+| `action` | string | `status` | Action: `start`, `stop`, `status`, `generate`, `open`, `list`, `import`, `validate` |
+| `--mode` | string | `attached` | Server mode: `attached`, `standalone` |
+| `--port` | integer | `8080` | HTTP port for Livebook web interface |
+| `--type` | string | `explorer` | Notebook type: `explorer`, `debugger`, `analyzer`, `documentation`, `training` |
 | `--module` | string | none | Target module for notebook generation |
 | `--target` | string | none | Target application for debugging notebooks |
 | `--query` | string | none | Ecto query for analysis notebooks |
 | `--output` | string | auto | Output path for generated notebooks |
 | `--password` | string | auto-generated | Access password for Livebook web interface |
-| `--auto-open` | flag | true | Automatically open browser after start |
-| `--verbose` | flag | false | Show detailed server output |
+| `--auto-open` | flag | `true` | Automatically open browser after start |
+| `--verbose` | flag | `false` | Show detailed server output |
+| `--include` | string | none | Additional modules to include in generation scope |
 
-## Execution Flow
+The `--mode` parameter controls the level of platform access. Attached mode connects the Livebook instance to the running platform's BEAM node, providing direct access to all compiled modules, running GenServers, ETS tables, and the supervision tree. Standalone mode launches an independent BEAM instance with no platform access, suitable for experimentation without risk of affecting the running system.
 
-1. **Server Management**: When starting, the command checks for existing Livebook instances, configures the runtime mode (attached or standalone), sets up authentication, and launches the server process under supervision.
+## Implementation Architecture
 
-2. **Runtime Configuration**: In attached mode, the Livebook instance is configured to connect to the running platform's BEAM node. This provides full access to all compiled modules, running GenServers, ETS tables, and the supervision tree.
+The Livebook integration operates through a managed server process that connects to the platform's BEAM runtime.
 
-3. **Notebook Generation**: When generating notebooks, the command introspects the target module or application to extract function signatures, documentation, type specifications, and example data. This information is used to populate notebook cells with executable examples.
+### Server Architecture
 
-4. **Cell Generation**: Each notebook cell is crafted to be self-contained and executable. Setup cells handle dependencies and configuration. Exploration cells demonstrate module functions with realistic data. Visualization cells use VegaLite for charts and Kino for interactive widgets.
+```
+/livebook command -> Server Manager -> Livebook Instance
+                          |                  |
+                          v                  v
+                    Process Monitor     Web Interface (port 8080)
+                    Health Checker      Notebook Storage
+                    Config Manager      Runtime Attachment
+                          |                  |
+                          v                  v
+                    Platform BEAM        File System
+                    (attached node)      (.livemd files)
+```
 
-5. **Output Writing**: Generated notebooks are written as `.livemd` files to the configured output directory. The file format is standard Livebook markdown, compatible with any Livebook instance.
+### Runtime Modes
 
-6. **Browser Launch**: If `--auto-open` is enabled, the default browser is opened to the Livebook web interface after the server is ready.
+| Mode | Configuration | Use Case | Risk Level |
+|------|-------------|----------|------------|
+| **Attached** | Connects to running platform node | Full access to all compiled modules and running processes | Medium (read-only recommended) |
+| **Standalone** | Independent BEAM instance | Isolated experimentation without affecting running system | Low |
 
-## Integration Points
+### Notebook Types
+
+| Type | Purpose | Generated Content |
+|------|---------|-------------------|
+| **Explorer** | Codebase exploration | Module documentation, function examples, type specifications |
+| **Debugger** | Interactive debugging | Process inspection, state examination, ETS table browsing |
+| **Analyzer** | Data analysis | Query execution, result visualization, statistical summaries |
+| **Documentation** | Living docs | Executable examples with explanations, API walkthroughs |
+| **Training** | Onboarding material | Step-by-step tutorials with exercises and validation checks |
+
+### Notebook Generation Pipeline
+
+The generation process follows a structured pipeline that produces contextually rich notebooks:
+
+1. **Module Introspection**: The target module is introspected using `Code.fetch_docs/1` and `Module.__info__/1` to extract function signatures, documentation strings, type specifications, and callback definitions.
+
+2. **Example Synthesis**: For each public function, the generator creates executable example cells with realistic data derived from the function's type specifications and documentation.
+
+3. **Dependency Resolution**: The generator identifies module dependencies and creates setup cells that configure the necessary aliases, imports, and runtime connections.
+
+4. **Visualization Integration**: Where applicable, VegaLite chart cells and Kino interactive widget cells are added to visualize data structures and process relationships.
+
+5. **Validation Cells**: Each notebook includes assertion cells that verify the examples produce expected results, transforming the notebook into a self-validating document.
+
+## Examples
+
+### Platform-Aware Module Explorer
+
+```bash
+/livebook generate --type=explorer --module=PrismaticPerimeter \
+  --include="PrismaticPerimeter.SecurityRating,PrismaticPerimeter.AssetDiscovery"
+```
+
+Generates a notebook that explores the Perimeter module's public API with executable examples for security rating calculation, asset discovery, and compliance assessment. Each function is demonstrated with realistic input data and annotated output.
+
+### Interactive Process Debugging
+
+```bash
+/livebook generate --type=debugger --target=PrismaticAgents.Supervisor
+```
+
+Creates a debugging notebook pre-configured with cells for inspecting the agent supervisor's child processes, their states, message queue depths, and memory consumption. Includes cells for sending test messages and observing state transitions.
+
+### Onboarding Training Suite
+
+```bash
+/livebook generate --type=training --modules="PrismaticStorage,PrismaticWeb,PrismaticAgents" \
+  --output-dir=training/onboarding/
+```
+
+Produces a series of progressive training notebooks that walk new team members through the platform's core systems, starting with basic concepts and building to advanced usage patterns.
+
+## Integration with Platform
 
 | Component | Relationship | Details |
 |-----------|-------------|---------|
@@ -136,86 +173,53 @@ Livebook can operate in two modes within the platform.
 | [/code](@/commands/code.md) | Development workflow | Interactive prototyping before formal implementation |
 | [/test](@/commands/test.md) | Test exploration | Interactive test development and debugging |
 | [/analyze](@/commands/analyze.md) | Data analysis | Interactive analysis workflows |
+| VegaLite | Visualization | Chart rendering in notebook cells |
+| Kino | Interactive widgets | Dynamic UI components in notebooks |
 
-## Best Practices
+## Workflow Integration
 
-**Use attached mode for production debugging.** When investigating issues in a running system, attached mode gives you direct access to all processes, ETS tables, and module functions without restarting anything.
+The /livebook command integrates into several platform workflows:
 
-**Use standalone mode for experimentation.** When trying new ideas or testing destructive operations, standalone mode prevents accidental impact on the running platform.
+1. **Exploratory Development**: Before implementing a new feature, developers use Livebook to explore existing module APIs, test hypotheses about data structures, and prototype algorithms. Successful prototypes are then formalized through [/code](@/commands/code.md).
 
-**Generate notebooks for documentation.** Livebook notebooks with executable examples serve as living documentation that verifies itself every time it runs. Generate documentation notebooks for all public-facing modules.
+2. **Interactive Debugging**: When investigating complex issues, attached-mode Livebook provides direct access to running processes, enabling real-time state inspection and message tracing without restarting the application.
 
-**Save useful notebooks to the repository.** When a Livebook session produces valuable analysis or debugging procedures, save the notebook as a `.livemd` file in the repository so others can reuse it.
+3. **Documentation Maintenance**: Generated documentation notebooks serve as living documentation that validates itself on execution. Notebooks committed to the repository ensure that documentation examples remain accurate as the codebase evolves.
 
-**Set strong passwords.** Livebook exposes a web interface that provides full code execution capability. Always use strong passwords, especially in environments accessible from the network.
+4. **Team Onboarding**: Training notebooks provide structured, interactive learning paths for new team members. The progressive disclosure of platform concepts, combined with hands-on exercises, accelerates the onboarding process.
 
-**Clean up idle instances.** Livebook instances consume memory and compute resources. Stop instances that are not actively in use, especially in resource-constrained environments.
+5. **CI Integration**: Notebooks can be validated in CI to ensure all example cells execute successfully, catching documentation drift early in the development cycle.
 
-## Error Handling
-
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| `port_in_use` | Configured port already occupied | Use `--port` to specify an alternative port |
-| `node_not_found` | Cannot connect to platform BEAM node | Ensure the platform is running (`iex -S mix`) |
-| `livebook_not_installed` | Livebook escript not available | Install with `mix escript.install hex livebook` |
-| `module_not_found` | Target module for generation does not exist | Verify module name and ensure it is compiled |
-| `authentication_failed` | Incorrect Livebook password | Use the password displayed at server start |
-| `notebook_parse_error` | `.livemd` file has invalid format | Validate notebook structure with Livebook's parser |
-
-## Advanced Usage
-
-### Platform-Aware Notebooks
-
-Generate notebooks that are pre-configured with platform context.
-
-```bash
-# Generate a notebook exploring the Perimeter EASM system
-/livebook generate --type=explorer --module=PrismaticPerimeter \
-  --include="PrismaticPerimeter.SecurityRating,PrismaticPerimeter.AssetDiscovery"
-
-# Generate an analysis notebook with database access
-/livebook generate --type=analyzer \
-  --query="PrismaticStorage.Ecto.Repo.all(PrismaticPerimeter.Schema.Asset)" \
-  --output=perimeter-analysis.livemd
-```
-
-### Debugging Running Processes
-
-Create debugging notebooks for specific processes.
-
-```bash
-# Generate process inspector
-/livebook generate --type=debugger --target=PrismaticAgents.Supervisor
-
-# Generate ETS table explorer
-/livebook generate --type=debugger --ets-tables="aiad_registry,quality_state"
-```
-
-### Training Notebook Suites
-
-Generate complete training courses from platform modules.
-
-```bash
-# Generate onboarding training suite
-/livebook generate --type=training --modules="PrismaticStorage,PrismaticWeb,PrismaticAgents" \
-  --output-dir=training/onboarding/
-```
-
-### Notebook CI Integration
-
-Run notebooks as part of CI to ensure documentation examples remain valid.
-
-```bash
-# Validate all notebooks in CI
-/livebook validate --all --format=json --output=notebook-validation.json
-```
-
-## Doctrine Compliance
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Generated notebooks contain working, tested code examples. Non-functional examples are not permitted.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Notebooks provide interactive verification of claims through executable code cells.
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Generated notebooks contain working, tested code examples. Non-functional examples are not permitted. Every generated notebook must execute cleanly from start to finish.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Notebooks provide interactive verification of claims through executable code cells. Assertions in validation cells provide empirical evidence for documented behavior.
+
+NABLA axiom compliance:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Provenance Mandatory** | Generated notebooks include generation metadata (source module, timestamp) |
+| **Signal Plurality** | Multiple example cells demonstrate the same concept from different angles |
+| **Time Decay** | Notebooks include version stamps; stale notebooks flagged during validation |
+| **Evidence-Based** | Every claim in documentation notebooks is backed by executable code |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| Server start (attached) | < 10s | ~5s |
+| Server start (standalone) | < 15s | ~8s |
+| Notebook generation (explorer) | < 10s | ~4s |
+| Notebook generation (training suite) | < 60s | ~25s |
+| Module introspection | < 1s per module | ~200ms per module |
+| Notebook validation | < 30s per notebook | ~10s per notebook |
+| Memory overhead (attached) | < 100MB | ~50MB |
+| Memory overhead (standalone) | < 200MB | ~80MB |
+
+The server startup time includes BEAM node connection (attached mode) or compilation (standalone mode). Notebook generation speed depends on the number of public functions in the target modules and the complexity of the type specifications being used for example synthesis.
 
 ## Related Commands
 
@@ -225,3 +229,4 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/agents](@/commands/agents.md) - List and manage agent ecosystem with status monitoring
 - [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
 - [/refactor](@/commands/refactor.md) - Safe refactoring with zero-regression guarantee
+- [/quickstart](@/commands/quickstart.md) - Project quickstart scaffolding and boilerplate generation

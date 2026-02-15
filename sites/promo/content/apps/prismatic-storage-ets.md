@@ -38,6 +38,20 @@ ETS Tables  Alerts    DETS Backup
 
 Each logical data namespace (cache, sessions, entities) maps to a separate ETS table with its own configuration for table type, access mode, and TTL policy. The Table Lifecycle [supervisor](@/glossary/supervisor.md) ensures tables are recreated after process crashes, and the Memory Monitor [GenServer](@/glossary/genserver.md) enforces memory budgets by evicting expired or least-recently-used entries when consumption exceeds thresholds.
 
+## Adapter Pattern and PrismaticStorageCore.Behaviour
+
+The ETS adapter implements the [Prismatic Storage Core](@/apps/prismatic-storage-core.md) contract with traits optimized for in-memory access patterns: Storable, Identifiable, Queryable, Batchable, Cacheable, and Streamable. The trait selection reflects ETS's strengths -- sub-microsecond key-value operations, atomic counter updates, and efficient pattern matching across tables -- while omitting traits like Transactional that ETS cannot meaningfully support.
+
+The Storable trait implementation is the simplest across all adapters because ETS stores native Erlang terms. The `to_storage/1` callback is essentially a no-op for Elixir maps and structs, since ETS can store them directly without serialization. The `from_storage/2` callback similarly requires no deserialization -- values retrieved from ETS are already in their native Elixir representation. This zero-serialization property is the primary reason ETS achieves microsecond latencies that are impossible for adapters requiring JSON or binary serialization.
+
+The Queryable trait implementation uses ETS's `match_spec` mechanism for server-side filtering. Match specifications compile pattern matching logic into bytecode that executes within the ETS runtime, avoiding the overhead of copying all table entries to the calling process for application-level filtering. For simple key-prefix queries, the adapter uses `:ets.select/2` with compiled match specifications. For complex multi-field filters, it constructs match specifications dynamically from the platform's generic query interface.
+
+The Cacheable trait is unique to the ETS adapter and provides TTL-based caching with several eviction strategies. Entries can be configured with individual TTL values, and a periodic sweep process removes expired entries on a configurable interval. The sweep process is carefully designed to spread deletion work across multiple scheduler invocations to avoid blocking the ETS table during large cache expirations.
+
+The Batchable trait leverages ETS's `insert/2` function, which accepts a list of tuples for atomic bulk insertion. All entries in a batch are inserted in a single operation that is atomic with respect to concurrent readers -- a reader will see either all entries from the batch or none, never a partial state. This atomicity guarantee is essential for cache warming operations where a set of related entities must become visible simultaneously.
+
+Contract compliance is verified through `PrismaticStorageCore.ContractTest` with ETS-specific extensions testing memory management, TTL expiration, and concurrent access patterns under load.
+
 ## Key Features
 
 ### Performance
@@ -59,6 +73,28 @@ Each logical data namespace (cache, sessions, entities) maps to a separate ETS t
 - Periodic snapshot to DETS for durability without sacrificing read performance
 - Recovery from disk snapshots on startup for warm cache restoration
 - DETS fallback mode for datasets that must survive process restarts
+
+## Table Topology and Ownership
+
+ETS table ownership is a critical design consideration in OTP applications. Each ETS table is owned by the process that created it -- if the owning process terminates, the table is destroyed. The ETS adapter addresses this through a dedicated table owner process supervised under a `one_for_one` supervisor. The owner process has minimal logic (it simply holds table ownership and responds to management commands), reducing the surface area for crashes that would destroy the table.
+
+The table topology maps each logical data namespace to a separate ETS table with optimized configuration:
+
+| Namespace | Table Type | Access | Concurrency | Purpose |
+|-----------|-----------|--------|-------------|---------|
+| `:cache` | `:set` | `:public` | `:read_concurrency` | General-purpose caching |
+| `:sessions` | `:set` | `:protected` | Both read and write | Active user sessions |
+| `:counters` | `:set` | `:public` | `:write_concurrency` | Atomic counters and rate limits |
+| `:entities` | `:ordered_set` | `:protected` | `:read_concurrency` | Sorted entity lookup |
+| `:registry` | `:set` | `:public` | `:read_concurrency` | Adapter and module registry |
+
+The distinction between `:public` and `:protected` access is deliberate. Caches and registries allow direct reads from any process for maximum performance, while sessions and entities restrict writes to the owning process for controlled mutation.
+
+## Memory Management
+
+The Memory Monitor GenServer tracks memory consumption across all managed ETS tables and enforces configurable budgets. When total ETS memory consumption exceeds the warning threshold (default: 70% of configured budget), the monitor begins evicting expired entries aggressively. At the critical threshold (default: 90%), it switches to LRU eviction, removing the least recently accessed entries regardless of TTL status.
+
+Memory statistics are emitted as telemetry events on a configurable interval, enabling the [Prismatic Telemetry](@/apps/prismatic-telemetry.md) system to track ETS memory trends and alert on sustained growth. The adapter also exposes a `memory_stats/1` function for on-demand inspection of per-table memory utilization.
 
 ## Usage
 
@@ -84,9 +120,40 @@ PrismaticStorageEts.update_counter(:rate_limits, "api:user:42", 1)
 # => {:ok, %{entries: 15_420, memory_bytes: 2_340_000, utilization: 0.47}}
 ```
 
+## Testing
+
+```bash
+mix test apps/prismatic_storage_ets/test
+mix test apps/prismatic_storage_ets/test --cover
+```
+
+| Test Category | Tests | What It Verifies |
+|--------------|-------|------------------|
+| Adapter Contract | Shared suite | All declared trait compliance |
+| TTL Expiration | 8 | Entry expiration, sweep timing, edge cases |
+| Memory Management | 6 | Threshold enforcement, eviction behavior |
+| Concurrency | 10 | Concurrent read/write safety, counter atomicity |
+| Persistence | 4 | DETS backup/restore round-trip correctness |
+| Table Lifecycle | 6 | Owner process restart, table recreation |
+
 ## Integration Points
 
 The ETS adapter is consumed by nearly every application in the umbrella. [Prismatic HAWKEYE](@/apps/prismatic-hawkeye.md) stores visitor session profiles in ETS for sub-microsecond [risk score](@/glossary/risk-score.md) retrieval. [Prismatic Auth](@/apps/prismatic-auth.md) maintains active sessions and rate limiter state in ETS tables. The [Prismatic API](@/apps/prismatic-api.md) endpoint registry is ETS-backed for lock-free concurrent reads during request dispatch. [Prismatic Mycelial Nx](@/apps/prismatic-mycelial-nx.md) caches [inference](@/glossary/inference.md) results in ETS to avoid redundant GPU computations.
+
+## NABLA Compliance
+
+ETS operations emit telemetry events with timestamps and table identifiers, satisfying the Provenance Mandatory axiom. The TTL-based cache expiration mechanism implements Time Decay at the storage layer, ensuring that stale data is automatically removed rather than persisting indefinitely. Memory monitoring provides the observability required for the Unknown Valid axiom -- when memory pressure forces eviction, the system acknowledges data loss explicitly through logged telemetry events rather than silently degrading.
+
+## Performance
+
+| Metric | Value |
+|--------|-------|
+| Read latency | 1-5 microseconds |
+| Write latency | 2-10 microseconds |
+| Concurrent read scaling | Linear with CPU cores |
+| Counter update | Atomic, sub-microsecond |
+| Memory overhead per entry | ~100 bytes + term size |
+| Pattern match scan | O(n) table size |
 
 ## Related Components
 

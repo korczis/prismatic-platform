@@ -210,7 +210,7 @@ This process-per-channel architecture provides:
 - **Supervision**: Crashed channels are automatically restarted by OTP supervisors
 - **Memory**: Each process uses only ~2KB initially, scaling to millions of connections
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 Phoenix Channels power the real-time features across the Prismatic Platform's web dashboards, providing the communication layer between server-side intelligence processing and browser-based visualization.
 
@@ -246,7 +246,28 @@ channel.join()
   .receive("error", resp => { console.log("Unable to join", resp) })
 ```
 
-## Related Terms
+## Best Practices
+
+**Topic Naming**: Follow the `"resource:identifier"` convention consistently. Use singular resource names for specific entity subscriptions (`"security:asset_123"`) and `"resource:lobby"` for general-purpose channels within a resource type. Avoid deeply nested topic hierarchies that complicate routing.
+
+**Authorization in join/3**: Always validate authorization in the `join/3` callback before allowing a client to subscribe. Never defer authorization to `handle_in/3` -- unauthorized clients should never receive any messages on a topic they should not access.
+
+**Minimize Intercept Usage**: Use `intercept` sparingly. Every intercepted event adds per-client processing overhead since the `handle_out` callback executes for each connected client. For simple broadcast scenarios, skip intercept entirely and let messages flow directly.
+
+**Presence Over Custom Tracking**: Use Phoenix Presence for any user tracking needs rather than building custom tracking with ETS or GenServer state. Presence handles distributed synchronization, conflict resolution, and cleanup automatically via CRDTs.
+
+**Broadcast from Outside Channels**: Use `Endpoint.broadcast/3` for pushing events from background processes (Broadway pipelines, cron jobs, GenServers) rather than maintaining persistent channel references.
+
+## Use Cases
+
+- **Real-Time Security Dashboards**: Broadcasting security alerts, vulnerability discoveries, and rating changes to all connected analysts monitoring the Perimeter EASM dashboard
+- **Asset Discovery Progress**: Pushing scan progress updates (assets found, phases completed, errors encountered) to clients watching a specific domain's discovery
+- **Collaborative Monitoring**: Multiple analysts viewing the same security assessment with presence tracking showing who is online and what they are examining
+- **Agent Status Feeds**: Real-time agent execution status and telemetry streaming to monitoring dashboards
+- **Quality Metric Updates**: Broadcasting quality score changes and QDP elimination progress across connected platform users
+- **Interactive Investigations**: Request-response exchanges where clients request asset details or trigger scans through channel events
+
+## Related Concepts
 
 - [Phoenix](@/glossary/phoenix.md) - Framework providing the Channel implementation and transport layer
 - [PubSub](@/glossary/pubsub.md) - Message routing backbone that distributes channel broadcasts across nodes

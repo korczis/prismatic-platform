@@ -15,7 +15,7 @@ Hex integrates natively with [Mix](@/glossary/mix.md), Elixir's build tool, maki
 
 Beyond package management, Hex serves as the foundation of the Elixir ecosystem's quality infrastructure. Packages publish documentation to HexDocs (docs.hex.pm), enabling consistent API documentation across the ecosystem. The `mix hex.audit` command checks for retired or vulnerable packages, and `mix hex.outdated` identifies available updates -- both critical for maintaining the security posture that platforms like Prismatic require.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform manages dependencies across 90 umbrella applications through a shared Hex configuration. A single `mix.lock` at the project root ensures version consistency -- every umbrella app uses exactly the same version of shared dependencies like [Phoenix](@/glossary/phoenix.md), [Ecto](@/glossary/ecto.md), and [Broadway](@/glossary/broadway.md). Key Hex packages in the platform include Phoenix (web framework), Ecto (database layer), OpenApiSpex ([OpenAPI](@/glossary/openapi.md) spec generation), Oban (background jobs), Finch (HTTP client), Jason (JSON encoding), Mint (low-level HTTP), and StreamData (property-based testing).
 
@@ -178,7 +178,25 @@ The Prismatic Platform's CI pipeline enforces:
 3. All dependencies locked (no floating versions)
 4. Dependency updates reviewed monthly as part of security maintenance
 
-## Related Terms
+## Best Practices
+
+**Use Pessimistic Version Constraints**: Prefer `~>` over `>=` for version constraints. The pessimistic operator allows patch-level updates while preventing breaking major version changes, balancing security updates with stability.
+
+**Audit Dependencies Regularly**: Run `mix hex.audit` and `mix hex.outdated` as part of the CI pipeline and monthly security maintenance. Retired packages and known vulnerabilities must be addressed promptly.
+
+**Minimize Dependency Count**: Each new Hex dependency increases the attack surface and maintenance burden. Justify every dependency against the principle of minimal surface -- if a simple function can replace a library, prefer the function.
+
+**Lock All Dependencies**: Always commit `mix.lock` to version control. Never use floating versions in production. The lockfile ensures reproducible builds across all environments.
+
+## Use Cases
+
+- **Dependency Management**: Managing hundreds of transitive dependencies across 90 umbrella applications with a single deterministic `mix.lock` file
+- **Security Auditing**: Running `mix hex.audit` in CI to detect retired or compromised packages before they reach production
+- **Build Reproducibility**: Ensuring identical dependency versions across developer workstations, CI runners, and Docker production builds through lockfile enforcement
+- **Private Package Hosting**: Distributing internal libraries through Hex organizations for proprietary code shared between projects
+- **Ecosystem Integration**: Accessing the Elixir ecosystem's 15,000+ packages including Phoenix, Ecto, Broadway, and OpenApiSpex
+
+## Related Concepts
 
 - [Mix](@/glossary/mix.md) - Build tool that integrates with Hex for dependency management
 - [Ecto](@/glossary/ecto.md) - Database library distributed as a Hex package

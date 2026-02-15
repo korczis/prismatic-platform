@@ -19,47 +19,15 @@ The command implements three coordination patterns: Sequential + Parallel (the m
 
 This command operates under the **L3** authority level and is executed by the `multi-agent-coordinator` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The command was developed from the successful pattern of the Operation Type Inference Fix, where coordinated multi-agent execution resolved complex type system and pattern matching bugs that no single agent could address independently.
 
-The coordination approach delivers 30-50% time savings through parallelization of independent work phases, while maintaining strict sequential ordering where dependencies exist. Every coordinated operation produces a comprehensive audit trail documenting each agent's contribution, timing, and results.
+The coordination approach delivers 30-50% time savings through parallelization of independent work phases, while maintaining strict sequential ordering where dependencies exist. Every coordinated operation produces a comprehensive audit trail documenting each agent's contribution, timing, and results. The multi-agent coordination paradigm reflects a fundamental insight in the platform's design philosophy: complex problems are best solved by assembling purpose-built specialist teams rather than relying on generalist capabilities.
 
-## Architecture
+## Syntax and Usage
 
-The coordination system uses a squad-based architecture with a central coordinator managing multiple agent teams.
-
-```
-Multi-Agent Coordinator
-    |
-    +-- Problem Analyzer
-    |       |-- Classify complexity
-    |       |-- Identify required domains
-    |       |-- Determine coordination pattern
-    |
-    +-- Agent Selector
-    |       |-- Alpha Squad (primary specialists)
-    |       |-- Bravo Squad (verification specialists)
-    |       |-- Audit Team (platform validators)
-    |
-    +-- Execution Manager
-    |       |-- Sequential execution engine
-    |       |-- Parallel execution engine
-    |       |-- Handoff coordinator
-    |       |-- MCP blackboard integration
-    |
-    +-- Result Aggregator
-            |-- Collect outputs
-            |-- Verify no conflicts
-            |-- Check for regressions
-            |-- Generate unified report
+```bash
+/coordinate <problem_description> [options]
 ```
 
-### Coordination Patterns
-
-| Pattern | Structure | Use Case | Time Savings |
-|---------|-----------|----------|-------------|
-| **Sequential + Parallel** | Alpha -> Bravo -> Audit (parallel) | Complex problems with dependencies | 30-50% |
-| **Pure Parallel** | All teams simultaneously | Independent verification | Maximum |
-| **Pure Sequential** | Step 1 -> Step 2 -> Step 3 | Strictly dependent operations | None (safety focus) |
-
-## Usage
+The command accepts a natural language problem description as its primary argument. The coordinator agent analyzes this description to determine complexity, identify required specialist domains, and select the appropriate coordination pattern.
 
 ### Complex Problem Coordination
 
@@ -97,18 +65,61 @@ Multi-Agent Coordinator
 /coordinate "Run comprehensive regression analysis after storage layer refactoring"
 ```
 
-## Options & Parameters
+## Parameters and Options
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `problem` | string | required | Problem description requiring coordination |
-| `--pattern` | string | auto-detected | Coordination pattern: sequential-parallel, parallel, sequential |
+| `--pattern` | string | auto-detected | Coordination pattern: `sequential-parallel`, `parallel`, `sequential` |
 | `--squads` | string | auto-selected | Override squad composition |
 | `--dry-run` | boolean | false | Show plan without executing |
 | `--timeout` | integer | 3600 | Maximum execution time in seconds |
 | `--verbose` | boolean | false | Show real-time agent communication |
+| `--max-agents` | integer | 10 | Maximum number of agents to deploy |
+| `--priority` | string | `normal` | Execution priority: `critical`, `normal`, `background` |
+| `--rollback` | boolean | true | Enable automatic rollback on failure |
 
-## Execution Flow
+The `--pattern` parameter is auto-detected by default based on problem analysis. Override is available for cases where the operator has domain knowledge that influences optimal coordination strategy. The `--squads` parameter accepts a comma-separated list of agent identifiers, replacing the automatic squad selection when the operator knows exactly which specialists are needed.
+
+## Implementation Architecture
+
+The coordination system uses a squad-based architecture with a central coordinator managing multiple agent teams.
+
+```
+Multi-Agent Coordinator
+    |
+    +-- Problem Analyzer
+    |       |-- Classify complexity
+    |       |-- Identify required domains
+    |       |-- Determine coordination pattern
+    |
+    +-- Agent Selector
+    |       |-- Alpha Squad (primary specialists)
+    |       |-- Bravo Squad (verification specialists)
+    |       |-- Audit Team (platform validators)
+    |
+    +-- Execution Manager
+    |       |-- Sequential execution engine
+    |       |-- Parallel execution engine
+    |       |-- Handoff coordinator
+    |       |-- MCP blackboard integration
+    |
+    +-- Result Aggregator
+            |-- Collect outputs
+            |-- Verify no conflicts
+            |-- Check for regressions
+            |-- Generate unified report
+```
+
+### Coordination Patterns
+
+| Pattern | Structure | Use Case | Time Savings |
+|---------|-----------|----------|-------------|
+| **Sequential + Parallel** | Alpha -> Bravo -> Audit (parallel) | Complex problems with dependencies | 30-50% |
+| **Pure Parallel** | All teams simultaneously | Independent verification | Maximum |
+| **Pure Sequential** | Step 1 -> Step 2 -> Step 3 | Strictly dependent operations | None (safety focus) |
+
+### Execution Flow
 
 ```
 PHASE 1: PROBLEM ANALYSIS (1-2 min)
@@ -151,7 +162,7 @@ PHASE 6: COMPREHENSIVE REPORT
     |-- Success metrics
 ```
 
-## MCP Blackboard Integration
+### MCP Blackboard Integration
 
 Agents communicate during coordination through the MCP blackboard, a shared state mechanism that enables real-time status updates and data handoffs:
 
@@ -170,7 +181,9 @@ PrismaticMcp.Blackboard.subscribe("alpha_status")
 PrismaticMcp.Blackboard.subscribe("bravo_status")
 ```
 
-## Real-World Example
+The blackboard operates as an ETS-backed key-value store with pub/sub capabilities. Each agent writes its status, intermediate results, and final outputs to designated blackboard keys. Other agents subscribe to relevant keys and receive real-time notifications when data changes. This decoupled communication pattern allows agents to operate independently while maintaining coordination awareness.
+
+## Examples
 
 ### Operation Type Inference Fix
 
@@ -190,7 +203,23 @@ PrismaticMcp.Blackboard.subscribe("bravo_status")
 
 **Results**: 7 issues fixed, 5 regression tests added, zero regressions, 100% success rate
 
-## Integration Points
+### Cross-Application Telemetry Implementation
+
+```bash
+/coordinate "Implement telemetry across all storage adapters" --verbose
+```
+
+This coordination assembled a three-agent Alpha Squad (one per storage adapter type), a Bravo Squad of test specialists, and an Audit Team that verified telemetry event consistency across all adapters. The sequential-parallel pattern ensured that the adapter implementations completed before verification began, while the three audit checks ran in parallel.
+
+### Security Audit Coordination
+
+```bash
+/coordinate "Comprehensive security audit for production deployment" --pattern sequential --priority critical
+```
+
+For security-critical operations, the pure sequential pattern ensures that each specialist builds upon the findings of predecessors. The authentication auditor runs first, followed by the authorization reviewer, then the data exposure scanner, and finally the penetration tester. Each specialist receives the accumulated findings from all previous specialists.
+
+## Integration with Platform
 
 | Component | Relationship | Details |
 |-----------|-------------|---------|
@@ -200,30 +229,35 @@ PrismaticMcp.Blackboard.subscribe("bravo_status")
 | [Telemetry](@/glossary/telemetry.md) | Execution [metrics](@/glossary/metrics.md) | Coordination event tracking |
 | MCP Blackboard | Inter-agent communication | Real-time status and data sharing |
 | Session Context | Result persistence | Reports saved to `.claude/reports/` |
+| [Trinity Gate](@/glossary/trinity-gate.md) | Result validation | Coordinated outputs pass Trinity verification |
+| [/analyze](@/commands/analyze.md) | Pre-coordination analysis | Problem space mapping before agent selection |
 
-## Best Practices
+## Workflow Integration
 
-1. **Describe Problems Completely**: The problem description drives agent selection and pattern detection. Include all symptoms, error messages, and affected areas for optimal team composition.
+The /coordinate command serves as the escalation path when single-agent operations encounter problems that span multiple domains. The typical workflow progression is: attempt resolution with a single specialist agent, if the problem spans multiple domains or requires verification from independent perspectives, escalate to `/coordinate` for multi-agent resolution.
 
-2. **Review Team Composition**: Before approving execution, verify that the selected squads include all necessary domain expertise. Override squad selection if needed with `--squads`.
+Within the broader platform workflow, coordination integrates at several points:
 
-3. **Use Dry Run for Complex Operations**: For operations affecting many files or critical systems, use `--dry-run` to review the execution plan before committing.
+1. **Bug Fix Escalation**: When [/fix](@/commands/fix.md) encounters a multi-domain bug, it recommends escalation to `/coordinate` with a pre-analyzed problem description.
+2. **Architecture Migration**: Complex refactoring operations that touch multiple applications are naturally suited to coordinated execution, with specialists for each affected domain.
+3. **Quality Campaigns**: Platform-wide quality improvement campaigns use `/coordinate` to parallelize domain-specific quality evolution across independent applications.
+4. **Release Validation**: Pre-release validation coordinates multiple verification specialists to audit different aspects of the release simultaneously.
 
-4. **Monitor via Verbose Mode**: For long-running coordinations, use `--verbose` to see real-time agent communication and progress tracking.
+## NABLA Compliance
 
-5. **Prefer Sequential-Parallel Pattern**: Unless you have confirmed independence between all tasks, use the default sequential-parallel pattern to maintain safety.
+All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-6. **Review Audit Team Results**: The Audit Team provides independent verification. If their results conflict with Alpha or Bravo findings, investigate the discrepancy rather than dismissing it.
+- **NO MERCY**: All agents must complete successfully, all quality gates must pass, and zero regressions are tolerated. Partial success is treated as failure. The coordination engine does not accept "good enough" results from any squad.
+- **NO DOUBTS**: Full investigation by multiple independent agents before conclusions. The multi-squad approach ensures that no single perspective dominates decision-making. Contradictions between squad findings trigger additional investigation rather than being silently resolved.
 
-## Error Handling
+NABLA axiom compliance in coordination operations:
 
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| `SQUAD_SELECTION_FAILED` | No suitable specialists found | Provide more specific problem description |
-| `HANDOFF_TIMEOUT` | Alpha Squad exceeded time limit | Check Alpha progress, increase timeout |
-| `CONFLICT_DETECTED` | Agent outputs conflict with each other | Manual review and resolution required |
-| `REGRESSION_FOUND` | Audit Team detected regression | Rollback changes, investigate cause |
-| `BLACKBOARD_ERROR` | MCP communication failure | Restart coordination with fresh blackboard |
+| Axiom | Enforcement |
+|-------|-------------|
+| **Signal Plurality** | Multiple independent agents provide diverse analytical signals |
+| **Contradiction Preservation** | Inter-agent conflicts preserved for human resolution |
+| **Source Independence** | Squads operate independently before result aggregation |
+| **Provenance Mandatory** | Each agent's contribution timestamped and attributed |
 
 ## Performance
 
@@ -234,13 +268,10 @@ PrismaticMcp.Blackboard.subscribe("bravo_status")
 | Coordination Execution | 10-60 minutes | Problem-dependent |
 | Parallelization Savings | 30-50% | Compared to pure sequential |
 | Result Aggregation | 1-3 minutes | Cross-validation overhead |
+| Blackboard Latency | < 5ms | ETS-backed read/write |
+| Total Overhead | < 5 minutes | Coordination infrastructure cost |
 
-## Doctrine Compliance
-
-All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
-
-- **NO MERCY**: All agents must complete successfully, all quality gates must pass, and zero regressions are tolerated. Partial success is treated as failure.
-- **NO DOUBTS**: Full investigation by multiple independent agents before conclusions. The multi-squad approach ensures that no single perspective dominates decision-making.
+The coordination overhead (problem analysis + agent selection + result aggregation) typically adds 3-5 minutes to the total execution time. This overhead is compensated by the parallelization savings, which average 30-50% for problems with independent verification phases.
 
 ## Related Commands
 
@@ -250,3 +281,5 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/analyze](@/commands/analyze.md) - System architecture analysis with dependency mapping
 - [/code](@/commands/code.md) - Core coding implementation and feature development
 - [/debug-investigation](@/commands/debug-investigation.md) - Comprehensive debugging investigation
+- [/fix](@/commands/fix.md) - Bug fix implementation with mandatory [regression tests](@/capabilities/regression-tests.md)
+- [/archer-supreme](@/commands/archer-supreme.md) - Supreme strategic coordination with multi-domain analysis

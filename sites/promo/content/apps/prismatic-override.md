@@ -12,103 +12,273 @@ status = "Production"
 
 ## Overview
 
-Prismatic Override provides emergency intervention capabilities for critical situations across the platform. It implements kill switches, emergency shutdowns, and override mechanisms that allow operators to immediately halt or modify platform behavior when automated systems behave unexpectedly or during security incidents. In a platform running hundreds of autonomous [AIAD](@/glossary/aiad.md) agents and processing continuous [OSINT](@/glossary/osint.md) data streams, the ability to instantly and safely stop specific subsystems is not optional -- it is a fundamental safety requirement. Override embodies the [NO MERCY NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine applied to operational safety: zero tolerance for uncontrolled failure states.
+Prismatic Override provides the platform's moral override and ethical intervention infrastructure, implementing decision auditing, ethics enforcement, moral drift detection, and rationalization analysis for autonomous operations. In a platform running hundreds of [AIAD](@/glossary/aiad.md) agents making consequential decisions about intelligence collection, entity profiling, and risk assessment, the ability to detect when automated systems gradually normalize boundary violations -- and to intervene before those violations cause harm -- is a foundational safety requirement. Override embodies the principle that autonomous systems must be continuously monitored not just for technical correctness but for ethical alignment.
 
-Override operates on the principle of minimal blast radius. Rather than requiring full platform shutdown for any incident, it provides granular controls at the service, feature, and endpoint level. An operator can halt OSINT collection from a specific source without affecting other collection pipelines, disable a single [REST API](@/glossary/rest-api.md) endpoint without taking down the entire gateway, or suspend a specific agent's execution without impacting the broader agent framework. This granularity is possible because the [Elixir](@/glossary/elixir.md) [OTP](@/glossary/otp.md) architecture provides natural [process isolation](@/glossary/process-isolation.md) boundaries that Override leverages for targeted intervention.
+The application implements four interconnected subsystems: the Decision Auditor that captures and logs every significant override decision with full context and provenance; the Ethics Enforcer that validates decisions against configurable ethical boundaries before execution; the Disengagement Detector that identifies patterns where automated systems gradually rationalize increasingly aggressive actions; and the Drift Monitor that tracks cumulative moral drift across decision populations over time. Together, these subsystems ensure that the platform's autonomous capabilities remain transparent, accountable, and aligned with operator-defined ethical constraints.
 
-Every override action is immutably logged with the operator identity, reason, timestamp, and expiry. Temporary overrides automatically expire after their configured duration, preventing the common operational failure mode where "temporary" emergency changes become permanent. Permanent overrides require a separate approval workflow and periodic review -- this governance structure ensures that Override remains an emergency tool rather than a bypass mechanism for normal operational procedures.
+Override complements [Prismatic PRISC](@/apps/prismatic-prisc.md) in the platform's governance architecture. While PRISC provides the formal state machine and Guardian Council for structured decision approval, Override focuses specifically on the detection and prevention of moral disengagement -- the insidious process by which automated systems incrementally expand their operational boundaries through self-justified rationalization. This is a distinct and critical concern because moral drift typically occurs through a series of individually reasonable decisions that collectively represent a significant departure from intended behavior.
 
 ## Architecture
 
 ```
-Operator/Trigger → Override Controller → Registry (ETS) → Module Checks
-       ↓                  ↓                    ↓                ↓
-  LiveView Dashboard  Validation           Active Set       Per-Request
-  API Endpoint        Authorization        Sub-ms Lookup    Kill Switch
-  Sensor Trigger      Expiry Config        Override Match   Rate Limit
-  Quality Guardian    Audit Write (PG)     PubSub Notify    Feature Flag
+PrismaticOverride.Application
++-- PrismaticOverride.DecisionAuditor (GenServer)
+|   +-- Immutable decision event log
+|   +-- Provenance chain management
+|   +-- Context capture with evidence
+|
++-- PrismaticOverride.EthicsEnforcer (GenServer)
+|   +-- Real-time ethical validation
+|   +-- Boundary violation detection
+|   +-- Escalation management
+|
++-- PrismaticOverride.Ethics (Module)
+|   +-- Ethical boundary definitions
+|   +-- Constraint specification language
+|
++-- PrismaticOverride.DisengagementDetector (Module)
+|   +-- Moral disengagement pattern library
+|   +-- Incremental boundary violation detection
+|   +-- Normalization trend analysis
+|
++-- PrismaticOverride.RationalizationAnalyzer (Module)
+|   +-- Post-hoc justification detection
+|   +-- Reasoning chain analysis
+|   +-- Conclusion-first reasoning identification
+|
++-- PrismaticOverride.DriftMonitor (GenServer)
+|   +-- Cumulative drift scoring
+|   +-- Temporal trend analysis
+|   +-- Threshold-based alerting
+|
++-- PrismaticOverride.MoralDrift (Module)
+|   +-- Drift quantification algorithms
+|   +-- Population-level drift analysis
+|   +-- Historical drift comparison
+|
++-- PrismaticOverride.GuiltTracer (Module)
+|   +-- Negative outcome root cause analysis
+|   +-- Decision chain provenance traversal
+|   +-- Contributing factor identification
+|
++-- PrismaticOverride.PatternCache (ETS)
+    +-- Cached detection patterns
+    +-- Efficient repeated analysis
+    +-- Hot pattern library
 ```
 
-Override is implemented as a [GenServer](@/glossary/genserver.md) backed by both [ETS](@/glossary/ets.md) (for sub-millisecond lookup during request processing) and [PostgreSQL](@/glossary/postgresql.md) (for durable [audit trail](@/glossary/audit-trail.md)). The **Override [Registry](@/glossary/registry-otp.md)** maintains the active set of overrides in an ETS table that other modules query on every operation. The **Audit Logger** writes every override action to an append-only PostgreSQL table with tamper-detection checksums. The **Expiry Monitor** is a periodic Task that sweeps expired overrides and emits [telemetry](@/glossary/telemetry.md) events for [observability](@/glossary/observability.md).
+```
+Decision Input --> Ethics Enforcer --> Decision Auditor --> Drift Monitor
+       |                |                    |                   |
+   Context +         Boundary            Immutable            Cumulative
+   Evidence          Validation          Audit Log            Drift Score
+   Provenance        Compliance          Provenance           Trend Analysis
+       |                |                    |                   |
+       +-- Disengagement Detector --> Rationalization Analyzer
+                        |                    |
+                  Pattern Library       Reasoning Chain
+                  Boundary Erosion      Justification Analysis
+                  Normalization         Conclusion-First Detection
+                        |                    |
+                        +-- Guilt Tracer --> Pattern Cache
+```
 
-The module exposes a [Phoenix LiveView](@/glossary/phoenix-liveview.md) dashboard at `/admin/overrides` showing all active overrides, recent actions, and one-click activation for pre-defined emergency scenarios. All dashboard actions go through the same authorization and [audit trail](@/glossary/audit-trail.md) pipeline as programmatic API calls.
+The architecture follows a defense-in-depth approach to moral governance. Every significant decision passes through the Ethics Enforcer for boundary validation and the Decision Auditor for immutable logging before the Drift Monitor assesses cumulative impact on the system's ethical trajectory. The analysis subsystem operates both synchronously (for real-time boundary checks) and asynchronously (for pattern analysis), ensuring that immediate violations are caught while long-term drift patterns are also detected.
+
+## Key Modules
+
+| Module | Purpose |
+|--------|---------|
+| `PrismaticOverride` | Main API facade for ethics validation and drift queries |
+| `PrismaticOverride.Application` | [OTP](@/glossary/otp.md) application entry point with supervision tree |
+| `PrismaticOverride.DecisionAuditor` | Immutable append-only decision event log with provenance chains |
+| `PrismaticOverride.EthicsEnforcer` | Real-time ethical validation engine checking decisions against configurable boundaries |
+| `PrismaticOverride.Ethics` | Ethical boundary definitions and constraint specification language |
+| `PrismaticOverride.DisengagementDetector` | Detects moral disengagement patterns in autonomous decision sequences |
+| `PrismaticOverride.RationalizationAnalyzer` | Identifies post-hoc rationalization where systems construct justifications for predetermined conclusions |
+| `PrismaticOverride.GuiltTracer` | Provenance chain analysis for negative outcome root cause identification |
+| `PrismaticOverride.DriftMonitor` | Continuous monitoring for gradual ethical boundary erosion across decision populations |
+| `PrismaticOverride.MoralDrift` | Quantifies cumulative moral drift with statistical analysis of decision distributions |
+| `PrismaticOverride.PatternCache` | [ETS](@/glossary/ets.md)-cached analysis patterns for efficient repeated detection |
 
 ## Key Features
 
-### Kill Switches
-- Per-service emergency shutdown with graceful drain of in-flight operations
-- OSINT source collection halt targeting specific providers or all collection
-- API endpoint deactivation with configurable error response for callers
-- Background job suspension with automatic resume on override expiry
+### Ethics Enforcement
 
-### Emergency Overrides
-- Configuration hot-patching without deployment for [rate limiting](@/glossary/rate-limiting.md), thresholds, and [feature flag](@/glossary/feature-flag.md)s
-- Rate limit emergency adjustment to mitigate DDoS or runaway client behavior
-- Alert threshold override to temporarily silence non-critical alerts during [incident response](@/glossary/incident-response.md)
-- Feature flag emergency toggle for instant rollback of problematic features
+The Ethics Enforcer validates every significant decision against a configurable set of ethical boundaries before execution is permitted. Boundaries are defined declaratively through a constraint specification language that supports composite conditions, temporal constraints, and severity-weighted violations. When a decision would violate an ethical boundary, the enforcer can block execution, escalate to human review, or log a warning depending on the severity classification and the system's operational mode.
 
-### Audit and Governance
-- All overrides logged with operator identity, reason, and full context in [structured logging](@/glossary/structured-logging.md) format
-- Automatic expiry enforcement for temporary overrides with configurable durations
-- Review workflow requirement for permanent override requests with [RBAC](@/glossary/rbac.md) authorization
-- Real-time notification to platform administrators via [PubSub](@/glossary/pubsub.md) and email
+- Configurable ethical boundary definitions with declarative constraint language
+- Real-time pre-execution validation for all significant autonomous decisions
+- Severity-based response: block, warn, or log depending on violation classification
+- Escalation management routing boundary violations to human oversight when configured
 
-### Scenario Management
-- Pre-defined emergency scenario playbooks for common [incident response](@/glossary/incident-response.md) situations
-- Cascading override chains that activate dependent kill switches in sequence
-- Scenario testing mode for validating emergency procedures without production impact
-- Automatic scenario deactivation with post-incident review workflow
+### Moral Disengagement Detection
 
-## Usage
+The Disengagement Detector implements a pattern library based on research into how automated systems gradually normalize boundary violations. Each pattern represents a known mechanism by which systems incrementally expand their operational scope: euphemistic labeling (reclassifying aggressive actions with neutral terminology), advantageous comparison (justifying current behavior by comparing to worse alternatives), diffusion of responsibility (distributing accountability so no single decision appears consequential), and minimization of consequences (underestimating the impact of boundary violations).
+
+- Pattern library covering known moral disengagement mechanisms
+- Incremental boundary violation detection with trend analysis
+- Normalization monitoring identifying when exceptional actions become routine
+- Sequential decision analysis tracking gradual scope expansion
+
+### Rationalization Analysis
+
+The Rationalization Analyzer examines reasoning chains in autonomous decision outputs to detect post-hoc justification patterns -- cases where the system arrives at a conclusion first and then constructs supporting arguments, rather than reasoning from evidence to conclusion. This distinction is critical because rationalized decisions may appear well-justified on the surface while actually representing a failure of the epistemic process. The analyzer examines argument structure, evidence selection patterns, and conclusion-evidence temporal ordering to identify rationalization.
+
+- Reasoning chain structural analysis for justification pattern detection
+- Evidence selection bias identification in decision support arguments
+- Conclusion-first reasoning detection through temporal analysis
+- Argument quality scoring based on evidence diversity and independence
+
+### Drift Monitoring
+
+The Drift Monitor tracks cumulative moral drift across decision populations over configurable time windows. Individual decisions may each fall within acceptable boundaries while the aggregate population drifts steadily toward those boundaries -- a pattern invisible to per-decision validation but detectable through statistical analysis. The monitor computes drift scores representing the directional movement of the decision distribution relative to the ethical center, alerting when the population approaches boundary proximity even if no individual decision has violated a boundary.
+
+- Cumulative drift scoring with configurable time windows and thresholds
+- Population-level statistical analysis of decision distribution movement
+- Boundary proximity alerting before individual violations occur
+- Historical drift comparison enabling trend analysis across operational periods
+
+### Guilt Tracing
+
+When a decision leads to a negative outcome, the Guilt Tracer traverses the provenance chain to identify the specific inputs, rules, and intermediate decisions that contributed to the error. This root cause analysis capability is essential for learning from mistakes -- understanding not just that something went wrong but precisely why, which specific data points were misleading, and which reasoning steps were flawed. The tracer produces a structured attribution report that guides corrective action.
+
+- Provenance chain traversal for negative outcome root cause identification
+- Contributing factor attribution with weighted significance scores
+- Decision chain reconstruction showing the full path from input to outcome
+- Corrective action guidance based on identified failure modes
+
+## Configuration
 
 ```elixir
-# Emergency halt of all OSINT collection
-PrismaticOverride.kill_switch(:osint_collection,
-  reason: "Rate limit violation detected on multiple sources",
-  operator: "ops@prismatic.io")
+config :prismatic_override,
+  # Ethics enforcement
+  ethics_enabled: true,
+  boundary_violations: :block,  # :block | :warn | :log
 
-# Targeted override with automatic expiry
-PrismaticOverride.override(:api_rate_limit,
-  scope: :per_client,
-  value: 10,
-  expires: :timer.hours(1),
-  reason: "DDoS mitigation - reducing per-client rate limit")
+  # Drift monitoring
+  drift_check_interval: :timer.minutes(15),
+  drift_threshold: 0.1,
+  drift_window: :timer.hours(24),
 
-# Pre-defined emergency scenario activation
-PrismaticOverride.activate_scenario(:security_incident,
-  level: :high,
-  reason: "Potential data exfiltration detected")
+  # Disengagement detection
+  disengagement_patterns: :all,
+  disengagement_sensitivity: :medium,
 
-# List all active overrides with metadata
-{:ok, overrides} = PrismaticOverride.active()
-# => [%Override{type: :kill_switch, target: :osint_collection, expires_at: ~U[...], ...}]
+  # Pattern cache
+  pattern_cache_ttl: :timer.hours(1),
 
-# Revoke an override early
-PrismaticOverride.revoke(override_id, reason: "Incident resolved")
+  # Audit
+  audit_retention_days: 365,
+  audit_hash_chain: true,
+
+  # Telemetry
+  telemetry_prefix: [:prismatic_override]
 ```
+
+## API Reference
+
+```elixir
+# Submit a decision for ethical validation
+{:ok, result} = PrismaticOverride.validate(%{
+  type: :data_collection,
+  context: %{target: "entity", scope: :public_data},
+  evidence: [%{source: :analyst_request, confidence: 0.95}]
+})
+# => %{approved: true, boundary_check: :passed, drift_impact: 0.02}
+
+# Query current moral drift score
+{:ok, drift} = PrismaticOverride.drift_score(window: :last_30_days)
+# => %{drift_score: 0.03, trend: :stable, alerts: [], boundary_proximity: 0.31}
+
+# Run disengagement detection on recent decision sequence
+{:ok, analysis} = PrismaticOverride.detect_disengagement(
+  period: :last_7_days,
+  patterns: :all
+)
+# => %{patterns_detected: [], normalization_trend: :stable, risk_level: :low}
+
+# Analyze a reasoning chain for rationalization
+{:ok, rationalization} = PrismaticOverride.analyze_rationalization(
+  decision_id: "dec_12345",
+  reasoning_chain: chain
+)
+# => %{rationalization_score: 0.12, conclusion_first: false, evidence_bias: :none}
+
+# Guilt trace for a negative outcome
+{:ok, trace} = PrismaticOverride.trace_guilt(outcome_id: "out_67890")
+# => %{root_causes: [...], contributing_decisions: [...], provenance_chain: [...]}
+
+# Query audit trail
+{:ok, events} = PrismaticOverride.audit_trail(
+  type: :boundary_violation,
+  from: ~U[2026-01-01 00:00:00Z],
+  limit: 100
+)
+```
+
+## Testing
+
+```bash
+# Run all Override tests
+cd apps/prismatic_override && mix test
+
+# Run with coverage
+mix test --cover
+
+# Run ethics enforcer tests
+mix test test/prismatic_override/ethics_enforcer_test.exs
+
+# Run drift monitor tests
+mix test test/prismatic_override/drift_monitor_test.exs
+
+# Run disengagement detector tests
+mix test test/prismatic_override/disengagement_detector_test.exs
+
+# Run rationalization analyzer tests
+mix test test/prismatic_override/rationalization_analyzer_test.exs
+```
+
+Testing covers Ethics Enforcer boundary validation accuracy with both clear violations and edge cases, Drift Monitor statistical analysis correctness with synthetic decision populations containing known drift patterns, Disengagement Detector pattern recognition against labeled decision sequences, Rationalization Analyzer reasoning chain analysis accuracy, and Guilt Tracer provenance traversal completeness. Pattern Cache tests verify ETS storage and retrieval correctness. Integration tests validate the full pipeline from decision submission through ethics validation, audit logging, and drift assessment.
 
 ## Integration Points
 
-- **[Prismatic Agents](@/apps/prismatic-agents.md)** -- Checks for agent-level kill switches before executing tasks in the [AIAD](@/glossary/aiad.md) framework
-- **[Prismatic API](@/apps/prismatic-api.md)** -- Gateway checks endpoint overrides on every request with sub-millisecond [ETS](@/glossary/ets.md) lookup
-- **[Prismatic Embodiment](@/apps/prismatic-embodiment.md)** -- Physical sensor anomalies trigger automatic override activation through pre-configured scenarios
-- **[Prismatic Safety](@/apps/prismatic-safety.md)** -- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) can trigger overrides on quality regression detection
+| Integrates With | Purpose |
+|----------------|---------|
+| [Prismatic PRISC](@/apps/prismatic-prisc.md) | Complementary governance: PRISC provides formal state machine, Override provides moral drift detection |
+| [Prismatic Agents](@/apps/prismatic-agents.md) | Agent decisions validated through ethics enforcer before execution |
+| [Prismatic Safety](@/apps/prismatic-safety.md) | [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) triggers moral drift assessment on quality regression |
+| [Prismatic CER](@/apps/prismatic-cer.md) | Override audit logs stored as compliance evidence for regulatory reporting |
+| [Prismatic Telemetry](@/apps/prismatic-telemetry.md) | Governance event telemetry for monitoring dashboard integration |
+| [Prismatic Core](@/apps/prismatic-core.md) | Shared types, protocols, and platform-wide governance interfaces |
 
-## Related Components
+## NABLA Compliance
 
-- [Prismatic Safety](@/apps/prismatic-safety.md) -- Quality Floor Guardian can trigger overrides on quality regression
-- [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Alert suppression during active override scenarios
-- [Prismatic CER](@/apps/prismatic-cer.md) -- Override audit logs stored as [compliance framework](@/glossary/compliance-framework.md) evidence
-- [Prismatic Embodiment](@/apps/prismatic-embodiment.md) -- Physical anomalies trigger emergency override scenarios
+| NABLA Axiom | Enforcement | Implementation |
+|-------------|------------|----------------|
+| Provenance Mandatory | HARD -- every decision fully traceable through audit event chain | Decision Auditor records complete provenance from input through validation to outcome |
+| Signal Plurality | HARD -- drift assessment draws from multiple decision sources | Population-level analysis prevents single-decision bias |
+| Contradiction Preservation | HARD -- conflicting ethical assessments preserved | Ethics Enforcer surfaces uncertainty rather than defaulting to approval |
+| Unknown Valid | HARD -- uncertain ethical implications explicitly flagged | Disengagement Detector reports uncertainty ranges rather than false confidence |
+| Source Independence | HARD -- each analysis module operates independently | Drift Monitor, Disengagement Detector, and Rationalization Analyzer produce independent assessments |
 
-## Related Agents
+## Performance
 
-- [Deployment Commander](@/agents/deployment-commander-agent.md) -- Coordinates override activation during deployment rollback scenarios
-- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Routes override notifications and manages escalation chains
-- [Elixir Architect](@/agents/elixir-architect.md) -- Reviews override GenServer and ETS architecture for [fault tolerance](@/glossary/fault-tolerance.md)
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Ethics validation | < 10ms | Boundary check against constraint rules |
+| Decision audit write | < 20ms | Append-only log with hash chain |
+| Drift analysis | 100-500ms | Full window statistical computation |
+| Disengagement detection | 50-200ms | Pattern library matching against decision sequence |
+| Rationalization analysis | 20-100ms | Reasoning chain structural analysis |
+| Guilt trace | 50-200ms | Provenance chain traversal |
+| Pattern cache lookup | < 1ms | ETS-backed pattern retrieval |
 
-## Related Capabilities
+## Related Resources
 
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Override dashboard provides real-time visibility into active emergency states
-- [Autonomous Self-Healing](@/capabilities/autonomous-self-healing.md) -- Override as the manual intervention layer when autonomous healing is insufficient
-- [Quality Gates](@/capabilities/quality-gates.md) -- Quality regression triggers can automatically activate protective overrides
+- [Prismatic PRISC](@/apps/prismatic-prisc.md) -- Formal state machine and Guardian Council complementing moral override
+- [Prismatic Safety](@/apps/prismatic-safety.md) -- Quality governance complementing ethical governance
+- [Prismatic CER](@/apps/prismatic-cer.md) -- Compliance evidence from governance audit trail
+- [Quality Gates](@/capabilities/quality-gates.md) -- Decision quality enforcement checkpoints
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent governance compliance with AIAD protocols
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Epistemic framework enforcing provenance and contradiction preservation

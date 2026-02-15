@@ -19,11 +19,78 @@ This command operates under the **L2+** authority level and is executed by the `
 
 The scanning process is the discovery phase of the mycelial lifecycle. Before patterns can be propagated (via [/mycelialize](@/commands/mycelialize.md)), evolved (via [/mycelialize-living](@/commands/mycelialize-living.md)), or verified (via [/mycelialize-formal](@/commands/mycelialize-formal.md)), they must first be identified and catalogued. `/scan-mycelium` serves this critical role, feeding the mycelial network with fresh pattern discoveries.
 
-## Architecture
+The biological metaphor behind the mycelial network is deliberate: just as fungal mycelium networks discover and transport nutrients through soil ecosystems, the platform's mycelial scanning discovers valuable patterns and routes them to the systems that can propagate and apply them. The scanner is the sensory apparatus of this network -- constantly probing the codebase for new patterns, changed patterns, and degraded patterns that require attention.
+
+## Syntax and Usage
+
+```bash
+/scan-mycelium [options]
+```
+
+The command supports multiple scan modes, focus areas, and output formats.
+
+```bash
+# Full scan across code and documentation
+/scan-mycelium
+
+# Scan code patterns only
+/scan-mycelium --mode code
+
+# Scan documentation patterns only
+/scan-mycelium --mode docs
+
+# Scan for anti-patterns specifically
+/scan-mycelium --focus anti-patterns
+
+# Scan specific application
+/scan-mycelium --app prismatic_web
+
+# Scan with verbose pattern details
+/scan-mycelium --verbose
+
+# Output as JSON for pipeline integration
+/scan-mycelium --format json
+
+# Scan recently changed files only
+/scan-mycelium --since 7d
+
+# Export discovered patterns
+/scan-mycelium --export ./patterns/
+
+# Dry run showing scan plan
+/scan-mycelium --dry-run
+
+# Find patterns suitable for propagation
+/scan-mycelium --propagation-candidates --export ./candidates/
+
+# Full documentation consistency scan
+/scan-mycelium --mode docs --cross-reference --verbose
+```
+
+## Parameters and Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--mode` | enum | `all` | Scan mode: `code`, `docs`, `cross`, `all` |
+| `--focus` | enum | `all` | Focus area: `patterns`, `anti-patterns`, `improvements`, `consistency`, `all` |
+| `--app` | string | all | Specific application to scan |
+| `--since` | duration | all | Scan only files modified within period |
+| `--format` | enum | `text` | Output format: `text`, `json`, `markdown` |
+| `--verbose` | flag | false | Detailed pattern descriptions and examples |
+| `--export` | path | none | Export patterns to directory |
+| `--dry-run` | flag | false | Show scan plan without executing |
+| `--min-confidence` | float | 0.5 | Minimum confidence for reported patterns |
+| `--max-results` | integer | 100 | Maximum patterns to report |
+| `--cross-reference` | flag | false | Enable code-documentation cross-referencing |
+| `--propagation-candidates` | flag | false | Filter to patterns suitable for propagation |
+| `--parallel` | integer | 4 | Number of parallel scan workers |
+| `--custom-patterns` | path | none | Load custom pattern definitions from file |
+| `--incremental` | flag | false | Scan only changes since last scan |
+| `--trend-analysis` | flag | false | Analyze pattern frequency trends over time |
+
+## Implementation Architecture
 
 The scanner operates as a multi-pass analysis system that examines code and documentation through different analytical lenses.
-
-### Scanner Architecture
 
 ```
              /scan-mycelium
@@ -63,104 +130,61 @@ The scanner operates as a multi-pass analysis system that examines code and docu
 | **Doc Parse** | Markdown/documentation | Structure and content pattern analysis | 2,000 files/sec |
 | **Cross-Reference** | Code + documentation pairs | Consistency and coverage analysis | 500 pairs/sec |
 
-## Usage
-
-```bash
-# Full scan across code and documentation
-/scan-mycelium
-
-# Scan code patterns only
-/scan-mycelium --mode code
-
-# Scan documentation patterns only
-/scan-mycelium --mode docs
-
-# Scan for anti-patterns specifically
-/scan-mycelium --focus anti-patterns
-
-# Scan specific application
-/scan-mycelium --app prismatic_web
-
-# Scan with verbose pattern details
-/scan-mycelium --verbose
-
-# Output as JSON for pipeline integration
-/scan-mycelium --format json
-
-# Scan recently changed files only
-/scan-mycelium --since 7d
-
-# Export discovered patterns
-/scan-mycelium --export ./patterns/
-
-# Dry run showing scan plan
-/scan-mycelium --dry-run
-```
-
-### Practical Examples
-
-```bash
-# Discover improvement patterns in quality-related code
-/scan-mycelium --app prismatic_safety --focus improvements --verbose
-
-# Find anti-patterns introduced in the last week
-/scan-mycelium --since 7d --focus anti-patterns --format json
-
-# Full documentation consistency scan
-/scan-mycelium --mode docs --cross-reference --verbose
-
-# Scan for patterns suitable for mycelial propagation
-/scan-mycelium --propagation-candidates --export ./candidates/
-```
-
-## Options
-
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `--mode` | `enum` | `all` | Scan mode: `code`, `docs`, `cross`, `all` |
-| `--focus` | `enum` | `all` | Focus area: `patterns`, `anti-patterns`, `improvements`, `consistency`, `all` |
-| `--app` | `string` | all | Specific application to scan |
-| `--since` | `duration` | all | Scan only files modified within period |
-| `--format` | `enum` | `text` | Output format: `text`, `json`, `markdown` |
-| `--verbose` | `flag` | false | Detailed pattern descriptions and examples |
-| `--export` | `path` | none | Export patterns to directory |
-| `--dry-run` | `flag` | false | Show scan plan without executing |
-| `--min-confidence` | `float` | 0.5 | Minimum confidence for reported patterns |
-| `--max-results` | `integer` | 100 | Maximum patterns to report |
-| `--cross-reference` | `flag` | false | Enable code-documentation cross-referencing |
-| `--propagation-candidates` | `flag` | false | Filter to patterns suitable for propagation |
-| `--parallel` | `integer` | 4 | Number of parallel scan workers |
-
-## Execution Flow
-
-### Phase 1: File Discovery
-
-The scanner enumerates target files using the Git tree index for performance. Files are categorized by type (Elixir source, test, documentation, configuration) and queued for appropriate scan modes.
-
-### Phase 2: Code Pattern Scanning
-
-Elixir source files are parsed into ASTs and analyzed for structural patterns. The scanner maintains a library of known patterns (both positive and anti-patterns) and uses fuzzy matching to identify variants. Novel structures that appear frequently across the codebase are flagged as potential new patterns.
-
-### Phase 3: Documentation Pattern Scanning
-
-Documentation files are parsed for structural patterns: heading hierarchies, cross-reference density, content coverage, and terminology consistency. Documentation that diverges from platform conventions is flagged for review.
-
-### Phase 4: Cross-Reference Analysis
-
-When enabled, the scanner correlates code modules with their documentation. Missing documentation for public modules, outdated documentation that does not match current code, and undocumented public functions are all identified.
-
-### Phase 5: Pattern Classification
+### Pattern Classification
 
 Discovered patterns are classified into three categories:
-- **Known Patterns** -- Match existing entries in the pattern library (with confidence scores)
-- **Novel Patterns** -- New structures appearing frequently enough to warrant cataloguing
-- **Anti-Patterns** -- Structures matching known problematic patterns
 
-### Phase 6: Registry Update
+- **Known Patterns**: Match existing entries in the pattern library with confidence scores. These patterns confirm that established architectural decisions are being followed (or violated, in the case of anti-patterns).
+- **Novel Patterns**: New structures appearing frequently enough to warrant cataloguing. These represent emerging conventions that may deserve formalization in the pattern library.
+- **Anti-Patterns**: Structures matching known problematic patterns. These are flagged for remediation through [/quality-evolve](@/commands/quality-evolve.md) or manual intervention.
 
-Classified patterns are submitted to the mycelial network registry. Known patterns have their occurrence counts updated. Novel patterns are queued for human review. Anti-patterns are flagged for remediation through [/quality-evolve](@/commands/quality-evolve.md).
+### Execution Phases
 
-## Integration Points
+**Phase 1 -- File Discovery**: The scanner enumerates target files using the Git tree index for performance. Files are categorized by type (Elixir source, test, documentation, configuration) and queued for appropriate scan modes.
+
+**Phase 2 -- Code Pattern Scanning**: Elixir source files are parsed into ASTs and analyzed for structural patterns. The scanner maintains a library of known patterns (both positive and anti-patterns) and uses fuzzy matching to identify variants. Novel structures that appear frequently across the codebase are flagged as potential new patterns.
+
+**Phase 3 -- Documentation Pattern Scanning**: Documentation files are parsed for structural patterns: heading hierarchies, cross-reference density, content coverage, and terminology consistency. Documentation that diverges from platform conventions is flagged for review.
+
+**Phase 4 -- Cross-Reference Analysis**: When enabled, the scanner correlates code modules with their documentation. Missing documentation for public modules, outdated documentation that does not match current code, and undocumented public functions are all identified.
+
+**Phase 5 -- Pattern Classification**: Discovered patterns are classified against the pattern library. Confidence scores are assigned based on structural similarity, frequency, and context matching.
+
+**Phase 6 -- Registry Update**: Classified patterns are submitted to the mycelial network registry. Known patterns have their occurrence counts updated. Novel patterns are queued for human review. Anti-patterns are flagged for remediation.
+
+## Examples
+
+### Quality-Focused Anti-Pattern Scan
+
+```bash
+/scan-mycelium --focus anti-patterns --since 7d --format json
+# Discovers anti-patterns introduced in the last week:
+# - 3 instances of unsafe map access (map[:key] instead of Map.get)
+# - 2 instances of Process.sleep in production code
+# - 1 God module exceeding 500 lines
+```
+
+### Documentation Consistency Audit
+
+```bash
+/scan-mycelium --mode docs --cross-reference --verbose
+# Cross-references code modules with documentation:
+# - 12 public modules lack documentation
+# - 5 documentation files reference removed functions
+# - 3 documentation files have outdated code examples
+```
+
+### Propagation Candidate Discovery
+
+```bash
+/scan-mycelium --propagation-candidates --export ./candidates/
+# Identifies patterns suitable for mycelial propagation:
+# - GenServer health check pattern (found in 8 modules, missing from 15)
+# - Telemetry event pattern (found in 12 modules, missing from 23)
+# - Circuit breaker pattern (found in 3 modules, applicable to 7 more)
+```
+
+## Integration with Platform
 
 | Component | Integration Type | Description |
 |-----------|-----------------|-------------|
@@ -172,67 +196,53 @@ Classified patterns are submitted to the mycelial network registry. Known patter
 | [/chronic](@/commands/chronic.md) | Peer | Documentation hygiene scan results feed into mycelium |
 | [Git Trees](@/glossary/git-trees.md) | Infrastructure | Fast file enumeration |
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Scan metrics and pattern discovery rates |
+| [/pattern](@/commands/pattern.md) | Pattern library | Known patterns sourced from pattern library |
 
-## Best Practices
+## Workflow Integration
 
-### Regular Scanning
+The /scan-mycelium command participates in the platform's continuous improvement workflow:
 
-Schedule mycelium scans after major feature additions or refactoring campaigns. New code often introduces patterns (both good and bad) that the existing mycelial network has not seen.
+1. **Post-Feature Scanning**: After major feature additions, scanning discovers new patterns introduced by the feature. Positive patterns are candidates for propagation; anti-patterns are candidates for remediation.
 
-### Anti-Pattern Focus
+2. **Pre-Evolution Preparation**: Before [/quality-evolve](@/commands/quality-evolve.md) cycles, anti-pattern scanning provides a fresh list of targets. This ensures evolution efforts address real, current problems rather than stale data.
 
-Use `--focus anti-patterns` before quality evolution cycles to provide the evolution system with a fresh list of targets. This ensures evolution efforts are directed at real, current problems rather than stale data.
+3. **Documentation Maintenance**: Weekly cross-reference scans catch documentation drift before it accumulates. Code changes without corresponding documentation updates are a persistent quality issue that this scanning addresses systematically.
 
-### Cross-Reference Discipline
+4. **Pattern Library Growth**: Novel pattern discovery feeds the [/pattern](@/commands/pattern.md) library with new candidates. Patterns that appear consistently across the codebase may be formalized into the library after review.
 
-Enable `--cross-reference` periodically (weekly) to catch documentation drift. Code changes without corresponding documentation updates are a persistent quality issue in large codebases.
+5. **Quality Monitoring**: Trend analysis (`--trend-analysis`) tracks pattern frequency over time, revealing whether quality improvement efforts are having their intended effect.
 
-### Confidence Tuning
-
-The default confidence threshold of 0.5 provides a balance between discovery and noise. For production pattern library updates, increase to 0.8. For exploratory scanning of novel patterns, decrease to 0.3.
-
-## Error Handling
-
-| Error Code | Description | Resolution |
-|------------|-------------|------------|
-| `AST_PARSE_ERROR` | Cannot parse Elixir file AST | Check file for syntax errors |
-| `REGISTRY_FULL` | Pattern registry at capacity | Archive old patterns; increase capacity |
-| `SCAN_TIMEOUT` | Individual file scan exceeded timeout | Check file for unusual size or complexity |
-| `CROSS_REF_MISMATCH` | Code-documentation cross-reference inconsistency | Update documentation to match code |
-| `NO_PATTERNS_FOUND` | No patterns detected in scope | Expand scope or reduce confidence threshold |
-
-## Advanced Usage
-
-### Custom Pattern Definitions
-
-Add custom patterns to the scan library:
-
-```bash
-/scan-mycelium --custom-patterns ./my-patterns.yaml
-```
-
-### Incremental Scanning
-
-Scan only the delta since the last scan:
-
-```bash
-/scan-mycelium --incremental --since last-scan
-```
-
-### Pattern Trend Analysis
-
-Track pattern frequency over time:
-
-```bash
-/scan-mycelium --trend-analysis --history 30d --format json
-```
-
-## Doctrine Compliance
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Anti-patterns are flagged without exception.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Patterns are reported with confidence scores and evidence locations.
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Anti-patterns are flagged without exception. No scan results are suppressed or minimized.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Patterns are reported with confidence scores and evidence locations. Every finding is traceable to specific files and line numbers.
+
+NABLA axiom compliance:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Signal Plurality** | Multiple scan modes (AST, regex, doc parse) provide independent signals |
+| **Provenance Mandatory** | Every pattern finding includes file path, line numbers, and scan mode |
+| **Unknown Valid** | Uncertain patterns reported with confidence scores, not suppressed |
+| **Time Decay** | Pattern freshness tracked; stale patterns flagged for re-verification |
+| **Contradiction Preservation** | Conflicting pattern classifications preserved for human resolution |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| AST scan | 1,000 files/sec | ~1,200 files/sec |
+| Regex scan | 5,000 files/sec | ~6,000 files/sec |
+| Doc parse | 2,000 files/sec | ~2,500 files/sec |
+| Cross-reference | 500 pairs/sec | ~600 pairs/sec |
+| Full platform scan | < 5min | ~2min |
+| Incremental scan (7d) | < 30s | ~10s |
+| Pattern classification | < 10s | ~3s |
+| Registry update | < 5s | ~1s |
+
+The scanner leverages Git Trees for file enumeration and parallel workers for concurrent scanning. The default parallelism of 4 workers balances throughput with system load. Incremental scanning (using `--since` or `--incremental`) dramatically reduces scan time by processing only recently changed files.
 
 ## Related Commands
 
@@ -243,3 +253,4 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/propagate-pattern](@/commands/propagate-pattern.md) - Propagate successful patterns across the ecosystem
 - [/quality-evolve](@/commands/quality-evolve.md) - Quality-focused evolution targeting specific quality domains
 - [/optimize](@/commands/optimize.md) - Performance optimization with measurement validation
+- [/pattern](@/commands/pattern.md) - AI pattern lookup and pattern library access

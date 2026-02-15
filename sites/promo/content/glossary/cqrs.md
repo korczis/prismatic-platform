@@ -208,7 +208,25 @@ CQRS adds complexity and should be applied selectively. The Prismatic Platform a
 | Audit requirements | Complete history and temporal queries | Current state only |
 | Storage diversity | Multiple backends beneficial | Single database adequate |
 
-## Related Terms
+## Best Practices
+
+**Apply Selectively**: CQRS adds complexity and should only be applied within bounded contexts where read/write patterns are heavily skewed (100:1 or more), query complexity justifies separate models, or independent scaling is required.
+
+**Use Event-Driven Synchronization**: Keep read models synchronized through events rather than polling. Broadway pipelines provide ordered, concurrent event processing for updating projections.
+
+**Accept Eventual Consistency**: Design user interfaces to handle brief staleness windows between write confirmation and read model update. Use read-your-writes consistency for critical user-facing mutations.
+
+**Make Projections Disposable**: Read model projections should be rebuildable from the event log or write model at any time. This enables schema changes, new projection types, and recovery from corruption without data loss.
+
+## Use Cases
+
+- **Security Dashboards**: Read-heavy dashboard views served from ETS caches while security assessments write through validated command paths to PostgreSQL
+- **Full-Text Search**: Meilisearch indices maintained as eventually consistent projections from the write model for fast relevance-ranked search
+- **Graph Analytics**: KuzuDB graph projections built from relational data for relationship traversal and path analysis queries
+- **Time-Series Analytics**: TimescaleDB continuous aggregates providing pre-computed trend data for historical analysis dashboards
+- **API Gateway**: Auto-introspecting REST API mapping GET requests to read models and POST requests to command paths
+
+## Related Concepts
 
 - [Event Sourcing](@/glossary/event-sourcing.md) -- Natural companion pattern providing the event log that feeds projections
 - [Domain-Driven Design](@/glossary/domain-driven-design.md) -- Strategic design approach that motivates CQRS boundaries

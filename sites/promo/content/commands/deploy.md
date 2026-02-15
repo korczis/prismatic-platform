@@ -19,9 +19,68 @@ The command implements a five-phase deployment protocol: pre-deployment validati
 
 This command operates under the **L3** authority level and is executed by the `deploy-specialist` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The deploy specialist agent coordinates with infrastructure agents for environment-specific operations while maintaining a consistent deployment protocol across all target environments.
 
-Deployment strategy selection is a key capability. The command supports three strategies: **rolling** (default -- instances replaced gradually with zero-downtime), **blue-green** (new version deployed alongside old, traffic switched atomically), and **canary** (new version receives a fraction of traffic for validation before full rollout). Strategy selection depends on the risk profile of the changes being deployed and the criticality of the target environment.
+Deployment strategy selection is a key capability. The command supports three strategies: **rolling** (default -- instances replaced gradually with zero-downtime), **blue-green** (new version deployed alongside old, traffic switched atomically), and **canary** (new version receives a fraction of traffic for validation before full rollout). Strategy selection depends on the risk profile of the changes being deployed and the criticality of the target environment. The choice of strategy represents a fundamental trade-off between deployment speed, risk mitigation, and resource utilization that the deploy specialist agent helps operators navigate.
 
-## Architecture
+## Syntax and Usage
+
+```bash
+/deploy <environment> [version] [strategy]
+```
+
+The command requires a target environment and optionally accepts a version identifier and deployment strategy. When version is omitted, the latest committed state is deployed. When strategy is omitted, rolling deployment is used as the safest default.
+
+### Standard Deployment
+
+```bash
+# Deploy latest to staging (most common)
+/deploy staging
+
+# Deploy specific version to staging
+/deploy staging v2.1.0
+
+# Deploy to production (redirects to /deploy-production for safety)
+/deploy production v2.1.0
+```
+
+### Strategy Selection
+
+```bash
+# Rolling deployment (default)
+/deploy staging v2.1.0 rolling
+
+# Blue-green deployment
+/deploy staging v2.1.0 blue-green
+
+# Canary deployment
+/deploy staging latest canary
+```
+
+### Monitoring and Rollback
+
+```bash
+# Check deployment status
+/deploy status
+
+# Rollback last deployment
+/deploy rollback staging
+
+# View deployment logs
+/deploy logs staging
+```
+
+## Parameters and Options
+
+| Parameter | Position | Required | Type | Default | Description |
+|-----------|----------|----------|------|---------|-------------|
+| **environment** | $1 | Yes | string | -- | Target environment: `staging`, `production` |
+| **version** | $2 | No | string | `latest` | Version to deploy (tag or "latest") |
+| **strategy** | $3 | No | string | `rolling` | Deployment strategy: `rolling`, `blue-green`, `canary` |
+| **--skip-migrations** | -- | No | boolean | `false` | Skip database migrations (use with caution) |
+| **--force** | -- | No | boolean | `false` | Override pre-deployment quality gate failures |
+| **--monitor-duration** | -- | No | string | `5m` | Post-deployment monitoring window |
+| **--health-retries** | -- | No | integer | `3` | Number of health check retry attempts |
+
+## Implementation Architecture
 
 ### Deployment Pipeline
 
@@ -74,130 +133,11 @@ PHASE 5: POST-DEPLOYMENT MONITORING (ongoing)
 | **Blue-Green** | Full parallel deployment, atomic switch | Database schema changes, major version updates | Medium |
 | **Canary** | Gradual traffic shift to new version | High-risk changes, new feature validation | Low-Medium |
 
-## Usage
-
-### Standard Deployment
-
-```bash
-# Deploy latest to staging (most common)
-/deploy staging
-
-# Deploy specific version to staging
-/deploy staging v2.1.0
-
-# Deploy to production (redirects to /deploy-production for safety)
-/deploy production v2.1.0
-```
-
-### Strategy Selection
-
-```bash
-# Rolling deployment (default)
-/deploy staging v2.1.0 rolling
-
-# Blue-green deployment
-/deploy staging v2.1.0 blue-green
-
-# Canary deployment
-/deploy staging latest canary
-```
-
-### Monitoring and Rollback
-
-```bash
-# Check deployment status
-/deploy status
-
-# Rollback last deployment
-/deploy rollback staging
-
-# View deployment logs
-/deploy logs staging
-```
-
-## Options & Parameters
-
-| Parameter | Position | Required | Type | Default | Description |
-|-----------|----------|----------|------|---------|-------------|
-| **environment** | $1 | Yes | string | -- | Target environment: staging, production |
-| **version** | $2 | No | string | `latest` | Version to deploy (tag or "latest") |
-| **strategy** | $3 | No | string | `rolling` | Deployment strategy: rolling, blue-green, canary |
-
-## Execution Flow
-
-### Staging Deployment
-
-```
-/deploy staging
-    |
-    v
-PRE-FLIGHT (< 10s)
-    +-- Verify staging config exists (fly.staging.toml)
-    +-- Check Fly.io credentials
-    +-- Validate clean working directory
-    +-- Run quick quality gates
-    |
-    v
-BUILD & DEPLOY (30-120s)
-    +-- Build Docker image from Dockerfile
-    +-- Push to Fly.io registry
-    +-- Execute rolling deployment
-    +-- Monitor instance health
-    |
-    v
-VALIDATE (< 10s)
-    +-- GET /health -> expect 200
-    +-- Response time < 250ms
-    +-- No error responses
-    |
-    v
-REPORT
-    +-- Deployment success/failure
-    +-- Performance metrics
-    +-- Environment URL
-```
-
-### Quality Gate Integration
-
-```bash
-# Automatic pre-deployment quality validation
-mix compile --warnings-as-errors --force  # Zero warnings
-mix credo --strict                         # All style checks
-mix test                                   # All tests passing
-mix quality.gates --quick                  # Fast quality check
-```
-
-## Integration Points
-
-| Component | Relationship | Details |
-|-----------|-------------|---------|
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `deploy-specialist` agent | Agent coordinates deployment workflow |
-| [AIAD](@/glossary/aiad.md) Registry | Command specification | Operations category, L3 authority |
-| [Quality Gates](@/glossary/quality-gates.md) | Pre-deployment validation | Blocking gate -- deployment aborted on failure |
-| [Telemetry](@/glossary/telemetry.md) | Deployment [metrics](@/glossary/metrics.md) | Build time, deploy time, health check results |
-| [GitLab CI](@/glossary/gitlab-ci.md)/CD | Pipeline integration | CI/CD triggered deployments |
-| [Fly.io](@/glossary/fly-io.md) | Infrastructure provider | Application hosting platform |
-| Page Load Performance | Post-deployment check | All pages must load < 250ms |
-
-### CI/CD Pipeline
-
-```yaml
-# .gitlab-ci.yml
-deploy_staging:
-  stage: deploy
-  script:
-    - 'flyctl deploy --config fly.staging.toml'
-  environment:
-    name: staging
-    url: https://prismatic-staging.fly.dev
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-```
+The rolling strategy replaces instances one at a time, maintaining service availability throughout the deployment. At any point during the rollout, a mix of old and new versions serves traffic. This requires backward compatibility between versions. The blue-green strategy deploys the new version alongside the old, then switches all traffic atomically. This eliminates the mixed-version window but requires double the infrastructure resources during deployment. The canary strategy routes a small percentage of traffic (typically 5-10%) to the new version for a validation period before gradually increasing to 100%.
 
 ### Health Check Implementation
 
 ```elixir
-# Health endpoint implementation
 defmodule PrismaticWeb.HealthController do
   use PrismaticWeb, :controller
 
@@ -214,106 +154,113 @@ defmodule PrismaticWeb.HealthController do
 end
 ```
 
-## Best Practices
+## Examples
 
-1. **Always deploy to staging first** -- Use the staging environment to validate builds, migrations, and functionality before considering production deployment.
-
-2. **Use canary for risky changes** -- When deploying changes that modify critical paths (authentication, payment processing, data schemas), use the canary strategy to validate with a subset of traffic.
-
-3. **Verify health checks pass locally** -- Run `curl localhost:4000/health` locally before deploying to catch obvious issues early.
-
-4. **Review migration compatibility** -- Ensure database migrations are backward-compatible for rolling deployments. The old version must work with the new schema during the transition period.
-
-5. **Monitor post-deployment metrics** -- Watch response times, error rates, and resource usage for at least an hour after deployment.
-
-6. **Have rollback ready** -- Before every deployment, verify that the rollback procedure works. Test it on staging periodically.
-
-## Error Handling
-
-| Error | Cause | Resolution |
-|-------|-------|------------|
-| `BUILD_FAILED` | Docker build or mix release failure | Check build logs; fix compilation errors |
-| `DEPLOY_TIMEOUT` | Deployment exceeded time limit | Check instance health; review resource allocation |
-| `HEALTH_CHECK_FAILED` | Post-deploy health endpoint failure | Trigger rollback; investigate application logs |
-| `MIGRATION_FAILED` | Database migration error | Rollback migration; fix schema issue; retry |
-| `QUALITY_GATES_BLOCKED` | Pre-deployment quality check failure | Fix quality violations before retrying |
-| `FLY_AUTH_ERROR` | Fly.io authentication failure | Refresh credentials with `fly auth login` |
-
-### Rollback Procedure
+### Staging Deployment with Quality Gates
 
 ```bash
-# Automatic rollback on health check failure
-# (configured in deployment coordinator)
+/deploy staging
+```
 
-# Manual rollback
+This is the most common deployment operation. The command validates the working directory is clean, runs quick quality gates, builds a Docker image, deploys via Fly.io rolling strategy, and validates health within 30 seconds of deployment completion.
+
+### Blue-Green Deployment for Schema Changes
+
+```bash
+/deploy staging v2.1.0 blue-green
+```
+
+When database migrations change column types or add NOT NULL constraints, blue-green deployment ensures that the old version never serves traffic against the new schema. The atomic traffic switch happens only after the new version passes all health checks.
+
+### Emergency Rollback
+
+```bash
 /deploy rollback staging
-
-# Fly.io direct rollback
-fly releases --app prismatic-staging
-fly deploy --image <previous-image> --app prismatic-staging
 ```
 
-## Advanced Usage
+Triggers an immediate rollback to the previously deployed version. The rollback procedure restores the previous Docker image and, if database migrations were executed, runs the corresponding down migrations to restore the previous schema state.
 
-### Custom Deployment Scripts
+## Integration with Platform
+
+| Component | Relationship | Details |
+|-----------|-------------|---------|
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `deploy-specialist` agent | Agent coordinates deployment workflow |
+| [AIAD](@/glossary/aiad.md) Registry | Command specification | Operations category, L3 authority |
+| [Quality Gates](@/glossary/quality-gates.md) | Pre-deployment validation | Blocking gate -- deployment aborted on failure |
+| [Telemetry](@/glossary/telemetry.md) | Deployment [metrics](@/glossary/metrics.md) | Build time, deploy time, health check results |
+| [GitLab CI](@/glossary/gitlab-ci.md)/CD | Pipeline integration | CI/CD triggered deployments |
+| [Fly.io](@/glossary/fly-io.md) | Infrastructure provider | Application hosting platform |
+| Page Load Performance | Post-deployment check | All pages must load < 250ms |
+| [/deploy-production](@/commands/deploy-production.md) | Specialized variant | Production-specific safety gates |
+| [/deploy-unified](@/commands/deploy-unified.md) | Unified interface | Multi-environment management |
+
+### CI/CD Pipeline Integration
+
+```yaml
+# .gitlab-ci.yml
+deploy_staging:
+  stage: deploy
+  script:
+    - 'flyctl deploy --config fly.staging.toml'
+  environment:
+    name: staging
+    url: https://prismatic-staging.fly.dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+```
+
+## Workflow Integration
+
+The /deploy command occupies a central position in the platform's release workflow. The typical deployment progression follows a strict staging-first policy:
+
+1. **Development Completion**: Code changes pass local quality gates (`mix compile --warnings-as-errors`, `mix test`, `mix credo --strict`).
+2. **Staging Deployment**: `/deploy staging` validates the build in a production-like environment.
+3. **Staging Validation**: Manual or automated testing against the staging environment confirms expected behavior.
+4. **Production Deployment**: After staging validation, [/deploy-production](@/commands/deploy-production.md) handles the production deployment with enhanced safety gates.
+5. **Post-Deployment Monitoring**: Both staging and production deployments trigger continuous monitoring for performance regressions.
+
+The command also integrates with the platform's emergency response workflow. When [/emergency](@/commands/emergency.md) identifies a production issue, the rollback capability provides a rapid remediation path while the root cause is investigated.
+
+### Quality Gate Integration
 
 ```bash
-# scripts/deploy.sh
-#!/bin/bash
-ENVIRONMENT=${1:-staging}
-VERSION=${2:-latest}
-
-echo "Deploying $VERSION to $ENVIRONMENT..."
-
-# Quality gates
-mix quality.gates --quick || exit 1
-
-# Deploy
-case $ENVIRONMENT in
-  staging)
-    flyctl deploy --config fly.staging.toml
-    ;;
-  production)
-    echo "Use /deploy-production for production deployments"
-    exit 1
-    ;;
-esac
-
-# Health check
-sleep 5
-curl -f "https://prismatic-${ENVIRONMENT}.fly.dev/health" || exit 1
-
-echo "Deployment successful!"
+# Automatic pre-deployment quality validation
+mix compile --warnings-as-errors --force  # Zero warnings
+mix credo --strict                         # All style checks
+mix test                                   # All tests passing
+mix quality.gates --quick                  # Fast quality check
 ```
 
-### Multi-App Deployment
-
-```elixir
-# Deploy multiple umbrella apps independently
-config :prismatic_deploy,
-  apps: [
-    %{name: :prismatic_web, port: 4000, fly_app: "prismatic"},
-    %{name: :prismatic_api, port: 4004, fly_app: "prismatic-api"}
-  ]
-```
-
-### Deployment Telemetry
-
-```elixir
-# Telemetry events emitted during deployment
-:telemetry.execute(
-  [:prismatic, :deploy, :start],
-  %{system_time: System.system_time()},
-  %{environment: :staging, version: "v2.1.0", strategy: :rolling}
-)
-```
-
-## Doctrine Compliance
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for deployment without quality validation. Quality gates must pass before any deployment proceeds. Health checks are mandatory, not optional. Failed deployments trigger automatic investigation, not silent acceptance.
+- **NO MERCY**: Zero tolerance for deployment without quality validation. Quality gates must pass before any deployment proceeds. Health checks are mandatory, not optional. Failed deployments trigger automatic investigation, not silent acceptance. No partial deployments are permitted.
 - **NO DOUBTS**: Full pre-deployment verification through quality gates and clean working directory checks. Post-deployment health validated through active endpoint probing. Every deployment creates a traceable audit trail with timestamps, versions, and outcomes.
+
+NABLA axiom compliance in deployment operations:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Provenance Mandatory** | Every deployment traceable to specific commit, version, and operator |
+| **Time Decay** | Stale deployments flagged; monitoring data expires and refreshes |
+| **Signal Plurality** | Multiple health check signals (endpoint, response time, error rate) required |
+| **Source Independence** | Quality gates and health checks operate as independent verification paths |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| Pre-deployment validation | < 30s | ~15s |
+| Docker build | < 5min | ~2min |
+| Rolling deployment | < 2min | ~45s |
+| Blue-green deployment | < 3min | ~90s |
+| Canary deployment | < 10min | ~5min (includes validation period) |
+| Health check execution | < 30s | ~10s |
+| Rollback execution | < 2min | ~30s |
+| Total staging deployment | < 8min | ~4min |
+
+The deployment pipeline is optimized for speed without sacrificing safety. Docker layer caching reduces build times for incremental changes. Fly.io's infrastructure enables sub-minute rolling deployments for typical releases. Health check retries use exponential backoff to handle transient startup delays without premature failure declarations.
 
 ## Related Commands
 
@@ -323,3 +270,4 @@ All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-do
 - [/quality-gates](@/commands/quality-gates.md) - Quality gate enforcement
 - [/commit](@/commands/commit.md) - Smart commit with quality gates and conventional format
 - [/emergency](@/commands/emergency.md) - Emergency response for deployment failures
+- [/benchmark](@/commands/benchmark.md) - Comprehensive performance benchmarking with P95/P99 analysis

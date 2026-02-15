@@ -15,7 +15,7 @@ Socket.IO operates on an event-driven model where both client and server can emi
 
 The library's adoption peaked in the Node.js ecosystem before alternatives like Phoenix Channels, gRPC streaming, and native WebSocket APIs reduced its dominance. However, Socket.IO remains widely deployed in production systems requiring broad browser compatibility and transport fallback guarantees.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform does not use Socket.IO directly. Instead, it leverages [Phoenix Channels](@/glossary/channel.md), which provide equivalent real-time bidirectional communication with superior performance characteristics on the [BEAM](@/glossary/beam.md) virtual machine. Phoenix Channels handle each connection as an isolated BEAM process, enabling millions of concurrent connections without the single-threaded bottleneck inherent in Node.js Socket.IO servers. The platform's real-time dashboards, agent status feeds, and [LiveView](@/glossary/liveview.md) interfaces all operate through Phoenix's native socket infrastructure configured at the [Endpoint](@/glossary/endpoint.md) level.
 

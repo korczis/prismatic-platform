@@ -19,11 +19,80 @@ This command operates under the **L2+** authority level and is executed by the `
 
 Ramon Mode serves multiple purposes within the platform ecosystem. For new team members, it provides onboarding assistance that would otherwise require synchronous mentoring. For experienced operators working in unfamiliar domains, it provides domain-specific context without requiring them to read extensive documentation. For complex multi-step operations, it provides checkpoint-based guidance that prevents partial completion or misconfiguration.
 
-## Architecture
+The fundamental design principle behind Ramon Mode is that the platform should be accessible to operators at all experience levels without compromising its power for experts. Rather than simplifying the platform's capabilities, Ramon Mode adds an adaptive assistance layer that explains, suggests, and validates operations at a depth appropriate to the operator's current context and confidence level.
+
+## Syntax and Usage
+
+```bash
+/ramon-mode [options]
+```
+
+The command supports activation, configuration, deactivation, and status checking.
+
+```bash
+# Activate Ramon Mode
+/ramon-mode
+
+# Activate with specific guidance level
+/ramon-mode --level guiding
+
+# Activate for specific domain
+/ramon-mode --domain quality
+
+# Show Ramon Mode status
+/ramon-mode --status
+
+# Deactivate Ramon Mode
+/ramon-mode --off
+
+# Activate with teaching focus on a topic
+/ramon-mode --teach "mycelial propagation"
+
+# Activate for onboarding a new team member
+/ramon-mode --onboarding
+
+# Set checkpoint frequency
+/ramon-mode --checkpoints frequent
+
+# Get guided help with quality evolution
+/ramon-mode --domain evolution --level guiding
+
+# Guided security audit with safe defaults
+/ramon-mode --domain security --level guiding --safe-defaults
+```
+
+## Parameters and Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `--level` | enum | `suggesting` | Guidance level: `observing`, `suggesting`, `guiding`, `teaching` |
+| `--domain` | string | auto | Focus domain for contextual guidance |
+| `--teach` | string | none | Topic for teaching mode |
+| `--onboarding` | flag | false | Activate onboarding mode |
+| `--focus` | string | none | Specific focus area within domain |
+| `--safe-defaults` | flag | true | Use safe defaults for all suggestions |
+| `--checkpoints` | enum | `normal` | Checkpoint frequency: `minimal`, `normal`, `frequent` |
+| `--status` | flag | false | Show current Ramon Mode state |
+| `--off` | flag | false | Deactivate Ramon Mode |
+| `--verbose` | flag | false | Detailed explanations for every action |
+| `--history` | flag | false | Show guidance interaction history |
+| `--profile` | string | none | Load a domain-specific guidance profile |
+| `--generate-runbook` | string | none | Generate a guided runbook for a specific operation |
+
+### Guidance Levels
+
+| Level | Trigger | Behavior |
+|-------|---------|----------|
+| **Observing** | User executing commands confidently | Minimal intervention, background monitoring |
+| **Suggesting** | User pausing or exploring unfamiliar territory | Contextual suggestions and relevant command hints |
+| **Guiding** | User requests help or encounters errors | Step-by-step walkthrough with explanations |
+| **Teaching** | New domain or complex multi-step operation | Full tutorial mode with concepts, examples, and validation |
+
+The guidance level can be set explicitly or adjusted dynamically based on the guardian's assessment of the user's interaction patterns. Explicit setting takes precedence over dynamic adjustment.
+
+## Implementation Architecture
 
 The Ramon Mode system operates as an interaction layer between the user and the platform's command infrastructure.
-
-### Guardian Architecture
 
 ```
              /ramon-mode
@@ -54,98 +123,60 @@ The Ramon Mode system operates as an interaction layer between the user and the 
        Tracker   Defaults  Manager
 ```
 
-### Guidance Levels
+### Execution Phases
 
-| Level | Trigger | Behavior |
-|-------|---------|----------|
-| **Observing** | User executing commands confidently | Minimal intervention, background monitoring |
-| **Suggesting** | User pausing or exploring unfamiliar territory | Contextual suggestions and relevant command hints |
-| **Guiding** | User requests help or encounters errors | Step-by-step walkthrough with explanations |
-| **Teaching** | New domain or complex multi-step operation | Full tutorial mode with concepts, examples, and validation |
+**Phase 1 -- Context Assessment**: When activated, Ramon Mode assesses the current context: what the user has been working on, which commands were recently executed, what errors occurred, and which domains are involved. This builds a profile of the user's current needs.
 
-## Usage
+**Phase 2 -- Guidance Configuration**: Based on context assessment, the guidance engine configures itself with appropriate levels of explanation, safe defaults for commands, and checkpoint intervals. The configuration adapts dynamically as the interaction progresses.
 
-```bash
-# Activate Ramon Mode
-/ramon-mode
+**Phase 3 -- Active Guidance**: During active operation, Ramon Mode intercepts command invocations and enriches them with contextual information. Before executing potentially destructive commands, it presents confirmation prompts with clear explanations of consequences. After command execution, it explains results and suggests logical next steps.
 
-# Activate with specific guidance level
-/ramon-mode --level guiding
+**Phase 4 -- Checkpoint Management**: At configured intervals, Ramon Mode creates checkpoints summarizing progress, decisions made, and remaining steps. Checkpoints enable safe resumption if the session is interrupted and provide audit trails for complex operations.
 
-# Activate for specific domain
-/ramon-mode --domain quality
+**Phase 5 -- Learning Adaptation**: The guidance engine tracks which explanations the user found helpful versus skipped. Over time, it adjusts its verbosity and focus areas to match the user's learning progression, gradually reducing guidance as expertise grows.
 
-# Show Ramon Mode status
-/ramon-mode --status
+## Examples
 
-# Deactivate Ramon Mode
-/ramon-mode --off
-
-# Activate with teaching focus on a topic
-/ramon-mode --teach "mycelial propagation"
-
-# Activate for onboarding a new team member
-/ramon-mode --onboarding
-
-# Set checkpoint frequency
-/ramon-mode --checkpoints frequent
-```
-
-### Practical Examples
+### Quality Domain Onboarding
 
 ```bash
-# Get guided help with quality evolution
-/ramon-mode --domain evolution --level guiding
-
-# Onboarding walkthrough of the command registry
-/ramon-mode --onboarding --focus commands
-
-# Learn about the Trinity Gate system
-/ramon-mode --teach "trinity gate verification"
-
-# Guided security audit with safe defaults
-/ramon-mode --domain security --level guiding --safe-defaults
+/ramon-mode --domain quality --level teaching
+# Ramon Mode activates and explains:
+# "The Prismatic Platform tracks quality across 13 domains. Let me walk you
+# through each domain, starting with the most commonly used ones..."
+# Proceeds to explain Dialyzer, Credo, Compilation domains with examples
+# and interactive exercises
 ```
 
-## Options
+### Guided Deployment
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `--level` | `enum` | `suggesting` | Guidance level: `observing`, `suggesting`, `guiding`, `teaching` |
-| `--domain` | `string` | auto | Focus domain for contextual guidance |
-| `--teach` | `string` | none | Topic for teaching mode |
-| `--onboarding` | `flag` | false | Activate onboarding mode |
-| `--focus` | `string` | none | Specific focus area within domain |
-| `--safe-defaults` | `flag` | true | Use safe defaults for all suggestions |
-| `--checkpoints` | `enum` | `normal` | Checkpoint frequency: `minimal`, `normal`, `frequent` |
-| `--status` | `flag` | false | Show current Ramon Mode state |
-| `--off` | `flag` | false | Deactivate Ramon Mode |
-| `--verbose` | `flag` | false | Detailed explanations for every action |
-| `--history` | `flag` | false | Show guidance interaction history |
+```bash
+/ramon-mode --domain operations --level guiding --safe-defaults
+# Before /deploy staging:
+# "This will deploy the current code to staging. I've verified:
+#  - Working directory is clean
+#  - Quality gates pass
+#  - Tests pass
+# Shall I proceed with a rolling deployment (safest option)?"
+```
 
-## Execution Flow
+### Troubleshooting Assistance
 
-### Phase 1: Context Assessment
+```bash
+/ramon-mode --troubleshoot "compilation warnings in prismatic_web" --level teaching
+# Identifies the warnings, explains their causes, and walks through
+# resolution steps one at a time with validation after each fix
+```
 
-When activated, Ramon Mode assesses the current context: what the user has been working on, which commands were recently executed, what errors occurred, and which domains are involved. This builds a profile of the user's current needs.
+### Runbook Generation
 
-### Phase 2: Guidance Configuration
+```bash
+/ramon-mode --generate-runbook "production deployment" --output ./runbooks/deploy.md
+# Generates a step-by-step runbook document with checkpoints,
+# validation steps, and rollback procedures
+```
 
-Based on context assessment, the guidance engine configures itself with appropriate levels of explanation, safe defaults for commands, and checkpoint intervals. The configuration adapts dynamically as the interaction progresses.
-
-### Phase 3: Active Guidance
-
-During active operation, Ramon Mode intercepts command invocations and enriches them with contextual information. Before executing potentially destructive commands, it presents confirmation prompts with clear explanations of consequences. After command execution, it explains results and suggests logical next steps.
-
-### Phase 4: Checkpoint Management
-
-At configured intervals, Ramon Mode creates checkpoints summarizing progress, decisions made, and remaining steps. Checkpoints enable safe resumption if the session is interrupted and provide audit trails for complex operations.
-
-### Phase 5: Learning Adaptation
-
-The guidance engine tracks which explanations the user found helpful versus skipped. Over time, it adjusts its verbosity and focus areas to match the user's learning progression, gradually reducing guidance as expertise grows.
-
-## Integration Points
+## Integration with Platform
 
 | Component | Integration Type | Description |
 |-----------|-----------------|-------------|
@@ -156,67 +187,52 @@ The guidance engine tracks which explanations the user found helpful versus skip
 | [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime | Guardian agent coordinates with specialist agents |
 | [Telemetry](@/glossary/telemetry.md) | Monitoring | Guidance effectiveness metrics |
 | [NABLA Infinity](@/glossary/nabla-infinity.md) | Epistemic | Guidance backed by epistemic framework |
+| Session Context | State | User progress and preferences persisted across sessions |
 
-## Best Practices
+## Workflow Integration
 
-### When to Activate Ramon Mode
+Ramon Mode integrates into the platform workflow as an optional assistance overlay:
 
-Activate Ramon Mode when entering unfamiliar territory: a new quality domain, a complex deployment procedure, or a multi-step refactoring campaign. Deactivate it for routine operations where guidance would be distracting.
+1. **Onboarding**: For new team members, `--onboarding` mode during their first week provides structured walkthrough covering platform architecture, command registry, quality standards, and development workflow in a progressive sequence.
 
-### Onboarding Usage
+2. **Domain Exploration**: When entering unfamiliar territory (a new quality domain, a complex deployment procedure, or a multi-step refactoring campaign), domain-specific guidance provides context without requiring extensive documentation reading.
 
-For new team members, activate `--onboarding` mode during their first week. The structured walkthrough covers platform architecture, command registry, quality standards, and development workflow in a progressive sequence.
+3. **Production Operations**: When performing production-facing operations (deployments, migrations, data modifications), `--safe-defaults` ensures all suggested commands use the most conservative options, preventing accidental data loss or service disruption.
 
-### Safe Defaults in Production
+4. **Incident Response**: During incidents, guiding mode provides structured checklists and validation steps, ensuring that incident response follows established procedures even under pressure.
 
-When performing production-facing operations (deployments, migrations, data modifications), enable `--safe-defaults` to ensure all suggested commands use the most conservative options. This prevents accidental data loss or service disruption.
+5. **Knowledge Transfer**: Runbook generation captures operational knowledge in executable documents that serve both as reference material and as guided execution scripts.
 
-### Checkpoint Discipline
-
-For multi-hour operations, set `--checkpoints frequent` to create regular progress snapshots. These checkpoints serve as both safety nets and documentation for the operation.
-
-## Error Handling
-
-| Error Code | Description | Resolution |
-|------------|-------------|------------|
-| `CONTEXT_UNAVAILABLE` | Cannot assess user context | Specify domain manually with `--domain` |
-| `DOMAIN_UNKNOWN` | Specified guidance domain not recognized | Check available domains in command registry |
-| `CHECKPOINT_SAVE_FAILURE` | Cannot save checkpoint | Check filesystem permissions and disk space |
-| `GUIDANCE_CONFLICT` | Conflicting guidance from multiple sources | Ramon Mode arbitrates; most conservative wins |
-| `SESSION_EXPIRED` | Guidance session timed out | Restart with `/ramon-mode`; checkpoints preserved |
-
-## Advanced Usage
-
-### Custom Guidance Profiles
-
-Create domain-specific guidance profiles:
-
-```bash
-/ramon-mode --profile security-operations --level guiding
-```
-
-### Integration with CI/CD
-
-Ramon Mode can generate guided runbooks for CI/CD operations:
-
-```bash
-/ramon-mode --generate-runbook "production deployment" --output ./runbooks/deploy.md
-```
-
-### Guided Troubleshooting
-
-Activate focused troubleshooting mode for specific issues:
-
-```bash
-/ramon-mode --troubleshoot "compilation warnings in prismatic_web" --level teaching
-```
-
-## Doctrine Compliance
+## NABLA Compliance
 
 All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Guided operations maintain the same quality standards as direct command execution.
-- **NO DOUBTS**: Full investigation before action, evidence-based results. Guidance is based on platform documentation and operational evidence, not assumptions.
+- **NO MERCY**: Zero tolerance for incomplete execution or quality violations. Guided operations maintain the same quality standards as direct command execution. Ramon Mode never lowers quality bars -- it helps users reach them.
+- **NO DOUBTS**: Full investigation before action, evidence-based results. Guidance is based on platform documentation and operational evidence, not assumptions. Explanations cite specific documentation, configuration, or code examples.
+
+NABLA axiom compliance:
+
+| Axiom | Enforcement |
+|-------|-------------|
+| **Provenance Mandatory** | Every guidance recommendation traceable to documentation or platform data |
+| **Signal Plurality** | Multiple information sources (docs, code, history) inform guidance |
+| **Unknown Valid** | Guidance explicitly acknowledges areas of uncertainty |
+| **Evidence-Based** | Recommendations backed by empirical data from the platform |
+| **Time Decay** | Guidance adapts as user expertise grows; stale guidance refreshed |
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| Mode activation | < 2s | ~500ms |
+| Context assessment | < 5s | ~2s |
+| Guidance generation | < 1s per command | ~200ms per command |
+| Checkpoint creation | < 3s | ~1s |
+| Runbook generation | < 30s | ~10s |
+| History retrieval | < 1s | ~200ms |
+| Memory overhead | < 20MB | ~8MB |
+
+Ramon Mode adds minimal overhead to command execution. The guidance generation is designed to be asynchronous -- explanations are prepared while commands execute, so the perceived latency is near-zero for standard operations.
 
 ## Related Commands
 

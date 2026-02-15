@@ -141,7 +141,7 @@ defmodule TracedTaskRunner do
 end
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform implements distributed tracing through Elixir telemetry spans, providing end-to-end visibility across its 89 umbrella applications:
 
@@ -176,7 +176,25 @@ In high-traffic systems, tracing every request is prohibitively expensive. Sampl
 | **Priority-based** | Always trace high-priority operations | Ensures visibility for critical paths |
 | **Debug flag** | Trace when debug header is present | On-demand deep debugging |
 
-## Related Terms
+## Best Practices
+
+**Propagate Context Across Boundaries**: Explicitly propagate trace context through Task spawns, GenServer calls, and message passing. BEAM processes do not inherit trace context automatically.
+
+**Use Tail-Based Sampling**: For production deployments, use tail-based sampling that retains traces for errors and slow requests while sampling normal requests at a configurable rate. This ensures interesting traces are always available for investigation.
+
+**Include Business Metadata**: Attach domain-specific attributes (agent name, domain, quality score) to spans alongside infrastructure metadata. Business context is essential for diagnosing domain-level issues.
+
+**Correlate with Logs and Metrics**: Include trace_id and span_id in structured log entries so that log searches can link directly to trace visualizations, and vice versa.
+
+## Use Cases
+
+- **Latency Debugging**: Identifying which stage of a multi-step operation (asset discovery, enrichment, storage, notification) is causing elevated response times
+- **Error Root Cause Analysis**: Tracing a failed API request through endpoint dispatch, parameter validation, function execution, and storage to identify the exact failure point
+- **Dependency Mapping**: Visualizing which umbrella applications and external services participate in handling specific request types
+- **Performance Optimization**: Identifying parallelization opportunities by analyzing span trees for sequential operations that could execute concurrently
+- **Cross-Node Debugging**: Tracking requests that span multiple cluster nodes in distributed deployments
+
+## Related Concepts
 
 - [Observability](@/glossary/observability.md) - Tracing is one of the three observability pillars
 - [Structured Logging](@/glossary/structured-logging.md) - Logs enriched with trace IDs for correlation

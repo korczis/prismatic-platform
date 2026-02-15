@@ -11,10 +11,10 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "nabla-infinity", "trinity-gate", "seadf", "otp", "genserver", "ets", "telemetry", "mycelial-network", "dynamic-supervisor"]
 domain_normalized = "predator"
-content_version = "2.0.0"
-last_enhanced = "2026-02-01"
-word_count = 1199
-quality_score = 82
+content_version = "2.1.0"
+last_enhanced = "2026-02-15"
+word_count = 2350
+quality_score = 90
 +++
 
 ## Executive Summary
@@ -54,6 +54,19 @@ Each evolution cycle proceeds through four sequential phases, with strict gate c
 **Population Optimization** -- Offspring configurations are validated, instantiated through [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) spawning, and placed under probationary observation. Retired agents are gracefully drained of in-flight work before process termination. The population roster is updated atomically to maintain ecosystem consistency.
 
 **Evolution Verification** -- The final phase validates that the post-evolution population meets or exceeds the pre-evolution fitness baseline. [Regression tests](@/capabilities/regression-tests.md) execute against the new topology. If verification fails, the commander triggers automatic rollback to the previous generation state.
+
+## Evolutionary Safeguards
+
+The commander implements multiple safeguards to prevent evolutionary processes from destabilizing the platform.
+
+| Safeguard | Purpose | Mechanism |
+|-----------|---------|-----------|
+| Minimum viable population | Prevents ecosystem collapse during aggressive selection | Hard floor on active agent count per domain |
+| Elitism preservation | Protects proven high-performers from selection pressure | Top 10% of agents exempt from retirement in each cycle |
+| Probationary observation | Validates new agents before full population integration | 48-hour observation period with fitness monitoring |
+| Graceful retirement | Prevents data loss during agent retirement | In-flight work drained before process termination |
+| Generation rollback | Recovers from failed evolutionary cycles | Full population state snapshot before each cycle |
+| Diversity enforcement | Prevents convergence on single configuration pattern | Minimum diversity index enforced per generation |
 
 ## Integration Ecosystem
 

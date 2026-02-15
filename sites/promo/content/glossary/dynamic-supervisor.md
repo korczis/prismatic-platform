@@ -114,7 +114,7 @@ end
 | **`:max_seconds`** | integer | 5 | Time window for restart counting |
 | **`:extra_arguments`** | list | `[]` | Additional arguments prepended to child start args |
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 DynamicSupervisors are used throughout the Prismatic Platform for runtime process management across multiple architectural layers:
 
@@ -233,7 +233,25 @@ defmodule AgentDynamicSupervisorTest do
 end
 ```
 
-## Related Terms
+## Best Practices
+
+**Set Appropriate max_children Limits**: Configure `max_children` based on available system resources. Unbounded process creation can exhaust memory and CPU, leading to cascading failures across the supervision tree.
+
+**Use Transient Restart for Task Workers**: Workers that perform a discrete task and exit normally should use `restart: :transient` to avoid unnecessary restarts. Only permanently running services should use `restart: :permanent`.
+
+**Pair with Registry for Named Lookup**: Always pair DynamicSupervisors with an OTP Registry for named process discovery. Without a registry, finding specific child processes requires iterating `which_children/1`, which is O(n) and should not be used in hot paths.
+
+**Monitor Restart Intensity**: Tune `max_restarts` and `max_seconds` to match the expected failure profile. Too aggressive limits (low max_restarts) cause the supervisor to crash on transient failures; too permissive limits mask systemic issues.
+
+## Use Cases
+
+- **Agent Lifecycle Management**: Spawning AIAD agent worker processes on demand for task execution, with automatic cleanup on task completion and fault recovery on agent crash
+- **Session Management**: Managing user sessions and LiveView connections as dynamically supervised processes that scale with active user count
+- **Investigation Workflows**: Running parallel OSINT data source queries as independent child processes under a DynamicSupervisor for concurrent intelligence gathering
+- **Batch Processing**: Spawning temporary worker processes for parallel quality gate checks, security scans, and compliance assessments
+- **Connection Pools**: Managing pools of WebSocket, HTTP, or database connections that grow and shrink based on demand
+
+## Related Concepts
 
 - [Supervisor](@/glossary/supervisor.md) - Static supervisor for fixed child sets; parent concept
 - [Fault Tolerance](@/glossary/fault-tolerance.md) - System property enabled by supervised process restart

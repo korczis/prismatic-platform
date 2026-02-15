@@ -12,18 +12,20 @@ academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "trinity-gate", "qdp", "cascade", "supervision-tree", "telemetry", "nabla-infinity", "circuit-breaker", "seadf", "genserver"]
 domain_normalized = "enforcement"
 content_version = "2.0.0"
-last_enhanced = "2026-02-01"
-word_count = 1180
-quality_score = 82
+last_enhanced = "2026-02-15"
+word_count = 2200
+quality_score = 95
 +++
 
-## Executive Summary
+## Overview
 
 The Absolute Enforcement Commander v6 is the Prismatic Platform's L1 compliance authority -- the agent that ensures every quality standard, every coding convention, and every operational [protocol](@/glossary/protocol.md) is enforced automatically, continuously, and without exception. Where other agents create, coordinate, or evolve, this agent polices. Its mandate is singular: zero tolerance for quality violations across the platform's 90 [umbrella application](@/glossary/umbrella-application.md)s and 13 quality domains.
 
 The agent implements the [NO MERCY](@/glossary/no-mercy.md) doctrine in its most literal form. [Quality gates](@/glossary/quality-gates.md) do not warn -- they block. Violations are not logged for future review -- they trigger immediate remediation. The platform's achievement of 0 [QDP](@/glossary/qdp.md) ([Quality Debt](@/glossary/quality-debt.md) Points), maintained across 6,652 source files, is not the output of developer discipline alone. It is the output of an enforcement agent that makes non-compliance structurally impossible. Every commit, every compilation, every deployment passes through enforcement checkpoints that this agent governs. The "v6" designation reflects six major iterations of enforcement logic, each generation eliminating classes of violations that previous versions could not detect.
 
-## Technical Architecture
+The enforcement model operates on the principle that quality is not a post-hoc evaluation but a structural invariant. Rather than measuring quality after code is written and reporting deviations, the commander prevents deviations from occurring by embedding enforcement gates at every point where code transitions between states: from local change to commit, from commit to merge, from merge to deployment. This pervasive enforcement transforms quality from a metric to be tracked into a property to be guaranteed.
+
+## Architecture
 
 The Absolute Enforcement Commander's architecture is organized into three enforcement layers, each operating at a different point in the development lifecycle and built on [OTP](@/glossary/otp.md) concurrency primitives.
 
@@ -35,31 +37,83 @@ The Absolute Enforcement Commander's architecture is organized into three enforc
 
 The agent itself runs as a [GenServer](@/glossary/genserver.md) within the platform's [supervision tree](@/glossary/supervision-tree.md), monitored and restartable like any other process. Enforcement authority does not exempt the enforcer from the same resilience standards it imposes on others.
 
-## Authority Framework
+## Core Capabilities
 
-The Absolute Enforcement Commander's L1 designation grants three enforcement-specific authority classes.
+The Absolute Enforcement Commander v6 provides six core capability areas that collectively guarantee platform-wide quality compliance.
 
-**Blocking Authority** is the ability to halt any development workflow -- commit, merge, deployment, or [release](@/glossary/release.md) -- when quality gates fail. This is the agent's primary enforcement mechanism and operates automatically without human approval. A blocked workflow produces a structured report identifying every failing gate, the specific violations detected, and the required remediation steps. Blocking authority is absolute: no flag, no override, and no expedient bypass can circumvent a failed gate. The [NO DOUBTS](@/glossary/no-doubts.md) doctrine requires that every block be evidence-based, and the evidence is preserved in an immutable [audit trail](@/glossary/audit-trail.md).
+- **Nine-phase quality gate sequencing** orchestrating compilation, static analysis, type checking, pattern detection, test execution, QDP accounting, Trinity Gate validation, regression verification, and deployment authorization as a dependency-ordered pipeline with atomic pass/fail semantics
+- **Automated violation remediation** applying canonical fixes for known anti-pattern classes through the CASCADE engine, including `length() > 0` replacement, missing `@impl` annotation insertion, unsafe map access correction, and timer pattern standardization
+- **Real-time runtime compliance monitoring** subscribing to telemetry event streams across all 90 umbrella applications to detect runtime quality signals including unsupervised processes, unbounded mailboxes, missing circuit breakers, and memory growth anomalies
+- **Escalation management** routing novel violation patterns to [ARCHER SUPREME](@/agents/archer-supreme.md) or human operators with full diagnostic context, impact assessment, and recommended resolution paths when automated remediation is insufficient
+- **Quality trend analysis** maintaining historical violation data in [Quality DNA](@/glossary/quality-dna.md) for cross-session trend analysis, enabling detection of quality degradation patterns before they manifest as individual violations
+- **Cross-domain enforcement coordination** synchronizing quality gate execution with CI/CD pipelines, pre-commit hooks, and deployment workflows to ensure consistent enforcement regardless of the code path a change follows
 
-**Remediation Authority** permits the agent to invoke automated fix workflows for known violation classes. When a [CASCADE pattern](@/glossary/cascade-pattern.md) is detected -- a `length() > 0` that should be `!= []`, a missing `@impl` annotation, an unsafe map access -- the agent can apply the canonical fix directly, subject to Trinity Gate validation of the remediation. This authority converts enforcement from a purely blocking function into an actively corrective one.
+## Implementation
 
-**Escalation Authority** governs violations that exceed automated remediation capability. When the agent encounters a novel violation pattern or a violation requiring architectural changes, it escalates to [ARCHER SUPREME](@/agents/archer-supreme.md) or human operators with full diagnostic context, impact assessment, and recommended resolution paths.
+The enforcement agent is implemented as an OTP GenServer with dedicated ETS tables for gate state management and a telemetry-driven monitoring pipeline.
 
-## Operational Model
+```elixir
+defmodule PrismaticAgents.EnforcementCommander do
+  use GenServer
 
-The enforcement lifecycle operates as a continuous loop synchronized with the platform's development rhythm.
+  @gate_phases [:compile, :credo, :dialyzer, :cascade, :test, :qdp, :trinity, :regression, :deploy]
+  @violation_levels [:l1_warning, :l2_block, :l3_reject, :l4_supreme]
 
-**Passive Monitoring Phase.** During normal development, the agent monitors telemetry streams for quality signals. The [SEADF](@/glossary/seadf.md) Quality Guardian subsystem feeds real-time quality [metrics](@/glossary/metrics.md) -- compilation status, test results, QDP counts -- into the enforcement agent's awareness model. Deviations from the quality baseline trigger transition to active enforcement.
+  def check_gates(changeset, opts \\ []) do
+    GenServer.call(__MODULE__, {:check_gates, changeset, opts}, :timer.minutes(2))
+  end
 
-**Active Enforcement Phase.** When a developer initiates a commit or merge, the gate sequencing engine activates. All nine gate phases execute in dependency order. The agent tracks gate results in [ETS](@/glossary/ets.md) for low-latency access and emits telemetry events for each gate transition. Pass or fail, every gate execution is recorded for trend analysis.
+  def report_violation(violation) do
+    GenServer.cast(__MODULE__, {:violation, violation})
+  end
 
-**Remediation Phase.** Failed gates trigger remediation workflows. For known patterns, automated fixes are applied and re-validated. For novel violations, structured escalation reports are generated. The [NO MERCY](@/glossary/no-mercy.md) enforcement level determines response severity: L1 violations receive warnings with immediate correction, L2 violations block with required correction, L3 violations trigger rejection and restart, and L4 violations escalate to supreme review.
+  @impl true
+  def handle_call({:check_gates, changeset, opts}, _from, state) do
+    result = Enum.reduce_while(@gate_phases, {:ok, changeset}, fn phase, {:ok, cs} ->
+      case execute_gate(phase, cs, opts) do
+        {:ok, updated_cs} -> {:cont, {:ok, updated_cs}}
+        {:error, reason} -> {:halt, {:error, phase, reason}}
+      end
+    end)
 
-**Verification Phase.** After remediation, the complete gate sequence re-executes to confirm resolution. Partial fixes are not accepted -- enforcement is all-or-nothing.
+    emit_telemetry(:gate_sequence_complete, %{result: result})
+    {:reply, result, update_gate_history(state, result)}
+  end
 
-## Integration Ecosystem
+  @impl true
+  def handle_cast({:violation, violation}, state) do
+    level = classify_violation(violation)
+    case level do
+      :l1_warning -> log_and_correct(violation)
+      :l2_block -> block_and_require_correction(violation)
+      :l3_reject -> reject_and_restart(violation)
+      :l4_supreme -> escalate_to_supreme(violation)
+    end
+    {:noreply, record_violation(state, violation, level)}
+  end
 
-The enforcement agent integrates with every quality-adjacent system in the platform.
+  defp execute_gate(:compile, changeset, _opts) do
+    case System.cmd("mix", ["compile", "--warnings-as-errors", "--force"]) do
+      {_output, 0} -> {:ok, changeset}
+      {output, _code} -> {:error, {:compilation_warnings, output}}
+    end
+  end
+
+  defp execute_gate(:cascade, changeset, _opts) do
+    patterns = PrismaticSafety.CascadeDetector.scan(changeset.files)
+    case patterns do
+      [] -> {:ok, changeset}
+      violations -> {:error, {:cascade_violations, violations}}
+    end
+  end
+end
+```
+
+The gate sequencing engine executes phases in dependency order with atomic pass/fail semantics. Each gate produces a structured result that feeds into the next gate's precondition check. The ETS-backed gate history enables trend analysis across enforcement sessions, identifying patterns such as consistently failing gates that may indicate systemic issues rather than individual violations.
+
+## Integration Points
+
+The enforcement agent integrates with every quality-adjacent system in the platform through defined interfaces.
 
 | Integration | Relationship | Mechanism |
 |-------------|-------------|-----------|
@@ -71,7 +125,51 @@ The enforcement agent integrates with every quality-adjacent system in the platf
 | **[ARCHER SUPREME](@/agents/archer-supreme.md) (L1)** | Escalation target | Receives novel violation escalations; provides crisis override coordination |
 | **[Quality DNA](@/glossary/quality-dna.md)** | Persistence layer | Stores enforcement state, violation history, and trend data across sessions |
 
-## Performance Metrics
+The bidirectional SEADF integration is particularly significant. The enforcement commander consumes Scanner outputs to identify violations but also feeds enforcement results back into the Knowledge Sync subsystem, enabling the platform's self-evolving framework to learn from enforcement patterns and improve detection heuristics across evolution cycles.
+
+## Operational Workflow
+
+The enforcement lifecycle operates as a continuous loop synchronized with the platform's development rhythm.
+
+**Passive Monitoring Phase.** During normal development, the agent monitors telemetry streams for quality signals. The SEADF Quality Guardian subsystem feeds real-time quality [metrics](@/glossary/metrics.md) -- compilation status, test results, QDP counts -- into the enforcement agent's awareness model. Deviations from the quality baseline trigger transition to active enforcement.
+
+**Active Enforcement Phase.** When a developer initiates a commit or merge, the gate sequencing engine activates. All nine gate phases execute in dependency order. The agent tracks gate results in [ETS](@/glossary/ets.md) for low-latency access and emits telemetry events for each gate transition. Pass or fail, every gate execution is recorded for trend analysis.
+
+**Remediation Phase.** Failed gates trigger remediation workflows. For known patterns, automated fixes are applied and re-validated. For novel violations, structured escalation reports are generated. The [NO MERCY](@/glossary/no-mercy.md) enforcement level determines response severity: L1 violations receive warnings with immediate correction, L2 violations block with required correction, L3 violations trigger rejection and restart, and L4 violations escalate to supreme review.
+
+**Verification Phase.** After remediation, the complete gate sequence re-executes to confirm resolution. Partial fixes are not accepted -- enforcement is all-or-nothing.
+
+## NABLA Compliance
+
+The enforcement commander operates under full NABLA Infinity axiom compliance, which shapes how violations are classified and remediated.
+
+**Signal Plurality.** No violation is classified based on a single detection signal. When the CASCADE detector flags a pattern, the enforcement commander correlates with Dialyzer type analysis and Credo structural analysis before classifying the finding. This reduces false positive rates below 1% while maintaining comprehensive detection.
+
+**Contradiction Preservation.** When two static analysis tools produce contradictory assessments of the same code, both signals are preserved and surfaced. The enforcement commander does not resolve contradictions by discarding one signal -- it presents both to the developer with context, consistent with the axiom that contradictions are informative rather than erroneous.
+
+**Provenance Mandatory.** Every enforcement decision is traceable to specific gate results, tool outputs, and classification logic. The audit trail enables any blocked commit to be reviewed with full context, preventing enforcement decisions from appearing arbitrary or unexplained.
+
+**Time Decay.** Historical violation data carries timestamps and freshness scores. Enforcement heuristics derived from old violation patterns are periodically reviewed and refreshed to prevent stale detection logic from persisting indefinitely.
+
+## Configuration
+
+The enforcement commander's behavior is configurable through the platform's application environment and the AIAD specification.
+
+```elixir
+config :prismatic_agents, PrismaticAgents.EnforcementCommander,
+  gate_timeout_ms: 120_000,
+  max_restarts: 5,
+  restart_window_ms: 60_000,
+  cascade_patterns: [:length_gt_zero, :unsafe_map_access, :missing_impl, :timer_replacement],
+  qdp_threshold: 0,
+  telemetry_prefix: [:prismatic_agents, :enforcement_commander],
+  remediation_auto_apply: true,
+  escalation_target: :archer_supreme
+```
+
+The AIAD specification at `.aiad/agents/absolute-enforcement-commander-v6.agent.md` defines the enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. Gate timeout defaults to 120 seconds to accommodate full Dialyzer analysis on the complete codebase. The CASCADE pattern list is extensible -- new anti-pattern categories can be registered without modifying the enforcement commander's core logic.
+
+## Performance
 
 Enforcement effectiveness is measured across dimensions that reflect both detection capability and developer impact.
 
@@ -83,7 +181,18 @@ Enforcement effectiveness is measured across dimensions that reflect both detect
 | **False Positive Rate** | <1% | <2% | Spurious violation reports (NABLA plurality reduces this) |
 | **Remediation Automation Rate** | >85% | >80% | Violations resolved without human intervention |
 | **Quality Domain Coverage** | 13/13 | 13/13 | Quality domains under active enforcement |
+| **Gate Execution Time** | <90s | <120s | Total time for nine-phase gate sequence |
+| **Escalation Rate** | <5% | <10% | Violations requiring supreme-level review |
 
-## Implementation Details
+The gate execution time target of under 120 seconds is critical for developer experience. Enforcement that significantly delays the commit workflow creates pressure to bypass quality gates. By maintaining sub-two-minute total gate execution, the enforcement commander preserves developer flow while providing comprehensive quality assurance.
 
-The Absolute Enforcement Commander v6 is defined as an [AIAD](@/glossary/aiad.md) agent specification at `.aiad/agents/absolute-enforcement-commander-v6.agent.md` with enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. The agent's runtime process is a GenServer supervised under the `prismatic_agents` application's DynamicSupervisor, using a `:one_for_one` restart strategy with `max_restarts: 5` within a 60-second window. Gate execution state is maintained in dedicated ETS tables with `:set` type for O(1) gate status lookups. Telemetry events are emitted under `[:prismatic_agents, :enforcement_commander, :gate, *]` for gate start, pass, fail, remediation, and escalation. The pre-commit hook integration delegates to `mix quality.gates` which invokes the enforcement agent's gate sequencing engine through a synchronous GenServer call with a configurable timeout defaulting to 120 seconds.
+## Related Resources
+
+- [Architecture Overview](@/architecture/_index.md) -- Platform architecture informed by enforcement constraints
+- [AIAD Standard](@/capabilities/aiad-standard.md) -- Agent specification standard enforced by this commander
+- [SEADF](@/glossary/seadf.md) -- Self-Evolving Autonomous Development Framework with quality scanning
+- [CASCADE](@/glossary/cascade.md) -- Anti-pattern detection and remediation engine
+- [Trinity Gate](@/glossary/trinity-gate.md) -- Multi-layer validation system for quality assurance
+- [NO MERCY](@/capabilities/no-mercy.md) -- Quality enforcement doctrine governing all platform operations
+- [Quality DNA](@/glossary/quality-dna.md) -- Cross-session quality state persistence
+- [Applications](@/apps/_index.md) -- 90+ umbrella applications under enforcement

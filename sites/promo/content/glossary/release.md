@@ -15,7 +15,7 @@ The `mix release` command (introduced in Elixir 1.9) handles the release assembl
 
 Releases support runtime configuration through `config/runtime.exs`, which is evaluated at boot time (not compile time), enabling the same release artifact to be deployed to different environments by varying environment variables. This separation of build artifact from environment configuration is a key principle of the twelve-factor app methodology and is essential for CI/CD pipelines that build once and deploy to staging and production sequentially.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform builds releases for deployment to [Fly.io](@/glossary/fly-io.md) via multi-stage Docker containers. The umbrella application produces a single release named `prismatic` containing all 90 apps with their [supervision trees](@/glossary/supervisor.md). Runtime configuration loads environment variables for database URLs, API keys, secret key bases, [cluster](@/glossary/cluster.md) settings, and feature flags through `config/runtime.exs`. The CI/CD pipeline in GitLab builds the release artifact, runs the full test suite against it, and deploys to staging before production.
 

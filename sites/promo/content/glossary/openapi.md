@@ -148,7 +148,7 @@ OpenApiSpex provides three key capabilities for the platform:
 2. **Request Validation**: Incoming requests are automatically validated against the schema before reaching controller logic
 3. **Spec Generation**: The complete OpenAPI 3.0 specification is generated at runtime and served as JSON
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The `prismatic_api` application implements a unique auto-introspecting API architecture that combines OpenAPI with Elixir's runtime introspection capabilities. Rather than manually defining API endpoints, the system automatically discovers all public functions across `Prismatic*` facade modules and exposes them as documented [REST API](@/glossary/rest-api.md) endpoints.
 

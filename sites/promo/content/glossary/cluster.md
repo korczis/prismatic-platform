@@ -153,7 +153,7 @@ def handle_info({:nodeup, node}, state) do
 end
 ```
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform is designed for clustered deployment on [Fly.io](@/glossary/fly-io.md), with the following distributed capabilities:
 
@@ -188,7 +188,24 @@ The Prismatic Platform is designed for clustered deployment on [Fly.io](@/glossa
 | **Complexity** | OTP handles distribution | Service mesh, API gateway, load balancer |
 | **Consistency** | Strong (distributed monitors/links) | Eventual (distributed transactions hard) |
 
-## Related Terms
+## Best Practices
+
+**Use libcluster for Discovery**: Never hardcode node names. Use `libcluster` with environment-appropriate strategies (DNSPoll for Fly.io, Kubernetes API for K8s, Epmd for development) to handle node discovery automatically.
+
+**Monitor Node Connections**: Subscribe to `:nodeup` and `:nodedown` events to detect partition scenarios early. Implement health checks that verify cluster membership state.
+
+**Design for Partition**: Assume network partitions will happen and design state management accordingly. Use CRDTs (Horde) for data that must be available during partitions, and PostgreSQL for data requiring strong consistency.
+
+**Minimize Cross-Node State**: Prefer stateless nodes with shared database backends over heavy cross-node state synchronization. PubSub broadcasts are cheap; distributed state coordination is expensive.
+
+## Use Cases
+
+- **High Availability**: Running multiple BEAM nodes behind a load balancer so that individual node failures do not cause service outages
+- **Horizontal Scaling**: Adding nodes to handle increased agent execution workload or LiveView connection volume
+- **Geographic Distribution**: Deploying nodes in multiple regions for lower latency to geographically distributed users
+- **Rolling Deployments**: Deploying new releases to nodes one at a time while maintaining service availability through the remaining nodes
+
+## Related Concepts
 
 - [BEAM](@/glossary/beam.md) - Virtual machine enabling distributed clustering
 - [Distributed System](@/glossary/distributed-system.md) - General distributed systems theory and challenges

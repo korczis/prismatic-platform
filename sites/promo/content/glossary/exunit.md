@@ -15,7 +15,7 @@ ExUnit follows a deliberately simple design philosophy -- test modules are regul
 
 The framework runs via `mix test` and integrates with the broader Elixir toolchain: [code coverage](@/glossary/code-coverage.md) reporting through Erlang's `:cover` module, [Dialyzer](@/glossary/dialyzer.md) type checking on test modules, and CI/CD pipeline integration through structured output formatters. ExUnit's async execution model spawns each test module as a separate [BEAM](@/glossary/beam.md) process, enabling true parallel execution while maintaining isolation -- a crashed test cannot affect other tests running concurrently.
 
-## Context in Prismatic
+## Implementation in Prismatic Platform
 
 The Prismatic Platform maintains 5,532 test files running through ExUnit across all 90 umbrella applications. The NO MERCY doctrine mandates 100% test coverage for all new code, with mandatory regression tests for every bug fix (the Mandatory Regression Test Protocol requires that every fix includes a test proving the bug existed and is now resolved). ExUnit is configured with `--warnings-as-errors` to catch test-time compilation warnings, ensuring the [Clean Run](@/glossary/clean-run.md) standard applies to test code as well as production code.
 
@@ -282,7 +282,25 @@ def project do
 end
 ```
 
-## Related Terms
+## Best Practices
+
+**Use Async Mode by Default**: Mark test modules with `async: true` unless they share mutable state (database, files, ports). Async modules run in parallel, dramatically reducing test suite execution time across the 90 umbrella applications.
+
+**Follow Arrange-Act-Assert Pattern**: Structure every test with clear setup, execution, and verification phases. This makes tests self-documenting and easy to debug when they fail.
+
+**Write Contract Tests for Shared Behaviors**: Use shared test modules (like `PrismaticStorage.AdapterContractTest`) to verify that all implementations of a behaviour conform to the same contract, preventing inconsistencies across storage adapters.
+
+**Include Regression Tests for Every Bug Fix**: The Mandatory Regression Test Protocol requires that every bug fix includes a test proving the bug existed before the fix and is resolved after. This prevents regression and validates the fix.
+
+## Use Cases
+
+- **Unit Testing Business Logic**: Testing security rating calculations, compliance assessment rules, and risk scoring algorithms with example-based assertions
+- **Contract Testing Storage Adapters**: Verifying that ETS, Ecto, Meilisearch, and KuzuDB adapters all conform to the storage adapter behaviour contract
+- **Documentation Verification**: Using doctests to ensure code examples in module documentation remain accurate and executable across releases
+- **Integration Testing API Endpoints**: Testing the auto-introspecting REST API dispatch through Phoenix test connections with plug pipeline execution
+- **Regression Prevention**: Maintaining 5,532 test files that guard against regression across the platform's 90 umbrella applications
+
+## Related Concepts
 
 - [Property-Based Testing](@/glossary/property-based-testing.md) - Generative testing complementing ExUnit examples
 - [Code Coverage](@/glossary/code-coverage.md) - Coverage measurement via `mix test --cover`

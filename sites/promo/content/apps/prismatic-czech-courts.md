@@ -14,19 +14,9 @@ Prismatic Czech Courts is an [OSINT](@/glossary/osint.md) component of the Prism
 
 Czech courts publish a substantial volume of structured and semi-structured data through public portals. This application transforms that raw judicial data into normalized, searchable intelligence that feeds into the platform's broader [intelligence synthesis](@/capabilities/intelligence-synthesis.md) pipeline. Every extracted record carries full [provenance](@/glossary/provenance-mandatory.md) metadata, enabling traceability from any intelligence product back to its original judicial source.
 
-## Court Decision Scraping
+The module implements NLP extraction for unstructured court documents, identifying parties, dates, amounts, legal references, and outcome classifications with high accuracy. An [entity resolution](@/glossary/entity-resolution.md) engine links court party references to canonical entity records across all Czech legal sources. The ISIR (Insolvency Register) monitoring subsystem provides continuous monitoring with configurable alert policies for new filings, status changes, creditor deadlines, and cross-entity proceedings detection.
 
-### Data Sources
-
-| Source | URL | Data Type | Update Frequency |
-|--------|-----|-----------|-----------------|
-| **Justice.cz** | justice.cz | Commercial register filings | Daily |
-| **ISIR** | isir.justice.cz | Insolvency proceedings | Real-time |
-| **InfoSoud** | infosoud.justice.cz | Court hearings and decisions | Daily |
-| **InfoJednani** | infojednani.justice.cz | Court session schedules | Daily |
-| **eJustice** | ejustice.cz | Electronic court submissions | Per submission |
-
-### Extraction Pipeline
+## Architecture
 
 ```
 Source Portal --> HTTP Client --> HTML Parser --> Entity Extractor --> Normalizer --> Storage
@@ -35,7 +25,55 @@ Source Portal --> HTTP Client --> HTML Parser --> Entity Extractor --> Normalize
    + Params       + Cached        Parsing         Extraction        Mapping       ETS
 ```
 
-Each source has a dedicated adapter implementing the OSINT provider [protocol](@/glossary/protocol.md), ensuring consistent behavior across all judicial data sources:
+The ISIR monitoring architecture uses a polling worker with change detection:
+
+```
+ISIR API --> Polling Worker --> Change Detector --> Alert Engine --> Notification
+    |             |                  |                  |               |
+ REST API    Configurable        Diff against        Policy-based   PubSub +
+ + RSS       interval (5min)    last known state    evaluation      webhook
+```
+
+Each source has a dedicated adapter implementing the OSINT provider [protocol](@/glossary/protocol.md), ensuring consistent behavior across all judicial data sources. The [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md) manages court crawlers, ISIR monitors, and entity linkers as independent supervised processes.
+
+## Key Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticCzechCourts` | Public facade: `extract_decision/1`, `resolve_party/1`, `monitor_isir/1` |
+| `PrismaticCzechCourts.Application` | OTP application entry point |
+
+| Data Source | URL | Data Type | Update Frequency |
+|-------------|-----|-----------|-----------------|
+| Justice.cz | justice.cz | Commercial register filings | Daily |
+| ISIR | isir.justice.cz | Insolvency proceedings | Real-time |
+| InfoSoud | infosoud.justice.cz | Court hearings and decisions | Daily |
+| InfoJednani | infojednani.justice.cz | Court session schedules | Daily |
+| eJustice | ejustice.cz | Electronic court submissions | Per submission |
+
+NLP extraction capabilities:
+
+| NLP Task | Technique | Accuracy |
+|----------|-----------|----------|
+| Party Identification | Named entity recognition | > 95% |
+| Date Extraction | Temporal expression parsing | > 98% |
+| Amount Extraction | Currency pattern matching | > 97% |
+| Legal Reference | Citation parsing | > 92% |
+| Outcome Classification | Text classification | > 90% |
+
+## Configuration
+
+```elixir
+config :prismatic_czech_courts,
+  sources: [:justice_cz, :isir, :infosoud, :infojednani, :ejustice],
+  isir_polling_interval: :timer.minutes(5),
+  rate_limit_per_source: {1, :second},
+  entity_resolution_enabled: true,
+  nlp_extraction_enabled: true,
+  watchlist_matching: true
+```
+
+## API Reference
 
 ```elixir
 # Extract court decision with full provenance
@@ -46,143 +84,64 @@ Each source has a dedicated adapter implementing the OSINT provider [protocol](@
   include_related: true
 })
 
-# Result includes provenance metadata
-%{
-  case_number: "25 Cm 42/2024",
-  court: "Mestsky soud v Praze",
-  decision_date: ~D[2024-11-15],
-  decision_type: :rozsudek,
-  parties: [%{role: :plaintiff, name: "..."}, %{role: :defendant, name: "..."}],
-  provenance: %{source: "infosoud.justice.cz", extracted_at: ~U[...], hash: "sha256:..."}
-}
-```
-
-## NLP Extraction
-
-Court documents contain unstructured text that requires natural language processing for entity and relationship extraction:
-
-| NLP Task | Technique | Output | Accuracy |
-|----------|-----------|--------|----------|
-| **Party Identification** | Named entity recognition | Party names, roles, identification numbers | > 95% |
-| **Date Extraction** | Temporal expression parsing | Decision dates, filing dates, deadlines | > 98% |
-| **Amount Extraction** | Currency pattern matching | Claimed amounts, awarded damages, fees | > 97% |
-| **Legal Reference** | Citation parsing | Referenced laws, prior decisions, regulations | > 92% |
-| **Outcome Classification** | Text classification | Decision type (granted, dismissed, settled) | > 90% |
-
-### Entity Types Extracted
-
-| Entity | Identifier | Cross-Reference |
-|--------|-----------|----------------|
-| **Natural Persons** | Birth number (rodne cislo), name | Czech population register |
-| **Legal Entities** | ICO (identification number) | ARES, Commercial register |
-| **Court** | Court code | Court system registry |
-| **Judge** | Name + court | InfoSoud judge registry |
-| **Attorney** | CAK number | Czech Bar Association |
-| **Case** | Case number (spisovka znacka) | Cross-court linkage |
-
-## Insolvency Register Monitoring
-
-The Czech Insolvency Register (ISIR) is a critical compliance data source. Prismatic Czech Courts provides continuous monitoring with configurable alert policies:
-
-### ISIR Monitoring Architecture
-
-```
-ISIR API --> Polling Worker --> Change Detector --> Alert Engine --> Notification
-    |             |                  |                  |               |
- REST API    Configurable        Diff against        Policy-based   PubSub +
- + RSS       interval (5min)    last known state    evaluation      webhook
-```
-
-| Monitoring Capability | Description | Alert Trigger |
-|----------------------|-------------|---------------|
-| **New Filing Detection** | Detect new insolvency petitions | ICO match against watchlist |
-| **Status Change Tracking** | Track proceedings through stages | Any status transition |
-| **Creditor Deadline Alerts** | Monitor claim filing deadlines | Days before deadline threshold |
-| **Resolution Monitoring** | Track resolution method and outcomes | Resolution type change |
-| **Cross-Entity Detection** | Link related proceedings by directors/owners | Shared entity identification |
-
-### Insolvency Stages Tracked
-
-| Stage | Czech Term | Significance |
-|-------|-----------|-------------|
-| **Filed** | Podani insolvencniho navrhu | Initial petition -- high priority alert |
-| **Accepted** | Zahajeni insolvencniho rizeni | Formal proceedings begun |
-| **Moratorium** | Moratorium | Temporary protection period |
-| **Bankruptcy** | Prohlaseni konkursu | Full insolvency declared |
-| **Reorganization** | Reorganizace | Court-supervised restructuring |
-| **Debt Relief** | Oddluzeni | Personal debt relief plan |
-| **Resolved** | Ukonceni rizeni | Proceedings concluded |
-
-## Entity Resolution
-
-Court records contain entity references in inconsistent formats. The [entity resolution](@/glossary/entity-resolution.md) engine links these to canonical entity records:
-
-```elixir
 # Resolve court party to canonical entity
 {:ok, entity} = PrismaticCzechCourts.resolve_party(%{
   name: "FIRMA, s.r.o.",
   ico: "12345678",
   role: :defendant
 })
+# => %{canonical_id: "CZ-ICO-12345678", confidence: 0.98}
 
-# Links to unified entity profile across all Czech legal sources
-%{
-  canonical_id: "CZ-ICO-12345678",
-  names: ["Firma s.r.o.", "FIRMA, s.r.o.", "Firma sro"],
-  court_cases: 3,
-  insolvency_status: :none,
-  commercial_register: %{status: :active, registered: ~D[2015-03-12]},
-  confidence: 0.98
-}
+# Set up ISIR monitoring for entity
+{:ok, monitor} = PrismaticCzechCourts.monitor_isir(ico: "12345678",
+  alerts: [:new_filing, :status_change, :creditor_deadline])
 ```
 
-## Legal Intelligence Products
+## Testing
 
-The application produces structured intelligence products from raw judicial data:
+Source adapter tests use HTML fixtures captured from actual Czech court portals. NLP extraction tests verify party identification, date extraction, and amount parsing against annotated court document samples. Entity resolution tests verify cross-registry linking using known entity relationships.
 
-| Product | Description | Consumer |
-|---------|-------------|----------|
-| **Entity Legal Profile** | Complete judicial history for an entity | Due diligence, KYC |
-| **Insolvency Risk Assessment** | Predictive risk scoring based on court patterns | Credit risk, compliance |
-| **Litigation Landscape** | Aggregate analysis of court activity by region/type | Market intelligence |
-| **Director Cross-Reference** | Director involvement across multiple entities and cases | Beneficial ownership |
-| **Compliance Screening** | Automated watchlist matching against court records | AML, sanctions |
-
-## Architecture
-
-| Component | Description |
-|-----------|-------------|
-| **[Supervision Tree](@/glossary/supervision-tree.md)** | [OTP](@/glossary/otp.md) [supervisor](@/glossary/supervisor.md) managing court crawlers, ISIR monitors, and entity linkers |
-| **Public API** | Facade module exposing court data extraction and monitoring |
-| **Configuration** | Runtime configuration via `config/runtime.exs` with per-source settings |
-| **Tests** | Comprehensive test suite with [property-based testing](@/glossary/property-based-testing.md) and fixture-based integration tests |
+Integration tests exercise the full pipeline from source portal through extraction, NLP processing, entity resolution, and storage. ISIR monitoring tests verify change detection and alert generation using simulated insolvency proceeding state transitions.
 
 ## Integration Points
 
-| Integrates With | Purpose |
-|----------------|---------|
-| **[Prismatic OSINT Core](@/apps/prismatic-osint-core.md)** | Core [OSINT](@/glossary/osint.md) framework [protocols](@/glossary/protocol.md) and provider abstractions |
-| **[Prismatic OSINT Czech Legal](@/apps/prismatic-osint-czech-legal.md)** | Czech legal registry integration for cross-source correlation |
-| **[Prismatic Storage Core](@/apps/prismatic-storage-core.md)** | Persistent storage for court records and monitoring state |
-| **[Prismatic Nabla](@/apps/prismatic-nabla.md)** | [Confidence scoring](@/glossary/confidence-scoring.md) for entity resolution and risk assessment |
-| **[Prismatic](@/apps/prismatic.md)** | Investigation workflow integration for legal intelligence |
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic OSINT Core](/apps/prismatic-osint-core/) | Core OSINT framework protocols and provider abstractions |
+| [Prismatic OSINT Czech Legal](/apps/prismatic-osint-czech-legal/) | Czech legal registry integration for cross-source correlation |
+| [Prismatic Storage Core](/apps/prismatic-storage-core/) | Persistent storage for court records and monitoring state |
+| [Prismatic Nabla](/apps/prismatic-nabla/) | [Confidence scoring](@/glossary/confidence-scoring.md) for entity resolution and risk assessment |
+| [Prismatic](/apps/prismatic/) | Investigation workflow integration for legal intelligence |
 
-## Related Components
+## NABLA Compliance
 
-- [Prismatic OSINT Czech Legal](@/apps/prismatic-osint-czech-legal.md) - Czech legal registry adapters
-- [Prismatic Czech Autocrawler](@/apps/prismatic-czech-autocrawler.md) - Automated Czech registry crawling
-- [Prismatic Web](@/apps/prismatic-web.md) - [LiveView](@/glossary/liveview.md) dashboards
-- [Prismatic API](@/apps/prismatic-api.md) - REST [API gateway](@/glossary/api-gateway.md)
-- [Prismatic Storage](@/apps/prismatic-storage.md) - Data persistence layer
+| NABLA Axiom | Czech Courts Enforcement | Implementation |
+|-------------|------------------------|----------------|
+| Provenance Mandatory | Every extracted record carries source URL, timestamp, and hash | Full judicial source provenance on all intelligence products |
+| Signal Plurality | Cross-source correlation across multiple court portals | ISIR, InfoSoud, Justice.cz provide independent signals |
+| Time Decay | Insolvency stage tracking with temporal metadata | Proceeding status timestamps enable temporal analysis |
+| Contradiction Preservation | Conflicting court data across sources preserved | Cross-registry discrepancies flagged for review |
+| Unknown Valid | Low-confidence entity resolutions explicitly marked | Confidence scores on all entity resolution results |
 
-## Related Agents
+## Performance
 
-- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages court intelligence for competitive due diligence and risk assessment
-- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alerts from insolvency register monitoring and court filing detection
-- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Ensures court-derived intelligence carries full judicial provenance metadata
+| Operation | Latency | Notes |
+|-----------|---------|-------|
+| Decision extraction | 1-5s | Depends on source portal response |
+| Entity resolution | < 100ms | Against cached canonical records |
+| ISIR change detection | < 500ms | Diff against stored state |
+| NLP extraction | 200ms-2s | Depends on document length |
 
-## Related Capabilities
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :czech_courts, :extraction]`, `[:prismatic, :czech_courts, :isir_alert]`.
 
-- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source legal intelligence fusion across ARES, Justice.cz, and ISIR
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous insolvency register monitoring with configurable alert policies
-- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory enforcement on all extracted court record data
+## Related Resources
+
+- [Prismatic OSINT Czech Legal](/apps/prismatic-osint-czech-legal/) -- Czech legal registry adapters
+- [Prismatic Czech Autocrawler](/apps/prismatic-czech-autocrawler/) -- Automated Czech registry crawling
+- [Prismatic DD](/apps/prismatic-dd/) -- Due diligence workflows
+- [Competitor Researcher](@/agents/competitor-researcher.md) -- Court intelligence for competitive due diligence
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Insolvency register monitoring alerts
+- [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Judicial provenance metadata enforcement
+- [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Cross-source legal intelligence fusion
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous insolvency register monitoring
+- [NABLA Axioms](@/capabilities/nabla-axioms.md) -- Provenance mandatory enforcement on court records

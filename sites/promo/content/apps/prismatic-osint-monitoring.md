@@ -12,91 +12,236 @@ status = "Production"
 
 ## Overview
 
-Prismatic [OSINT](@/glossary/osint.md) Monitoring provides continuous surveillance of [OSINT](@/glossary/osint.md) sources for changes relevant to monitored entities. It schedules periodic intelligence checks across configured sources, detects meaningful changes between collection cycles, and generates alerts when new or modified intelligence is discovered. The monitoring engine supports configurable check frequencies, significance thresholds, and multi-[channel](@/glossary/channel.md) notification delivery.
+Prismatic [OSINT](@/glossary/osint.md) Monitoring provides comprehensive observability infrastructure for the platform's intelligence collection operations. The application implements health monitoring, telemetry aggregation, distributed tracing, alert management, and Prometheus metrics export -- ensuring that the platform's 121+ OSINT source adapters, processing pipelines, and storage systems operate reliably under production conditions. In a system that continuously collects, processes, and stores intelligence data from dozens of external sources, operational visibility is not a convenience but a fundamental requirement for maintaining data quality and system reliability.
 
-Unlike one-time OSINT collection, monitoring operates as a persistent watchdog process. Entities under monitoring are checked on configurable schedules -- critical assets every hour, standard targets daily -- with the system automatically adjusting collection cadence based on observed change velocity. When an entity's external footprint changes rapidly, monitoring frequency increases automatically to capture transient exposures before they are remediated.
+The application is structured around three core subsystems: health checking, telemetry, and distributed tracing. The Health Check subsystem periodically probes all platform services, aggregates health status across components, and exposes a unified health endpoint for load balancer integration and operator dashboards. The Telemetry subsystem implements custom handlers that transform raw [Elixir telemetry](@/glossary/telemetry.md) events into structured metrics suitable for Prometheus scraping and dashboard visualization. The Distributed Tracing subsystem provides request-level observability across the platform's microservice-style umbrella applications, enabling operators to trace a single intelligence query from initial API request through OSINT source collection, data normalization, and storage -- identifying bottlenecks and failure points along the way.
 
-The change detection algorithm goes beyond simple diff comparison. It scores the semantic significance of observed changes, distinguishing between routine DNS updates and security-relevant events like newly exposed services, expired certificates, or reputation score drops. This significance scoring prevents alert fatigue by suppressing notifications for benign changes while ensuring critical changes surface immediately.
+The Alert Manager provides severity-based alert classification, deduplication, correlation, and multi-channel notification delivery. When health checks detect degraded services, latency thresholds are exceeded, or error rates spike, the Alert Manager classifies the situation by severity and routes notifications through configured channels (email, webhook, [PubSub](@/glossary/pubsub.md), Slack) with automatic escalation for unacknowledged critical alerts.
 
 ## Architecture
 
 ```
-Entity Watchlist → Scheduler → Source Collectors → Change Detector → Alert Engine
-       ↓               ↓              ↓                  ↓               ↓
-  Priority Queue   Frequency      Rate Limits      Diff Analysis    Notification
-  Config Rules     Backoff        API Adapters     Significance     Channels
-  Auto-Adjust      Resource Mgmt  Result Cache     Scoring          Escalation
+PrismaticOsintMonitoring.Application
++-- HealthCheck.Supervisor (:one_for_one)
+|   +-- HealthCheck.Scheduler (GenServer)
+|   |   +-- Configurable check intervals per service
+|   |   +-- Priority-based scheduling queue
+|   |   +-- Exponential backoff on repeated failures
+|   |
+|   +-- HealthCheck.Aggregator (GenServer)
+|       +-- ETS: :health_status (per-service status cache)
+|       +-- Composite health computation
+|       +-- Trend analysis for degradation detection
+|
++-- Telemetry.Supervisor (:one_for_one)
+|   +-- Telemetry.Handlers (attached to :telemetry events)
+|   |   +-- OSINT collection metrics
+|   |   +-- Storage adapter metrics
+|   |   +-- Pipeline throughput metrics
+|   |
+|   +-- Telemetry.MetricsRegistry (GenServer)
+|       +-- Prometheus counter/gauge/histogram definitions
+|       +-- Custom metric aggregation windows
+|
++-- Tracing.Supervisor (:one_for_one)
+|   +-- Tracing.Setup (initialization)
+|   +-- Tracing.Instrumentation (span management)
+|
++-- AlertManager (GenServer)
+|   +-- Severity classification engine
+|   +-- Deduplication and correlation
+|   +-- Multi-channel notification dispatch
+|   +-- Escalation timer management
+|
++-- PrometheusExporter (Plug)
+|   +-- /metrics endpoint for Prometheus scraping
+|
++-- HealthEndpoint (Plug)
+    +-- /health endpoint for load balancer probes
 ```
 
-Scheduling runs as a supervised [OTP](@/glossary/otp.md) process using priority queues with [rate limiting](@/glossary/rate-limiting.md) per source to ensure API quota compliance. Each source adapter implements the platform's adapter [protocol](@/glossary/protocol.md) for consistent error handling and retry behavior.
+```
+Platform Events --> Telemetry Handlers --> Metrics Registry --> Prometheus Exporter
+                         |                                            |
+                   Health Scheduler --> Health Aggregator --> Health Endpoint
+                         |                     |
+                   Tracing Setup --> Instrumentation --> Distributed Traces
+                         |
+                   Alert Manager --> Notification Channels --> Escalation
+```
 
-## Key Features
+The architecture follows [OTP](@/glossary/otp.md) supervision principles with each subsystem isolated under its own supervisor. Telemetry handlers are attached at application startup and process events asynchronously, ensuring zero impact on the critical path of intelligence operations. The Prometheus exporter runs as a Plug endpoint that Prometheus instances scrape at configured intervals, decoupling metric collection from metric storage.
 
-### Change Detection
-- Differential analysis between consecutive collection cycles
-- Semantic change significance scoring to suppress noise
-- New entity and relationship detection across data sources
-- Historical state comparison with configurable lookback windows
+## Key Modules
 
-### Alert Management
-- Severity-based alert classification (info, low, medium, high, critical)
-- Alert deduplication and cross-source correlation
-- Configurable notification channels (email, webhook, [PubSub](@/glossary/pubsub.md), Slack)
-- Alert acknowledgment workflows with escalation timers
+| Module | Purpose |
+|--------|---------|
+| `PrismaticOsintMonitoring` | Main API facade for health, metrics, and alert operations |
+| `PrismaticOsintMonitoring.Application` | OTP application entry point with supervision tree |
+| `PrismaticOsintMonitoring.HealthCheck.Scheduler` | Configurable periodic health probes across all platform services |
+| `PrismaticOsintMonitoring.HealthCheck.Aggregator` | Composite health status computation with trend detection |
+| `PrismaticOsintMonitoring.HealthCheck.Supervisor` | Supervisor for health check processes |
+| `PrismaticOsintMonitoring.Telemetry.Handlers` | Custom telemetry event handlers for OSINT-specific metrics |
+| `PrismaticOsintMonitoring.Telemetry.MetricsRegistry` | Prometheus metric definitions and aggregation configuration |
+| `PrismaticOsintMonitoring.Telemetry.Supervisor` | Supervisor for telemetry processes |
+| `PrismaticOsintMonitoring.Tracing.Setup` | Distributed tracing initialization and configuration |
+| `PrismaticOsintMonitoring.Tracing.Instrumentation` | Span creation, context propagation, and trace management |
+| `PrismaticOsintMonitoring.Tracing.Supervisor` | Supervisor for tracing infrastructure |
+| `PrismaticOsintMonitoring.AlertManager` | Alert classification, deduplication, and notification routing |
+| `PrismaticOsintMonitoring.PrometheusExporter` | Plug-based `/metrics` endpoint for Prometheus scraping |
+| `PrismaticOsintMonitoring.HealthEndpoint` | Plug-based `/health` endpoint for load balancer probes |
 
-### Scheduling
-- Per-source configurable check intervals with priority weighting
-- Adaptive frequency adjustment based on change velocity
-- Rate limit compliance across all source APIs
-- Exponential backoff on source failures with circuit breaking
+## Health Monitoring
 
-## Usage
+The health check subsystem provides multi-level service health assessment.
+
+### Health Check Types
+
+| Check Type | Targets | Interval | Timeout |
+|-----------|---------|----------|---------|
+| **Liveness** | OSINT source API connectivity | 30s | 5s |
+| **Readiness** | Storage adapter availability | 15s | 3s |
+| **Deep Health** | End-to-end query execution | 60s | 10s |
+| **Dependency** | External service reachability | 30s | 5s |
+
+### Health Status Model
 
 ```elixir
-# Set up continuous monitoring for an entity
-{:ok, monitor} = PrismaticOsintMonitoring.watch(%{
-  entity: "example.com",
-  sources: [:shodan, :censys, :crtsh, :virustotal],
-  frequency: :hourly,
-  alert_threshold: :medium
-})
-
-# Check monitoring status for an entity
-{:ok, status} = PrismaticOsintMonitoring.status("example.com")
-# => %{checks_24h: 96, changes_detected: 3, next_check: ~U[...]}
-
-# Review recent unacknowledged alerts
-{:ok, alerts} = PrismaticOsintMonitoring.alerts(
-  entity: "example.com",
-  severity: [:high, :critical],
-  unacknowledged: true
-)
-
-# Acknowledge and close an alert
-:ok = PrismaticOsintMonitoring.acknowledge(alert_id, note: "Verified, patched")
+# Check system-wide health
+{:ok, health} = PrismaticOsintMonitoring.health()
+# => %{
+#   status: :healthy,
+#   components: %{
+#     osint_sources: %{status: :healthy, checked: 121, healthy: 119, degraded: 2},
+#     storage: %{status: :healthy, adapters: [:ets, :ecto, :meilisearch, :kuzudb]},
+#     pipeline: %{status: :healthy, throughput: 1247, latency_p99: 45}
+#   },
+#   timestamp: ~U[2026-02-15 10:30:00Z]
+# }
 ```
+
+## Telemetry and Metrics
+
+### OSINT-Specific Metrics
+
+| Metric | Type | Description |
+|--------|------|-------------|
+| `osint.source.query.duration` | Histogram | Per-source query latency distribution |
+| `osint.source.query.count` | Counter | Total queries per source |
+| `osint.source.query.error` | Counter | Failed queries per source |
+| `osint.source.quota.remaining` | Gauge | Remaining API quota per source |
+| `osint.pipeline.throughput` | Counter | Events processed per pipeline stage |
+| `osint.pipeline.backpressure` | Gauge | Current backpressure level |
+| `osint.entity.resolution.matches` | Counter | Entity resolution match count |
+| `osint.storage.write.duration` | Histogram | Storage write latency |
+
+## Configuration
+
+```elixir
+config :prismatic_osint_monitoring,
+  # Health check configuration
+  health_check_interval: :timer.seconds(30),
+  health_check_timeout: :timer.seconds(5),
+  degraded_threshold: 3,  # consecutive failures before degraded
+
+  # Telemetry
+  telemetry_prefix: [:prismatic_osint_monitoring],
+  prometheus_port: 9090,
+
+  # Alert management
+  alert_channels: [:email, :webhook, :pubsub],
+  alert_dedup_window: :timer.minutes(5),
+  escalation_timeout: :timer.minutes(15),
+
+  # Tracing
+  tracing_enabled: true,
+  trace_sample_rate: 0.1  # 10% sampling in production
+```
+
+## API Reference
+
+```elixir
+# Get aggregated health status
+{:ok, health} = PrismaticOsintMonitoring.health()
+
+# Check specific source health
+{:ok, status} = PrismaticOsintMonitoring.source_health(:shodan)
+# => %{status: :healthy, latency_p50: 120, latency_p99: 450, error_rate: 0.01}
+
+# Query monitoring metrics
+{:ok, metrics} = PrismaticOsintMonitoring.metrics(
+  sources: [:shodan, :censys],
+  period: :last_1h,
+  resolution: :minute)
+
+# Manage alerts
+{:ok, alerts} = PrismaticOsintMonitoring.active_alerts(severity: [:high, :critical])
+:ok = PrismaticOsintMonitoring.acknowledge_alert(alert_id, note: "Investigating")
+
+# Create a distributed trace span
+PrismaticOsintMonitoring.Tracing.Instrumentation.with_span(
+  "osint.query.shodan", %{source: :shodan, query: "example.com"},
+  fn -> Shodan.query("example.com") end)
+```
+
+## Testing
+
+```bash
+# Run all monitoring tests
+cd apps/prismatic_osint_monitoring && mix test
+
+# Run with coverage
+mix test --cover
+
+# Run health check tests
+mix test test/prismatic_osint_monitoring/health_check
+
+# Run telemetry handler tests
+mix test test/prismatic_osint_monitoring/telemetry
+
+# Run alert manager tests
+mix test test/prismatic_osint_monitoring/alert_manager_test.exs
+```
+
+Testing covers health check scheduling and aggregation logic, telemetry handler correctness for all metric types, alert deduplication and correlation accuracy, Prometheus metric export format compliance, and distributed tracing span propagation. Integration tests verify end-to-end monitoring from event emission through metric export to Prometheus-compatible output.
 
 ## Integration Points
 
-- **[Prismatic OSINT Core](@/apps/prismatic-osint-core.md)** -- Core OSINT collection framework invoked by monitoring schedules
-- **[Prismatic OSINT Network](@/apps/prismatic-osint-network.md)** -- Network intelligence source adapters
-- **[Prismatic Detection Engine](@/apps/prismatic-detection-engine.md)** -- Change events feed into threat detection rules
-- **[Prismatic Signals](@/apps/prismatic-signals.md)** -- Alerts emitted as signals for platform-wide consumption
+| Integrates With | Purpose |
+|----------------|---------|
+| [Prismatic OSINT Core](@/apps/prismatic-osint-core.md) | Core OSINT collection framework emitting telemetry events for monitoring |
+| [Prismatic OSINT Network](@/apps/prismatic-osint-network.md) | Network intelligence source health tracking and quota monitoring |
+| [Prismatic Detection Engine](@/apps/prismatic-detection-engine.md) | Alert events feed into threat detection rule evaluation |
+| [Prismatic Signals](@/apps/prismatic-signals.md) | Monitoring alerts emitted as signals for platform-wide consumption |
+| [Prismatic Telemetry](@/apps/prismatic-telemetry.md) | Platform-wide telemetry infrastructure that OSINT monitoring extends |
+| [Prismatic Web](@/apps/prismatic-web.md) | LiveView dashboards consuming health and metric data for visualization |
 
-## Related Components
+## NABLA Compliance
 
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- [EASM](@/glossary/easm.md) uses monitoring for continuous [attack surface](@/glossary/attack-surface.md) tracking
-- [Prismatic Crawler Core](@/apps/prismatic-crawler-core.md) -- Web crawling infrastructure shared with monitoring collectors
-- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Monitoring health [metrics](@/glossary/metrics.md) and collection statistics
+| NABLA Axiom | Enforcement | Implementation |
+|-------------|------------|----------------|
+| Provenance Mandatory | HARD -- every alert traceable to specific health check or metric threshold | Alert provenance chain from telemetry event through classification to notification |
+| Time Decay | HARD -- health status carries freshness metadata | Stale health checks flagged with last-checked timestamps |
+| Signal Plurality | SOFT -- degraded status requires multiple consecutive failures | Configurable threshold before service marked degraded |
+| Source Independence | HARD -- per-source health tracking independent of other sources | Each OSINT source has isolated health check state |
 
-## Related Agents
+## Performance
 
-- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages alert severity classification, deduplication, and multi-channel notification delivery for monitoring events
-- [Competitor Researcher](@/agents/competitor-researcher.md) -- Leverages continuous monitoring data to track competitive entity changes and intelligence shifts
-- [Evolution Analyzer Specialist](@/agents/evolution-analyzer-specialist.md) -- Analyzes change velocity patterns to optimize monitoring frequency and significance thresholds
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Health check cycle | 30s per service | Configurable interval |
+| Health aggregation | < 5ms | ETS-backed status cache |
+| Telemetry handler overhead | < 0.1ms | Per event, async processing |
+| Prometheus export | < 50ms | Full metric set serialization |
+| Alert classification | < 5ms | Rule-based severity assignment |
+| Alert deduplication | < 1ms | Sliding window hash comparison |
+| Distributed trace overhead | < 0.5ms | Per span creation |
 
-## Related Capabilities
+## Related Resources
 
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous surveillance scheduling with adaptive frequency adjustment based on change velocity
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) -- [EASM](@/glossary/easm.md) uses monitoring for continuous attack surface tracking
+- [Prismatic Crawler Core](@/apps/prismatic-crawler-core.md) -- Web crawling infrastructure health monitored by this application
+- [Prismatic Telemetry](@/apps/prismatic-telemetry.md) -- Platform-wide telemetry infrastructure
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Continuous surveillance and adaptive frequency adjustment
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Semantic change significance scoring and cross-source alert correlation
-- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Collection health metrics, scheduling statistics, and source performance monitoring
+- [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Collection health metrics and source performance monitoring

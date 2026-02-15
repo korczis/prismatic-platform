@@ -4,44 +4,89 @@ weight = 221
 [extra]
 domain = "quality"
 level = "L3"
-description = "LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance (GENETICALLY ENHANCED)"
+description = "LLM Client return type verification (3-tuples), pattern matching correctness, usage tracking, integration testing, and contract compliance"
 category = "agent"
 status = "Active"
 agent_count = 1
 academic_tier = "overview"
 glossary_terms = ["qdp", "cascade", "no-mercy", "no-doubts", "trinity-gate", "aiad", "property-based-testing", "telemetry", "seadf"]
 domain_normalized = "quality"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 147
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-15"
+word_count = 2100
+quality_score = 82
 +++
 
 ## Overview
 
-llm-client-pattern-specialist is a L3 agent operating in the **quality** domain of the Prismatic Platform. LLM Client return type verification (3-tuples), [pattern matching](@/glossary/pattern-matching.md) correctness, usage tracking, integration testing, and contract compliance (GENETICALLY ENHANCED)
+The llm-client-pattern-specialist is an L3 [Strategic Command](@/glossary/strategic-command.md) agent operating within the quality domain of the Prismatic Platform. This agent specializes in verifying and enforcing correct usage patterns for the platform's LLM client library, with particular focus on return type verification (ensuring 3-tuple response patterns are correctly handled), [pattern matching](@/glossary/pattern-matching.md) correctness across all LLM client call sites, usage tracking for API consumption monitoring, integration testing validation, and contract compliance between the LLM client and its consumers. The agent has been genetically enhanced through the platform's evolutionary optimization framework to achieve high-precision detection of LLM client misuse patterns.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+Built on the [AIAD](@/glossary/aiad.md) standard, this agent addresses a critical quality concern in platforms that integrate with LLM APIs. LLM client libraries typically return complex response structures (status tuples, nested maps, streaming responses) that are easily mishandled. Incorrect pattern matching on LLM responses can lead to silent data loss (ignoring error tuples), runtime crashes (matching on assumed response structure that varies by model), or degraded behavior (failing to handle rate limiting, token limits, or model-specific response variations). The llm-client-pattern-specialist systematically prevents these failure modes through static analysis and contract enforcement.
 
-## Capabilities
+## Pattern Verification Architecture
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the quality domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+The pattern verification architecture analyzes all call sites of the platform's LLM client functions, examining how callers handle response values. The Prismatic Platform's LLM client returns 3-tuple responses of the form `{:ok, response, metadata}` or `{:error, reason, context}`, where the third element carries operational metadata (token counts, latency measurements, model identifier, request identifier) essential for cost tracking and performance monitoring.
+
+The specialist detects several categories of misuse. Incomplete pattern matching occurs when callers match on 2-tuple patterns (`{:ok, response}`) instead of 3-tuples, silently discarding the metadata element that is needed for cost tracking and audit logging. Assumed structure matching occurs when callers destructure the response body assuming a specific nested structure that varies between LLM providers or model versions. Missing error handling occurs when callers match only the success case without handling the error tuple, creating unhandled match errors on API failures. Unsafe metadata access occurs when callers access metadata fields without nil-safety, creating failures when optional metadata fields are absent.
+
+## Key Capabilities
+
+- **3-tuple return type verification** -- Scans all LLM client call sites to verify correct handling of 3-tuple response patterns, flagging 2-tuple matches that discard metadata and incomplete pattern matches that miss error cases
+- **Cross-provider pattern validation** -- Verifies that response handling code is compatible with all configured LLM providers (Claude, GPT, Ollama, local models), accounting for provider-specific response structure variations
+- **Usage tracking enforcement** -- Ensures that token counts, latency measurements, and cost data from response metadata are correctly propagated to the platform's telemetry and cost tracking systems
+- **Contract compliance testing** -- Validates that the LLM client's behavioral contract (response types, error conditions, metadata guarantees) is maintained across client library updates
+- **Integration test generation** -- Automatically generates integration tests that exercise all observed LLM client usage patterns against mock and live LLM endpoints
+- **[Property-based testing](@/glossary/property-based-testing.md) support** -- Generates property-based tests that verify LLM client response handling invariants across randomized input combinations
+- **[Quality gate integration](@/capabilities/quality-gates.md)** -- Blocks deployment when LLM client pattern violations are detected
+- **[Telemetry integration](@/capabilities/telemetry-integration.md)** for pattern violation tracking and client usage monitoring
+
+## Genetic Enhancement
+
+The llm-client-pattern-specialist has been enhanced through the platform's genetic algorithm optimization framework, which evolves detection rules based on historical pattern violation data. The evolutionary process optimizes detection rules for precision (minimizing false positives that create developer friction) and recall (maximizing detection of genuine misuse patterns). Enhancement generations are tracked and versioned, enabling rollback if a new generation introduces detection regressions.
+
+The genetic enhancement process has identified several non-obvious misuse patterns that would be difficult to detect through manual rule authoring. These include temporal patterns (code that handles responses correctly for the initially configured provider but breaks when providers are switched at runtime), composition patterns (code that correctly handles individual LLM calls but mishandles response aggregation in multi-call workflows), and degradation patterns (code that handles fresh API responses correctly but fails when processing cached or replayed responses with different metadata structures).
+
+## Analysis Methodology
+
+The specialist performs analysis at two levels: static analysis of source code and dynamic analysis of runtime behavior.
+
+Static analysis scans the platform's Elixir AST (Abstract Syntax Tree) for all call sites of LLM client functions, extracting the pattern match expressions used to handle return values. Each pattern match is classified as complete (handles all documented return patterns), partial (handles some but not all patterns), or incorrect (uses patterns that do not match the client's documented return types). Static analysis runs as part of the quality gate pipeline and as a pre-commit check.
+
+Dynamic analysis monitors actual LLM client calls at runtime, tracking which response patterns are observed in practice and whether any responses trigger match errors or fall through to catch-all handlers. Dynamic analysis complements static analysis by catching issues that static analysis cannot detect, such as runtime provider switching that changes response structures.
 
 ## Authority Level
 
-**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination
+**L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination authority enabling the specialist to analyze LLM client usage across all platform applications, enforce pattern compliance through quality gates, and coordinate with LLM infrastructure agents for contract evolution.
 
-## Integration
+## Integration Architecture
 
 | Component | Relationship |
 |-----------|-------------|
 | [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
-| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
+| LLM Client Library | Target library for pattern analysis and contract verification |
+| Quality Gates | Pattern violation enforcement in the deployment pipeline |
+| Prismatic Telemetry | Usage tracking [metrics](@/glossary/metrics.md) and pattern violation monitoring |
+| [SEADF](@/glossary/seadf.md) | Genetic enhancement and detection rule evolution |
+| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and cross-agent coordination |
 
-## Related Agents
+## Command Interface
 
-Agents in the **quality** domain work together to provide comprehensive coverage of their operational area.
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/llm-patterns scan` | Run pattern analysis across all LLM client call sites | L3+ |
+| `/llm-patterns verify <module>` | Verify LLM client usage patterns in a specific module | L2+ |
+| `/llm-patterns contract` | Validate current LLM client contract compliance | L3+ |
+| `/llm-patterns report` | Generate detailed pattern analysis report | L3+ |
+
+## Coordination with Quality Agents
+
+| Agent | Relationship |
+|-------|-------------|
+| [**llm-generic-bridge**](@/agents/llm-generic-bridge.md) (L4) | Maintains the LLM client contracts that the specialist enforces |
+| [**llm-cost-manager**](@/agents/llm-cost-manager.md) (L4) | Depends on correct metadata propagation for cost tracking accuracy |
+| [**llm-performance-optimizer**](@/agents/llm-performance-optimizer.md) (L3) | Depends on correct metadata propagation for latency tracking |
+| [**cascade-quality-specialist**](@/agents/cascade-quality-specialist.md) (L3) | LLM client pattern violations contribute to CASCADE quality tracking |
+
+## Enforcement
+
+The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits deployment of code with known LLM client pattern violations. Every call site must correctly handle all documented response patterns including error cases and metadata. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that pattern analysis results include specific remediation guidance for each violation, enabling developers to resolve issues without consulting additional documentation.

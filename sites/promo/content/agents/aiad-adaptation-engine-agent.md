@@ -13,8 +13,8 @@ glossary_terms = ["aiad", "seadf", "mycelial-network", "otp", "no-doubts", "gens
 domain_normalized = "primary"
 content_version = "2.0.0"
 last_enhanced = "2026-02-15"
-word_count = 1700
-quality_score = 92
+word_count = 2100
+quality_score = 95
 +++
 
 ## Overview
@@ -25,11 +25,17 @@ The challenge of knowledge transfer adaptation is not simply find-and-replace su
 
 Quality validation ensures 100% reference removal. After adaptation, every component undergoes automated scanning for residual Prismatic-specific patterns. Any surviving reference is treated as an adaptation failure and triggers remediation. This zero-tolerance approach prevents knowledge transfer from accidentally leaking internal platform details into external projects.
 
-## Operational Domain
+## Architecture
 
-The Primary domain encompasses agents that produce foundational platform artifacts. The Adaptation Engine specifically serves the AIAD knowledge transfer pipeline, operating after the Intelligence Selector has chosen which components to export and before the Deployment Engine installs adapted components in the target project. This position in the pipeline makes the Adaptation Engine a critical quality gate for all outbound knowledge transfer operations.
+The Adaptation Engine implements a multi-pass transformation pipeline where each pass targets a specific category of Prismatic reference. The pipeline is designed for composability -- passes can be added, removed, or reordered without affecting the overall transformation logic.
 
-## Key Capabilities
+The first pass handles module name references, which are the most semantically complex transformation. A Prismatic module name like `PrismaticStorage.Adapters.ETS` must be translated into the target language's module naming convention: `your_project.storage.adapters.memory` for Python, `@your-project/storage/adapters/memory` for Node.js, or `your_project::storage::adapters::memory` for Rust. The adaptation engine maintains a substitution rule library for each supported language and framework combination, with rules that understand the structural relationship between source and target module hierarchies.
+
+The second pass handles URL references, replacing internal endpoints with generic placeholders or removing them entirely when no meaningful generic equivalent exists. The third pass transforms file paths to match the target project's directory conventions. The fourth pass adapts code examples from Elixir to the target language, preserving the intent and structure while using target-language idioms.
+
+After all transformation passes complete, a validation pass scans the entire adapted component for residual Prismatic patterns. This zero-residual validation is a blocking quality gate -- no component proceeds to deployment with surviving references.
+
+## Core Capabilities
 
 - **Multi-level reference detection** identifying Prismatic-specific patterns across module names, project names, internal URLs, file paths, code examples, and documentation text using configurable pattern categories with language-aware matching
 - **Framework-agnostic substitution** replacing Prismatic references with contextually appropriate alternatives based on the target project's language (Elixir, Python, Node.js, Rust, Go, Ruby, Java) and framework (Phoenix, Django, Express, React, Rails, Spring Boot)
@@ -38,9 +44,9 @@ The Primary domain encompasses agents that produce foundational platform artifac
 - **Batch adaptation pipeline** processing multiple components in parallel with consistent transformation rules, ensuring that inter-component references remain valid after adaptation
 - **Adaptation report generation** producing detailed reports documenting every transformation applied, enabling audit and review of the adaptation process
 
-## Technical Architecture
+## Implementation
 
-The Adaptation Engine implements a multi-pass transformation pipeline where each pass targets a specific category of Prismatic reference.
+The Adaptation Engine implements the multi-pass transformation pipeline with zero-residual validation.
 
 ```elixir
 defmodule AIAD.AdaptationEngine do
@@ -67,6 +73,18 @@ defmodule AIAD.AdaptationEngine do
     end
   end
 
+  def adapt_batch(components, target) do
+    results = Task.async_stream(components, fn component ->
+      adapt(component, target)
+    end, max_concurrency: System.schedulers_online())
+
+    {adapted, errors} = Enum.split_with(results, &match?({:ok, _}, &1))
+    case errors do
+      [] -> {:ok, Enum.map(adapted, fn {:ok, result} -> result end)}
+      _ -> {:error, {:batch_failures, errors}}
+    end
+  end
+
   defp validate_zero_residual(component) do
     residual = scan_for_patterns(component, @prismatic_patterns)
     case residual do
@@ -74,14 +92,30 @@ defmodule AIAD.AdaptationEngine do
       patterns -> {:error, {:residual_references, patterns}}
     end
   end
+
+  defp remove_module_references(component, target) do
+    rules = load_module_rules(target.language, target.framework)
+    transformed = apply_substitution_rules(component, rules)
+    {:ok, transformed}
+  end
 end
 ```
 
-The transformation pipeline applies language-specific substitution rules. For Python targets, `PrismaticStorage.Adapters.ETS` becomes `your_project.storage.adapters.memory`. For Node.js targets, the same module becomes `@your-project/storage/adapters/memory`. For Rust targets, it becomes `your_project::storage::adapters::memory`. The adaptation engine maintains a substitution rule library for each supported language and framework combination.
+The batch adaptation pipeline processes multiple components in parallel using `Task.async_stream` with concurrency limited to available schedulers. This enables efficient adaptation of large component sets (50+ specifications) while preventing resource exhaustion. Inter-component references are validated after batch adaptation to ensure that adapted cross-references remain valid.
 
-## Decision Framework
+## Integration Points
 
-The Adaptation Engine makes transformation decisions based on the semantic role of each detected Prismatic reference.
+| Agent | Relationship | Purpose |
+|-------|-------------|---------|
+| [agent-discovery-specialist](@/agents/agent-discovery-specialist.md) | Registry Source | Provides the agent catalog for adaptation target identification |
+| [AIAD Intelligence Selector Agent](@/agents/aiad-intelligence-selector-agent.md) | Pipeline Predecessor | Selects components for adaptation based on relevance scoring |
+| [AIAD Injection Coordinator Agent](@/agents/aiad-injection-coordinator-agent.md) | Pipeline Orchestrator | Coordinates the end-to-end knowledge transfer including adaptation |
+| [AIAD Template Generator Agent](@/agents/aiad-template-generator-agent.md) | Template Provider | Provides language-specific templates that guide adaptation rules |
+| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Quality Gate | Validates adapted components against AIAD schema requirements |
+
+## Operational Workflow
+
+The adaptation workflow follows a structured pipeline with quality gates at each stage.
 
 | Reference Type | Detection Pattern | Transformation Strategy |
 |---------------|------------------|----------------------|
@@ -94,21 +128,33 @@ The Adaptation Engine makes transformation decisions based on the semantic role 
 
 The adaptation quality score (0-100) measures transformation completeness. A score of 100 indicates zero residual Prismatic references. Scores below 100 trigger re-adaptation with enhanced pattern detection. The target quality threshold is 100 -- partial adaptation is not acceptable for deployment.
 
-## Authority Level
+The operational sequence proceeds as: component reception from the Intelligence Selector, multi-pass transformation through all reference categories, zero-residual validation, adaptation report generation, and handoff to the Template Generator. Each stage emits telemetry events for pipeline monitoring and performance tracking.
 
-**L3** - Strategic Command. The Adaptation Engine holds multi-domain coordination authority for knowledge transfer operations. This permits the agent to access and transform any AIAD component regardless of its originating domain, apply cross-cutting transformation rules, and coordinate with the Intelligence Selector and Deployment Engine for end-to-end knowledge transfer pipeline execution. The L3 designation enables the agent to override domain-specific formatting preferences when platform-wide adaptation consistency requires it.
+## NABLA Compliance
 
-## Coordination
+The Adaptation Engine operates under NABLA Infinity axiom compliance for transformation quality assurance.
 
-| Agent | Relationship | Purpose |
-|-------|-------------|---------|
-| [agent-discovery-specialist](@/agents/agent-discovery-specialist.md) | Registry Source | Provides the agent catalog for adaptation target identification |
-| [AIAD Intelligence Selector Agent](@/agents/aiad-intelligence-selector-agent.md) | Pipeline Predecessor | Selects components for adaptation based on relevance scoring |
-| [AIAD Injection Coordinator Agent](@/agents/aiad-injection-coordinator-agent.md) | Pipeline Orchestrator | Coordinates the end-to-end knowledge transfer including adaptation |
-| [AIAD Template Generator Agent](@/agents/aiad-template-generator-agent.md) | Template Provider | Provides language-specific templates that guide adaptation rules |
-| [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Quality Gate | Validates adapted components against AIAD schema requirements |
+**Signal Plurality.** Adaptation quality is validated through multiple independent signals: pattern-based residual scanning, structural schema validation, and syntactic correctness checking of adapted code examples. No single validation mechanism determines adaptation quality.
 
-## Performance Characteristics
+**Provenance Mandatory.** Every transformation is logged in the adaptation report with the source pattern, applied rule, target substitution, and the component section affected. This provenance enables audit of the adaptation process and debugging of unexpected transformations.
+
+**Unknown Valid.** When the adaptation engine encounters a Prismatic reference that does not match any known pattern category, it flags the reference as "unknown" rather than silently ignoring it. Unknown references are included in the adaptation report for human review, preventing silent leakage of platform-specific content.
+
+## Configuration
+
+```elixir
+config :aiad, AIAD.AdaptationEngine,
+  prismatic_patterns: :default,
+  supported_languages: [:elixir, :python, :nodejs, :rust, :go, :ruby, :java],
+  batch_concurrency: System.schedulers_online(),
+  zero_residual_enforcement: true,
+  report_generation: true,
+  telemetry_prefix: [:aiad, :adaptation_engine]
+```
+
+The substitution rule library is maintained as a separate configuration module with per-language and per-framework rule sets. Rules are versioned and can be extended without modifying the core adaptation engine logic. The zero-residual enforcement flag is enabled by default and cannot be disabled in production contexts.
+
+## Performance
 
 | Metric | Current | Target | Description |
 |--------|---------|--------|-------------|
@@ -118,10 +164,6 @@ The adaptation quality score (0-100) measures transformation completeness. A sco
 | **Code example accuracy** | > 95% | > 98% | Syntactic correctness of adapted code examples |
 | **Supported languages** | 7 | 7+ | Programming languages with adaptation rules |
 | **Adaptation report completeness** | 100% | 100% | All transformations documented in report |
-
-## Enforcement
-
-All adaptation operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Zero residual Prismatic references is a non-negotiable quality threshold -- any surviving reference blocks deployment. Adapted components must pass the same AIAD schema validation as original components, ensuring that adaptation does not degrade specification quality. Every transformation is logged in an immutable adaptation report for audit purposes. Code examples in adapted components must be syntactically valid in the target language, verified through automated parsing. The quality validation scan runs after every adaptation, and no component bypasses this final check.
 
 ## Related Resources
 

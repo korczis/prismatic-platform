@@ -162,7 +162,25 @@ Clean Run is one of the primary enforcement mechanisms of the [NO MERCY](@/gloss
 
 Clean Run operationalizes these principles at the compilation and static analysis level. A warning is an incomplete implementation. A Credo violation is a quality gate failure. Runtime log noise is deferred cleanup. Clean Run converts these doctrine principles into automated enforcement that operates without human judgment or intervention.
 
-## Related Terms
+## Best Practices
+
+**Enable Early**: Activate `--warnings-as-errors` from the beginning of a project, not retroactively. Retrofitting zero-warning enforcement onto a codebase with hundreds of existing warnings requires a dedicated elimination campaign.
+
+**Force Full Recompilation**: Run `mix compile --warnings-as-errors --force` periodically (especially before commits) to catch warnings that incremental compilation misses due to stale artifacts.
+
+**Treat Test Code Equally**: Apply the same Clean Run standards to test files as production code. Test code with warnings degrades over time and becomes unreliable.
+
+**Monitor Continuously**: Use the Quality Floor Guardian to detect warning regressions between explicit checks. Continuous monitoring catches issues faster than periodic manual checks.
+
+## Use Cases
+
+- **Pre-Commit Validation**: Enforcing zero warnings before any code enters the repository, preventing quality debt accumulation
+- **CI/CD Quality Gates**: Blocking merges that introduce warnings, Credo violations, or Dialyzer errors
+- **Platform Quality Scoring**: Contributing to the 100/100 quality score across 13 quality domains
+- **Deployment Confidence**: Ensuring production releases are built from warning-free codebases
+- **Developer Discipline**: Maintaining a culture where warnings are treated as errors, keeping the signal-to-noise ratio at maximum
+
+## Related Concepts
 
 - [CASCADE](@/glossary/cascade.md) -- Methodology that eliminated 905 QDP to achieve Clean Run
 - [CASCADE Pattern](@/glossary/cascade-pattern.md) -- Specific anti-patterns that violated Clean Run
