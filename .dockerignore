@@ -239,3 +239,9 @@ apps/prismatic_web/assets/node_modules/
 # Escript
 !escript/
 !escript/**
+
+# Promo site (for Zola build in Docker)
+!sites/promo/
+!sites/promo/**
+# Re-exclude promo node_modules (overridden by above)
+sites/promo/node_modules/
