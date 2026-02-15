@@ -378,12 +378,28 @@
                         </nav>
                     </div>
                 </div>
+            </div>
+            <!-- Sidebar -->
+            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
             </div>
         </div>
     </div>
 </section>
 
+<script id="architecture-data" type="application/json">
+[
+    {% for page in section.pages %}
+    {
+        "title": {{ page.title | json_encode | safe }},
+        "url": {{ page.permalink | json_encode | safe }},
+        "description": {{ page.extra.description | default(value='') | json_encode | safe }},
+        "icon": {{ page.extra.icon | default(value='cpu') | json_encode | safe }},
+        "color": {{ page.extra.color | default(value='emerald') | json_encode | safe }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
 <script>
     function architectureRegistry() {
         return {
@@ -394,17 +410,7 @@
             viewMode: 'cards',
             currentPage: 1,
             perPage: 12,
-            items: [
-                {% for page in section.pages %}
-        {
-            title: "{{ page.title | safe }}",
-                url: "{{ page.permalink | safe }}",
-                    description: "{{ page.extra.description | default(value='') | safe }}",
-                        icon: "{{ page.extra.icon | default(value='cpu') | safe }}",
-                            color: "{{ page.extra.color | default(value='emerald') | safe }}"
-        } {% if not loop.last %}, {% endif %}
-        {% endfor %}
-        ],
+            items: JSON.parse(document.getElementById('architecture-data').textContent),
 
         get uniqueIcons() {
             return [...new Set(this.items.map(i => i.icon))].length;

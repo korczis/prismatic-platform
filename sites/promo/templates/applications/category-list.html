@@ -245,15 +245,22 @@
     </div>
 </section>
 
+<script id="category-data" type="application/json">
+[
+    {% for page in section.pages %}
+    {
+        "title": {{ page.title | json_encode | safe }},
+        "url": {{ page.permalink | json_encode | safe }},
+        "description": {{ page.description | default(value='') | truncate(length=200) | json_encode | safe }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
 <script>
 function categoryRegistry() {
     return {
         searchTerm: '',
-        items: [
-            {% for page in section.pages %}
-            { title: "{{ page.title | safe }}", url: "{{ page.permalink | safe }}", description: "{{ page.description | default(value='') | truncate(length=200) }}" }{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ],
+        items: JSON.parse(document.getElementById('category-data').textContent),
 
         get filteredItems() {
             let result = [...this.items];

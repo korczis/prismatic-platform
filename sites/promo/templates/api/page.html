@@ -305,14 +305,21 @@
 </section>
 
 <!-- Paginated Section Nav Script -->
+<script id="section-nav-data" type="application/json">
+[
+    {% set section = get_section(path="api/_index.md") %}
+    {% for sibling in section.pages %}
+    {
+        "title": {{ sibling.title | json_encode | safe }},
+        "url": {{ sibling.permalink | json_encode | safe }},
+        "isCurrent": {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
 <script>
 function apiNav() {
-    var allItems = [
-        {% set section = get_section(path="api/_index.md") %}
-        {% for sibling in section.pages %}
-        {title: "{{ sibling.title | safe }}", url: "{{ sibling.permalink | safe }}", isCurrent: {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}},
-        {% endfor %}
-    ];
+    var allItems = JSON.parse(document.getElementById('section-nav-data').textContent);
     var perPage = 20;
     return {
         shown: false,

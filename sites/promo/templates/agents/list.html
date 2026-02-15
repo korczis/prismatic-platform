@@ -475,12 +475,31 @@
                     </div>
                 </div>
 
+            </div>
+            <!-- Sidebar -->
+            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
             </div>
         </div>
     </div>
 </section>
 
+<script id="agents-data" type="application/json">
+[
+    {% for page in section.pages %}
+    {
+        "title": {{ page.title | json_encode | safe }},
+        "url": {{ page.permalink | json_encode | safe }},
+        "description": {{ page.extra.description | default(value='') | json_encode | safe }},
+        "agent_count": {{ page.extra.agent_count | default(value=0) }},
+        "level": {{ page.extra.level | default(value='L4') | json_encode | safe }},
+        "domain_normalized": {{ page.extra.domain_normalized | default(value='general') | json_encode | safe }},
+        "color": {{ page.extra.color | default(value='purple') | json_encode | safe }},
+        "commands": [{% if page.extra.commands %}{% for cmd in page.extra.commands %}{{ cmd | json_encode | safe }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}]
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
 <script>
     function agentRegistry() {
         return {
@@ -491,20 +510,7 @@
             selectedDomain: '',
             currentPage: 1,
             perPage: 12,
-            items: [
-                {% for page in section.pages %}
-                {
-                    title: "{{ page.title | safe }}",
-                    url: "{{ page.permalink | safe }}",
-                    description: "{{ page.extra.description | default(value='') | safe }}",
-                    agent_count: {{ page.extra.agent_count | default(value=0) }},
-                    level: "{{ page.extra.level | default(value='L4') | safe }}",
-                    domain_normalized: "{{ page.extra.domain_normalized | default(value='general') | safe }}",
-                    color: "{{ page.extra.color | default(value='purple') | safe }}",
-                    commands: [{% if page.extra.commands %}{% for cmd in page.extra.commands %}"{{ cmd | safe }}"{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}]
-                }{% if not loop.last %},{% endif %}
-                {% endfor %}
-            ],
+            items: JSON.parse(document.getElementById('agents-data').textContent),
 
         get totalAgents() {
         return this.items.reduce((sum, i) => sum + i.agent_count, 0);

@@ -271,16 +271,23 @@
         </div>
     </div>
 </section>
+<script id="section-nav-data" type="application/json">
+[
+    {% if page.ancestors | length > 1 %}
+    {% set parent_section = get_section(path=page.ancestors | last) %}
+    {% for sibling in parent_section.pages %}
+    {
+        "title": {{ sibling.title | json_encode | safe }},
+        "url": {{ sibling.permalink | json_encode | safe }},
+        "isCurrent": {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+    {% endif %}
+]
+</script>
 <script>
 function sectionNav() {
-    var allItems = [
-        {% if page.ancestors | length > 1 %}
-        {% set parent_section = get_section(path=page.ancestors | last) %}
-        {% for sibling in parent_section.pages %}
-        {title: "{{ sibling.title | safe }}", url: "{{ sibling.permalink | safe }}", isCurrent: {% if sibling.permalink == page.permalink %}true{% else %}false{% endif %}},
-        {% endfor %}
-        {% endif %}
-    ];
+    var allItems = JSON.parse(document.getElementById('section-nav-data').textContent);
     var perPage = 20;
     return {
         shown: false,

@@ -203,24 +203,36 @@
                     </div>
                 </div>
 
+            </div>
+            <!-- Sidebar -->
+            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
-</div>
+            </div>
         </div>
     </div>
 </section>
 
+<script id="applications-data" type="application/json">
+[
+    {% for subsection_path in section.subsections %}
+    {% set subsec = get_section(path=subsection_path) %}
+    {
+        "title": {{ subsec.title | json_encode | safe }},
+        "url": {{ subsec.permalink | json_encode | safe }},
+        "description": {{ subsec.description | default(value='') | truncate(length=150) | json_encode | safe }},
+        "app_count": {{ subsec.pages | length }},
+        "weight": {{ subsec.extra.navigation_weight | default(value=0) }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
 <script>
 function applicationsRegistry() {
     return {
         searchTerm: '',
         sortField: 'title',
         sortDesc: false,
-        items: [
-            {% for subsection_path in section.subsections %}
-            {% set subsec = get_section(path=subsection_path) %}
-            { title: "{{ subsec.title | safe }}", url: "{{ subsec.permalink | safe }}", description: "{{ subsec.description | default(value='') | truncate(length=150) }}", app_count: {{ subsec.pages | length }}, weight: {{ subsec.extra.navigation_weight | default(value=0) }} }{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ],
+        items: JSON.parse(document.getElementById('applications-data').textContent),
 
         get filteredItems() {
             let result = [...this.items];
