@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
 
 {% block content %}
 <!-- Hero Section -->
 <section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="mb-8">
+                {{ breadcrumbs::section(section_title=section.title) }}
+<div class="mb-8">
             <div
                 class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-white/5 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -492,7 +494,7 @@
                     </button>
                     <div x-show="expanded" x-collapse x-transition class="px-4 pb-4 border-t border-gray-700/50 pt-4">
                 <nav class="space-y-1">
-                    <a href="/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                    <a href="{{ config.base_url }}/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -502,7 +504,7 @@
                         </div>
                         <p class="text-xs text-gray-500 mt-0.5 ml-6">434 autonomous agents that consume OSINT data</p>
                     </a>
-                    <a href="/capabilities/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                    <a href="{{ config.base_url }}/capabilities/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -513,7 +515,7 @@
                         <p class="text-xs text-gray-500 mt-0.5 ml-6">Platform capabilities powered by intelligence
                             sources</p>
                     </a>
-                    <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                    <a href="{{ config.base_url }}/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -524,7 +526,7 @@
                         <p class="text-xs text-gray-500 mt-0.5 ml-6">225+ terms including OSINT and intelligence
                             definitions</p>
                     </a>
-                    <a href="/teams/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                    <a href="{{ config.base_url }}/teams/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -535,7 +537,7 @@
                         <p class="text-xs text-gray-500 mt-0.5 ml-6">6 security teams using OSINT for threat analysis
                         </p>
                     </a>
-                    <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                    <a href="{{ config.base_url }}/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -549,9 +551,6 @@
                     </div>
                 </div>
 
-            </div>
-            <!-- Sidebar -->
-            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
             </div>
         </div>

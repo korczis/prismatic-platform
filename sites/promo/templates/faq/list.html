@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
 
 {% block title %}FAQ - {{ config.title }}{% endblock %}
 
@@ -13,6 +14,7 @@
         </div>
 
         <div class="relative max-w-screen-xl mx-auto px-4">
+            {{ breadcrumbs::section(section_title="FAQ") }}
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 rounded-full text-gray-300 text-sm font-medium mb-6">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -366,17 +368,17 @@
                         </button>
                         <div x-show="expanded" x-transition class="px-4 pb-4">
                             <div class="space-y-1">
-                                <a href="/glossary/aiad/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">AIAD Framework</a>
-                                <a href="/glossary/nabla-infinity/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">NABLA Infinity</a>
-                                <a href="/glossary/trinity-gate/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Trinity Gate</a>
-                                <a href="/glossary/no-mercy-no-doubts/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">No Mercy, No Doubts</a>
-                                <a href="/glossary/epistemic-pipeline/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Epistemic Pipeline</a>
-                                <a href="/glossary/qeve/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">QEVE Verification</a>
-                                <a href="/glossary/seadf/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">SEADF Framework</a>
-                                <a href="/glossary/color-team/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Color Teams</a>
+                                <a href="{{ config.base_url }}/glossary/aiad/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">AIAD Framework</a>
+                                <a href="{{ config.base_url }}/glossary/nabla-infinity/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">NABLA Infinity</a>
+                                <a href="{{ config.base_url }}/glossary/trinity-gate/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Trinity Gate</a>
+                                <a href="{{ config.base_url }}/glossary/no-mercy-no-doubts/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">No Mercy, No Doubts</a>
+                                <a href="{{ config.base_url }}/glossary/epistemic-pipeline/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Epistemic Pipeline</a>
+                                <a href="{{ config.base_url }}/glossary/qeve/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">QEVE Verification</a>
+                                <a href="{{ config.base_url }}/glossary/seadf/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">SEADF Framework</a>
+                                <a href="{{ config.base_url }}/glossary/color-team/" class="block text-sm text-gray-400 hover:text-amber-400 px-3 py-1.5 rounded-lg hover:bg-gray-700/50 transition-colors">Color Teams</a>
                             </div>
                             <div class="mt-3 pt-3 border-t border-gray-700">
-                                <a href="/glossary/" class="flex items-center justify-center gap-2 text-xs font-medium text-gray-400 hover:text-white transition-colors group">
+                                <a href="{{ config.base_url }}/glossary/" class="flex items-center justify-center gap-2 text-xs font-medium text-gray-400 hover:text-white transition-colors group">
                                     View All 225+ Terms
                                     <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -400,35 +402,35 @@
                             </svg>
                         </button>
                         <div x-show="expanded" x-transition class="px-4 pb-4 space-y-1">
-                            <a href="/about/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/about/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white">About Prismatic</span>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">Platform overview, mission, and epistemic foundation</p>
                             </a>
-                            <a href="/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/glossary/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white">Glossary</span>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">225+ terms for understanding platform terminology</p>
                             </a>
-                            <a href="/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/architecture/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white">Architecture</span>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">OTP supervision trees and system design patterns</p>
                             </a>
-                            <a href="/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/agents/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white">Agent Ecosystem</span>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-0.5 ml-6">434 autonomous agents across 14 domains</p>
                             </a>
-                            <a href="/teams/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
+                            <a href="{{ config.base_url }}/teams/" class="block p-2 rounded-lg hover:bg-gray-700/50 transition-colors group">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                                     <span class="text-sm font-medium text-gray-300 group-hover:text-white">Color Teams</span>
@@ -438,9 +440,6 @@
                         </div>
                     </div>
 
-                </div>
-                <!-- Sidebar -->
-                <div class="space-y-6">
                     {{ sidebar::full_sidebar(current_path=current_path) }}
                 </div>
             </div>

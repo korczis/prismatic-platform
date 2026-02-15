@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "macros/sidebar.html" as sidebar %}
+{% import "macros/breadcrumbs.html" as breadcrumbs %}
 
 {% block title %}Glossary - Prismatic Platform{% endblock %}
 
@@ -14,7 +15,8 @@
 <!-- Hero Section -->
 <section class="bg-gray-900 py-16 lg:py-20 border-b border-white/5">
     <div class="max-w-screen-xl px-4 mx-auto">
-        <div class="mb-8">
+                {{ breadcrumbs::section(section_title=section.title) }}
+<div class="mb-8">
             <div
                 class="inline-flex items-center gap-2 px-4 py-2 mb-6 text-xs font-bold tracking-widest text-gray-400 bg-teal-900/30 rounded-full uppercase border border-white/10">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -224,9 +226,6 @@
                     </div>
                 </div>
 
-            </div>
-            <!-- Sidebar -->
-            <div class="space-y-6">
                 {{ sidebar::full_sidebar(current_path=current_path) }}
             </div>
         </div>
