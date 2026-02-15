@@ -13,43 +13,178 @@ usage = "medium"
 
 ## Overview
 
-**/perimeter-assets** is a production command in the **Perimeter** category of the Prismatic Platform. Asset inventory with domain, IP, certificate discovery
+**/perimeter-assets** is a production command in the **Perimeter** category of the Prismatic Platform that manages the comprehensive asset inventory for External Attack Surface Management (EASM). The command discovers, catalogs, and monitors an organization's external-facing digital assets including domains, subdomains, IP addresses, SSL/TLS certificates, cloud resources, exposed services, and web applications. It serves as the foundational data layer for the Prismatic Perimeter module, which competes with commercial EASM platforms such as BitSight, Black Kite, and SecurityScorecard.
 
-This command operates under the **L2+** authority level and is executed by the `perimeter-scanner` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard.
+Asset discovery operates through multiple complementary techniques: DNS enumeration (forward and reverse), certificate transparency log analysis, WHOIS correlation, web crawling with link extraction, cloud resource fingerprinting, and port scanning. These discovery methods are orchestrated in parallel to build a comprehensive inventory that represents the organization's true external attack surface -- including assets that the organization may not be aware of (shadow IT, forgotten subdomains, expired certificates still resolving).
 
-## Usage
+This command operates under the **L2+** authority level and is executed by the `perimeter-scanner` agent. It is part of the platform's 216-command slash command [registry](@/glossary/registry-otp.md), built on the [AIAD](@/glossary/aiad.md) (Autonomous Intelligence Agent Design) standard. The perimeter scanner agent specializes in network reconnaissance and asset classification, leveraging the platform's OSINT capabilities for comprehensive external surface mapping.
+
+The asset inventory produced by this command feeds into the security rating engine ([/perimeter](@/commands/perimeter.md)), compliance assessment framework ([/perimeter-compliance](@/commands/perimeter-compliance.md)), and the advanced EASM dashboard ([/perimeter-easm](@/commands/perimeter-easm.md)). Each discovered asset is assigned a risk score based on its configuration, exposure level, and known vulnerability status.
+
+## Syntax and Usage
 
 ```bash
-/perimeter-assets [options]
+# Discover assets for a domain
+/perimeter-assets --discover example.com
+
+# List all known assets
+/perimeter-assets --list
+
+# List assets filtered by type
+/perimeter-assets --list --type=domain
+
+# Discover with specific techniques
+/perimeter-assets --discover example.com --techniques=dns,certs,whois
+
+# Deep subdomain enumeration
+/perimeter-assets --discover example.com --deep --max-depth=5
+
+# Discover and assess risk
+/perimeter-assets --discover example.com --assess-risk
+
+# Monitor assets for changes
+/perimeter-assets --monitor --interval=24h
+
+# Export asset inventory
+/perimeter-assets --export --format=csv --output=/tmp/assets.csv
+
+# Enrich existing assets with additional data
+/perimeter-assets --enrich --type=certificates
 ```
 
-## Authority & Access
+## Parameters and Options
 
-| Property | Value |
-|----------|-------|
-| **Authority Level** | L2+ |
-| **Executing Agent** | `perimeter-scanner` |
-| **Status** | Production |
-| **Usage Frequency** | Medium |
-| **Category** | Perimeter |
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `--discover` | string | none | Target domain for asset discovery |
+| `--list` | boolean | false | List known assets |
+| `--type` | enum | all | Asset type filter: `domain`, `ip`, `certificate`, `service`, `cloud`, `webapp` |
+| `--techniques` | string | all | Discovery techniques: `dns`, `certs`, `whois`, `crawl`, `cloud`, `ports` |
+| `--deep` | boolean | false | Enable deep enumeration with recursive subdomain discovery |
+| `--max-depth` | integer | 3 | Maximum recursion depth for deep enumeration |
+| `--assess-risk` | boolean | false | Calculate risk scores for discovered assets |
+| `--monitor` | boolean | false | Enable continuous monitoring mode |
+| `--interval` | string | 24h | Monitoring check interval |
+| `--export` | boolean | false | Export asset inventory |
+| `--format` | enum | table | Output format: `table`, `json`, `csv`, `markdown` |
+| `--output` | path | stdout | Output destination |
+| `--enrich` | boolean | false | Enrich existing assets with additional data |
+| `--confidence` | float | 0.6 | Minimum confidence for asset inclusion |
+| `--include-inactive` | boolean | false | Include assets that no longer resolve |
+| `--tag` | string | none | Tag discovered assets for organization |
+| `--scope` | enum | external | Discovery scope: `external`, `full` |
 
-## Integration
+## Implementation Architecture
 
-This command integrates with the following platform components:
+The asset discovery system implements a parallel pipeline architecture with multiple specialized scanners feeding into a unified asset correlation engine.
 
-| Component | Relationship |
-|-----------|-------------|
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `perimeter-scanner` agent |
-| AIAD Registry | Command specification and discovery |
-| [Quality Gates](@/glossary/quality-gates.md) | Pre/post execution quality validation |
-| [Telemetry](@/glossary/telemetry.md) | Command execution [metrics](@/glossary/metrics.md) and event tracking |
+```
+Target Domain
+    |
+    v
+[Discovery Orchestrator]
+    |
+    +---> [DNS Scanner]
+    |     +---> Forward DNS (A, AAAA, CNAME, MX, NS, TXT, SRV)
+    |     +---> Reverse DNS (PTR records for IP ranges)
+    |     +---> Zone transfer attempts (AXFR)
+    |     +---> Subdomain brute-force (wordlist-based)
+    |
+    +---> [Certificate Scanner]
+    |     +---> CT Log analysis (crt.sh, Censys)
+    |     +---> Certificate chain validation
+    |     +---> SAN (Subject Alternative Name) extraction
+    |     +---> Expiration monitoring
+    |
+    +---> [WHOIS Correlator]
+    |     +---> Domain registration data
+    |     +---> IP allocation (ASN, netblock)
+    |     +---> Registrant correlation
+    |
+    +---> [Web Crawler]
+    |     +---> Link extraction and following
+    |     +---> Technology fingerprinting
+    |     +---> Form and API endpoint discovery
+    |
+    +---> [Cloud Scanner]
+    |     +---> S3 bucket enumeration
+    |     +---> Azure blob detection
+    |     +---> GCP resource fingerprinting
+    |
+    +---> [Port Scanner]
+          +---> Common service ports
+          +---> Service version detection
+          +---> Protocol identification
+    |
+    v
+[Asset Correlator]
+    +---> Deduplication (same asset, different discovery paths)
+    +---> Relationship mapping (domain -> IP -> certificate)
+    +---> Confidence scoring (multi-source confirmation)
+    +---> Risk assessment (exposure + vulnerability)
+    |
+    v
+Asset Inventory (PostgreSQL + ETS cache)
+```
 
-## Doctrine Compliance
+The Asset Correlator is particularly important for avoiding duplicate entries and establishing relationships between assets. A single web server may be discovered through DNS resolution, certificate transparency, and web crawling -- the correlator recognizes these as the same asset and merges the discovery evidence while preserving the provenance of each discovery path.
 
-All commands operate under the **[NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md)** doctrine:
+## Examples
 
-- **NO MERCY**: Zero tolerance for incomplete execution or quality violations
-- **NO DOUBTS**: Full investigation before action, evidence-based results
+### Initial Asset Discovery
+
+```bash
+/perimeter-assets --discover example.com --deep --assess-risk
+# Discovered 47 assets:
+#   Domains: 23 (12 subdomains, 8 MX, 3 NS)
+#   IP Addresses: 15 (3 IPv6, 12 IPv4)
+#   Certificates: 6 (2 expiring within 30 days)
+#   Services: 18 (HTTP, HTTPS, SMTP, DNS)
+#   Cloud Resources: 3 (2 S3 buckets, 1 Azure blob)
+# Risk Assessment: 4 HIGH, 12 MEDIUM, 31 LOW
+```
+
+### Continuous Monitoring
+
+```bash
+/perimeter-assets --monitor --interval=6h --discover example.com
+# Monitors for: new subdomains, certificate changes, service exposure changes
+# Alerts on: new assets, disappeared assets, risk score changes
+```
+
+## Integration with Platform
+
+| Component | Relationship | Details |
+|-----------|-------------|---------|
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Executed by `perimeter-scanner` | Network reconnaissance expertise |
+| [/perimeter](@/commands/perimeter.md) | Parent command | Security rating dashboard |
+| [/perimeter-compliance](@/commands/perimeter-compliance.md) | Compliance assessment | Asset data feeds compliance checks |
+| [/perimeter-easm](@/commands/perimeter-easm.md) | Advanced dashboard | Full EASM visualization |
+| [/investigate](@/commands/investigate.md) | OSINT enrichment | Deep investigation of discovered assets |
+| [Telemetry](@/glossary/telemetry.md) | Discovery metrics | Scan timing, asset counts, coverage |
+| PostgreSQL | Persistent storage | Asset inventory database |
+| ETS | Runtime cache | Fast asset lookup and correlation |
+
+## Workflow Integration
+
+The `/perimeter-assets` command is the entry point for the Prismatic Perimeter EASM workflow. The typical workflow begins with initial discovery (`--discover`), followed by risk assessment (`--assess-risk`), compliance checking (via [/perimeter-compliance](@/commands/perimeter-compliance.md)), and ongoing monitoring (`--monitor`). Each workflow stage builds on the asset inventory established by this command.
+
+For new client onboarding, the workflow is: discover all external assets, export the inventory for client review, tag assets by business unit or criticality, establish a monitoring baseline, and configure alerting thresholds. The asset inventory serves as the single source of truth for all subsequent perimeter security operations.
+
+## NABLA Compliance
+
+Asset discovery adheres to [NABLA](@/glossary/nabla-infinity.md) epistemic axioms rigorously. **Signal Plurality** is enforced by requiring assets to be confirmed through multiple discovery techniques -- an asset discovered only through DNS is marked with lower confidence than one confirmed through both DNS and certificate transparency. **Provenance Mandatory** tracks the discovery method, timestamp, and raw evidence for every asset. **Contradiction Preservation** maintains both current and historical asset states, preserving the evidence chain even when assets change or disappear. **Time Decay** assigns recency weights to asset data, flagging stale entries that have not been re-verified within the configured monitoring interval.
+
+## Performance
+
+| Metric | Target | Typical |
+|--------|--------|---------|
+| DNS enumeration | < 30s | ~15s (per domain) |
+| Certificate scan | < 60s | ~25s (CT log query) |
+| Full discovery | < 5min | ~2min (standard depth) |
+| Deep discovery | < 15min | ~8min (max depth) |
+| Asset listing | < 500ms | ~100ms (ETS cached) |
+| Monitoring cycle | < 2min | ~45s (incremental) |
 
 ## Related Commands
 

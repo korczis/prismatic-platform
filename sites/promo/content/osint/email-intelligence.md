@@ -14,119 +14,152 @@ capabilities = ["Email Verification", "Breach Check", "Domain Intelligence", "So
 
 ## Overview
 
-Email Intelligence Hub is Prismatic's aggregated email analysis capability that combines data from multiple email intelligence sources into a unified investigation interface. Rather than querying individual services separately, the hub orchestrates parallel queries across verification providers, breach databases, reputation services, and social profile resolvers to produce a comprehensive email address assessment in a single API call.
+The Email Intelligence Hub is Prismatic's aggregated email analysis capability that orchestrates parallel intelligence gathering across multiple specialized email data providers, fusing their results into a unified investigation interface. Rather than requiring analysts to query individual services sequentially, the hub dispatches concurrent requests across verification providers, breach databases, reputation services, and social profile resolvers, producing a comprehensive email address assessment in a single API call with millisecond-level latency overhead.
 
-The hub aggregates intelligence from multiple sources: [Have I Been Pwned](@/osint/haveibeenpwned.md) for breach exposure, EmailRep for reputation scoring and disposable detection, Hunter.io for email verification and domain enumeration, [Pipl](@/osint/pipl.md) for social profile resolution, and [Clearbit](@/osint/clearbit.md) for person and company enrichment. By correlating signals across these sources, the hub generates a unified confidence score that is more reliable than any single source.
+Email addresses represent one of the most productive starting points in [OSINT](@/glossary/osint.md) investigations. A single professional email address can unlock the subject's full legal name, current employer, job title, social media presence across dozens of platforms, history of data breach exposure, domain registration patterns, and web activity footprint. The Email Intelligence Hub automates this entire enrichment workflow, transforming a single identifier into a comprehensive digital profile within seconds. This capability is foundational for due diligence, fraud detection, identity verification, phishing assessment, and security posture evaluation.
 
-For OSINT investigators, email addresses are often the most productive starting point for an investigation. A single email address can unlock the subject's full name, employer, social media profiles, breach history, and web activity. The Email Intelligence Hub automates this entire workflow, transforming a single data point into a comprehensive digital footprint within seconds. The hub also handles graceful degradation -- if one source is unavailable or rate-limited, it returns results from the remaining sources with appropriate confidence adjustments.
+The hub aggregates intelligence from a configurable set of underlying sources. [Have I Been Pwned](@/osint/haveibeenpwned.md) provides breach exposure data, revealing whether the email appears in known data breaches along with the specific data classes compromised. [EmailRep](@/osint/emailrep.md) delivers reputation scoring, disposable email detection, and social profile discovery across 100+ platforms. [Hunter.io](@/osint/hunter.md) contributes email verification, deliverability analysis, and organizational email pattern detection. [Pipl](@/osint/pipl.md) resolves social profiles and personal identity information from email addresses. [Clearbit](@/osint/clearbit.md) provides person and company enrichment data including job titles, company details, and professional context.
 
-## Data Coverage
+The hub's signal fusion engine correlates data across these sources to generate unified confidence scores that are more reliable than any individual source. When multiple sources independently confirm a piece of information (e.g., the subject's employer), confidence increases. When sources contradict each other, the contradictions are preserved and flagged for analyst review in accordance with NABLA epistemic framework requirements. The engine also handles graceful degradation: if one source is unavailable, rate-limited, or returns an error, results from the remaining sources are returned with appropriate confidence adjustments.
 
-| Data Point | Description | Source(s) |
-|-----------|-------------|-----------|
-| **Email Verification** | Syntax, MX record, SMTP validation | Hunter, EmailRep |
-| **Breach History** | Known data breach appearances with dates | HIBP, DeHashed |
-| **Domain Intelligence** | Domain age, registration, MX config | Hunter, SecurityTrails |
-| **Social Profiles** | Linked accounts across 200+ platforms | Pipl, FullContact |
-| **Reputation Score** | Aggregate trust/[risk score](@/glossary/risk-score.md) (0-100) | EmailRep |
-| **Deliverability** | Inbox placement probability | Hunter |
-| **Disposable Detection** | Temporary/throwaway email identification | EmailRep |
-| **Role Detection** | Personal vs. role-based (info@, admin@) | Hunter |
-| **Person Enrichment** | Full name, title, employer, photo | Clearbit, Pipl |
-| **Malicious Indicators** | Spam, phishing, malware history | EmailRep, Spamhaus |
+## Data Sources and Coverage
 
-### Multi-Source Fusion Model
+| Data Point | Description | Source(s) | Confidence Impact |
+|-----------|-------------|-----------|-------------------|
+| **Email Verification** | Syntax validation, MX record check, SMTP probe | Hunter, EmailRep | High (direct verification) |
+| **Breach History** | Known data breach appearances with dates and data classes | HIBP, DeHashed | High (authoritative source) |
+| **Domain Intelligence** | Domain age, registration, MX configuration, SPF/DKIM/DMARC | Hunter, SecurityTrails | High |
+| **Social Profiles** | Linked accounts across 200+ platforms | Pipl, FullContact | Moderate (may be stale) |
+| **Reputation Score** | Aggregate trust/[risk score](@/glossary/risk-score.md) (0-100) | EmailRep | Moderate (proprietary model) |
+| **Deliverability** | Inbox placement probability | Hunter | High (direct SMTP test) |
+| **Disposable Detection** | Temporary/throwaway email identification | EmailRep | High (database matching) |
+| **Role Detection** | Personal vs. role-based (info@, admin@) | Hunter | High (pattern matching) |
+| **Person Enrichment** | Full name, title, employer, photo | Clearbit, Pipl | Moderate to High |
+| **Malicious Indicators** | Spam, phishing, malware association history | EmailRep, Spamhaus | Moderate |
+
+### Multi-Source Fusion Architecture
 
 ```
 Input: email@example.com
     |
     v
-Parallel dispatch to all configured sources
+Parallel dispatch to all configured sources (concurrent)
     |
-    +-- EmailRep: reputation score, disposable check, activity
+    +-- EmailRep: reputation score, disposable check, dark web, social profiles
     |
-    +-- Hunter.io: verification, deliverability, domain data
+    +-- Hunter.io: verification, deliverability, domain data, email pattern
     |
-    +-- HIBP: breach exposure count and details
+    +-- HIBP: breach exposure count, breach details, data classes
     |
-    +-- Pipl: social profiles, personal identity
+    +-- Pipl: social profiles, personal identity, employment history
     |
-    +-- Clearbit: person + company enrichment
-    |
-    v
-Signal Fusion Engine: correlate, deduplicate, score
+    +-- Clearbit: person enrichment, company enrichment, photo
     |
     v
-Unified Email Intelligence Report with confidence scores
+Signal Fusion Engine
+    +-- Correlate matching fields across sources
+    +-- Preserve contradictions (NABLA compliance)
+    +-- Calculate per-field confidence scores
+    +-- Generate unified risk assessment
+    |
+    v
+Unified Email Intelligence Report with per-field confidence
 ```
 
-## Integration with Prismatic
+## Technical Architecture
 
-The Email Intelligence Hub provides the primary email investigation interface for the Prismatic platform, feeding into due diligence, fraud detection, and security assessment workflows.
+The Email Intelligence Hub operates as an orchestration layer within the Prismatic OSINT pipeline, managing concurrent API calls, response normalization, signal fusion, and result caching.
+
+### Processing Pipeline
+
+The hub follows a four-phase processing model: dispatch, collection, fusion, and assessment.
+
+| Phase | Description | Latency |
+|-------|-------------|---------|
+| **Dispatch** | Concurrent API calls to all configured sources | <50ms |
+| **Collection** | Await responses with configurable timeouts per source | 1-5 seconds |
+| **Fusion** | Cross-source correlation, deduplication, confidence scoring | <100ms |
+| **Assessment** | Risk assessment, recommendation generation | <50ms |
+
+### Caching Strategy
+
+Results are cached for 24 hours to minimize API consumption on repeated queries. Cache invalidation occurs when breach databases are updated (HIBP publishes new breaches) or when source configurations change. Stale cache entries are served with reduced confidence scores and a freshness indicator.
+
+## API Integration
 
 ```elixir
-# Comprehensive email investigation
-{:ok, intel} = EmailIntelligence.investigate("john.doe@example.com")
-# => %{
-#   email: "john.doe@example.com",
-#   verification: %{
-#     valid: true, deliverable: true, disposable: false,
-#     role: false, free_provider: false,
-#     mx_records: ["mail.example.com"]
-#   },
-#   reputation: %{
-#     score: 72,
-#     suspicious: false,
-#     category: "professional",
-#     first_seen: ~D[2018-03-15],
-#     last_seen: ~D[2025-12-01],
-#     credentials_leaked: true,
-#     malicious_activity: false
-#   },
-#   breaches: [
-#     %{name: "LinkedIn", date: ~D[2012-05-05], data_classes: ["email", "password"]},
-#     %{name: "Dropbox", date: ~D[2012-07-01], data_classes: ["email", "password"]}
-#   ],
-#   person: %{
-#     name: "John Doe",
-#     title: "CTO",
-#     company: "Example Corp",
-#     location: "Prague, Czech Republic"
-#   },
-#   social_profiles: [
-#     %{platform: "linkedin", url: "linkedin.com/in/johndoe"},
-#     %{platform: "github", url: "github.com/johndoe"},
-#     %{platform: "twitter", username: "@johndoe"}
-#   ],
-#   domain: %{
-#     name: "example.com",
-#     age_days: 3650,
-#     registrar: "GoDaddy",
-#     organization: "Example Corp"
-#   },
-#   confidence: 0.94,
-#   sources_queried: [:emailrep, :hunter, :hibp, :pipl, :clearbit],
-#   sources_responded: [:emailrep, :hunter, :hibp, :pipl, :clearbit]
-# }
+defmodule PrismaticOsint.Adapters.EmailIntelligence do
+  @moduledoc """
+  Email Intelligence Hub orchestrating multi-source email analysis
+  with parallel dispatch, signal fusion, and graceful degradation.
+  """
 
-# Batch investigation for multiple addresses
-{:ok, results} = EmailIntelligence.batch_investigate([
-  "user1@example.com",
-  "user2@example.com",
-  "suspicious@tempmail.xyz"
-], parallel: true)
+  @behaviour PrismaticOsint.Adapter
 
-# Domain-wide email enumeration
-{:ok, emails} = EmailIntelligence.enumerate_domain("example.com",
-  verify: true,
-  enrich: true
-)
+  @doc """
+  Comprehensive email investigation aggregating all configured sources.
+  """
+  def investigate(email, opts \\ []) do
+    sources = Keyword.get(opts, :sources, default_sources())
+    timeout = Keyword.get(opts, :timeout, 15_000)
 
-# Quick reputation check (lightweight, fast)
-{:ok, rep} = EmailIntelligence.quick_check("test@example.com")
+    tasks = Enum.map(sources, fn source ->
+      Task.async(fn -> query_source(source, email) end)
+    end)
 
-# Check breach exposure only
-{:ok, breaches} = EmailIntelligence.breach_check("user@example.com")
+    results = Task.await_many(tasks, timeout)
+    fused = fuse_signals(email, Enum.zip(sources, results))
+
+    {:ok, %{
+      email: email,
+      verification: fused.verification,
+      reputation: fused.reputation,
+      breaches: fused.breaches,
+      person: fused.person,
+      social_profiles: fused.social_profiles,
+      domain: fused.domain,
+      confidence: fused.overall_confidence,
+      sources_queried: sources,
+      sources_responded: fused.responded_sources,
+      investigated_at: DateTime.utc_now()
+    }}
+  end
+
+  @doc """
+  Batch investigation for multiple email addresses.
+  """
+  def batch_investigate(emails, opts \\ []) do
+    emails
+    |> Task.async_stream(fn email -> investigate(email, opts) end,
+      max_concurrency: Keyword.get(opts, :concurrency, 5),
+      timeout: 30_000
+    )
+    |> Enum.map(fn {:ok, result} -> result end)
+    |> then(&{:ok, &1})
+  end
+
+  @doc """
+  Quick reputation check (lightweight, fast).
+  """
+  def quick_check(email) do
+    investigate(email, sources: [:emailrep], timeout: 5_000)
+  end
+
+  @doc """
+  Domain-wide email enumeration with verification.
+  """
+  def enumerate_domain(domain, opts \\ []) do
+    with {:ok, emails} <- Hunter.domain_search(domain),
+         {:ok, enriched} <- maybe_enrich(emails, opts) do
+      {:ok, %{
+        domain: domain,
+        emails: enriched,
+        total: length(enriched),
+        pattern: emails.pattern
+      }}
+    end
+  end
+end
 ```
 
 ### Email Investigation Pipeline
@@ -135,7 +168,8 @@ The Email Intelligence Hub provides the primary email investigation interface fo
 defmodule PrismaticIntelligence.Email.InvestigationPipeline do
   @moduledoc """
   Orchestrates comprehensive email investigation by aggregating
-  intelligence from multiple sources with graceful degradation.
+  intelligence from multiple sources with graceful degradation
+  and NABLA-compliant signal fusion.
   """
 
   def investigate(email) do
@@ -176,46 +210,68 @@ defmodule PrismaticIntelligence.Email.InvestigationPipeline do
 end
 ```
 
-## Rate Limits and Access
-
-| Aspect | Details |
-|--------|---------|
-| **Authentication** | Varies by underlying source |
-| **Rate Limit** | Aggregated across sources; internally managed |
-| **Data Format** | JSON (unified response format) |
-| **Cost** | Mixed free and paid sources |
-| **Caching** | Results cached for 24h to minimize API calls |
-| **Fallback** | Graceful degradation if individual sources fail |
-
-### Source Configuration
-Each underlying source is independently configurable with API keys, rate limits, and enable/disable toggles. The hub automatically manages request distribution and fallback behavior.
-
 ## Use Cases
 
-### Identity Verification
-- Verify contact legitimacy during background investigations
-- Resolve email addresses to full person profiles with employer context
-- Cross-reference with [ARES](@/osint/ares.md) for Czech entity verification
+### Identity Verification and KYC
 
-### Fraud Detection
-- Identify disposable/temporary email addresses in account registrations
-- Detect email addresses associated with known malicious activity
-- Flag high-risk emails based on reputation and breach exposure
+The Email Intelligence Hub provides multi-dimensional identity verification for KYC/AML compliance workflows. By correlating email verification status, social profile presence, employment history, and breach exposure, the hub generates a composite identity confidence score that supports or challenges claimed identities. Disposable email detection and domain age analysis help identify recently created identities that may be associated with fraud.
 
-### Breach Assessment
-- Determine if a subject's credentials have been compromised
-- Assess organizational breach exposure across all employee emails
-- Feed breach data into [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md)s
+### Fraud Detection and Prevention
 
-## Related Sources
+E-commerce platforms, financial institutions, and SaaS providers use the hub to score incoming registration and transaction emails for fraud risk. The combination of reputation scoring, disposable email detection, breach exposure analysis, and social profile presence creates a multi-layered fraud detection system that is significantly more effective than any single-source check.
+
+### Organizational Breach Exposure Assessment
+
+By combining Hunter.io domain enumeration with HIBP breach data, the hub enables organization-wide breach exposure assessment. All publicly discoverable email addresses for a target domain are identified, then each is checked against breach databases to quantify the organization's credential exposure. This assessment feeds directly into [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) calculations.
+
+### Phishing Target Identification
+
+Security assessment teams use the hub to identify high-value phishing targets within an organization. Emails associated with executive roles, combined with breach exposure indicating compromised credentials, represent elevated phishing risk. This intelligence informs both defensive measures and authorized phishing simulation exercises.
+
+## Data Quality and Reliability
+
+| Quality Dimension | Assessment | Notes |
+|-------------------|------------|-------|
+| **Cross-Source Agreement** | High confidence when 3+ sources agree | Per-field confidence scoring |
+| **Single-Source Findings** | Lower confidence, flagged for review | Annotated with source identifier |
+| **Contradictions** | Preserved per NABLA requirements | Both signals presented to analyst |
+| **Freshness** | Variable by source | Reputation scores real-time; breach data may lag |
+| **Coverage** | Excellent for professional emails | Reduced coverage for personal/free provider emails |
+| **Graceful Degradation** | Full | Individual source failures do not block results |
+
+## Platform Integration
+
+The Email Intelligence Hub serves as the primary email investigation interface within the Prismatic Platform. It feeds into due diligence pipelines, fraud detection workflows, security posture assessments, and the HAWKEYE visitor intelligence system. All results are normalized to the platform's standard intelligence schema and stored with full provenance metadata.
+
+## NABLA Compliance
+
+| NABLA Axiom | Compliance | Implementation |
+|-------------|------------|----------------|
+| **Signal Plurality** | Compliant | 5+ independent sources for each email investigation |
+| **Contradiction Preservation** | Compliant | Conflicting identity data from different sources preserved |
+| **Absence Informative** | Compliant | Sources returning no data are tracked as negative signals |
+| **Time Decay** | Compliant | Per-source timestamps; stale data flagged with reduced confidence |
+| **Unknown Valid** | Compliant | Partial results returned with uncertainty rather than false completeness |
+| **Source Independence** | Compliant | Sources use independent data collection methodologies |
+| **Provenance Mandatory** | Compliant | Every data point tagged with source identifier and retrieval timestamp |
+
+## Performance Metrics
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| **End-to-End Latency** | 2-8 seconds | Parallel dispatch; bottlenecked by slowest source |
+| **Cache Hit Rate** | 30-50% | 24-hour TTL for repeated queries |
+| **Source Availability** | 95%+ per source | Graceful degradation on individual failures |
+| **Batch Throughput** | 50-100 emails/min | Rate-limited by underlying source quotas |
+| **Confidence Threshold** | 0.70+ for actionable | Below 0.70 flagged for manual review |
+| **Data Sources** | 5+ configurable | EmailRep, HIBP, Hunter, Pipl, Clearbit |
+
+## Related Resources
 
 - [Have I Been Pwned](@/osint/haveibeenpwned.md) - Breach database for exposure checks
+- [EmailRep](@/osint/emailrep.md) - Email reputation scoring and social profile discovery
+- [Hunter.io](@/osint/hunter.md) - Email discovery, verification, and domain enumeration
+- [FullContact](@/osint/fullcontact.md) - Person and company enrichment from email addresses
 - [Pipl](@/osint/pipl.md) - Deep people search and social profile resolution
-- [Clearbit](@/osint/clearbit.md) - Person and company enrichment from email
-- [Social Searcher](@/osint/social-searcher.md) - Social media monitoring for discovered profiles
-- [LinkedIn Sales Navigator](@/osint/linkedin-sales.md) - Professional network context
-
-## Related Platform Components
-
-- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Email intelligence in security assessments
+- [Clearbit](@/osint/clearbit.md) - Person and company enrichment
+- [IPQualityScore](@/osint/ipqualityscore.md) - Email validation with fraud scoring integration

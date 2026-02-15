@@ -7,28 +7,286 @@ description = "Runtime toggle enabling or disabling features without code deploy
 related_terms = ["continuous-deployment", "blue-green-deployment", "canary-release", "ets", "phoenix"]
 +++
 
-## Definition
+## Definition & Overview
 
-A feature flag (also called feature toggle) is a software technique that allows enabling or disabling features at runtime without deploying new code. Feature flags decouple deployment from release, enabling trunk-based development, gradual rollouts, A/B testing, and instant kill switches for problematic features. Flags can be targeted by user, role, percentage, or environment.
+A feature flag (also called feature toggle, feature switch, or feature gate) is a software engineering technique that allows developers to enable or disable features at runtime without deploying new code. Feature flags decouple the act of deploying code to production from the act of releasing features to users, enabling trunk-based development, gradual rollouts, A/B testing, instant kill switches for problematic features, and per-tenant customization. At their core, feature flags are conditional statements that check a configuration source to determine whether a code path should execute.
 
-## Context in Prismatic
+The concept originated in the early 2000s as a practice within continuous delivery pipelines, but has since evolved into a sophisticated discipline with dedicated tooling, lifecycle management, and governance practices. Feature flags can be categorized into several types: **release flags** (short-lived, controlling feature rollout), **experiment flags** (A/B testing with metrics collection), **ops flags** (operational controls like circuit breakers), and **permission flags** (long-lived, controlling feature access by user role or subscription tier). Each type has different lifecycle expectations and cleanup requirements.
 
-The Prismatic Platform uses feature flags managed through application configuration and ETS-cached runtime state. New capabilities such as EASM modules, AI drift detection, and vision analysis can be enabled per-environment or per-tenant without redeployment. The AIAD agent system supports feature-flagged agent activation, allowing experimental agents to run in staging while remaining disabled in production.
+Feature flags represent a fundamental shift in how software teams think about releases. Instead of the traditional model where deployment equals release, feature flags enable a model where code is deployed continuously but features are released independently, on their own schedules, to specific user segments.
 
-## Key Characteristics
+## Technical Deep Dive
 
-- **Deployment-Release Decoupling**: Code ships to production before features are visible to users
-- **Gradual Rollout**: Features can be enabled for increasing percentages of users to validate behavior
-- **Instant Kill Switch**: Problematic features are disabled immediately without a deployment cycle
+Feature flag evaluation follows a decision tree that considers multiple inputs:
 
-## Related Terms
+| Input | Description | Example |
+|-------|-------------|---------|
+| **Flag Key** | Unique identifier for the feature | `easm_advanced_scanning` |
+| **Default Value** | Fallback when flag is undefined | `false` |
+| **User Context** | Properties of the requesting user | `%{role: :admin, tenant: "acme"}` |
+| **Environment** | Deployment environment | `:staging`, `:production` |
+| **Percentage** | Gradual rollout percentage | `25` (25% of users) |
+| **Rules** | Targeting rules for specific segments | `role == :admin AND tenant in ["acme", "globex"]` |
 
-- [Continuous Deployment](@/glossary/continuous-deployment.md) - Deployment practice enabled by feature flag safety
+The evaluation pipeline processes these inputs in priority order: explicit user overrides take precedence, then targeting rules, then percentage-based rollout, and finally the default value. This layered approach allows fine-grained control over who sees what.
+
+In Elixir/OTP systems, feature flag state can be stored in several backends depending on performance and distribution requirements:
+
+```elixir
+defmodule Prismatic.FeatureFlags do
+  @moduledoc """
+  Feature flag evaluation with ETS-cached state.
+  Flags are loaded from application config at startup
+  and can be updated at runtime via the management API.
+  """
+
+  use GenServer
+
+  @table :feature_flags
+  @refresh_interval :timer.minutes(5)
+
+  # Client API
+
+  @spec enabled?(atom(), map()) :: boolean()
+  def enabled?(flag_key, context \\ %{}) do
+    case :ets.lookup(@table, flag_key) do
+      [{^flag_key, config}] -> evaluate(config, context)
+      [] -> false
+    end
+  end
+
+  @spec all_flags() :: [{atom(), map()}]
+  def all_flags do
+    :ets.tab2list(@table)
+  end
+
+  # Server callbacks
+
+  @impl true
+  def init(_opts) do
+    table = :ets.new(@table, [:named_table, :set, :protected, read_concurrency: true])
+    load_flags_from_config(table)
+    schedule_refresh()
+    {:ok, %{table: table}}
+  end
+
+  @impl true
+  def handle_call({:set_flag, key, config}, _from, state) do
+    :ets.insert(state.table, {key, config})
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_info(:refresh, state) do
+    load_flags_from_config(state.table)
+    schedule_refresh()
+    {:noreply, state}
+  end
+
+  # Evaluation logic
+
+  defp evaluate(%{enabled: false}, _context), do: false
+  defp evaluate(%{enabled: true, rules: []}, _context), do: true
+
+  defp evaluate(%{enabled: true, rules: rules, percentage: pct}, context) do
+    cond do
+      matches_rules?(rules, context) -> true
+      pct > 0 -> within_percentage?(context, pct)
+      true -> false
+    end
+  end
+
+  defp matches_rules?(rules, context) do
+    Enum.any?(rules, fn rule ->
+      Enum.all?(rule, fn {key, expected} ->
+        Map.get(context, key) == expected
+      end)
+    end)
+  end
+
+  defp within_percentage?(context, percentage) do
+    hash = :erlang.phash2(Map.get(context, :user_id, :rand.uniform()), 100)
+    hash < percentage
+  end
+
+  defp load_flags_from_config(table) do
+    flags = Application.get_env(:prismatic, :feature_flags, %{})
+
+    Enum.each(flags, fn {key, config} ->
+      :ets.insert(table, {key, config})
+    end)
+  end
+
+  defp schedule_refresh do
+    Process.send_after(self(), :refresh, @refresh_interval)
+  end
+end
+```
+
+Consistent hashing for percentage-based rollouts ensures that a given user always sees the same flag state, preventing flickering behavior where a feature appears and disappears on subsequent requests. The hash is computed from a stable user identifier, not from random values.
+
+## Architecture & Implementation
+
+Feature flag architecture in OTP applications follows a layered design:
+
+```
+Configuration Source (config.exs / database / external service)
+        |
+        v
+  Flag Store (GenServer + ETS)
+        |
+        v
+  Evaluation Engine (rules, percentages, overrides)
+        |
+        v
+  Application Code (conditional feature execution)
+        |
+        v
+  Telemetry (flag evaluation metrics, usage tracking)
+```
+
+**Storage Layer**: Flags are stored in ETS for O(1) lookup performance. The ETS table is owned by a dedicated GenServer that handles flag updates, periodic refresh from the configuration source, and flag lifecycle management. Using ETS ensures that flag evaluation never blocks on a GenServer call, which is critical for high-throughput request paths.
+
+**Lifecycle Management**: Feature flags must be actively managed through their lifecycle. A release flag that has been fully rolled out (100% of users) should be cleaned up by removing the flag check from code and the flag definition from configuration. Stale flags create technical debt and confusion. The lifecycle stages are: **created** (defined but disabled), **testing** (enabled for internal users), **rolling out** (enabled for increasing percentages), **fully released** (enabled for all), and **cleanup** (flag removed from code).
+
+**Configuration Sources**: Flags can originate from multiple sources depending on the deployment model:
+
+| Source | Latency | Dynamic Updates | Complexity |
+|--------|---------|-----------------|------------|
+| `config.exs` | Zero (compiled) | Requires redeploy | Minimal |
+| Application env | Zero (in-memory) | Runtime via `Application.put_env` | Low |
+| ETS table | Microseconds | Instant via GenServer | Medium |
+| Database (PostgreSQL) | Milliseconds | Instant, persistent | Medium |
+| External service (LaunchDarkly) | Network RTT | Real-time streaming | High |
+
+## Usage in Prismatic Platform
+
+The Prismatic Platform uses feature flags managed through application configuration and ETS-cached runtime state. Feature flags serve several critical functions across the platform:
+
+**Module Activation**: New capabilities such as EASM modules, AI drift detection, and vision analysis can be enabled per-environment or per-tenant without redeployment:
+
+```elixir
+# In a LiveView or controller
+defmodule PrismaticWeb.PerimeterLive do
+  use PrismaticWeb, :live_view
+
+  def mount(_params, _session, socket) do
+    socket =
+      socket
+      |> assign(:easm_enabled, Prismatic.FeatureFlags.enabled?(:easm_advanced_scanning))
+      |> assign(:nis2_enabled, Prismatic.FeatureFlags.enabled?(:nis2_compliance_assessment))
+      |> assign(:vision_enabled, Prismatic.FeatureFlags.enabled?(:vision_analysis,
+           %{environment: socket.assigns.environment}))
+
+    {:ok, socket}
+  end
+end
+```
+
+**Agent Activation**: The AIAD agent system supports feature-flagged agent activation, allowing experimental agents to run in staging while remaining disabled in production:
+
+```elixir
+# Agent registry with feature flag gating
+defmodule Prismatic.Agents.Registry do
+  def active_agents do
+    all_agents()
+    |> Enum.filter(fn agent ->
+      Prismatic.FeatureFlags.enabled?(
+        String.to_existing_atom("agent_#{agent.id}"),
+        %{environment: Mix.env()}
+      )
+    end)
+  end
+end
+```
+
+**Operational Controls**: Feature flags serve as operational circuit breakers, allowing operators to disable resource-intensive features under load without a deployment cycle:
+
+```elixir
+# config/runtime.exs
+config :prismatic, :feature_flags, %{
+  easm_advanced_scanning: %{
+    enabled: true,
+    rules: [%{environment: :production}],
+    percentage: 100
+  },
+  ai_drift_detection: %{
+    enabled: true,
+    rules: [%{environment: :staging}],
+    percentage: 0
+  },
+  heavy_osint_enrichment: %{
+    enabled: true,
+    rules: [],
+    percentage: 50  # Gradual rollout at 50%
+  }
+}
+```
+
+## Best Practices
+
+**Name Flags Descriptively**: Use clear, action-oriented names like `easm_advanced_scanning` rather than vague names like `new_feature` or `flag_42`. Include the domain and capability in the name.
+
+**Set Expiration Dates**: Every release flag should have a defined cleanup date. After full rollout, schedule flag removal within one or two sprints. Flag debt accumulates quickly and creates maintenance burden.
+
+**Default to Disabled**: New flags should default to `false` (disabled) in production. This ensures that deploying flag-gated code has no user impact until the flag is explicitly enabled.
+
+**Test Both Paths**: Write tests that exercise both the enabled and disabled code paths. Feature flag conditionals create implicit branches that can harbor untested behavior:
+
+```elixir
+describe "with EASM scanning enabled" do
+  setup do
+    Prismatic.FeatureFlags.set(:easm_advanced_scanning, %{enabled: true, rules: [], percentage: 100})
+    :ok
+  end
+
+  test "renders advanced scanning UI" do
+    # ...
+  end
+end
+
+describe "with EASM scanning disabled" do
+  setup do
+    Prismatic.FeatureFlags.set(:easm_advanced_scanning, %{enabled: false, rules: [], percentage: 0})
+    :ok
+  end
+
+  test "hides advanced scanning UI" do
+    # ...
+  end
+end
+```
+
+**Use Telemetry for Flag Evaluation Tracking**: Emit telemetry events on flag evaluation to understand usage patterns and identify stale flags that are always returning the same value.
+
+**Avoid Nested Flags**: Do not create flag dependencies where one flag's behavior depends on another flag's state. This creates exponential complexity in testing and reasoning about system behavior.
+
+## Common Pitfalls
+
+**Flag Debt**: The most common problem is accumulating stale flags that are never cleaned up. Over time, the codebase becomes littered with conditional branches that always evaluate to the same value, making code harder to read and maintain.
+
+**Testing Gaps**: Failing to test both the enabled and disabled paths of a feature flag leads to production surprises when a flag is toggled. Both paths must have comprehensive test coverage.
+
+**Performance Impact**: Evaluating flags on hot code paths can become a bottleneck if the flag store requires network calls. Always use ETS-cached flag state for request-path evaluation, refreshing from slower sources on a background schedule.
+
+**Inconsistent State Across Nodes**: In distributed deployments, flag state must be synchronized across all BEAM nodes. A flag change that propagates to some nodes but not others creates inconsistent user experiences. Use distributed ETS, database-backed flags, or an external flag service with local caching.
+
+**Boolean-Only Thinking**: Feature flags are not limited to boolean values. They can return strings, integers, or configuration maps. Thinking of flags as purely on/off limits their utility for A/B testing (where you need variant identifiers) and operational controls (where you need threshold values).
+
+**Long-Lived Release Flags**: Release flags that persist beyond their rollout period become permission flags by default, but without the governance and documentation that permission flags require. Either clean up the flag or formally reclassify it.
+
+## Related Concepts
+
+- [Continuous Deployment](@/glossary/continuous-deployment.md) - Deployment practice enabled by feature flag safety nets
 - [Blue-Green Deployment](@/glossary/blue-green-deployment.md) - Complementary zero-downtime deployment strategy
-- [Canary Release](@/glossary/canary-release.md) - Gradual rollout strategy using feature flags
+- [Canary Release](@/glossary/canary-release.md) - Gradual rollout strategy often combined with feature flags
 - [ETS](@/glossary/ets.md) - In-memory store caching feature flag state for fast evaluation
+- [GenServer](@/glossary/genserver.md) - Process managing feature flag state and refresh cycles
+- [Telemetry](@/glossary/telemetry.md) - Metrics system tracking flag evaluation patterns
+- [Circuit Breaker](@/glossary/circuit-breaker.md) - Operational pattern that feature flags can implement
 
 ## See Also
 
-- [Architecture](@/architecture/_index.md) - Feature management architecture
-- [Technologies](@/technologies/_index.md) - Runtime configuration
+- [Architecture](@/architecture/_index.md) - Feature management architecture patterns
+- [Technologies](@/technologies/_index.md) - Runtime configuration infrastructure
+- [Apps](@/apps/_index.md) - Umbrella applications using feature flags

@@ -10,26 +10,211 @@ related_terms = ["autoheal", "autoevolve", "generation", "fitness-score", "backp
 
 ## Definition
 
-SEADF (Self-Evolving Autonomous Development Framework) is the meta-framework governing the platform's autonomous evolution capabilities. It comprises 7 subsystems: Scanner (codebase analysis), Pipeline (transformation workflows), Quality Guardian (quality monitoring), Knowledge Sync (cross-session state), Cross-Domain Innovator (pattern transfer), Autonomous Reporter (status generation), and Enhanced Healing (5-level self-repair).
+SEADF (Self-Evolving Autonomous Development Framework) is the Prismatic Platform's meta-framework governing autonomous evolution, continuous quality improvement, and self-healing capabilities. SEADF comprises seven interconnected subsystems that collectively enable the platform to analyze its own codebase, identify improvement opportunities, execute transformations, maintain quality invariants, transfer knowledge across domains, report on ecosystem health, and repair itself when degradation is detected. The framework has guided the platform through 18 generations of evolution, achieving a fitness score of 0.999 -- representing near-optimal alignment between platform capabilities and quality objectives.
 
-## Context in Prismatic
+SEADF represents a paradigm shift from traditional software development where humans identify all improvement opportunities and manually execute changes. Instead, SEADF operates as a continuous improvement engine that autonomously discovers quality debt, proposes transformations, validates changes through quality gates, and propagates successful patterns across the platform's 90 umbrella applications. Human oversight remains the governing authority, but the identification-analysis-proposal cycle operates autonomously.
 
-Within the Prismatic Platform, SEADF orchestrates continuous autonomous improvement through `mix seadf status --verbose` for monitoring, `mix seadf evolve ecosystem` for triggering evolution cycles, and `mix seadf heal quality_guardian` for targeted self-repair. SEADF has guided the platform through 18 generations of evolution, achieving 0.999 fitness score. It coordinates with Quality Floor Guardian for quality monitoring and AutoEvolve for improvement execution.
+## Overview
 
-## Key Characteristics
+The framework's name captures its three defining characteristics: self-evolving (the platform improves itself without external direction), autonomous (improvement cycles execute without human initiation), and development framework (it operates at the meta-level, governing how development occurs rather than what is developed). SEADF does not write business logic; it improves the platform's structural quality, consistency, and architectural coherence.
 
-- **7 Subsystems**: Scanner, Pipeline, Quality Guardian, Knowledge Sync, Cross-Domain Innovator, Reporter, Healing
-- **18 Generations**: Has guided platform evolution from Gen 1 through Gen 18 with increasing fitness
-- **0.999 Fitness**: Near-perfect fitness score achieved through continuous autonomous improvement
-- **5-Level Healing**: Progressive self-repair from minor corrections to comprehensive restructuring
+SEADF's evolutionary model is inspired by biological fitness landscapes. Each generation represents a snapshot of the platform's state across multiple quality dimensions. Evolution proceeds through variation (identifying potential improvements), selection (validating improvements against quality gates), and propagation (applying successful patterns across the codebase). The fitness score quantifies how well the current generation satisfies all quality objectives simultaneously.
 
-## Related Terms
+The framework integrates tightly with the NO MERCY, NO DOUBTS doctrine. SEADF's autonomy is bounded by the doctrine's absolute quality requirements: zero compilation warnings, zero quality debt, complete test coverage, and production-ready code at all times. SEADF cannot make changes that violate these invariants, and its healing subsystem activates when external changes introduce violations.
+
+## Technical Details
+
+### The Seven Subsystems
+
+SEADF's architecture consists of seven specialized subsystems, each responsible for a distinct aspect of the evolution pipeline:
+
+| Subsystem | Responsibility | Input | Output |
+|-----------|---------------|-------|--------|
+| **Scanner** | Codebase analysis and pattern detection | Source files, AST, metadata | Quality findings, pattern matches |
+| **Pipeline** | Transformation workflow orchestration | Scanner findings | Executed transformations |
+| **Quality Guardian** | Quality metric monitoring and enforcement | Telemetry events, compilation output | Quality scores, violation alerts |
+| **Knowledge Sync** | Cross-session state persistence | Session context, quality DNA | Continuity state, trend data |
+| **Cross-Domain Innovator** | Pattern transfer between applications | Successful patterns from one app | Applicable transformations in other apps |
+| **Autonomous Reporter** | Ecosystem health status generation | All subsystem outputs | Health reports, dashboards |
+| **Enhanced Healing** | 5-level self-repair escalation | Quality violations, failures | Automated fixes, escalations |
+
+### Scanner Subsystem
+
+The Scanner performs static analysis of the entire codebase using AST-indexed semantic search with O(1) pattern detection (achieving 90-250x speedup over naive traversal). It identifies quality debt patterns, architectural violations, deprecated API usage, and improvement opportunities. The Scanner's pattern library includes CASCADE patterns (Type Mismatch, Dead Code, Empty Check, Timer Replacement, Nuclear Cache) that have been validated across 18 generations of evolution.
+
+### Enhanced Healing (5-Level)
+
+The healing subsystem operates on a progressive escalation model:
+
+| Level | Scope | Trigger | Action | Example |
+|-------|-------|---------|--------|---------|
+| **L1** | Single file | Minor warning | Auto-fix | Unused variable removal |
+| **L2** | Single module | Quality regression | Targeted repair | Missing typespec addition |
+| **L3** | Single application | Test failure | App-level healing | Dependency resolution |
+| **L4** | Cross-application | Systemic pattern | Coordinated repair | API contract realignment |
+| **L5** | Platform-wide | Critical degradation | Full healing cycle | Comprehensive restructuring |
+
+## Implementation in Prismatic Platform
+
+SEADF is invoked through Mix tasks and integrates with the SessionLifecycle GenServer for automatic execution at session boundaries:
+
+```elixir
+defmodule PrismaticClaude.SEADF do
+  @moduledoc """
+  Self-Evolving Autonomous Development Framework.
+  Coordinates 7 subsystems for continuous platform evolution.
+  """
+
+  alias PrismaticClaude.SEADF.{
+    Scanner,
+    Pipeline,
+    QualityGuardian,
+    KnowledgeSync,
+    CrossDomainInnovator,
+    Reporter,
+    EnhancedHealing
+  }
+
+  @type evolution_result :: %{
+    generation: pos_integer(),
+    fitness_score: float(),
+    improvements: list(improvement()),
+    healing_actions: list(healing_action()),
+    duration_ms: pos_integer()
+  }
+
+  @type improvement :: %{
+    domain: atom(),
+    description: String.t(),
+    files_affected: list(String.t()),
+    quality_delta: float()
+  }
+
+  @spec evolve_ecosystem(keyword()) :: {:ok, evolution_result()} | {:error, term()}
+  def evolve_ecosystem(opts \\ []) do
+    start_time = System.monotonic_time(:millisecond)
+
+    with {:ok, scan_results} <- Scanner.analyze_codebase(opts),
+         {:ok, transformations} <- Pipeline.plan_transformations(scan_results),
+         {:ok, validated} <- QualityGuardian.validate_transformations(transformations),
+         {:ok, applied} <- Pipeline.apply_transformations(validated),
+         {:ok, _synced} <- KnowledgeSync.persist_state(applied),
+         {:ok, innovations} <- CrossDomainInnovator.propagate_patterns(applied),
+         {:ok, report} <- Reporter.generate_report(applied, innovations) do
+
+      duration = System.monotonic_time(:millisecond) - start_time
+
+      result = %{
+        generation: current_generation() + 1,
+        fitness_score: calculate_fitness(report),
+        improvements: report.improvements,
+        healing_actions: report.healing_actions,
+        duration_ms: duration
+      }
+
+      {:ok, result}
+    end
+  end
+
+  @spec heal(atom(), keyword()) :: {:ok, map()} | {:error, term()}
+  def heal(target, opts \\ []) do
+    level = Keyword.get(opts, :level, :auto)
+    EnhancedHealing.execute(target, level: level)
+  end
+
+  @spec status(keyword()) :: {:ok, map()}
+  def status(opts \\ []) do
+    verbose = Keyword.get(opts, :verbose, false)
+
+    status = %{
+      generation: current_generation(),
+      fitness_score: QualityGuardian.current_fitness(),
+      subsystem_health: subsystem_health_check(),
+      quality_domains: QualityGuardian.domain_scores(),
+      last_evolution: KnowledgeSync.last_evolution_timestamp(),
+      pending_improvements: Scanner.pending_count()
+    }
+
+    if verbose do
+      {:ok, Map.put(status, :detailed_report, Reporter.detailed_status())}
+    else
+      {:ok, status}
+    end
+  end
+
+  defp current_generation do
+    KnowledgeSync.get(:current_generation, 18)
+  end
+
+  defp calculate_fitness(report) do
+    domains = report.quality_scores
+    weights = QualityGuardian.domain_weights()
+
+    Enum.reduce(domains, 0.0, fn {domain, score}, acc ->
+      weight = Map.get(weights, domain, 1.0)
+      acc + score * weight
+    end) / Enum.sum(Map.values(weights))
+  end
+
+  defp subsystem_health_check do
+    %{
+      scanner: Scanner.healthy?(),
+      pipeline: Pipeline.healthy?(),
+      quality_guardian: QualityGuardian.healthy?(),
+      knowledge_sync: KnowledgeSync.healthy?(),
+      cross_domain_innovator: CrossDomainInnovator.healthy?(),
+      reporter: Reporter.healthy?(),
+      enhanced_healing: EnhancedHealing.healthy?()
+    }
+  end
+end
+```
+
+### Mix Task Interface
+
+```bash
+mix seadf status --verbose      # Full ecosystem health report
+mix seadf evolve ecosystem      # Trigger evolution cycle
+mix seadf heal quality_guardian  # Targeted subsystem healing
+mix seadf scan --quick           # Quick codebase analysis
+```
+
+## Comparison with Alternatives
+
+| Framework | Scope | Autonomy | Language | Evolution Model |
+|-----------|-------|----------|----------|----------------|
+| **SEADF** | Full platform evolution | Autonomous with oversight | Elixir/OTP | Generational fitness |
+| **Dependabot/Renovate** | Dependency updates only | Semi-automatic | Language-agnostic | Version tracking |
+| **SonarQube** | Code quality analysis | Detection only, no auto-fix | Multi-language | Snapshot comparison |
+| **CodeClimate** | Quality metrics | Detection only | Multi-language | Trend tracking |
+| **GitHub Copilot** | Code suggestion | Human-directed | Multi-language | No evolution model |
+| **Custom CI/CD** | Build/test/deploy | Pipeline-based | Configurable | No self-improvement |
+
+SEADF distinguishes itself through its closed-loop autonomous improvement cycle. Unlike static analysis tools that only detect issues, SEADF detects, plans, validates, applies, and propagates improvements. Unlike dependency update bots that operate on a narrow scope, SEADF addresses structural quality, architectural patterns, and cross-cutting concerns across the entire platform.
+
+## Best Practices
+
+SEADF operates most effectively when quality invariants are established before enabling autonomous evolution. The Quality Guardian must have clear, measurable quality objectives against which to evaluate proposed transformations. Without well-defined quality gates, SEADF cannot distinguish improvements from regressions.
+
+Knowledge Sync persistence is critical for cross-session continuity. Quality DNA files (`.claude/quality-dna/current-state.json`) must be committed alongside code changes so that subsequent sessions inherit the cumulative knowledge of all previous evolution cycles. Breaking this continuity chain forces SEADF to re-derive patterns that were already established.
+
+The Cross-Domain Innovator should be configured conservatively initially. Pattern propagation across applications is powerful but can introduce unexpected coupling if patterns are applied to domains where they are not appropriate. Start with high-confidence patterns (type consistency, naming conventions) before enabling architectural pattern propagation.
+
+## Use Cases
+
+SEADF's primary use case is maintaining and improving the Prismatic Platform's quality across its 90 umbrella applications, 6,652 Elixir source files, and 434 runtime agents. Specific applications include eliminating quality debt patterns across the codebase (905 QDP eliminated to date), enforcing architectural consistency as new applications are added, detecting and repairing quality regressions introduced by rapid development cycles, and propagating successful patterns from mature applications to newer ones.
+
+The framework also serves as the platform's immune system, detecting and responding to quality degradation through its 5-level healing capability. When external changes introduce compilation warnings, test failures, or architectural violations, SEADF's Enhanced Healing subsystem activates at the appropriate level to restore the platform to its quality baseline.
+
+## Related Concepts
 
 - [Mycelial Network](@/glossary/mycelial-network.md) - Cross-domain pattern propagation within SEADF
 - [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) - Quality monitoring integrated with SEADF
 - [Quality DNA](@/glossary/quality-dna.md) - Cross-session state managed by SEADF's Knowledge Sync
 - [GARDEN](@/glossary/garden.md) - Legacy knowledge base feeding SEADF patterns
 - [Telemetry](@/glossary/telemetry.md) - Event system providing SEADF monitoring data
+- [AutoEvolve](@/glossary/autoevolve.md) - Evolution execution engine within SEADF
+- [AutoHeal](@/glossary/autoheal.md) - Healing execution engine within SEADF
 
 ## See Also
 

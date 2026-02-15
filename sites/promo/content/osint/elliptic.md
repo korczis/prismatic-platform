@@ -14,24 +14,28 @@ capabilities = ["Transaction Screening", "Wallet Screening", "Risk Scoring", "Sa
 
 ## Overview
 
-Elliptic is a blockchain analytics company that provides cryptocurrency compliance and financial crime detection solutions. Founded in 2013, Elliptic was one of the first companies to apply data science to blockchain analysis, and it now covers over 100 blockchains including Bitcoin, Ethereum, and all major DeFi and NFT ecosystems.
+Elliptic is a blockchain analytics and cryptoasset compliance company founded in 2013 in London, United Kingdom. As one of the earliest entrants in the blockchain analytics space, Elliptic pioneered the application of data science and machine learning to blockchain transaction analysis for financial crime detection and regulatory compliance. The platform now provides coverage across more than 100 blockchains, including Bitcoin, Ethereum, and all major decentralized finance (DeFi) and non-fungible token (NFT) ecosystems.
 
-Elliptic's core technology is the Elliptic Lens and Navigator suite. **Lens** provides real-time wallet and transaction screening with [risk score](@/glossary/risk-score.md)s, while **Navigator** enables investigators to visually trace fund flows across blockchains, through mixers, and across cross-chain bridges. The platform's Holistic Screening technology is particularly notable: it screens not just direct counterparty risk but also the risk of funds that have passed through multiple intermediaries, providing a more complete picture of exposure to illicit activity.
+Elliptic's core technology comprises two primary products. **Elliptic Lens** provides real-time wallet and transaction screening with automated [risk score](@/glossary/risk-score.md) generation, enabling regulated entities to screen incoming and outgoing transactions against known risk indicators. **Elliptic Navigator** is an investigative tool that enables compliance analysts and law enforcement to visually trace fund flows across blockchains, through mixing services, across cross-chain bridges, and through decentralized exchange protocols. The visual graph interface allows investigators to follow complex transaction chains that would be impossible to trace manually.
 
-For the Prismatic platform, Elliptic serves as a complementary cryptocurrency compliance source alongside [Chainalysis](@/osint/chainalysis.md), providing independent risk assessments and cross-validation. The dual-provider approach is considered best practice in cryptocurrency compliance, as different analytics firms may have different attribution databases and risk methodologies. When combined with raw blockchain data from [Blockchain.com](@/osint/blockchain-com.md) and [Etherscan](@/osint/etherscan.md), Elliptic completes the cryptocurrency intelligence stack.
+Elliptic's most significant technical innovation is its Holistic Screening technology. Traditional blockchain screening evaluates only direct counterparty risk -- whether the immediate sender or receiver of funds is associated with a known entity. Holistic Screening extends this analysis to evaluate the complete fund flow history, assessing risk from funds that have passed through multiple intermediaries before reaching the screened address. This multi-hop analysis provides a more complete picture of exposure to illicit activity, capturing indirect connections to darknet markets, ransomware operations, and sanctioned entities that would be invisible to direct-counterparty screening alone.
 
-## Data Coverage
+For the Prismatic Platform, Elliptic serves as a complementary cryptocurrency compliance source alongside [Chainalysis](@/osint/chainalysis.md), providing independent risk assessments and cross-validation. The dual-provider approach is considered best practice in cryptocurrency compliance, as different analytics firms maintain different attribution databases, use different risk methodologies, and may have different coverage for specific blockchains or entity types. When an address is flagged by both providers, the confidence in the risk assessment increases substantially.
 
-| Data Type | Description |
-|-----------|-------------|
-| **Wallet Risk Scores** | Risk ratings for cryptocurrency addresses (0-10 scale) |
-| **Transaction Screening** | Real-time risk assessment of individual transactions |
-| **Source of Funds** | Analysis of where funds originated (exchanges, mixers, etc.) |
-| **Destination of Funds** | Where screened funds ultimately flow |
-| **Entity Attribution** | Known entity labels (exchange, darknet, ransomware, etc.) |
-| **Sanctions Matches** | OFAC, EU, UN sanctions list screening |
-| **DeFi Exposure** | [Protocol](@/glossary/protocol.md)-level risk for DeFi interactions |
-| **Cross-Chain Tracing** | Fund flow tracking across bridge transactions |
+## Data Sources and Coverage
+
+Elliptic builds its intelligence from multiple data categories, combining on-chain blockchain data with off-chain intelligence from regulatory actions, law enforcement investigations, and open-source research.
+
+| Data Category | Description | Scale |
+|---------------|-------------|-------|
+| **Blockchain Data** | Raw transaction data from 100+ blockchains | Billions of transactions |
+| **Entity Attributions** | Known entity labels (exchanges, darknet, ransomware) | Millions of attributed addresses |
+| **Risk Scores** | Automated risk rating for addresses (0-10 scale) | Real-time scoring |
+| **Sanctions Data** | OFAC, EU, UN sanctions list screening for crypto addresses | Updated within hours of list changes |
+| **DeFi Protocol Data** | Smart contract interaction analysis across DeFi protocols | Hundreds of protocols |
+| **Cross-Chain Intelligence** | Fund flow tracking across bridge transactions | All major bridges |
+| **Source of Funds** | Historical analysis of fund origin categories | Configurable depth (1-20 hops) |
+| **Destination of Funds** | Forward-looking analysis of where funds flow | Configurable depth |
 
 ### Holistic Screening Model
 
@@ -49,58 +53,147 @@ Elliptic Holistic Screening: Full fund flow analysis
     All intermediaries screened for risk exposure
 ```
 
-## Integration with Prismatic
+### Blockchain Coverage
 
-Elliptic provides independent cryptocurrency risk assessment for the Prismatic platform, enabling cross-validation with [Chainalysis](@/osint/chainalysis.md) for high-confidence compliance decisions.
+| Blockchain Category | Examples | Coverage |
+|--------------------|----------|----------|
+| **Layer 1** | Bitcoin, Ethereum, Solana, Cardano, Avalanche | Full transaction indexing |
+| **Layer 2** | Polygon, Arbitrum, Optimism, zkSync | Full transaction indexing |
+| **Stablecoins** | USDT, USDC, DAI, BUSD | Token-level tracking |
+| **DeFi Protocols** | Uniswap, Aave, Compound, Curve | Smart contract analysis |
+| **NFT Platforms** | OpenSea, Blur, LooksRare | NFT transfer tracking |
+| **Privacy Coins** | Zcash (transparent), Monero (limited) | Varies by protocol |
+
+## Technical Architecture
+
+Elliptic's platform operates as a cloud-hosted SaaS solution with API access for programmatic integration.
+
+### API Structure
+
+| Endpoint Category | Purpose | Method |
+|------------------|---------|--------|
+| **Wallet Screening** | Screen cryptocurrency addresses for risk | POST |
+| **Transaction Screening** | Screen individual transactions | POST |
+| **Source of Funds** | Analyze fund origin for an address | POST |
+| **Destination of Funds** | Analyze where funds flow from an address | POST |
+| **Batch Screening** | Screen multiple addresses/transactions | POST |
+| **Sanctions Check** | Direct sanctions list matching | POST |
+
+### Data Flow
+
+```
+Blockchain Nodes (100+ chains)
+    |
+    v
+Elliptic Data Pipeline
+    +-- Transaction Ingestion and Indexing
+    +-- Entity Attribution Engine
+    +-- Risk Scoring ML Models
+    +-- Sanctions List Matching
+    +-- Cross-Chain Bridge Tracking
+    |
+    v
+Elliptic API
+    +-- Lens (real-time screening)
+    +-- Navigator (visual investigation)
+    +-- Discovery (proactive monitoring)
+    |
+    v
+Prismatic Platform Integration
+```
+
+## API Integration
 
 ```elixir
-# Screen a wallet address
-{:ok, screening} = Elliptic.screen_wallet("bc1q...")
-# => %{
-#   address: "bc1q...",
-#   risk_score: 6.2,
-#   risk_level: :medium,
-#   entity: nil,
-#   categories: [
-#     %{name: :mixer, direction: :source, percentage: 12.5, hops: 3},
-#     %{name: :exchange, direction: :destination, percentage: 87.5, hops: 1}
-#   ],
-#   sanctions_match: false,
-#   screening_type: :holistic
-# }
+defmodule PrismaticOsint.Adapters.Elliptic do
+  @moduledoc """
+  Elliptic blockchain analytics adapter for cryptocurrency compliance
+  screening, risk scoring, and fund flow analysis. Provides independent
+  risk assessment complementing Chainalysis for dual-provider compliance.
+  """
 
-# Screen a transaction
-{:ok, tx_screen} = Elliptic.screen_transaction(
-  hash: "abc123...",
-  asset: "BTC",
-  output_address: "bc1q..."
-)
+  @behaviour PrismaticOsint.Adapter
 
-# Source of funds analysis
-{:ok, source} = Elliptic.source_of_funds("bc1q...",
-  depth: 10,
-  min_percentage: 1.0
-)
-# => %{
-#   address: "bc1q...",
-#   sources: [
-#     %{category: :exchange, name: "Coinbase", percentage: 65.0},
-#     %{category: :unknown, percentage: 23.0},
-#     %{category: :mixer, percentage: 12.0}
-#   ]
-# }
+  @doc """
+  Screen a cryptocurrency wallet address for risk.
+  """
+  def screen_wallet(address, opts \\ []) do
+    asset = Keyword.get(opts, :asset, detect_asset(address))
+    case api_post("/v2/wallet/screening", %{
+      address: address,
+      asset: asset,
+      screening_type: "holistic"
+    }) do
+      {:ok, response} ->
+        {:ok, %{
+          address: address,
+          risk_score: response["risk_score"],
+          risk_level: classify_risk(response["risk_score"]),
+          entity: response["entity"],
+          categories: parse_categories(response["categories"]),
+          sanctions_match: response["sanctions_match"],
+          screening_type: :holistic
+        }}
 
-# Cross-chain tracing
-{:ok, cross_chain} = Elliptic.trace_cross_chain("0x742d35Cc...",
-  chains: [:ethereum, :polygon, :arbitrum]
-)
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
 
-# Bulk wallet screening
-{:ok, bulk} = Elliptic.screen_batch([
-  %{address: "bc1q...", asset: "BTC"},
-  %{address: "0x742d...", asset: "ETH"},
-  %{address: "T9yD14...", asset: "TRX"}
-])
+  @doc """
+  Screen an individual transaction.
+  """
+  def screen_transaction(opts) do
+    params = %{
+      hash: Keyword.fetch!(opts, :hash),
+      asset: Keyword.fetch!(opts, :asset),
+      output_address: Keyword.get(opts, :output_address)
+    }
+    api_post("/v2/transaction/screening", params)
+  end
+
+  @doc """
+  Analyze source of funds for an address.
+  """
+  def source_of_funds(address, opts \\ []) do
+    depth = Keyword.get(opts, :depth, 10)
+    min_pct = Keyword.get(opts, :min_percentage, 1.0)
+    case api_post("/v2/wallet/source-of-funds", %{
+      address: address,
+      depth: depth,
+      min_percentage: min_pct
+    }) do
+      {:ok, response} ->
+        {:ok, %{
+          address: address,
+          sources: parse_fund_sources(response["sources"]),
+          analysis_depth: depth
+        }}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Trace fund flows across multiple blockchains.
+  """
+  def trace_cross_chain(address, opts \\ []) do
+    chains = Keyword.get(opts, :chains, [:ethereum, :polygon, :arbitrum])
+    api_post("/v2/wallet/cross-chain", %{address: address, chains: chains})
+  end
+
+  @doc """
+  Batch screen multiple addresses.
+  """
+  def screen_batch(addresses) do
+    api_post("/v2/wallet/batch-screening", %{addresses: addresses})
+  end
+
+  defp classify_risk(score) when score >= 7.0, do: :high
+  defp classify_risk(score) when score >= 4.0, do: :medium
+  defp classify_risk(_score), do: :low
+end
 ```
 
 ### Dual-Provider Compliance Pipeline
@@ -149,45 +242,68 @@ defmodule PrismaticCompliance.Crypto.DualProviderScreener do
 end
 ```
 
-## Rate Limits and Access
-
-| Product | Access | Features |
-|---------|--------|----------|
-| **Lens** | Enterprise | Real-time wallet/transaction screening |
-| **Navigator** | Enterprise | Visual fund flow investigation |
-| **Discovery** | Enterprise | Proactive blockchain monitoring |
-| **API** | Enterprise | Programmatic screening integration |
-
-### Authentication
-API key required. Enterprise contracts with dedicated onboarding and support.
-
 ## Use Cases
 
-### Cryptocurrency Compliance
-- Real-time transaction screening for exchange and payment providers
-- Independent cross-validation with [Chainalysis](@/osint/chainalysis.md)
-- Holistic screening including indirect exposure assessment
+### Cryptocurrency Compliance for Financial Institutions
+
+Regulated entities including cryptocurrency exchanges, payment processors, and banks with cryptocurrency exposure use Elliptic for real-time transaction screening to meet AML/CFT regulatory requirements. Holistic Screening provides deeper risk visibility than direct counterparty analysis, identifying indirect exposure to illicit sources that traditional screening would miss.
 
 ### DeFi Risk Management
-- Assess risk of DeFi protocol interactions for compliance
-- Screen liquidity pool deposits and withdrawals
-- Monitor cross-chain bridge transactions for illicit fund flows
 
-### NFT Compliance
-- Screen NFT marketplace transactions for sanctions exposure
-- Detect wash trading and market manipulation patterns
-- Trace provenance of high-value NFTs through blockchain history
+As decentralized finance protocols handle billions in daily volume, compliance teams need to assess the risk of DeFi interactions. Elliptic analyzes smart contract interactions to determine whether funds flowing through DeFi protocols originate from or are destined for high-risk entities. This includes screening liquidity pool deposits, decentralized exchange swaps, and lending protocol interactions.
 
-## Related Sources
+### NFT Compliance and Provenance
+
+The NFT market presents unique compliance challenges including wash trading, money laundering through high-value NFT transactions, and sanctions evasion. Elliptic provides NFT transaction screening, provenance tracing, and detection of wash trading patterns that may indicate market manipulation or illicit fund flows.
+
+### Cross-Chain Investigation
+
+Criminal actors frequently use cross-chain bridges to move funds between blockchains in an attempt to obscure transaction trails. Elliptic's cross-chain analytics capability tracks fund flows across bridge transactions, maintaining continuity of analysis even when assets move between distinct blockchain networks.
+
+## Data Quality and Reliability
+
+| Quality Dimension | Assessment | Notes |
+|-------------------|------------|-------|
+| **Attribution Accuracy** | High | Verified entity labels from law enforcement and research |
+| **Blockchain Coverage** | Excellent | 100+ blockchains with full transaction indexing |
+| **Risk Score Consistency** | High | ML models with continuous retraining |
+| **Sanctions Timeliness** | Hours | Updated within hours of regulatory list changes |
+| **False Positive Rate** | Low-Moderate | Holistic screening may flag indirect exposure |
+| **Cross-Chain Accuracy** | Good | Major bridges covered; newer bridges may have gaps |
+
+## Platform Integration
+
+Within the Prismatic Platform, Elliptic provides independent cryptocurrency risk assessment as part of the dual-provider compliance architecture. Elliptic results are automatically correlated with [Chainalysis](@/osint/chainalysis.md) assessments, with disagreements flagged for manual review. Combined risk scores feed into [Prismatic Perimeter](@/apps/prismatic-perimeter.md) security ratings for entities with cryptocurrency exposure.
+
+## NABLA Compliance
+
+| NABLA Axiom | Compliance | Implementation |
+|-------------|------------|----------------|
+| **Signal Plurality** | Compliant | Elliptic is one of two blockchain analytics providers (with Chainalysis) |
+| **Contradiction Preservation** | Compliant | Disagreements between Elliptic and Chainalysis explicitly preserved |
+| **Absence Informative** | Compliant | Addresses unknown to Elliptic tracked as data gaps |
+| **Time Decay** | Compliant | All screenings timestamped; risk scores versioned |
+| **Unknown Valid** | Compliant | Unattributed addresses reported as unknown, not clean |
+| **Source Independence** | Compliant | Independent from Chainalysis with separate attribution database |
+| **Provenance Mandatory** | Compliant | Full screening provenance including model version and data date |
+
+## Performance Metrics
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| **Screening Latency** | <1 second | Real-time API response for single address |
+| **Batch Throughput** | 1,000+ addresses/min | Bulk screening capability |
+| **Blockchain Coverage** | 100+ chains | All major L1 and L2 networks |
+| **Entity Database** | Millions of labeled addresses | Continuously updated |
+| **Sanctions Update** | <24 hours | After regulatory list publication |
+| **Cross-Chain Bridges** | All major bridges | Wormhole, Multichain, Stargate, etc. |
+| **API Availability** | 99.9%+ | Enterprise SLA |
+
+## Related Resources
 
 - [Chainalysis](@/osint/chainalysis.md) - Enterprise blockchain analytics (cross-validation partner)
 - [Crystal Blockchain](@/osint/crystal-blockchain.md) - Blockchain analytics and visualization
-- [Blockchain.com](@/osint/blockchain-com.md) - Bitcoin blockchain raw data
-- [Etherscan](@/osint/etherscan.md) - Ethereum blockchain explorer
+- [Blockchain.com](@/osint/blockchain-com.md) - Bitcoin blockchain raw data explorer
+- [Etherscan](@/osint/etherscan.md) - Ethereum blockchain explorer and analytics
 - [OFAC](@/osint/ofac.md) - US sanctions including cryptocurrency addresses
 - [EU Sanctions](@/osint/eu-sanctions.md) - European sanctions compliance
-
-## Related Platform Components
-
-- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
-- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Cryptocurrency risk in [security rating](@/glossary/security-rating.md)s
