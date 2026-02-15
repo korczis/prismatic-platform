@@ -2277,57 +2277,141 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <% end %>
         </div>
 
-        <!-- Investigation Stats -->
+        <!-- Investigation Intelligence -->
         <%= if is_map(@case_data.metadata) and map_size(@case_data.metadata) > 0 do %>
-          <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
-            <h3 class="text-sm font-semibold text-white mb-3">Investigation Stats</h3>
-            <dl class="space-y-2.5">
-              <%= if @case_data.metadata["confidence"] do %>
-                <div class="flex items-center justify-between">
-                  <dt class="text-xs text-gray-400">Confidence</dt>
-                  <dd class="flex items-center gap-2">
-                    <div class="w-20 bg-white/10 rounded-full h-1.5">
-                      <div class="bg-green-500 h-1.5 rounded-full" style={"width: #{(@case_data.metadata["confidence"] || 0) * 100}%"}></div>
+          <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
+            <!-- Subject Header -->
+            <%= if @case_data.metadata["subject"] do %>
+              <div class="px-5 py-4 bg-gradient-to-r from-indigo-600/10 to-blue-600/10 border-b border-white/5">
+                <div class="flex items-center gap-3">
+                  <div class={"flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-lg #{metadata_subject_bg(@case_data.metadata["subject_type"])}"}>
+                    <span class="text-lg">{metadata_subject_icon(@case_data.metadata["subject_type"])}</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-semibold text-white truncate">{@case_data.metadata["subject"]}</div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider">
+                      {metadata_subject_label(@case_data.metadata["subject_type"])} Investigation
                     </div>
-                    <span class="text-sm font-medium text-green-400">{Float.round((@case_data.metadata["confidence"] || 0) * 100, 0)}%</span>
-                  </dd>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="p-5 space-y-4">
+              <!-- Confidence Gauge -->
+              <%= if @case_data.metadata["confidence"] do %>
+                <% confidence_pct = Float.round((@case_data.metadata["confidence"] || 0) * 100, 0) %>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-400">Confidence Level</span>
+                    <span class={["text-sm font-bold", confidence_color_class(confidence_pct)]}>{confidence_pct}%</span>
+                  </div>
+                  <div class="w-full bg-white/5 rounded-full h-2">
+                    <div
+                      class={["h-2 rounded-full transition-all duration-700", confidence_bar_class(confidence_pct)]}
+                      style={"width: #{confidence_pct}%"}
+                    >
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="text-[10px] text-gray-500">Low</span>
+                    <span class={["text-[10px] font-medium", confidence_color_class(confidence_pct)]}>{confidence_label(confidence_pct)}</span>
+                    <span class="text-[10px] text-gray-500">High</span>
+                  </div>
                 </div>
               <% end %>
-              <%= if @case_data.metadata["findings_count"] do %>
-                <div class="flex items-center justify-between">
-                  <dt class="text-xs text-gray-400">Findings</dt>
-                  <dd class="text-sm font-medium text-white">{@case_data.metadata["findings_count"]}</dd>
+
+              <!-- Key Metrics Grid -->
+              <div class="grid grid-cols-2 gap-2">
+                <%= if @case_data.metadata["findings_count"] do %>
+                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
+                    <div class="text-xl font-bold text-white group-hover:text-blue-400 transition-colors">
+                      {@case_data.metadata["findings_count"]}
+                    </div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Findings</div>
+                  </div>
+                <% end %>
+                <%= if @case_data.metadata["agents_deployed"] do %>
+                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-purple-500/20 transition-colors group">
+                    <div class="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
+                      {@case_data.metadata["agents_deployed"]}
+                    </div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Agents</div>
+                  </div>
+                <% end %>
+                <%= if @case_data.metadata["entities_count"] do %>
+                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-emerald-500/20 transition-colors group">
+                    <div class="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
+                      {@case_data.metadata["entities_count"]}
+                    </div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Entities</div>
+                  </div>
+                <% end %>
+                <%= if @case_data.metadata["relationships_count"] do %>
+                  <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-yellow-500/20 transition-colors group">
+                    <div class="text-xl font-bold text-white group-hover:text-yellow-400 transition-colors">
+                      {@case_data.metadata["relationships_count"]}
+                    </div>
+                    <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-0.5">Relations</div>
+                  </div>
+                <% end %>
+              </div>
+
+              <!-- Investigation Depth -->
+              <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
+                <div class="flex items-center gap-3">
+                  <%= if @case_data.metadata["investigation_level"] do %>
+                    <div class="flex-1 p-2.5 bg-white/[0.02] rounded-lg border border-white/5">
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center justify-center w-7 h-7 rounded-md bg-blue-500/10">
+                          <span class="text-xs font-bold text-blue-400">L{@case_data.metadata["investigation_level"]}</span>
+                        </div>
+                        <div>
+                          <div class="text-xs font-medium text-white">Level {metadata_investigation_depth_label(@case_data.metadata["investigation_level"])}</div>
+                          <div class="text-[10px] text-gray-500">Investigation Depth</div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                  <%= if @case_data.metadata["execution_waves"] do %>
+                    <div class="flex-1 p-2.5 bg-white/[0.02] rounded-lg border border-white/5">
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center justify-center w-7 h-7 rounded-md bg-purple-500/10">
+                          <span class="text-xs font-bold text-purple-400">{@case_data.metadata["execution_waves"]}</span>
+                        </div>
+                        <div>
+                          <div class="text-xs font-medium text-white">{@case_data.metadata["execution_waves"]} Waves</div>
+                          <div class="text-[10px] text-gray-500">Execution Rounds</div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
                 </div>
               <% end %>
-              <%= if @case_data.metadata["investigation_level"] do %>
-                <div class="flex items-center justify-between">
-                  <dt class="text-xs text-gray-400">Investigation Level</dt>
-                  <dd class="text-sm font-medium text-white">L{@case_data.metadata["investigation_level"]}</dd>
-                </div>
-              <% end %>
-              <%= if @case_data.metadata["agents_deployed"] do %>
-                <div class="flex items-center justify-between">
-                  <dt class="text-xs text-gray-400">Agents Deployed</dt>
-                  <dd class="text-sm font-medium text-white">{@case_data.metadata["agents_deployed"]}</dd>
-                </div>
-              <% end %>
-              <%= if @case_data.metadata["execution_waves"] do %>
-                <div class="flex items-center justify-between">
-                  <dt class="text-xs text-gray-400">Execution Waves</dt>
-                  <dd class="text-sm font-medium text-white">{@case_data.metadata["execution_waves"]}</dd>
-                </div>
-              <% end %>
-              <%= if is_list(@case_data.metadata["osint_sources_used"]) do %>
-                <div class="border-t border-white/5 pt-2.5">
-                  <dt class="text-xs text-gray-400 mb-1.5">OSINT Sources ({length(@case_data.metadata["osint_sources_used"])})</dt>
-                  <dd class="flex flex-wrap gap-1">
+
+              <!-- OSINT Sources -->
+              <%= if is_list(@case_data.metadata["osint_sources_used"]) and length(@case_data.metadata["osint_sources_used"]) > 0 do %>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-medium text-gray-500 uppercase tracking-wider">OSINT Sources</span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/10 text-blue-400 rounded-full">
+                      {length(@case_data.metadata["osint_sources_used"])}
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
                     <%= for source <- @case_data.metadata["osint_sources_used"] do %>
-                      <span class="px-1.5 py-0.5 text-[10px] bg-blue-500/10 text-blue-400 rounded">{source}</span>
+                      <span class={[
+                        "inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded-md border transition-colors cursor-default",
+                        osint_source_class(source)
+                      ]}>
+                        <span class={"w-1.5 h-1.5 rounded-full flex-shrink-0 " <> osint_source_dot(source)}></span>
+                        {format_osint_source(source)}
+                      </span>
                     <% end %>
-                  </dd>
+                  </div>
                 </div>
               <% end %>
-            </dl>
+            </div>
           </div>
         <% end %>
         
@@ -3000,6 +3084,100 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp next_status(_), do: nil
 
   defp status_label(status), do: Case.status_label(status)
+
+  # Metadata display helpers
+
+  defp metadata_subject_icon(type) do
+    case to_string(type) do
+      "person" -> "👤"
+      "company" -> "🏢"
+      "domain" -> "🌐"
+      "network" -> "🕸️"
+      _ -> "🔍"
+    end
+  end
+
+  defp metadata_subject_bg(type) do
+    case to_string(type) do
+      "person" -> "bg-purple-500/10"
+      "company" -> "bg-blue-500/10"
+      "domain" -> "bg-emerald-500/10"
+      "network" -> "bg-yellow-500/10"
+      _ -> "bg-white/10"
+    end
+  end
+
+  defp metadata_subject_label(nil), do: "General"
+
+  defp metadata_subject_label(type) do
+    type |> to_string() |> String.capitalize()
+  end
+
+  defp confidence_color_class(pct) when pct >= 90, do: "text-emerald-400"
+  defp confidence_color_class(pct) when pct >= 70, do: "text-blue-400"
+  defp confidence_color_class(pct) when pct >= 50, do: "text-yellow-400"
+  defp confidence_color_class(pct) when pct >= 30, do: "text-orange-400"
+  defp confidence_color_class(_), do: "text-red-400"
+
+  defp confidence_bar_class(pct) when pct >= 90, do: "bg-emerald-500"
+  defp confidence_bar_class(pct) when pct >= 70, do: "bg-blue-500"
+  defp confidence_bar_class(pct) when pct >= 50, do: "bg-yellow-500"
+  defp confidence_bar_class(pct) when pct >= 30, do: "bg-orange-500"
+  defp confidence_bar_class(_), do: "bg-red-500"
+
+  defp confidence_label(pct) when pct >= 90, do: "Verified"
+  defp confidence_label(pct) when pct >= 70, do: "Strong"
+  defp confidence_label(pct) when pct >= 50, do: "Moderate"
+  defp confidence_label(pct) when pct >= 30, do: "Limited"
+  defp confidence_label(_), do: "Uncertain"
+
+  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 8, do: "Deep"
+  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 5, do: "Standard"
+  defp metadata_investigation_depth_label(level) when is_number(level) and level >= 3, do: "Surface"
+  defp metadata_investigation_depth_label(_), do: "Initial"
+
+  defp osint_source_class(source) do
+    case classify_osint_source(source) do
+      :code -> "bg-emerald-500/5 text-emerald-400 border-emerald-500/10"
+      :social -> "bg-blue-500/5 text-blue-400 border-blue-500/10"
+      :professional -> "bg-indigo-500/5 text-indigo-400 border-indigo-500/10"
+      :registry -> "bg-yellow-500/5 text-yellow-400 border-yellow-500/10"
+      :web -> "bg-purple-500/5 text-purple-400 border-purple-500/10"
+      _ -> "bg-white/5 text-gray-400 border-white/10"
+    end
+  end
+
+  defp osint_source_dot(source) do
+    case classify_osint_source(source) do
+      :code -> "bg-emerald-400"
+      :social -> "bg-blue-400"
+      :professional -> "bg-indigo-400"
+      :registry -> "bg-yellow-400"
+      :web -> "bg-purple-400"
+      _ -> "bg-gray-400"
+    end
+  end
+
+  defp classify_osint_source(source) do
+    s = String.downcase(to_string(source))
+
+    cond do
+      String.contains?(s, ["github", "gitlab", "npm", "kaggle", "bitbucket"]) -> :code
+      String.contains?(s, ["twitter", "facebook", "instagram", "keybase"]) -> :social
+      String.contains?(s, ["linkedin", "xing"]) -> :professional
+      String.contains?(s, ["ico", "registry", "clay", "check"]) -> :registry
+      String.contains?(s, ["web", "search", "medium", "blog"]) -> :web
+      true -> :other
+    end
+  end
+
+  defp format_osint_source(source) do
+    source
+    |> to_string()
+    |> String.replace("_", " ")
+    |> String.split(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
+  end
 
   defp render_markdown(nil), do: ""
   defp render_markdown(""), do: ""
