@@ -777,14 +777,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   class="w-full rounded-lg border-white/10 bg-white/5 text-white text-sm"
                 >{@case_data.description}</textarea>
                 <div class="mt-1 flex gap-2">
-                  <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                  <button type="submit" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700">
                     Save
                   </button>
                   <button
                     type="button"
                     phx-click="cancel_edit_field"
                     phx-value-field="description"
-                    class="px-3 py-1 text-xs text-gray-500 hover:text-gray-400 hover:text-gray-200"
+                    class="px-3 py-1 text-xs text-gray-400 hover:text-gray-200"
                   >
                     Cancel
                   </button>
@@ -876,14 +876,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 placeholder="tag1, tag2, tag3"
               />
               <div class="mt-1 flex gap-2">
-                <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700">
+                <button type="submit" class="px-3 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700">
                   Save
                 </button>
                 <button
                   type="button"
                   phx-click="cancel_edit_field"
                   phx-value-field="tags"
-                  class="px-3 py-1 text-xs text-gray-500 hover:text-gray-400 hover:text-gray-200"
+                  class="px-3 py-1 text-xs text-gray-400 hover:text-gray-200"
                 >
                   Cancel
                 </button>
@@ -1115,7 +1115,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <thead class="bg-gray-950">
               <tr>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="name"
                 >
@@ -1134,7 +1134,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">Entities</th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="status"
                 >
@@ -1152,7 +1152,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="risk_level"
                 >
@@ -1170,7 +1170,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </span>
                 </th>
                 <th
-                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-300 hover:text-gray-200"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase cursor-pointer hover:text-gray-200"
                   phx-click="sort_cases"
                   phx-value-field="updated_at"
                 >
@@ -1221,7 +1221,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       phx-click="delete_case"
                       phx-value-id={c.id}
                       data-confirm="Delete this case?"
-                      class="text-red-600 hover:text-red-400 text-sm"
+                      class="text-red-400 hover:text-red-300 text-sm"
                     >
                       Delete
                     </button>
@@ -2005,8 +2005,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </form>
           <% else %>
             <%= if @case_data.notes != "" do %>
-              <div class="text-white whitespace-pre-wrap text-sm leading-relaxed">
-                {@case_data.notes}
+              <div class="prose prose-invert prose-sm max-w-none
+                          prose-headings:text-white prose-p:text-gray-300 prose-a:text-blue-400
+                          prose-strong:text-white prose-code:text-emerald-400
+                          prose-li:text-gray-300 prose-blockquote:border-blue-500 prose-blockquote:text-gray-400">
+                {raw(render_markdown(@case_data.notes))}
               </div>
             <% else %>
               <div class="text-center py-6">
@@ -2058,11 +2061,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
             <div>
               <dt class="text-xs text-gray-400 mb-1">Created</dt>
-              <dd class="text-sm text-white">{format_date(@case_data.created_at)}</dd>
+              <dd class="text-sm text-white" title={format_date(@case_data.created_at)}>
+                {relative_time(@case_data.created_at)}
+                <span class="text-[10px] text-gray-500 ml-1">({format_date(@case_data.created_at)})</span>
+              </dd>
             </div>
             <div>
               <dt class="text-xs text-gray-400 mb-1">Last Updated</dt>
-              <dd class="text-sm text-white">{format_date(@case_data.updated_at)}</dd>
+              <dd class="text-sm text-white" title={format_date(@case_data.updated_at)}>
+                {relative_time(@case_data.updated_at)}
+                <span class="text-[10px] text-gray-500 ml-1">({format_date(@case_data.updated_at)})</span>
+              </dd>
             </div>
           </dl>
         </div>
@@ -2086,109 +2095,183 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <!-- Enhanced Digital Footprint -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-semibold text-white">Digital Footprint</h3>
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              </svg>
+              <h3 class="text-sm font-semibold text-white">Digital Footprint</h3>
+            </div>
             <%= if @digital_footprint_aggregate.total_score > 0 do %>
-              <div class="flex items-center gap-2">
-                <div class="relative w-8 h-8">
-                  <div class="w-8 h-8 rounded-full border-2 border-white/10">
-                    <div
-                      class="w-8 h-8 rounded-full border-2 border-blue-500"
-                      style={ring_gauge_style(@digital_footprint_aggregate.total_score, 10)}
-                    >
-                    </div>
-                  </div>
-                  <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-blue-400">
-                    {@digital_footprint_aggregate.total_score}
-                  </div>
-                </div>
-              </div>
+              <span class={[
+                "px-2 py-0.5 text-[10px] font-bold rounded-full",
+                footprint_score_badge_class(@digital_footprint_aggregate.total_score)
+              ]}>
+                {footprint_score_label(@digital_footprint_aggregate.total_score)}
+              </span>
             <% end %>
           </div>
 
           <%= if @digital_footprint_aggregate.total_score > 0 do %>
-            <!-- Aggregated Score Display -->
-            <div class="mb-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-medium text-blue-400">Aggregate Score</span>
-                <span class="text-sm font-bold text-blue-300">{@digital_footprint_aggregate.total_score}/10</span>
+            <!-- Central Score Gauge -->
+            <div class="flex items-center gap-4 mb-4 p-3 bg-white/[0.02] rounded-lg border border-white/5">
+              <div class="relative flex-shrink-0">
+                <svg width="56" height="56" viewBox="0 0 56 56" class="transform -rotate-90">
+                  <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="4" class="text-white/5" />
+                  <circle
+                    cx="28" cy="28" r="24" fill="none"
+                    stroke-width="4" stroke-linecap="round"
+                    class={footprint_gauge_stroke_class(@digital_footprint_aggregate.total_score)}
+                    stroke-dasharray={footprint_gauge_dasharray(@digital_footprint_aggregate.total_score, 10)}
+                  />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class={[
+                    "text-base font-bold",
+                    footprint_gauge_text_class(@digital_footprint_aggregate.total_score)
+                  ]}>
+                    {@digital_footprint_aggregate.total_score}
+                  </span>
+                </div>
               </div>
-              <div class="w-full bg-white/10 rounded-full h-1.5">
-                <div class="bg-blue-500 h-1.5 rounded-full" style={"width: #{@digital_footprint_aggregate.total_score * 10}%"}></div>
-              </div>
-              <div class="mt-2 text-[10px] text-blue-300">
-                {length(@digital_footprint_aggregate.contributing_entities)} entities contribute to this score
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-medium text-gray-300 mb-1">Aggregate Score</div>
+                <div class="w-full bg-white/5 rounded-full h-1">
+                  <div
+                    class={["h-1 rounded-full transition-all", footprint_bar_class(@digital_footprint_aggregate.total_score)]}
+                    style={"width: #{min(@digital_footprint_aggregate.total_score * 10, 100)}%"}
+                  >
+                  </div>
+                </div>
+                <div class="flex items-center justify-between mt-1.5">
+                  <span class="text-[10px] text-gray-500">
+                    {length(@digital_footprint_aggregate.contributing_entities)} entities
+                  </span>
+                  <span class="text-[10px] text-gray-500">
+                    {footprint_platform_count(@digital_footprint_aggregate)} platforms
+                  </span>
+                </div>
               </div>
             </div>
 
-            <!-- Per-Entity Footprint Scores -->
-            <div class="space-y-2">
-              <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities, 5) do %>
-                <div class="flex items-center justify-between p-2 bg-white/5 rounded">
-                  <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <span class={entity_icon_class(entity.type) <> " !p-1 !text-xs"}>
-                      {entity_icon(entity.type)}
-                    </span>
-                    <div class="min-w-0 flex-1">
-                      <div class="text-xs font-medium text-white truncate">{entity.name}</div>
-                    </div>
+            <!-- Platform Category Breakdown -->
+            <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <%= for {category, count} <- Enum.sort_by(@digital_footprint_aggregate.platform_categories, fn {_, c} -> c end, :desc) do %>
+                  <div class="flex items-center gap-2 p-1.5 rounded bg-white/[0.03]">
+                    <div class={["w-1.5 h-1.5 rounded-full flex-shrink-0", platform_category_dot_class(category)]}></div>
+                    <span class="text-[10px] text-gray-400 truncate capitalize">{category}</span>
+                    <span class="text-[10px] font-medium text-gray-300 ml-auto">{count}</span>
                   </div>
-                  <div class="flex items-center gap-2 flex-shrink-0">
-                    <div class="relative w-6 h-6">
-                      <div class="w-6 h-6 rounded-full border border-white/10">
-                        <div
-                          class="w-6 h-6 rounded-full border border-green-500"
-                          style={ring_gauge_style(entity.footprint_score, 10)}
-                        >
-                        </div>
+                <% end %>
+              </div>
+            <% end %>
+
+            <!-- Per-Entity Footprint Scores -->
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-2">Entity Breakdown</div>
+              <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities, 6) do %>
+                <div class="flex items-center gap-2 p-2 bg-white/[0.03] rounded-lg border border-white/5 hover:border-white/10 transition-colors">
+                  <span class={entity_icon_class(entity.type) <> " !p-1 !text-xs flex-shrink-0"}>
+                    {entity_icon(entity.type)}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-medium text-white truncate">{entity.name}</div>
+                    <%= if length(Map.get(entity, :platforms, [])) > 0 do %>
+                      <div class="flex flex-wrap gap-0.5 mt-0.5">
+                        <%= for platform <- Enum.take(entity.platforms, 4) do %>
+                          <span class={[
+                            "inline-flex items-center justify-center w-4 h-4 rounded text-[7px] font-bold",
+                            social_icon_class(platform)
+                          ]}>
+                            {String.upcase(String.slice(to_string(platform), 0, 1))}
+                          </span>
+                        <% end %>
+                        <%= if length(Map.get(entity, :platforms, [])) > 4 do %>
+                          <span class="text-[7px] text-gray-500">+{length(entity.platforms) - 4}</span>
+                        <% end %>
                       </div>
-                      <div class="absolute inset-0 flex items-center justify-center text-[8px] font-bold text-green-400">
-                        {entity.footprint_score}
+                    <% end %>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <!-- Mini ring gauge -->
+                    <div class="relative">
+                      <svg width="24" height="24" viewBox="0 0 24 24" class="transform -rotate-90">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" class="text-white/5" />
+                        <circle
+                          cx="12" cy="12" r="9" fill="none"
+                          stroke-width="2" stroke-linecap="round"
+                          class={footprint_gauge_stroke_class(entity.footprint_score)}
+                          stroke-dasharray={footprint_gauge_dasharray(entity.footprint_score, 10)}
+                        />
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center">
+                        <span class={["text-[8px] font-bold", footprint_gauge_text_class(entity.footprint_score)]}>
+                          {entity.footprint_score}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
               <% end %>
-              <%= if length(@digital_footprint_aggregate.contributing_entities) > 5 do %>
+              <%= if length(@digital_footprint_aggregate.contributing_entities) > 6 do %>
                 <div class="text-[10px] text-gray-500 text-center pt-1">
-                  +{length(@digital_footprint_aggregate.contributing_entities) - 5} more entities
+                  +{length(@digital_footprint_aggregate.contributing_entities) - 6} more entities
                 </div>
               <% end %>
             </div>
           <% else %>
-            <!-- Case-Level Digital Footprint (Original) -->
-            <%= if is_map(@case_data.metadata) and is_map(@case_data.metadata["digital_footprint"]) do %>
-              <div class="space-y-2">
-                <%= for {platform, url} <- @case_data.metadata["digital_footprint"] do %>
+            <!-- Case-Level Digital Footprint (from metadata) -->
+            <%= if is_map(@case_data.metadata) and is_map(Map.get(@case_data.metadata, "digital_footprint")) do %>
+              <% footprint_map = @case_data.metadata["digital_footprint"] %>
+              <% platform_count = map_size(footprint_map) %>
+              <!-- Platform count summary -->
+              <div class="flex items-center gap-3 mb-3 p-2.5 bg-blue-500/5 border border-blue-500/10 rounded-lg">
+                <div class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/10">
+                  <span class="text-sm font-bold text-blue-400">{platform_count}</span>
+                </div>
+                <div>
+                  <div class="text-xs font-medium text-blue-300">Platforms Found</div>
+                  <div class="text-[10px] text-blue-400/60">Across social and professional networks</div>
+                </div>
+              </div>
+
+              <!-- Platform grid -->
+              <div class="space-y-1.5">
+                <%= for {platform, url} <- Enum.sort_by(footprint_map, fn {k, _} -> k end) do %>
                   <a
                     href={url}
                     target="_blank"
-                    rel="noopener"
-                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors group"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.04] transition-all group"
                   >
                     <span class={[
-                      "flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold",
+                      "flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold flex-shrink-0",
                       social_icon_class(platform)
                     ]}>
                       {social_icon_letter(platform)}
                     </span>
                     <div class="flex-1 min-w-0">
-                      <div class="text-sm text-white group-hover:text-blue-400 capitalize">{platform}</div>
-                      <div class="text-xs text-gray-500 truncate">{url}</div>
+                      <div class="text-xs font-medium text-white group-hover:text-blue-400 capitalize">{platform}</div>
+                      <div class="text-[10px] text-gray-500 truncate">{url}</div>
                     </div>
-                    <svg class="w-3.5 h-3.5 text-gray-600 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-green-500/60"></span>
+                      <svg class="w-3 h-3 text-gray-500 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </div>
                   </a>
                 <% end %>
               </div>
             <% else %>
-              <div class="text-center py-4">
-                <svg class="mx-auto h-8 w-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p class="mt-2 text-xs text-gray-500">
-                  No digital footprint data available
-                </p>
+              <div class="text-center py-6">
+                <div class="mx-auto w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
+                  <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                  </svg>
+                </div>
+                <p class="text-xs text-gray-500 mb-1">No digital footprint data</p>
+                <p class="text-[10px] text-gray-500">Run entity analysis to generate footprint scores</p>
               </div>
             <% end %>
           <% end %>
@@ -2632,21 +2715,21 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <button
             phx-click="change_layout"
             phx-value-layout="dagre"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
           >
             Hierarchy
           </button>
           <button
             phx-click="change_layout"
             phx-value-layout="cola"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
           >
             Cola
           </button>
           <button
             phx-click="change_layout"
             phx-value-layout="circle"
-            class="px-2 py-1 text-xs rounded bg-gray-600 text-white hover:bg-gray-700"
+            class="px-2 py-1 text-xs rounded bg-white/10 text-gray-300 hover:bg-white/[0.15]"
           >
             Circle
           </button>
@@ -2664,7 +2747,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           </div>
         </div>
         <!-- Graph container -->
-        <div data-graph-container class="w-full rounded-lg border border-gray-700 bg-gray-950" style="height: 500px;"></div>
+        <div data-graph-container class="w-full rounded-lg border border-white/10 bg-gray-950" style="height: 500px;"></div>
         <!-- Relationship list (fallback/detail) -->
         <details class="mt-4">
           <summary class="text-sm font-medium text-gray-400 cursor-pointer hover:text-gray-300">
@@ -2738,7 +2821,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <%= for entry <- @entries do %>
           <li class="mb-8 ml-6">
             <span class={[
-              "absolute flex items-center justify-center w-6 h-6 rounded-full -left-3 ring-4 ring-white ring-white/5",
+              "absolute flex items-center justify-center w-6 h-6 rounded-full -left-3 ring-4 ring-gray-950",
               timeline_dot_class(entry.type)
             ]}>
               <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -2867,26 +2950,26 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp case_status_badge(status) do
-    base = "px-2 py-1 text-xs font-medium rounded"
+    base = "px-2.5 py-1 text-xs font-semibold rounded-full"
 
     case status do
-      :active -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :draft -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
-      :review -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :closed -> "#{base} bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :active -> "#{base} bg-green-500/10 text-green-400 border border-green-500/20"
+      :draft -> "#{base} bg-white/5 text-gray-400 border border-white/10"
+      :review -> "#{base} bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
+      :closed -> "#{base} bg-blue-500/10 text-blue-400 border border-blue-500/20"
+      _ -> "#{base} bg-white/5 text-gray-400 border border-white/10"
     end
   end
 
   defp case_risk_badge(risk) do
-    base = "px-2 py-1 text-xs font-medium rounded"
+    base = "px-2.5 py-1 text-xs font-semibold rounded-full"
 
     case risk do
-      :low -> "#{base} bg-green-100 text-green-800 bg-green-500/10 text-green-300"
-      :medium -> "#{base} bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
-      :high -> "#{base} bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
-      :critical -> "#{base} bg-red-100 text-red-800 bg-red-500/10 text-red-300"
-      _ -> "#{base} bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
+      :low -> "#{base} bg-green-500/10 text-green-400 border border-green-500/20"
+      :medium -> "#{base} bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
+      :high -> "#{base} bg-orange-500/10 text-orange-400 border border-orange-500/20"
+      :critical -> "#{base} bg-red-500/10 text-red-400 border border-red-500/20"
+      _ -> "#{base} bg-white/5 text-gray-400 border border-white/10"
     end
   end
 
@@ -2917,6 +3000,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp next_status(_), do: nil
 
   defp status_label(status), do: Case.status_label(status)
+
+  defp render_markdown(nil), do: ""
+  defp render_markdown(""), do: ""
+
+  defp render_markdown(content) do
+    case Earmark.as_html(content, %Earmark.Options{code_class_prefix: "language-"}) do
+      {:ok, html, _warnings} -> html
+      {:error, _html, _errors} -> "<pre>#{Phoenix.HTML.html_escape(content)}</pre>"
+    end
+  end
 
   defp format_date(nil), do: "N/A"
 
@@ -2996,11 +3089,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             _ -> 0
           end
 
+        platforms = extract_entity_platforms(entity)
+
         %{
           id: entity.id,
           name: entity.name,
           type: entity.type,
-          footprint_score: score
+          footprint_score: score,
+          platforms: platforms
         }
       end)
       |> Enum.filter(&(&1.footprint_score > 0))
@@ -3018,10 +3114,51 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         0
       end
 
+    platform_categories = build_platform_categories(contributing_entities)
+
     %{
       total_score: total_score,
-      contributing_entities: contributing_entities
+      contributing_entities: contributing_entities,
+      platform_categories: platform_categories
     }
+  end
+
+  defp extract_entity_platforms(entity) do
+    # Extract platform names from identifiers that are URLs
+    url_platforms =
+      entity.identifiers
+      |> Enum.filter(fn {_k, v} -> is_binary(v) and (String.starts_with?(v, "http://") or String.starts_with?(v, "https://")) end)
+      |> Enum.map(fn {k, _v} -> to_string(k) end)
+
+    # Extract from digital footprint analysis if available
+    analysis_platforms =
+      case get_in(entity.analysis, ["digital_footprint", "results", "platforms_found"]) do
+        platforms when is_list(platforms) -> platforms
+        _ -> []
+      end
+
+    Enum.uniq(url_platforms ++ analysis_platforms)
+  end
+
+  defp build_platform_categories(contributing_entities) do
+    all_platforms =
+      contributing_entities
+      |> Enum.flat_map(&Map.get(&1, :platforms, []))
+
+    all_platforms
+    |> Enum.map(&classify_platform/1)
+    |> Enum.frequencies()
+  end
+
+  defp classify_platform(platform) do
+    case String.downcase(to_string(platform)) do
+      p when p in ~w(github gitlab bitbucket npm) -> "code"
+      p when p in ~w(linkedin xing) -> "professional"
+      p when p in ~w(twitter facebook instagram tiktok) -> "social"
+      p when p in ~w(medium substack blog wordpress) -> "content"
+      p when p in ~w(keybase signal telegram whatsapp) -> "communication"
+      _ -> "other"
+    end
   end
 
   @spec calculate_case_progress(Case.t(), list(), list()) :: integer()
@@ -3095,10 +3232,75 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     end)
   end
 
-  @spec ring_gauge_style(integer(), integer()) :: String.t()
-  defp ring_gauge_style(score, max_score) do
-    percentage = min(score * 100 / max_score, 100)
-    # CSS conic-gradient for ring gauge effect
-    "background: conic-gradient(currentColor #{percentage * 3.6}deg, transparent #{percentage * 3.6}deg);"
+  # Digital footprint visualization helpers
+
+  defp footprint_score_label(score) when score >= 8, do: "Excellent"
+  defp footprint_score_label(score) when score >= 6, do: "Strong"
+  defp footprint_score_label(score) when score >= 4, do: "Moderate"
+  defp footprint_score_label(score) when score >= 2, do: "Minimal"
+  defp footprint_score_label(_), do: "Low"
+
+  defp footprint_score_badge_class(score) when score >= 8, do: "bg-emerald-500/10 text-emerald-400"
+  defp footprint_score_badge_class(score) when score >= 6, do: "bg-blue-500/10 text-blue-400"
+  defp footprint_score_badge_class(score) when score >= 4, do: "bg-yellow-500/10 text-yellow-400"
+  defp footprint_score_badge_class(score) when score >= 2, do: "bg-orange-500/10 text-orange-400"
+  defp footprint_score_badge_class(_), do: "bg-red-500/10 text-red-400"
+
+  defp footprint_gauge_stroke_class(score) when score >= 8, do: "text-emerald-500"
+  defp footprint_gauge_stroke_class(score) when score >= 6, do: "text-blue-500"
+  defp footprint_gauge_stroke_class(score) when score >= 4, do: "text-yellow-500"
+  defp footprint_gauge_stroke_class(score) when score >= 2, do: "text-orange-500"
+  defp footprint_gauge_stroke_class(_), do: "text-red-500"
+
+  defp footprint_gauge_text_class(score) when score >= 8, do: "text-emerald-400"
+  defp footprint_gauge_text_class(score) when score >= 6, do: "text-blue-400"
+  defp footprint_gauge_text_class(score) when score >= 4, do: "text-yellow-400"
+  defp footprint_gauge_text_class(score) when score >= 2, do: "text-orange-400"
+  defp footprint_gauge_text_class(_), do: "text-red-400"
+
+  defp footprint_bar_class(score) when score >= 8, do: "bg-emerald-500"
+  defp footprint_bar_class(score) when score >= 6, do: "bg-blue-500"
+  defp footprint_bar_class(score) when score >= 4, do: "bg-yellow-500"
+  defp footprint_bar_class(score) when score >= 2, do: "bg-orange-500"
+  defp footprint_bar_class(_), do: "bg-red-500"
+
+  defp footprint_gauge_dasharray(score, max_score) do
+    circumference = 2 * :math.pi() * 24
+    filled = circumference * min(score / max_score, 1)
+    "#{Float.round(filled, 1)} #{Float.round(circumference, 1)}"
+  end
+
+  defp footprint_platform_count(%{contributing_entities: entities}) do
+    entities
+    |> Enum.flat_map(&Map.get(&1, :platforms, []))
+    |> Enum.uniq()
+    |> length()
+  end
+
+  defp platform_category_dot_class(category) do
+    case to_string(category) do
+      "social" -> "bg-blue-400"
+      "professional" -> "bg-indigo-400"
+      "code" -> "bg-green-400"
+      "content" -> "bg-purple-400"
+      "communication" -> "bg-yellow-400"
+      _ -> "bg-gray-400"
+    end
+  end
+
+  defp relative_time(nil), do: "N/A"
+
+  defp relative_time(%DateTime{} = dt) do
+    now = DateTime.utc_now()
+    diff_seconds = DateTime.diff(now, dt)
+
+    cond do
+      diff_seconds < 60 -> "just now"
+      diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
+      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
+      diff_seconds < 604_800 -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 2_592_000 -> "#{div(diff_seconds, 604_800)}w ago"
+      true -> format_date(dt)
+    end
   end
 end
