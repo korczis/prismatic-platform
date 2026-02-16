@@ -972,6 +972,10 @@ defmodule PrismaticWeb.Router do
     live "/dd/legacy", DueDiligenceLive, :index
     live "/dd/legacy/:id", DueDiligenceLive, :show
 
+    # Capital Risk Gateway - Deterministic M&A Due Diligence
+    live "/dd/capital", DD.Capital.IntakeLive, :index
+    live "/dd/capital/:id", DD.Capital.FrameLive, :show
+
     # Git Commit Browser - Repository history exploration
     live "/commits", Commits.CommitsLive, :index
     live "/commits/:sha", Commits.CommitDetailLive, :show
