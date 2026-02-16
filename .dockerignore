@@ -35,6 +35,7 @@ sites/
 
 # Test directories (500MB+)
 **/test/
+apps/*/test/
 **/*_test.exs
 
 # Benchmarks (133MB+)
@@ -92,6 +93,13 @@ tmp/
 *.sqlite
 *.sqlite3
 *.dump
+**/erl_crash.dump
+
+# Large Data Directories (Local only)
+data/
+.pack/
+.zed/
+bin/
 
 # Storage data
 meili_data/
@@ -233,15 +241,19 @@ scripts/
 # ---- CRITICAL: Re-exclude build artifacts inside priv that get rebuilt in Docker ----
 # prismatic_web/priv/static is rebuilt by esbuild + phx.digest + promo stage
 # Including it adds ~344MB of stale build output to context for no reason
+# MUST use both dir/ AND dir/** to override the !apps/*/priv/** negation above
 apps/prismatic_web/priv/static/
+apps/prismatic_web/priv/static/**
 # Lean4 deduction verification (24MB, not needed at runtime)
 apps/prismatic_lean4/priv/deduction_verification/
+apps/prismatic_lean4/priv/deduction_verification/**
 
 # Web assets (for esbuild)
 !apps/prismatic_web/assets/
 !apps/prismatic_web/assets/**
 # Re-exclude node_modules inside web assets (overridden by above)
 apps/prismatic_web/assets/node_modules/
+apps/prismatic_web/assets/node_modules/**
 
 # Escript
 !escript/
@@ -263,7 +275,20 @@ apps/prismatic_web/assets/node_modules/
 !sites/promo/postcss.config.js
 # Explicitly exclude promo build outputs (Docker does NOT respect .gitignore)
 sites/promo/public/
+sites/promo/public/**
 sites/promo/public-test/
+sites/promo/public-test/**
 sites/promo/node_modules/
+sites/promo/node_modules/**
 sites/promo/playwright-report/
 sites/promo/test-results/
+
+# ==============================================================================
+# FINAL SAFEGUARDS (Override all previous inclusions)
+# ==============================================================================
+**/node_modules/
+**/test/
+**/*_test.exs
+**/erl_crash.dump
+**/_build/
+**/deps/
