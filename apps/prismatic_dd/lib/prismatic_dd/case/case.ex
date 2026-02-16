@@ -162,22 +162,26 @@ defmodule PrismaticDd.Case do
   @doc """
   Returns human-readable status label.
   """
-  @spec status_label(status()) :: String.t()
+  @spec status_label(status() | nil) :: String.t()
   def status_label(:draft), do: "Draft"
   def status_label(:active), do: "Active"
   def status_label(:review), do: "Under Review"
   def status_label(:closed), do: "Closed"
   def status_label(:archived), do: "Archived"
+  def status_label(nil), do: "Unknown"
+  def status_label(_), do: "Unknown"
 
   @doc """
   Returns human-readable risk level label.
   """
-  @spec risk_label(risk_level()) :: String.t()
+  @spec risk_label(risk_level() | nil) :: String.t()
   def risk_label(:unknown), do: "Unknown"
   def risk_label(:low), do: "Low"
   def risk_label(:medium), do: "Medium"
   def risk_label(:high), do: "High"
   def risk_label(:critical), do: "Critical"
+  def risk_label(nil), do: "Unknown"
+  def risk_label(_), do: "Unknown"
 
   # Private helpers
 
