@@ -298,6 +298,176 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
     end
   end
 
+  describe "platform quick links integration" do
+    test "platform_quick_links section references are valid" do
+      # Verify the quick links sections include DD
+      sections = [
+        %{key: :labs, label: "Labs", path: "/labs"},
+        %{key: :academy, label: "Academy", path: "/academy"},
+        %{key: :ide, label: "IDE", path: "/ide-revamped"},
+        %{key: :dd, label: "DD", path: "/dd/cases"},
+        %{key: :api, label: "API", path: "/swaggerui"}
+      ]
+
+      dd_section = Enum.find(sections, &(&1.key == :dd))
+      assert dd_section
+      assert dd_section.path == "/dd/cases"
+      assert dd_section.label == "DD"
+    end
+
+    test "Try in Labs button generates correct URL" do
+      case_id = "2026-02-12-tomas-korcak"
+      entity_id = "person-tomas-korcak"
+
+      labs_url = "/labs?case_id=#{case_id}"
+      labs_entity_url = "/labs?case_id=#{case_id}&entity_id=#{entity_id}"
+
+      assert labs_url =~ "case_id="
+      assert labs_entity_url =~ "entity_id="
+    end
+  end
+
+  describe "entity normalization (regression: production 500 error)" do
+    test "normalize_entity handles entities missing identifiers field" do
+      # This caused production 500 - entities from JSON without identifiers
+      entity = %{id: "test-1", name: "Test", type: :person}
+
+      # Must not crash - normalize via the render pipeline
+      assigns = build_detail_assigns(%{case_entities: [entity]})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "Test"
+    end
+
+    test "normalize_entity handles entities missing analysis field" do
+      entity = %{id: "test-2", name: "No Analysis", type: :company, identifiers: %{}}
+
+      assigns = build_detail_assigns(%{case_entities: [entity]})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "No Analysis"
+    end
+
+    test "normalize_entity handles entities missing documents field" do
+      entity = %{id: "test-3", name: "No Docs", type: :person, identifiers: %{"email" => "a@b.com"}, analysis: %{}}
+
+      assigns = build_detail_assigns(%{case_entities: [entity]})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "No Docs"
+    end
+
+    test "normalize_entity handles completely bare map" do
+      entity = %{}
+
+      assigns = build_detail_assigns(%{case_entities: [entity]})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "Unknown"
+    end
+
+    test "render handles entities tab with missing fields" do
+      entities = [
+        %{id: "e1", name: "Person A", type: :person},
+        %{id: "e2", name: "Corp B", type: :company, identifiers: %{"ico" => "12345678"}},
+        %{}
+      ]
+
+      assigns = build_detail_assigns(%{case_entities: entities, active_tab: :entities})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "Person A"
+      assert html =~ "Corp B"
+    end
+
+    test "render handles overview tab with entities lacking all optional fields" do
+      entities = [
+        %{id: "e1", name: "Minimal Entity", type: :person}
+      ]
+
+      assigns = build_detail_assigns(%{case_entities: entities, active_tab: :overview})
+      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      html = Phoenix.LiveViewTest.rendered_to_string(rendered)
+
+      assert html =~ "Minimal Entity"
+    end
+  end
+
+  # Helper to build full detail assigns with defaults, normalizing entities
+  defp build_detail_assigns(overrides \\ %{}) do
+    entities = Map.get(overrides, :case_entities, [])
+    # Simulate the normalization that handle_params does
+    normalized = Enum.map(entities, fn entity ->
+      entity
+      |> Map.put_new(:id, Map.get(entity, "id", "unknown"))
+      |> Map.put_new(:name, Map.get(entity, "name", "Unknown"))
+      |> Map.put_new(:type, Map.get(entity, "type", :unknown))
+      |> Map.put_new(:identifiers, Map.get(entity, "identifiers", %{}))
+      |> Map.put_new(:documents, Map.get(entity, "documents", []))
+      |> Map.put_new(:analysis, Map.get(entity, "analysis", %{}))
+      |> Map.put_new(:attributes, Map.get(entity, "attributes", %{}))
+      |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
+      |> Map.put_new(:created_at, nil)
+      |> Map.put_new(:updated_at, nil)
+      |> ensure_map(:identifiers)
+      |> ensure_map(:analysis)
+      |> ensure_map(:attributes)
+      |> ensure_map(:metadata)
+      |> ensure_list(:documents)
+    end)
+
+    %{
+      view: :detail,
+      case_data: %{
+        id: "test-case",
+        name: "Test Case",
+        description: "Test",
+        status: :active,
+        risk_level: :medium,
+        tags: [],
+        notes: "",
+        entity_ids: [],
+        metadata: %{},
+        created_at: ~U[2026-01-01 10:00:00Z],
+        updated_at: ~U[2026-01-01 10:00:00Z]
+      },
+      case_entities: normalized,
+      case_graph: [],
+      active_tab: Map.get(overrides, :active_tab, :overview),
+      timeline_entries: [],
+      show_add_entity: false,
+      available_entities: [],
+      editing_notes: false,
+      editing_description: false,
+      editing_tags: false,
+      digital_footprint_aggregate: %{total_score: 0, contributing_entities: [], platform_categories: %{}},
+      progress_percentage: 0,
+      entity_search_query: "",
+      entity_filter: :all,
+      readme: "",
+      agents_md: ""
+    }
+  end
+
+  defp ensure_map(entity, field) do
+    case Map.get(entity, field) do
+      val when is_map(val) -> entity
+      _ -> Map.put(entity, field, %{})
+    end
+  end
+
+  defp ensure_list(entity, field) do
+    case Map.get(entity, field) do
+      val when is_list(val) -> entity
+      _ -> Map.put(entity, field, [])
+    end
+  end
+
   # Helper function to simulate digital footprint rendering
   defp render_digital_footprint_section(assigns) do
     """

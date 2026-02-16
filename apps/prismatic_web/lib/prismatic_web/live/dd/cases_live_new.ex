@@ -36,7 +36,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   def handle_params(%{"id" => case_id} = params, _uri, socket) do
     case PrismaticDd.get_case(case_id) do
       {:ok, case_data} ->
-        {:ok, entities} = PrismaticDd.case_entities(case_id)
+        {:ok, raw_entities} = PrismaticDd.case_entities(case_id)
+        entities = Enum.map(raw_entities, &normalize_entity/1)
         {:ok, graph} = PrismaticDd.case_graph(case_id)
 
         readme =
@@ -305,12 +306,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       entities:
         Enum.map(entities, fn e ->
           %{
-            id: e.id,
-            name: e.name,
-            type: e.type,
-            identifiers: e.identifiers,
-            created_at: format_date(e.created_at),
-            updated_at: format_date(e.updated_at)
+            id: Map.get(e, :id, "unknown"),
+            name: Map.get(e, :name, "Unknown"),
+            type: Map.get(e, :type, :unknown),
+            identifiers: Map.get(e, :identifiers, %{}),
+            created_at: format_date(Map.get(e, :created_at)),
+            updated_at: format_date(Map.get(e, :updated_at))
           }
         end),
       relationships:
@@ -558,7 +559,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
     case PrismaticDd.add_entity_to_case(case_id, entity_id) do
       {:ok, updated_case} ->
-        {:ok, entities} = PrismaticDd.case_entities(case_id)
+        {:ok, raw_entities} = PrismaticDd.case_entities(case_id)
+        entities = Enum.map(raw_entities, &normalize_entity/1)
         {:ok, graph} = PrismaticDd.case_graph(case_id)
 
         # Recalculate aggregates after adding entity
@@ -1693,11 +1695,11 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     companies = Enum.count(assigns.entities, &(&1.type == :company))
     domains = Enum.count(assigns.entities, &(&1.type == :domain))
     assets = Enum.count(assigns.entities, &(&1.type == :asset))
-    documents_count = assigns.entities |> Enum.flat_map(& &1.documents) |> length()
+    documents_count = assigns.entities |> Enum.flat_map(&Map.get(&1, :documents, [])) |> length()
 
     total_identifiers =
       assigns.entities
-      |> Enum.map(fn e -> map_size(e.identifiers) end)
+      |> Enum.map(fn e -> map_size(Map.get(e, :identifiers, %{})) end)
       |> Enum.sum()
 
     rel_types =
@@ -2053,8 +2055,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
       </div>
       
-    <!-- Right Column: Sidebar -->
-      <div class="space-y-6">
+    <!-- Right Column: Sidebar (sticky) -->
+      <div class="space-y-6 lg:sticky lg:top-6 lg:self-start">
         <!-- Case Info Card -->
         <div class="bg-gray-950 rounded-lg p-5 border border-white/5">
           <h3 class="text-sm font-semibold text-white mb-4">Case Information</h3>
@@ -2879,8 +2881,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp markdown_tab(assigns) do
+    earmark_opts = %Earmark.Options{
+      code_class_prefix: "language-",
+      smartypants: true,
+      gfm_tables: true,
+      footnotes: true,
+      sub_sup: true,
+      pure_links: true
+    }
+
     rendered =
-      case Earmark.as_html(assigns.content || "", %Earmark.Options{code_class_prefix: "language-"}) do
+      case Earmark.as_html(assigns.content || "", earmark_opts) do
         {:ok, html, _warnings} -> html
         {:error, _html, _errors} -> "<pre>#{Phoenix.HTML.html_escape(assigns.content || "")}</pre>"
       end
@@ -2906,16 +2917,26 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           id={"dd-markdown-#{@tab}"}
           phx-hook="DDMarkdownContent"
           phx-update="ignore"
-          class="prose prose-invert prose-sm max-w-none overflow-auto max-h-[80vh]
-                    prose-headings:text-white prose-p:text-gray-300 prose-a:text-blue-400
-                    prose-strong:text-white prose-code:text-emerald-400
-                    prose-pre:bg-gray-950 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg
-                    prose-table:border-collapse prose-th:border prose-th:border-white/10
-                    prose-th:bg-white/5 prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-white
-                    prose-td:border prose-td:border-white/10 prose-td:px-3 prose-td:py-2 prose-td:text-gray-300
-                    prose-li:text-gray-300 prose-blockquote:border-blue-500/50 prose-blockquote:text-gray-400
-                    prose-blockquote:bg-blue-500/5 prose-blockquote:rounded-r-lg prose-blockquote:py-1
-                    prose-hr:border-white/10 prose-img:rounded-lg"
+          class="prose prose-invert prose-base max-w-none overflow-auto max-h-[80vh]
+                    prose-headings:text-white prose-headings:font-semibold prose-headings:tracking-tight
+                    prose-h1:text-2xl prose-h1:border-b prose-h1:border-white/10 prose-h1:pb-3 prose-h1:mb-6
+                    prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:border-b prose-h2:border-white/5 prose-h2:pb-2
+                    prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-3
+                    prose-p:text-gray-300 prose-p:leading-relaxed
+                    prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline hover:prose-a:text-blue-300
+                    prose-strong:text-white prose-strong:font-semibold
+                    prose-code:text-emerald-400 prose-code:bg-emerald-500/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-normal prose-code:before:content-none prose-code:after:content-none
+                    prose-pre:bg-gray-950 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-lg prose-pre:relative prose-pre:group
+                    prose-table:border-collapse prose-table:w-full prose-table:rounded-lg prose-table:overflow-hidden
+                    prose-thead:bg-white/5
+                    prose-th:border prose-th:border-white/10 prose-th:px-4 prose-th:py-3 prose-th:text-left prose-th:text-white prose-th:font-semibold prose-th:text-sm
+                    prose-td:border prose-td:border-white/10 prose-td:px-4 prose-td:py-3 prose-td:text-gray-300 prose-td:text-sm
+                    prose-li:text-gray-300 prose-li:marker:text-gray-500
+                    prose-ul:space-y-1 prose-ol:space-y-1
+                    prose-blockquote:border-l-4 prose-blockquote:border-blue-500/50 prose-blockquote:text-gray-400
+                    prose-blockquote:bg-blue-500/5 prose-blockquote:rounded-r-lg prose-blockquote:py-1 prose-blockquote:italic
+                    prose-hr:border-white/10 prose-hr:my-8
+                    prose-img:rounded-lg prose-img:shadow-lg"
         >
           {raw(@rendered_html)}
         </div>
@@ -3230,7 +3251,16 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp render_markdown(""), do: ""
 
   defp render_markdown(content) do
-    case Earmark.as_html(content, %Earmark.Options{code_class_prefix: "language-"}) do
+    opts = %Earmark.Options{
+      code_class_prefix: "language-",
+      smartypants: true,
+      gfm_tables: true,
+      breaks: false,
+      footnotes: true,
+      sub_sup: true
+    }
+
+    case Earmark.as_html(content, opts) do
       {:ok, html, _warnings} -> html
       {:error, _html, _errors} -> "<pre>#{Phoenix.HTML.html_escape(content)}</pre>"
     end
@@ -3358,8 +3388,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     contributing_entities =
       entities
       |> Enum.map(fn entity ->
+        analysis = Map.get(entity, :analysis, %{})
+
         score =
-          case get_in(entity.analysis, ["digital_footprint", "results", "footprint_score"]) do
+          case get_in(analysis, ["digital_footprint", "results", "footprint_score"]) do
             score when is_number(score) -> score
             score_str when is_binary(score_str) ->
               case Integer.parse(score_str) do
@@ -3372,9 +3404,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         platforms = extract_entity_platforms(entity)
 
         %{
-          id: entity.id,
-          name: entity.name,
-          type: entity.type,
+          id: Map.get(entity, :id, "unknown"),
+          name: Map.get(entity, :name, "Unknown"),
+          type: Map.get(entity, :type, :unknown),
           footprint_score: score,
           platforms: platforms
         }
@@ -3404,15 +3436,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp extract_entity_platforms(entity) do
+    identifiers = Map.get(entity, :identifiers, %{})
+    analysis = Map.get(entity, :analysis, %{})
+
     # Extract platform names from identifiers that are URLs
     url_platforms =
-      entity.identifiers
+      identifiers
       |> Enum.filter(fn {_k, v} -> is_binary(v) and (String.starts_with?(v, "http://") or String.starts_with?(v, "https://")) end)
       |> Enum.map(fn {k, _v} -> to_string(k) end)
 
     # Extract from digital footprint analysis if available
     analysis_platforms =
-      case get_in(entity.analysis, ["digital_footprint", "results", "platforms_found"]) do
+      case get_in(analysis, ["digital_footprint", "results", "platforms_found"]) do
         platforms when is_list(platforms) -> platforms
         _ -> []
       end
@@ -3475,7 +3510,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @spec entities_have_analysis(list()) :: boolean()
   defp entities_have_analysis(entities) do
     analyzed_count = Enum.count(entities, fn e ->
-      is_map(e.analysis) and map_size(e.analysis) > 0
+      analysis = Map.get(e, :analysis, %{})
+      is_map(analysis) and map_size(analysis) > 0
     end)
     analyzed_count >= div(length(entities), 2)
   end
@@ -3483,7 +3519,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @spec entities_have_digital_footprint(list()) :: boolean()
   defp entities_have_digital_footprint(entities) do
     footprint_count = Enum.count(entities, fn e ->
-      get_in(e.analysis, ["digital_footprint", "results", "footprint_score"]) != nil
+      analysis = Map.get(e, :analysis, %{})
+      get_in(analysis, ["digital_footprint", "results", "footprint_score"]) != nil
     end)
     footprint_count >= div(length(entities), 2)
   end
@@ -3498,7 +3535,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   @spec filter_entities_by_type(list(), atom()) :: list()
   defp filter_entities_by_type(entities, :all), do: entities
   defp filter_entities_by_type(entities, filter_type) do
-    Enum.filter(entities, &(&1.type == filter_type))
+    Enum.filter(entities, &(Map.get(&1, :type) == filter_type))
   end
 
   @spec search_entities_by_name(list(), String.t()) :: list()
@@ -3506,7 +3543,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   defp search_entities_by_name(entities, search_query) do
     search_lower = String.downcase(search_query)
     Enum.filter(entities, fn entity ->
-      entity.name
+      (Map.get(entity, :name, "") || "")
+      |> to_string()
       |> String.downcase()
       |> String.contains?(search_lower)
     end)
@@ -3581,6 +3619,44 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       diff_seconds < 604_800 -> "#{div(diff_seconds, 86400)}d ago"
       diff_seconds < 2_592_000 -> "#{div(diff_seconds, 604_800)}w ago"
       true -> format_date(dt)
+    end
+  end
+
+  # Entity normalization - ensures all required fields exist with safe defaults.
+  # Handles both proper Entity structs and plain maps from any deserialization path.
+  @spec normalize_entity(map()) :: map()
+  defp normalize_entity(entity) when is_map(entity) do
+    entity
+    |> Map.put_new(:id, Map.get(entity, "id", "unknown"))
+    |> Map.put_new(:name, Map.get(entity, "name", "Unknown"))
+    |> Map.put_new(:type, Map.get(entity, "type", :unknown))
+    |> Map.put_new(:identifiers, Map.get(entity, "identifiers", %{}))
+    |> Map.put_new(:documents, Map.get(entity, "documents", []))
+    |> Map.put_new(:analysis, Map.get(entity, "analysis", %{}))
+    |> Map.put_new(:attributes, Map.get(entity, "attributes", %{}))
+    |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
+    |> Map.put_new(:created_at, Map.get(entity, "created_at"))
+    |> Map.put_new(:updated_at, Map.get(entity, "updated_at"))
+    |> ensure_map_field(:identifiers)
+    |> ensure_list_field(:documents)
+    |> ensure_map_field(:analysis)
+    |> ensure_map_field(:attributes)
+    |> ensure_map_field(:metadata)
+  end
+
+  defp normalize_entity(_other), do: %{id: "unknown", name: "Unknown", type: :unknown, identifiers: %{}, documents: [], analysis: %{}, attributes: %{}, metadata: %{}, created_at: nil, updated_at: nil}
+
+  defp ensure_map_field(entity, field) do
+    case Map.get(entity, field) do
+      val when is_map(val) -> entity
+      _ -> Map.put(entity, field, %{})
+    end
+  end
+
+  defp ensure_list_field(entity, field) do
+    case Map.get(entity, field) do
+      val when is_list(val) -> entity
+      _ -> Map.put(entity, field, [])
     end
   end
 end
