@@ -409,7 +409,11 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   # Fly.io handles TLS termination and HTTPS enforcement at the edge
   check_origin: [
     "https://prismatic-prod.fly.dev",
-    "//prismatic-prod.fly.dev"
+    "//prismatic-prod.fly.dev",
+    "https://prismatic-reality.com",
+    "//prismatic-reality.com",
+    "https://www.prismatic-reality.com",
+    "//www.prismatic-reality.com"
   ],
   # Bandit HTTP server performance tuning
   http: [
