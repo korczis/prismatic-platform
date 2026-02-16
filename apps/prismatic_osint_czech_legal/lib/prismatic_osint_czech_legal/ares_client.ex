@@ -113,5 +113,4 @@ defmodule PrismaticOsintCzechLegal.AresClient do
     |> Enum.reject(&is_nil/1)
     |> Enum.join(", ")
   end
-
 end
