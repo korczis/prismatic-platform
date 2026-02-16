@@ -143,18 +143,15 @@ defmodule PrismaticTrinityNexusWeb.InvestigationDashboardLive do
     {:noreply, socket}
   end
 
-  def handle_event("start_investigation", %{"target" => target, "type" => type}, socket) do
-    case PrismaticTrinityNexus.start_investigation(target, String.to_atom(type)) do
-      {:ok, investigation} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Investigation started for #{target}")
-         |> push_navigate(to: "/investigations/#{investigation.id}")}
+  @valid_investigation_types ~w(quick standard comprehensive deep targeted)
 
-      {:error, reason} ->
-        {:noreply,
-         socket
-         |> put_flash(:error, "Failed to start investigation: #{inspect(reason)}")}
+  def handle_event("start_investigation", %{"target" => target, "type" => type}, socket) do
+    case safe_investigation_type(type) do
+      {:ok, type_atom} ->
+        start_investigation_with_type(socket, target, type_atom)
+
+      {:error, :invalid_type} ->
+        {:noreply, put_flash(socket, :error, "Invalid investigation type: #{type}")}
     end
   end
 
@@ -188,6 +185,27 @@ defmodule PrismaticTrinityNexusWeb.InvestigationDashboardLive do
   end
 
   # Private helper functions
+
+  defp safe_investigation_type(type) when type in @valid_investigation_types do
+    {:ok, String.to_existing_atom(type)}
+  end
+
+  defp safe_investigation_type(_type), do: {:error, :invalid_type}
+
+  defp start_investigation_with_type(socket, target, type_atom) do
+    case PrismaticTrinityNexus.start_investigation(target, type_atom) do
+      {:ok, investigation} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, "Investigation started for #{target}")
+         |> push_navigate(to: "/investigations/#{investigation.id}")}
+
+      {:error, reason} ->
+        {:noreply,
+         socket
+         |> put_flash(:error, "Failed to start investigation: #{inspect(reason)}")}
+    end
+  end
 
   defp schedule_refresh do
     Process.send_after(self(), :refresh, @refresh_interval)
