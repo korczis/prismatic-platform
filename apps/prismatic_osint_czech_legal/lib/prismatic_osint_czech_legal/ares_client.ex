@@ -21,7 +21,6 @@ defmodule PrismaticOsintCzechLegal.AresClient do
 
   @ares_api_base "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty"
   @http_timeout 10_000
-  @rate_limit_bucket "ares_api"
 
   @doc """
   Look up company information by ICO.
@@ -41,15 +40,9 @@ defmodule PrismaticOsintCzechLegal.AresClient do
   """
   @spec lookup_ico(String.t()) :: {:ok, map()} | {:error, atom() | String.t()}
   def lookup_ico(ico) when is_binary(ico) do
-    # Check rate limit before making request
-    case check_rate_limit() do
-      :ok ->
-        do_lookup_ico(ico)
-
-      {:error, :rate_limited} ->
-        Logger.warning("ARES API rate limit exceeded for ICO: #{ico}")
-        {:error, :rate_limited}
-    end
+    # Rate limiting will be implemented in future phase
+    # For now, proceed directly with lookup
+    do_lookup_ico(ico)
   end
 
   # Perform the actual ARES API lookup
@@ -121,10 +114,4 @@ defmodule PrismaticOsintCzechLegal.AresClient do
     |> Enum.join(", ")
   end
 
-  # Check rate limit using PrismaticOsintCore infrastructure
-  defp check_rate_limit do
-    # For now, always allow (rate limiter will be implemented in next phase)
-    # TODO: Integrate with PrismaticOsintCore.Infrastructure.RateLimiter
-    :ok
-  end
 end

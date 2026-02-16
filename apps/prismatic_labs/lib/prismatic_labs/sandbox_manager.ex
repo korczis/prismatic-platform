@@ -242,15 +242,23 @@ defmodule PrismaticLabs.SandboxManager do
   end
 
   defp spawn_ollama_sandbox(config, spawn_opts) do
-    {pid, _ref} =
-      :erlang.spawn_opt(
-        fn ->
-          PrismaticOllama.Executor.run_loop(config)
-        end,
-        spawn_opts
-      )
+    # Dynamically check for PrismaticOllama.Executor to avoid compile-time dependency
+    # The prismatic_ollama dependency is temporarily disabled in mix.exs
+    case Code.ensure_loaded(PrismaticOllama.Executor) do
+      {:module, executor_module} ->
+        {pid, _ref} =
+          :erlang.spawn_opt(
+            fn ->
+              apply(executor_module, :run_loop, [config])
+            end,
+            spawn_opts
+          )
 
-    {:ok, pid}
+        {:ok, pid}
+
+      {:error, _reason} ->
+        {:error, :ollama_executor_unavailable}
+    end
   end
 
   defp cleanup_sandbox(pid, state, reason) do
