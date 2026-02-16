@@ -88,22 +88,26 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       broadcast_log(topic, agent_id, :initializing, :info, "Agent starting up")
       # Safe: phased execution delays in dedicated Task process for UI progress
       broadcast_progress(topic, agent_id, 5, "Initializing agent runtime...")
-      :timer.sleep(500) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(500)
       broadcast_log(topic, agent_id, :initializing, :info, "Context loaded — target: #{target_name}")
       broadcast_progress(topic, agent_id, 10, "Context validated (#{search_depth} depth)")
-      :timer.sleep(300) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(300)
       broadcast_log(topic, agent_id, :initializing, :success, "Agent initialized successfully")
       broadcast_progress(topic, agent_id, 15, "Ready to collect data")
 
       # Phase 2: Data Collection (15-45%)
       broadcast_log(topic, agent_id, :collecting, :info, "Starting data collection for #{target_name}")
       broadcast_progress(topic, agent_id, 20, "Querying primary sources...")
-      :timer.sleep(800) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(800)
 
       source_count = determine_source_count(exec_context)
       broadcast_log(topic, agent_id, :collecting, :info, "Found #{source_count} data sources")
       broadcast_progress(topic, agent_id, 30, "Processing #{source_count} sources...")
-      :timer.sleep(1000) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(1000)
 
       if length(focus_areas) > 0 do
         focus_preview = focus_areas |> Enum.take(3) |> Enum.join(", ")
@@ -111,14 +115,16 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       end
 
       broadcast_progress(topic, agent_id, 40, "Cross-referencing data...")
-      :timer.sleep(600) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(600)
       broadcast_log(topic, agent_id, :collecting, :success, "Data collection complete")
       broadcast_progress(topic, agent_id, 45, "#{source_count} sources processed")
 
       # Phase 3: Analysis (45-75%)
       broadcast_log(topic, agent_id, :analyzing, :info, "Beginning analysis phase")
       broadcast_progress(topic, agent_id, 50, "Analyzing collected data...")
-      :timer.sleep(700) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(700)
 
       if length(gaps) > 0 do
         gap_preview = gaps |> Enum.take(3) |> Enum.map_join(", ", &to_string/1)
@@ -127,7 +133,8 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
 
       broadcast_log(topic, agent_id, :analyzing, :info, "Running pattern detection")
       broadcast_progress(topic, agent_id, 60, "Pattern detection in progress...")
-      :timer.sleep(800) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(800)
 
       anomaly_count = :rand.uniform(3)
 
@@ -142,26 +149,30 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       end
 
       broadcast_progress(topic, agent_id, 70, "Scoring risk factors...")
-      :timer.sleep(500) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(500)
       broadcast_log(topic, agent_id, :analyzing, :success, "Analysis complete")
       broadcast_progress(topic, agent_id, 75, "Analysis phase finished")
 
       # Phase 4: Synthesis (75-90%)
       broadcast_log(topic, agent_id, :synthesizing, :info, "Synthesizing findings for #{target_name}")
       broadcast_progress(topic, agent_id, 80, "Generating findings...")
-      :timer.sleep(600) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(600)
 
       results_count = :rand.uniform(8) + 3
       broadcast_log(topic, agent_id, :synthesizing, :info, "Generated #{results_count} findings")
       broadcast_progress(topic, agent_id, 85, "Assigning confidence scores...")
-      :timer.sleep(400) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(400)
       broadcast_log(topic, agent_id, :synthesizing, :success, "Synthesis complete — #{results_count} findings ready")
       broadcast_progress(topic, agent_id, 90, "Findings synthesized")
 
       # Phase 5: Completion (90-100%)
       broadcast_log(topic, agent_id, :completing, :info, "Finalizing execution")
       broadcast_progress(topic, agent_id, 95, "Writing results...")
-      :timer.sleep(300) # Safe: phased UI progress delay in dedicated Task
+      # Safe: phased UI progress delay in dedicated Task
+      :timer.sleep(300)
 
       # Generate structured findings via integrator
       {:ok, execution_result} =

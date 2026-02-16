@@ -23,7 +23,8 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
       # Step 2: Enter person name
       session
       |> fill_in(css("input[placeholder*='Enter ICO']"), with: "Tomáš Korčák")
-      |> assert_has(css("[data-testid='detected-type']", text: "Person", count: 0))  # May not have testid yet
+      # May not have testid yet
+      |> assert_has(css("[data-testid='detected-type']", text: "Person", count: 0))
 
       # Wait for target resolution
       :timer.sleep(500)
@@ -34,8 +35,7 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
              |> Element.selected?()
 
       # Step 4: Enter custom case name
-      session
-      |> fill_in(css("input[name='case_name']"), with: "E2E Test: Tomáš Korčák Investigation")
+      fill_in(session, css("input[name='case_name']"), with: "E2E Test: Tomáš Korčák Investigation")
 
       # Step 5: Select sources (if available)
       # Note: Sources list depends on target type detection
@@ -44,11 +44,11 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
       # Step 6: Click "Investigate" button
       session
       |> click(button("Investigate"))
-      |> assert_has(css("[data-testid='investigation-running']", count: 0))  # May not have testid
+      # May not have testid
+      |> assert_has(css("[data-testid='investigation-running']", count: 0))
 
       # Step 7: Wait for investigation to complete (up to 30s)
-      session
-      |> assert_has(css("h2", text: "Investigation Complete"), timeout: 30_000)
+      assert_has(session, css("h2", text: "Investigation Complete"), timeout: 30_000)
 
       # Step 8: Verify "Case Created" banner appears
       session
@@ -61,8 +61,7 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
       |> assert_has(css("h1", text: "Investigation"), timeout: 5_000)
 
       # Step 10: Verify case details page loaded
-      session
-      |> assert_has(css("div", text: "E2E Test: Tomáš Korčák Investigation"))
+      assert_has(session, css("div", text: "E2E Test: Tomáš Korčák Investigation"))
     end
 
     @tag timeout: 60_000
@@ -70,7 +69,8 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
       # Test with Czech company IČO
       session
       |> visit("/dd/quick_investigate")
-      |> fill_in(css("input[placeholder*='Enter ICO']"), with: "27074358")  # Google Czech Republic
+      # Google Czech Republic
+      |> fill_in(css("input[placeholder*='Enter ICO']"), with: "27074358")
 
       :timer.sleep(500)
 
@@ -103,11 +103,11 @@ defmodule PrismaticWeb.E2E.QuickCaseCreationTest do
       # Uncheck "Create Case"
       session
       |> click(css("input[type='checkbox']"))
-      |> refute_has(css("input[name='case_name']"))  # Case name input should hide
+      # Case name input should hide
+      |> refute_has(css("input[name='case_name']"))
 
       # Investigate button should still be enabled
-      session
-      |> assert_has(button("Investigate"))
+      assert_has(session, button("Investigate"))
     end
   end
 
