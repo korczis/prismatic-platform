@@ -459,9 +459,13 @@ config :app_ai_drift_web, AppAiDriftWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4003],
   server: true,
   debug_errors: true,
-  code_reloader: true,
+  code_reloader: false,
   check_origin: false,
   watchers: []
+
+# Disable dev plugs for AI Drift standalone mode (performance optimization)
+config :app_ai_drift_web,
+  enable_dev_plugs: false
 
 # AppIde development configuration
 config :app_ide, AppIdeWeb.Endpoint,

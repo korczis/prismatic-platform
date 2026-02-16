@@ -200,5 +200,82 @@ defmodule AiDriftWeb.DriftControllerTest do
       # Should get an error about no baseline (expected without setup)
       assert response["error"] =~ "baseline" || response["error"] =~ "data"
     end
+
+    test "baseline lookup isolates by system_id (regression for baseline finder bug)", %{
+      conn: conn
+    } do
+      # REGRESSION TEST: Ensure baseline lookup queries by BOTH tenant_id AND system_id
+      # Bug fixed: DriftController.ensure_baseline was only querying by tenant_id,
+      # ignoring system_id, causing baseline leakage across systems
+
+      tenant_id = "test-tenant-#{System.unique_integer()}"
+      system_s1 = "system-s1"
+      system_s2 = "system-s2"
+
+      # Create baseline for tenant + system_s1
+      alias AiDrift.Storage.BaselineStore
+
+      {:ok, _baseline} =
+        BaselineStore.store_baseline(%{
+          tenant_id: tenant_id,
+          system_id: system_s1,
+          version: "v#{:erlang.system_time(:millisecond)}",
+          computed_at: DateTime.utc_now(),
+          statistics: %{"mean" => 0.5, "std" => 0.1, "min" => 0.0, "max" => 1.0},
+          distribution: %{"type" => "normal"},
+          sample_size: 100,
+          metadata: %{"baseline_type" => "rolling", "window_days" => 7},
+          active: true
+        })
+
+      # Create mock events for system_s1
+      alias AiDrift.Storage.EventStore
+
+      for _ <- 1..150 do
+        EventStore.store_event(%{
+          system_id: system_s1,
+          tenant_id: tenant_id,
+          event_type: :inference,
+          timestamp: DateTime.utc_now(),
+          confidence: 0.5,
+          payload: %{"test" => true}
+        })
+      end
+
+      # ATTEMPT 1: Analyze for tenant + system_s1 (baseline exists) - SHOULD SUCCEED or fail with drift result
+      params_s1 = %{
+        "system_id" => system_s1,
+        "tenant_id" => tenant_id
+      }
+
+      response_s1 =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/analyze", params_s1)
+
+      # Should NOT get :no_baseline error (might get :insufficient_data or success)
+      if response_s1.status == 422 do
+        body_s1 = json_response(response_s1, 422)
+        refute body_s1["error"] =~ "No baseline available"
+      else
+        # Success case (200) - baseline was found
+        json_response(response_s1, 200)
+      end
+
+      # ATTEMPT 2: Analyze for tenant + system_s2 (NO baseline) - SHOULD FAIL with :no_baseline
+      params_s2 = %{
+        "system_id" => system_s2,
+        "tenant_id" => tenant_id
+      }
+
+      response_s2 =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/analyze", params_s2)
+        |> json_response(422)
+
+      # MUST get :no_baseline error (proves system_id isolation works)
+      assert response_s2["error"] == "No baseline available for system. Please establish a baseline first."
+    end
   end
 end

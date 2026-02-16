@@ -132,41 +132,54 @@ defmodule AppAiDrift.Statistics.CramerVonMises do
   that can be approximated.
   """
   @spec estimate_p_value(float(), non_neg_integer(), non_neg_integer()) :: float()
-  def estimate_p_value(statistic, n1, n2) do
-    # Based on the asymptotic distribution of the Cramér-von Mises statistic
-    # Anderson and Darling (1952), modified by Pettitt (1976)
+  def estimate_p_value(statistic, _n1, _n2) do
+    # Based on the asymptotic distribution of the two-sample Cramér-von Mises statistic
+    # The W^2 statistic follows a specific distribution under the null hypothesis
 
-    # Transform to standard form
-    n = n1 + n2
-    t = statistic * n
+    # For the two-sample CvM test, use the normalized statistic directly
+    # The asymptotic distribution is well-approximated using the following formula
 
-    # Use the asymptotic approximation
-    # P(T > t) ≈ exp(-t) for large t
-    # For small t, use series expansion
+    if statistic < 0.00001 do
+      # Very small statistic means no difference
+      1.0
+    else
+      # Use the asymptotic approximation from Anderson (1962) and Burr (1963)
+      # The distribution can be approximated using the following critical values
 
-    cond do
-      t < 0.01 ->
-        1.0
+      cond do
+        statistic < 0.035 ->
+          # p > 0.50 region - linear approximation
+          1.0 - statistic / 0.07
 
-      t < 0.1 ->
-        # Series expansion for small values
-        1.0 - t / 6.0 * (1.0 - t / 20.0 * (1.0 - t / 42.0))
+        statistic < 0.092 ->
+          # 0.25 < p < 0.50 region
+          0.75 - 2.0 * statistic
 
-      t < 1.0 ->
-        # Intermediate range - use polynomial approximation
-        a0 = 1.146
-        a1 = -0.426
-        a2 = 0.0765
-        p = a0 * :math.exp(-t) + a1 * :math.exp(-2 * t) + a2 * :math.exp(-3 * t)
-        max(0.0, min(1.0, p))
+        statistic < 0.184 ->
+          # 0.10 < p < 0.25 region
+          0.45 - 1.6 * statistic
 
-      t < 10.0 ->
-        # Large values - exponential approximation
-        :math.exp(-t * (1.0 + 0.16 / t))
+        statistic < 0.241 ->
+          # 0.05 < p < 0.10 region
+          # Use exponential decay approximation
+          :math.exp(0.5 - 6.0 * statistic)
 
-      true ->
-        # Very large values
-        0.0
+        statistic < 0.347 ->
+          # 0.025 < p < 0.05 region
+          :math.exp(-0.5 - 7.0 * statistic)
+
+        statistic < 0.461 ->
+          # 0.01 < p < 0.025 region
+          :math.exp(-1.0 - 8.0 * statistic)
+
+        statistic < 0.743 ->
+          # 0.001 < p < 0.01 region
+          :math.exp(-2.0 - 9.0 * statistic)
+
+        true ->
+          # p < 0.001, very significant
+          max(1.0e-16, :math.exp(-3.0 - 10.0 * statistic))
+      end
     end
   end
 

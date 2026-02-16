@@ -201,4 +201,308 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       assert response["error"] =~ "baseline" || response["error"] =~ "data"
     end
   end
+
+  describe "POST /api/v1/drift/detect (stateless) - REGRESSION TESTS" do
+    @tag :regression
+    test "drift flags are consistent with p-values (VAR_SHIFT scenario)", %{conn: conn} do
+      # Regression test for: drift flags contradicted p_value < alpha logic
+      # VAR_SHIFT: p_values [0.0, 0.0028, 0.48] should have drift [true, true, false]
+      params = %{
+        "baseline_values" => [98, 99, 100, 101, 102, 98, 99, 100, 101, 102, 100],
+        "current_values" => [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 100],
+        "significance_level" => 0.05,
+        "algorithms" => ["kolmogorov_smirnov", "anderson_darling", "cramer_von_mises"]
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Verify overall drift detected
+      assert response["detected"] == true
+
+      # Verify EVERY algorithm's drift flag matches p_value < alpha logic
+      metrics = response["details"]["metrics"]
+
+      for {_algo, algo_metrics} <- metrics do
+        p_value = algo_metrics["p_value"]
+        drift = algo_metrics["drift"]
+
+        if p_value < 0.05 do
+          assert drift == true,
+                 "Expected drift=true for p_value=#{p_value} < 0.05, got drift=#{drift}"
+        else
+          assert drift == false,
+                 "Expected drift=false for p_value=#{p_value} >= 0.05, got drift=#{drift}"
+        end
+      end
+    end
+
+    @tag :regression
+    test "responses are deterministic (byte-identical for identical inputs)", %{conn: conn} do
+      # Regression test for: timestamp fields broke determinism
+      params = %{
+        "baseline_values" => [95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105],
+        "current_values" => [95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105],
+        "significance_level" => 0.05
+      }
+
+      conn1 =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+
+      body1 = conn1.resp_body
+      assert conn1.status == 200
+
+      # Wait 1ms to ensure different timestamps IF they existed
+      Process.sleep(1)
+
+      conn2 =
+        recycle(conn)
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+
+      body2 = conn2.resp_body
+      assert conn2.status == 200
+
+      # Responses MUST be byte-identical (deterministic)
+      assert body1 == body2
+
+      # Verify no timestamp in response (decode first response for structure check)
+      response1 = Jason.decode!(body1)
+      assert !Map.has_key?(response1, "timestamp")
+      assert !Map.has_key?(response1["details"], "timestamp")
+    end
+
+    @tag :regression
+    test "empty algorithms list does not crash (division by zero protection)", %{conn: conn} do
+      # Regression test for: avg_confidence = sum / length crashed when algorithms = []
+      params = %{
+        "baseline_values" => [95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105],
+        "current_values" => [145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155],
+        "significance_level" => 0.05,
+        "algorithms" => ["invalid_algorithm_name"]
+      }
+
+      # Should NOT crash - either return 200 with defaults or handle gracefully
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # With invalid algorithms, should fall back to defaults (no crash)
+      assert is_boolean(response["detected"])
+      assert is_number(response["confidence"])
+      assert response["confidence"] >= 0.0
+    end
+  end
+
+  describe "POST /api/v1/drift/detect - multiple comparison correction" do
+    test "prevents false positives with Holm-Bonferroni correction (BALANCED profile)", %{conn: conn} do
+      # CRITICAL REGRESSION TEST: This test proves the fix works
+      # NO_DRIFT case where individual p-values might show weak significance
+      # but overall drift should NOT be detected due to multiple comparison correction
+
+      # Generate NO_DRIFT data: same distribution for baseline and current
+      baseline_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 10) end)
+      current_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 10) end)
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,
+        "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
+        "profile" => "balanced"  # Use BALANCED profile with Holm-Bonferroni
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # KEY ASSERTION: Should NOT detect drift for NO_DRIFT case with FWER control
+      # (Old broken system would have ~21% chance of false positive)
+      assert response["detected"] == false,
+        "Holm-Bonferroni correction should prevent false positive for NO_DRIFT case"
+
+      # Verify multiple comparison metadata is present
+      assert Map.has_key?(response["details"], "multiple_comparison")
+      mc = response["details"]["multiple_comparison"]
+      assert mc["profile"] == "balanced"
+      assert mc["method"] == "holm_bonferroni"
+      assert mc["alpha"] == 0.05
+      assert mc["overall_significant"] == false
+
+      # Verify individual metrics have both raw and adjusted p-values
+      metrics = response["details"]["metrics"]
+      assert Map.has_key?(metrics, "ks_test")
+      assert Map.has_key?(metrics["ks_test"], "p_value")            # Raw p-value
+      assert Map.has_key?(metrics["ks_test"], "p_value_adjusted")   # Same as raw for Holm
+      assert Map.has_key?(metrics["ks_test"], "threshold")          # Holm threshold
+      assert Map.has_key?(metrics["ks_test"], "drift")              # Adjusted significance
+      assert Map.has_key?(metrics["ks_test"], "drift_raw")          # Raw significance
+    end
+
+    test "maintains power for true drift detection (strong signal)", %{conn: conn} do
+      # Strong drift signal should still be detected even with correction
+      baseline_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 5) end)
+      current_values = Enum.map(1..50, fn _ -> 80 + :rand.normal(0, 5) end)  # Clear shift
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,
+        "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
+        "profile" => "balanced"
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Should detect drift for strong signal
+      assert response["detected"] == true,
+        "Strong drift signal should be detected even with multiple comparison correction"
+
+      # Verify correction was applied
+      mc = response["details"]["multiple_comparison"]
+      assert mc["overall_significant"] == true
+    end
+
+    test "strict profile uses lower alpha threshold", %{conn: conn} do
+      # Moderate drift that might pass balanced but fail strict
+      baseline_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 10) end)
+      current_values = Enum.map(1..50, fn _ -> 55 + :rand.normal(0, 10) end)
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,  # This is ignored for profile-based correction
+        "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
+        "profile" => "strict"  # Uses α=0.01 instead of 0.05
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Verify strict profile parameters
+      mc = response["details"]["multiple_comparison"]
+      assert mc["profile"] == "strict"
+      assert mc["method"] == "holm_bonferroni"
+      assert mc["alpha"] == 0.01  # Stricter threshold
+
+      # With stricter alpha, less likely to detect drift
+      # (exact result depends on random data, but profile should be correct)
+    end
+
+    test "lenient profile uses Bonferroni with higher alpha", %{conn: conn} do
+      baseline_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 10) end)
+      current_values = Enum.map(1..50, fn _ -> 52 + :rand.normal(0, 10) end)
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,
+        "algorithms" => ["ks_test", "anderson_darling"],
+        "profile" => "lenient"  # Uses Bonferroni with α=0.1
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Verify lenient profile parameters
+      mc = response["details"]["multiple_comparison"]
+      assert mc["profile"] == "lenient"
+      assert mc["method"] == "bonferroni"  # Different method
+      assert mc["alpha"] == 0.1           # Higher threshold
+
+      # Bonferroni uses adjusted p-values: p_adj = min(1.0, p_raw * m)
+      metrics = response["details"]["metrics"]
+      ks_result = metrics["ks_test"]
+
+      # For Bonferroni, adjusted p-value should be raw p-value * number of tests
+      if ks_result["p_value"] < 0.5 do  # Avoid overflow check
+        expected_adj = min(1.0, ks_result["p_value"] * 2)  # 2 algorithms
+        assert abs(ks_result["p_value_adjusted"] - expected_adj) < 0.001
+      end
+    end
+
+    test "unknown profile defaults to balanced", %{conn: conn} do
+      baseline_values = Enum.map(1..20, fn _ -> 50 + :rand.normal(0, 5) end)
+      current_values = Enum.map(1..20, fn _ -> 50 + :rand.normal(0, 5) end)
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,
+        "algorithms" => ["ks_test"],
+        "profile" => "unknown_profile"  # Should default to balanced
+      }
+
+      response =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Should default to balanced profile
+      mc = response["details"]["multiple_comparison"]
+      assert mc["profile"] == "balanced"
+      assert mc["method"] == "holm_bonferroni"
+      assert mc["alpha"] == 0.05
+    end
+
+    test "maintains determinism for identical inputs", %{conn: conn} do
+      # DETERMINISM TEST: Same input should produce identical output
+      baseline_values = [45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+      current_values = [45.1, 46.1, 47.1, 48.1, 49.1, 50.1, 51.1, 52.1, 53.1, 54.1, 55.1]
+
+      params = %{
+        "baseline_values" => baseline_values,
+        "current_values" => current_values,
+        "significance_level" => 0.05,
+        "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
+        "profile" => "balanced"
+      }
+
+      # Make two identical requests
+      response1 =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      response2 =
+        conn
+        |> put_req_header("content-type", "application/json")
+        |> post("/api/v1/drift/detect", params)
+        |> json_response(200)
+
+      # Should be byte-identical (deterministic)
+      assert response1["detected"] == response2["detected"]
+      assert response1["confidence"] == response2["confidence"]
+      assert response1["details"]["multiple_comparison"] == response2["details"]["multiple_comparison"]
+
+      # P-values should be identical
+      metrics1 = response1["details"]["metrics"]
+      metrics2 = response2["details"]["metrics"]
+
+      assert metrics1["ks_test"]["p_value"] == metrics2["ks_test"]["p_value"]
+      assert metrics1["ks_test"]["threshold"] == metrics2["ks_test"]["threshold"]
+      assert metrics1["ks_test"]["drift"] == metrics2["ks_test"]["drift"]
+    end
+  end
 end

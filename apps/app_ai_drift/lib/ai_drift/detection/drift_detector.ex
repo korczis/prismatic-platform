@@ -12,7 +12,7 @@ defmodule AppAiDrift.Detection.DriftDetector do
   use GenServer
   require Logger
 
-  alias AppAiDrift.Detection.{Algorithms, BaselineManager, WindowManager}
+  alias AppAiDrift.Detection.{Algorithms, BaselineManager, Signal, WindowManager}
   alias AppAiDrift.Features.Extractor
   alias AppAiDrift.Storage.DriftDetectionStore
   alias AppAiDrift.Core.DriftDetection
@@ -68,6 +68,15 @@ defmodule AppAiDrift.Detection.DriftDetector do
   @spec update_baseline(String.t(), String.t(), list(map())) :: {:ok, map()} | {:error, term()}
   def update_baseline(system_id, tenant_id, baseline_data) do
     GenServer.call(__MODULE__, {:update_baseline, system_id, tenant_id, baseline_data})
+  end
+
+  @doc """
+  Loads a pre-computed baseline into the detector state.
+  Accepts a baseline with statistics already computed.
+  """
+  @spec load_baseline(String.t(), String.t(), map()) :: :ok | {:error, term()}
+  def load_baseline(system_id, tenant_id, baseline) do
+    GenServer.call(__MODULE__, {:load_baseline, system_id, tenant_id, baseline})
   end
 
   @doc """
@@ -164,6 +173,17 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   @impl true
+  def handle_call({:load_baseline, system_id, tenant_id, baseline}, _from, state) do
+    key = {system_id, tenant_id}
+
+    # Store pre-computed baseline directly
+    new_baselines = Map.put(state.baselines, key, baseline)
+    new_stats = Map.update!(state.stats, :baselines_updated, &(&1 + 1))
+
+    {:reply, :ok, %{state | baselines: new_baselines, stats: new_stats}}
+  end
+
+  @impl true
   def handle_call(:get_stats, _from, state) do
     {:reply, state.stats, state}
   end
@@ -174,11 +194,25 @@ defmodule AppAiDrift.Detection.DriftDetector do
     # Extract features from events
     features = Extractor.extract_features(events)
 
-    # Extract numerical values for statistical tests
-    current_values = extract_numerical_values(events)
-    baseline_values = extract_numerical_values(baseline)
+    # Extract VALUE signal (payload.features.value) from current events
+    # Fail-fast if any event is missing value
+    current_values = events |> Enum.map(&Signal.extract_value!/1) |> Enum.sort()
 
-    # Run detection algorithms with proper data
+    # Extract baseline values from stored empirical distribution
+    # Baseline MUST have distribution.values (no fallback)
+    baseline_values =
+      case baseline do
+        %{distribution: %{"values" => values}} when is_list(values) and length(values) > 0 ->
+          # Use stored empirical distribution
+          values
+
+        _ ->
+          # No fallback - baseline must have empirical distribution
+          raise ArgumentError,
+                "Baseline must have distribution.values (got: #{inspect(Map.keys(baseline))})"
+      end
+
+    # Run existing non-parametric ensemble (KS, Anderson-Darling, Cramér-von Mises)
     detection_results =
       Enum.map(config.algorithms, fn algorithm ->
         result =
@@ -187,7 +221,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
         {algorithm, result}
       end)
 
-    # Aggregate results with weighted voting
     aggregate_detections(detection_results, config)
   end
 
@@ -284,31 +317,6 @@ defmodule AppAiDrift.Detection.DriftDetector do
     %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
   end
 
-  defp extract_numerical_values(data) when is_list(data) do
-    data
-    |> Enum.flat_map(fn item ->
-      case item do
-        %{value: v} when is_number(v) -> [v]
-        %{confidence: c} when is_number(c) -> [c]
-        %{score: s} when is_number(s) -> [s]
-        %{prediction: p} when is_number(p) -> [p]
-        n when is_number(n) -> [n]
-        _ -> []
-      end
-    end)
-    |> case do
-      [] ->
-        # Return empty list when no numerical data found
-        Logger.debug("No numerical values found, returning empty list")
-        []
-
-      values ->
-        values
-    end
-  end
-
-  defp extract_numerical_values(_), do: []
-
   defp aggregate_detections(results, config) do
     # Weight assignments for different test types
     weights = %{
@@ -355,7 +363,7 @@ defmodule AppAiDrift.Detection.DriftDetector do
       |> Enum.map(fn {alg, _} -> Map.get(weights, alg, 0.0) end)
       |> Enum.sum()
 
-    # Enhanced drift detection logic
+    # Clean ensemble drift detection logic
     drift_detected =
       drift_votes / total_weight > 0.5 or
         combined_p_value < config.significance_level or
@@ -433,27 +441,35 @@ defmodule AppAiDrift.Detection.DriftDetector do
   end
 
   defp broadcast_drift_event(drift_result, system_id, tenant_id) do
-    # Broadcast to tenant-specific channel
-    Phoenix.PubSub.broadcast(
-      AppAiDrift.PubSub,
-      "drift:#{tenant_id}",
-      {:drift_detected, Map.put(drift_result, :system_id, system_id)}
-    )
+    # Broadcast to tenant-specific channel (safe - no crash if PubSub not running)
+    try do
+      Phoenix.PubSub.broadcast(
+        AppAiDrift.PubSub,
+        "drift:#{tenant_id}",
+        {:drift_detected, Map.put(drift_result, :system_id, system_id)}
+      )
 
-    # Also broadcast updated metrics
-    metrics = %{
-      kl_divergence: drift_result.metrics[:ks_test][:score] || 0.0,
-      psi: drift_result.metrics[:psi][:score] || 0.0,
-      wasserstein: drift_result.metrics[:js_divergence][:score] || 0.0
-    }
+      # Also broadcast updated metrics
+      metrics = %{
+        kl_divergence: drift_result.metrics[:ks_test][:score] || 0.0,
+        psi: drift_result.metrics[:psi][:score] || 0.0,
+        wasserstein: drift_result.metrics[:js_divergence][:score] || 0.0
+      }
 
-    Phoenix.PubSub.broadcast(
-      AppAiDrift.PubSub,
-      "drift:metrics:#{tenant_id}",
-      {:drift_metrics_updated, metrics}
-    )
+      Phoenix.PubSub.broadcast(
+        AppAiDrift.PubSub,
+        "drift:metrics:#{tenant_id}",
+        {:drift_metrics_updated, metrics}
+      )
 
-    Logger.info("Broadcast drift event for system #{system_id}, tenant #{tenant_id}")
+      Logger.info("Broadcast drift event for system #{system_id}, tenant #{tenant_id}")
+    rescue
+      ArgumentError ->
+        # PubSub not running (e.g., test environment) - log but don't crash
+        Logger.debug(
+          "PubSub not available, skipping drift event broadcast for #{system_id}/#{tenant_id}"
+        )
+    end
   end
 end
 

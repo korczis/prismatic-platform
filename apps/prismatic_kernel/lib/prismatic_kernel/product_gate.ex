@@ -51,7 +51,7 @@ defmodule PrismaticKernel.ProductGate do
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],
       required: [:app_ai_drift, :app_ai_drift_web],
       optional: [:prismatic_auth, :prismatic_telemetry],
-      disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter, :prismatic_web]
+      disabled: [:sparkline, :prismatic_mcp, :prismatic_perimeter, :prismatic_web, :prismatic_agents]
     },
     prismatic_web: %{
       core: [:prismatic_kernel, :prismatic_core, :prismatic_storage_core],

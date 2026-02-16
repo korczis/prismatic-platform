@@ -366,6 +366,7 @@ setup_canonical_environment() {
     export AI_DRIFT_MOCK_ONLY=false
     export PORT=${AI_DRIFT_PORT}
     export MIX_ENV=dev
+    export AI_DRIFT_STARTED_BY_SCRIPT=true
 
     log_success "Environment variables configured:"
     log_info "  PRISMATIC_PRODUCT=${PRISMATIC_PRODUCT}"
@@ -374,6 +375,7 @@ setup_canonical_environment() {
     log_info "  AI_DRIFT_MOCK_ONLY=${AI_DRIFT_MOCK_ONLY}"
     log_info "  PORT=${PORT}"
     log_info "  MIX_ENV=${MIX_ENV}"
+    log_info "  AI_DRIFT_STARTED_BY_SCRIPT=${AI_DRIFT_STARTED_BY_SCRIPT}"
 }
 
 # ==============================================================================

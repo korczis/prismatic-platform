@@ -187,13 +187,52 @@ defmodule AppAiDrift.Storage.EventStore do
   @doc """
   Retrieves events for a specific tenant within a time range.
   """
-  def get_events(tenant_id, start_time, end_time, opts \\ []) do
+  def get_events(tenant_id, start_time, end_time) do
+    get_events(tenant_id, start_time, end_time, [])
+  end
+
+  def get_events(tenant_id, start_time, end_time, opts) when is_list(opts) do
     limit = Keyword.get(opts, :limit, 1000)
     offset = Keyword.get(opts, :offset, 0)
 
     query =
       from(e in Event,
         where: e.tenant_id == ^tenant_id,
+        where: e.timestamp >= ^start_time,
+        where: e.timestamp <= ^end_time,
+        order_by: [desc: e.timestamp],
+        limit: ^limit,
+        offset: ^offset
+      )
+
+    try do
+      events = get_db_adapter().all(query)
+      {:ok, events}
+    rescue
+      # Database/connection specific exceptions - these are legitimate db_unavailable
+      e in [Postgrex.Error, DBConnection.ConnectionError] ->
+        Logger.error("Database unavailable: #{Exception.message(e)}")
+        {:error, {:db_unavailable, Exception.message(e)}}
+
+      # All other exceptions are programming/logic errors - surface them clearly
+      e ->
+        Logger.error("EventStore internal error: #{Exception.message(e)}")
+        {:error, {:internal_error, Exception.message(e)}}
+    end
+  end
+
+  @doc """
+  Retrieves events for a specific tenant and system within a time range.
+  This is the deterministic version for clean E2E testing.
+  """
+  def get_events(tenant_id, system_id, start_time, end_time, opts) when is_list(opts) do
+    limit = Keyword.get(opts, :limit, 1000)
+    offset = Keyword.get(opts, :offset, 0)
+
+    query =
+      from(e in Event,
+        where: e.tenant_id == ^tenant_id,
+        where: e.system_id == ^system_id,
         where: e.timestamp >= ^start_time,
         where: e.timestamp <= ^end_time,
         order_by: [desc: e.timestamp],

@@ -251,17 +251,10 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-6">
-      <.header>
-        {@page_title}
-        <:subtitle>
-          Real-time OSINT investigation for Case {@case_data.name} ({Case.risk_label(@case_data.risk_level)} Risk)
-        </:subtitle>
-      </.header>
-      
-    <!-- Back link -->
+      <!-- Back link -->
       <.link
         navigate={~p"/dd/cases/#{@case_data.id}"}
-        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-4 mt-4"
+        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-4"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -425,74 +418,52 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                     <span class="text-gray-600">({length(entity_findings)})</span>
                   </h3>
                   <div class="space-y-2">
-                    <div class="space-y-2">
-                      <%= for finding <- entity_findings do %>
-                        <div class="group relative p-3 rounded-lg bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-colors">
-                          <div class="flex items-start justify-between gap-3">
-                            <div class="flex-1 min-w-0">
-                              <div class="flex items-center gap-2">
-                                <span class={[
-                                  "inline-block w-2 h-2 rounded-full ring-2 ring-opacity-20",
-                                  finding_dot_class(finding.risk_level),
-                                  "ring-#{finding_dot_color(finding.risk_level)}"
-                                ]}>
-                                </span>
-                                <span class="text-sm font-semibold text-white truncate font-mono">
-                                  {finding.title}
-                                </span>
-                              </div>
-                              <%= if finding.snippet do %>
-                                <p class="mt-1.5 text-xs text-gray-400 font-mono leading-relaxed line-clamp-2 selection:bg-blue-500/30">
-                                  {finding.snippet}
-                                </p>
-                              <% end %>
-                              <div class="mt-2 flex items-center gap-3 text-[10px] text-gray-500 uppercase tracking-widest font-semibold">
-                                <span>{Finding.category_label(finding.category)}</span>
-                                <span class="text-gray-700">|</span>
-                                <%= if finding.source_ref do %>
-                                  <a
-                                    href={finding.source_ref}
-                                    target="_blank"
-                                    class="text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1"
-                                  >
-                                    Source
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                      <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                                      />
-                                    </svg>
-                                  </a>
-                                <% end %>
-                              </div>
-                            </div>
-                            <div class="flex flex-col items-end gap-2 flex-shrink-0">
+                    <%= for finding <- entity_findings do %>
+                      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
                               <span class={[
-                                "px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded-full",
-                                risk_pill_class(finding.risk_level)
+                                "inline-block w-2 h-2 rounded-full",
+                                finding_dot_class(finding.risk_level)
                               ]}>
-                                {finding.risk_level}
                               </span>
-                              <span class="text-xs font-mono text-gray-500" title="Confidence Score">
-                                {Float.round(finding.confidence * 100, 0)}%
+                              <span class="text-sm font-medium text-white truncate">
+                                {finding.title}
                               </span>
                             </div>
+                            <%= if finding.snippet do %>
+                              <p class="mt-1 text-xs text-gray-400 line-clamp-2">
+                                {finding.snippet}
+                              </p>
+                            <% end %>
                           </div>
-                          
-    <!-- DX: Raw Data Toggle -->
-                          <details class="mt-2">
-                            <summary class="text-[10px] text-gray-600 cursor-pointer hover:text-gray-400 select-none">
-                              RAW DATA
-                            </summary>
-                            <pre class="mt-2 p-2 bg-black/50 rounded text-[10px] text-green-400 font-mono overflow-x-auto">
-                            <%= inspect(finding, pretty: true) %>
-                          </pre>
-                          </details>
+                          <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class={[
+                              "px-2 py-0.5 text-xs rounded-full",
+                              risk_pill_class(finding.risk_level)
+                            ]}>
+                              {finding.risk_level}
+                            </span>
+                            <span class="text-xs text-gray-500">
+                              {Float.round(finding.confidence * 100, 0)}%
+                            </span>
+                          </div>
                         </div>
-                      <% end %>
-                    </div>
+                        <div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
+                          <span>{Finding.category_label(finding.category)}</span>
+                          <%= if finding.source_ref do %>
+                            <a
+                              href={finding.source_ref}
+                              target="_blank"
+                              class="text-blue-400 hover:underline"
+                            >
+                              Source
+                            </a>
+                          <% end %>
+                        </div>
+                      </div>
+                    <% end %>
                   </div>
                 </div>
               <% end %>
@@ -553,12 +524,6 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   defp finding_dot_class(:medium), do: "bg-yellow-500"
   defp finding_dot_class(:low), do: "bg-green-500"
   defp finding_dot_class(_), do: "bg-gray-500"
-
-  defp finding_dot_color(:critical), do: "red-500"
-  defp finding_dot_color(:high), do: "orange-500"
-  defp finding_dot_color(:medium), do: "yellow-500"
-  defp finding_dot_color(:low), do: "green-500"
-  defp finding_dot_color(_), do: "gray-500"
 
   defp risk_pill_class(:critical), do: "bg-red-500/10 text-red-400"
   defp risk_pill_class(:high), do: "bg-orange-500/10 text-orange-400"

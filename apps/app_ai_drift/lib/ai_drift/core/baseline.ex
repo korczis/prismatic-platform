@@ -42,7 +42,9 @@ defmodule AppAiDrift.Core.Baseline do
 
   defp validate_statistics(changeset) do
     validate_change(changeset, :statistics, fn :statistics, statistics ->
-      required_keys = ["mean", "std", "min", "max"]
+      # Only require mean and std for empirical distribution approach
+      # min/max can be derived from distribution.values if needed
+      required_keys = ["mean", "std"]
 
       missing_keys = required_keys -- Map.keys(statistics)
 

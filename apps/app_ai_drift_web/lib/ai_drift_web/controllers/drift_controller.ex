@@ -7,8 +7,9 @@ defmodule AppAiDriftWeb.DriftController do
   use OpenApiSpex.ControllerSpecs
 
   alias AppAiDriftWeb.Schemas.{DriftApi, Common}
-  alias AppAiDrift.Detection.{DriftDetector, BaselineManager}
-  alias AppAiDrift.Storage.{EventStore, DriftDetectionStore}
+  alias AppAiDriftWeb.Utils.MultipleComparisons
+  alias AppAiDrift.Detection.DriftDetector
+  alias AppAiDrift.Storage.{EventStore, DriftDetectionStore, BaselineStore}
 
   tags(["Drift Detection"])
 
@@ -22,15 +23,50 @@ defmodule AppAiDriftWeb.DriftController do
     security: [%{"ApiKeyAuth" => []}]
   )
 
+  operation(:detect,
+    summary: "Stateless drift detection",
+    request_body:
+      {"Stateless drift detection request", "application/json",
+       DriftApi.StatelessDetectionRequest},
+    responses: [
+      ok: {"Drift detection result", "application/json", DriftApi.StatelessDetectionResponse},
+      unprocessable_entity: {"Error", "application/json", Common.ErrorResponse}
+    ],
+    security: [%{"ApiKeyAuth" => []}]
+  )
+
   @doc """
   POST /api/v1/drift/analyze
   Analyze drift for given system
   """
   def analyze(conn, params) do
-    with {:ok, validated_params} <- validate_analyze_params(params),
-         {:ok, events} <- fetch_events_for_analysis(validated_params),
-         {:ok, _baseline} <- ensure_baseline(validated_params),
-         {:ok, detection_result} <- perform_drift_detection(events, validated_params) do
+    IO.puts("\n=== analyze ENTRY ===")
+    IO.inspect(params, label: "params")
+
+    with {:ok, validated_params} <-
+           (
+             result = validate_analyze_params(params)
+             IO.inspect(result, label: "validate_analyze_params")
+             result
+           ),
+         {:ok, events} <-
+           (
+             result = fetch_events_for_analysis(validated_params)
+             IO.inspect(result, label: "fetch_events_for_analysis")
+             result
+           ),
+         {:ok, baseline} <-
+           (
+             result = ensure_baseline(validated_params)
+             IO.inspect(result, label: "ensure_baseline")
+             result
+           ),
+         {:ok, detection_result} <-
+           (
+             result = perform_drift_detection(events, baseline, validated_params)
+             IO.inspect(result, label: "perform_drift_detection")
+             result
+           ) do
       # Format response according to OpenAPI spec
       response = %{
         detection: %{
@@ -87,6 +123,298 @@ defmodule AppAiDriftWeb.DriftController do
     end
   end
 
+  @doc """
+  POST /api/v1/drift/detect
+  Stateless drift detection accepting baseline and current values directly
+  """
+  def detect(conn, params) do
+    IO.puts("\n=== detect ENTRY ===")
+    IO.inspect(params, label: "params")
+
+    with {:ok, validated_params} <- validate_detect_params(params),
+         {:ok, detection_result} <- perform_stateless_detection(validated_params) do
+      response = %{
+        detected: detection_result.drift_detected,
+        magnitude: detection_result.confidence,
+        confidence: detection_result.confidence,
+        algorithm: to_string(detection_result.drift_type),
+        details: %{
+          baseline_size: length(validated_params.baseline_values),
+          current_size: length(validated_params.current_values),
+          algorithms: detection_result.algorithms_used,
+          metrics: detection_result.metrics
+        }
+      }
+
+      json(conn, response)
+    else
+      {:error, reason} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{error: format_error(reason)})
+    end
+  end
+
+  defp validate_detect_params(params) do
+    required_fields = ["baseline_values", "current_values"]
+
+    if Enum.all?(required_fields, &Map.has_key?(params, &1)) do
+      baseline_values = params["baseline_values"]
+      current_values = params["current_values"]
+
+      cond do
+        not is_list(baseline_values) or length(baseline_values) < 10 ->
+          {:error, "baseline_values must be array with at least 10 values"}
+
+        not is_list(current_values) or length(current_values) < 10 ->
+          {:error, "current_values must be array with at least 10 values"}
+
+        not Enum.all?(baseline_values, &is_number/1) ->
+          {:error, "baseline_values must contain only numeric values"}
+
+        not Enum.all?(current_values, &is_number/1) ->
+          {:error, "current_values must contain only numeric values"}
+
+        true ->
+          {:ok,
+           %{
+             baseline_values: Enum.map(baseline_values, &(&1 * 1.0)) |> Enum.sort(),
+             current_values: Enum.map(current_values, &(&1 * 1.0)) |> Enum.sort(),
+             significance_level: Map.get(params, "significance_level", 0.05),
+             algorithms: parse_algorithms(params["algorithms"]),
+             profile: parse_profile(params["profile"])
+           }}
+      end
+    else
+      {:error, :missing_required_fields}
+    end
+  end
+
+  defp parse_algorithms(nil), do: [:ks_test, :anderson_darling, :cramer_von_mises]
+
+  defp parse_algorithms(algorithms) when is_list(algorithms) do
+    # Whitelist mapping - NO ATOM CREATION to prevent atom table exhaustion
+    allowed = %{
+      "ks_test" => :ks_test,
+      "kolmogorov_smirnov" => :ks_test,
+      "anderson_darling" => :anderson_darling,
+      "cramer_von_mises" => :cramer_von_mises,
+      "psi" => :psi,
+      "js_divergence" => :js_divergence
+    }
+
+    Enum.flat_map(algorithms, fn algo_str ->
+      case Map.fetch(allowed, algo_str) do
+        {:ok, atom} -> [atom]
+        :error -> []
+      end
+    end)
+  end
+
+  defp parse_algorithms(_), do: [:ks_test, :anderson_darling, :cramer_von_mises]
+
+  # Parse statistical profile for multiple comparison correction.
+  # Defaults to 'balanced' profile for enterprise usage.
+  defp parse_profile(nil), do: :balanced
+  defp parse_profile("balanced"), do: :balanced
+  defp parse_profile("strict"), do: :strict
+  defp parse_profile("lenient"), do: :lenient
+  defp parse_profile(_), do: :balanced  # Unknown profiles default to balanced
+
+  defp perform_stateless_detection(params) do
+    # Create config for detection
+    config = %{
+      algorithms: params.algorithms,
+      significance_level: params.significance_level,
+      profile: params.profile,
+      min_samples: 10
+    }
+
+    # Create mock baseline structure for compatibility
+    _baseline = %{
+      distribution: %{"values" => params.baseline_values},
+      statistics: %{
+        "mean" => Enum.sum(params.baseline_values) / length(params.baseline_values),
+        "std" => calculate_std(params.baseline_values)
+      }
+    }
+
+    # Run detection algorithms directly
+    detection_results =
+      Enum.map(config.algorithms, fn algorithm ->
+        result =
+          run_detection_algorithm(
+            algorithm,
+            params.current_values,
+            params.baseline_values,
+            config
+          )
+
+        {algorithm, result}
+      end)
+
+    # Aggregate results
+    aggregate_detection_results(detection_results, config)
+  end
+
+  defp calculate_std(values) do
+    mean = Enum.sum(values) / length(values)
+    variance = Enum.sum(Enum.map(values, fn x -> (x - mean) * (x - mean) end)) / length(values)
+    :math.sqrt(variance)
+  end
+
+  defp run_detection_algorithm(:ks_test, current_values, baseline_values, config) do
+    alias AppAiDrift.Statistics.KolmogorovSmirnov
+
+    case KolmogorovSmirnov.test(baseline_values, current_values,
+           significance_level: config.significance_level
+         ) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: 1.0 - result.p_value
+        }
+
+      {:error, _reason} ->
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
+  end
+
+  defp run_detection_algorithm(:anderson_darling, current_values, baseline_values, config) do
+    alias AppAiDrift.Statistics.AndersonDarling
+
+    case AndersonDarling.test(baseline_values, current_values,
+           significance_level: config.significance_level
+         ) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: 1.0 - result.p_value
+        }
+
+      {:error, _reason} ->
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
+  end
+
+  defp run_detection_algorithm(:cramer_von_mises, current_values, baseline_values, config) do
+    alias AppAiDrift.Statistics.CramerVonMises
+
+    case CramerVonMises.test(baseline_values, current_values,
+           significance_level: config.significance_level
+         ) do
+      {:ok, result} ->
+        %{
+          score: result.statistic,
+          drift: result.drift_detected,
+          p_value: result.p_value,
+          confidence: 1.0 - result.p_value
+        }
+
+      {:error, _reason} ->
+        %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+    end
+  end
+
+  defp run_detection_algorithm(algorithm, _current_values, _baseline_values, _config) do
+    # Fallback for unsupported algorithms
+    IO.puts("Warning: Unsupported algorithm #{algorithm}")
+    %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
+  end
+
+
+  defp aggregate_detection_results(detection_results, config) do
+    # Extract algorithm results
+    algorithms_used = Enum.map(detection_results, fn {alg, _} -> alg end)
+    profile = Map.get(config, :profile, :balanced)
+
+    # Extract p-values for multiple comparison correction
+    p_value_pairs =
+      Enum.map(detection_results, fn {alg, result} ->
+        p_value = Map.get(result, :p_value, 1.0)
+        {alg, p_value}
+      end)
+
+    # Apply multiple comparison correction based on profile
+    correction_result = MultipleComparisons.correct_by_profile(p_value_pairs, profile)
+
+    # Build adjusted results map with both raw and adjusted p-values
+    adjusted_metrics =
+      Enum.reduce(correction_result.adjusted_results, %{}, fn adj_result, acc ->
+        algorithm = adj_result.algorithm
+
+        # Find original raw result
+        {^algorithm, raw_result} = Enum.find(detection_results, fn {alg, _} -> alg == algorithm end)
+
+        # Merge raw result with adjusted information
+        enhanced_result = Map.merge(raw_result, %{
+          p_value_adjusted: adj_result.p_value_adjusted,
+          threshold: adj_result.threshold,
+          drift: adj_result.significant,  # Use adjusted significance
+          drift_raw: Map.get(raw_result, :drift, false)  # Preserve raw drift flag
+        })
+
+        Map.put(acc, algorithm, enhanced_result)
+      end)
+
+    # Overall drift detection based on adjusted results (FWER controlled)
+    drift_detected = correction_result.overall_significant
+
+    # Calculate confidence metrics
+    confidences =
+      Enum.map(detection_results, fn {_, result} ->
+        Map.get(result, :confidence, 0.0)
+      end)
+
+    avg_confidence =
+      case confidences do
+        [] -> 0.0
+        _ -> Enum.sum(confidences) / length(confidences)
+      end
+
+    # Determine primary algorithm among significant ones (post-correction)
+    primary_algorithm =
+      if drift_detected do
+        # Find algorithm with highest confidence among significant (adjusted) results
+        significant_algorithms =
+          correction_result.adjusted_results
+          |> Enum.filter(fn adj_result -> adj_result.significant end)
+
+        case significant_algorithms do
+          [] -> :none
+          _ ->
+            significant_algorithms
+            |> Enum.max_by(fn adj_result ->
+              {_, raw_result} = Enum.find(detection_results, fn {alg, _} -> alg == adj_result.algorithm end)
+              Map.get(raw_result, :confidence, 0.0)
+            end)
+            |> Map.get(:algorithm)
+        end
+      else
+        :none
+      end
+
+    {:ok,
+     %{
+       drift_detected: drift_detected,
+       drift_type: primary_algorithm,
+       confidence: avg_confidence,
+       algorithms_used: algorithms_used,
+       metrics: adjusted_metrics,
+       # Additional metadata for debugging and transparency
+       multiple_comparison: %{
+         profile: profile,
+         method: correction_result.method,
+         alpha: correction_result.alpha,
+         overall_significant: correction_result.overall_significant
+       }
+     }}
+  end
+
   defp validate_analyze_params(params) do
     required_fields = ["system_id", "tenant_id"]
 
@@ -125,22 +453,44 @@ defmodule AppAiDriftWeb.DriftController do
     end
   end
 
-  defp ensure_baseline(%{system_id: _system_id, tenant_id: tenant_id}) do
-    # Check if baseline exists, create if needed
-    case BaselineManager.get_baseline(tenant_id, :rolling) do
+  defp ensure_baseline(%{system_id: system_id, tenant_id: tenant_id}) do
+    # Check if active baseline exists for this specific system
+    IO.puts("\n=== ensure_baseline DEBUG ===")
+    IO.inspect(tenant_id, label: "tenant_id")
+    IO.inspect(system_id, label: "system_id")
+
+    result = BaselineStore.get_active_baseline(tenant_id, system_id)
+    IO.inspect(result, label: "BaselineStore.get_active_baseline result")
+
+    case result do
       {:ok, nil} ->
-        # Try to create initial baseline
-        BaselineManager.compute_initial_baseline(tenant_id)
+        IO.puts("❌ Baseline not found - returning :no_baseline error")
+        {:error, :no_baseline}
 
       {:ok, baseline} ->
+        IO.puts("✅ Baseline found!")
+        IO.inspect(baseline.id, label: "baseline.id")
         {:ok, baseline}
 
       error ->
+        IO.inspect(error, label: "ERROR from BaselineStore")
         error
     end
   end
 
-  defp perform_drift_detection(events, %{system_id: system_id, tenant_id: tenant_id}) do
+  defp perform_drift_detection(events, baseline, %{system_id: system_id, tenant_id: tenant_id}) do
+    # Load pre-computed baseline into DriftDetector's in-memory state
+    baseline_map = %{
+      mean: baseline.statistics["mean"],
+      std: baseline.statistics["std"],
+      distribution: baseline.distribution,
+      computed_at: baseline.computed_at,
+      sample_size: baseline.sample_size
+    }
+
+    :ok = DriftDetector.load_baseline(system_id, tenant_id, baseline_map)
+
+    # Now perform detection
     DriftDetector.detect(events, system_id, tenant_id)
   end
 

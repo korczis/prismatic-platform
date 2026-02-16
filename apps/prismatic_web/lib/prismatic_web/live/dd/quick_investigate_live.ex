@@ -43,9 +43,6 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:running, false)
       |> assign(:error, nil)
       |> assign(:past_investigations, [])
-      |> assign(:create_case, true)
-      |> assign(:case_name, "")
-      |> assign(:created_case_id, nil)
 
     # Load past investigations
     socket = load_past_investigations(socket)
@@ -121,16 +118,6 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   @impl true
-  def handle_event("toggle_create_case", _params, socket) do
-    {:noreply, assign(socket, :create_case, !socket.assigns.create_case)}
-  end
-
-  @impl true
-  def handle_event("update_case_name", %{"case_name" => case_name}, socket) do
-    {:noreply, assign(socket, :case_name, case_name)}
-  end
-
-  @impl true
   def handle_event("investigate", _params, socket) do
     target = socket.assigns.resolved_target
     selected_ids = socket.assigns.selected_source_ids
@@ -140,14 +127,10 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
     else
       source_modules = SourceRegistry.ids_to_modules(MapSet.to_list(selected_ids))
 
-      session_opts = [
-        target: target,
-        sources: source_modules,
-        create_case: socket.assigns.create_case,
-        case_name: if(socket.assigns.case_name == "", do: nil, else: socket.assigns.case_name)
-      ]
-
-      case PrismaticDd.SessionSupervisor.start_session(session_opts) do
+      case PrismaticDd.SessionSupervisor.start_session(
+             target: target,
+             sources: source_modules
+           ) do
         {:ok, pid, session_id} ->
           # Subscribe to session updates
           Phoenix.PubSub.subscribe(Prismatic.PubSub, Session.topic(session_id))
@@ -164,7 +147,6 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
             |> assign(:findings, [])
             |> assign(:running, true)
             |> assign(:error, nil)
-            |> assign(:created_case_id, nil)
 
           # Launch the investigation
           Session.run(pid)
@@ -198,9 +180,6 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
       |> assign(:findings, [])
       |> assign(:running, false)
       |> assign(:error, nil)
-      |> assign(:create_case, true)
-      |> assign(:case_name, "")
-      |> assign(:created_case_id, nil)
       |> load_past_investigations()
 
     {:noreply, socket}
@@ -238,23 +217,14 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
   end
 
   @impl true
-  def handle_info({:session_completed, summary}, socket) do
-    # Extract created_case_id from summary if present
-    created_case_id = Map.get(summary, :created_case_id)
-
+  def handle_info({:session_completed, _summary}, socket) do
     socket =
       socket
       |> assign(:session_status, :completed)
       |> assign(:running, false)
-      |> assign(:created_case_id, created_case_id)
       |> load_past_investigations()
 
     {:noreply, socket}
-  end
-
-  @impl true
-  def handle_info({:case_created, case_id}, socket) do
-    {:noreply, assign(socket, :created_case_id, case_id)}
   end
 
   @impl true
@@ -316,14 +286,14 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   phx-key="*"
                   placeholder="Enter ICO, company name, person name, domain, email..."
                   disabled={@running}
-                  class="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
+                  class="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 disabled:opacity-50"
                 />
               </div>
               
     <!-- Detected Type -->
               <%= if @resolved_target do %>
                 <div class="mt-3 flex items-center gap-2">
-                  <span class="text-xs text-gray-400">Detected:</span>
+                  <span class="text-xs text-gray-500">Detected:</span>
                   <span class={[
                     "px-2 py-0.5 text-xs font-medium rounded-full",
                     type_badge_class(@resolved_target.type)
@@ -337,7 +307,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 
     <!-- Override Type -->
                 <div class="mt-2">
-                  <span class="text-xs text-gray-400">Override type:</span>
+                  <span class="text-xs text-gray-500">Override type:</span>
                   <div class="flex flex-wrap gap-1 mt-1">
                     <%= for {type, label} <- @available_types do %>
                       <button
@@ -348,7 +318,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                           "px-2 py-0.5 text-xs rounded-full border transition-colors",
                           if(@forced_type == type,
                             do: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-                            else: "bg-gray-800 text-gray-400 border-gray-700 hover:border-gray-600"
+                            else: "bg-gray-800 text-gray-500 border-gray-700 hover:border-gray-600"
                           )
                         ]}
                       >
@@ -366,7 +336,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 <div class="flex items-center justify-between mb-3">
                   <h2 class="text-sm font-semibold text-white">
                     OSINT Sources
-                    <span class="ml-1 text-xs font-normal text-gray-400">
+                    <span class="ml-1 text-xs font-normal text-gray-500">
                       ({MapSet.size(@selected_source_ids)}/{length(@available_sources)})
                     </span>
                   </h2>
@@ -374,7 +344,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                     <button phx-click="select_all_sources" class="text-xs text-blue-400 hover:text-blue-300">
                       All
                     </button>
-                    <button phx-click="deselect_all_sources" class="text-xs text-gray-400 hover:text-gray-300">
+                    <button phx-click="deselect_all_sources" class="text-xs text-gray-500 hover:text-gray-400">
                       None
                     </button>
                   </div>
@@ -398,7 +368,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                             />
                             <div>
                               <span class="text-sm text-gray-300">{source.name}</span>
-                              <p class="text-xs text-gray-400">{source.description}</p>
+                              <p class="text-xs text-gray-600">{source.description}</p>
                             </div>
                           </label>
                         <% end %>
@@ -407,45 +377,11 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   <% end %>
 
                   <%= if @available_sources == [] do %>
-                    <p class="text-sm text-gray-400 py-2">
+                    <p class="text-sm text-gray-500 py-2">
                       No sources available for this target type.
                     </p>
                   <% end %>
                 </div>
-              </div>
-            <% end %>
-            
-    <!-- Case Creation Options -->
-            <%= if @resolved_target && !@running do %>
-              <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
-                <h2 class="text-sm font-semibold text-white mb-3">Create Case</h2>
-
-                <label class="flex items-start gap-2.5 p-2 rounded hover:bg-white/5 cursor-pointer mb-3">
-                  <input
-                    type="checkbox"
-                    checked={@create_case}
-                    phx-click="toggle_create_case"
-                    class="mt-0.5 rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/20"
-                  />
-                  <div>
-                    <span class="text-sm text-gray-300">Create DD case after investigation</span>
-                    <p class="text-xs text-gray-400">Automatically create a case with entity and findings</p>
-                  </div>
-                </label>
-
-                <%= if @create_case do %>
-                  <div>
-                    <label class="text-xs text-gray-400 mb-1.5 block">Case Name (optional)</label>
-                    <input
-                      type="text"
-                      name="case_name"
-                      value={@case_name}
-                      phx-blur="update_case_name"
-                      placeholder="Leave empty for auto-generated name"
-                      class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-                    />
-                  </div>
-                <% end %>
               </div>
             <% end %>
             
@@ -482,7 +418,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                           {inv.status}
                         </span>
                       </div>
-                      <div class="flex items-center gap-2 mt-1 text-xs text-gray-400">
+                      <div class="flex items-center gap-2 mt-1 text-xs text-gray-500">
                         <span>{inv.target_type}</span>
                         <span>{inv.total_findings} findings</span>
                         <%= if inv.inserted_at do %>
@@ -508,7 +444,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                       <span class="ml-2 inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
                     <% end %>
                   </h2>
-                  <span class="text-xs text-gray-400">
+                  <span class="text-xs text-gray-500">
                     {completed_count(@source_progress)}/{map_size(@source_progress)} complete
                   </span>
                 </div>
@@ -533,7 +469,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 <div class="flex items-center justify-between mb-3">
                   <h2 class="text-sm font-semibold text-white">
                     Findings
-                    <span class="ml-2 text-xs font-normal text-gray-400">
+                    <span class="ml-2 text-xs font-normal text-gray-500">
                       {length(@findings)} total
                     </span>
                   </h2>
@@ -574,12 +510,12 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                           ]}>
                             {finding.risk_level}
                           </span>
-                          <span class="text-xs text-gray-400">
+                          <span class="text-xs text-gray-500">
                             {Float.round(finding.confidence * 100, 0)}%
                           </span>
                         </div>
                       </div>
-                      <div class="mt-2 ml-4 flex items-center gap-3 text-xs text-gray-400">
+                      <div class="mt-2 ml-4 flex items-center gap-3 text-xs text-gray-500">
                         <span>{Finding.category_label(finding.category)}</span>
                         <%= if finding.source_ref do %>
                           <a
@@ -608,36 +544,19 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                 <div class="grid grid-cols-3 gap-4 mt-3">
                   <div>
                     <div class="text-2xl font-bold text-white">{length(@findings)}</div>
-                    <div class="text-xs text-gray-400">Total Findings</div>
+                    <div class="text-xs text-gray-500">Total Findings</div>
                   </div>
                   <div>
                     <div class="text-2xl font-bold text-white">{completed_count(@source_progress)}</div>
-                    <div class="text-xs text-gray-400">Sources Queried</div>
+                    <div class="text-xs text-gray-500">Sources Queried</div>
                   </div>
                   <div>
                     <div class={["text-2xl font-bold", worst_risk_color(@findings)]}>
                       {worst_risk_label(@findings)}
                     </div>
-                    <div class="text-xs text-gray-400">Highest Risk</div>
+                    <div class="text-xs text-gray-500">Highest Risk</div>
                   </div>
                 </div>
-
-                <%= if @created_case_id do %>
-                  <div class="mt-4 pt-4 border-t border-white/10">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <div class="text-sm font-medium text-white">Case Created</div>
-                        <div class="text-xs text-gray-400 mt-0.5">DD case with entity and findings</div>
-                      </div>
-                      <.link
-                        navigate={~p"/dd/cases/#{@created_case_id}"}
-                        class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition-colors"
-                      >
-                        View Case
-                      </.link>
-                    </div>
-                  </div>
-                <% end %>
               </div>
             <% end %>
             
@@ -658,7 +577,7 @@ defmodule PrismaticWeb.DD.QuickInvestigateLive do
                   />
                 </svg>
                 <h3 class="text-sm font-medium text-gray-400">Enter a target to investigate</h3>
-                <p class="text-xs text-gray-400 mt-1">
+                <p class="text-xs text-gray-600 mt-1">
                   Type a company ICO, name, domain, email, or IP address
                 </p>
               </div>

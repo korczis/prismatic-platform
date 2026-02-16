@@ -18,6 +18,7 @@ defmodule AppAiDrift.Detection.BaselineManager do
   require Logger
 
   alias AppAiDrift.Storage.EventStore
+  alias AppAiDrift.Detection.Signal
   # Note: BaselineStore pending implementation - using in-memory storage
 
   @initial_baseline_days 30
@@ -87,10 +88,16 @@ defmodule AppAiDrift.Detection.BaselineManager do
   """
   @spec compute_baseline(list()) :: {:ok, map()} | {:error, term()}
   def compute_baseline(data) when is_list(data) do
+    # Limit stored samples to max 2000 for memory efficiency
+    sorted_values = data |> Enum.sort() |> Enum.take(2000)
+
     baseline = %{
       mean: do_calculate_mean(data),
       std: do_calculate_std(data),
-      distribution: :normal,
+      distribution: %{
+        "type" => "empirical",
+        "values" => sorted_values
+      },
       computed_at: DateTime.utc_now(),
       sample_size: length(data)
     }
@@ -218,29 +225,56 @@ defmodule AppAiDrift.Detection.BaselineManager do
     with {:ok, events} <- EventStore.get_events(tenant_id, start_time, end_time, limit: 100_000),
          {:ok, statistics} <- compute_statistics(events),
          {:ok, sketches} <- build_sketches(events) do
+      # Extract VALUE signal for empirical distribution (payload.features.value)
+      # Fail-fast if any event is missing value
+      values =
+        events
+        |> Enum.map(&Signal.extract_value!/1)
+        |> Enum.sort()
+        |> Enum.take(2000)
+
       baseline = %{
         tenant_id: tenant_id,
         start_time: start_time,
         end_time: end_time,
         sample_size: length(events),
         statistics: statistics,
+        distribution: %{
+          "type" => "empirical",
+          "values" => values
+        },
         sketches: sketches,
         computed_at: DateTime.utc_now()
       }
+
+      # Extract statistics for consistent usage
+      sample_size = length(events)
+      std = statistics["std"]
+      mean = statistics["mean"]
+
+      # Fail-fast assertions
+      unless is_number(sample_size) and sample_size > 0,
+        do: raise("Baseline: sample_size must be > 0")
+
+      unless is_number(std) and std > 0,
+        do: raise("Baseline: std must be > 0 (got uniform distribution?)")
+
+      Logger.info(
+        "BASELINE BUILT FROM VALUE SIGNAL sample_size=#{sample_size} " <>
+          "mean=#{Float.round(mean, 2)} std=#{Float.round(std, 2)}"
+      )
 
       {:ok, baseline}
     end
   end
 
   defp compute_statistics(events) do
-    confidence_scores = Enum.map(events, & &1.ai_confidence) |> Enum.filter(& &1)
+    # Extract VALUE signal (payload.features.value) for statistics
+    values = Enum.map(events, &Signal.extract_value!/1)
 
     stats = %{
-      mean: calculate_mean(confidence_scores),
-      median: calculate_median(confidence_scores),
-      std_dev: calculate_std_dev(confidence_scores),
-      percentiles: calculate_percentiles(confidence_scores),
-      distribution: calculate_distribution(events)
+      "mean" => calculate_mean(values),
+      "std" => calculate_std_dev(values)
     }
 
     {:ok, stats}
@@ -276,16 +310,15 @@ defmodule AppAiDrift.Detection.BaselineManager do
 
   defp build_t_digest_sketch(events) do
     # Placeholder for T-Digest implementation
-    # For now, store raw confidence values
-    confidence_values =
+    # For now, store raw VALUE signal (payload.features.value)
+    values =
       events
-      |> Enum.map(& &1.ai_confidence)
-      |> Enum.filter(& &1)
+      |> Enum.map(&Signal.extract_value!/1)
       |> Enum.sort()
 
     %{
-      values: confidence_values,
-      count: length(confidence_values)
+      values: values,
+      count: length(values)
     }
   end
 
@@ -448,19 +481,6 @@ defmodule AppAiDrift.Detection.BaselineManager do
     Enum.sum(values) / length(values)
   end
 
-  defp calculate_median([]), do: 0.0
-
-  defp calculate_median(values) do
-    sorted = Enum.sort(values)
-    mid = div(length(sorted), 2)
-
-    if rem(length(sorted), 2) == 0 do
-      (Enum.at(sorted, mid - 1) + Enum.at(sorted, mid)) / 2
-    else
-      Enum.at(sorted, mid)
-    end
-  end
-
   defp calculate_std_dev([]), do: 0.0
 
   defp calculate_std_dev(values) do
@@ -472,42 +492,6 @@ defmodule AppAiDrift.Detection.BaselineManager do
       |> calculate_mean()
 
     :math.sqrt(variance)
-  end
-
-  defp calculate_percentiles([]), do: %{}
-
-  defp calculate_percentiles(values) do
-    sorted = Enum.sort(values)
-
-    %{
-      p5: percentile(sorted, 0.05),
-      p25: percentile(sorted, 0.25),
-      p50: percentile(sorted, 0.50),
-      p75: percentile(sorted, 0.75),
-      p95: percentile(sorted, 0.95),
-      p99: percentile(sorted, 0.99)
-    }
-  end
-
-  defp percentile(sorted_values, p) do
-    index = p * (length(sorted_values) - 1)
-    lower = floor(index)
-    upper = ceil(index)
-
-    if lower == upper do
-      Enum.at(sorted_values, round(index))
-    else
-      lower_val = Enum.at(sorted_values, round(lower))
-      upper_val = Enum.at(sorted_values, round(upper))
-      fraction = index - lower
-      lower_val + fraction * (upper_val - lower_val)
-    end
-  end
-
-  defp calculate_distribution(events) do
-    Enum.reduce(events, %{}, fn event, acc ->
-      Map.update(acc, event.decision_type, 1, &(&1 + 1))
-    end)
   end
 
   # Sketch Helpers (Simplified - would use actual libraries)

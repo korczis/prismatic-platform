@@ -7,8 +7,8 @@ defmodule AiDriftWeb.DriftController do
   use OpenApiSpex.ControllerSpecs
 
   alias AiDriftWeb.Schemas.{DriftApi, Common}
-  alias AiDrift.Detection.{DriftDetector, BaselineManager}
-  alias AiDrift.Storage.{EventStore, DriftDetectionStore}
+  alias AiDrift.Detection.DriftDetector
+  alias AiDrift.Storage.{EventStore, DriftDetectionStore, BaselineStore}
 
   tags(["Drift Detection"])
 
@@ -103,12 +103,11 @@ defmodule AiDriftWeb.DriftController do
     end
   end
 
-  defp ensure_baseline(%{system_id: _system_id, tenant_id: tenant_id}) do
-    # Check if baseline exists, create if needed
-    case BaselineManager.get_baseline(tenant_id, :rolling) do
+  defp ensure_baseline(%{system_id: system_id, tenant_id: tenant_id}) do
+    # Check if active baseline exists for this specific system
+    case BaselineStore.get_active_baseline(tenant_id, system_id) do
       {:ok, nil} ->
-        # Try to create initial baseline
-        BaselineManager.compute_initial_baseline(tenant_id)
+        {:error, :no_baseline}
 
       {:ok, baseline} ->
         {:ok, baseline}

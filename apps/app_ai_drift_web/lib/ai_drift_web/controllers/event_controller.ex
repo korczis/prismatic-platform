@@ -168,6 +168,7 @@ defmodule AppAiDriftWeb.EventController do
     parameters: [
       page: [in: :query, type: :integer, description: "Page number"],
       per_page: [in: :query, type: :integer, description: "Items per page"],
+      tenant_id: [in: :query, type: :string, description: "Filter by tenant ID"],
       system_id: [in: :query, type: :string, description: "Filter by system ID"],
       event_type: [in: :query, type: :string, description: "Filter by event type"]
     ],
@@ -195,7 +196,8 @@ defmodule AppAiDriftWeb.EventController do
     # Extract filtering parameters
     system_id = Map.get(params, "system_id")
     event_type = Map.get(params, "event_type")
-    tenant_id = get_tenant_id(conn)
+    # Check for tenant_id in query params first, then fall back to header/default
+    tenant_id = Map.get(params, "tenant_id") || get_tenant_id(conn)
 
     # Build query
     query = from(e in Event, where: e.tenant_id == ^tenant_id)
