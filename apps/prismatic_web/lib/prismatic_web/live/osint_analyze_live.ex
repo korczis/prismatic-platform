@@ -29,7 +29,12 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp apply_action(socket, :index, _params) do
-    recent_investigations = Investigations.list_investigations(limit: 10)
+    recent_investigations =
+      try do
+        Investigations.list_investigations(limit: 10)
+      rescue
+        _ -> []
+      end
 
     socket
     |> assign(:page_title, "Intelligence Analysis")
@@ -120,16 +125,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     analysis_id =
       "#{analysis_type}_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-    # Create persistent investigation in PostgreSQL
-    {:ok, investigation} =
-      Investigations.create_investigation(%{
-        "target" => target,
-        "type" => analysis_type,
-        "analysis_id" => analysis_id,
-        "status" => "running",
-        "progress" => 0,
-        "created_by" => "osint_analyze"
-      })
+    # Create persistent investigation in PostgreSQL (graceful degradation if DB unavailable)
+    investigation =
+      case Investigations.create_investigation(%{
+             "target" => target,
+             "type" => analysis_type,
+             "analysis_id" => analysis_id,
+             "status" => "running",
+             "progress" => 0,
+             "created_by" => "osint_analyze"
+           }) do
+        {:ok, inv} -> inv
+        _ -> nil
+      end
 
     # Also create ETS report for real-time progress tracking
     {:ok, report} =
