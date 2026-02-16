@@ -7,8 +7,8 @@
     <.live_title default="Prismatic Platform - Enterprise AI Orchestration">
       {assigns[:page_title]}
     </.live_title>
-
-    <!-- SEO Meta Tags -->
+    
+<!-- SEO Meta Tags -->
     <meta
       name="description"
       content={
@@ -22,8 +22,8 @@
     />
     <meta name="author" content="Prismatic Platform" />
     <meta name="theme-color" content="#030712" />
-
-    <!-- Open Graph Tags -->
+    
+<!-- Open Graph Tags -->
     <meta
       property="og:title"
       content={assigns[:og_title] || "Prismatic Platform - Enterprise AI Orchestration"}
@@ -48,8 +48,8 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <!-- Twitter Card Tags -->
+    
+<!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
@@ -66,8 +66,8 @@
       name="twitter:image"
       content={assigns[:og_image] || "https://prismatic.fly.dev/images/og-prismatic.png"}
     />
-
-    <!-- Preload critical assets -->
+    
+<!-- Preload critical assets -->
     <link rel="preload" href={~p"/assets/app.css"} as="style" />
     <link rel="preload" href={~p"/assets/app.js"} as="script" />
 

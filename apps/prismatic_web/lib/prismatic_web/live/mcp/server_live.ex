@@ -305,8 +305,7 @@ defmodule PrismaticWeb.Mcp.ServerLive do
         "inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else:
-            "text-gray-500 hover:text-gray-300 hover:bg-white/5 text-gray-400 hover:bg-white/5 hover:text-white"
+          else: "text-gray-500 hover:text-gray-300 hover:bg-white/5 text-gray-400 hover:bg-white/5 hover:text-white"
         )
       ]}
     >

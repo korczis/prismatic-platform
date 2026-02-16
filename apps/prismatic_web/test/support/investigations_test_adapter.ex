@@ -12,7 +12,8 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
 
   def start_link(opts \\ []) do
     Agent.start_link(fn -> %{investigations: [], expectations: []} end,
-                     name: Keyword.get(opts, :name, __MODULE__))
+      name: Keyword.get(opts, :name, __MODULE__)
+    )
   end
 
   @doc """
@@ -21,7 +22,9 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @impl true
   def list_investigations(opts \\ []) do
     case get_expectation(:list_investigations, [opts]) do
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       :no_expectation ->
         # Default behavior for auto-generated tests
         [
@@ -54,16 +57,19 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @impl true
   def get_investigation(id) do
     case get_expectation(:get_investigation, [id]) do
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       :no_expectation ->
-        {:ok, %{
-          id: id,
-          title: "Test Investigation #{id}",
-          status: "active",
-          type: "compliance",
-          created_at: ~N[2024-01-01 00:00:00],
-          verification_status: "verified"
-        }}
+        {:ok,
+         %{
+           id: id,
+           title: "Test Investigation #{id}",
+           status: "active",
+           type: "compliance",
+           created_at: ~N[2024-01-01 00:00:00],
+           verification_status: "verified"
+         }}
     end
   end
 
@@ -73,16 +79,24 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @impl true
   def create_investigation(attrs) do
     case get_expectation(:create_investigation, [attrs]) do
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       :no_expectation ->
         id = "inv_#{System.unique_integer([:positive])}"
-        investigation = Map.merge(%{
-          id: id,
-          status: "active",
-          type: "compliance",
-          created_at: ~N[2024-01-01 00:00:00],
-          verification_status: "pending"
-        }, attrs)
+
+        investigation =
+          Map.merge(
+            %{
+              id: id,
+              status: "active",
+              type: "compliance",
+              created_at: ~N[2024-01-01 00:00:00],
+              verification_status: "pending"
+            },
+            attrs
+          )
+
         {:ok, investigation}
     end
   end
@@ -93,7 +107,9 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
   @impl true
   def update_investigation(investigation, attrs) do
     case get_expectation(:update_investigation, [investigation, attrs]) do
-      {:ok, result} -> result
+      {:ok, result} ->
+        result
+
       :no_expectation ->
         updated = Map.merge(investigation, attrs)
         {:ok, updated}
@@ -145,8 +161,8 @@ defmodule PrismaticWeb.Contexts.Investigations.TestAdapter do
     expectations = Agent.get(__MODULE__, & &1.expectations)
 
     case Enum.find(expectations, fn {fname, fargs, _} ->
-      fname == function_name and (fargs == :any or fargs == args)
-    end) do
+           fname == function_name and (fargs == :any or fargs == args)
+         end) do
       {_, _, return_value} -> {:ok, return_value}
       nil -> :no_expectation
     end

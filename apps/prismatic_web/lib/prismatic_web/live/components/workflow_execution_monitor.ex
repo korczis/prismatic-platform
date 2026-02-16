@@ -149,8 +149,7 @@ defmodule PrismaticWeb.Live.Components.WorkflowExecutionMonitor do
             <div>
               <h4 class="text-sm font-semibold text-green-300">Workflow Completed</h4>
               <p class="text-xs text-green-400 mt-1">
-                {@workflow_status.completed_agents} agents completed,
-                {@workflow_status.findings_count} findings generated
+                {@workflow_status.completed_agents} agents completed, {@workflow_status.findings_count} findings generated
                 in {format_elapsed(@workflow_status)}
               </p>
             </div>

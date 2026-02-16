@@ -8,13 +8,15 @@ description = "Autonomous discovery and crawling of Czech public registries incl
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "comprehensive"
+academic_tier = "whitepaper"
 glossary_terms = ["osint", "aiad", "nabla-infinity", "garden", "zkb", "nis2", "no-doubts", "telemetry", "ecto", "no-mercy", "rate-limiting"]
 domain_normalized = "czech"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 1950
-quality_score = 85
+quality_score = 92
+keywords = ["czech registries", "ARES", "autocrawler", "data normalization", "adaptive crawling", "public registry", "CUZK"]
+tags = ["prismatic", "agent", "osint", "czech-domain", "data-acquisition"]
 +++
 
 ## Overview

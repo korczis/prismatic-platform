@@ -10,6 +10,8 @@ has_api = true
 url = "https://shodan.io"
 rate_limit = "1 req/sec (free), 10 req/sec (paid)"
 capabilities = ["IP Lookup", "Port Scanning", "Banner Grabbing", "Vulnerability Detection", "SSL Certificate Analysis", "Historical Data"]
+keywords = ["Shodan search engine", "internet-connected device scanner", "attack surface discovery", "port scanning intelligence", "banner grabbing service", "IoT device search engine", "infrastructure reconnaissance tool", "Shodan API integration"]
+tags = ["osint", "shodan", "scanning", "reconnaissance"]
 +++
 
 ## Overview

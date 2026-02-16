@@ -274,8 +274,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                         if(@selected_category == category,
                           do: "bg-blue-500/10/30 text-blue-900 text-blue-300 font-medium",
-                          else:
-                            "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                          else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -289,8 +288,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                       "w-full text-left px-3 py-2 rounded-lg text-sm transition-all",
                       if(@selected_category == :all,
                         do: "bg-blue-500/10/30 text-blue-900 text-blue-300 font-medium",
-                        else:
-                          "bg-white/[0.03] text-gray-300 hover:bg-white/5"
+                        else: "bg-white/[0.03] text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >
@@ -326,8 +324,7 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
                         "w-full text-left p-3 rounded-lg border transition-all duration-200",
                         if(@selected_operation && @selected_operation.id == operation.id,
                           do: "border-blue-500 bg-blue-50 bg-blue-500/10/20",
-                          else:
-                            "border-white/10 hover:border-blue-400 hover:bg-white/5"
+                          else: "border-white/10 hover:border-blue-400 hover:bg-white/5"
                         )
                       ]}
                     >
@@ -600,11 +597,9 @@ defmodule PrismaticWeb.Ops.CognitiveOpsLive do
 
   defp risk_level_badge(:low), do: {"Low Risk", "bg-green-100 text-green-800 bg-green-500/10 text-green-300"}
 
-  defp risk_level_badge(:medium),
-    do: {"Medium Risk", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
+  defp risk_level_badge(:medium), do: {"Medium Risk", "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"}
 
-  defp risk_level_badge(:high),
-    do: {"High Risk", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
+  defp risk_level_badge(:high), do: {"High Risk", "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"}
 
   defp risk_level_badge(:critical), do: {"Critical Risk", "bg-red-100 text-red-800 bg-red-500/10 text-red-300"}
 

@@ -193,7 +193,13 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
     |> assign(:quality_debt, default_quality_debt())
     |> assign(:anomalies, [])
     |> assign(:insights, [])
-    |> assign(:forecast_data, %{metrics: [], predictions: [], confidence_intervals: [], horizon: 7, generated_at: DateTime.truncate(DateTime.utc_now(), :second)})
+    |> assign(:forecast_data, %{
+      metrics: [],
+      predictions: [],
+      confidence_intervals: [],
+      horizon: 7,
+      generated_at: DateTime.truncate(DateTime.utc_now(), :second)
+    })
     |> assign(:intelligence_report, %{})
     |> assign(:session_completion_data, default_chart_data())
     |> assign(:session_duration_data, default_chart_data())
@@ -208,16 +214,14 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   end
 
   defp safe_load_dashboard_data(socket) do
-    try do
-      load_dashboard_data(socket)
-    rescue
-      e ->
-        Logger.warning("[AnalyticsDashboard] Failed to load data: #{inspect(e)}")
+    load_dashboard_data(socket)
+  rescue
+    e ->
+      Logger.warning("[AnalyticsDashboard] Failed to load data: #{inspect(e)}")
 
-        socket
-        |> assign(:loading, false)
-        |> assign(:error, "Analytics engine unavailable - showing default data")
-    end
+      socket
+      |> assign(:loading, false)
+      |> assign(:error, "Analytics engine unavailable - showing default data")
   end
 
   defp load_dashboard_data(socket) do
@@ -245,13 +249,11 @@ defmodule PrismaticWeb.AnalyticsDashboardLive do
   end
 
   defp safe_load_tab_data(socket, tab, time_range) do
-    try do
-      load_tab_data(socket, tab, time_range)
-    rescue
-      e ->
-        Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
-        socket
-    end
+    load_tab_data(socket, tab, time_range)
+  rescue
+    e ->
+      Logger.warning("[AnalyticsDashboard] Failed to load tab #{tab}: #{inspect(e)}")
+      socket
   end
 
   defp load_tab_data(socket, "overview", _time_range) do

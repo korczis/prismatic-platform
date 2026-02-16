@@ -122,6 +122,49 @@ LiveView sits at the intersection of several platform technologies, serving as t
 
 Each LiveView process consumes approximately 40-60KB of memory on the [BEAM](@/technologies/beam.md), meaning the platform can support thousands of concurrent dashboard sessions on a single node.
 
+## Lifecycle and State Management
+
+Understanding the LiveView lifecycle is essential for building performant, correct dashboard implementations. Every LiveView undergoes a two-phase mount: the initial disconnected mount renders static HTML for fast first-paint and SEO, followed by a connected mount that establishes the WebSocket connection and enables real-time interactivity.
+
+The lifecycle callbacks form a predictable state machine:
+
+| Callback | Phase | Purpose | Platform Usage |
+|----------|-------|---------|---------------|
+| `mount/3` | Both phases | Initialize state, subscribe to topics | Load dashboard data, PubSub subscriptions |
+| `handle_params/3` | Connected | URL parameter changes | Filter, sort, and pagination state |
+| `handle_event/3` | Connected | User interactions | Button clicks, form submissions, filter changes |
+| `handle_info/2` | Connected | External messages | PubSub updates, timer ticks, background job results |
+| `render/1` | Both phases | Template rendering | HEEx template with Tailwind classes |
+
+The `assigns` map is the single source of truth for a LiveView's state. The platform follows a strict convention: only data that the template directly renders should be stored in assigns. Derived values are computed in the template or in helper functions, never cached in assigns where they could become stale.
+
+## Streams for Large Collections
+
+LiveView streams are the platform's primary tool for rendering large, dynamic collections without the memory overhead of holding all items in server-side assigns. The agent monitoring dashboard, for instance, displays hundreds of active agents with real-time status updates. Without streams, each status update would re-render the entire agent list. With streams, only the changed agent row is updated in the DOM.
+
+```elixir
+# Efficient agent list with stream-based updates
+def mount(_params, _session, socket) do
+  agents = PrismaticAgents.list_active()
+  {:ok, stream(socket, :agents, agents)}
+end
+
+def handle_info({:agent_status_changed, agent}, socket) do
+  # Only this single agent row is re-rendered and patched
+  {:noreply, stream_insert(socket, :agents, agent)}
+end
+
+def handle_info({:agent_removed, agent}, socket) do
+  {:noreply, stream_delete(socket, :agents, agent)}
+end
+```
+
+## Security Architecture
+
+LiveView's server-side architecture provides significant security advantages for a platform that handles sensitive intelligence data. Because all state management and business logic execute on the server, there is no client-side JavaScript bundle that could expose API endpoints, data transformation logic, or authorization rules to inspection. The browser receives only rendered HTML and minimal DOM patches, meaning an attacker examining the client-side code gains no insight into the platform's internal data structures or processing pipeline.
+
+This security-by-architecture approach eliminates an entire class of client-side vulnerabilities including XSS attacks on sensitive data rendered in JavaScript state stores. It is a natural fit for a security intelligence platform where data confidentiality is paramount.
+
 ## Performance Characteristics
 
 LiveView's server-rendered architecture provides predictable performance characteristics that align with the platform's strict page load requirements.
@@ -159,6 +202,35 @@ config :prismatic_web, PrismaticWeb.Endpoint,
   check_origin: ["https://prismatic.fly.dev", "https://prismatic-reality.com"]
 ```
 
+## Testing LiveView
+
+The platform tests all LiveView modules using the `Phoenix.LiveViewTest` library, which simulates the full WebSocket lifecycle including mount, event handling, and PubSub message delivery. This testing approach validates both the rendered HTML and the state transitions.
+
+```elixir
+defmodule PrismaticWeb.PerimeterLiveTest do
+  use PrismaticWeb.ConnCase, async: true
+  import Phoenix.LiveViewTest
+
+  test "displays security rating on mount", %{conn: conn} do
+    {:ok, view, html} = live(conn, "/perimeter")
+    assert html =~ "Security Rating"
+    assert has_element?(view, "[data-role=security-grade]")
+  end
+
+  test "updates when rating changes", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/perimeter")
+    send(view.pid, {:rating_changed, %{grade: :A, score: 850}})
+    assert render(view) =~ "A"
+  end
+
+  test "filters assets by type", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/perimeter")
+    view |> element("[data-role=filter-domains]") |> render_click()
+    assert has_element?(view, "[data-role=asset-row]")
+  end
+end
+```
+
 ## Best Practices
 
 - **Guard PubSub subscriptions with `connected?/1`** -- subscribing during the static render phase (disconnected mount) causes errors and duplicate messages
@@ -183,8 +255,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 | Platform fit | Native BEAM integration | Separate frontend service | Separate frontend service | Partial integration |
 
 The Prismatic Platform chose LiveView because it eliminates the operational complexity of maintaining a separate frontend application while providing real-time capabilities natively. The server-side rendering model ensures that security-sensitive business logic never leaves the server.
-
-LiveView's server-side architecture also provides significant security advantages for a platform that handles sensitive intelligence data. Because all state management and business logic execute on the server, there is no client-side JavaScript bundle that could expose API endpoints, data transformation logic, or authorization rules to inspection. The browser receives only rendered HTML and minimal DOM patches, meaning an attacker examining the client-side code gains no insight into the platform's internal data structures or processing pipeline. This security-by-architecture approach is a natural fit for a security intelligence platform where data confidentiality is paramount, and it eliminates an entire class of client-side vulnerabilities including XSS attacks on sensitive data rendered in JavaScript state stores.
 
 ## Related Technologies
 

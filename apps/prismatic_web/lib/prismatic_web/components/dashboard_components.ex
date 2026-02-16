@@ -352,8 +352,7 @@ defmodule PrismaticWeb.Components.DashboardComponents do
         "inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else:
-            "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
+          else: "text-gray-300 bg-white/[0.03] border border-white/10 hover:bg-white/5"
         )
       ]}
     >

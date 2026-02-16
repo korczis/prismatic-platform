@@ -747,8 +747,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             if(@has_prev,
               do:
                 "bg-white/[0.03] text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:-translate-x-0.5",
-              else:
-                "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
+              else: "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
             )
           ]}
           aria-label="Previous page"
@@ -774,8 +773,7 @@ defmodule PrismaticWeb.KnowledgeSearchLive do
             if(@has_next,
               do:
                 "bg-white/[0.03] text-gray-300 hover:bg-indigo-50 hover:bg-white/5 border border-white/5 hover:border-indigo-300 hover:border-indigo-600 transform hover:translate-x-0.5",
-              else:
-                "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
+              else: "bg-white/[0.03] text-gray-400 text-gray-500 cursor-not-allowed border border-white/5"
             )
           ]}
           aria-label="Next page"

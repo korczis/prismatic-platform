@@ -36,8 +36,20 @@ defmodule PrismaticDd.Case.Store do
   @spec get(String.t()) :: {:ok, Case.t()} | {:error, :not_found}
   def get(id) do
     case :ets.lookup(@ets_table, id) do
-      [{^id, case_data}] -> {:ok, case_data}
-      [] -> {:error, :not_found}
+      [{^id, case_data}] ->
+        {:ok, case_data}
+
+      [] ->
+        # Try fuzzy match (lookup by slug suffix)
+        # Scan ETS table for ID ending with "-#{id}"
+        match =
+          :ets.tab2list(@ets_table)
+          |> Enum.find(fn {key, _data} -> String.ends_with?(key, "-#{id}") end)
+
+        case match do
+          {_key, case_data} -> {:ok, case_data}
+          nil -> {:error, :not_found}
+        end
     end
   end
 

@@ -34,7 +34,7 @@ defmodule PrismaticLabs.MixProject do
 
       # Umbrella dependencies
       {:prismatic, in_umbrella: true},
-      {:prismatic_ollama, in_umbrella: true},
+      # {:prismatic_ollama, in_umbrella: true},  # Temporarily disabled
 
       # Development and testing
       {:ex_doc, "~> 0.31", only: :dev, runtime: false},

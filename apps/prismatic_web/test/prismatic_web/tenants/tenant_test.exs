@@ -523,7 +523,7 @@ defmodule PrismaticWeb.Tenants.TenantTest do
     overrides = Map.new(overrides)
     unique = System.unique_integer([:positive])
 
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     defaults = %{
       id: Ecto.UUID.generate(),

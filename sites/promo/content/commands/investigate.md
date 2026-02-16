@@ -9,6 +9,8 @@ authority = "L3+"
 agent = "sig-osint-commander"
 status = "Production"
 usage = "high"
+keywords = ["OSINT investigation command", "multi-source intelligence gathering", "comprehensive entity investigation", "121 OSINT sources", "automated intelligence collection", "domain email IP investigation", "sig-osint-commander agent", "open source intelligence automation"]
+tags = ["intelligence", "osint", "investigation", "commands"]
 +++
 
 ## Overview

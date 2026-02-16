@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "nabla-infinity", "trinity-gate", "seadf", "otp", "beam", "telemetry", "mycelial-network", "genserver", "ets"]
 domain_normalized = "supreme"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
-word_count = 1650
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
+word_count = 1800
 quality_score = 92
+keywords = ["ecosystem evolution", "genetic algorithms", "fitness evaluation", "pattern propagation", "mycelial network", "quality optimization"]
+tags = ["prismatic", "agent", "evolution", "ecosystem", "genetic-algorithms"]
 +++
 
 ## Overview
@@ -112,6 +114,16 @@ The fitness evaluation function scores each specification across four dimensions
 ## Enforcement
 
 All ecosystem improvement operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every proposed improvement must pass [Trinity Gate](@/glossary/trinity-gate.md) validation across all four layers before deployment. Improvements that degrade any specification's fitness score are rejected -- the quality floor is monotonically non-decreasing. The NABLA [Signal Plurality](@/glossary/signal-plurality.md) axiom requires that fitness evaluations draw from at least two independent quality signals before classifying a specification as requiring improvement. Autonomous improvement deployments are atomic -- all related specification changes apply together or none apply, preventing partial updates that leave the ecosystem in an inconsistent state.
+
+## Command Interface
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `mix aiad.improve` | Run full ecosystem improvement cycle | L3 |
+| `mix aiad.improve --fitness` | Evaluate fitness scores for all specifications | L3 |
+| `mix aiad.improve --patterns` | Extract and display improvement patterns | L3 |
+| `mix aiad.improve --propagate` | Propagate patterns through mycelial network | L3 |
+| `mix aiad.improve --status` | Display current ecosystem fitness summary | L3 |
 
 ## Related Resources
 

@@ -10,6 +10,8 @@ has_api = true
 url = "https://search.censys.io"
 rate_limit = "250 req/5min (free), 500 req/5min (researcher), custom (enterprise)"
 capabilities = ["Host Search", "Certificate Search", "Service Discovery", "Subdomain Enumeration", "Risk Assessment", "Historical Data", "Cloud Asset Discovery"]
+keywords = ["Censys internet scanning", "certificate transparency search", "host discovery platform", "attack surface enumeration", "cloud asset discovery", "TLS certificate analysis", "internet-wide scanning", "ZMap research platform"]
+tags = ["osint", "censys", "scanning", "certificates"]
 +++
 
 ## Overview

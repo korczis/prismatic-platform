@@ -37,6 +37,39 @@ Node discovery can be manual (configuring node names directly), DNS-based (resol
 +------------------+                              +------------------+
 ```
 
+## Erlang Distribution Protocol
+
+The Erlang distribution protocol is the backbone of all inter-node communication. Understanding its mechanics is essential for building reliable clustered systems.
+
+When two BEAM nodes connect, they perform a handshake that includes cookie verification (a shared secret ensuring only authorized nodes can join the cluster), capability negotiation, and node name exchange. Once connected, a persistent TCP connection is maintained between the nodes for the lifetime of the cluster membership. This connection carries all messages, monitor signals, and link notifications between the two nodes.
+
+The protocol encodes Erlang terms in the External Term Format (ETF), a binary serialization format native to the BEAM. Because both the sender and receiver run the same virtual machine, no schema negotiation or format conversion is needed -- terms are serialized on one side and deserialized on the other with perfect fidelity. This includes complex data structures like maps, tuples, binaries, and even references to processes and ports.
+
+```elixir
+# Connecting nodes programmatically
+Node.connect(:"prismatic@fly-b.internal")
+
+# Verifying cluster membership
+Node.list()
+# => [:"prismatic@fly-b.internal", :"prismatic@fly-c.internal"]
+
+# Spawning a process on a remote node
+Node.spawn(:"prismatic@fly-b.internal", fn ->
+  IO.puts("Running on #{Node.self()}")
+end)
+
+# Making a GenServer call to a process on a remote node
+GenServer.call({AgentWorker, :"prismatic@fly-b.internal"}, :status)
+```
+
+| Protocol Feature | Description | Performance Impact |
+|-----------------|-------------|-------------------|
+| **Persistent TCP** | Single long-lived connection per node pair | Zero connection overhead per message |
+| **ETF Encoding** | Native binary term serialization | Microsecond serialization, no schema overhead |
+| **Cookie Auth** | Shared secret for cluster membership | One-time handshake cost |
+| **Net Ticktime** | Periodic heartbeat to detect node failure | Configurable detection latency (default 60s) |
+| **Large Message Fragmentation** | Automatic splitting of large terms | Prevents head-of-line blocking |
+
 ## Node Discovery with libcluster
 
 `libcluster` provides automatic node discovery and cluster formation:
@@ -125,6 +158,27 @@ defmodule DistributedAgentRegistry do
 end
 ```
 
+### Global Process Registration
+
+For singleton processes that must exist exactly once across the entire cluster, Erlang's `:global` module provides cluster-wide registration:
+
+```elixir
+defmodule ClusterCoordinator do
+  use GenServer
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: {:global, __MODULE__})
+  end
+
+  def get_coordinator do
+    case :global.whereis_name(__MODULE__) do
+      :undefined -> {:error, :not_running}
+      pid -> {:ok, pid}
+    end
+  end
+end
+```
+
 ## Network Partition Handling
 
 Network partitions (split-brain scenarios) are the primary challenge in distributed systems. The cluster must handle the case where nodes cannot communicate:
@@ -150,6 +204,52 @@ end
 def handle_info({:nodeup, node}, state) do
   Logger.info("Node reconnected", node: node)
   {:noreply, handle_heal(node, state)}
+end
+```
+
+### Partition Detection and Recovery
+
+Robust partition handling requires multiple layers of detection. The BEAM's net ticktime mechanism provides basic node-down detection, but application-level health checks add finer-grained awareness:
+
+```elixir
+defmodule ClusterHealthMonitor do
+  use GenServer
+
+  @check_interval :timer.seconds(10)
+
+  def init(_opts) do
+    :net_kernel.monitor_nodes(true, node_type: :visible)
+    schedule_health_check()
+    {:ok, %{nodes: MapSet.new(), partitioned: MapSet.new()}}
+  end
+
+  def handle_info({:nodeup, node, _info}, state) do
+    Logger.info("Node joined cluster", node: node)
+    new_state = %{state | nodes: MapSet.put(state.nodes, node)}
+    {:noreply, reconcile_after_heal(node, new_state)}
+  end
+
+  def handle_info({:nodedown, node, _info}, state) do
+    Logger.warning("Node left cluster", node: node)
+    new_state = %{state |
+      nodes: MapSet.delete(state.nodes, node),
+      partitioned: MapSet.put(state.partitioned, node)
+    }
+    {:noreply, new_state}
+  end
+
+  defp reconcile_after_heal(node, state) do
+    if MapSet.member?(state.partitioned, node) do
+      Logger.info("Reconciling state after partition heal", node: node)
+      %{state | partitioned: MapSet.delete(state.partitioned, node)}
+    else
+      state
+    end
+  end
+
+  defp schedule_health_check do
+    Process.send_after(self(), :health_check, @check_interval)
+  end
 end
 ```
 
@@ -197,6 +297,10 @@ The Prismatic Platform is designed for clustered deployment on [Fly.io](@/glossa
 **Design for Partition**: Assume network partitions will happen and design state management accordingly. Use CRDTs (Horde) for data that must be available during partitions, and PostgreSQL for data requiring strong consistency.
 
 **Minimize Cross-Node State**: Prefer stateless nodes with shared database backends over heavy cross-node state synchronization. PubSub broadcasts are cheap; distributed state coordination is expensive.
+
+**Tune Net Ticktime**: The default net ticktime of 60 seconds may be too slow for detecting node failures in latency-sensitive environments. Reduce it for faster detection, but ensure the value is high enough to tolerate temporary network jitter without false positives.
+
+**Use Fly.io Private Networking**: On Fly.io, use the `.internal` DNS addresses and IPv6 private networking for inter-node communication. This avoids exposing Erlang distribution ports to the public internet and reduces latency compared to public IP routing.
 
 ## Use Cases
 

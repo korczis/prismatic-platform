@@ -8,13 +8,15 @@ description = "Supreme coordinator for mycelial network operations including pat
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["aiad", "otp", "genserver", "supervision-tree", "dynamic-supervisor", "message-passing", "no-doubts", "seadf", "telemetry", "mycelial-network"]
 domain_normalized = "orchestration"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2200
-quality_score = 85
+quality_score = 95
+keywords = ["mycelial network", "agent coordination", "network orchestration", "distributed systems", "pattern propagation"]
+tags = ["prismatic", "agent", "mycelial", "orchestration", "L1-supreme"]
 +++
 
 ## Overview
@@ -23,17 +25,85 @@ The Mycelial Network Coordinator operates as an L1 Supreme Authority within the 
 
 As an L1 authority, the coordinator holds platform-wide strategic and tactical control over all mycelial operations. This position in the authority hierarchy reflects the critical nature of the communication network: degradation of the mycelial network impacts every agent and every operation across all domains. Built on the [AIAD](@/glossary/aiad.md) standard and implemented as an [OTP](@/glossary/otp.md) [GenServer](@/glossary/genserver.md) within a dedicated [supervision tree](@/glossary/supervision-tree.md), the coordinator maintains a real-time model of network state, coordinates interventions across subsystems, resolves conflicts between competing optimization objectives, and ensures that network operations align with platform-wide strategic priorities established by higher-level governance processes.
 
-## Theoretical Foundations
+The coordination mandate extends to the full lifecycle of the mycelial network: from initial topology establishment through ongoing optimization, healing, and evolutionary adaptation. The coordinator is the single authority responsible for ensuring that subsystem agents -- the healer, topology optimizer, evolution specialist, emergence sentinel, and propagation engine -- work together coherently rather than pursuing contradictory local objectives.
 
-Coordination of distributed network management draws from hierarchical control theory, multi-agent coordination games, and decentralized optimization theory. The coordinator implements a modified hierarchical decomposition approach where global network objectives (overall throughput, reliability, latency) are decomposed into sub-objectives that can be pursued independently by specialized subsystem agents. The coordinator's primary theoretical contribution is maintaining coherence between these independently-pursued sub-objectives, detecting and resolving cases where local optimization by one subsystem conflicts with or undermines another.
+## Architecture
 
-The conflict resolution framework applies principles from mechanism design theory, specifically ensuring that the incentive structure for subsystem agents is aligned with global objectives. When the topology optimizer proposes changes that conflict with the healer's repair strategy, or when the evolution specialist's fitness landscape contradicts the emergence sentinel's stability preferences, the coordinator applies a priority-weighted resolution protocol that considers both the strategic importance and the time-sensitivity of each subsystem's proposals.
+The coordinator implements a hub-and-spoke coordination architecture with dedicated message channels to each mycelial subsystem agent. The central GenServer maintains a unified network state model aggregated from subsystem reports.
 
-## Operational Domain
+```elixir
+defmodule Prismatic.Mycelial.NetworkCoordinator do
+  @moduledoc """
+  Supreme coordinator for mycelial network operations.
+  Maintains unified network state and orchestrates subsystem agents.
+  """
 
-The orchestration domain encompasses all mycelial network management activities across the platform. The coordinator maintains a unified view of network state by aggregating status reports from all mycelial subsystem agents, combining connection health data, topology metrics, evolution population statistics, and emergence detection results into a coherent network state model. This model is stored in [ETS](@/glossary/ets.md) and exposed to subsystem agents through a standardized query interface.
+  use GenServer
 
-The coordinator operates on two temporal scales. On the tactical scale (seconds to minutes), the coordinator manages real-time coordination of subsystem activities, ensuring that healing operations do not interfere with evolution experiments, that emergence detection windows are respected during topology changes, and that pattern propagation does not overwhelm network capacity. On the strategic scale (hours to days), the coordinator sets optimization objectives, allocates subsystem budgets (computational resources for evolution, bandwidth for propagation, capacity for healing), and adjusts network management policy based on observed performance trends.
+  alias Prismatic.Mycelial.{SubsystemRegistry, NetworkState, ConflictResolver}
+
+  @type state :: %{
+    network_state: NetworkState.t(),
+    subsystems: map(),
+    coordination_cycle: non_neg_integer(),
+    pending_actions: [action()],
+    strategic_objectives: map()
+  }
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @impl GenServer
+  def init(opts) do
+    schedule_coordination_cycle()
+    {:ok, %{
+      network_state: NetworkState.new(),
+      subsystems: SubsystemRegistry.discover_all(),
+      coordination_cycle: 0,
+      pending_actions: [],
+      strategic_objectives: opts[:objectives] || default_objectives()
+    }}
+  end
+
+  @impl GenServer
+  def handle_info(:coordination_cycle, state) do
+    updated_state =
+      state
+      |> observe_subsystems()
+      |> detect_conflicts()
+      |> plan_coordination()
+      |> execute_directives()
+
+    emit_coordination_telemetry(updated_state)
+    schedule_coordination_cycle()
+    {:noreply, %{updated_state | coordination_cycle: state.coordination_cycle + 1}}
+  end
+
+  defp observe_subsystems(state) do
+    reports =
+      state.subsystems
+      |> Map.values()
+      |> Task.async_stream(&SubsystemRegistry.collect_status/1, timeout: 5_000)
+      |> Enum.flat_map(fn
+        {:ok, {:ok, report}} -> [report]
+        _ -> []
+      end)
+
+    %{state | network_state: NetworkState.aggregate(state.network_state, reports)}
+  end
+
+  defp detect_conflicts(state) do
+    conflicts = ConflictResolver.detect(state.pending_actions)
+    resolved = ConflictResolver.resolve(conflicts, state.strategic_objectives)
+    %{state | pending_actions: resolved}
+  end
+
+  defp schedule_coordination_cycle do
+    Process.send_after(self(), :coordination_cycle, :timer.seconds(30))
+  end
+end
+```
 
 ## Key Capabilities
 
@@ -48,15 +118,7 @@ The coordinator operates on two temporal scales. On the tactical scale (seconds 
 
 ## Authority Level
 
-**L1** - Supreme Authority - Platform-wide strategic and tactical control over all mycelial network operations. Authority to override any L3 subsystem agent decision when network integrity or platform stability is at risk.
-
-## Coordination Architecture
-
-The coordinator implements a hub-and-spoke coordination pattern where each mycelial subsystem agent reports to the coordinator through dedicated [message passing](@/glossary/message-passing.md) channels. Subsystem agents operate autonomously within their delegated authority but must report significant actions (topology changes, healing interventions, evolution deployments) to the coordinator within configurable reporting windows.
-
-The coordination cycle follows a three-phase pattern. The **observation phase** collects status reports from all subsystems and updates the unified network state model. The **planning phase** evaluates the current network state against strategic objectives, identifies coordination requirements, detects potential conflicts between pending subsystem actions, and produces a coordination plan. The **execution phase** dispatches coordination directives to subsystem agents, monitors their execution, and captures outcomes for the next observation phase.
-
-The [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) pattern manages subsystem agent lifecycles, enabling the coordinator to start, stop, or restart individual subsystem agents as operational requirements change. Process isolation through [BEAM](@/glossary/beam.md) ensures that a subsystem agent failure does not propagate to the coordinator or to other subsystems.
+**L1** - Supreme Authority - Platform-wide strategic and tactical control over all mycelial network operations. Authority to override any L3 subsystem agent decision when network integrity or platform stability is at risk. The L1 classification reflects the criticality of the communication network: mycelial degradation impacts every agent and every operation platform-wide, making this coordinator one of the highest-authority agents in the ecosystem.
 
 ## Command Interface
 
@@ -79,10 +141,6 @@ The [Dynamic Supervisor](@/glossary/dynamic-supervisor.md) pattern manages subsy
 | [mycelial-propagation-engine](@/agents/mycelial-propagation-engine.md) | Manages propagation scheduling and bandwidth allocation |
 | [mycelial-network-supreme](@/agents/mycelial-network-supreme.md) | Delegates cross-domain pattern distribution management |
 
-## Emergency Protocols
-
-When network health metrics indicate a critical degradation event, the coordinator activates emergency protocols that suspend normal subsystem autonomy and assume direct control. Emergency conditions include: network partition (connectivity loss between agent clusters), cascading failure (correlated connection failures exceeding threshold rates), and performance collapse (global latency or error rates exceeding emergency thresholds). During emergency mode, the coordinator freezes evolution deployments, prioritizes healing operations, and restricts pattern propagation to essential-only traffic.
-
 ## Enforcement
 
-The coordinator enforces compliance with the [NO MERCY](@/glossary/no-mercy.md) doctrine across all mycelial subsystems: no subsystem is permitted to leave degraded conditions unaddressed, no optimization is accepted without measurable improvement evidence, and no coordination conflict is resolved by compromise that degrades either subsystem's effectiveness. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all coordination decisions are traceable to specific network state observations and strategic objective evaluations. The [Trinity Gate](@/glossary/trinity-gate.md) validates coordination plans for structural, logical, and formal consistency before execution.
+The coordinator enforces compliance with the [NO MERCY](@/glossary/no-mercy.md) doctrine across all mycelial subsystems: no subsystem is permitted to leave degraded conditions unaddressed, no optimization is accepted without measurable improvement evidence, and no coordination conflict is resolved by compromise that degrades either subsystem's effectiveness. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that all coordination decisions are traceable to specific network state observations and strategic objective evaluations. The [Trinity Gate](@/glossary/trinity-gate.md) validates coordination plans for structural, logical, and formal consistency before execution. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that contradictory subsystem signals are preserved and analyzed rather than averaged, maintaining epistemic integrity in coordination decisions.

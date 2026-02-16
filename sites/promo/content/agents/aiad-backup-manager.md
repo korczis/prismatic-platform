@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad", "telemetry"]
 domain_normalized = "infrastructure"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
-word_count = 1650
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
+word_count = 1800
 quality_score = 92
+keywords = ["backup management", "disaster recovery", "versioned specifications", "semantic diffing", "point-in-time restoration", "AIAD ecosystem"]
+tags = ["prismatic", "agent", "infrastructure", "backup", "disaster-recovery"]
 +++
 
 ## Overview
@@ -119,6 +121,16 @@ The authority scope includes read access to all `.aiad/` specification files for
 ## Enforcement
 
 All backup operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment may proceed without a verified backup of the current state. Backup integrity checks run on a continuous schedule (every 4 hours) and any checksum mismatch triggers immediate investigation. Backup retention policies are enforced without exception -- 90-day minimum retention for standard backups, 180-day for pre-deployment snapshots. Backup storage capacity is monitored with proactive alerting at 80% utilization, well before space exhaustion can compromise recovery capability. Every backup and restoration operation is recorded in the immutable [audit trail](@/glossary/audit-trail.md) with complete provenance metadata.
+
+## Command Interface
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `mix aiad.backup create` | Create backup of specified scope (spec, ecosystem, full) | L4 |
+| `mix aiad.backup restore` | Restore from backup ID with dependency resolution | L4 |
+| `mix aiad.backup verify` | Verify integrity of backup archive via checksums | L4 |
+| `mix aiad.backup list` | List available backup snapshots with metadata | L4 |
+| `mix aiad.backup status` | Display backup health status and storage utilization | L4 |
 
 ## Related Resources
 

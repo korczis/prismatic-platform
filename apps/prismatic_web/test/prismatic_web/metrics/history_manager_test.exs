@@ -715,7 +715,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       buffer_size = 1_000
       overflow = 10
       total = buffer_size + overflow
-      base_time = DateTime.utc_now() |> DateTime.truncate(:second)
+      base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
       Enum.each(0..(total - 1), fn i ->
         ts = DateTime.add(base_time, -(total - i), :second)
@@ -735,6 +735,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       # After eviction, count should be at most buffer_size + 1
       post_count = :ets.select_count(ets_table, [{pattern, [], [true]}])
+
       assert post_count <= buffer_size + 1,
              "Expected <= #{buffer_size + 1} entries after eviction, got #{post_count}"
 
@@ -751,7 +752,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
       buffer_size = 1_000
       overflow = 5
       total = buffer_size + overflow
-      base_time = DateTime.utc_now() |> DateTime.truncate(:second)
+      base_time = DateTime.truncate(DateTime.utc_now(), :second)
 
       # Insert entries: oldest (value 0.0) to newest (value total-1)
       Enum.each(0..(total - 1), fn i ->
@@ -766,7 +767,7 @@ defmodule PrismaticWeb.Metrics.HistoryManagerTest do
 
       # The oldest entries (values 0.0 through ~4.0) should have been evicted
       {:ok, all_history} = HistoryManager.get_recent_history(metric_name, limit: buffer_size + 1)
-      values = Enum.map(all_history, & &1.value) |> MapSet.new()
+      values = MapSet.new(all_history, & &1.value)
 
       # Newest entries should survive
       assert MapSet.member?(values, 9999.0), "Newest entry (trigger) should survive eviction"

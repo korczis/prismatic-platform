@@ -465,7 +465,7 @@ defmodule PrismaticWeb.Api.HawkeyeBackendTest do
           "org" => "Google LLC"
         },
         confidence_score: 0.95,
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second)
       }
 
       {:ok, persisted} = Repo.insert(enrichment)

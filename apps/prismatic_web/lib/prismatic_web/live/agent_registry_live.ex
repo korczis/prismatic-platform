@@ -38,7 +38,12 @@ defmodule PrismaticWeb.AgentRegistryLive do
     performance_data =
       if connected?(socket),
         do: load_performance_data(agents),
-        else: %{orchestrator: %{}, health: %{}, agents: [], summary: %{total_tasks: 0, success_rate: 0.0, avg_execution_time: 0, active_agents: 0}}
+        else: %{
+          orchestrator: %{},
+          health: %{},
+          agents: [],
+          summary: %{total_tasks: 0, success_rate: 0.0, avg_execution_time: 0, active_agents: 0}
+        }
 
     health_data =
       if connected?(socket),
@@ -1352,8 +1357,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class("PENDING_CREATION"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
@@ -1903,8 +1907,7 @@ defmodule PrismaticWeb.AgentRegistryLive do
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
                         do: "z-10 bg-blue-50 bg-blue-500/10 border-blue-500 text-blue-600 text-blue-300",
-                        else:
-                          "bg-white/[0.03] border-white/10 text-gray-400 hover:bg-white/5"
+                        else: "bg-white/[0.03] border-white/10 text-gray-400 hover:bg-white/5"
                       )
                     ]}
                     {if page_num == @page, do: [{"data-current-page", page_num}], else: []}
@@ -1960,14 +1963,11 @@ defmodule PrismaticWeb.AgentRegistryLive do
 
   defp get_agent_avatar_class("INTELLIGENCE_COMMANDER"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp get_agent_avatar_class("COORDINATOR"),
-    do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp get_agent_avatar_class("COORDINATOR"), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp get_agent_avatar_class("TACTICAL_SQUAD"),
-    do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp get_agent_avatar_class("TACTICAL_SQUAD"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
-  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"),
-    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp get_agent_avatar_class("OSINT_SOURCE_AGENT"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
   defp get_agent_avatar_class(_), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 

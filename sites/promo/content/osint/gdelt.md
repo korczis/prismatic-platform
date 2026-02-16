@@ -14,11 +14,13 @@ capabilities = ["Global Event Monitoring", "Media Analysis", "Sentiment Analysis
 
 ## Overview
 
-The GDELT Project (Global Database of Events, Language, and Tone) is the largest, most comprehensive, and highest-resolution open dataset of global human society ever created. Updated every 15 minutes, GDELT monitors broadcast, print, and web news from virtually every country in over 100 languages, translating and processing each article to identify events, entities, themes, emotions, and relationships.
+The GDELT Project (Global Database of Events, Language, and Tone) is the largest, most comprehensive, and highest-resolution open dataset of global human society ever created. Updated every 15 minutes, GDELT monitors broadcast, print, and web news from virtually every country in over 100 languages, translating and processing each article to identify events, entities, themes, emotions, and relationships. The project is supported by Google Jigsaw and hosted on Google Cloud Platform, leveraging BigQuery for analytical access to the full dataset.
 
-GDELT maintains three primary datasets: the **Event Database** (structured records of who-did-what-to-whom events), the **Global [Knowledge Graph](@/glossary/knowledge-graph.md)** (people, organizations, locations, themes, emotions, and their interconnections), and the **Global Entity Graph** (entity-level analysis of news content). Together, these datasets represent over a quarter-billion event records and billions of entity and theme references.
+GDELT maintains three primary datasets: the **Event Database** (structured records of who-did-what-to-whom events coded using the CAMEO taxonomy), the **Global [Knowledge Graph](@/glossary/knowledge-graph.md)** (people, organizations, locations, themes, emotions, and their interconnections), and the **Global Entity Graph** (entity-level analysis of news content with sentiment and context). Together, these datasets represent over a quarter-billion event records and billions of entity and theme references spanning decades of global media coverage.
 
 For [OSINT](@/glossary/osint.md) practitioners, GDELT provides unmatched media intelligence at a global scale. It enables [real-time monitoring](@/capabilities/real-time-monitoring.md) of geopolitical events, tracking of entities across news coverage, sentiment analysis around organizations and individuals, and early warning of emerging crises. The platform's 15-minute update cycle means analysts can detect breaking events nearly as quickly as newsrooms. When combined with targeted source intelligence from [NewsAPI](@/osint/newsapi.md) and social media monitoring via [Social Searcher](@/osint/social-searcher.md), GDELT provides the broadest possible media intelligence coverage.
+
+The scale of GDELT is difficult to overstate: it processes hundreds of thousands of articles daily across virtually all countries, in all major languages, from news outlets ranging from global wire services to local newspapers. This breadth makes it uniquely suited for detecting weak signals that might appear only in regional media before escalating to international attention.
 
 ## Data Coverage
 
@@ -32,6 +34,27 @@ For [OSINT](@/glossary/osint.md) practitioners, GDELT provides unmatched media i
 | **Source URLs** | Original article URLs for each processed story |
 | **Languages** | 100+ languages with machine translation |
 | **Imagery** | Satellite, news photos analyzed via Google Cloud Vision |
+| **Counts** | Aggregate mention counts for entities and themes |
+| **Relationships** | Entity co-occurrence and relationship extraction |
+
+### CAMEO Event Coding System
+
+GDELT encodes events using the Conflict and Mediation Event Observations (CAMEO) taxonomy, which classifies actions into a hierarchical coding system:
+
+| CAMEO Root Code | Category | Examples |
+|----------------|----------|---------|
+| **01** | Make Public Statement | Press conferences, official statements |
+| **02** | Appeal | Requests for cooperation, mediation |
+| **03** | Express Intent to Cooperate | Trade agreements, diplomatic overtures |
+| **04** | Consult | Meetings, negotiations, summits |
+| **05** | Engage in Diplomatic Cooperation | Treaties, alliances, joint operations |
+| **06** | Engage in Material Cooperation | Aid, loans, humanitarian assistance |
+| **10** | Demand | Ultimatums, conditions, requirements |
+| **14** | Protest | Demonstrations, strikes, boycotts |
+| **17** | Coerce | Sanctions, embargoes, blockades |
+| **18** | Assault | Armed attacks, bombings, occupations |
+| **19** | Fight | Armed conflicts, military engagement |
+| **20** | Engage in Mass Violence | Mass killings, ethnic cleansing |
 
 ### GDELT Processing Pipeline
 
@@ -50,6 +73,18 @@ GDELT Event Database + Global Knowledge Graph + Entity Graph
     v
 BigQuery / REST API --> Prismatic OSINT Pipeline
 ```
+
+### Tone Scoring Model
+
+GDELT's tone score measures the overall sentiment of an article on a scale from -100 (extremely negative) to +100 (extremely positive):
+
+| Tone Range | Interpretation | Typical Content |
+|-----------|----------------|----------------|
+| **+10 to +100** | Positive | Business growth, cooperation, achievements |
+| **+1 to +9** | Slightly positive | Neutral-positive reporting |
+| **0** | Neutral | Factual reporting without sentiment |
+| **-1 to -9** | Slightly negative | Cautionary, concern-oriented |
+| **-10 to -100** | Negative | Conflict, crisis, disaster, criticism |
 
 ## Integration with Prismatic
 
@@ -111,9 +146,17 @@ GDELT provides global media intelligence for the Prismatic platform's geopolitic
   ORDER BY SQLDATE DESC
   LIMIT 100
 """)
+
+# Volume timeline for entity media coverage
+{:ok, volume} = Gdelt.volume_timeline("Example Corp",
+  resolution: :week,
+  start_date: ~D[2025-01-01]
+)
 ```
 
 ### Geopolitical Risk Monitor
+
+The geopolitical risk monitor combines GDELT media intelligence with targeted news sources and social media signals for comprehensive entity risk assessment:
 
 ```elixir
 defmodule PrismaticIntelligence.GeoRisk.MediaMonitor do
@@ -140,6 +183,8 @@ defmodule PrismaticIntelligence.GeoRisk.MediaMonitor do
       news_coverage: extract_count(news),
       social_sentiment: extract_sentiment(social),
       risk_signals: identify_media_risk_signals(articles, tone, news),
+      country_exposure: extract_country_distribution(articles),
+      theme_distribution: extract_themes(articles),
       monitored_at: DateTime.utc_now()
     }}
   end
@@ -149,7 +194,51 @@ defmodule PrismaticIntelligence.GeoRisk.MediaMonitor do
     signals = if negative_tone_spike?(tone), do: [:negative_tone_spike | signals], else: signals
     signals = if coverage_volume_spike?(articles), do: [:coverage_spike | signals], else: signals
     signals = if sanctions_themes?(articles), do: [:sanctions_mentioned | signals], else: signals
+    signals = if conflict_themes?(articles), do: [:conflict_context | signals], else: signals
+    signals = if legal_themes?(articles), do: [:legal_proceedings | signals], else: signals
     signals
+  end
+end
+```
+
+### Adverse Media Screening
+
+For compliance-driven adverse media screening, GDELT provides the broadest global coverage of any single source:
+
+```elixir
+defmodule PrismaticCompliance.Screening.AdverseMediaScreener do
+  @moduledoc """
+  Screens entities for adverse media coverage using GDELT
+  global news analysis for KYC/AML compliance workflows.
+  """
+
+  @adverse_themes [
+    "TAX_FNCACT_SANCTIONS", "CRISISLEX_CRISISLEXREC",
+    "TAX_FNCACT_FRAUD", "KILL", "TAX_FNCACT_BRIBERY",
+    "TAX_FNCACT_MONEY_LAUNDERING", "TERROR"
+  ]
+
+  def screen_entity(entity_name) do
+    with {:ok, articles} <- Gdelt.search_articles(entity_name,
+           mode: :article_list, max_records: 200),
+         adverse <- filter_adverse_articles(articles) do
+      {:ok, %{
+        entity: entity_name,
+        total_coverage: length(articles.articles),
+        adverse_articles: length(adverse),
+        adverse_themes: extract_adverse_themes(adverse),
+        adverse_countries: extract_countries(adverse),
+        risk_level: classify_adverse_risk(adverse),
+        screening_date: DateTime.utc_now()
+      }}
+    end
+  end
+
+  defp filter_adverse_articles(articles) do
+    Enum.filter(articles.articles, fn article ->
+      Enum.any?(@adverse_themes, &(&1 in (article.themes || []))) or
+      article.tone < -5.0
+    end)
   end
 end
 ```
@@ -164,27 +253,54 @@ end
 | **Raw Files** | Free download | CSV/JSON master files every 15 min |
 
 ### Data Access Methods
-- **GDELT DOC 2.0 API**: [REST API](@/glossary/rest-api.md) for article and event search
-- **Google BigQuery**: Full SQL access to all GDELT tables
-- **Raw Data Files**: Updated every 15 minutes as downloadable CSVs
-- **GDELT Analysis Service**: Pre-built visualizations and dashboards
+
+| Method | Description | Best For |
+|--------|-------------|----------|
+| **GDELT DOC 2.0 API** | [REST API](@/glossary/rest-api.md) for article and event search | Quick searches, integration |
+| **Google BigQuery** | Full SQL access to all GDELT tables | Complex analysis, aggregation |
+| **Raw Data Files** | Updated every 15 minutes as downloadable CSVs | Offline analysis, data lake |
+| **GDELT Analysis Service** | Pre-built visualizations and dashboards | Quick visualization |
+
+### BigQuery Tables
+
+| Table | Description | Update Frequency |
+|-------|-------------|-----------------|
+| `gdeltv2.events` | CAMEO-coded event records | Every 15 minutes |
+| `gdeltv2.gkg` | Global Knowledge Graph records | Every 15 minutes |
+| `gdeltv2.gkg_partitioned` | Partitioned GKG for efficient queries | Every 15 minutes |
+| `gdeltv2.eventmentions` | Event mention details with source context | Every 15 minutes |
 
 ## Use Cases
 
 ### Geopolitical Risk Assessment
-- Monitor political instability signals in target countries
+- Monitor political instability signals in target countries using CAMEO event codes
 - Track sanctions-related media coverage for compliance intelligence
 - Early warning system for crises affecting business operations
+- Country risk scoring based on conflict event density and sentiment trends
 
 ### Entity Monitoring
-- Track global media coverage of investigation targets
-- Detect sentiment shifts around companies and individuals
+- Track global media coverage of investigation targets across 100+ languages
+- Detect sentiment shifts around companies and individuals before they become trends
 - Monitor for negative coverage that may indicate emerging risks
+- Build media exposure timelines for due diligence reports
 
 ### Due Diligence Enhancement
-- Assess media reputation of companies during M&A review
-- Identify adverse media coverage for KYC/AML compliance
+- Assess media reputation of companies during M&A review with adverse media screening
+- Identify adverse media coverage for KYC/AML compliance requirements
 - Cross-reference with [ARES](@/osint/ares.md) entity data for Czech companies
+- Verify claims against global media record for consistency
+
+### Supply Chain Intelligence
+- Monitor media coverage of key suppliers across all operating geographies
+- Detect regional instability that may disrupt supply chains
+- Track regulatory changes and compliance events in supplier jurisdictions
+- Feed media risk signals into [NIS2](@/glossary/nis2.md) supply chain assessments
+
+### Market Intelligence
+- Track industry trends through theme and entity co-occurrence analysis
+- Monitor competitor media footprint and sentiment trajectory
+- Identify emerging markets through geographic event density analysis
+- Correlate media sentiment with market movements for financial intelligence
 
 ## Related Sources
 
@@ -193,6 +309,7 @@ end
 - [EU Sanctions](@/osint/eu-sanctions.md) - European sanctions for correlation with media signals
 - [OFAC](@/osint/ofac.md) - US sanctions for correlation with media intelligence
 - [Crunchbase](@/osint/crunchbase.md) - Company intelligence to enrich media findings
+- [UN Sanctions](@/osint/un-sanctions.md) - Global sanctions for adverse media correlation
 
 ## Related Platform Components
 

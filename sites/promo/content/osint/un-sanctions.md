@@ -174,6 +174,30 @@ end
 - [Justice.cz](@/osint/justice-cz.md) - Czech Commercial Register for UBO verification
 - [Chainalysis](@/osint/chainalysis.md) - Cryptocurrency sanctions screening
 
+## Fuzzy Name Matching
+
+Sanctions screening requires sophisticated name matching algorithms because designated individuals and entities use aliases, transliterations, and name variations. The Prismatic screening pipeline implements multiple matching strategies:
+
+| Algorithm | Description | Use Case |
+|-----------|-------------|----------|
+| **Exact Match** | Character-for-character comparison | Primary screening |
+| **Levenshtein Distance** | Edit distance between strings | Typo tolerance |
+| **Jaro-Winkler** | Weighted prefix similarity | Name transposition handling |
+| **Soundex/Metaphone** | Phonetic similarity | Cross-language transliteration |
+| **Token Set Ratio** | Unordered word matching | Name reordering tolerance |
+| **Alias Expansion** | Search across all known aliases | Multi-identity matching |
+
+The combination of these algorithms with configurable confidence thresholds ensures that legitimate matches are not missed while minimizing false positives that would overwhelm compliance teams.
+
+### Screening Decision Framework
+
+| Match Confidence | Decision | Action Required |
+|-----------------|----------|----------------|
+| **95-100%** | Confirmed Match | Block transaction, file SAR |
+| **80-94%** | Probable Match | Manual review within 24 hours |
+| **60-79%** | Possible Match | Enhanced due diligence |
+| **Below 60%** | Unlikely Match | Document and clear |
+
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer

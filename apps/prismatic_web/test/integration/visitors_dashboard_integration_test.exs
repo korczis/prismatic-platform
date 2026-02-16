@@ -7,7 +7,6 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
-  import Phoenix.LiveViewTest
 
   import ExUnit.CaptureLog
   import Phoenix.LiveViewTest
@@ -717,14 +716,15 @@ defmodule PrismaticWeb.Integration.VisitorsDashboardIntegrationTest do
   # Helper Functions
 
   defp create_test_customer do
-    {:ok, %{
-      id: System.unique_integer([:positive]),
-      name: "Test Customer",
-      domain: "test.com",
-      settings: %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
-    }}
+    {:ok,
+     %{
+       id: System.unique_integer([:positive]),
+       name: "Test Customer",
+       domain: "test.com",
+       settings: %{},
+       created_at: DateTime.truncate(DateTime.utc_now(), :second),
+       updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+     }}
   end
 
   defp create_test_visitors(customer, count) do

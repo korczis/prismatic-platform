@@ -157,6 +157,24 @@ defmodule PrismaticWeb.DD.CasesLiveTest do
       assert html =~ "fintech"
       assert html =~ "czech"
     end
+
+    test "renders entities and graph data", %{conn: conn} do
+      {:ok, case_data} = PrismaticDd.create_case("Graph Test Case")
+      {:ok, person} = PrismaticDd.create_person("Test Person")
+      {:ok, company} = PrismaticDd.create_company("Test Company")
+
+      PrismaticDd.add_entity_to_case(case_data.id, person.id)
+      PrismaticDd.add_entity_to_case(case_data.id, company.id)
+      PrismaticDd.create_relationship(person.id, company.id, :director_of)
+
+      {:ok, _view, html} = live(conn, ~p"/dd/cases/#{case_data.id}")
+
+      assert html =~ "Test Person"
+      assert html =~ "Test Company"
+      # Check for graph hook and data
+      assert html =~ "phx-hook=\"DDEntityGraph\""
+      assert html =~ "director_of"
+    end
   end
 
   describe "integration with pre-created test case" do

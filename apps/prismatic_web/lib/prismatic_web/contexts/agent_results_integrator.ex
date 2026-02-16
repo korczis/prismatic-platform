@@ -109,7 +109,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
   @spec generate_results(map(), String.t(), DateTime.t(), pos_integer()) ::
           {:ok, execution_result()}
   def generate_results(exec_context, execution_id, started_at, results_count) do
-    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
     agent_id = exec_context[:agent_id] || "unknown"
@@ -152,7 +152,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
   """
   @spec generate_failure(map(), String.t(), DateTime.t(), String.t()) :: {:ok, execution_result()}
   def generate_failure(exec_context, execution_id, started_at, error_message) do
-    completed_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    completed_at = DateTime.truncate(DateTime.utc_now(), :second)
     duration_ms = DateTime.diff(completed_at, started_at, :millisecond)
 
     result = %{
@@ -221,8 +221,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
   defp generate_findings(agent_category, target_name, agent_id, results_count) do
     templates = Map.get(@category_finding_templates, agent_category, default_templates())
 
-    1..results_count
-    |> Enum.map(fn index ->
+    Enum.map(1..results_count, fn index ->
       template = Enum.at(templates, rem(index - 1, length(templates)))
       generate_finding(template, target_name, agent_id, index, results_count)
     end)
@@ -260,7 +259,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
 
     category_text = Finding.category_label(template.category)
 
-    "#{severity_text} during #{template.title_prefix |> String.downcase()} " <>
+    "#{severity_text} during #{String.downcase(template.title_prefix)} " <>
       "for #{target_name}. Category: #{category_text}. " <>
       "This finding requires #{risk_action_text(risk_level)}."
   end
@@ -301,9 +300,7 @@ defmodule PrismaticWeb.Contexts.AgentResultsIntegrator do
   # ============================================================================
 
   defp serialize_metadata(metadata) when is_map(metadata) do
-    metadata
-    |> Enum.map(fn {k, v} -> {to_string(k), serialize_meta_value(v)} end)
-    |> Map.new()
+    Map.new(metadata, fn {k, v} -> {to_string(k), serialize_meta_value(v)} end)
   end
 
   defp serialize_meta_value(v) when is_atom(v), do: to_string(v)

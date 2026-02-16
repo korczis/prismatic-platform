@@ -55,7 +55,7 @@ defmodule PrismaticWeb.MCPUIIntegrationTest do
         defmodule MockExec do
           @moduledoc false
           def execute("society.create", _params), do: {:error, "MCP service unavailable"}
-          def execute(tool, params), do: apply(Prismatic.MCP.Exec, :execute, [tool, params])
+          def execute(tool, params), do: apply(Exec, :execute, [tool, params])
         end
 
         {:ok, view, _html} = live(conn, ~p"/societies")

@@ -141,6 +141,35 @@ defmodule PrismaticWeb.Schema do
 end
 ```
 
+## Query Resolution and Dataloader
+
+The Dataloader integration is central to the platform's GraphQL performance strategy. Without Dataloader, a query fetching 100 agents with their domains would execute 101 database queries (one for the agent list, one for each agent's domain). With Dataloader, it executes exactly 2 queries: one for agents and one batch query for all referenced domains. This N+1 prevention operates transparently -- resolvers declare their data sources, and Dataloader batches all pending loads at the end of each resolution cycle.
+
+The resolver pattern used across the platform separates authorization from data fetching, ensuring that access control is enforced consistently regardless of which fields a client requests:
+
+```elixir
+defmodule PrismaticWeb.Schema.SecurityResolvers do
+  alias PrismaticPerimeter.SecurityRating
+
+  def get_rating(_parent, %{domain: domain}, %{context: %{current_user: user}}) do
+    with :ok <- authorize(user, :view_ratings, domain),
+         {:ok, rating} <- SecurityRating.get_current(domain) do
+      {:ok, rating}
+    end
+  end
+
+  def rating_breakdown(rating, _args, _resolution) do
+    {:ok, SecurityRating.calculate_breakdown(rating)}
+  end
+
+  defp authorize(user, permission, resource) do
+    if PrismaticAuth.authorized?(user, permission, resource),
+      do: :ok,
+      else: {:error, "Not authorized to access #{resource}"}
+  end
+end
+```
+
 ## Performance Characteristics
 
 GraphQL performance in the Prismatic Platform is optimized through Dataloader batching, query complexity limits, and caching.
@@ -155,7 +184,7 @@ GraphQL performance in the Prismatic Platform is optimized through Dataloader ba
 | Query depth limit | 10 levels | Enforced | Prevents abusive deeply-nested queries |
 | Query complexity limit | 1000 points | Enforced | Cost-based query analysis |
 
-The Dataloader integration eliminates N+1 query problems by batching all database calls within a single GraphQL resolution cycle. Without Dataloader, a query fetching 100 agents with their domains would execute 101 database queries; with Dataloader, it executes 2.
+Query complexity analysis assigns costs to individual fields, preventing clients from constructing resource-intensive queries that could degrade platform performance. Fields that trigger expensive computations, such as on-demand security score calculations, carry higher complexity costs than simple data retrieval fields.
 
 ## Configuration
 
@@ -188,6 +217,38 @@ config :prismatic_web, :graphql,
   subscription_ttl: :timer.hours(1)
 ```
 
+## Error Handling and Partial Responses
+
+GraphQL's error handling model provides significant advantages for the platform's security-sensitive operations. Unlike REST, where a partially failed request returns either success or failure, GraphQL can return partial data alongside granular error information for specific fields. This means a dashboard query that successfully retrieves agent data but fails to resolve a compliance score returns the available data with a structured error for the missing field, rather than failing entirely.
+
+This resilience is particularly valuable for the Prismatic Platform's composite dashboard views, where data is aggregated from multiple domain services that may have different availability characteristics. The type system also enables precise authorization at the field level -- certain sensitive fields like vulnerability details can require elevated permissions while the rest of the query resolves normally.
+
+The platform implements custom error middleware that transforms internal Elixir error tuples into structured GraphQL errors with standardized codes and human-readable messages:
+
+```elixir
+defmodule PrismaticWeb.Schema.ErrorMiddleware do
+  @behaviour Absinthe.Middleware
+
+  def call(resolution, _config) do
+    %{resolution | errors: Enum.flat_map(resolution.errors, &handle_error/1)}
+  end
+
+  defp handle_error(%Ecto.Changeset{} = changeset) do
+    changeset
+    |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
+      Enum.reduce(opts, msg, fn {key, value}, acc ->
+        String.replace(acc, "%{#{key}}", to_string(value))
+      end)
+    end)
+    |> Enum.map(fn {field, messages} ->
+      %{message: "#{field}: #{Enum.join(messages, ", ")}", extensions: %{code: "VALIDATION_ERROR"}}
+    end)
+  end
+
+  defp handle_error(error), do: [error]
+end
+```
+
 ## Best Practices
 
 - **Use Dataloader** for all resolver data fetching to prevent N+1 query problems -- Absinthe's Dataloader batches database calls automatically
@@ -211,9 +272,7 @@ config :prismatic_web, :graphql,
 | Caching | Complex (POST) | Simple (HTTP cache) | N/A | N/A |
 | Platform Role | Flexible client API | Auto-introspecting gateway | Not used | Not used |
 
-The Prismatic Platform uses both GraphQL (for flexible client queries) and REST via [OpenAPI](@/technologies/openapi.md) (for the auto-introspecting API gateway), choosing the appropriate protocol for each use case.
-
-GraphQL's error handling model also provides significant advantages for the platform's security-sensitive operations. Unlike REST, where a partially failed request returns either success or failure, GraphQL can return partial data alongside granular error information for specific fields. This means a dashboard query that successfully retrieves agent data but fails to resolve a compliance score returns the available data with a structured error for the missing field, rather than failing entirely. This resilience is particularly valuable for the Prismatic Platform's composite dashboard views, where data is aggregated from multiple domain services that may have different availability characteristics. The type system also enables precise authorization at the field level -- certain sensitive fields like vulnerability details can require elevated permissions while the rest of the query resolves normally.
+The Prismatic Platform uses both GraphQL (for flexible client queries) and REST via [OpenAPI](@/technologies/openapi.md) (for the auto-introspecting API gateway), choosing the appropriate protocol for each use case. GraphQL excels when clients have varying data requirements and when real-time subscriptions are needed, while the REST API gateway provides a simpler integration point for external automation tools that benefit from standard HTTP caching and straightforward URL-based resource identification.
 
 ## Related Technologies
 

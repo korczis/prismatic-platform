@@ -99,7 +99,9 @@ defmodule Mix.Tasks.Performance.Check do
       IO.puts("\n#{length(violations)} route(s) exceed budget:")
 
       Enum.each(violations, fn r ->
-        IO.puts("  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)")
+        IO.puts(
+          "  VIOLATION: #{r.path} - #{Float.round(r.server_render_ms, 1)}ms (budget: #{r.budget_ms}ms)"
+        )
       end)
 
       Mix.raise("Page load performance check failed. #{length(violations)} violation(s).")

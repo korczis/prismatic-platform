@@ -430,8 +430,7 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
         "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
         if(@selected == @tab,
           do: "border-purple-500 text-purple-400",
-          else:
-            "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
     >
@@ -765,16 +764,13 @@ defmodule PrismaticWeb.Hawkeye.SessionReplayLive do
 
   defp intent_score_color(score) when score >= 0.7, do: "bg-red-500/10/30 text-red-300"
 
-  defp intent_score_color(score) when score >= 0.4,
-    do: "bg-orange-500/10/30 text-orange-300"
+  defp intent_score_color(score) when score >= 0.4, do: "bg-orange-500/10/30 text-orange-300"
 
   defp intent_score_color(_), do: "bg-white/5 text-gray-300"
 
-  defp engagement_score_color(score) when score >= 0.7,
-    do: "bg-green-500/10/30 text-green-300"
+  defp engagement_score_color(score) when score >= 0.7, do: "bg-green-500/10/30 text-green-300"
 
-  defp engagement_score_color(score) when score >= 0.4,
-    do: "bg-blue-500/10/30 text-blue-300"
+  defp engagement_score_color(score) when score >= 0.4, do: "bg-blue-500/10/30 text-blue-300"
 
   defp engagement_score_color(_), do: "bg-white/5 text-gray-300"
 

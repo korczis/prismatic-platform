@@ -520,8 +520,7 @@ defmodule PrismaticWeb.Components.OpsComponents do
   defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
   defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
-  defp taxonomy_badge_classes(:psychological),
-    do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
+  defp taxonomy_badge_classes(:psychological), do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
 
   defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
   defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
@@ -533,12 +532,10 @@ defmodule PrismaticWeb.Components.OpsComponents do
     do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/10/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes(:confidential),
-    do:
-      "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
+    do: "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes(:secret),
-    do:
-      "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
+    do: "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes(:top_secret),
     do: "bg-red-50 text-red-700 border-red-200 bg-red-500/10/20 text-red-300 border-red-500/20"

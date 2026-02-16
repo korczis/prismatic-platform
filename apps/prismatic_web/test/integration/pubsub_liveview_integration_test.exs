@@ -569,14 +569,15 @@ defmodule PrismaticWeb.Integration.PubSubLiveViewIntegrationTest do
   # Helper Functions
 
   defp create_test_customer(name \\ "test") do
-    {:ok, %{
-      id: System.unique_integer([:positive]),
-      name: "#{name}_customer",
-      domain: "#{name}.com",
-      settings: %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
-    }}
+    {:ok,
+     %{
+       id: System.unique_integer([:positive]),
+       name: "#{name}_customer",
+       domain: "#{name}.com",
+       settings: %{},
+       created_at: DateTime.truncate(DateTime.utc_now(), :second),
+       updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+     }}
   end
 
   defp create_test_visitors(customer, count) do

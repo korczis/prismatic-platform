@@ -365,10 +365,8 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
                     class={[
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                       if(@selected_provider == provider,
-                        do:
-                          "bg-blue-500/10/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
-                        else:
-                          "bg-white/[0.03]/50 text-gray-300 hover:bg-white/5"
+                        do: "bg-blue-500/10/40 text-blue-800 text-blue-300 ring-1 ring-blue-300 ring-blue-700",
+                        else: "bg-white/[0.03]/50 text-gray-300 hover:bg-white/5"
                       ),
                       if(@recording, do: "opacity-60 cursor-not-allowed", else: "cursor-pointer")
                     ]}
@@ -805,8 +803,7 @@ defmodule PrismaticWeb.AudioTranscriptionLive do
 
   defp provider_badge_class(:assembly_ai), do: "bg-green-100 text-green-800 bg-green-500/10/40 text-green-300"
 
-  defp provider_badge_class(:whisper_local),
-    do: "bg-purple-100 text-purple-800 bg-purple-500/10/40 text-purple-300"
+  defp provider_badge_class(:whisper_local), do: "bg-purple-100 text-purple-800 bg-purple-500/10/40 text-purple-300"
 
   defp provider_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 

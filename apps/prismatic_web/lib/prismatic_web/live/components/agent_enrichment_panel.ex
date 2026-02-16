@@ -31,6 +31,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
 
   use PrismaticWeb, :live_component
 
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.AgentDiscovery
   alias PrismaticWeb.Contexts.AgentExecutionTracker
 
@@ -61,27 +62,27 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           <.icon name="hero-x-mark" class="w-5 h-5" />
         </button>
       </div>
-
-      <!-- Case Summary -->
+      
+    <!-- Case Summary -->
       <div class="p-4 bg-gray-950 border-b border-gray-800">
         <div class="text-sm text-gray-400 mb-2">Investigation Context</div>
         <div class="space-y-1">
           <div class="text-sm">
             <span class="text-gray-500">Type:</span>
-            <span class="text-white ml-2"><%= @case_data.investigation_type || "General" %></span>
+            <span class="text-white ml-2">{@case_data.investigation_type || "General"}</span>
           </div>
           <div class="text-sm">
             <span class="text-gray-500">Subject:</span>
-            <span class="text-white ml-2"><%= @case_data.subject_type || "Unknown" %></span>
+            <span class="text-white ml-2">{@case_data.subject_type || "Unknown"}</span>
           </div>
           <div class="text-sm">
             <span class="text-gray-500">Keywords:</span>
-            <span class="text-gray-300 ml-2"><%= Enum.join(@case_data.keywords || [], ", ") %></span>
+            <span class="text-gray-300 ml-2">{Enum.join(@case_data.keywords || [], ", ")}</span>
           </div>
         </div>
       </div>
-
-      <!-- Recommended Agents -->
+      
+    <!-- Recommended Agents -->
       <div class="flex-1 overflow-y-auto bg-gray-950">
         <div class="p-4">
           <div class="flex items-center justify-between mb-3">
@@ -97,14 +98,14 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           </div>
 
           <%= for category <- @agent_categories do %>
-            <div class="mb-6" :if={length(category.agents) > 0}>
+            <div :if={length(category.agents) > 0} class="mb-6">
               <div class="flex items-center mb-2">
                 <div class="w-2 h-2 rounded-full mr-2" style={"background-color: #{category.color}"}></div>
                 <h5 class="text-xs font-medium text-gray-400 uppercase tracking-wide">
-                  <%= category.name %>
+                  {category.name}
                 </h5>
                 <span class="ml-auto text-xs text-gray-500">
-                  <%= length(category.agents) %>
+                  {length(category.agents)}
                 </span>
               </div>
 
@@ -114,19 +115,20 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                     <div class="flex items-start justify-between mb-2">
                       <div class="flex-1">
                         <div class="flex items-center mb-1">
-                          <h6 class="text-sm font-medium text-white"><%= agent.name %></h6>
+                          <h6 class="text-sm font-medium text-white">{agent.name}</h6>
                           <div class={[
                             "ml-2 w-2 h-2 rounded-full",
                             agent_status_color(agent.status)
-                          ]}></div>
+                          ]}>
+                          </div>
                         </div>
                         <p class="text-xs text-gray-400 leading-relaxed">
-                          <%= agent.description %>
+                          {agent.description}
                         </p>
                       </div>
                     </div>
-
-                    <!-- Relevance Score -->
+                    
+    <!-- Relevance Score -->
                     <div class="flex items-center justify-between mb-2">
                       <div class="flex items-center space-x-1">
                         <span class="text-xs text-gray-500">Relevance:</span>
@@ -140,12 +142,12 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                           <% end %>
                         </div>
                         <span class="text-xs text-gray-400">
-                          (<%= round(agent.relevance_score * 100) %>%)
+                          ({round(agent.relevance_score * 100)}%)
                         </span>
                       </div>
                     </div>
-
-                    <!-- Agent Actions -->
+                    
+    <!-- Agent Actions -->
                     <div class="flex space-x-2">
                       <button
                         type="button"
@@ -158,7 +160,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                           agent_button_classes(agent.status)
                         ]}
                       >
-                        <%= agent_button_text(agent.status) %>
+                        {agent_button_text(agent.status)}
                       </button>
 
                       <button
@@ -171,44 +173,48 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         <.icon name="hero-cog-6-tooth" class="w-3 h-3" />
                       </button>
                     </div>
-
-                    <!-- Progress Bar (for running agents) -->
+                    
+    <!-- Progress Bar (for running agents) -->
                     <div :if={agent.status == :running} class="mt-2">
                       <div class="w-full bg-gray-800 rounded-full h-1.5">
                         <div
                           class="bg-blue-500 h-1.5 rounded-full transition-all duration-500"
                           style={"width: #{agent.progress || 0}%"}
-                        ></div>
+                        >
+                        </div>
                       </div>
                       <div class="flex items-center justify-between mt-1">
                         <span class="text-xs text-gray-400">
-                          <%= agent.status_message || "Processing..." %>
+                          {agent.status_message || "Processing..."}
                         </span>
                         <span class="text-xs text-blue-400 font-medium">
-                          <%= agent.progress || 0 %>%
+                          {agent.progress || 0}%
                         </span>
                       </div>
                     </div>
-
-                    <!-- Results Summary (for completed agents) -->
+                    
+    <!-- Results Summary (for completed agents) -->
                     <div :if={agent.status == :completed && agent.results_count} class="mt-2">
                       <div class="flex items-center text-xs text-green-400">
                         <.icon name="hero-check-circle" class="w-3 h-3 mr-1" />
-                        <%= agent.results_count %> findings generated
+                        {agent.results_count} findings generated
                       </div>
                     </div>
-
-                    <!-- Error Message (for failed agents) -->
+                    
+    <!-- Error Message (for failed agents) -->
                     <div :if={agent.status == :failed} class="mt-2">
                       <div class="flex items-center text-xs text-red-400">
                         <.icon name="hero-x-circle" class="w-3 h-3 mr-1" />
-                        <%= agent.error_message || "Agent execution failed" %>
+                        {agent.error_message || "Agent execution failed"}
                       </div>
                     </div>
-
-                    <!-- Execution Log (expandable) -->
+                    
+    <!-- Execution Log (expandable) -->
                     <% agent_log_entries = Map.get(@agent_logs, agent.id, []) %>
-                    <div :if={agent.status in [:running, :completed, :failed] and length(agent_log_entries) > 0} class="mt-2">
+                    <div
+                      :if={agent.status in [:running, :completed, :failed] and length(agent_log_entries) > 0}
+                      class="mt-2"
+                    >
                       <button
                         type="button"
                         phx-click="toggle_agent_log"
@@ -219,21 +225,23 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
                         <.icon
                           name={if @expanded_log == agent.id, do: "hero-chevron-down", else: "hero-chevron-right"}
                           class="w-3 h-3 mr-1"
-                        />
-                        Log (<%= length(agent_log_entries) %> entries)
+                        /> Log ({length(agent_log_entries)} entries)
                       </button>
 
-                      <div :if={@expanded_log == agent.id} class="mt-1 max-h-32 overflow-y-auto bg-gray-950 rounded border border-gray-800 p-2">
+                      <div
+                        :if={@expanded_log == agent.id}
+                        class="mt-1 max-h-32 overflow-y-auto bg-gray-950 rounded border border-gray-800 p-2"
+                      >
                         <%= for entry <- Enum.reverse(agent_log_entries) do %>
                           <div class="flex items-start gap-1.5 py-0.5 text-xs font-mono">
                             <span class={"flex-shrink-0 #{log_level_color(entry.level)}"}>
-                              <%= log_level_icon(entry.level) %>
+                              {log_level_icon(entry.level)}
                             </span>
                             <span class="text-gray-600 flex-shrink-0">
-                              <%= Calendar.strftime(entry.timestamp, "%H:%M:%S") %>
+                              {Calendar.strftime(entry.timestamp, "%H:%M:%S")}
                             </span>
                             <span class="text-gray-300">
-                              <%= entry.message %>
+                              {entry.message}
                             </span>
                           </div>
                         <% end %>
@@ -246,12 +254,12 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
           <% end %>
         </div>
       </div>
-
-      <!-- Panel Footer -->
+      
+    <!-- Panel Footer -->
       <div class="p-4 bg-gray-900 border-t border-gray-800">
         <div class="flex items-center justify-between text-xs text-gray-400">
           <span>
-            <%= @active_agents_count %> active • <%= @completed_agents_count %> completed
+            {@active_agents_count} active • {@completed_agents_count} completed
           </span>
           <button
             type="button"
@@ -268,8 +276,8 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   end
 
   @impl true
-  @spec update(assigns :: term(), socket :: Phoenix.LiveView.Socket.t()) ::
-    {:ok, Phoenix.LiveView.Socket.t()}
+  @spec update(assigns :: term(), socket :: Socket.t()) ::
+          {:ok, Socket.t()}
   def update(%{agent_update: {:progress, agent_id, progress, message}} = _assigns, socket) do
     socket =
       socket
@@ -318,8 +326,8 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   end
 
   @impl true
-  @spec handle_event(event :: String.t(), params :: map(), socket :: Phoenix.LiveView.Socket.t()) ::
-    {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(event :: String.t(), params :: map(), socket :: Socket.t()) ::
+          {:noreply, Socket.t()}
 
   def handle_event("toggle_agent_panel", _params, socket) do
     {:noreply, assign(socket, :panel_open?, !socket.assigns.panel_open?)}
@@ -395,9 +403,10 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
     recommended_agents = AgentDiscovery.recommend_agents(investigation, limit: 15)
 
     # Normalize agent maps to have :id field (alias for :agent_id)
-    recommended_agents = Enum.map(recommended_agents, fn agent ->
-      Map.put_new(agent, :id, agent.agent_id)
-    end)
+    recommended_agents =
+      Enum.map(recommended_agents, fn agent ->
+        Map.put_new(agent, :id, agent.agent_id)
+      end)
 
     # Group agents by category
     agent_categories = [
@@ -444,28 +453,29 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
     ]
 
     # Merge with current agent states
-    agent_categories = Enum.map(agent_categories, fn category ->
-      agents = Enum.map(category.agents, fn agent ->
-        current_state = socket.assigns.active_agents[agent.id] || %{}
-        Map.merge(agent, %{
-          status: current_state[:status] || :idle,
-          progress: current_state[:progress],
-          status_message: current_state[:status_message],
-          error_message: current_state[:error_message],
-          results_count: current_state[:results_count]
-        })
-      end)
+    agent_categories =
+      Enum.map(agent_categories, fn category ->
+        agents =
+          Enum.map(category.agents, fn agent ->
+            current_state = socket.assigns.active_agents[agent.id] || %{}
 
-      Map.put(category, :agents, agents)
-    end)
+            Map.merge(agent, %{
+              status: current_state[:status] || :idle,
+              progress: current_state[:progress],
+              status_message: current_state[:status_message],
+              error_message: current_state[:error_message],
+              results_count: current_state[:results_count]
+            })
+          end)
+
+        Map.put(category, :agents, agents)
+      end)
 
     assign(socket, :agent_categories, agent_categories)
   end
 
   defp calculate_agent_counts(socket) do
-    all_agents =
-      socket.assigns.agent_categories
-      |> Enum.flat_map(& &1.agents)
+    all_agents = Enum.flat_map(socket.assigns.agent_categories, & &1.agents)
 
     active_count = Enum.count(all_agents, &(&1.status == :running))
     completed_count = Enum.count(all_agents, &(&1.status == :completed))
@@ -504,7 +514,7 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   end
 
   @spec start_agent_execution(String.t(), String.t(), map()) ::
-    {:ok, String.t()} | {:error, String.t()}
+          {:ok, String.t()} | {:error, String.t()}
   defp start_agent_execution(investigation_id, agent_id, case_data) do
     AgentExecutionTracker.execute(investigation_id, agent_id, case_data)
   end
@@ -517,12 +527,15 @@ defmodule PrismaticWeb.Live.Components.AgentEnrichmentPanel do
   defp agent_button_classes(:idle) do
     "bg-blue-600 hover:bg-blue-700 text-white"
   end
+
   defp agent_button_classes(:running) do
     "bg-gray-600 text-gray-400 cursor-not-allowed"
   end
+
   defp agent_button_classes(:completed) do
     "bg-green-600 hover:bg-green-700 text-white"
   end
+
   defp agent_button_classes(:failed) do
     "bg-red-600 hover:bg-red-700 text-white"
   end

@@ -9,7 +9,10 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
   """
 
   use PrismaticWeb.ConnCase
+
   import Phoenix.LiveViewTest
+
+  alias PrismaticWeb.DD.CasesLiveNew
 
   # Test data setup
   @test_entities [
@@ -50,7 +53,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
   describe "helper functions" do
     test "calculate_digital_footprint_aggregate works correctly" do
       # Create a module reference to test the private function
-      module = PrismaticWeb.DD.CasesLiveNew
+      module = CasesLiveNew
 
       # Test with entities that have footprint scores
       entities = @test_entities
@@ -63,6 +66,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         entities
         |> Enum.map(fn entity ->
           score = get_in(entity.analysis, ["digital_footprint", "results", "footprint_score"]) || 0
+
           %{
             id: entity.id,
             name: entity.name,
@@ -89,7 +93,8 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
           0
         end
 
-      assert total_score == 7  # (8 + 6) / 2
+      # (8 + 6) / 2
+      assert total_score == 7
     end
 
     test "case progress calculation logic is sound" do
@@ -105,6 +110,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         %{analysis: %{"digital_footprint" => %{"results" => %{"footprint_score" => 5}}}},
         %{analysis: %{}}
       ]
+
       graph = [%{type: :test}]
 
       # Test progress calculation logic
@@ -122,24 +128,29 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         {length(graph) >= 3, 10},
 
         # Analysis completion (30%)
-        {true, 15}, # entities_have_analysis
-        {true, 15}, # entities_have_digital_footprint
+        # entities_have_analysis
+        {true, 15},
+        # entities_have_digital_footprint
+        {true, 15},
 
         # Investigation depth (10%)
         {case_data.status == :review or case_data.status == :closed, 5},
         {is_map(case_data.metadata) and map_size(case_data.metadata) > 0, 5}
       ]
 
-      progress = progress_factors
-                 |> Enum.filter(fn {condition, _} -> condition end)
-                 |> Enum.map(fn {_, score} -> score end)
-                 |> Enum.sum()
-                 |> min(100)
+      progress =
+        progress_factors
+        |> Enum.filter(fn {condition, _} -> condition end)
+        |> Enum.map(fn {_, score} -> score end)
+        |> Enum.sum()
+        |> min(100)
 
       assert is_integer(progress)
       assert progress >= 0
       assert progress <= 100
-      assert progress == 75  # description(5) + tags(5) + notes(5) + active(5) + entities>0(10) + graph>0(10) + analysis(15) + footprint(15) + metadata(5)
+
+      # description(5) + tags(5) + notes(5) + active(5) + entities>0(10) + graph>0(10) + analysis(15) + footprint(15) + metadata(5)
+      assert progress == 75
     end
 
     test "entity filtering and searching logic" do
@@ -158,22 +169,25 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
 
       # Test name searching
       search_lower = String.downcase("john")
-      john_results = Enum.filter(entities, fn entity ->
-        entity.name |> String.downcase() |> String.contains?(search_lower)
-      end)
+
+      john_results =
+        Enum.filter(entities, fn entity ->
+          entity.name |> String.downcase() |> String.contains?(search_lower)
+        end)
 
       assert length(john_results) == 1
-      assert Enum.find(john_results, &(&1.name == "John Doe"))
+      assert Enum.any?(john_results, &(&1.name == "John Doe"))
 
       # Test combined filtering
-      person_jane = entities
-                   |> Enum.filter(&(&1.type == :person))
-                   |> Enum.filter(fn entity ->
-                       entity.name |> String.downcase() |> String.contains?("jane")
-                     end)
+      person_jane =
+        entities
+        |> Enum.filter(&(&1.type == :person))
+        |> Enum.filter(fn entity ->
+          entity.name |> String.downcase() |> String.contains?("jane")
+        end)
 
       assert length(person_jane) == 1
-      assert Enum.find(person_jane, &(&1.name == "Jane Smith"))
+      assert Enum.any?(person_jane, &(&1.name == "Jane Smith"))
     end
 
     test "ring gauge style generation" do
@@ -181,7 +195,9 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       score = 7
       max_score = 10
       percentage = min(score * 100 / max_score, 100)
-      expected_style = "background: conic-gradient(currentColor #{percentage * 3.6}deg, transparent #{percentage * 3.6}deg);"
+
+      expected_style =
+        "background: conic-gradient(currentColor #{percentage * 3.6}deg, transparent #{percentage * 3.6}deg);"
 
       assert percentage == 70.0
       assert expected_style == "background: conic-gradient(currentColor 252.0deg, transparent 252.0deg);"
@@ -226,7 +242,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       }
 
       # This will fail if there are template syntax errors
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "Test Case"
@@ -267,7 +283,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         agents_md: ""
       }
 
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "README.md"
@@ -334,7 +350,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
 
       # Must not crash - normalize via the render pipeline
       assigns = build_detail_assigns(%{case_entities: [entity]})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "Test"
@@ -344,7 +360,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       entity = %{id: "test-2", name: "No Analysis", type: :company, identifiers: %{}}
 
       assigns = build_detail_assigns(%{case_entities: [entity]})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "No Analysis"
@@ -354,7 +370,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       entity = %{id: "test-3", name: "No Docs", type: :person, identifiers: %{"email" => "a@b.com"}, analysis: %{}}
 
       assigns = build_detail_assigns(%{case_entities: [entity]})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "No Docs"
@@ -364,7 +380,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       entity = %{}
 
       assigns = build_detail_assigns(%{case_entities: [entity]})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "Unknown"
@@ -378,7 +394,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       ]
 
       assigns = build_detail_assigns(%{case_entities: entities, active_tab: :entities})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "Person A"
@@ -391,7 +407,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
       ]
 
       assigns = build_detail_assigns(%{case_entities: entities, active_tab: :overview})
-      rendered = PrismaticWeb.DD.CasesLiveNew.render(assigns)
+      rendered = CasesLiveNew.render(assigns)
       html = Phoenix.LiveViewTest.rendered_to_string(rendered)
 
       assert html =~ "Minimal Entity"
@@ -402,24 +418,25 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
   defp build_detail_assigns(overrides \\ %{}) do
     entities = Map.get(overrides, :case_entities, [])
     # Simulate the normalization that handle_params does
-    normalized = Enum.map(entities, fn entity ->
-      entity
-      |> Map.put_new(:id, Map.get(entity, "id", "unknown"))
-      |> Map.put_new(:name, Map.get(entity, "name", "Unknown"))
-      |> Map.put_new(:type, Map.get(entity, "type", :unknown))
-      |> Map.put_new(:identifiers, Map.get(entity, "identifiers", %{}))
-      |> Map.put_new(:documents, Map.get(entity, "documents", []))
-      |> Map.put_new(:analysis, Map.get(entity, "analysis", %{}))
-      |> Map.put_new(:attributes, Map.get(entity, "attributes", %{}))
-      |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
-      |> Map.put_new(:created_at, nil)
-      |> Map.put_new(:updated_at, nil)
-      |> ensure_map(:identifiers)
-      |> ensure_map(:analysis)
-      |> ensure_map(:attributes)
-      |> ensure_map(:metadata)
-      |> ensure_list(:documents)
-    end)
+    normalized =
+      Enum.map(entities, fn entity ->
+        entity
+        |> Map.put_new(:id, Map.get(entity, "id", "unknown"))
+        |> Map.put_new(:name, Map.get(entity, "name", "Unknown"))
+        |> Map.put_new(:type, Map.get(entity, "type", :unknown))
+        |> Map.put_new(:identifiers, Map.get(entity, "identifiers", %{}))
+        |> Map.put_new(:documents, Map.get(entity, "documents", []))
+        |> Map.put_new(:analysis, Map.get(entity, "analysis", %{}))
+        |> Map.put_new(:attributes, Map.get(entity, "attributes", %{}))
+        |> Map.put_new(:metadata, Map.get(entity, "metadata", %{}))
+        |> Map.put_new(:created_at, nil)
+        |> Map.put_new(:updated_at, nil)
+        |> ensure_map(:identifiers)
+        |> ensure_map(:analysis)
+        |> ensure_map(:attributes)
+        |> ensure_map(:metadata)
+        |> ensure_list(:documents)
+      end)
 
     %{
       view: :detail,
@@ -485,9 +502,7 @@ defmodule PrismaticWeb.DD.CasesLiveNewTest do
         </div>
       </div>
       <div class="space-y-2">
-        #{Enum.map_join(assigns.digital_footprint_aggregate.contributing_entities, "", fn entity ->
-          "<div>#{entity.name}</div>"
-        end)}
+        #{Enum.map_join(assigns.digital_footprint_aggregate.contributing_entities, "", fn entity -> "<div>#{entity.name}</div>" end)}
       </div>
     </div>
     """

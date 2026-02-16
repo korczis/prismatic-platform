@@ -289,8 +289,7 @@ defmodule PrismaticWeb.Components.MycelialComponents do
           <li>
             <div class="relative pb-8">
               <%= if index < length(@display_events) - 1 do %>
-                <span class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-white/10" aria-hidden="true">
-                </span>
+                <span class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-white/10" aria-hidden="true"></span>
               <% end %>
               <div class="relative flex space-x-3">
                 <div>
@@ -544,20 +543,16 @@ defmodule PrismaticWeb.Components.MycelialComponents do
 
   defp status_styles(:idle), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
-  defp status_styles(:propagating),
-    do: {"bg-blue-500/10/20", "text-blue-400", :propagating}
+  defp status_styles(:propagating), do: {"bg-blue-500/10/20", "text-blue-400", :propagating}
 
-  defp status_styles(:completed),
-    do: {"bg-green-500/10/20", "text-green-400", :completed}
+  defp status_styles(:completed), do: {"bg-green-500/10/20", "text-green-400", :completed}
 
   defp status_styles(:failed), do: {"bg-red-500/10/20", "text-red-400", :failed}
   defp status_styles(_), do: {"bg-white/[0.03]", "text-gray-400", :idle}
 
-  defp health_styles(:healthy),
-    do: {"bg-green-500/10", "text-green-800 text-green-300", "bg-green-500"}
+  defp health_styles(:healthy), do: {"bg-green-500/10", "text-green-800 text-green-300", "bg-green-500"}
 
-  defp health_styles(:degraded),
-    do: {"bg-yellow-500/10", "text-yellow-300", "bg-yellow-500"}
+  defp health_styles(:degraded), do: {"bg-yellow-500/10", "text-yellow-300", "bg-yellow-500"}
 
   defp health_styles(:unhealthy), do: {"bg-red-500/10", "text-red-800 text-red-300", "bg-red-500"}
   defp health_styles(_), do: {"bg-white/5", "text-gray-300", "bg-gray-500"}

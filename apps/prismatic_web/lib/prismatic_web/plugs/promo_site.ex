@@ -145,7 +145,7 @@ defmodule PrismaticWeb.Plugs.PromoSite do
   end
 
   defp serve_file(conn, file_path) do
-    ext = Path.extname(file_path) |> String.downcase()
+    ext = file_path |> Path.extname() |> String.downcase()
     content_type = Map.get(@content_types, ext, "application/octet-stream")
 
     # Check for pre-compressed gzip version

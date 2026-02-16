@@ -5,6 +5,8 @@ weight = 38
 description = "Hierarchical process monitoring with configurable restart strategies"
 category = "elixir"
 related_terms = ["genserver", "otp", "umbrella-application", "3nl", "agent", "beam", "cascade-pattern", "circuit-breaker", "dynamic-supervisor", "process-isolation", "self-healing", "supervisor"]
+keywords = ["OTP supervision tree pattern", "fault-tolerant process hierarchy", "Elixir supervisor strategies", "let it crash philosophy", "process restart strategies", "one-for-one supervisor", "self-healing systems OTP", "Erlang supervision design"]
+tags = ["supervision-tree", "otp", "fault-tolerance", "elixir"]
 +++
 
 ## Definition and Overview

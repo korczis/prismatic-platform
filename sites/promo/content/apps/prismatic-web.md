@@ -9,6 +9,8 @@ category = "Frontend"
 files = "567"
 status = "Production"
 port = "4000"
+keywords = ["Phoenix LiveView dashboards", "real-time web application", "TailwindCSS Flowbite components", "server-rendered reactivity", "security monitoring dashboard", "WebSocket DOM diffing", "HAWKEYE visitor intelligence", "Perimeter EASM dashboard"]
+tags = ["web", "liveview", "dashboard", "frontend"]
 +++
 
 ## Abstract

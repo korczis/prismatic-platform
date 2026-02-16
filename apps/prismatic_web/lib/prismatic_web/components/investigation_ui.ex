@@ -421,8 +421,7 @@ defmodule PrismaticWeb.Components.InvestigationUI do
         class={[
           "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors",
           if(@is_active,
-            do:
-              "text-indigo-400 bg-indigo-50 bg-indigo-500/10/50 border border-indigo-200 border-indigo-700",
+            do: "text-indigo-400 bg-indigo-50 bg-indigo-500/10/50 border border-indigo-200 border-indigo-700",
             else: "text-gray-300 hover:bg-white/5"
           )
         ]}

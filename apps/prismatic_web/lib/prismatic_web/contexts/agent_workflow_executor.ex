@@ -161,7 +161,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
               end)
               |> Map.new(fn agent_id -> {agent_id, :pending} end)
 
-            now = DateTime.utc_now() |> DateTime.truncate(:second)
+            now = DateTime.truncate(DateTime.utc_now(), :second)
 
             status = %{
               execution_id: execution_id,
@@ -184,18 +184,28 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
             :ets.insert(state.table, {execution_id, status})
 
             # Broadcast workflow started
-            broadcast(investigation_id, {:workflow_started, workflow_id, execution_id, %{
-              workflow_name: workflow.name,
-              total_agents: total_agents,
-              execution_plan: execution_plan
-            }})
+            broadcast(
+              investigation_id,
+              {:workflow_started, workflow_id, execution_id,
+               %{
+                 workflow_name: workflow.name,
+                 total_agents: total_agents,
+                 execution_plan: execution_plan
+               }}
+            )
 
             # Spawn the execution task
             executor_pid = self()
-            task_pid = spawn_workflow_task(
-              executor_pid, execution_id, investigation_id, workflow_id,
-              execution_plan, case_data
-            )
+
+            task_pid =
+              spawn_workflow_task(
+                executor_pid,
+                execution_id,
+                investigation_id,
+                workflow_id,
+                execution_plan,
+                case_data
+              )
 
             updated_tasks = Map.put(state.tasks, execution_id, task_pid)
             {:reply, {:ok, execution_id}, %{state | tasks: updated_tasks}}
@@ -217,14 +227,10 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
             _ -> :ok
           end
 
-          now = DateTime.utc_now() |> DateTime.truncate(:second)
+          now = DateTime.truncate(DateTime.utc_now(), :second)
           duration_ms = DateTime.diff(now, status.started_at, :millisecond)
 
-          updated = %{status |
-            status: :cancelled,
-            completed_at: now,
-            duration_ms: duration_ms
-          }
+          updated = %{status | status: :cancelled, completed_at: now, duration_ms: duration_ms}
 
           :ets.insert(state.table, {execution_id, updated})
           updated_tasks = Map.delete(state.tasks, execution_id)
@@ -258,9 +264,13 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
 
     case :ets.lookup(state.table, execution_id) do
       [{^execution_id, status}] ->
-        broadcast(status.investigation_id,
-          {:workflow_agent_failed, status.workflow_id, execution_id, agent_id, error})
-      _ -> :ok
+        broadcast(
+          status.investigation_id,
+          {:workflow_agent_failed, status.workflow_id, execution_id, agent_id, error}
+        )
+
+      _ ->
+        :ok
     end
 
     {:noreply, state}
@@ -274,9 +284,13 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
         updated = %{status | agent_statuses: updated_statuses}
         :ets.insert(state.table, {execution_id, updated})
 
-        broadcast(status.investigation_id,
-          {:workflow_agent_started, status.workflow_id, execution_id, agent_id})
-      _ -> :ok
+        broadcast(
+          status.investigation_id,
+          {:workflow_agent_started, status.workflow_id, execution_id, agent_id}
+        )
+
+      _ ->
+        :ok
     end
 
     {:noreply, state}
@@ -286,21 +300,24 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   def handle_info({:workflow_completed, execution_id, total_findings}, state) do
     case :ets.lookup(state.table, execution_id) do
       [{^execution_id, status}] ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         duration_ms = DateTime.diff(now, status.started_at, :millisecond)
 
-        updated = %{status |
-          status: :completed,
-          completed_at: now,
-          duration_ms: duration_ms,
-          findings_count: total_findings
+        updated = %{
+          status
+          | status: :completed,
+            completed_at: now,
+            duration_ms: duration_ms,
+            findings_count: total_findings
         }
 
         :ets.insert(state.table, {execution_id, updated})
         updated_tasks = Map.delete(state.tasks, execution_id)
 
-        broadcast(status.investigation_id,
-          {:workflow_completed, status.workflow_id, execution_id, total_findings, duration_ms})
+        broadcast(
+          status.investigation_id,
+          {:workflow_completed, status.workflow_id, execution_id, total_findings, duration_ms}
+        )
 
         {:noreply, %{state | tasks: updated_tasks}}
 
@@ -313,21 +330,24 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   def handle_info({:workflow_failed, execution_id, failed_agent, error}, state) do
     case :ets.lookup(state.table, execution_id) do
       [{^execution_id, status}] ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         duration_ms = DateTime.diff(now, status.started_at, :millisecond)
 
-        updated = %{status |
-          status: :failed,
-          completed_at: now,
-          duration_ms: duration_ms,
-          error: "Agent #{failed_agent} failed: #{error}"
+        updated = %{
+          status
+          | status: :failed,
+            completed_at: now,
+            duration_ms: duration_ms,
+            error: "Agent #{failed_agent} failed: #{error}"
         }
 
         :ets.insert(state.table, {execution_id, updated})
         updated_tasks = Map.delete(state.tasks, execution_id)
 
-        broadcast(status.investigation_id,
-          {:workflow_failed, status.workflow_id, execution_id, failed_agent, error})
+        broadcast(
+          status.investigation_id,
+          {:workflow_failed, status.workflow_id, execution_id, failed_agent, error}
+        )
 
         {:noreply, %{state | tasks: updated_tasks}}
 
@@ -370,13 +390,13 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
 
             if agent_id == first_in_group do
               # Flush any buffered sequential agents first
+              # Filter out any agents that are in parallel groups
               waves =
-                if seq_buffer != [] do
-                  # Filter out any agents that are in parallel groups
-                  pure_seq = Enum.reject(seq_buffer, &MapSet.member?(parallel_members, &1))
-                  if pure_seq != [], do: waves ++ [{:sequential, pure_seq}], else: waves
-                else
+                if seq_buffer == [] do
                   waves
+                else
+                  pure_seq = Enum.reject(seq_buffer, &MapSet.member?(parallel_members, &1))
+                  if pure_seq == [], do: waves, else: waves ++ [{:sequential, pure_seq}]
                 end
 
               # Add the parallel wave
@@ -389,11 +409,11 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
       end)
 
     # Flush remaining sequential buffer
-    if current_sequential != [] do
-      pure_seq = Enum.reject(current_sequential, &MapSet.member?(parallel_members, &1))
-      if pure_seq != [], do: waves ++ [{:sequential, pure_seq}], else: waves
-    else
+    if current_sequential == [] do
       waves
+    else
+      pure_seq = Enum.reject(current_sequential, &MapSet.member?(parallel_members, &1))
+      if pure_seq == [], do: waves, else: waves ++ [{:sequential, pure_seq}]
     end
   end
 
@@ -412,16 +432,13 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   # Workflow Execution
   # ============================================================================
 
-  defp spawn_workflow_task(executor_pid, execution_id, investigation_id, workflow_id,
-                           execution_plan, case_data) do
+  defp spawn_workflow_task(executor_pid, execution_id, investigation_id, workflow_id, execution_plan, case_data) do
     spawn(fn ->
-      run_workflow(executor_pid, execution_id, investigation_id, workflow_id,
-                   execution_plan, case_data)
+      run_workflow(executor_pid, execution_id, investigation_id, workflow_id, execution_plan, case_data)
     end)
   end
 
-  defp run_workflow(executor_pid, execution_id, investigation_id, _workflow_id,
-                    execution_plan, case_data) do
+  defp run_workflow(executor_pid, execution_id, investigation_id, _workflow_id, execution_plan, case_data) do
     topic = "investigation:#{investigation_id}:agents"
     total_agents = count_agents_in_plan(execution_plan)
     completed_count = :counters.new(1, [:atomics])
@@ -433,12 +450,22 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
         case get_workflow_status(execution_id) do
           {:ok, %{status: :cancelled}} ->
             throw(:cancelled)
+
           _ ->
             :ok
         end
 
-        run_wave(executor_pid, execution_id, investigation_id, wave, case_data,
-                 topic, total_agents, completed_count, findings_acc)
+        run_wave(
+          executor_pid,
+          execution_id,
+          investigation_id,
+          wave,
+          case_data,
+          topic,
+          total_agents,
+          completed_count,
+          findings_acc
+        )
       end)
 
       total_findings = :counters.get(findings_acc, 1)
@@ -457,23 +484,56 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
     end
   end
 
-  defp run_wave(executor_pid, execution_id, investigation_id, wave, case_data,
-                _topic, total_agents, completed_count, findings_acc) do
+  defp run_wave(
+         executor_pid,
+         execution_id,
+         investigation_id,
+         wave,
+         case_data,
+         _topic,
+         total_agents,
+         completed_count,
+         findings_acc
+       ) do
     case wave do
       {:parallel, agent_ids} ->
-        run_parallel_agents(executor_pid, execution_id, investigation_id,
-                           agent_ids, case_data, total_agents, completed_count, findings_acc)
+        run_parallel_agents(
+          executor_pid,
+          execution_id,
+          investigation_id,
+          agent_ids,
+          case_data,
+          total_agents,
+          completed_count,
+          findings_acc
+        )
 
       {:sequential, agent_ids} ->
         Enum.each(agent_ids, fn agent_id ->
-          run_single_agent(executor_pid, execution_id, investigation_id,
-                          agent_id, case_data, total_agents, completed_count, findings_acc)
+          run_single_agent(
+            executor_pid,
+            execution_id,
+            investigation_id,
+            agent_id,
+            case_data,
+            total_agents,
+            completed_count,
+            findings_acc
+          )
         end)
     end
   end
 
-  defp run_parallel_agents(executor_pid, execution_id, investigation_id,
-                           agent_ids, case_data, total_agents, completed_count, findings_acc) do
+  defp run_parallel_agents(
+         executor_pid,
+         execution_id,
+         investigation_id,
+         agent_ids,
+         case_data,
+         total_agents,
+         completed_count,
+         findings_acc
+       ) do
     # Notify all agents started
     Enum.each(agent_ids, fn agent_id ->
       send(executor_pid, {:workflow_agent_started, execution_id, agent_id})
@@ -496,7 +556,8 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
       end)
 
     # Process results
-    Enum.zip(agent_ids, results)
+    agent_ids
+    |> Enum.zip(results)
     |> Enum.each(fn {agent_id, result} ->
       case result do
         {:ok, findings_count} ->
@@ -507,8 +568,11 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
           # Broadcast progress
           completed = :counters.get(completed_count, 1)
           percent = round(completed / total_agents * 100)
-          broadcast(investigation_id,
-            {:workflow_progress, nil, execution_id, percent, %{}})
+
+          broadcast(
+            investigation_id,
+            {:workflow_progress, nil, execution_id, percent, %{}}
+          )
 
         {:error, error} ->
           send(executor_pid, {:workflow_agent_failed, execution_id, agent_id, error})
@@ -517,8 +581,16 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
     end)
   end
 
-  defp run_single_agent(executor_pid, execution_id, investigation_id,
-                        agent_id, case_data, total_agents, completed_count, findings_acc) do
+  defp run_single_agent(
+         executor_pid,
+         execution_id,
+         investigation_id,
+         agent_id,
+         case_data,
+         total_agents,
+         completed_count,
+         findings_acc
+       ) do
     send(executor_pid, {:workflow_agent_started, execution_id, agent_id})
 
     case run_agent_and_wait(investigation_id, agent_id, case_data) do
@@ -530,8 +602,11 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
         # Broadcast progress
         completed = :counters.get(completed_count, 1)
         percent = round(completed / total_agents * 100)
-        broadcast(investigation_id,
-          {:workflow_progress, nil, execution_id, percent, %{}})
+
+        broadcast(
+          investigation_id,
+          {:workflow_progress, nil, execution_id, percent, %{}}
+        )
 
       {:error, error} ->
         send(executor_pid, {:workflow_agent_failed, execution_id, agent_id, error})
@@ -589,7 +664,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
   # ============================================================================
 
   defp find_workflow(investigation_id, workflow_id, case_data) do
-    investigation = Map.merge(case_data, %{investigation_id: investigation_id})
+    investigation = Map.put(case_data, :investigation_id, investigation_id)
     workflows = AgentDiscovery.get_agent_workflows(investigation)
 
     case Enum.find(workflows, fn wf -> wf.workflow_id == workflow_id end) do
@@ -609,17 +684,20 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutor do
         failed =
           Enum.count(updated_statuses, fn {_id, s} -> s == :failed end)
 
-        updated = %{status |
-          agent_statuses: updated_statuses,
-          completed_agents: completed,
-          failed_agents: failed,
-          findings_count: status.findings_count + findings_count
+        updated = %{
+          status
+          | agent_statuses: updated_statuses,
+            completed_agents: completed,
+            failed_agents: failed,
+            findings_count: status.findings_count + findings_count
         }
 
         :ets.insert(table, {execution_id, updated})
 
-        broadcast(status.investigation_id,
-          {:workflow_agent_completed, status.workflow_id, execution_id, agent_id, findings_count})
+        broadcast(
+          status.investigation_id,
+          {:workflow_agent_completed, status.workflow_id, execution_id, agent_id, findings_count}
+        )
 
       _ ->
         :ok

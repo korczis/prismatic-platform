@@ -952,8 +952,7 @@ defmodule PrismaticWeb.InvestigationDashboardLive do
                       "inline-block px-4 py-2 rounded-lg max-w-xs",
                       if(message.role == :user,
                         do: "bg-blue-600 text-white",
-                        else:
-                          "bg-white/[0.03] text-white border border-white/5"
+                        else: "bg-white/[0.03] text-white border border-white/5"
                       )
                     ]}>
                       <p class="text-sm">{message.content}</p>

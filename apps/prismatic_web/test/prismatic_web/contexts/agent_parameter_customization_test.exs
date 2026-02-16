@@ -21,9 +21,7 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
 
   describe "build/3 with custom parameter overrides" do
     test "applies custom search_depth override" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        search_depth: :comprehensive
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, search_depth: :comprehensive)
 
       assert context.parameters.search_depth == :comprehensive
     end
@@ -31,45 +29,38 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
     test "applies custom focus_areas override" do
       custom_areas = ["compliance", "fraud_detection", "revenue"]
 
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        focus_areas: custom_areas
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, focus_areas: custom_areas)
 
       assert context.parameters.focus_areas == custom_areas
     end
 
     test "applies custom min_confidence override" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        min_confidence: 0.9
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, min_confidence: 0.9)
 
       assert context.constraints.min_confidence == 0.9
     end
 
     test "applies custom max_findings override" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        max_findings: 100
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, max_findings: 100)
 
       assert context.constraints.max_findings == 100
     end
 
     test "applies custom timeout_minutes override" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        timeout_minutes: 90
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, timeout_minutes: 90)
 
       assert context.constraints.timeout_minutes == 90
     end
 
     test "applies multiple overrides simultaneously" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        search_depth: :quick,
-        min_confidence: 0.5,
-        max_findings: 10,
-        timeout_minutes: 15,
-        focus_areas: ["revenue"]
-      )
+      context =
+        AgentExecutionContext.build(@base_case_data, @base_agent,
+          search_depth: :quick,
+          min_confidence: 0.5,
+          max_findings: 10,
+          timeout_minutes: 15,
+          focus_areas: ["revenue"]
+        )
 
       assert context.parameters.search_depth == :quick
       assert context.parameters.focus_areas == ["revenue"]
@@ -79,9 +70,7 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
     end
 
     test "preserves category-specific params when overriding base params" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        search_depth: :quick
-      )
+      context = AgentExecutionContext.build(@base_case_data, @base_agent, search_depth: :quick)
 
       # Financial category params should still be present
       assert context.parameters.include_public_filings == true
@@ -109,9 +98,7 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
     test "custom search_depth overrides priority-based default" do
       high_priority = Map.put(@base_case_data, :priority, :high)
 
-      context = AgentExecutionContext.build(high_priority, @base_agent,
-        search_depth: :quick
-      )
+      context = AgentExecutionContext.build(high_priority, @base_agent, search_depth: :quick)
 
       assert context.parameters.search_depth == :quick
     end
@@ -121,10 +108,11 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
     test "osint agent with custom params" do
       osint_agent = %{agent_id: "osint-scout", category: :osint, execution_time: "15-30 minutes"}
 
-      context = AgentExecutionContext.build(@base_case_data, osint_agent,
-        search_depth: :comprehensive,
-        focus_areas: ["dark_web", "social_media"]
-      )
+      context =
+        AgentExecutionContext.build(@base_case_data, osint_agent,
+          search_depth: :comprehensive,
+          focus_areas: ["dark_web", "social_media"]
+        )
 
       assert context.parameters.search_depth == :comprehensive
       assert context.parameters.focus_areas == ["dark_web", "social_media"]
@@ -135,10 +123,11 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
     test "security agent with custom params" do
       security_agent = %{agent_id: "sec-scanner", category: :security, execution_time: "20-40 minutes"}
 
-      context = AgentExecutionContext.build(@base_case_data, security_agent,
-        timeout_minutes: 30,
-        min_confidence: 0.8
-      )
+      context =
+        AgentExecutionContext.build(@base_case_data, security_agent,
+          timeout_minutes: 30,
+          min_confidence: 0.8
+        )
 
       assert context.constraints.timeout_minutes == 30
       assert context.constraints.min_confidence == 0.8
@@ -149,12 +138,13 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
 
   describe "validate/1 with custom params" do
     test "validates context with custom parameters" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        search_depth: :comprehensive,
-        min_confidence: 0.95,
-        max_findings: 200,
-        timeout_minutes: 120
-      )
+      context =
+        AgentExecutionContext.build(@base_case_data, @base_agent,
+          search_depth: :comprehensive,
+          min_confidence: 0.95,
+          max_findings: 200,
+          timeout_minutes: 120
+        )
 
       assert :ok = AgentExecutionContext.validate(context)
     end
@@ -162,10 +152,11 @@ defmodule PrismaticWeb.Contexts.AgentParameterCustomizationTest do
 
   describe "serialize/1 with custom params" do
     test "serializes context with custom parameters correctly" do
-      context = AgentExecutionContext.build(@base_case_data, @base_agent,
-        search_depth: :quick,
-        focus_areas: ["compliance"]
-      )
+      context =
+        AgentExecutionContext.build(@base_case_data, @base_agent,
+          search_depth: :quick,
+          focus_areas: ["compliance"]
+        )
 
       serialized = AgentExecutionContext.serialize(context)
 

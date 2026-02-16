@@ -40,6 +40,9 @@ defmodule PrismaticOsintCzechLegal.MixProject do
       {:decimal, "~> 2.1"},
       {:jason, "~> 1.4"},
 
+      # HTTP client for ARES API
+      {:httpoison, "~> 2.0"},
+
       # Telemetry and monitoring
       {:telemetry, "~> 1.2"},
 

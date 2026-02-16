@@ -42,6 +42,12 @@ Each source has a dedicated adapter implementing the OSINT provider [protocol](@
 |--------|----------------|
 | `PrismaticCzechCourts` | Public facade: `extract_decision/1`, `resolve_party/1`, `monitor_isir/1` |
 | `PrismaticCzechCourts.Application` | OTP application entry point |
+| `PrismaticCzechCourts.NlpExtractor` | Named entity recognition and legal reference parsing |
+| `PrismaticCzechCourts.EntityLinker` | Cross-registry entity resolution for court parties |
+| `PrismaticCzechCourts.IsirMonitor` | Continuous insolvency register polling and change detection |
+| `PrismaticCzechCourts.AlertEngine` | Policy-based alert generation from monitored events |
+
+## Data Sources
 
 | Data Source | URL | Data Type | Update Frequency |
 |-------------|-----|-----------|-----------------|
@@ -51,15 +57,58 @@ Each source has a dedicated adapter implementing the OSINT provider [protocol](@
 | InfoJednani | infojednani.justice.cz | Court session schedules | Daily |
 | eJustice | ejustice.cz | Electronic court submissions | Per submission |
 
-NLP extraction capabilities:
+Each data source presents unique parsing challenges. Justice.cz serves semi-structured HTML with inconsistent formatting across court districts. ISIR provides a REST API with XML responses that follow a well-defined schema. InfoSoud combines tabular HTML with embedded PDF documents that require OCR extraction for older decisions. The adapter layer abstracts these differences, presenting a uniform data model to downstream consumers.
+
+## NLP Extraction Pipeline
+
+The NLP extraction pipeline processes unstructured Czech legal text into structured intelligence records. Given the specialized vocabulary and citation patterns of Czech legal documents, the pipeline uses domain-specific models trained on annotated court decision corpora rather than general-purpose NLP tools.
 
 | NLP Task | Technique | Accuracy |
 |----------|-----------|----------|
-| Party Identification | Named entity recognition | > 95% |
-| Date Extraction | Temporal expression parsing | > 98% |
-| Amount Extraction | Currency pattern matching | > 97% |
-| Legal Reference | Citation parsing | > 92% |
-| Outcome Classification | Text classification | > 90% |
+| Party Identification | Named entity recognition with Czech morphology | > 95% |
+| Date Extraction | Temporal expression parsing (Czech date formats) | > 98% |
+| Amount Extraction | Currency pattern matching (CZK, EUR, USD) | > 97% |
+| Legal Reference | Czech citation parsing (Sb., Coll., EU directives) | > 92% |
+| Outcome Classification | Text classification (granted, dismissed, settled) | > 90% |
+
+```elixir
+# NLP extraction from court decision text
+defmodule PrismaticCzechCourts.NlpExtractor do
+  @spec extract(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def extract(court_text, opts \\ []) do
+    with {:ok, parties} <- extract_parties(court_text),
+         {:ok, dates} <- extract_dates(court_text),
+         {:ok, amounts} <- extract_amounts(court_text),
+         {:ok, references} <- extract_legal_references(court_text),
+         {:ok, outcome} <- classify_outcome(court_text) do
+      {:ok, %{
+        parties: parties,
+        dates: dates,
+        amounts: amounts,
+        legal_references: references,
+        outcome: outcome,
+        confidence: compute_aggregate_confidence(parties, dates, amounts)
+      }}
+    end
+  end
+end
+```
+
+## ISIR Monitoring System
+
+The Insolvency Register monitoring system is one of the most operationally critical components of Czech Courts. Insolvency proceedings in the Czech Republic follow strict deadlines -- creditors must file claims within specified periods, and missing these deadlines results in permanent loss of claim rights. The monitoring system tracks these deadlines and generates proactive alerts.
+
+The system maintains a watchlist of monitored entities (identified by ICO or name) and polls ISIR at configurable intervals. When a new insolvency proceeding is filed against a monitored entity, or when an existing proceeding transitions to a new stage, the alert engine evaluates configured policies and generates notifications through [PubSub](@/glossary/pubsub.md) and webhook channels.
+
+```elixir
+# ISIR monitoring configuration
+{:ok, monitor} = PrismaticCzechCourts.monitor_isir(
+  ico: "12345678",
+  alerts: [:new_filing, :status_change, :creditor_deadline, :asset_sale],
+  notification_channels: [:pubsub, :webhook],
+  polling_interval: :timer.minutes(5)
+)
+```
 
 ## Configuration
 
@@ -70,7 +119,9 @@ config :prismatic_czech_courts,
   rate_limit_per_source: {1, :second},
   entity_resolution_enabled: true,
   nlp_extraction_enabled: true,
-  watchlist_matching: true
+  watchlist_matching: true,
+  max_concurrent_extractions: 10,
+  ocr_enabled: true
 ```
 
 ## API Reference
@@ -95,13 +146,47 @@ config :prismatic_czech_courts,
 # Set up ISIR monitoring for entity
 {:ok, monitor} = PrismaticCzechCourts.monitor_isir(ico: "12345678",
   alerts: [:new_filing, :status_change, :creditor_deadline])
+
+# Search court decisions by entity
+{:ok, decisions} = PrismaticCzechCourts.search_decisions(
+  party_ico: "12345678",
+  from: ~D[2024-01-01],
+  courts: [:mestsky_soud_praha, :krajsky_soud_brno]
+)
+```
+
+## Entity Resolution Across Court Sources
+
+The entity linker resolves court party references to canonical entity records using a multi-strategy approach. Czech court documents reference entities through varying name formats, ICO numbers, and sometimes only partial identifying information. The linker applies progressively relaxed matching strategies until a resolution is achieved or the entity is flagged as unresolvable:
+
+```elixir
+defmodule PrismaticCzechCourts.EntityLinker do
+  @spec resolve(map()) :: {:ok, CanonicalEntity.t()} | {:error, :unresolvable}
+  def resolve(%{ico: ico} = party) when is_binary(ico) do
+    case lookup_by_ico(ico) do
+      {:ok, entity} -> {:ok, entity}
+      {:error, _} -> resolve_by_name(party)
+    end
+  end
+
+  def resolve(party), do: resolve_by_name(party)
+
+  defp resolve_by_name(%{name: name}) do
+    candidates = fuzzy_search(name, threshold: 0.85)
+    case candidates do
+      [single] -> {:ok, single}
+      multiple when length(multiple) > 1 -> {:ok, best_match(multiple, name)}
+      [] -> {:error, :unresolvable}
+    end
+  end
+end
 ```
 
 ## Testing
 
 Source adapter tests use HTML fixtures captured from actual Czech court portals. NLP extraction tests verify party identification, date extraction, and amount parsing against annotated court document samples. Entity resolution tests verify cross-registry linking using known entity relationships.
 
-Integration tests exercise the full pipeline from source portal through extraction, NLP processing, entity resolution, and storage. ISIR monitoring tests verify change detection and alert generation using simulated insolvency proceeding state transitions.
+Integration tests exercise the full pipeline from source portal through extraction, NLP processing, entity resolution, and storage. ISIR monitoring tests verify change detection and alert generation using simulated insolvency proceeding state transitions. Property-based tests generate synthetic court documents to verify extraction robustness across formatting variations.
 
 ## Integration Points
 
@@ -112,6 +197,7 @@ Integration tests exercise the full pipeline from source portal through extracti
 | [Prismatic Storage Core](/apps/prismatic-storage-core/) | Persistent storage for court records and monitoring state |
 | [Prismatic Nabla](/apps/prismatic-nabla/) | [Confidence scoring](@/glossary/confidence-scoring.md) for entity resolution and risk assessment |
 | [Prismatic](/apps/prismatic/) | Investigation workflow integration for legal intelligence |
+| [Prismatic Czech Autocrawler](/apps/prismatic-czech-autocrawler/) | Cross-referencing court data with business registry records |
 
 ## NABLA Compliance
 
@@ -131,8 +217,10 @@ Integration tests exercise the full pipeline from source portal through extracti
 | Entity resolution | < 100ms | Against cached canonical records |
 | ISIR change detection | < 500ms | Diff against stored state |
 | NLP extraction | 200ms-2s | Depends on document length |
+| Watchlist evaluation | < 50ms | ETS-backed watchlist lookup |
+| Full court search | 2-10s | Depends on query scope and portal response |
 
-[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :czech_courts, :extraction]`, `[:prismatic, :czech_courts, :isir_alert]`.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :czech_courts, :extraction]`, `[:prismatic, :czech_courts, :isir_alert]`, `[:prismatic, :czech_courts, :entity_resolved]`.
 
 ## Related Resources
 

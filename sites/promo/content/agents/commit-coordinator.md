@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "professional"
 glossary_terms = ["aiad", "seadf", "mycelial-network", "nabla-infinity", "no-doubts", "telemetry", "ecto", "no-mercy", "pre-commit-hooks", "quality-gates", "gitlab-ci"]
 domain_normalized = "predator"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2100
-quality_score = 82
+quality_score = 92
+keywords = ["git commit", "conventional commits", "quality gates", "commit validation", "GitLab integration", "session discipline"]
+tags = ["prismatic", "agent", "git-operations", "predator-domain", "commit-management"]
 +++
 
 ## Executive Summary

@@ -12,7 +12,7 @@ academic_tier = "overview"
 glossary_terms = ["mycelial-network", "seadf", "aiad", "supervision-tree", "dynamic-supervisor", "process-isolation", "message-passing", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "ecosystem"
 content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+last_enhanced = "2026-02-16"
 word_count = 2100
 quality_score = 82
 +++

@@ -240,8 +240,8 @@ defmodule PrismaticWeb.AgentDiscoveryTest do
     end
 
     test "category-filtered agents are a subset of :all agents" do
-      all_ids = AgentDiscovery.get_agents_by_category(:all) |> MapSet.new(& &1.agent_id)
-      financial_ids = AgentDiscovery.get_agents_by_category(:financial) |> MapSet.new(& &1.agent_id)
+      all_ids = :all |> AgentDiscovery.get_agents_by_category() |> MapSet.new(& &1.agent_id)
+      financial_ids = :financial |> AgentDiscovery.get_agents_by_category() |> MapSet.new(& &1.agent_id)
 
       assert MapSet.subset?(financial_ids, all_ids)
     end

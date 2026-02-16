@@ -98,7 +98,10 @@ defmodule AppAiDriftWeb.ErrorJSON do
   # Private helpers
 
   defp classify_error(:not_found), do: {:not_found, "not_found", "Resource not found"}
-  defp classify_error(:unauthorized), do: {:unauthorized, "unauthorized", "Authentication required"}
+
+  defp classify_error(:unauthorized),
+    do: {:unauthorized, "unauthorized", "Authentication required"}
+
   defp classify_error(:forbidden), do: {:forbidden, "forbidden", "Access denied"}
 
   defp classify_error({:validation_error, _details}),

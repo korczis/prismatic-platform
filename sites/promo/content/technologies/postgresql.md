@@ -10,6 +10,8 @@ icon = "postgres"
 color = "blue"
 status = "active"
 reading_time = "9 min"
+keywords = ["PostgreSQL database platform", "JSONB column indexing", "TimescaleDB time-series data", "Ecto PostgreSQL integration", "relational database ACID", "PostgreSQL full-text search", "pgvector AI embeddings", "enterprise database reliability"]
+tags = ["postgresql", "database", "sql", "persistence"]
 +++
 
 ## Overview
@@ -124,6 +126,48 @@ PostgreSQL serves as the persistence foundation of the platform's data architect
 | **Extensions** | TimescaleDB, pgvector | Specialized storage for time-series and embeddings |
 | **Replication** | Logical replication | Read replicas for analytics workloads |
 
+## LISTEN/NOTIFY and Real-Time Events
+
+PostgreSQL's LISTEN/NOTIFY mechanism plays an important role in the platform's real-time architecture. When a security finding is inserted or a rating is updated, database triggers can emit notifications that the Elixir application receives through the Postgrex connection, bridging the gap between database changes and application-level event propagation via [Phoenix PubSub](@/technologies/pubsub.md).
+
+This database-driven event system ensures that changes made by background jobs, migrations, or direct SQL operations are captured and broadcast to connected dashboard clients, providing a comprehensive event stream that does not depend on the application layer for completeness.
+
+```elixir
+defmodule PrismaticStorage.Listener do
+  use GenServer
+
+  def start_link(opts) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  def init(_opts) do
+    {:ok, pid} = Postgrex.Notifications.start_link(database: "prismatic_dev")
+    Postgrex.Notifications.listen!(pid, "security_findings")
+    Postgrex.Notifications.listen!(pid, "rating_updates")
+    {:ok, %{pid: pid}}
+  end
+
+  def handle_info({:notification, _pid, _ref, channel, payload}, state) do
+    event = Jason.decode!(payload)
+    Phoenix.PubSub.broadcast!(PrismaticWeb.PubSub, channel, {:db_event, event})
+    {:noreply, state}
+  end
+end
+```
+
+## Indexing Strategy
+
+The platform employs a deliberate indexing strategy that matches index types to query patterns, ensuring optimal performance across the diverse access patterns of security intelligence data.
+
+| Index Type | Use Case | Platform Example |
+|-----------|----------|-----------------|
+| **B-tree** | Equality and range queries | `domain`, `type`, `created_at` columns |
+| **GIN** | JSONB containment, array inclusion | `metadata` JSONB column, `tags` array column |
+| **GiST** | Full-text search, geometric data | `tsvector` columns for intelligence text search |
+| **BRIN** | Naturally ordered data (timestamps) | `discovered_at`, `assessed_at` for time-range queries |
+| **Partial** | Conditional queries on hot data | `WHERE status = 'active'` on large asset tables |
+| **Composite** | Multi-column queries | `(domain, type)` for filtered asset listings |
+
 ## Performance Characteristics
 
 The platform's PostgreSQL instance is tuned for a mixed workload of OLTP transactions and analytical queries, with connection pooling to prevent exhaustion under concurrent load.
@@ -167,6 +211,32 @@ config :prismatic, PrismaticStorage.Repo,
   socket_options: [:inet6]
 ```
 
+## Advisory Locks and Distributed Coordination
+
+The platform leverages PostgreSQL's advisory locks for coordinating distributed operations like scheduled scan execution across multiple cluster nodes. Advisory locks provide a lightweight locking mechanism that does not require creating physical lock records in a table, making them ideal for coordinating background jobs across the Fly.io cluster.
+
+```elixir
+defmodule PrismaticPerimeter.Scheduler do
+  @doc "Acquire an advisory lock before running a scheduled scan"
+  def run_if_leader(domain, scan_fn) do
+    lock_key = :erlang.phash2(domain)
+
+    Ecto.Adapters.SQL.query!(Repo, "SELECT pg_try_advisory_lock($1)", [lock_key])
+    |> case do
+      %{rows: [[true]]} ->
+        try do
+          scan_fn.()
+        after
+          Ecto.Adapters.SQL.query!(Repo, "SELECT pg_advisory_unlock($1)", [lock_key])
+        end
+
+      %{rows: [[false]]} ->
+        {:ok, :skipped_another_node_running}
+    end
+  end
+end
+```
+
 ## Best Practices
 
 - **Use appropriate index types** -- B-tree for equality/range queries, GIN for JSONB and array containment, GiST for geometric/full-text, BRIN for naturally ordered data like timestamps
@@ -190,8 +260,6 @@ config :prismatic, PrismaticStorage.Repo,
 | Platform role | Primary data store | Not used | Not used | Not used | Not used |
 
 PostgreSQL was chosen as the platform's primary database because of its extension ecosystem (enabling TimescaleDB, pgvector, and PostGIS within the same database), its JSONB capabilities for semi-structured intelligence data, and its mature integration with [Ecto](@/technologies/ecto.md) through the Postgrex adapter.
-
-PostgreSQL's LISTEN/NOTIFY mechanism also plays an important role in the platform's real-time architecture. When a security finding is inserted or a rating is updated, database triggers can emit notifications that the Elixir application receives through the Postgrex connection, bridging the gap between database changes and application-level event propagation via [Phoenix PubSub](@/technologies/pubsub.md). This database-driven event system ensures that changes made by background jobs, migrations, or direct SQL operations are captured and broadcast to connected dashboard clients, providing a comprehensive event stream that does not depend on the application layer for completeness. The platform also leverages PostgreSQL's advisory locks for coordinating distributed operations like scheduled scan execution across multiple cluster nodes.
 
 ## Related Technologies
 

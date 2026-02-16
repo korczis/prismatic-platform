@@ -32,9 +32,9 @@ defmodule PrismaticWeb.Routes.ExhaustiveRouteCoverageTest do
   use PrismaticWeb.ConnCase, async: true
   use ExUnitProperties
 
-  @moduletag :skip
-
   import Phoenix.LiveViewTest
+
+  @moduletag :skip
 
   # ============================================================================
   # TYPE SPECIFICATIONS

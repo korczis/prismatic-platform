@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.SocietiesLiveTestLegacy do
+  @moduledoc false
   use PrismaticWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest

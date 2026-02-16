@@ -329,7 +329,7 @@ defmodule PrismaticWeb.PromptEditorLive do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_user}>
       <div class="min-h-screen bg-gray-950">
-    <!-- Main editor container -->
+        <!-- Main editor container -->
         <div class="container mx-auto px-4 py-6">
           <!-- Header -->
           <div class="mb-6">

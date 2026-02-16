@@ -16,7 +16,7 @@ capabilities = ["Company Lookup", "Contact Search", "Organizational Charts", "Te
 
 ZoomInfo is the largest B2B contact and company intelligence platform, maintaining profiles on over 100 million business professionals and 14 million companies worldwide. The platform combines data from web crawling, email parsing partnerships, public filings, social media, and contributor networks to build comprehensive organizational profiles that include employee directories, technology stacks, org charts, and real-time buying intent signals.
 
-For [OSINT](@/glossary/osint.md) practitioners, ZoomInfo provides a depth of organizational intelligence that is unavailable from public registries or standard search engines. The platform reveals internal organizational structures, identifies key decision-makers with verified contact information, and tracks personnel movements between companies. When combined with Crunchbase financial data and Czech [registry](@/glossary/registry-otp.md) information from [ARES](@/osint/ares.md), ZoomInfo completes the organizational intelligence picture with human capital data.
+For [OSINT](@/glossary/osint.md) practitioners, ZoomInfo provides a depth of organizational intelligence that is unavailable from public registries or standard search engines. The platform reveals internal organizational structures, identifies key decision-makers with verified contact information, and tracks personnel movements between companies. When combined with [Crunchbase](@/osint/crunchbase.md) financial data and Czech [registry](@/glossary/registry-otp.md) information from [ARES](@/osint/ares.md), ZoomInfo completes the organizational intelligence picture with human capital data.
 
 ZoomInfo's technology profiling capability (TechStack) identifies the software, platforms, and infrastructure that companies use, which is valuable for both competitive intelligence and security assessment. Knowing that a target organization runs specific software versions can inform [vulnerability assessment](@/glossary/vulnerability-assessment.md)s conducted through [Shodan](@/osint/shodan.md) or [Censys](@/osint/censys.md).
 
@@ -35,6 +35,8 @@ ZoomInfo's technology profiling capability (TechStack) identifies the software, 
 
 ### Data Collection Model
 
+ZoomInfo aggregates intelligence from multiple collection channels:
+
 ```
 Web Crawling + Email Parsing + Public Records + Contributor Network + Social Media
     |               |               |                  |                 |
@@ -46,6 +48,30 @@ Web Crawling + Email Parsing + Public Records + Contributor Network + Social Med
                     v       v       v       v       v
                Contacts  Orgs   Tech   Intent  Scoops
 ```
+
+### Data Freshness and Verification
+
+| Data Category | Update Frequency | Verification Method |
+|--------------|-----------------|-------------------|
+| **Contact Info** | Continuous | Email bounce monitoring, contributor verification |
+| **Company Details** | Weekly | Public filing cross-reference, web crawl |
+| **Technology Stack** | Monthly | Active web technology detection |
+| **Intent Data** | Real-time | Content consumption signal processing |
+| **Scoops** | Daily | News monitoring, filing analysis |
+| **Org Charts** | Monthly | LinkedIn correlation, contributor data |
+
+### Technology Stack Intelligence
+
+ZoomInfo's TechStack module detects software usage across multiple categories:
+
+| Technology Category | Examples | Detection Method |
+|-------------------|---------|-----------------|
+| **Cloud Infrastructure** | AWS, Azure, GCP | Job postings, web headers |
+| **CRM** | Salesforce, HubSpot | Web tracking pixels, integrations |
+| **Marketing** | Marketo, Mailchimp | Email headers, tracking codes |
+| **Security** | CrowdStrike, Zscaler | DNS records, certificate analysis |
+| **Development** | GitHub, Jira, Jenkins | Job postings, public repositories |
+| **Analytics** | Google Analytics, Mixpanel | Website JavaScript analysis |
 
 ## Integration with Prismatic
 
@@ -132,6 +158,30 @@ defmodule PrismaticIntelligence.Enrichment.OrganizationalProfile do
 end
 ```
 
+### Security Posture Inference
+
+ZoomInfo technology data enables security posture inference for the [Prismatic Perimeter](@/apps/prismatic-perimeter.md) [security rating](@/glossary/security-rating.md) engine:
+
+```elixir
+defmodule PrismaticPerimeter.Assessment.TechStackRisk do
+  @moduledoc """
+  Infers security posture from ZoomInfo technology stack data.
+  """
+
+  def assess_tech_stack(company_name) do
+    with {:ok, tech} <- ZoomInfo.tech_stack(company_name) do
+      {:ok, %{
+        security_tools_detected: filter_security_tools(tech.technologies),
+        outdated_technologies: identify_outdated(tech.technologies),
+        cloud_posture: assess_cloud_usage(tech.technologies),
+        security_maturity: infer_maturity(tech.technologies),
+        risk_indicators: identify_risk_tech(tech.technologies)
+      }}
+    end
+  end
+end
+```
+
 ## Rate Limits and Access
 
 | Tier | Access Level | Features |
@@ -144,22 +194,40 @@ end
 ### Authentication
 OAuth 2.0 authentication required. Enterprise contracts include dedicated API credentials and support.
 
+### Data Licensing Considerations
+
+| Consideration | Description |
+|--------------|-------------|
+| **GDPR Compliance** | EU contacts subject to GDPR processing requirements |
+| **Export Restrictions** | Bulk data export limited by contract terms |
+| **Usage Tracking** | API usage monitored and enforced per contract |
+| **Data Retention** | Cached data must be refreshed per agreement |
+
 ## Use Cases
 
 ### Organizational Mapping
 - Build complete organizational charts for target companies
 - Identify key decision-makers and their reporting structures
 - Track personnel movements between companies over time
+- Discover shared board members and advisors across organizations
 
 ### Technology Intelligence
 - Discover what software and platforms a company uses
 - Identify potential security vulnerabilities based on known technology stack
 - Cross-reference with [Shodan](@/osint/shodan.md) and [Censys](@/osint/censys.md) for exposed services
+- Track technology adoption trends across industries
 
 ### Corporate Due Diligence
 - Verify company size, revenue, and operational claims
 - Map subsidiary and parent company relationships
 - Cross-reference with [ARES](@/osint/ares.md) and [VR.cz](@/osint/vr-cz.md) for Czech entities
+- Validate management team claims against verified contact data
+
+### Competitive Intelligence
+- Monitor competitor hiring patterns and organizational growth
+- Track technology stack changes signaling strategic shifts
+- Identify executive departures and arrivals
+- Analyze intent data for competitive positioning insights
 
 ## Related Sources
 
@@ -168,6 +236,7 @@ OAuth 2.0 authentication required. Enterprise contracts include dedicated API cr
 - [Justice.cz](@/osint/justice-cz.md) - Czech Commercial Register for corporate filings
 - [Shodan](@/osint/shodan.md) - Infrastructure scanning to validate technology profiles
 - [LinkedIn Sales Navigator](@/osint/linkedin-sales.md) - Professional network intelligence
+- [FullContact](@/osint/fullcontact.md) - Person enrichment for contact verification
 
 ## Related Platform Components
 

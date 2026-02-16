@@ -651,8 +651,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "initialization", false),
                     do: "bg-white/5 text-gray-400 cursor-not-allowed",
-                    else:
-                      "bg-blue-500/10 text-blue-300 hover:bg-blue-200 hover:bg-blue-800"
+                    else: "bg-blue-500/10 text-blue-300 hover:bg-blue-200 hover:bg-blue-800"
                   )
                 ]}
               >
@@ -692,8 +691,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "ingest_normalization", false),
                     do: "bg-white/5 text-gray-400 cursor-not-allowed",
-                    else:
-                      "bg-green-500/10 text-green-300 hover:bg-green-200 hover:bg-green-800"
+                    else: "bg-green-500/10 text-green-300 hover:bg-green-200 hover:bg-green-800"
                   )
                 ]}
               >
@@ -733,8 +731,7 @@ defmodule PrismaticWeb.InvestigationLive do
                   "px-4 py-3 rounded-lg transition-colors text-sm font-medium",
                   if(Map.get(@phase_loading, "linkage_analysis", false),
                     do: "bg-white/5 text-gray-400 cursor-not-allowed",
-                    else:
-                      "bg-yellow-500/10 text-yellow-300 hover:bg-yellow-200 hover:bg-yellow-800"
+                    else: "bg-yellow-500/10 text-yellow-300 hover:bg-yellow-200 hover:bg-yellow-800"
                   )
                 ]}
               >

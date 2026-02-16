@@ -10,6 +10,8 @@ icon = "phoenix"
 color = "orange"
 status = "active"
 reading_time = "9 min"
+keywords = ["Phoenix Framework Elixir", "LiveView real-time UI", "Phoenix channels WebSocket", "compiled route dispatch", "Bandit HTTP server", "HEEx template engine", "Phoenix PubSub system", "server-rendered web framework"]
+tags = ["phoenix", "web-framework", "liveview", "elixir"]
 +++
 
 ## Overview
@@ -120,6 +122,53 @@ Phoenix occupies the HTTP/presentation layer of the platform's architecture, int
 
 The platform runs two separate Phoenix applications: `prismatic_web` (port 4000) for the browser-facing interface and `prismatic_api` (port 4004) for the REST API gateway. Both share the same umbrella dependencies but have independent endpoints, routers, and pipelines.
 
+## Context-Based Domain Organization
+
+The platform follows Phoenix's context pattern for organizing business logic. Contexts serve as the public API boundary between the web layer and domain logic, ensuring that controllers and LiveViews never directly access database schemas or repositories. Each context module encapsulates a bounded domain with a well-defined interface.
+
+```elixir
+defmodule PrismaticPerimeter do
+  @moduledoc "Public API for External Attack Surface Management"
+
+  defdelegate list_assets(opts \\ []), to: PrismaticPerimeter.Assets
+  defdelegate discover(domain), to: PrismaticPerimeter.Discovery
+  defdelegate security_rating(domain), to: PrismaticPerimeter.Rating
+  defdelegate assess_compliance(domain, frameworks), to: PrismaticPerimeter.Compliance
+end
+```
+
+This pattern means that web-layer code never imports [Ecto](@/technologies/ecto.md) or constructs queries directly. The context boundary ensures testability, enables internal refactoring without breaking the web interface, and provides clear documentation of the platform's public API surface.
+
+## Telemetry and Observability
+
+Phoenix's built-in Telemetry integration provides comprehensive observability across the platform's request lifecycle. The platform attaches custom telemetry handlers that track request duration, response status, error rates, and LiveView mount times -- feeding these metrics into the monitoring infrastructure for real-time performance dashboards and alerting.
+
+```elixir
+defmodule PrismaticWeb.Telemetry do
+  def attach_handlers do
+    :telemetry.attach_many("prismatic-web", [
+      [:phoenix, :endpoint, :stop],
+      [:phoenix, :router_dispatch, :stop],
+      [:phoenix, :live_view, :mount, :stop],
+      [:phoenix, :live_view, :handle_event, :stop]
+    ], &handle_event/4, nil)
+  end
+
+  defp handle_event([:phoenix, :endpoint, :stop], %{duration: duration}, metadata, _config) do
+    PrismaticMetrics.record(:http_request_duration, duration,
+      path: metadata.conn.request_path,
+      status: metadata.conn.status
+    )
+  end
+end
+```
+
+## Hot Code Upgrades and Deployment
+
+A critical advantage of Phoenix for the Prismatic Platform is its support for hot code upgrades and graceful rolling deployments. Because the BEAM can run multiple versions of a module simultaneously, new code can be deployed without dropping active WebSocket connections or interrupting long-running LiveView sessions. This is essential for a security monitoring platform where analysts may have dashboards open for hours during incident investigation -- a deployment should never interrupt their workflow.
+
+Phoenix's compile-time route verification and HEEx template validation catch routing errors and template syntax issues before they reach production, providing an additional safety net that complements the platform's strict quality gate enforcement.
+
 ## Performance Characteristics
 
 Phoenix's performance is a direct consequence of the BEAM's process model and Elixir's compile-time optimizations. The framework adds minimal overhead on top of the raw HTTP server.
@@ -187,8 +236,6 @@ config :prismatic_web, PrismaticWeb.Endpoint,
 | Deployment | Single release binary | Bundle + runtime | Bundle + runtime | Bundle + runtime | Container/binary |
 
 Phoenix's combination of raw performance, native real-time support, and the BEAM's fault tolerance model makes it the ideal framework for the Prismatic Platform's requirements: high-concurrency security monitoring with zero-downtime deployment.
-
-Another critical advantage of Phoenix for the Prismatic Platform is its support for hot code upgrades and graceful rolling deployments. Because the BEAM can run multiple versions of a module simultaneously, new code can be deployed without dropping active WebSocket connections or interrupting long-running LiveView sessions. This is essential for a security monitoring platform where analysts may have dashboards open for hours during incident investigation -- a deployment should never interrupt their workflow. Phoenix's compile-time route verification and HEEx template validation also catch routing errors and template syntax issues before they reach production, providing an additional safety net that complements the platform's strict quality gate enforcement.
 
 ## Related Technologies
 

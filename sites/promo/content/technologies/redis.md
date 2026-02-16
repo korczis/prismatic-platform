@@ -137,6 +137,72 @@ Redis occupies the caching and coordination layer between the application proces
 | **PubSub Adapter** | Cross-node event distribution | Pub/Sub channels |
 | **Distributed Lock** | Exclusive resource access across nodes | String with SET NX EX |
 
+## Redis Streams for Event Ordering
+
+The platform uses Redis Streams for ordered event logging in scenarios where PubSub's at-most-once delivery is insufficient. Security scan results, for example, are appended to Redis Streams so that late-joining consumers can replay recent events, ensuring no scan results are missed during brief service interruptions or rolling deployments across the cluster.
+
+```elixir
+defmodule PrismaticPerimeter.EventStream do
+  @moduledoc "Redis Streams for ordered security event logging"
+  @stream_key "perimeter:events"
+  @max_stream_length 10_000
+
+  def append_event(event_type, payload) do
+    Redix.command(:redix, [
+      "XADD", @stream_key, "MAXLEN", "~", @max_stream_length, "*",
+      "type", event_type,
+      "payload", Jason.encode!(payload),
+      "timestamp", DateTime.to_iso8601(DateTime.utc_now())
+    ])
+  end
+
+  def read_since(last_id \\ "0-0", count \\ 100) do
+    case Redix.command(:redix, ["XRANGE", @stream_key, last_id, "+", "COUNT", count]) do
+      {:ok, entries} -> {:ok, parse_entries(entries)}
+      error -> error
+    end
+  end
+
+  defp parse_entries(entries) do
+    Enum.map(entries, fn [id, fields] ->
+      %{id: id, data: Enum.chunk_every(fields, 2) |> Map.new(fn [k, v] -> {k, v} end)}
+    end)
+  end
+end
+```
+
+## Distributed Locking
+
+The platform uses Redis distributed locks (via the SET NX EX pattern) to coordinate exclusive operations across cluster nodes. This is used for operations like scheduled security scans where only one node should execute the scan at a time, and for cache warming operations that should not run concurrently.
+
+```elixir
+defmodule PrismaticApi.DistributedLock do
+  @moduledoc "Redis-based distributed locking for cross-node coordination"
+
+  def with_lock(resource, ttl_seconds \\ 30, fun) do
+    lock_key = "lock:#{resource}"
+    lock_value = :crypto.strong_rand_bytes(16) |> Base.encode64()
+
+    case Redix.command(:redix, ["SET", lock_key, lock_value, "NX", "EX", ttl_seconds]) do
+      {:ok, "OK"} ->
+        try do
+          fun.()
+        after
+          release_lock(lock_key, lock_value)
+        end
+
+      {:ok, nil} ->
+        {:error, :lock_held}
+    end
+  end
+
+  defp release_lock(key, expected_value) do
+    script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end"
+    Redix.command(:redix, ["EVAL", script, 1, key, expected_value])
+  end
+end
+```
+
 ## Performance Characteristics
 
 Redis delivers consistent sub-millisecond performance for all core operations, making it suitable for the platform's latency-sensitive caching requirements.
@@ -216,8 +282,6 @@ end
 | Platform role | Distributed cache + coordination | Not used | Local cache + registry | Not used |
 
 Redis is used alongside ETS in the Prismatic Platform: ETS for hot-path, single-node caching (endpoint registry, compiled patterns), and Redis for cross-node state that must be consistent across the cluster (sessions, rate limits, response cache).
-
-The platform also uses Redis Streams for ordered event logging in scenarios where PubSub's at-most-once delivery is insufficient. Security scan results, for example, are appended to Redis Streams so that late-joining consumers can replay recent events, ensuring no scan results are missed during brief service interruptions or rolling deployments across the cluster.
 
 ## Related Technologies
 

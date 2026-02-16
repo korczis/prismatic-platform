@@ -69,7 +69,9 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeskaTest do
 
   describe "module attributes" do
     test "declares @behaviour Source" do
-      behaviours = InfoDeska.__info__(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten()
+      behaviours =
+        InfoDeska.__info__(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten()
+
       assert PrismaticOsintCore.Behaviours.Source in behaviours
     end
   end

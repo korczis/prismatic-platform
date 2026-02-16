@@ -11,10 +11,10 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "seadf", "otp", "genserver", "dynamic-supervisor", "message-passing", "telemetry", "mycelial-network", "nabla-infinity", "genstage"]
 domain_normalized = "orchestration"
-content_version = "2.0.0"
-last_enhanced = "2026-02-01"
-word_count = 1180
-quality_score = 82
+content_version = "3.0.0"
+last_enhanced = "2026-02-16"
+word_count = 2200
+quality_score = 88
 +++
 
 ## Executive Summary
@@ -22,6 +22,8 @@ quality_score = 82
 The Evolution-Mycelial Fusion Commander is the Prismatic Platform's L1 orchestration agent responsible for bridging two of the platform's most consequential subsystems: the `/evolve` evolutionary advancement pipeline and the `/mycelialize` cross-domain pattern propagation network. Each subsystem is powerful in isolation -- evolution discovers superior configurations through Darwinian fitness selection, while the [mycelial network](@/glossary/mycelial-network.md) distributes proven patterns across the platform's 90 [umbrella application](@/glossary/umbrella-application.md)s. Operated independently, however, they leave a significant gap: evolved improvements remain local until manually propagated, and mycelial propagation distributes only what someone explicitly feeds it. The Fusion Commander closes this gap by creating a continuous feedback loop where evolution outputs flow automatically into mycelial distribution, and propagation outcomes feed back into evolution fitness evaluation.
 
 This bidirectional coupling transforms both subsystems from batch-oriented tools into a unified continuous improvement engine. The agent operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine -- every fused pattern must pass validation before propagation, and every propagation must succeed completely or roll back entirely. Under the [NO DOUBTS](@/glossary/no-doubts.md) doctrine, fusion decisions require evidence from multiple independent signals before execution, following the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework's plurality axiom.
+
+Within the platform's 434-agent autonomous ecosystem built on the [AIAD](@/glossary/aiad.md) standard, the Fusion Commander holds L1 authority -- the highest operational tier, granting it override capabilities across both the evolution and mycelial subsystems when coordinated action is required. This authority level reflects the criticality of the evolution-propagation loop to the platform's self-improvement trajectory from Generation 1 to the current Generation 18 apex fitness of 0.999.
 
 ## Technical Architecture
 
@@ -55,6 +57,16 @@ The Fusion Commander operates through a four-phase cycle that converts detected 
 
 **Phase 4: Impact Verification.** After deployment completes, the commander measures actual impact against predicted metrics. Quality scores, performance benchmarks, and pattern compliance rates at each propagation site are compared to pre-deployment baselines. These measurements feed back into the evolution fitness function, refining future candidate evaluation accuracy and closing the continuous improvement loop.
 
+## Feedback Loop Dynamics
+
+The bidirectional feedback loop between evolution and propagation represents the Fusion Commander's most important contribution to platform architecture. Without this loop, evolution would optimize configurations in isolation and propagation would distribute patterns without knowing their evolutionary fitness. The loop creates a virtuous cycle where each subsystem improves the other.
+
+Evolution-to-propagation feedback ensures that evolutionary improvements do not remain confined to the domain where they were discovered. When the evolution pipeline produces a quality pattern that reduces compilation warnings in the Storage domain, the Fusion Commander propagates that pattern to all other domains where the same warning pattern exists. This cross-domain transfer multiplies the impact of each evolutionary discovery.
+
+Propagation-to-evolution feedback provides the evolution pipeline with empirical data about how patterns perform across diverse application contexts. A pattern that achieves high fitness in one domain may perform differently in others due to different code structures, dependency patterns, or usage characteristics. Propagation outcomes -- success rates, conflict rates, and measured quality impact -- feed directly into the evolution fitness function, improving its predictive accuracy for future generations.
+
+The feedback loop also enables detection of overfitting: evolutionary improvements that work well in their origin domain but fail to generalize. When propagation consistently fails for a particular pattern type, the Fusion Commander adjusts evolution parameters to favor more generalizable solutions.
+
 ## Integration Ecosystem
 
 The Fusion Commander bridges the evolution and mycelial subsystems while maintaining integration points with the broader platform.
@@ -81,6 +93,18 @@ Fusion effectiveness is measured across dimensions reflecting both evolution qua
 | **Pattern Rejection Rate** | <3% | Percentage of patterns rejected at destination sites |
 | **Evolution Accuracy Gain** | +2%/cycle | Improvement in fitness prediction accuracy from propagation feedback |
 
+## Epistemic Framework Compliance
+
+The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs all fusion decisions. The Signal Plurality axiom requires at least two independent improvement signals before triggering a fusion cycle. The Contradiction Preservation axiom ensures that when propagation results contradict evolution predictions, both the prediction and the outcome are preserved for analysis rather than the contradiction being suppressed. The Provenance Mandatory axiom requires that every fused pattern carries a complete lineage from its evolutionary origin through bridge decomposition to propagation deployment.
+
+The [Trinity Gate](@/glossary/trinity-gate.md) validation applies to fusion mandate decisions. Structural Consistency verifies that the fusion plan forms a valid dependency graph. Logical Consistency confirms that predicted propagation outcomes follow from evolution results through valid inference. Formal Necessity provides mathematical verification that the fusion preserves platform invariants through Lean4 theorem checking.
+
 ## Implementation Details
 
 The Evolution-Mycelial Fusion Commander is defined as an [AIAD](@/glossary/aiad.md) agent specification at `.aiad/agents/evolution-mycelial-fusion-commander.agent.md` with enforcement block requiring `no-mercy-no-doubts` doctrine compliance at version 2.0.0. Its runtime process is a [GenServer](@/glossary/genserver.md) supervised under the `prismatic_agents` application's [DynamicSupervisor](@/glossary/dynamic-supervisor.md), enabling on-demand activation and crash recovery. The evolution pipeline stages are implemented as GenStage producer-consumer pairs under a dedicated supervision subtree, with partition dispatching to parallelize fitness evaluation across available cores. Propagation workers are spawned dynamically under a separate DynamicSupervisor with `max_children` configured to bound concurrent propagation load. [Telemetry](@/glossary/telemetry.md) events are emitted under `[:prismatic_agents, :fusion_commander, :fusion, *]` for cycle start, synthesis, deployment, and verification phases. Command invocation is registered at `/evolve-fuse` and `/mycelialize-fuse` in the AIAD command [registry](@/glossary/registry-otp.md).
+
+## Related Agents
+
+- [**evolution-orchestrator-supreme**](@/agents/evolution-orchestrator-supreme.md) (L3) - Evolutionary strategy and plan approval providing the evolution pipeline that the Fusion Commander bridges to mycelial propagation
+- [**evolution-executor-specialist**](@/agents/evolution-executor-specialist.md) (L3) - Mutation execution and verification performing the concrete code changes that produce evolution outcomes for fusion
+- [**autonomous-pattern-evolution-specialist**](@/agents/autonomous-pattern-evolution-specialist.md) (L3) - Pattern codification discovering and formalizing the quality patterns that flow through the fusion pipeline

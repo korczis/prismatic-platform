@@ -36,6 +36,8 @@ date_updated = "2026-02-12"
 # Cross-references
 related_sections = ["lab", "api", "agents", "capabilities"]
 glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "LiveView", "GenServer", "EASM"]
+keywords = ["structured learning paths", "autonomous agent development", "epistemic framework training", "Elixir OTP curriculum", "platform architecture courses", "hands-on coding tutorials", "progressive skill development", "developer certification program"]
+tags = ["academy", "learning", "education", "training", "curriculum"]
 see_also = ["architecture", "technologies", "commands"]
 
 # Academy-specific metadata

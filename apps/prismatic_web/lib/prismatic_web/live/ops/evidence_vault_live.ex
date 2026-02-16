@@ -272,8 +272,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_category == "all",
                   do: "bg-blue-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -286,8 +285,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_category == "digital",
                   do: "bg-purple-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -300,8 +298,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_category == "documents",
                   do: "bg-green-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -314,8 +311,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_category == "media",
                   do: "bg-orange-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -328,8 +324,7 @@ defmodule PrismaticWeb.Ops.EvidenceVaultLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_category == "classified",
                   do: "bg-red-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >

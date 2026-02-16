@@ -4,7 +4,8 @@ description = "Enterprise-Grade AI-Orchestrated Development & Intelligence Platf
 default_language = "en"
 compile_sass = false
 build_search_index = false
-generate_feeds = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
 ignored_content = ["node_modules/**", "*.json", "*.js", "*.py"]
 
 [extra]
@@ -23,3 +24,8 @@ loc_millions = "2.8"
 
 [markdown]
 render_emoji = true
+
+[markdown.highlighting]
+style = "class"
+theme = "material-theme-ocean"
+error_on_missing_language = false

@@ -345,7 +345,7 @@ defmodule PrismaticWeb.Contexts.AgentRegistryTest do
       first = hd(agents)
 
       found = AgentRegistry.get_agent(first.id)
-      assert found != nil
+      assert found
       assert found.id == first.id
     end
 

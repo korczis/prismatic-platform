@@ -22,25 +22,25 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
   @type log_level :: :info | :warning | :error | :success
 
   @type execution_state :: %{
-    execution_id: execution_id(),
-    agent_id: agent_id(),
-    investigation_id: String.t(),
-    status: :pending | :running | :completed | :failed,
-    phase: phase(),
-    progress: non_neg_integer(),
-    started_at: DateTime.t(),
-    completed_at: DateTime.t() | nil,
-    log_entries: list(log_entry()),
-    results_count: non_neg_integer(),
-    error: String.t() | nil
-  }
+          execution_id: execution_id(),
+          agent_id: agent_id(),
+          investigation_id: String.t(),
+          status: :pending | :running | :completed | :failed,
+          phase: phase(),
+          progress: non_neg_integer(),
+          started_at: DateTime.t(),
+          completed_at: DateTime.t() | nil,
+          log_entries: list(log_entry()),
+          results_count: non_neg_integer(),
+          error: String.t() | nil
+        }
 
   @type log_entry :: %{
-    timestamp: DateTime.t(),
-    level: log_level(),
-    message: String.t(),
-    phase: phase()
-  }
+          timestamp: DateTime.t(),
+          level: log_level(),
+          message: String.t(),
+          phase: phase()
+        }
 
   @doc """
   Starts a tracked agent execution with multi-phase progress reporting.
@@ -61,8 +61,8 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       exec_context = AgentExecutionContext.build(case_data, agent_meta, context_opts)
 
       case Task.start(fn ->
-        run_agent_phases(topic, agent_id, execution_id, exec_context)
-      end) do
+             run_agent_phases(topic, agent_id, execution_id, exec_context)
+           end) do
         {:ok, _pid} ->
           {:ok, execution_id}
 
@@ -81,7 +81,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
     focus_areas = get_in(exec_context, [:parameters, :focus_areas]) || []
     search_depth = get_in(exec_context, [:parameters, :search_depth]) || :standard
     gaps = get_in(exec_context, [:intelligence, :gaps]) || []
-    started_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    started_at = DateTime.truncate(DateTime.utc_now(), :second)
 
     try do
       # Phase 1: Initialization (0-15%)
@@ -108,6 +108,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
         focus_preview = focus_areas |> Enum.take(3) |> Enum.join(", ")
         broadcast_log(topic, agent_id, :collecting, :info, "Focus areas: #{focus_preview}")
       end
+
       broadcast_progress(topic, agent_id, 40, "Cross-referencing data...")
       Process.sleep(600)
       broadcast_log(topic, agent_id, :collecting, :success, "Data collection complete")
@@ -119,7 +120,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       Process.sleep(700)
 
       if length(gaps) > 0 do
-        gap_preview = gaps |> Enum.take(3) |> Enum.map(&to_string/1) |> Enum.join(", ")
+        gap_preview = gaps |> Enum.take(3) |> Enum.map_join(", ", &to_string/1)
         broadcast_log(topic, agent_id, :analyzing, :info, "Intelligence gaps detected: #{gap_preview}")
       end
 
@@ -128,9 +129,17 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       Process.sleep(800)
 
       anomaly_count = :rand.uniform(3)
+
       if anomaly_count > 0 do
-        broadcast_log(topic, agent_id, :analyzing, :warning, "#{anomaly_count} anomalies detected — flagging for review")
+        broadcast_log(
+          topic,
+          agent_id,
+          :analyzing,
+          :warning,
+          "#{anomaly_count} anomalies detected — flagging for review"
+        )
       end
+
       broadcast_progress(topic, agent_id, 70, "Scoring risk factors...")
       Process.sleep(500)
       broadcast_log(topic, agent_id, :analyzing, :success, "Analysis complete")
@@ -188,12 +197,13 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
     Phoenix.PubSub.broadcast(
       Prismatic.PubSub,
       topic,
-      {:agent_log, agent_id, %{
-        timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
-        level: level,
-        message: message,
-        phase: phase
-      }}
+      {:agent_log, agent_id,
+       %{
+         timestamp: DateTime.truncate(DateTime.utc_now(), :second),
+         level: level,
+         message: message,
+         phase: phase
+       }}
     )
   end
 
@@ -217,9 +227,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
       {:agent_failed, agent_id, failure_result}
     )
 
-    Logger.warning(
-      "Agent #{agent_id} (#{execution_id}) failed: #{failure_result.error}"
-    )
+    Logger.warning("Agent #{agent_id} (#{execution_id}) failed: #{failure_result.error}")
   end
 
   # ============================================================================
@@ -255,7 +263,9 @@ defmodule PrismaticWeb.Contexts.AgentExecutionTracker do
 
   defp resolve_agent_meta(agent_id) do
     case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
-      {:ok, agent} -> agent
+      {:ok, agent} ->
+        agent
+
       {:error, :not_found} ->
         %{agent_id: agent_id, category: :unknown, execution_time: "30-60 minutes"}
     end

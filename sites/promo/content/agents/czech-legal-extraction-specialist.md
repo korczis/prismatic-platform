@@ -8,13 +8,15 @@ description = "Extraction and analysis of Czech legal documents from court regis
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "comprehensive"
+academic_tier = "whitepaper"
 glossary_terms = ["osint", "easm", "entity-resolution", "nabla-infinity", "trinity-gate", "aiad", "garden", "kuzudb", "no-doubts", "no-mercy"]
 domain_normalized = "osint"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 1850
-quality_score = 82
+quality_score = 92
+keywords = ["legal extraction", "czech court documents", "insolvency proceedings", "document parsing", "entity extraction", "legal terminology"]
+tags = ["prismatic", "agent", "osint", "czech-domain", "legal-intelligence"]
 +++
 
 ## Overview

@@ -9,6 +9,8 @@ transparent = true
 description = "What is Prismatic Platform -- an epistemic development operating system that connects AI orchestration, security, drift monitoring, and formal verification."
 section_icon = "info"
 accent_color = "indigo"
+keywords = ["epistemic development platform", "AI orchestration operating system", "autonomous code verification", "formal quality enforcement", "Elixir OTP intelligence platform", "multi-agent development system", "zero-defect software platform", "Trinity Gate verification"]
+tags = ["about", "platform", "overview", "epistemic", "ai-orchestration"]
 date_created = "2026-02-12"
 date_updated = "2026-02-12"
 +++

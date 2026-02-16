@@ -8,13 +8,13 @@ description = "Specialized intelligence gathering and analysis"
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "comprehensive"
 glossary_terms = ["nabla-infinity", "trinity-gate", "aiad", "no-mercy", "attack-surface", "no-doubts", "seadf", "telemetry", "osint"]
 domain_normalized = "risk"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 134
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-15"
+word_count = 1750
+quality_score = 83
 +++
 
 ## Overview

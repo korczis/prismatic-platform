@@ -14,12 +14,11 @@ defmodule PrismaticWeb.Billing do
   alias PrismaticWeb.Billing.PaymentEvent
   alias PrismaticWeb.Billing.Subscription
   alias PrismaticWeb.Repo
+  alias PrismaticWeb.Security.BillingStatusValidator
 
   require Logger
 
   # ARCHER SUPREME SECURITY: Secure billing status validation
-  alias PrismaticWeb.Security.BillingStatusValidator
-
   @doc """
   Gets a subscription by user ID.
 

@@ -450,6 +450,5 @@ defmodule PrismaticWeb.Components.UIComponents do
       "text-indigo-600 hover:bg-indigo-50 focus:ring-indigo-100 text-indigo-400 hover:bg-indigo-900 focus:ring-indigo-900"
 
   defp variant_classes(:link),
-    do:
-      "text-indigo-600 underline hover:text-indigo-500 focus:ring-indigo-100 text-indigo-400 hover:text-indigo-300"
+    do: "text-indigo-600 underline hover:text-indigo-500 focus:ring-indigo-100 text-indigo-400 hover:text-indigo-300"
 end

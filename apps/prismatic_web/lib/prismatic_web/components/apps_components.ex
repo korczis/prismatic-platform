@@ -702,11 +702,9 @@ defmodule PrismaticWeb.Components.AppsComponents do
   defp capability_badge_classes("lean"), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
   defp capability_badge_classes("smalltalk"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp capability_badge_classes("analytics"),
-    do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp capability_badge_classes("analytics"), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
 
-  defp capability_badge_classes("monitoring"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp capability_badge_classes("monitoring"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp capability_badge_classes("coordination"), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"
   defp capability_badge_classes("intelligence"), do: "bg-pink-100 text-pink-800 bg-pink-500/10 text-pink-300"
@@ -714,19 +712,16 @@ defmodule PrismaticWeb.Components.AppsComponents do
 
   defp app_status_badge_classes("active"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp app_status_badge_classes("maintenance"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp app_status_badge_classes("maintenance"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp app_status_badge_classes("deprecated"),
-    do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
+  defp app_status_badge_classes("deprecated"), do: "bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300"
 
   defp app_status_badge_classes("disabled"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp app_status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 
   defp health_status_badge_classes("healthy"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp health_status_badge_classes("degraded"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp health_status_badge_classes("degraded"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp health_status_badge_classes("unhealthy"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp health_status_badge_classes("unknown"), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
@@ -739,12 +734,10 @@ defmodule PrismaticWeb.Components.AppsComponents do
     do: "bg-blue-50 text-blue-700 border-blue-200 bg-blue-500/10/20 text-blue-300 border-blue-500/20"
 
   defp classification_badge_classes("confidential"),
-    do:
-      "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
+    do: "bg-yellow-50 text-yellow-700 border-yellow-200 bg-yellow-500/10/20 text-yellow-300 border-yellow-500/20"
 
   defp classification_badge_classes("secret"),
-    do:
-      "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
+    do: "bg-orange-50 text-orange-700 border-orange-200 bg-orange-500/10/20 text-orange-300 border-orange-800"
 
   defp classification_badge_classes("top_secret"),
     do: "bg-red-50 text-red-700 border-red-200 bg-red-500/10/20 text-red-300 border-red-500/20"

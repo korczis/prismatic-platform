@@ -9,6 +9,8 @@ category = "Gateway"
 files = "320"
 status = "Development"
 port = "4004"
+keywords = ["auto-introspecting REST gateway", "OpenAPI 3.0 documentation", "Elixir reflection API", "zero-configuration endpoints", "generic dispatch controller", "SwaggerUI integration", "type-safe API dispatch", "facade module introspection"]
+tags = ["api", "rest", "openapi", "gateway"]
 +++
 
 ## Abstract

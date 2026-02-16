@@ -434,8 +434,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
         "whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors",
         if(@selected == @tab,
           do: "border-indigo-500 text-indigo-400",
-          else:
-            "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
     >
@@ -845,8 +844,7 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   From
                 </th>
-                <th class="px-4 py-3 text-center text-xs font-medium text-gray-400 uppercase tracking-wider">
-                </th>
+                <th class="px-4 py-3 text-center text-xs font-medium text-gray-400 uppercase tracking-wider"></th>
                 <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                   To
                 </th>
@@ -1018,11 +1016,9 @@ defmodule PrismaticWeb.Hawkeye.AnalyticsDashboardLive do
   defp engagement_color("low"), do: "orange"
   defp engagement_color(_), do: "gray"
 
-  defp intent_quality_color(score) when score >= 0.7,
-    do: "bg-green-500/10/30 text-green-300"
+  defp intent_quality_color(score) when score >= 0.7, do: "bg-green-500/10/30 text-green-300"
 
-  defp intent_quality_color(score) when score >= 0.4,
-    do: "bg-yellow-500/10/30 text-yellow-300"
+  defp intent_quality_color(score) when score >= 0.4, do: "bg-yellow-500/10/30 text-yellow-300"
 
   defp intent_quality_color(_), do: "bg-white/5 text-gray-300"
 

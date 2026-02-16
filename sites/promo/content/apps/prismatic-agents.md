@@ -9,6 +9,8 @@ category = "AI"
 files = "1840"
 status = "Production"
 port = "N/A"
+keywords = ["autonomous AI agent runtime", "AIAD standard compliance", "multi-agent orchestration system", "agent authority hierarchy", "OTP process-per-agent isolation", "slash command routing", "circuit breaker protection", "agent telemetry monitoring"]
+tags = ["agents", "ai", "runtime", "orchestration"]
 +++
 
 ## Abstract

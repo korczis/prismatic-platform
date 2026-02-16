@@ -176,6 +176,33 @@ end
 - [Shodan](@/osint/shodan.md) - Infrastructure scanning for distribution servers
 - [GreyNoise](@/osint/greynoise.md) - Background noise filtering for malware scanner IPs
 
+## Malware Family Tracking
+
+URLhaus tracks active malware distribution campaigns by family, providing intelligence on the most prevalent threats:
+
+| Malware Family | Type | Distribution Method | Typical Payload |
+|---------------|------|-------------------|----------------|
+| **Emotet** | Loader/Botnet | Phishing emails, Office macros | DLL, EXE |
+| **QakBot** | Banking Trojan | Email thread hijacking | MSI, ZIP |
+| **IcedID** | Banking Trojan | Fake invoice emails | ISO, LNK |
+| **AsyncRAT** | Remote Access Trojan | Phishing, drive-by download | EXE, VBS |
+| **Cobalt Strike** | C2 Framework | Exploit kits, phishing | DLL beacon |
+| **RedLine** | Stealer | Cracked software, SEO poisoning | EXE |
+| **Remcos** | RAT | Business email compromise | EXE, DOCX |
+
+Tracking malware families through their distribution URLs enables correlation with [threat intelligence](@/glossary/threat-intelligence.md) from other sources and provides early warning when campaigns target specific industries or geographies.
+
+### Hosting Infrastructure Analysis
+
+URLhaus data reveals patterns in how threat actors use hosting infrastructure:
+
+| Infrastructure Type | Description | Typical Takedown Time |
+|-------------------|-------------|---------------------|
+| **Compromised Sites** | Legitimate websites exploited for hosting | Hours to days |
+| **Bulletproof Hosting** | Abuse-tolerant providers | Days to weeks |
+| **Cloud Storage** | Abusing legitimate cloud services | Hours |
+| **Fast-Flux** | Rapidly rotating infrastructure | Continuous |
+
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer

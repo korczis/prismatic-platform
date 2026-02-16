@@ -144,6 +144,56 @@ The `%Plug.Conn{}` struct carries the entire request context through the pipelin
 }
 ```
 
+## The Conn Struct in Depth
+
+The `%Plug.Conn{}` struct is the central abstraction in the Plug ecosystem. It represents the entire lifecycle of an HTTP request, from the initial connection through response delivery. Understanding its fields and their semantics is essential for writing correct plugs.
+
+| Field Category | Key Fields | Description |
+|---------------|-----------|-------------|
+| **Request** | `method`, `request_path`, `path_info`, `query_string` | Parsed request line from HTTP |
+| **Headers** | `req_headers`, `resp_headers` | Request and response header lists |
+| **Parameters** | `params`, `query_params`, `body_params`, `path_params` | Parsed parameters from all sources |
+| **State** | `assigns`, `private` | Application data (`assigns` for public, `private` for framework internals) |
+| **Response** | `status`, `resp_body`, `resp_cookies` | Response under construction |
+| **Lifecycle** | `state`, `halted` | Connection state (`:unset`, `:set`, `:sent`, `:chunked`) and halt flag |
+
+The immutability guarantee means that each plug receives a fresh copy of the connection and cannot accidentally corrupt state for downstream plugs. This is fundamentally different from mutable middleware interfaces in other ecosystems where a poorly written middleware can corrupt the shared request object.
+
+## Compile-Time Initialization
+
+The compile-time initialization provided by `init/1` is a particularly significant advantage in production. Because [Phoenix](@/technologies/phoenix.md) calls `init/1` at compile time and passes the result to every `call/2` invocation, expensive operations like regex compilation, configuration validation, and default value resolution happen once during application startup rather than on every request.
+
+```elixir
+defmodule PrismaticWeb.Plugs.CorsPolicy do
+  @behaviour Plug
+
+  @impl true
+  def init(opts) do
+    %{
+      allowed_origins: Keyword.get(opts, :origins, ["https://prismatic.fly.dev"]),
+      allowed_methods: Keyword.get(opts, :methods, ["GET", "POST", "PUT", "DELETE"]),
+      max_age: Keyword.get(opts, :max_age, 86400),
+      origin_regex: opts |> Keyword.get(:origin_pattern, ".*") |> Regex.compile!()
+    }
+  end
+
+  @impl true
+  def call(conn, config) do
+    origin = get_req_header(conn, "origin") |> List.first()
+    if origin && Regex.match?(config.origin_regex, origin) do
+      conn
+      |> put_resp_header("access-control-allow-origin", origin)
+      |> put_resp_header("access-control-allow-methods", Enum.join(config.allowed_methods, ", "))
+      |> put_resp_header("access-control-max-age", to_string(config.max_age))
+    else
+      conn
+    end
+  end
+end
+```
+
+This design means that even complex plug pipelines with many stages add negligible latency to the request path. The immutability of `%Plug.Conn{}` also makes plug pipelines inherently safe for concurrent execution -- since no two requests ever share a mutable connection struct, there are no race conditions or synchronization requirements, which is essential for a platform handling thousands of simultaneous API and LiveView requests.
+
 ## Performance Characteristics
 
 Plug's compile-time initialization and simple function call pipeline introduce minimal overhead per request.
@@ -189,6 +239,34 @@ plug Plug.Head
 plug Plug.MethodOverride
 ```
 
+## Testing Plugs
+
+The platform tests all custom plugs in isolation using `Plug.Test.conn/3`, which builds test connections without requiring the full Phoenix stack. This isolation ensures that plug logic is verified independently of routing, endpoint configuration, and other infrastructure.
+
+```elixir
+defmodule PrismaticWeb.Plugs.APIAuthTest do
+  use ExUnit.Case, async: true
+  import Plug.Test
+
+  test "authenticates valid bearer token" do
+    conn = conn(:get, "/api/v1/assets")
+    |> put_req_header("authorization", "Bearer valid_token")
+    |> PrismaticWeb.Plugs.APIAuth.call(%{})
+
+    assert conn.assigns[:current_user]
+    refute conn.halted
+  end
+
+  test "rejects missing authorization header" do
+    conn = conn(:get, "/api/v1/assets")
+    |> PrismaticWeb.Plugs.APIAuth.call(%{})
+
+    assert conn.status == 401
+    assert conn.halted
+  end
+end
+```
+
 ## Best Practices
 
 - **Use module plugs for reusable middleware** -- function plugs are convenient for one-off transformations but cannot be shared across routers or applications
@@ -211,8 +289,6 @@ plug Plug.MethodOverride
 | Testing | `Plug.Test` built-in | `Rack::Test` | `unittest.mock` | `supertest` |
 
 Plug's immutable `%Plug.Conn{}` struct provides stronger guarantees than mutable middleware interfaces in other ecosystems, preventing accidental state corruption and making request processing easier to reason about.
-
-The compile-time initialization provided by `init/1` is a particularly significant advantage in production. Because Phoenix calls `init/1` at compile time and passes the result to every `call/2` invocation, expensive operations like regex compilation, configuration validation, and default value resolution happen once during application startup rather than on every request. This design means that even complex plug pipelines with many stages add negligible latency to the request path. The immutability of `%Plug.Conn{}` also makes plug pipelines inherently safe for concurrent execution -- since no two requests ever share a mutable connection struct, there are no race conditions or synchronization requirements, which is essential for a platform handling thousands of simultaneous API and LiveView requests across its clustered deployment.
 
 ## Related Technologies
 

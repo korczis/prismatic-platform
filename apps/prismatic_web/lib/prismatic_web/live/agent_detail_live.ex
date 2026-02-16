@@ -489,8 +489,7 @@ defmodule PrismaticWeb.AgentDetailLive do
 
   defp status_badge_class("ACTIVE"), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp status_badge_class("PENDING_CREATION"),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class("PENDING_CREATION"), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_badge_class("INACTIVE"), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp status_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-200"

@@ -17,12 +17,13 @@ defmodule PrismaticWeb.SidebarNavigationTest do
   import Mox
 
   alias PrismaticWeb.Router
+  alias PrismaticWeb.Test.AgentRegistryMock
 
   setup :verify_on_exit!
 
   setup do
     # Stub AgentRegistryMock so /agents route renders without error
-    stub(PrismaticWeb.Test.AgentRegistryMock, :list_agents, fn ->
+    stub(AgentRegistryMock, :list_agents, fn ->
       [
         %PrismaticWeb.Contexts.AgentRegistry.Agent{
           id: "test-agent",
@@ -48,14 +49,14 @@ defmodule PrismaticWeb.SidebarNavigationTest do
       ]
     end)
 
-    stub(PrismaticWeb.Test.AgentRegistryMock, :get_agent_stats, fn ->
+    stub(AgentRegistryMock, :get_agent_stats, fn ->
       %{total: 1, by_classification: %{"STANDARD" => 1}, by_status: %{"ACTIVE" => 1}, by_tier: %{3 => 1}}
     end)
 
-    stub(PrismaticWeb.Test.AgentRegistryMock, :get_agent, fn _id -> nil end)
-    stub(PrismaticWeb.Test.AgentRegistryMock, :search_agents, fn _query -> [] end)
-    stub(PrismaticWeb.Test.AgentRegistryMock, :get_agents_by_classification, fn _c -> [] end)
-    stub(PrismaticWeb.Test.AgentRegistryMock, :get_agents_by_tier, fn _t -> [] end)
+    stub(AgentRegistryMock, :get_agent, fn _id -> nil end)
+    stub(AgentRegistryMock, :search_agents, fn _query -> [] end)
+    stub(AgentRegistryMock, :get_agents_by_classification, fn _c -> [] end)
+    stub(AgentRegistryMock, :get_agents_by_tier, fn _t -> [] end)
 
     :ok
   end
@@ -326,7 +327,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
         response = get(conn, path)
 
         if response.status == 302 do
-          redirect_location = get_resp_header(response, "location") |> List.first()
+          redirect_location = response |> get_resp_header("location") |> List.first()
 
           refute redirect_location == path,
                  "#{label} (#{path}) redirects to itself - infinite loop detected"

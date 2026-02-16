@@ -255,8 +255,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_filter == "all",
                   do: "bg-blue-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -269,8 +268,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_filter == "critical",
                   do: "bg-red-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -283,8 +281,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_filter == "violations",
                   do: "bg-orange-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >
@@ -297,8 +294,7 @@ defmodule PrismaticWeb.Ops.BlackOpsAuditLive do
                 "w-full px-3 py-2 text-sm rounded transition",
                 if(@selected_filter == "authorizations",
                   do: "bg-green-600 text-white",
-                  else:
-                    "bg-white/5 text-gray-300 hover:bg-white/10"
+                  else: "bg-white/5 text-gray-300 hover:bg-white/10"
                 )
               ]}
             >

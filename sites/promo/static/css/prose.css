@@ -245,9 +245,35 @@
     word-break: normal;
 }
 
-/* Let Prism handle token colors when active, fallback to prose default */
-.prose pre code:not([class*="language-"]) {
+/* Fallback text color for code blocks without syntax highlighting */
+.prose pre code {
     color: var(--prose-pre-text);
+}
+
+/* Zola/Giallo server-side highlighting overrides */
+.prose pre.z-code {
+    background-color: #0F111A;
+}
+
+.prose pre.z-code code {
+    color: #BABED8;
+}
+
+/* Language badge on code blocks */
+.prose pre code[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 0.5rem;
+    right: 3rem;
+    font-size: 0.625rem;
+    font-family: 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.35);
+    pointer-events: none;
 }
 
 /* ==================== Tables ==================== */

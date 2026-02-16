@@ -690,8 +690,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
         <div class="bg-white/[0.03] rounded-lg shadow-sm border border-white/5 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/5 bg-gray-950/50">
             <h2 class="text-lg font-semibold text-white flex items-center gap-2">
-              <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-400" />
-              Fingerprint Components (Panopticlick Analysis)
+              <.icon name="hero-cpu-chip" class="w-5 h-5 text-purple-400" /> Fingerprint Components (Panopticlick Analysis)
             </h2>
             <p class="text-gray-400 text-sm mt-1">
               Browser fingerprint data collected for visitor identification and tracking uniqueness analysis.
@@ -747,8 +746,7 @@ defmodule PrismaticWeb.Labs.VisitorIntelligenceDetailLive do
                 <%= if map_size(uncategorized) > 0 do %>
                   <div>
                     <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <.icon name="hero-ellipsis-horizontal-circle" class="w-4 h-4 text-gray-400" />
-                      Other
+                      <.icon name="hero-ellipsis-horizontal-circle" class="w-4 h-4 text-gray-400" /> Other
                       <span class="text-xs font-normal text-gray-400">
                         ({map_size(uncategorized)} items)
                       </span>

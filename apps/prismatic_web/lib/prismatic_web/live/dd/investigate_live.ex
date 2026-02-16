@@ -70,8 +70,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
         recommended_ids =
           all_sources
           |> Enum.filter(fn s -> s.module in recommended_modules end)
-          |> Enum.map(& &1.id)
-          |> MapSet.new()
+          |> MapSet.new(& &1.id)
 
         socket =
           socket
@@ -151,8 +150,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
     recommended_ids =
       all_sources
       |> Enum.filter(fn s -> s.module in recommended_modules end)
-      |> Enum.map(& &1.id)
-      |> MapSet.new()
+      |> MapSet.new(& &1.id)
 
     {:noreply, assign(socket, :selected_source_ids, recommended_ids)}
   end
@@ -175,9 +173,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
 
     # Initialize progress
     progress =
-      selected_entities
-      |> Enum.map(fn e -> {e.id, :pending} end)
-      |> Enum.into(%{})
+      Map.new(selected_entities, fn e -> {e.id, :pending} end)
 
     socket =
       socket
@@ -255,32 +251,39 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   def render(assigns) do
     ~H"""
     <div class="min-h-screen bg-gray-950 p-6">
-      <!-- Back link -->
+      <.header>
+        {@page_title}
+        <:subtitle>
+          Real-time OSINT investigation for Case {@case_data.name} ({Case.risk_label(@case_data.risk_level)} Risk)
+        </:subtitle>
+      </.header>
+      
+    <!-- Back link -->
       <.link
         navigate={~p"/dd/cases/#{@case_data.id}"}
-        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-4"
+        class="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white mb-4 mt-4"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
         Back to Case
       </.link>
-
-      <!-- Case Header -->
+      
+    <!-- Case Header -->
       <div class="mb-6">
-        <h1 class="text-2xl font-bold text-white"><%= @case_data.name %></h1>
+        <h1 class="text-2xl font-bold text-white">{@case_data.name}</h1>
         <div class="flex items-center gap-3 mt-2">
           <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <%= Case.status_label(@case_data.status) %>
+            {Case.status_label(@case_data.status)}
           </span>
           <span class={[
             "px-2.5 py-0.5 text-xs font-medium rounded-full border",
             risk_badge_class(@case_data.risk_level)
           ]}>
-            Risk: <%= Case.risk_label(@case_data.risk_level) %>
+            Risk: {Case.risk_label(@case_data.risk_level)}
           </span>
           <span class="text-sm text-gray-400">
-            <%= length(@case_entities) %> entities
+            {length(@case_entities)} entities
           </span>
         </div>
       </div>
@@ -312,10 +315,10 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                     class="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/20"
                   />
                   <div>
-                    <span class="text-sm text-white"><%= entity.name %></span>
-                    <span class="ml-1.5 text-xs text-gray-500"><%= entity.type %></span>
+                    <span class="text-sm text-white">{entity.name}</span>
+                    <span class="ml-1.5 text-xs text-gray-500">{entity.type}</span>
                     <%= if ico = entity.identifiers["ico"] do %>
-                      <span class="ml-1 text-xs text-gray-600">ICO: <%= ico %></span>
+                      <span class="ml-1 text-xs text-gray-600">ICO: {ico}</span>
                     <% end %>
                   </div>
                 </label>
@@ -325,8 +328,8 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Source Selection -->
+          
+    <!-- Source Selection -->
           <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-sm font-semibold text-white">OSINT Sources</h2>
@@ -339,7 +342,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <%= for {category, sources} <- grouped do %>
                 <div>
                   <h3 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-                    <%= category %>
+                    {category}
                   </h3>
                   <div class="space-y-1">
                     <%= for source <- sources do %>
@@ -351,7 +354,7 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                           phx-value-id={source.id}
                           class="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-blue-500/20"
                         />
-                        <span class="text-sm text-gray-300"><%= source.name %></span>
+                        <span class="text-sm text-gray-300">{source.name}</span>
                       </label>
                     <% end %>
                   </div>
@@ -359,8 +362,8 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <% end %>
             </div>
           </div>
-
-          <!-- Run Button -->
+          
+    <!-- Run Button -->
           <button
             phx-click="run_investigation"
             disabled={
@@ -369,22 +372,23 @@ defmodule PrismaticWeb.DD.InvestigateLive do
             }
             class={[
               "w-full py-3 px-4 rounded-xl font-semibold text-sm transition-all",
-              if(@running or MapSet.size(@selected_entity_ids) == 0 or
-                   MapSet.size(@selected_source_ids) == 0,
-                 do: "bg-gray-800 text-gray-500 cursor-not-allowed",
-                 else: "bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20"
-               )
+              if(
+                @running or MapSet.size(@selected_entity_ids) == 0 or
+                  MapSet.size(@selected_source_ids) == 0,
+                do: "bg-gray-800 text-gray-500 cursor-not-allowed",
+                else: "bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-500/20"
+              )
             ]}
           >
             <%= if @running do %>
               Running Investigation...
             <% else %>
-              Run Investigation (<%= MapSet.size(@selected_entity_ids) %> entities, <%= MapSet.size(@selected_source_ids) %> sources)
+              Run Investigation ({MapSet.size(@selected_entity_ids)} entities, {MapSet.size(@selected_source_ids)} sources)
             <% end %>
           </button>
         </div>
-
-        <!-- Right Column: Progress + Findings -->
+        
+    <!-- Right Column: Progress + Findings -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Progress -->
           <%= if @progress != %{} do %>
@@ -393,23 +397,23 @@ defmodule PrismaticWeb.DD.InvestigateLive do
               <div class="space-y-2">
                 <%= for entity <- @case_entities, Map.has_key?(@progress, entity.id) do %>
                   <div class="flex items-center justify-between p-2 rounded-lg bg-white/[0.02]">
-                    <span class="text-sm text-gray-300"><%= entity.name %></span>
+                    <span class="text-sm text-gray-300">{entity.name}</span>
                     <span class={progress_badge_class(@progress[entity.id])}>
-                      <%= progress_label(@progress[entity.id]) %>
+                      {progress_label(@progress[entity.id])}
                     </span>
                   </div>
                 <% end %>
               </div>
             </div>
           <% end %>
-
-          <!-- Findings -->
+          
+    <!-- Findings -->
           <%= if @total_findings > 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-4">
               <h2 class="text-sm font-semibold text-white mb-1">
                 Findings
                 <span class="ml-2 text-xs font-normal text-gray-500">
-                  <%= @total_findings %> total
+                  {@total_findings} total
                 </span>
               </h2>
 
@@ -417,63 +421,85 @@ defmodule PrismaticWeb.DD.InvestigateLive do
                 <% entity = Enum.find(@case_entities, &(&1.id == entity_id)) %>
                 <div class="mt-4">
                   <h3 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
-                    <%= if entity, do: entity.name, else: entity_id %>
-                    <span class="text-gray-600">(<%= length(entity_findings) %>)</span>
+                    {if entity, do: entity.name, else: entity_id}
+                    <span class="text-gray-600">({length(entity_findings)})</span>
                   </h3>
                   <div class="space-y-2">
-                    <%= for finding <- entity_findings do %>
-                      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5">
-                        <div class="flex items-start justify-between gap-3">
-                          <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2">
+                    <div class="space-y-2">
+                      <%= for finding <- entity_findings do %>
+                        <div class="group relative p-3 rounded-lg bg-white/[0.02] border border-white/5 hover:bg-white/[0.04] transition-colors">
+                          <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                              <div class="flex items-center gap-2">
+                                <span class={[
+                                  "inline-block w-2 h-2 rounded-full ring-2 ring-opacity-20",
+                                  finding_dot_class(finding.risk_level),
+                                  "ring-#{finding_dot_color(finding.risk_level)}"
+                                ]}>
+                                </span>
+                                <span class="text-sm font-semibold text-white truncate font-mono">
+                                  {finding.title}
+                                </span>
+                              </div>
+                              <%= if finding.snippet do %>
+                                <p class="mt-1.5 text-xs text-gray-400 font-mono leading-relaxed line-clamp-2 selection:bg-blue-500/30">
+                                  {finding.snippet}
+                                </p>
+                              <% end %>
+                              <div class="mt-2 flex items-center gap-3 text-[10px] text-gray-500 uppercase tracking-widest font-semibold">
+                                <span>{Finding.category_label(finding.category)}</span>
+                                <span class="text-gray-700">|</span>
+                                <%= if finding.source_ref do %>
+                                  <a
+                                    href={finding.source_ref}
+                                    target="_blank"
+                                    class="text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1"
+                                  >
+                                    Source
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                      />
+                                    </svg>
+                                  </a>
+                                <% end %>
+                              </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-2 flex-shrink-0">
                               <span class={[
-                                "inline-block w-2 h-2 rounded-full",
-                                finding_dot_class(finding.risk_level)
+                                "px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded-full",
+                                risk_pill_class(finding.risk_level)
                               ]}>
+                                {finding.risk_level}
                               </span>
-                              <span class="text-sm font-medium text-white truncate">
-                                <%= finding.title %>
+                              <span class="text-xs font-mono text-gray-500" title="Confidence Score">
+                                {Float.round(finding.confidence * 100, 0)}%
                               </span>
                             </div>
-                            <%= if finding.snippet do %>
-                              <p class="mt-1 text-xs text-gray-400 line-clamp-2">
-                                <%= finding.snippet %>
-                              </p>
-                            <% end %>
                           </div>
-                          <div class="flex items-center gap-2 flex-shrink-0">
-                            <span class={[
-                              "px-2 py-0.5 text-xs rounded-full",
-                              risk_pill_class(finding.risk_level)
-                            ]}>
-                              <%= finding.risk_level %>
-                            </span>
-                            <span class="text-xs text-gray-500">
-                              <%= Float.round(finding.confidence * 100, 0) %>%
-                            </span>
-                          </div>
+                          
+    <!-- DX: Raw Data Toggle -->
+                          <details class="mt-2">
+                            <summary class="text-[10px] text-gray-600 cursor-pointer hover:text-gray-400 select-none">
+                              RAW DATA
+                            </summary>
+                            <pre class="mt-2 p-2 bg-black/50 rounded text-[10px] text-green-400 font-mono overflow-x-auto">
+                            <%= inspect(finding, pretty: true) %>
+                          </pre>
+                          </details>
                         </div>
-                        <div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
-                          <span><%= Finding.category_label(finding.category) %></span>
-                          <%= if finding.source_ref do %>
-                            <a
-                              href={finding.source_ref}
-                              target="_blank"
-                              class="text-blue-400 hover:underline"
-                            >
-                              Source
-                            </a>
-                          <% end %>
-                        </div>
-                      </div>
-                    <% end %>
+                      <% end %>
+                    </div>
                   </div>
                 </div>
               <% end %>
             </div>
           <% end %>
-
-          <!-- Empty state -->
+          
+    <!-- Empty state -->
           <%= if @progress == %{} and @total_findings == 0 do %>
             <div class="bg-gray-900 rounded-xl border border-white/10 p-12 text-center">
               <svg
@@ -509,17 +535,13 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   defp risk_badge_class(:low), do: "bg-green-500/10 text-green-400 border-green-500/20"
   defp risk_badge_class(_), do: "bg-gray-500/10 text-gray-400 border-gray-500/20"
 
-  defp progress_badge_class(:pending),
-    do: "text-xs px-2 py-0.5 rounded-full bg-gray-700 text-gray-400"
+  defp progress_badge_class(:pending), do: "text-xs px-2 py-0.5 rounded-full bg-gray-700 text-gray-400"
 
-  defp progress_badge_class(:running),
-    do: "text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 animate-pulse"
+  defp progress_badge_class(:running), do: "text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 animate-pulse"
 
-  defp progress_badge_class({:done, _}),
-    do: "text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400"
+  defp progress_badge_class({:done, _}), do: "text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400"
 
-  defp progress_badge_class({:error, _}),
-    do: "text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-red-400"
+  defp progress_badge_class({:error, _}), do: "text-xs px-2 py-0.5 rounded-full bg-red-500/10 text-red-400"
 
   defp progress_label(:pending), do: "Pending"
   defp progress_label(:running), do: "Running..."
@@ -531,6 +553,12 @@ defmodule PrismaticWeb.DD.InvestigateLive do
   defp finding_dot_class(:medium), do: "bg-yellow-500"
   defp finding_dot_class(:low), do: "bg-green-500"
   defp finding_dot_class(_), do: "bg-gray-500"
+
+  defp finding_dot_color(:critical), do: "red-500"
+  defp finding_dot_color(:high), do: "orange-500"
+  defp finding_dot_color(:medium), do: "yellow-500"
+  defp finding_dot_color(:low), do: "green-500"
+  defp finding_dot_color(_), do: "gray-500"
 
   defp risk_pill_class(:critical), do: "bg-red-500/10 text-red-400"
   defp risk_pill_class(:high), do: "bg-orange-500/10 text-orange-400"

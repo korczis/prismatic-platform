@@ -19,29 +19,271 @@ quality_score = 31
 
 ## Overview
 
-unified-orchestrator is a L1 agent operating in the **medium-predator** domain of the Prismatic Platform. Supreme coordination agent for intelligent task routing and multi-agent orchestration
+The Unified Orchestrator is an L1 Supreme Authority agent operating in the **medium-predator** organism classification of the Prismatic Platform. This agent serves as the supreme coordination hub for intelligent task routing and multi-agent orchestration, decomposing complex objectives into coordinated task sequences and dispatching them to the most capable specialist agents. When users invoke the `/orchestrate` command, it is the Unified Orchestrator that analyzes the request, formulates an execution plan, allocates agent resources, and monitors the mission to completion.
 
-This agent is part of the platform's 422-strong autonomous agent ecosystem, contributing to the self-evolving, deterministic intelligence infrastructure.
+The "medium-predator" classification reflects the Unified Orchestrator's position in the platform's ecological hierarchy -- it actively coordinates and directs lower-tier agents (herbivores and small predators) while operating under the strategic direction of the [Strategic Command](@/agents/strategic-command.md) and Supreme Commander agents. This intermediate position gives the Unified Orchestrator both the tactical flexibility to adapt to changing conditions and the strategic awareness to align task execution with platform-wide objectives.
 
-## Capabilities
+This agent operates under the [NO MERCY](@/glossary/no-mercy.md) doctrine, executing orchestration decisions with absolute confidence after [Trinity Gate](@/glossary/trinity-gate.md) verification and demanding complete execution from all subordinate agents.
 
-- [**Autonomous operation**](@/capabilities/autonomous-self-healing.md) within the medium-predator domain
-- [**Integration with platform-wide telemetry**](@/capabilities/telemetry-integration.md) and monitoring
-- [**AIAD-compliant agent specification**](@/capabilities/aiad-standard.md) and behavioral rules
-- [**NM/ND doctrine enforcement**](@/capabilities/no-mercy.md) for quality assurance
+## Orchestration Architecture
 
-## Authority Level
+The Unified Orchestrator implements a multi-phase orchestration pipeline that transforms high-level objectives into coordinated multi-agent operations.
 
-**L1** - Supreme Authority - Platform-wide strategic and tactical control
+```
+User Request -> Task Analysis -> Decomposition -> Agent Selection -> Execution -> Synthesis -> Delivery
+```
 
-## Integration
+| Phase | Duration | Activity | Output |
+|-------|----------|----------|--------|
+| **Task Analysis** | Seconds | Parse request, identify domain, assess complexity | Task specification |
+| **Decomposition** | Seconds | Break into subtasks with dependency graph | Task DAG |
+| **Agent Selection** | Seconds | Match subtasks to capable agents | Agent assignment map |
+| **Execution** | Minutes-Hours | Dispatch tasks, monitor progress, handle failures | Task results |
+| **Synthesis** | Seconds-Minutes | Merge results, verify completeness, format output | Unified result |
+| **Delivery** | Seconds | Present results to user with provenance | Final deliverable |
 
-| Component | Relationship |
-|-----------|-------------|
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
-| Prismatic Telemetry | Performance [metrics](@/glossary/metrics.md) and event tracking |
-| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
+## Technical Implementation
+
+```elixir
+defmodule PrismaticAgents.UnifiedOrchestrator do
+  @moduledoc """
+  L1 Unified Orchestrator agent.
+  Supreme coordination for intelligent task routing and multi-agent orchestration.
+  """
+
+  use GenServer
+  require Logger
+
+  @max_parallel_agents 12
+  @mission_timeout_ms :timer.minutes(30)
+
+  defstruct [
+    :active_missions,
+    :agent_pool,
+    :task_queue,
+    :completion_rate,
+    :last_orchestration_at,
+    status: :ready
+  ]
+
+  @spec start_link(keyword()) :: GenServer.on_start()
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @impl true
+  def init(_opts) do
+    {:ok, %__MODULE__{active_missions: [], agent_pool: discover_available_agents()}}
+  end
+
+  @spec orchestrate(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def orchestrate(objective, opts \\ []) do
+    GenServer.call(__MODULE__, {:orchestrate, objective, opts}, @mission_timeout_ms)
+  end
+
+  @impl true
+  def handle_call({:orchestrate, objective, opts}, _from, state) do
+    max_agents = Keyword.get(opts, :max_agents, @max_parallel_agents)
+
+    with {:ok, spec} <- analyze_task(objective),
+         {:ok, dag} <- decompose_task(spec),
+         {:ok, assignments} <- select_agents(dag, state.agent_pool, max_agents),
+         {:ok, results} <- execute_mission(assignments, dag),
+         {:ok, synthesis} <- synthesize_results(results) do
+
+      :telemetry.execute(
+        [:prismatic, :agents, :orchestrator, :mission_complete],
+        %{
+          subtask_count: length(Map.keys(dag)),
+          agents_used: length(Map.keys(assignments)),
+          duration_ms: synthesis.duration_ms
+        },
+        %{objective: objective, success: true}
+      )
+
+      {:reply, {:ok, synthesis}, update_state(state, synthesis)}
+    else
+      {:error, reason} ->
+        :telemetry.execute(
+          [:prismatic, :agents, :orchestrator, :mission_failed],
+          %{},
+          %{objective: objective, reason: reason}
+        )
+        {:reply, {:error, reason}, state}
+    end
+  end
+
+  defp execute_mission(assignments, dag) do
+    execution_order = topological_sort(dag)
+
+    results =
+      execution_order
+      |> Enum.reduce(%{}, fn task_batch, accumulated_results ->
+        batch_results =
+          task_batch
+          |> Task.async_stream(
+            fn task ->
+              agent = Map.fetch!(assignments, task.id)
+              context = extract_dependencies(task, accumulated_results)
+              execute_subtask(agent, task, context)
+            end,
+            max_concurrency: @max_parallel_agents,
+            timeout: :timer.minutes(10)
+          )
+          |> Enum.map(fn {:ok, result} -> result end)
+          |> Map.new(fn r -> {r.task_id, r} end)
+
+        Map.merge(accumulated_results, batch_results)
+      end)
+
+    {:ok, results}
+  end
+end
+```
+
+## Agent Selection Algorithm
+
+The Unified Orchestrator selects agents for subtasks based on a multi-factor scoring algorithm.
+
+| Factor | Weight | Measurement |
+|--------|--------|-------------|
+| **Domain Match** | 40% | Agent domain matches task domain |
+| **Capability Score** | 25% | Agent's demonstrated capability for task type |
+| **Current Load** | 15% | Agent's current task queue depth |
+| **Historical Performance** | 15% | Past success rate for similar tasks |
+| **Authority Level** | 5% | Agent has sufficient authority for task |
+
+## Task Decomposition Strategies
+
+| Strategy | Use Case | Example |
+|----------|----------|---------|
+| **Sequential** | Tasks with strict dependencies | Build then deploy |
+| **Parallel** | Independent tasks | Analyze multiple data sources |
+| **Fan-Out/Fan-In** | One task generates many, results merged | Multi-agent investigation |
+| **Pipeline** | Each task feeds the next | Data collection, processing, analysis |
+| **Conditional** | Branching based on intermediate results | Escalate if threshold exceeded |
+
+## Mission Monitoring
+
+The Unified Orchestrator provides real-time mission monitoring through structured [telemetry](@/glossary/telemetry.md) events. These events feed into the platform's LiveView monitoring dashboards, providing real-time visibility into mission progress for both automated systems and human operators.
+
+| Event | Data | Frequency |
+|-------|------|-----------|
+| **Mission Started** | Objective, agent count, estimated duration | Per mission |
+| **Subtask Dispatched** | Task ID, assigned agent, expected duration | Per subtask |
+| **Subtask Completed** | Task ID, result, actual duration | Per subtask |
+| **Mission Progress** | Completion percentage, remaining tasks | Every 30 seconds |
+| **Mission Complete** | Full results, total duration, agent utilization | Per mission |
+| **Agent Stalled** | Agent ID, task ID, elapsed time | When timeout approaches |
+| **Mission Failure** | Objective, failure point, error details | Per failure |
+
+## Error Handling and Recovery
+
+The Unified Orchestrator implements sophisticated error handling that distinguishes between transient failures (which can be retried), permanent failures (which require alternative approaches), and cascading failures (which require mission restructuring).
+
+```elixir
+defmodule PrismaticAgents.UnifiedOrchestrator.ErrorHandler do
+  @moduledoc """
+  Error handling and recovery strategies for orchestrated missions.
+  Implements retry, fallback, and mission restructuring patterns.
+  """
+
+  @max_retries 3
+  @retry_backoff_ms 1_000
+
+  @spec handle_subtask_failure(map(), map(), map()) :: {:retry, map()} | {:fallback, map()} | {:abort, map()}
+  def handle_subtask_failure(task, error, mission_context) do
+    cond do
+      transient_error?(error) and task.retry_count < @max_retries ->
+        delay = @retry_backoff_ms * :math.pow(2, task.retry_count) |> round()
+        {:retry, %{task | retry_count: task.retry_count + 1, retry_after_ms: delay}}
+
+      fallback_agent_available?(task, mission_context) ->
+        fallback = select_fallback_agent(task, mission_context)
+        {:fallback, %{task | assigned_agent: fallback, retry_count: 0}}
+
+      critical_path_task?(task, mission_context) ->
+        {:abort, %{reason: :critical_path_failure, task: task, error: error}}
+
+      true ->
+        {:skip, %{task: task, reason: :non_critical_failure, error: error}}
+    end
+  end
+
+  defp transient_error?(%{type: :timeout}), do: true
+  defp transient_error?(%{type: :resource_unavailable}), do: true
+  defp transient_error?(%{type: :rate_limited}), do: true
+  defp transient_error?(_), do: false
+end
+```
+
+| Error Category | Detection | Recovery Strategy | SLA |
+|---------------|-----------|-------------------|-----|
+| **Transient Failure** | Timeout, resource unavailable | Exponential backoff retry (max 3) | < 30 seconds |
+| **Agent Failure** | Agent crash or unresponsive | Fallback to alternative agent | < 2 minutes |
+| **Critical Path Failure** | Unrecoverable task on critical path | Mission abort with partial results | Immediate |
+| **Non-Critical Failure** | Task failure on optional path | Skip task, continue mission | No delay |
+| **Cascading Failure** | Multiple simultaneous failures | Mission restructure or abort | < 5 minutes |
+
+## Operational Metrics
+
+| Metric | Target | Description |
+|--------|--------|-------------|
+| **Mission success rate** | > 95% | Completed missions vs total |
+| **Average orchestration latency** | < 5 seconds | Task analysis to first dispatch |
+| **Agent utilization** | 60-80% | Optimal agent workload balance |
+| **Max parallel agents** | 12 | Simultaneous agent coordination |
+| **Task decomposition accuracy** | > 90% | Subtasks correctly identified |
+
+## Mycelial Network Integration
+
+The Unified Orchestrator communicates with agents through the platform's [mycelial network](@/glossary/mycelial-network.md), enabling rapid signal propagation and distributed coordination.
+
+| Network Operation | Mechanism | Latency |
+|------------------|-----------|---------|
+| **Task Dispatch** | Targeted message to specific agent | < 5 ms |
+| **Progress Query** | PubSub subscription to agent telemetry | < 10 ms |
+| **Result Collection** | GenServer call with timeout | < 100 ms |
+| **Emergency Recall** | Broadcast cancellation signal | < 5 ms |
+
+## Integration Points
+
+- [**NABLA Axioms**](@/capabilities/nabla-axioms.md) -- Epistemic framework for orchestration decisions
+- [**Trinity Gate**](@/capabilities/trinity-gate.md) -- Verification of mission plans
+- [**Telemetry Integration**](@/capabilities/telemetry-integration.md) -- Mission monitoring and metrics
+- [**Quality Gates**](@/capabilities/quality-gates.md) -- Mission output quality validation
+- [**Real-time Monitoring**](@/capabilities/real-time-monitoring.md) -- Live mission dashboards
+
+## AIAD Specification Compliance
+
+| AIAD Component | Status |
+|----------------|--------|
+| Agent specification file | Compliant |
+| Behavioral rules | 20 rules defined |
+| [Telemetry](@/glossary/telemetry.md) integration | Full coverage |
+| [NM/ND doctrine](@/glossary/no-mercy.md) enforcement | Active |
+| [SEADF](@/glossary/seadf.md) integration | Registered |
 
 ## Related Agents
 
-Agents in the **medium-predator** domain work together to provide comprehensive coverage of their operational area.
+- [**Strategic Command**](@/agents/strategic-command.md) -- Provides strategic direction for orchestration
+- [**Six Sigma Psycho Coordinator**](@/agents/six-sigma-psycho-coordinator.md) -- Quality enforcement on orchestrated outputs
+- [**Scalability Architect**](@/agents/scalability-architect.md) -- Resource scaling for large orchestrations
+- [**Strangler Pattern Specialist**](@/agents/strangler-pattern-specialist.md) -- Coordinated migration orchestration
+
+## Mission Types and Templates
+
+The Unified Orchestrator maintains a library of mission templates for common orchestration patterns. These templates accelerate mission planning by providing pre-configured task decomposition strategies, agent selection criteria, and success metrics for frequently executed operation types.
+
+| Mission Template | Typical Agents | Duration | Use Case |
+|-----------------|----------------|----------|----------|
+| **Quality Sweep** | 6-8 quality agents | 30-60 min | Platform-wide quality assessment |
+| **Intelligence Collection** | 4-6 intelligence agents | 1-4 hours | Multi-source OSINT operation |
+| **Security Audit** | 5-7 security agents | 2-6 hours | Comprehensive security review |
+| **Migration Step** | 3-5 architecture agents | 1-2 hours | Strangler pattern advancement |
+| **Content Enhancement** | 2-4 content agents | 1-3 hours | Documentation or promo content |
+| **Incident Response** | 8-12 mixed agents | Variable | Emergency response coordination |
+
+## Authority Level
+
+**L1** - Supreme Authority - Platform-wide strategic and tactical control with authority to coordinate up to 12 parallel agents and direct any L2-L4 agent.

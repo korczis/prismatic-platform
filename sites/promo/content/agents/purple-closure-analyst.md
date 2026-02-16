@@ -12,7 +12,7 @@ academic_tier = "overview"
 glossary_terms = ["nabla-infinity", "trinity-gate", "3nl", "aiad", "color-teams", "lean4", "property-based-testing", "no-doubts", "seadf", "telemetry"]
 domain_normalized = "epistemic"
 content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+last_enhanced = "2026-02-16"
 word_count = 2200
 quality_score = 82
 +++

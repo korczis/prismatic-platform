@@ -24,6 +24,26 @@ The standard metric types -- counters, gauges, histograms, and summaries -- cove
 | **Histogram** | Distribution of observed values in configurable buckets | Request latency, response size, batch processing time | Percentiles (p50, p95, p99), average, count |
 | **Summary** | Client-side calculated percentiles | Similar to histogram but computed at emission | Pre-calculated percentiles (cannot be re-aggregated) |
 
+### Understanding Histograms
+
+Histograms are the most powerful metric type for performance analysis. They record each observation in pre-defined buckets, enabling percentile calculations at query time. The bucket boundaries determine the precision of percentile estimates:
+
+```elixir
+# Histogram bucket configuration for request latency
+buckets = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000]
+
+# Each observation increments the appropriate bucket counter:
+# 45ms request -> increments buckets: 50, 100, 250, 500, 1000, 2500, 5000
+# 300ms request -> increments buckets: 500, 1000, 2500, 5000
+
+# At query time, percentiles are calculated from bucket distribution:
+# p50 = median latency (50% of requests faster than this)
+# p95 = 95th percentile (5% of requests slower than this)
+# p99 = 99th percentile (1% of requests slower than this)
+```
+
+The distinction between p50 and p99 is critical for production systems. A service with p50=10ms and p99=500ms has a 50x tail latency problem -- half the requests are fast, but 1 in 100 requests is 50 times slower. Only histogram metrics reveal this distribution; averages mask it entirely.
+
 ## Telemetry.Metrics in Elixir
 
 Elixir's `Telemetry.Metrics` library provides a declarative way to define metrics from telemetry events:
@@ -79,6 +99,37 @@ defmodule PrismaticMetrics do
         tags: [:adapter, :operation]
       )
     ]
+  end
+end
+```
+
+## Emitting Custom Metrics
+
+The `:telemetry` library provides the low-level event emission that feeds into Telemetry.Metrics:
+
+```elixir
+defmodule PrismaticPerimeter.SecurityScanner do
+  @spec scan_domain(String.t()) :: {:ok, map()} | {:error, term()}
+  def scan_domain(domain) do
+    start_time = System.monotonic_time()
+
+    result = perform_scan(domain)
+
+    :telemetry.execute(
+      [:prismatic, :perimeter, :scan],
+      %{
+        duration: System.monotonic_time() - start_time,
+        asset_count: count_assets(result),
+        vulnerability_count: count_vulnerabilities(result)
+      },
+      %{
+        domain: domain,
+        scan_type: :full,
+        status: elem(result, 0)
+      }
+    )
+
+    result
   end
 end
 ```
@@ -148,6 +199,33 @@ Reporter (Prometheus, StatsD, Console)
            Auto-healing triggers
 ```
 
+## Dimensional Analysis and Tag Design
+
+Tags (also called labels or dimensions) transform flat metric names into multi-dimensional data that can be sliced, diced, and aggregated along any dimension. Proper tag design is critical for useful metrics:
+
+```elixir
+# Good: low-cardinality tags that enable useful grouping
+:telemetry.execute(
+  [:prismatic, :storage, :query],
+  %{duration: duration},
+  %{adapter: :ecto, operation: :select, table: :security_ratings}
+)
+
+# Bad: high-cardinality tags that explode storage
+:telemetry.execute(
+  [:prismatic, :storage, :query],
+  %{duration: duration},
+  %{user_id: user.id, query_text: query}  # DO NOT use per-user or per-query tags
+)
+```
+
+| Tag Design Principle | Description | Example |
+|---------------------|-------------|---------|
+| **Low cardinality** | Limited number of distinct tag values | `adapter: [:ecto, :ets, :meilisearch]` (3 values) |
+| **Stable values** | Tag values do not change frequently | `tier: [:L1, :L2, :L3, :L4]` (4 values) |
+| **Actionable grouping** | Tags enable useful aggregation | `status: [:ok, :error]` for success rate |
+| **No PII** | Never include user identifiers in tags | Use logs for per-user data |
+
 ## Alerting on Metrics
 
 Effective alerting requires careful threshold selection and multi-signal correlation:
@@ -169,6 +247,16 @@ Effective alerting requires careful threshold selection and multi-signal correla
 | **Missing units** | "Duration: 250" -- milliseconds? seconds? | Always include unit in metric definition |
 | **Counter without rate** | "Total errors: 50,000" is meaningless without time context | Always compute rate (errors/second) |
 | **Stale metrics** | Metrics from stopped processes linger | Use gauge with expiration; clean up on process termination |
+
+## Best Practices
+
+**Use Histograms for Latency**: Never track latency with a gauge (last value) or counter (average). Histograms capture the full distribution, revealing tail latency problems that averages and medians hide. Configure bucket boundaries to cover the expected range with sufficient resolution.
+
+**Separate Read and Write Metrics**: Track read operations and write operations separately, even for the same storage adapter. Read and write latency have different performance characteristics and optimization strategies.
+
+**Include Error Dimensions**: Every operation metric should include a status tag (`:ok` or `:error`) enabling automatic error rate calculation. Error rate is one of the most critical signals for system health.
+
+**Set Meaningful Alert Thresholds**: Base alert thresholds on historical baselines, not arbitrary values. A p99 latency threshold of 500ms is meaningless if normal p99 is 490ms -- it will fire constantly. Use trend-based alerting to detect abnormal changes from the baseline.
 
 ## Related Terms
 

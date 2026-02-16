@@ -132,7 +132,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
     execution_id = execution_result[:execution_id] || execution_result.execution_id
     key = {investigation_id, execution_id}
 
-    entry = Map.put(execution_result, :recorded_at, DateTime.utc_now() |> DateTime.truncate(:second))
+    entry = Map.put(execution_result, :recorded_at, DateTime.truncate(DateTime.utc_now(), :second))
     :ets.insert(state.table, {key, entry})
 
     # Enforce per-investigation limit
@@ -148,7 +148,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
 
     entry =
       workflow_result
-      |> Map.put(:recorded_at, DateTime.utc_now() |> DateTime.truncate(:second))
+      |> Map.put(:recorded_at, DateTime.truncate(DateTime.utc_now(), :second))
       |> Map.put(:entry_type, :workflow)
 
     :ets.insert(state.table, {key, entry})
@@ -225,7 +225,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
   defp fetch_entries(table, investigation_id) do
     # Use match spec to select all entries for this investigation
     pattern = {{investigation_id, :_}, :"$1"}
-    :ets.match(table, pattern) |> Enum.map(fn [entry] -> entry end)
+    table |> :ets.match(pattern) |> Enum.map(fn [entry] -> entry end)
   end
 
   defp apply_filters(entries, opts) do
@@ -277,7 +277,8 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistory do
     # Match entries with "wf:" prefixed keys
     pattern = {{investigation_id, :_}, :"$1"}
 
-    :ets.match(table, pattern)
+    table
+    |> :ets.match(pattern)
     |> Enum.map(fn [entry] -> entry end)
     |> Enum.filter(fn entry -> Map.get(entry, :entry_type) == :workflow end)
   end

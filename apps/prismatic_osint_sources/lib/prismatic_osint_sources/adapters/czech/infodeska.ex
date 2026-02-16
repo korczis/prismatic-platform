@@ -58,7 +58,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
   ]
 
   @impl Source
-  @spec search(String.t(), keyword()) :: {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
+  @spec search(String.t(), keyword()) ::
+          {:ok, [Source.search_result()]} | {:error, Source.error_reason()}
   def search(query, opts \\ []) do
     courts = Keyword.get(opts, :courts, @default_courts)
 
@@ -90,7 +91,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
   end
 
   @impl Source
-  @spec get_details(String.t(), keyword()) :: {:ok, Source.details()} | {:error, Source.error_reason()}
+  @spec get_details(String.t(), keyword()) ::
+          {:ok, Source.details()} | {:error, Source.error_reason()}
   def get_details(source_id, opts \\ []) do
     with :ok <- RateLimiter.check_rate_limit(@source_name) do
       fetch_bulletin(source_id, opts)
@@ -119,7 +121,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
           limit: max_tokens,
           remaining: trunc(current_tokens),
           reset_at: DateTime.add(DateTime.utc_now() |> DateTime.truncate(:second), 60, :second),
-          current_usage: if(max_tokens > 0, do: (max_tokens - current_tokens) / max_tokens, else: 0.0)
+          current_usage:
+            if(max_tokens > 0, do: (max_tokens - current_tokens) / max_tokens, else: 0.0)
         }
 
       _ ->
@@ -177,14 +180,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
         documents = extract_documents(document)
         court_name = extract_court_name(document)
 
-        {:ok, %{
-          documents: documents,
-          metadata: %{
-            subjkod: subjkod,
-            court_name: court_name,
-            fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
-          }
-        }}
+        {:ok,
+         %{
+           documents: documents,
+           metadata: %{
+             subjkod: subjkod,
+             court_name: court_name,
+             fetched_at: DateTime.utc_now() |> DateTime.truncate(:second)
+           }
+         }}
 
       {:error, reason} ->
         {:error, {:parse_error, reason}}
@@ -284,14 +288,15 @@ defmodule PrismaticOsintSources.Adapters.Czech.InfoDeska do
 
     documents
     |> Enum.filter(fn doc ->
-      text = [
-        Map.get(doc, :description, ""),
-        Map.get(doc, :title, ""),
-        Map.get(doc, :case_number, ""),
-        Map.get(doc, :agenda, "")
-      ]
-      |> Enum.join(" ")
-      |> String.downcase()
+      text =
+        [
+          Map.get(doc, :description, ""),
+          Map.get(doc, :title, ""),
+          Map.get(doc, :case_number, ""),
+          Map.get(doc, :agenda, "")
+        ]
+        |> Enum.join(" ")
+        |> String.downcase()
 
       String.contains?(text, query_lower)
     end)

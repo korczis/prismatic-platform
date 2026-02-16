@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.SystemCommandCenterLiveTestLegacy do
+  @moduledoc false
   use PrismaticWeb.ConnCase
 
   import Phoenix.LiveViewTest
@@ -149,11 +150,15 @@ defmodule PrismaticWeb.SystemCommandCenterLiveTestLegacy do
       result = %{status: :success, message: "Command completed successfully"}
 
       # Add command to active commands by sending a start command event
-      send(view.pid, {:command_started, command_id, %{
-        command: "system:health_check",
-        started_at: DateTime.truncate(DateTime.utc_now(), :second),
-        output: []
-      }})
+      send(
+        view.pid,
+        {:command_started, command_id,
+         %{
+           command: "system:health_check",
+           started_at: DateTime.truncate(DateTime.utc_now(), :second),
+           output: []
+         }}
+      )
 
       send(view.pid, {:command_completed, command_id, result})
 

@@ -25,8 +25,9 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
 
   use PrismaticWeb, :live_component
 
-  alias PrismaticWeb.Contexts.AgentExecutionTracker
+  alias Phoenix.LiveView.Socket
   alias PrismaticWeb.Contexts.AgentExecutionContext
+  alias PrismaticWeb.Contexts.AgentExecutionTracker
 
   @phases [:initializing, :collecting, :analyzing, :synthesizing, :completing]
   @search_depth_options [
@@ -79,8 +80,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
               phx-target={@myself}
               class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              <.icon name="hero-play" class="w-4 h-4 inline-block mr-1" />
-              Start
+              <.icon name="hero-play" class="w-4 h-4 inline-block mr-1" /> Start
             </button>
 
             <button
@@ -90,8 +90,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
               phx-target={@myself}
               class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              <.icon name="hero-stop" class="w-4 h-4 inline-block mr-1" />
-              Stop
+              <.icon name="hero-stop" class="w-4 h-4 inline-block mr-1" /> Stop
             </button>
 
             <button
@@ -101,8 +100,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
               phx-target={@myself}
               class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              <.icon name="hero-arrow-path" class="w-4 h-4 inline-block mr-1" />
-              Retry
+              <.icon name="hero-arrow-path" class="w-4 h-4 inline-block mr-1" /> Retry
             </button>
 
             <button
@@ -226,7 +224,10 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       </div>
 
       <%!-- Collapsed params toggle --%>
-      <div :if={@execution_status == :idle && !@show_params} class="px-4 py-2 bg-white/[0.02] rounded-lg border border-white/5">
+      <div
+        :if={@execution_status == :idle && !@show_params}
+        class="px-4 py-2 bg-white/[0.02] rounded-lg border border-white/5"
+      >
         <button
           type="button"
           phx-click="toggle_params"
@@ -255,7 +256,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
               <div class={[
                 "w-full h-2 rounded-full transition-all duration-500",
                 phase_bar_color(phase, @current_phase, @execution_status)
-              ]}></div>
+              ]}>
+              </div>
               <span class={"text-xs mt-1 #{phase_label_color(phase, @current_phase, @execution_status)}"}>
                 {phase_label(phase)}
               </span>
@@ -269,7 +271,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
           <div
             class={"h-1.5 rounded-full transition-all duration-500 #{progress_bar_color(@execution_status)}"}
             style={"width: #{@progress}%"}
-          ></div>
+          >
+          </div>
         </div>
 
         <%!-- Status Message --%>
@@ -353,7 +356,10 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
       </div>
 
       <%!-- Results Summary --%>
-      <div :if={@execution_status == :completed && @results_count > 0} class="p-4 bg-green-500/5 rounded-lg border border-green-500/20">
+      <div
+        :if={@execution_status == :completed && @results_count > 0}
+        class="p-4 bg-green-500/5 rounded-lg border border-green-500/20"
+      >
         <div class="flex items-center gap-2 mb-2">
           <.icon name="hero-check-circle" class="w-5 h-5 text-green-400" />
           <span class="text-sm font-medium text-green-300">Execution Complete</span>
@@ -387,8 +393,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
   end
 
   @impl true
-  @spec update(assigns :: term(), socket :: Phoenix.LiveView.Socket.t()) ::
-          {:ok, Phoenix.LiveView.Socket.t()}
+  @spec update(assigns :: term(), socket :: Socket.t()) ::
+          {:ok, Socket.t()}
 
   # Handle progress updates from parent
   def update(%{agent_update: {:progress, _agent_id, progress, message}}, socket) do
@@ -472,8 +478,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
   # ============================================================================
 
   @impl true
-  @spec handle_event(event :: String.t(), params :: map(), socket :: Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(event :: String.t(), params :: map(), socket :: Socket.t()) ::
+          {:noreply, Socket.t()}
 
   def handle_event("start_execution", _params, socket) do
     agent = socket.assigns.agent
@@ -491,7 +497,7 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
 
     case AgentExecutionTracker.execute(investigation_id, agent.agent_id, case_data, custom_opts) do
       {:ok, execution_id} ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         timer_ref = start_timer(socket)
 
         {:noreply,
@@ -604,8 +610,8 @@ defmodule PrismaticWeb.Live.Components.AgentExecutionMonitor do
     component_id = socket.assigns.id
     # Send tick updates every second via the parent LiveView
     case :timer.apply_interval(1_000, fn ->
-      send_update(self(), __MODULE__, id: component_id, agent_update: :tick)
-    end) do
+           send_update(self(), __MODULE__, id: component_id, agent_update: :tick)
+         end) do
       {:ok, timer_ref} -> timer_ref
       _ -> nil
     end

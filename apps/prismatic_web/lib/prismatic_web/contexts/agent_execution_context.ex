@@ -79,7 +79,13 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
         }
 
   @investigation_categories [
-    :identity, :legal, :financial, :reputation, :technical, :relationships, :activity
+    :identity,
+    :legal,
+    :financial,
+    :reputation,
+    :technical,
+    :relationships,
+    :activity
   ]
 
   @doc """
@@ -106,7 +112,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       intelligence: build_intelligence(case_data),
       parameters: build_parameters(case_data, agent, opts),
       constraints: build_constraints(agent, opts),
-      built_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      built_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -120,7 +126,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       agent_id: agent_id,
       target: build_target(case_data),
       scope: build_scope(case_data, []),
-      built_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      built_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -237,7 +243,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       investigation_type: Map.get(case_data, :investigation_type, "due_diligence"),
       investigation_id: Keyword.get(opts, :investigation_id),
       priority: Map.get(case_data, :priority, :normal),
-      initiated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      initiated_at: DateTime.truncate(DateTime.utc_now(), :second)
     }
   end
 
@@ -293,8 +299,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
   end
 
   defp identify_intelligence_gaps(covered_categories) do
-    @investigation_categories
-    |> Enum.reject(&(&1 in covered_categories))
+    Enum.reject(@investigation_categories, &(&1 in covered_categories))
   end
 
   # ============================================================================
@@ -336,7 +341,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
         _ -> []
       end
 
-    (keywords ++ category_focus) |> Enum.uniq()
+    Enum.uniq(keywords ++ category_focus)
   end
 
   defp merge_category_params(params, :financial, case_data) do
@@ -365,6 +370,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
 
   defp merge_category_params(params, :investigation, case_data) do
     findings = Map.get(case_data, :findings, [])
+
     Map.merge(params, %{
       correlation_depth: if(length(findings) > 10, do: :deep, else: :standard),
       timeline_analysis: true
@@ -380,6 +386,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
 
   defp merge_category_params(params, :legal, case_data) do
     geo = infer_geographic_scope(Map.get(case_data, :subject, ""))
+
     Map.merge(params, %{
       jurisdictions: jurisdictions_for_scope(geo),
       include_sanctions: true
@@ -496,22 +503,21 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
       "finding_count" => intelligence.finding_count,
       "categories_covered" => Enum.map(intelligence.categories_covered, &to_string/1),
       "risk_profile" => to_string(intelligence.risk_profile),
-      "highest_risk_findings" => Enum.map(intelligence.highest_risk_findings, fn f ->
-        %{
-          "title" => f.title,
-          "category" => to_string(f[:category]),
-          "risk_level" => to_string(f[:risk_level]),
-          "confidence" => f[:confidence]
-        }
-      end),
+      "highest_risk_findings" =>
+        Enum.map(intelligence.highest_risk_findings, fn f ->
+          %{
+            "title" => f.title,
+            "category" => to_string(f[:category]),
+            "risk_level" => to_string(f[:risk_level]),
+            "confidence" => f[:confidence]
+          }
+        end),
       "gaps" => Enum.map(intelligence.gaps, &to_string/1)
     }
   end
 
   defp serialize_parameters(parameters) do
-    parameters
-    |> Enum.map(fn {k, v} -> {to_string(k), serialize_value(v)} end)
-    |> Map.new()
+    Map.new(parameters, fn {k, v} -> {to_string(k), serialize_value(v)} end)
   end
 
   defp serialize_constraints(constraints) do
@@ -524,9 +530,11 @@ defmodule PrismaticWeb.Contexts.AgentExecutionContext do
 
   defp serialize_value(v) when is_atom(v), do: to_string(v)
   defp serialize_value(v) when is_list(v), do: Enum.map(v, &serialize_value/1)
+
   defp serialize_value(v) when is_map(v) do
-    v |> Enum.map(fn {k, val} -> {to_string(k), serialize_value(val)} end) |> Map.new()
+    Map.new(v, fn {k, val} -> {to_string(k), serialize_value(val)} end)
   end
+
   defp serialize_value(v), do: v
 
   # ============================================================================

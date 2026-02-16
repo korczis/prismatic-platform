@@ -175,8 +175,7 @@ defmodule PrismaticWeb.DevCodeLive do
                   "py-3 px-1 border-b-2 font-medium text-sm transition-colors",
                   if(@active_tab == tab,
                     do: "border-blue-500 text-blue-400",
-                    else:
-                      "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
+                    else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
                   )
                 ]}
               >

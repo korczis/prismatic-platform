@@ -118,6 +118,61 @@ TLS operates at multiple layers of the platform's network stack, securing every 
 | **EASM Scanning** | Outbound TLS assessment | `:ssl.connect/3` with verification |
 | **API Gateway** | HTTPS for all API endpoints | Bandit HTTPS adapter |
 
+## TLS 1.3 Protocol Improvements
+
+TLS 1.3 represents a significant evolution over TLS 1.2 in both security and performance. The protocol eliminates all weak cipher suites, mandates forward secrecy, and reduces the handshake from two round trips to one. For the Prismatic Platform, these improvements translate directly into faster page loads and stronger security guarantees.
+
+| Improvement | TLS 1.2 | TLS 1.3 | Impact |
+|-------------|---------|---------|--------|
+| Handshake round trips | 2 RTT | 1 RTT (0-RTT resumption) | 50% faster connection establishment |
+| Forward secrecy | Optional (cipher-dependent) | Mandatory | Compromised key cannot decrypt past traffic |
+| Cipher suite count | ~300 (many weak) | 5 (all AEAD) | Smaller attack surface, simpler configuration |
+| Key exchange | RSA or DHE | ECDHE only | Eliminates static RSA key exchange vulnerability |
+| Record encryption | MAC-then-encrypt (some) | AEAD only | Eliminates padding oracle attacks |
+| Certificate compression | Not supported | Supported | Smaller handshake payloads |
+
+## Certificate Transparency Monitoring
+
+The platform's TLS implementation supports Certificate Transparency (CT) log monitoring as part of the Perimeter EASM module. By querying CT logs, the platform can detect newly issued certificates for monitored domains, identifying potential subdomain takeover attempts or unauthorized certificate issuance before they are exploited.
+
+This proactive monitoring, combined with the active TLS scanning described above, provides comprehensive certificate lifecycle visibility that extends beyond the platform's own infrastructure to cover the entire external attack surface of monitored organizations.
+
+```elixir
+defmodule PrismaticPerimeter.Scanners.CertificateTransparency do
+  @moduledoc "Monitors Certificate Transparency logs for domain certificates"
+
+  @ct_log_url "https://crt.sh"
+
+  def check_new_certificates(domain, since_days \\ 7) do
+    query = "%.#{domain}"
+    url = "#{@ct_log_url}/?q=#{URI.encode(query)}&output=json"
+
+    with {:ok, %{body: body}} <- Req.get(url),
+         {:ok, entries} <- Jason.decode(body) do
+      entries
+      |> Enum.filter(fn entry ->
+        entry["not_before"] && recent?(entry["not_before"], since_days)
+      end)
+      |> Enum.map(fn entry ->
+        %{
+          common_name: entry["common_name"],
+          issuer: entry["issuer_name"],
+          not_before: entry["not_before"],
+          not_after: entry["not_after"]
+        }
+      end)
+    end
+  end
+
+  defp recent?(date_string, days) do
+    case Date.from_iso8601(date_string) do
+      {:ok, date} -> Date.diff(Date.utc_today(), date) <= days
+      _ -> false
+    end
+  end
+end
+```
+
 ## Performance Characteristics
 
 TLS 1.3 introduces performance improvements over TLS 1.2, reducing handshake latency while maintaining strong security guarantees.
@@ -131,6 +186,8 @@ TLS 1.3 introduces performance improvements over TLS 1.2, reducing handshake lat
 | Data throughput impact | <1% | ~2% | Hardware AES-NI acceleration |
 | EASM scan per domain | ~500ms | ~700ms | Including DNS + TCP + TLS + cert extraction |
 | Handshake memory | ~10KB | ~15KB | Per-connection state during negotiation |
+
+The Erlang `:ssl` module's native integration with the BEAM process model means TLS scanning operations run concurrently across hundreds of target domains without blocking, enabling efficient large-scale attack surface assessment.
 
 ## Configuration
 
@@ -163,6 +220,23 @@ config :prismatic, :redis,
   ]
 ```
 
+## Mutual TLS for Inter-Service Communication
+
+In the platform's clustered deployment, mutual TLS (mTLS) provides bidirectional authentication between services. Unlike standard TLS where only the server presents a certificate, mTLS requires both client and server to present certificates, ensuring that only authorized platform services can communicate with each other. This is particularly important for inter-node Distributed Erlang connections, where a compromised or rogue node could otherwise join the cluster.
+
+```elixir
+# Mutual TLS configuration for inter-node communication
+config :kernel,
+  inet_dist_ssl_options: [
+    certfile: "priv/cert/node.pem",
+    keyfile: "priv/cert/node_key.pem",
+    cacertfile: "priv/cert/ca.pem",
+    verify: :verify_peer,
+    fail_if_no_peer_cert: true,
+    versions: [:"tlsv1.3"]
+  ]
+```
+
 ## Best Practices
 
 - **Enforce TLS 1.3 where possible** -- fall back to TLS 1.2 only for legacy database connections that do not support 1.3
@@ -187,8 +261,6 @@ config :prismatic, :redis,
 | Platform usage | All network communication | Fallback for legacy DB | Not used | Not used |
 
 TLS 1.3 was chosen as the platform's primary security protocol because it provides mandatory forward secrecy, reduced handshake latency, and a smaller attack surface through its limited cipher suite selection.
-
-The platform's TLS implementation also supports Certificate Transparency (CT) log monitoring as part of the Perimeter EASM module. By querying CT logs, the platform can detect newly issued certificates for monitored domains, identifying potential subdomain takeover attempts or unauthorized certificate issuance before they are exploited. This proactive monitoring, combined with the active TLS scanning described above, provides comprehensive certificate lifecycle visibility that extends beyond the platform's own infrastructure to cover the entire external attack surface of monitored organizations. The Erlang `:ssl` module's native integration with the BEAM process model means TLS scanning operations run concurrently across hundreds of target domains without blocking, enabling efficient large-scale attack surface assessment.
 
 ## Related Technologies
 

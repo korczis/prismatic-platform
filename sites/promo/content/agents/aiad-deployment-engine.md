@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["otp", "beam", "genserver", "supervision-tree", "ets", "dynamic-supervisor", "circuit-breaker", "umbrella-application", "postgresql", "aiad"]
 domain_normalized = "infrastructure"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
-word_count = 1600
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
+word_count = 1750
 quality_score = 92
+keywords = ["deployment pipeline", "canary rollout", "zero-downtime", "hot code reload", "rollback orchestration", "release management"]
+tags = ["prismatic", "agent", "infrastructure", "deployment", "release-management"]
 +++
 
 ## Overview
@@ -96,6 +98,16 @@ The zero-downtime deployment mechanism leverages the [BEAM](@/glossary/beam.md)'
 | [aiad-verification-engine](@/agents/aiad-verification-engine.md) | Validation Gate | Validates deployment artifacts against AIAD specification schema |
 | [deployment-health-monitor](@/agents/deployment-health-monitor.md) | Health Observer | Monitors post-deployment health and triggers rollback if needed |
 
+## Command Interface
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `mix aiad.deploy` | Execute deployment pipeline for changeset | L4 |
+| `mix aiad.deploy --canary` | Deploy to canary subset with observation window | L4 |
+| `mix aiad.deploy --rollback` | Roll back to previous deployment state | L4 |
+| `mix aiad.deploy --status` | Display current deployment pipeline status | L4 |
+| `mix aiad.deploy --history` | Show deployment history with outcomes | L4 |
+
 ## Enforcement
 
-All deployment operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment proceeds without passing all [quality gates](@/glossary/quality-gates.md), including zero compilation warnings, complete test coverage, and specification schema validation. Failed deployments trigger automatic rollback with no manual intervention required. Every deployment is recorded with full [audit trail](@/glossary/audit-trail.md) including the triggering session, changed specifications, and deployment outcome.
+All deployment operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. No deployment proceeds without passing all [quality gates](@/glossary/quality-gates.md), including zero compilation warnings, complete test coverage, and specification schema validation. The [Trinity Gate](@/glossary/trinity-gate.md) validates every deployment changeset for structural consistency, logical coherence with existing specifications, and formal correctness of configuration changes. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework requires multiple independent health signals during canary observation before promotion to full deployment. Failed deployments trigger automatic rollback with no manual intervention required. Every deployment is recorded with full [audit trail](@/glossary/audit-trail.md) including the triggering session, changed specifications, and deployment outcome.

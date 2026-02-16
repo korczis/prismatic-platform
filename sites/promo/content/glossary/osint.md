@@ -6,6 +6,8 @@ description = "Open Source Intelligence gathering and analysis from publicly ava
 category = "osint"
 abbreviation = "OSINT"
 related_terms = ["intelligence-fusion", "threat-intelligence", "easm", "hawkeye", "entity-resolution", "garden", "sanctions-screening"]
+keywords = ["open source intelligence definition", "OSINT methodology guide", "intelligence gathering techniques", "OSINT source taxonomy", "public records intelligence", "digital forensics OSINT", "threat intelligence collection", "OSINT analysis framework"]
+tags = ["osint", "intelligence", "security", "reconnaissance"]
 +++
 
 ## Definition and Overview

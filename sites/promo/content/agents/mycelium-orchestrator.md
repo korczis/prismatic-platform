@@ -12,7 +12,7 @@ academic_tier = "overview"
 glossary_terms = ["aiad", "otp", "genserver", "supervision-tree", "dynamic-supervisor", "message-passing", "no-doubts", "seadf", "pvm", "telemetry"]
 domain_normalized = "orchestration"
 content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+last_enhanced = "2026-02-16"
 word_count = 2100
 quality_score = 82
 +++

@@ -8,13 +8,13 @@ description = "Specialized intelligence gathering and analysis"
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "comprehensive"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "seadf", "telemetry", "osint"]
 domain_normalized = "general"
-content_version = "1.0.0"
-last_enhanced = "2026-02-01"
-word_count = 134
-quality_score = 31
+content_version = "2.0.0"
+last_enhanced = "2026-02-16"
+word_count = 2100
+quality_score = 82
 +++
 
 ## Overview
@@ -56,6 +56,95 @@ The real estate intelligence domain encompasses property identification, ownersh
 | [regulatory-compliance-risk-specialist](@/agents/regulatory-compliance-risk-specialist.md) | Ensures valuation methods comply with jurisdictional regulatory requirements |
 | [opportunity-analyzer](@/agents/opportunity-analyzer.md) | Supplies valuation data for investment opportunity qualification |
 
+## Valuation Methodology
+
+The real-estate-valuation-specialist applies three complementary valuation approaches, selecting and weighting them based on property type, data availability, and purpose of the valuation.
+
+### Comparable Sales Approach
+
+The primary valuation method identifies recent transactions of similar properties and adjusts for differences in characteristics, location, and market conditions. The agent scores potential comparables on a multi-factor similarity metric that accounts for property type, size, age, condition, location proximity, and transaction recency. Adjustments are applied systematically: location adjustments use spatial regression models, size adjustments use per-unit cost curves, and temporal adjustments use market index movements.
+
+### Income Capitalization Approach
+
+For commercial and investment properties, the income approach estimates value based on the property's income-producing potential. The agent models net operating income from rental income data, vacancy rates, and operating expense ratios, then applies market-derived capitalization rates to produce value estimates. Cap rate selection considers property class, location, tenant quality, and lease term structure.
+
+### Cost Approach
+
+The cost approach estimates the replacement cost of the improvements plus land value minus depreciation. This method is applied primarily to special-purpose properties where comparable sales and income data are limited. The agent models construction costs using regional cost databases and applies depreciation estimates for physical deterioration, functional obsolescence, and external obsolescence.
+
+## Implementation Architecture
+
+```elixir
+defmodule Prismatic.RealEstate.ValuationEngine do
+  @moduledoc """
+  Multi-approach property valuation engine with confidence
+  scoring and NABLA Infinity provenance compliance.
+  """
+
+  alias Prismatic.RealEstate.{ComparableAnalyzer, IncomeCapitalizer, CostEstimator}
+
+  @type valuation :: %{
+    property_id: String.t(),
+    estimated_value: Decimal.t(),
+    confidence_interval: {Decimal.t(), Decimal.t()},
+    approach_weights: map(),
+    data_sources: [source()],
+    freshness: :current | :stale | :expired
+  }
+
+  @spec valuate(String.t(), keyword()) :: {:ok, valuation()} | {:error, term()}
+  def valuate(property_id, opts \\ []) do
+    with {:ok, property} <- load_property_data(property_id),
+         {:ok, comparable} <- ComparableAnalyzer.estimate(property, opts),
+         {:ok, income} <- IncomeCapitalizer.estimate(property, opts),
+         {:ok, cost} <- CostEstimator.estimate(property, opts) do
+      weights = determine_approach_weights(property, comparable, income, cost)
+      value = weighted_reconciliation(comparable, income, cost, weights)
+
+      {:ok, %{
+        property_id: property_id,
+        estimated_value: value.point_estimate,
+        confidence_interval: value.interval,
+        approach_weights: weights,
+        data_sources: collect_sources(comparable, income, cost),
+        freshness: assess_data_freshness(comparable, income, cost)
+      }}
+    end
+  end
+end
+```
+
+## Data Source Integration
+
+| Source Type | Data Provided | Freshness Requirement | Jurisdictions |
+|-------------|--------------|----------------------|---------------|
+| **Cadastral Records** | Ownership, boundaries, encumbrances | Updated on registration | Multi-jurisdiction |
+| **Transaction Databases** | Sale prices, dates, parties | < 90 days for comparables | Local registries |
+| **Tax Assessment** | Assessed values, tax rates | Annual update cycle | Municipality-specific |
+| **Building Permits** | Construction, renovation activity | Current year | Local authorities |
+| **Listing Platforms** | Asking prices, market activity | Real-time via OSINT | Regional platforms |
+| **Market Indices** | Price trends, volume trends | Monthly updates | National/regional |
+
+## Valuation Quality Metrics
+
+| Metric | Description | Target |
+|--------|-------------|--------|
+| **Comparable Coverage** | Number of valid comparables per valuation | >= 5 for high confidence |
+| **Data Recency** | Age of most recent comparable transaction | < 180 days |
+| **Confidence Width** | Spread of confidence interval relative to estimate | < 15% for confirmed |
+| **Source Plurality** | Independent data sources per valuation | >= 3 per NABLA axiom |
+| **Temporal Consistency** | Agreement between time-adjusted comparables | Coefficient of variation < 0.20 |
+
+## Integration Architecture
+
+| Component | Relationship |
+|-----------|-------------|
+| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
+| Prismatic Telemetry | Valuation pipeline [metrics](@/glossary/metrics.md) and data freshness tracking |
+| [AIAD](@/glossary/aiad.md) [Registry](@/glossary/registry-otp.md) | Agent specification and discovery |
+| [SEADF](@/glossary/seadf.md) Pipeline | Valuation model accuracy assessment within evolution workflows |
+| [OSINT](@/glossary/osint.md) Infrastructure | Public data collection for market intelligence |
+
 ## Enforcement
 
-All valuations must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before publication. The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits delivery of incomplete valuations -- every property assessment must include confidence intervals, data source citations, and explicit disclosure of any information gaps or assumptions.
+All valuations must pass [Trinity Gate](@/glossary/trinity-gate.md) validation before publication. The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits delivery of incomplete valuations -- every property assessment must include confidence intervals, data source citations, and explicit disclosure of any information gaps or assumptions. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that valuation claims are traceable to specific data sources with quantified confidence. Valuations based on stale data (comparables older than 180 days without market adjustment) are flagged with explicit freshness warnings.

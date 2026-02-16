@@ -262,8 +262,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         "py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200",
         if(@active_section == @section,
           do: "border-indigo-500 text-indigo-400",
-          else:
-            "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
     >
@@ -325,8 +324,7 @@ defmodule PrismaticWeb.FacebookIntelligenceLive do
         "w-full text-left p-4 rounded-lg border transition-all duration-200",
         if(@selected,
           do: "bg-indigo-50 bg-indigo-500/10/20 border-indigo-500 shadow-md",
-          else:
-            "bg-white/[0.03] border-white/5 hover:border-indigo-300 hover:border-indigo-600 hover:shadow-sm"
+          else: "bg-white/[0.03] border-white/5 hover:border-indigo-300 hover:border-indigo-600 hover:shadow-sm"
         )
       ]}
     >

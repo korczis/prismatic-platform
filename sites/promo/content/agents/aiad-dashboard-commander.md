@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "hot-code-reload", "telemetry"]
 domain_normalized = "general"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
-word_count = 1600
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
+word_count = 1750
 quality_score = 92
+keywords = ["dashboard monitoring", "real-time visualization", "LiveView", "telemetry aggregation", "agent health", "ecosystem observability"]
+tags = ["prismatic", "agent", "monitoring", "dashboard", "observability"]
 +++
 
 ## Overview
@@ -110,6 +112,15 @@ Stale data detection activates automatically when a telemetry feed lapses beyond
 ## Enforcement
 
 All dashboard operations are governed by the [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Dashboard data must reflect actual system state with no smoothing or averaging that could mask problems. Stale data indicators activate automatically when telemetry feeds lag beyond acceptable thresholds. No dashboard view may suppress error states, and all critical metric breaches trigger visual alerts that persist until the underlying condition is acknowledged and resolved. The dashboard code itself is subject to the same quality standards as any platform code: zero compilation warnings, comprehensive typespecs, and full test coverage of LiveView event handling.
+
+## Command Interface
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/dashboard status` | Display current dashboard health and connected clients | L3 |
+| `/dashboard refresh` | Force refresh of all telemetry aggregation data | L3 |
+| `/dashboard crisis` | Switch to crisis mode focused views | L3 |
+| `/dashboard export` | Export dashboard metrics for reporting | L3 |
 
 ## Related Resources
 

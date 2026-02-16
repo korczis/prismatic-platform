@@ -8,13 +8,15 @@ description = "Czech financial records analysis, forensic accounting, transactio
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "comprehensive"
+academic_tier = "whitepaper"
 glossary_terms = ["osint", "aiad", "nabla-infinity", "garden", "zkb", "nis2", "no-doubts", "telemetry", "ecto", "no-mercy", "entity-resolution", "trinity-gate"]
 domain_normalized = "czech"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 1850
-quality_score = 82
+quality_score = 92
+keywords = ["financial forensics", "forensic accounting", "Benford's law", "ratio analysis", "anomaly detection", "czech accounting standards"]
+tags = ["prismatic", "agent", "intelligence", "czech-domain", "financial-forensics"]
 +++
 
 ## Overview

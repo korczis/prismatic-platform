@@ -11,6 +11,7 @@ date = "2026-02-02"
 updated = "2026-02-02"
 
 # Taxonomies (for reference)
+keywords = ["autonomous AI agents", "multi-agent orchestration", "AIAD agent standard", "AI agent ecosystem", "agent authority hierarchy", "Claude-powered agents", "distributed agent coordination", "enterprise AI automation"]
 tags = ["agents", "aiad", "ai-orchestration", "autonomous-systems", "multi-agent"]
 categories = ["platform"]
 # Core metadata

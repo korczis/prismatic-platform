@@ -1360,8 +1360,7 @@ defmodule PrismaticWeb.LlmHubLive do
                       "max-w-3xl rounded-lg px-4 py-3",
                       if(turn.role == :user,
                         do: "bg-blue-600 text-white",
-                        else:
-                          "bg-white/[0.03] text-white border border-white/5"
+                        else: "bg-white/[0.03] text-white border border-white/5"
                       )
                     ]}>
                       <div class="flex items-start space-x-3">

@@ -408,23 +408,19 @@ defmodule PrismaticWeb.MA.MADashboardLive do
     """
   end
 
-  defp status_display(:screening),
-    do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Screening"}
+  defp status_display(:screening), do: {"bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300", "Screening"}
 
-  defp status_display(:preliminary),
-    do: {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Preliminary DD"}
+  defp status_display(:preliminary), do: {"bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300", "Preliminary DD"}
 
   defp status_display(:comprehensive),
     do: {"bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300", "Comprehensive DD"}
 
-  defp status_display(:closing),
-    do: {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "Closing"}
+  defp status_display(:closing), do: {"bg-orange-100 text-orange-800 bg-orange-500/10 text-orange-300", "Closing"}
 
   defp status_display(:integration),
     do: {"bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300", "Integration"}
 
-  defp status_display(:completed),
-    do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Completed"}
+  defp status_display(:completed), do: {"bg-green-100 text-green-800 bg-green-500/10 text-green-300", "Completed"}
 
   defp status_display(_), do: {"bg-gray-100 text-gray-200 bg-white/5 text-gray-200", "Unknown"}
 

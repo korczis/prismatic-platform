@@ -21,14 +21,9 @@ The Wayback Machine is a digital archive of the World Wide Web operated by the I
 
 For [OSINT](@/glossary/osint.md) analysts, the Wayback Machine is an invaluable tool for historical research. It enables recovery of deleted web content, identification of changes in organizational messaging, discovery of previously published information that subjects attempted to remove, and tracking the evolution of web infrastructure over time.
 
-## Key Features
+The archival depth varies by website -- high-traffic sites may have thousands of snapshots per year, while smaller sites might have only a handful. The crawling frequency depends on site popularity, external link volume, and explicit requests through the SavePageNow feature. Understanding this sampling behavior is important for investigators because the absence of a snapshot at a particular date does not mean the content did not exist, only that it was not captured at that moment.
 
-- Massive archive of 850+ billion web pages dating back to 1996
-- Temporal browsing showing how a website looked on any archived date
-- CDX API for programmatic search of archived URLs and timestamps
-- SavePageNow service for on-demand archiving of current pages
-
-## Data Points
+## Data Coverage
 
 | Data Type | Description |
 |-----------|-------------|
@@ -38,27 +33,256 @@ For [OSINT](@/glossary/osint.md) analysts, the Wayback Machine is an invaluable 
 | **Linked Resources** | CSS, JavaScript, images, and other embedded resources |
 | **URL Coverage** | All archived URLs under a given domain |
 | **Content Changes** | Differences between snapshots over time |
+| **MIME Types** | Content type classification for archived resources |
+| **Status Codes** | HTTP response status codes at time of capture |
+
+### Archive Scale
+
+| Metric | Value |
+|--------|-------|
+| **Total Pages** | 850+ billion web pages |
+| **Active Since** | 1996 |
+| **Unique URLs** | Hundreds of billions |
+| **Storage** | 70+ petabytes |
+| **Growth Rate** | Billions of pages per month |
+| **Websites** | Hundreds of millions of domains |
+
+### Snapshot Fidelity
+
+The quality of archived snapshots varies based on how they were captured:
+
+| Fidelity Level | Description | Limitations |
+|---------------|-------------|------------|
+| **Full** | Complete HTML with all resources | Ideal for analysis |
+| **Partial** | HTML present but some resources missing | CSS/images may fail |
+| **JavaScript-Dependent** | Static HTML only, no JS execution | SPA content missing |
+| **Redirect** | Only redirect chain captured | Original content not available |
+| **Robots Excluded** | Site blocked by robots.txt | No content available |
 
 ## API Access
 
-The Wayback Machine provides several API endpoints. The Availability API (`https://archive.org/wayback/available?url=`) checks if a URL has been archived. The CDX Server API (`https://web.archive.org/cdx/search/cdx`) provides programmatic access to the full URL index with filtering by URL pattern, date range, and MIME type. Both APIs are free and publicly accessible with no authentication required. The SavePageNow API enables on-demand archiving. No formal rate limits are published, but reasonable usage is expected.
+The Wayback Machine provides several API endpoints for programmatic access:
+
+### Availability API
+
+Check if a URL has been archived:
+```
+GET https://archive.org/wayback/available?url=example.com&timestamp=20240101
+```
+
+### CDX Server API
+
+The CDX (Capture/Digital-indeX) API provides full programmatic access to the URL index:
+
+```
+GET https://web.archive.org/cdx/search/cdx?url=example.com&output=json
+```
+
+| Parameter | Description | Example |
+|-----------|-------------|---------|
+| **url** | Target URL (supports wildcards) | `example.com/*` |
+| **matchType** | exact, prefix, host, domain | `domain` |
+| **output** | Response format | `json`, `text` |
+| **from/to** | Date range filter | `20200101`/`20241231` |
+| **limit** | Maximum results | `1000` |
+| **fl** | Fields to return | `timestamp,original,statuscode` |
+| **filter** | Result filtering | `statuscode:200` |
+| **collapse** | Deduplication | `timestamp:6` (monthly) |
+
+## Integration with Prismatic
+
+Prismatic Platform integrates the Wayback Machine as a historical intelligence source for investigation and [attack surface](@/glossary/attack-surface.md) analysis.
+
+```elixir
+# Check availability of a URL
+{:ok, snapshot} = WaybackMachine.available("example.com")
+# => %{
+#   url: "https://web.archive.org/web/20240315120000*/example.com",
+#   archived_snapshots: %{
+#     closest: %{
+#       status: "200",
+#       available: true,
+#       url: "https://web.archive.org/web/20240315120000/https://example.com",
+#       timestamp: "20240315120000"
+#     }
+#   }
+# }
+
+# Get all snapshots for a URL (CDX API)
+{:ok, snapshots} = WaybackMachine.cdx_search("example.com",
+  from: "20200101",
+  to: "20241231",
+  output: :json
+)
+
+# Get all URLs ever captured under a domain
+{:ok, urls} = WaybackMachine.cdx_search("example.com/*",
+  match_type: :prefix,
+  collapse: "urlkey",
+  output: :json
+)
+
+# Save a page right now (SavePageNow)
+{:ok, saved} = WaybackMachine.save("https://target-site.com/important-page")
+
+# Search for specific file types under a domain
+{:ok, pdfs} = WaybackMachine.cdx_search("example.com/*.pdf",
+  match_type: :prefix,
+  filter: "statuscode:200"
+)
+
+# Get content diff between two timestamps
+{:ok, changes} = WaybackMachine.diff("example.com",
+  timestamp_a: "20230101",
+  timestamp_b: "20240101"
+)
+```
+
+### Historical Intelligence Pipeline
+
+```elixir
+defmodule PrismaticOsint.Investigation.HistoricalAnalysis do
+  @moduledoc """
+  Analyzes historical web content using Wayback Machine archives
+  to discover previously exposed information and track changes.
+  """
+
+  def analyze_domain_history(domain) do
+    with {:ok, snapshots} <- WaybackMachine.cdx_search("#{domain}/*",
+           match_type: :prefix, collapse: "urlkey"),
+         {:ok, timeline} <- build_capture_timeline(domain),
+         {:ok, exposed} <- find_exposed_content(snapshots) do
+      {:ok, %{
+        domain: domain,
+        total_urls_captured: length(snapshots),
+        capture_timeline: timeline,
+        first_capture: earliest_timestamp(snapshots),
+        last_capture: latest_timestamp(snapshots),
+        exposed_files: exposed.sensitive_files,
+        exposed_directories: exposed.open_directories,
+        technology_evolution: track_technology_changes(snapshots),
+        content_changes: significant_changes(snapshots)
+      }}
+    end
+  end
+
+  defp find_exposed_content(snapshots) do
+    sensitive_patterns = [
+      ~r/\.sql$/,
+      ~r/\.env$/,
+      ~r/\.bak$/,
+      ~r/\.conf$/,
+      ~r/wp-config/,
+      ~r/phpinfo/,
+      ~r/\.git\//,
+      ~r/web\.config/
+    ]
+
+    sensitive_files =
+      snapshots
+      |> Enum.filter(fn snapshot ->
+        Enum.any?(sensitive_patterns, &Regex.match?(&1, snapshot.url))
+      end)
+
+    {:ok, %{sensitive_files: sensitive_files, open_directories: []}}
+  end
+end
+```
+
+### Employee Directory Recovery
+
+Historical snapshots often preserve employee directories, team pages, and contact information that organizations have since removed:
+
+```elixir
+defmodule PrismaticOsint.Investigation.DirectoryRecovery do
+  @moduledoc """
+  Recovers historical employee directories and contact pages
+  from Wayback Machine archives for organizational mapping.
+  """
+
+  def recover_directories(domain) do
+    team_paths = [
+      "#{domain}/team", "#{domain}/about/team", "#{domain}/people",
+      "#{domain}/staff", "#{domain}/our-team", "#{domain}/about-us"
+    ]
+
+    team_paths
+    |> Enum.map(fn path ->
+      case WaybackMachine.cdx_search(path, filter: "statuscode:200") do
+        {:ok, snapshots} -> {path, snapshots}
+        _ -> {path, []}
+      end
+    end)
+    |> Enum.reject(fn {_, snapshots} -> Enum.empty?(snapshots) end)
+  end
+end
+```
+
+## Rate Limits and Access
+
+| Aspect | Details |
+|--------|---------|
+| **Authentication** | None required for public access |
+| **Rate Limit** | No official limit; excessive requests may be throttled |
+| **Data Format** | JSON (CDX API), HTML (web interface) |
+| **Cost** | Completely free (non-profit service) |
+| **Robots.txt** | Some sites block archiving via robots.txt |
+| **SavePageNow** | Free on-demand archiving of any URL |
+
+### Practical Rate Considerations
+
+While no official limits exist, the Internet Archive may throttle aggressive crawling. Recommended practices:
+
+| Practice | Recommendation |
+|----------|---------------|
+| **Request interval** | 1-2 seconds between CDX API calls |
+| **Concurrent requests** | Maximum 5-10 concurrent connections |
+| **Bulk operations** | Use CDX API with pagination, not individual lookups |
+| **Caching** | Cache CDX results locally for repeated analysis |
 
 ## Use Cases
 
-- Recovering deleted web content that subjects attempted to remove
-- Tracking changes in organizational messaging and claims over time
-- Discovering historical employee directories, contact pages, and organizational structures
-- Finding previously exposed sensitive information (API keys, configurations)
-- Establishing timelines of web presence for legal and investigative purposes
+### Deleted Content Recovery
+- Recover deleted web content that subjects attempted to remove
+- Access historical versions of pages changed after litigation or investigation
+- Retrieve removed press releases, blog posts, or official statements
+- Find previously published pricing, terms, or policy documents
 
-## Integration
+### Organizational Intelligence
+- Discover historical employee directories and team pages
+- Track leadership changes through historical about pages
+- Identify previously listed subsidiaries, partners, and vendors
+- Map organizational evolution through website redesigns
 
-Prismatic Platform integrates the Wayback Machine as a historical intelligence source. During investigations, the platform automatically queries the CDX API to discover archived versions of target websites and tracks content changes over time. Historical snapshots are analyzed for previously exposed email addresses, employee names, technology indicators, and sensitive information that may have been removed but remains relevant for intelligence gathering.
+### Security Research
+- Find previously exposed sensitive files (configs, backups, source code)
+- Track technology stack evolution for vulnerability research
+- Discover historical API endpoints and authentication mechanisms
+- Identify removed security advisories or incident disclosures
+
+### Legal and Compliance
+- Establish timelines of web presence for litigation support
+- Document historical claims or representations made online
+- Verify historical compliance statements and certifications
+- Support trademark and intellectual property investigations
+
+### Infrastructure Analysis
+- Track historical DNS and hosting changes through archived headers
+- Discover previously used CDNs, analytics, and third-party services
+- Map the evolution of web infrastructure for attribution analysis
+- Correlate with [SecurityTrails](@/osint/securitytrails.md) DNS history data
 
 ## Related Sources
 
-- [SecurityTrails](/osint/securitytrails/) - Historical DNS data complementing web archives
-- [BuiltWith](/osint/builtwith/) - Technology profiling for archived and current sites
-- [Hunter.io](/osint/hunter-io/) - Email finding from current and historical pages
-- [URLscan](/osint/urlscan/) - Current URL analysis and screenshot capture
-- [DNSdumpster](/osint/dnsdumpster/) - Current DNS infrastructure mapping
+- [SecurityTrails](@/osint/securitytrails.md) - Historical DNS data complementing web archives
+- [BuiltWith](@/osint/builtwith.md) - Technology profiling for archived and current sites
+- [Hunter.io](@/osint/hunter.md) - Email finding from current and historical pages
+- [URLScan](@/osint/urlscan.md) - Current URL analysis and screenshot capture
+- [DNSDumpster](@/osint/dnsdumpster.md) - Current DNS infrastructure mapping
+- [ViewDNS](@/osint/viewdns.md) - DNS history and reverse lookups
+- [Common Crawl](@/osint/common-crawl.md) - Alternative web archive with structured data
+
+## Related Platform Components
+
+- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Historical data in [EASM](@/glossary/easm.md) assessment

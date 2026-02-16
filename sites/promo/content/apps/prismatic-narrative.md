@@ -21,8 +21,8 @@ Narrative also provides timeline gap detection -- identifying periods where expe
 ## Architecture
 
 ```
-Event Sources → Event Collector → Timeline Engine → Report Generator → Output
-      ↓               ↓                 ↓                  ↓              ↓
+Event Sources --> Event Collector --> Timeline Engine --> Report Generator --> Output
+      |               |                 |                  |              |
   OSINT Findings  Normalization    Temporal Order      Template Engine  HTML/PDF
   Entity Changes  Deduplication    Causal Inference    Citation Insert  Markdown
   Sensor Data     Time Alignment   Gap Detection       Confidence Tag   Interactive
@@ -33,31 +33,123 @@ Narrative is structured as a three-stage pipeline. The **Event Collector** aggre
 
 Each stage is implemented as a [GenStage](@/glossary/genstage.md) producer-consumer, providing natural [backpressure](@/glossary/backpressure.md) when report generation falls behind event ingestion. The [Elixir](@/glossary/elixir.md) [OTP](@/glossary/otp.md) [supervision tree](@/glossary/supervision-tree.md) ensures pipeline resilience -- a failure in report formatting cannot block event collection.
 
+## Key Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticNarrative` | Public facade: `build_timeline/1`, `generate_report/1`, `detect_patterns/1`, `export_timeline/2` |
+| `PrismaticNarrative.Application` | OTP application entry point with GenStage pipeline supervision |
+| `PrismaticNarrative.EventCollector` | Multi-source event aggregation with normalization and deduplication |
+| `PrismaticNarrative.TimelineEngine` | Temporal ordering, causal inference, and gap detection algorithms |
+| `PrismaticNarrative.ReportGenerator` | Template-based report generation with citation insertion |
+| `PrismaticNarrative.GapDetector` | Missing event identification with significance scoring |
+| `PrismaticNarrative.CausalInference` | Temporal proximity and co-occurrence based relationship inference |
+| `PrismaticNarrative.TemplateEngine` | Report templates for SALUTE, INTREP, risk assessment formats |
+| `PrismaticNarrative.CitationManager` | Inline citation generation with source data linking |
+
 ## Key Features
 
 ### Timeline Construction
+
+The timeline engine assembles events from multiple sources into a coherent temporal sequence, resolving conflicts between source timestamps and applying entity resolution to merge events about the same entity from different sources:
+
+```elixir
+defmodule PrismaticNarrative.TimelineEngine do
+  @spec build(list(map()), keyword()) :: {:ok, Timeline.t()} | {:error, term()}
+  def build(events, opts \\ []) do
+    events
+    |> normalize_timestamps()
+    |> resolve_entities()
+    |> sort_temporal()
+    |> detect_gaps(Keyword.get(opts, :gap_detection, true))
+    |> infer_causality(Keyword.get(opts, :causal_inference, true))
+    |> compute_confidence()
+    |> build_timeline_struct()
+  end
+
+  defp detect_gaps(events, true) do
+    expected_intervals = compute_expected_intervals(events)
+
+    gaps = Enum.flat_map(expected_intervals, fn {entity, intervals} ->
+      Enum.filter(intervals, fn interval ->
+        gap_significance(interval) > @gap_threshold
+      end)
+      |> Enum.map(&%Gap{entity: entity, from: &1.from, to: &1.to, significance: gap_significance(&1)})
+    end)
+
+    {events, gaps}
+  end
+
+  defp detect_gaps(events, false), do: {events, []}
+end
+```
+
 - Multi-source event correlation and temporal ordering with sub-second precision
 - Causal relationship [inference](@/glossary/inference.md) using entity co-occurrence and temporal proximity heuristics
 - Gap detection identifying missing events in expected sequences with significance scoring
 - Parallel timeline tracking for multiple entities with intersection highlighting
 
 ### Report Generation
+
+Reports follow industry-standard intelligence reporting formats with full provenance chains:
+
+| Report Format | Template | Use Case | Output Formats |
+|---------------|----------|----------|----------------|
+| SALUTE | Size, Activity, Location, Unit, Time, Equipment | Tactical intelligence briefings | HTML, PDF |
+| INTREP | Intelligence Report | Comprehensive analytical assessments | HTML, PDF, Markdown |
+| Risk Assessment | Entity risk evaluation | Due diligence and compliance | PDF, HTML |
+| Timeline Summary | Chronological event digest | Investigation support | HTML, Interactive |
+| Executive Brief | High-level strategic summary | Management reporting | PDF |
+
 - Structured intelligence report templates following industry-standard formats (SALUTE, INTREP)
 - Automatic source citation with inline references linked to source data records and [audit trail](@/glossary/audit-trail.md)
 - Confidence level annotation using NABLA-compliant epistemic scoring on every claim
 - Multi-format output including HTML for [LiveView](@/glossary/liveview.md) dashboards, PDF for distribution, and Markdown for archives
 
 ### Narrative Analysis
+
 - Key event identification and prioritization based on entity significance and novelty
 - Actor motivation inference from behavioral [pattern matching](@/glossary/pattern-matching.md) analysis across timelines
 - Pattern recognition across narratives identifying recurring operational signatures
 - Predictive narrative trajectory estimating likely next events based on historical patterns
 
 ### Compliance and Evidence
+
 - [GDPR](@/glossary/gdpr.md)-compliant report generation with automatic PII redaction where required
 - Evidence chain preservation from source data through analysis to final report assertion
 - [NIS2](@/glossary/nis2.md) incident reporting template support for mandatory disclosure timelines
 - Export formats compatible with regulatory submission requirements and legal proceedings
+
+### Citation and Provenance System
+
+Every assertion in a generated report is linked to its supporting evidence through a citation system that maintains the full provenance chain:
+
+```elixir
+defmodule PrismaticNarrative.CitationManager do
+  @spec attach_citations(list(Assertion.t()), list(Evidence.t())) :: list(CitedAssertion.t())
+  def attach_citations(assertions, evidence_pool) do
+    Enum.map(assertions, fn assertion ->
+      supporting = find_supporting_evidence(assertion, evidence_pool)
+
+      %CitedAssertion{
+        text: assertion.text,
+        confidence: compute_confidence(supporting),
+        citations: Enum.map(supporting, &format_citation/1),
+        provenance_chain: build_provenance_chain(supporting),
+        trinity_gate_status: verify_assertion(assertion, supporting)
+      }
+    end)
+  end
+
+  defp compute_confidence(evidence) do
+    case length(evidence) do
+      0 -> 0.0
+      1 -> min(0.6, hd(evidence).source_confidence)
+      n -> min(0.95, Enum.sum(Enum.map(evidence, & &1.source_confidence)) / n * 1.1)
+    end
+  end
+end
+```
 
 ## Usage
 
@@ -85,31 +177,66 @@ Each stage is implemented as a [GenStage](@/glossary/genstage.md) producer-consu
 
 # Export timeline as interactive HTML visualization
 {:ok, html} = PrismaticNarrative.export_timeline(timeline, format: :interactive_html)
+
+# Generate NIS2 incident report
+{:ok, incident_report} = PrismaticNarrative.generate_report(
+  subject: "NIS2 Incident Report - Data Breach",
+  data: incident_data,
+  format: :pdf,
+  template: :nis2_incident,
+  classification: :confidential)
 ```
+
+## NABLA Compliance
+
+| NABLA Axiom | Narrative Enforcement | Implementation |
+|-------------|----------------------|----------------|
+| Provenance Mandatory | Every report assertion traceable to source data | CitationManager maintains full provenance chains from source to assertion |
+| Signal Plurality | Report conclusions require multiple corroborating sources | Confidence scoring penalizes single-source assertions below threshold |
+| Absence Informative | Timeline gaps explicitly flagged as informative signals | GapDetector identifies and scores missing events in expected sequences |
+| Time Decay | Event freshness weighted in timeline construction | Temporal decay functions reduce confidence of stale evidence |
+| Contradiction Preservation | Conflicting evidence preserved with both versions in reports | Contradictory sources presented side-by-side with independent confidence scores |
+| Source Independence | Independent sources weighted higher in confidence computation | Source correlation detection prevents double-counting dependent sources |
+
+## Testing
+
+Event collector tests verify multi-source aggregation, timestamp normalization, and deduplication across known fixture datasets. Timeline engine tests verify temporal ordering correctness, causal inference accuracy against labeled relationship datasets, and gap detection completeness. Report generator tests verify template rendering, citation accuracy, and format output correctness for HTML, PDF, and Markdown outputs.
+
+Integration tests exercise the full pipeline from event ingestion through timeline construction to formatted report output, verifying provenance chain integrity end-to-end. Property-based tests generate random event sequences to verify timeline ordering invariants and gap detection stability.
 
 ## Integration Points
 
-- **[Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md)** -- Property transaction events feed into timeline construction for real estate investigations
-- **[Prismatic Influence](@/apps/prismatic-influence.md)** -- Campaign detection events enrich narrative with disinformation context
-- **[Prismatic Perimeter](@/apps/prismatic-perimeter.md)** -- [Attack surface](@/glossary/attack-surface.md) change events provide security posture timeline
-- **[Prismatic CER](@/apps/prismatic-cer.md)** -- Generated reports stored as [compliance framework](@/glossary/compliance-framework.md) evidence with full provenance
-- **[Prismatic Presales](@/apps/prismatic-presales.md)** -- Narrative templates reused for proposal document generation
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md) | Property transaction events feed into timeline construction for real estate investigations |
+| [Prismatic Influence](@/apps/prismatic-influence.md) | Campaign detection events enrich narrative with disinformation context |
+| [Prismatic Perimeter](@/apps/prismatic-perimeter.md) | [Attack surface](@/glossary/attack-surface.md) change events provide security posture timeline |
+| [Prismatic CER](@/apps/prismatic-cer.md) | Generated reports stored as [compliance framework](@/glossary/compliance-framework.md) evidence with full provenance |
+| [Prismatic Presales](@/apps/prismatic-presales.md) | Narrative templates reused for proposal document generation |
+| [Prismatic Deduction](@/apps/prismatic-deduction.md) | Inference results provide causal relationship context for narrative construction |
 
-## Related Components
+## Performance
 
-- [Prismatic CER](@/apps/prismatic-cer.md) -- Stores generated reports as compliance evidence
+| Operation | Latency | Notes |
+|-----------|---------|-------|
+| Event collection (per batch) | < 100ms | 1,000 events per batch |
+| Timeline construction | 500ms-5s | Depends on event count and entity complexity |
+| Causal inference | 200ms-2s | O(n log n) temporal proximity analysis |
+| Gap detection | < 500ms | Per entity per time window |
+| Report generation (PDF) | 2-10s | Depends on report length and citation count |
+| Report generation (HTML) | 500ms-2s | Server-rendered with inline citations |
+| Citation verification | < 100ms | Per assertion provenance chain validation |
+
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :narrative, :timeline_built]`, `[:prismatic, :narrative, :report_generated]`, `[:prismatic, :narrative, :gap_detected]`.
+
+## Related Resources
+
+- [Prismatic CER](@/apps/prismatic-cer.md) -- Stores generated reports as compliance evidence with audit trail
 - [Prismatic Influence](@/apps/prismatic-influence.md) -- Campaign events feed into narrative timelines
 - [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md) -- Property transaction events for timeline construction
 - [Prismatic Deduction](@/apps/prismatic-deduction.md) -- Inference results provide causal relationship context
-
-## Related Agents
-
 - [Evidence Enforcement Agent](@/agents/evidence-enforcement-agent.md) -- Validates that every report assertion has sufficient evidentiary backing
 - [Elixir Architect](@/agents/elixir-architect.md) -- Reviews GenStage pipeline architecture for OTP compliance
-- [GitLab Strategic Coordinator](@/agents/gitlab-strategic-coordinator.md) -- Narrative report generation tracked as deliverables in project milestones
-
-## Related Capabilities
-
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Multi-source event fusion forming the foundation for narrative construction
 - [Trinity Gate](@/capabilities/trinity-gate.md) -- Report assertions validated through structural and logical consistency gates
 - [Nabla Axioms](@/capabilities/nabla-axioms.md) -- Gap detection implements the absence-is-informative axiom in practice

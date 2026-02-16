@@ -115,7 +115,7 @@ defmodule PrismaticWeb.DD.InvestigateLiveTest do
 
     test "toggle_source toggles source selection", %{view: view} do
       # Toggle a source by ID
-      view |> render_click("toggle_source", %{"id" => "ares"})
+      render_click(view, "toggle_source", %{"id" => "ares"})
 
       # The view should update (we just verify no crash)
       assert render(view) =~ "ARES"

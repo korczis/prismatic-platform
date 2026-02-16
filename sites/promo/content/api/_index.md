@@ -37,6 +37,8 @@ date_updated = "2026-02-12"
 # Cross-references
 related_sections = ["lab", "academy", "apps", "architecture"]
 glossary_terms = ["AIAD", "OTP", "ETS", "OpenAPI", "REST", "GenServer", "RBAC"]
+keywords = ["auto-introspecting REST API", "OpenAPI 3.0 specification", "zero-configuration endpoint discovery", "generic dispatch controller", "Elixir API gateway", "SwaggerUI documentation", "role-based access control API", "type-safe REST dispatch"]
+tags = ["api", "rest", "openapi", "gateway", "automation"]
 see_also = ["technologies", "capabilities", "agents"]
 
 # API-specific metadata

@@ -5,6 +5,8 @@ weight = 37
 category = "elixir"
 description = "OTP generic server behaviour for building stateful processes"
 related_terms = ["otp", "supervision-tree", "ets", "behaviour", "registry-otp", "backpressure", "beam", "supervisor", "telemetry", "message-passing"]
+keywords = ["GenServer OTP behaviour", "Elixir stateful processes", "client-server pattern OTP", "handle_call handle_cast", "GenServer callbacks explained", "OTP generic server", "process state management", "Elixir GenServer tutorial"]
+tags = ["genserver", "otp", "elixir", "concurrency"]
 +++
 
 ## Definition and Overview

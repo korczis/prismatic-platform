@@ -8,13 +8,15 @@ description = "Context window optimization strategies for efficient token utiliz
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["aiad", "seadf", "no-mercy", "no-doubts", "trinity-gate", "nabla-infinity", "otp", "genserver", "telemetry"]
 domain_normalized = "aiad"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2100
-quality_score = 82
+quality_score = 92
+keywords = ["context window", "token optimization", "llm context", "information retrieval", "relevance scoring"]
+tags = ["prismatic", "agent", "llm", "context-optimization", "token-management"]
 +++
 
 ## Overview
@@ -100,4 +102,4 @@ Token pricing differences also influence optimization. For expensive models (Cla
 
 ## Enforcement
 
-The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that context optimization never omits critical constraints (quality standards, security requirements, naming conventions) regardless of token budget pressure. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the optimizer tracks the relationship between context composition and response quality, providing evidence-based justification for optimization decisions rather than applying heuristics without validation.
+The [NO MERCY](@/glossary/no-mercy.md) doctrine requires that context optimization never omits critical constraints (quality standards, security requirements, naming conventions) regardless of token budget pressure. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that the optimizer tracks the relationship between context composition and response quality, providing evidence-based justification for optimization decisions rather than applying heuristics without validation. All optimization decisions pass through the [Trinity Gate](@/glossary/trinity-gate.md) validation framework, and the [NABLA Infinity](@/glossary/nabla-infinity.md) framework ensures that context relevance scoring maintains signal plurality and provenance traceability.

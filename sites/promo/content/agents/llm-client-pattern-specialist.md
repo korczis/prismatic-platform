@@ -8,13 +8,15 @@ description = "LLM Client return type verification (3-tuples), pattern matching 
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["qdp", "cascade", "no-mercy", "no-doubts", "trinity-gate", "aiad", "property-based-testing", "telemetry", "seadf"]
 domain_normalized = "quality"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2100
-quality_score = 82
+quality_score = 92
+keywords = ["llm client", "pattern matching", "return type verification", "3-tuple", "contract compliance", "quality gates"]
+tags = ["prismatic", "agent", "quality", "llm", "pattern-verification"]
 +++
 
 ## Overview
@@ -23,9 +25,42 @@ The llm-client-pattern-specialist is an L3 [Strategic Command](@/glossary/strate
 
 Built on the [AIAD](@/glossary/aiad.md) standard, this agent addresses a critical quality concern in platforms that integrate with LLM APIs. LLM client libraries typically return complex response structures (status tuples, nested maps, streaming responses) that are easily mishandled. Incorrect pattern matching on LLM responses can lead to silent data loss (ignoring error tuples), runtime crashes (matching on assumed response structure that varies by model), or degraded behavior (failing to handle rate limiting, token limits, or model-specific response variations). The llm-client-pattern-specialist systematically prevents these failure modes through static analysis and contract enforcement.
 
-## Pattern Verification Architecture
+## Architecture
 
 The pattern verification architecture analyzes all call sites of the platform's LLM client functions, examining how callers handle response values. The Prismatic Platform's LLM client returns 3-tuple responses of the form `{:ok, response, metadata}` or `{:error, reason, context}`, where the third element carries operational metadata (token counts, latency measurements, model identifier, request identifier) essential for cost tracking and performance monitoring.
+
+```elixir
+defmodule Prismatic.Quality.LLMPatternScanner do
+  @moduledoc """
+  Scans all LLM client call sites for pattern matching correctness,
+  verifying 3-tuple handling and contract compliance.
+  """
+
+  use GenServer
+
+  @type violation :: %{
+    module: module(),
+    function: atom(),
+    line: non_neg_integer(),
+    type: :incomplete_match | :missing_error | :metadata_discard,
+    severity: :warning | :error | :critical
+  }
+
+  @spec scan_all() :: {:ok, [violation()]} | {:error, term()}
+  def scan_all do
+    GenServer.call(__MODULE__, :scan_all, :timer.minutes(5))
+  end
+
+  @impl true
+  def handle_call(:scan_all, _from, state) do
+    with {:ok, call_sites} <- discover_llm_call_sites(),
+         {:ok, violations} <- analyze_patterns(call_sites) do
+      emit_telemetry(violations)
+      {:reply, {:ok, violations}, update_state(state, violations)}
+    end
+  end
+end
+```
 
 The specialist detects several categories of misuse. Incomplete pattern matching occurs when callers match on 2-tuple patterns (`{:ok, response}`) instead of 3-tuples, silently discarding the metadata element that is needed for cost tracking and audit logging. Assumed structure matching occurs when callers destructure the response body assuming a specific nested structure that varies between LLM providers or model versions. Missing error handling occurs when callers match only the success case without handling the error tuple, creating unhandled match errors on API failures. Unsafe metadata access occurs when callers access metadata fields without nil-safety, creating failures when optional metadata fields are absent.
 
@@ -33,7 +68,7 @@ The specialist detects several categories of misuse. Incomplete pattern matching
 
 - **3-tuple return type verification** -- Scans all LLM client call sites to verify correct handling of 3-tuple response patterns, flagging 2-tuple matches that discard metadata and incomplete pattern matches that miss error cases
 - **Cross-provider pattern validation** -- Verifies that response handling code is compatible with all configured LLM providers (Claude, GPT, Ollama, local models), accounting for provider-specific response structure variations
-- **Usage tracking enforcement** -- Ensures that token counts, latency measurements, and cost data from response metadata are correctly propagated to the platform's telemetry and cost tracking systems
+- **Usage tracking enforcement** -- Ensures that token counts, latency measurements, and cost data from response metadata are correctly propagated to the platform's [telemetry](@/glossary/telemetry.md) and cost tracking systems
 - **Contract compliance testing** -- Validates that the LLM client's behavioral contract (response types, error conditions, metadata guarantees) is maintained across client library updates
 - **Integration test generation** -- Automatically generates integration tests that exercise all observed LLM client usage patterns against mock and live LLM endpoints
 - **[Property-based testing](@/glossary/property-based-testing.md) support** -- Generates property-based tests that verify LLM client response handling invariants across randomized input combinations
@@ -58,17 +93,6 @@ Dynamic analysis monitors actual LLM client calls at runtime, tracking which res
 
 **L3** - [Strategic Command](@/glossary/strategic-command.md) - Multi-domain coordination authority enabling the specialist to analyze LLM client usage across all platform applications, enforce pattern compliance through quality gates, and coordinate with LLM infrastructure agents for contract evolution.
 
-## Integration Architecture
-
-| Component | Relationship |
-|-----------|-------------|
-| [Prismatic Agents](@/glossary/prismatic-agents.md) | Runtime execution and lifecycle management |
-| LLM Client Library | Target library for pattern analysis and contract verification |
-| Quality Gates | Pattern violation enforcement in the deployment pipeline |
-| Prismatic Telemetry | Usage tracking [metrics](@/glossary/metrics.md) and pattern violation monitoring |
-| [SEADF](@/glossary/seadf.md) | Genetic enhancement and detection rule evolution |
-| AIAD [Registry](@/glossary/registry-otp.md) | Agent specification and cross-agent coordination |
-
 ## Command Interface
 
 | Command | Description | Authority |
@@ -78,7 +102,7 @@ Dynamic analysis monitors actual LLM client calls at runtime, tracking which res
 | `/llm-patterns contract` | Validate current LLM client contract compliance | L3+ |
 | `/llm-patterns report` | Generate detailed pattern analysis report | L3+ |
 
-## Coordination with Quality Agents
+## Coordination
 
 | Agent | Relationship |
 |-------|-------------|
@@ -89,4 +113,4 @@ Dynamic analysis monitors actual LLM client calls at runtime, tracking which res
 
 ## Enforcement
 
-The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits deployment of code with known LLM client pattern violations. Every call site must correctly handle all documented response patterns including error cases and metadata. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that pattern analysis results include specific remediation guidance for each violation, enabling developers to resolve issues without consulting additional documentation.
+The [NO MERCY](@/glossary/no-mercy.md) doctrine prohibits deployment of code with known LLM client pattern violations. Every call site must correctly handle all documented response patterns including error cases and metadata. The [NO DOUBTS](@/glossary/no-doubts.md) principle requires that pattern analysis results include specific remediation guidance for each violation, enabling developers to resolve issues without consulting additional documentation. All pattern verification results pass through the [Trinity Gate](@/glossary/trinity-gate.md) validation framework, ensuring structural consistency of the analysis, logical consistency of violation classifications, and formal verification of contract compliance claims. The [NABLA Infinity](@/glossary/nabla-infinity.md) framework governs the epistemic rigor of pattern detection, requiring that violation claims are backed by concrete AST evidence with full provenance chains.

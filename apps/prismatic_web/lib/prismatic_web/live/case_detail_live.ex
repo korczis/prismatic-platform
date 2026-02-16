@@ -328,8 +328,7 @@ defmodule PrismaticWeb.CaseDetailLive do
   defp run_status_badge_class(:pending), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
   defp run_status_badge_class(:initializing), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
-  defp run_status_badge_class(:osint_collection),
-    do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
+  defp run_status_badge_class(:osint_collection), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
   defp run_status_badge_class(:ir_analysis), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
   defp run_status_badge_class(:quality_validation), do: "bg-cyan-100 text-cyan-800 bg-cyan-900 text-cyan-300"

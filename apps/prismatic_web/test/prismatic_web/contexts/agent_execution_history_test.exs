@@ -12,7 +12,7 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistoryTest do
   end
 
   defp make_execution_result(overrides \\ %{}) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
     Map.merge(
       %{
@@ -73,9 +73,20 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistoryTest do
 
   describe "list/2 filtering" do
     setup do
-      r1 = make_execution_result(%{agent_id: "fin-001", agent_category: :financial, status: :completed, findings_count: 5})
-      r2 = make_execution_result(%{agent_id: "osint-001", agent_category: :osint, status: :completed, findings_count: 3})
-      r3 = make_execution_result(%{agent_id: "fin-002", agent_category: :financial, status: :failed, findings_count: 0, error: "timeout"})
+      r1 =
+        make_execution_result(%{agent_id: "fin-001", agent_category: :financial, status: :completed, findings_count: 5})
+
+      r2 =
+        make_execution_result(%{agent_id: "osint-001", agent_category: :osint, status: :completed, findings_count: 3})
+
+      r3 =
+        make_execution_result(%{
+          agent_id: "fin-002",
+          agent_category: :financial,
+          status: :failed,
+          findings_count: 0,
+          error: "timeout"
+        })
 
       :ok = AgentExecutionHistory.record(@investigation_id, r1)
       :ok = AgentExecutionHistory.record(@investigation_id, r2)
@@ -138,7 +149,16 @@ defmodule PrismaticWeb.Contexts.AgentExecutionHistoryTest do
     test "returns aggregate statistics" do
       r1 = make_execution_result(%{status: :completed, findings_count: 5, duration_ms: 3000})
       r2 = make_execution_result(%{agent_id: "agent-b", status: :completed, findings_count: 3, duration_ms: 5000})
-      r3 = make_execution_result(%{agent_id: "agent-c", agent_category: :osint, status: :failed, findings_count: 0, duration_ms: 1000, error: "err"})
+
+      r3 =
+        make_execution_result(%{
+          agent_id: "agent-c",
+          agent_category: :osint,
+          status: :failed,
+          findings_count: 0,
+          duration_ms: 1000,
+          error: "err"
+        })
 
       :ok = AgentExecutionHistory.record(@investigation_id, r1)
       :ok = AgentExecutionHistory.record(@investigation_id, r2)

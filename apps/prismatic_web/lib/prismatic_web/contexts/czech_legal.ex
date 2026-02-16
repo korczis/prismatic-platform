@@ -11,13 +11,14 @@ defmodule PrismaticWeb.Contexts.CzechLegal do
   """
   def get_cached_entity(entity_id) when is_binary(entity_id) do
     # Stub implementation
-    {:ok, %{
-      id: entity_id,
-      name: "Test Legal Entity",
-      type: "company",
-      status: "active",
-      cached_at: ~U[2024-01-01 00:00:00Z]
-    }}
+    {:ok,
+     %{
+       id: entity_id,
+       name: "Test Legal Entity",
+       type: "company",
+       status: "active",
+       cached_at: ~U[2024-01-01 00:00:00Z]
+     }}
   end
 
   @doc """
@@ -39,7 +40,7 @@ defmodule PrismaticWeb.Contexts.CzechLegal do
   def access_changeset(entity, attrs \\ %{}) do
     %{
       data: entity,
-      changes: Map.merge(attrs, %{accessed_at: DateTime.utc_now()}),
+      changes: Map.put(attrs, :accessed_at, DateTime.utc_now()),
       valid?: true,
       errors: []
     }
@@ -51,14 +52,15 @@ defmodule PrismaticWeb.Contexts.CzechLegal do
   def search_entities(query, opts \\ []) do
     limit = Keyword.get(opts, :limit, 10)
 
-    entities = for i <- 1..limit do
-      %{
-        id: "entity_#{i}",
-        name: "Legal Entity #{i} - #{query}",
-        type: "company",
-        status: "active"
-      }
-    end
+    entities =
+      for i <- 1..limit do
+        %{
+          id: "entity_#{i}",
+          name: "Legal Entity #{i} - #{query}",
+          type: "company",
+          status: "active"
+        }
+      end
 
     {:ok, entities}
   end

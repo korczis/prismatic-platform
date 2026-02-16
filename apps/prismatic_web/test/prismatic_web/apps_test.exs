@@ -17,7 +17,7 @@ defmodule PrismaticWeb.AppsTest do
       email: Map.get(attrs, :email, "user#{unique}@test.com"),
       hashed_password: nil,
       role: to_string(Map.get(attrs, :role, :user)),
-      confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+      confirmed_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
     }
   end
 

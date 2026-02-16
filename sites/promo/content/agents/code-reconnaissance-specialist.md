@@ -11,10 +11,12 @@ agent_count = 1
 academic_tier = "professional"
 glossary_terms = ["aiad", "seadf", "mycelial-network", "otp", "no-doubts", "genstage", "telemetry", "phoenix", "no-mercy", "liveview", "umbrella-application", "genserver", "ets"]
 domain_normalized = "primary"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2100
-quality_score = 82
+quality_score = 92
+keywords = ["codebase reconnaissance", "dependency analysis", "architecture mapping", "structural intelligence", "git trees", "pattern recognition"]
+tags = ["prismatic", "agent", "code-analysis", "primary-domain", "reconnaissance"]
 +++
 
 ## Executive Summary

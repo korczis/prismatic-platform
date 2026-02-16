@@ -15,7 +15,7 @@ defmodule PrismaticWeb.DD.GraphLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    entities = if connected?(socket), do: PrismaticDd.list_entities(), else: []
+    entities = PrismaticDd.list_entities()
 
     socket =
       socket

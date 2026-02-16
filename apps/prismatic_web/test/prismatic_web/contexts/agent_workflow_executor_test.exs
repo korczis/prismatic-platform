@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.Contexts.AgentWorkflowExecutorTest do
   use ExUnit.Case, async: false
 
-  alias PrismaticWeb.Contexts.AgentWorkflowExecutor
   alias PrismaticWeb.Contexts.AgentExecutionHistory
+  alias PrismaticWeb.Contexts.AgentWorkflowExecutor
 
   @investigation_id "test-wf-inv-#{:erlang.unique_integer([:positive])}"
 
@@ -258,8 +258,8 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutorTest do
 
       {:ok, status} = AgentWorkflowExecutor.get_workflow_status(exec_id)
       assert status.status == :cancelled
-      assert status.completed_at != nil
-      assert status.duration_ms != nil
+      assert status.completed_at
+      assert status.duration_ms
     end
 
     test "returns {:error, :not_found} for unknown execution_id" do
@@ -361,7 +361,7 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutorTest do
         investigation_id: @investigation_id,
         status: :completed,
         started_at: DateTime.utc_now() |> DateTime.add(-60, :second) |> DateTime.truncate(:second),
-        completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        completed_at: DateTime.truncate(DateTime.utc_now(), :second),
         duration_ms: 60_000,
         total_agents: 5,
         completed_agents: 5,
@@ -389,14 +389,14 @@ defmodule PrismaticWeb.Contexts.AgentWorkflowExecutorTest do
       completed = %{
         execution_id: "wf_exec_c1",
         status: :completed,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         findings_count: 10
       }
 
       failed = %{
         execution_id: "wf_exec_f1",
         status: :failed,
-        started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        started_at: DateTime.truncate(DateTime.utc_now(), :second),
         findings_count: 0
       }
 

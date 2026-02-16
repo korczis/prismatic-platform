@@ -525,8 +525,7 @@ defmodule PrismaticWeb.OpsDashboardLive do
   defp status_badge_class(%{status: :offline}),
     do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-200 bg-white/5 text-gray-200"
 
-  defp status_badge_class(_),
-    do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
+  defp status_badge_class(_), do: "px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-500 bg-white/5 text-gray-400"
 
   defp status_text(%{status: :healthy}), do: "Operational"
   defp status_text(%{status: :degraded}), do: "Degraded"

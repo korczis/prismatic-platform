@@ -580,11 +580,9 @@ defmodule PrismaticWeb.Hawkeye.Settings.BillingLive do
 
   defp status_badge_classes(:within_limit), do: "bg-green-100 text-green-800 bg-green-500/10/20 text-green-400"
 
-  defp status_badge_classes(:approaching_limit),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
+  defp status_badge_classes(:approaching_limit), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10/20 text-yellow-400"
 
-  defp status_badge_classes(:limit_exceeded),
-    do: "bg-orange-100 text-orange-800 bg-orange-500/10/20 text-orange-400"
+  defp status_badge_classes(:limit_exceeded), do: "bg-orange-100 text-orange-800 bg-orange-500/10/20 text-orange-400"
 
   defp status_badge_classes(:error), do: "bg-red-100 text-red-800 bg-red-500/10/20 text-red-400"
   defp status_badge_classes(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-400"

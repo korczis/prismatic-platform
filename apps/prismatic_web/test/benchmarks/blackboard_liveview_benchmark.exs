@@ -6,6 +6,7 @@ defmodule PrismaticWeb.BlackboardLiveViewBenchmark do
 
   Run with: mix run apps/prismatic_web/test/benchmarks/blackboard_liveview_benchmark.exs
   """
+  alias Benchee.Formatters.Console
 
   # Start the application
   Application.ensure_all_started(:prismatic_web)
@@ -20,8 +21,7 @@ defmodule PrismaticWeb.BlackboardLiveViewBenchmark do
   """)
 
   defp build_conn do
-    Phoenix.ConnTest.build_conn()
-    |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticWeb.Endpoint)
+    Plug.Conn.put_private(Phoenix.ConnTest.build_conn(), :phoenix_endpoint, PrismaticWeb.Endpoint)
   end
 
   IO.puts("Running page load benchmarks...\n")
@@ -58,7 +58,7 @@ defmodule PrismaticWeb.BlackboardLiveViewBenchmark do
     warmup: 1,
     memory_time: 1,
     formatters: [
-      {Benchee.Formatters.Console, extended_statistics: true}
+      {Console, extended_statistics: true}
     ],
     print: [
       fast_warning: false
@@ -88,7 +88,7 @@ defmodule PrismaticWeb.BlackboardLiveViewBenchmark do
     time: 3,
     warmup: 1,
     formatters: [
-      {Benchee.Formatters.Console, extended_statistics: true}
+      {Console, extended_statistics: true}
     ]
   )
 
@@ -130,7 +130,7 @@ defmodule PrismaticWeb.BlackboardLiveViewBenchmark do
     time: 3,
     warmup: 1,
     formatters: [
-      {Benchee.Formatters.Console, extended_statistics: true}
+      {Console, extended_statistics: true}
     ]
   )
 

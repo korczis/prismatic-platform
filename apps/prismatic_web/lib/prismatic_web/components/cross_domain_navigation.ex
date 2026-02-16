@@ -214,8 +214,7 @@ defmodule PrismaticWeb.Components.CrossDomainNavigation do
               "flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
               if(@current_page == item.page,
                 do: "bg-blue-500/10/30 text-blue-900 text-blue-300 border-l-4 border-blue-500",
-                else:
-                  "text-gray-300 hover:bg-white/5 hover:text-white"
+                else: "text-gray-300 hover:bg-white/5 hover:text-white"
               )
             ]}
           >

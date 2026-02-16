@@ -141,14 +141,12 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp provider_button_classes(:chatgpt, true), do: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500"
 
   defp provider_button_classes(:chatgpt, false),
-    do:
-      "bg-white text-green-600 hover:bg-green-50 bg-white/[0.03] text-green-400 hover:bg-white/5 focus:ring-green-500"
+    do: "bg-white text-green-600 hover:bg-green-50 bg-white/[0.03] text-green-400 hover:bg-white/5 focus:ring-green-500"
 
   defp provider_button_classes(:ollama, true), do: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500"
 
   defp provider_button_classes(:ollama, false),
-    do:
-      "bg-white text-blue-600 hover:bg-blue-50 bg-white/[0.03] text-blue-400 hover:bg-white/5 focus:ring-blue-500"
+    do: "bg-white text-blue-600 hover:bg-blue-50 bg-white/[0.03] text-blue-400 hover:bg-white/5 focus:ring-blue-500"
 
   defp provider_button_classes(:lm_studio, true),
     do: "bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500"
@@ -160,8 +158,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp provider_button_classes(_, true), do: "bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500"
 
   defp provider_button_classes(_, false),
-    do:
-      "bg-white text-gray-600 hover:bg-white/[0.03] text-gray-400 hover:bg-white/5 focus:ring-gray-500"
+    do: "bg-white text-gray-600 hover:bg-white/[0.03] text-gray-400 hover:bg-white/5 focus:ring-gray-500"
 
   defp provider_icon(:claude), do: "hero-sparkles"
   defp provider_icon(:chatgpt), do: "hero-chat-bubble-left-right"
@@ -681,8 +678,7 @@ defmodule PrismaticWeb.Components.LlmIrcComponents do
   defp submit_button_classes(false, value) when value == "", do: "bg-gray-400 cursor-not-allowed"
 
   defp submit_button_classes(false, _),
-    do:
-      "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
+    do: "bg-blue-700 hover:bg-blue-800 focus:ring-blue-300 bg-blue-600 hover:bg-blue-700 focus:ring-blue-500/30"
 
   # ============================================================================
   # MESSAGE STREAM

@@ -239,7 +239,7 @@ defmodule PrismaticWeb.McpLive do
           </div>
         </div>
       </div>
-
+      
     <!-- Navigation Tabs -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div class="bg-white/[0.03] rounded-lg border border-white/5">
@@ -339,8 +339,7 @@ defmodule PrismaticWeb.McpLive do
         "inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors",
         if(@active,
           do: "bg-indigo-600 text-white",
-          else:
-            "text-gray-400 hover:text-white hover:bg-white/5"
+          else: "text-gray-400 hover:text-white hover:bg-white/5"
         )
       ]}
       aria-label={@label}
@@ -371,7 +370,7 @@ defmodule PrismaticWeb.McpLive do
         <p class="mt-2 text-3xl font-bold text-indigo-400">{length(@instances)}</p>
         <p class="mt-1 text-xs text-gray-500">Active Claude instances</p>
       </div>
-
+      
     <!-- Blackboard Messages Card -->
       <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Blackboard Messages</h3>
@@ -380,7 +379,7 @@ defmodule PrismaticWeb.McpLive do
         </p>
         <p class="mt-1 text-xs text-gray-500">Across all frames</p>
       </div>
-
+      
     <!-- Recent Events Card -->
       <div class="bg-white/[0.03] rounded-xl border border-white/5 p-6">
         <h3 class="text-sm font-medium text-gray-400">Recent Events</h3>

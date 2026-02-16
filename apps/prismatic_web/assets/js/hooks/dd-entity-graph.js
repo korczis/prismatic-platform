@@ -117,17 +117,50 @@ export const DDEntityGraph = {
     if (initialData) {
       try {
         this.renderGraph(JSON.parse(initialData));
+        const data = JSON.parse(initialData);
+        // Check if data is empty or invalid
+        if (!data || !data.nodes || data.nodes.length === 0) {
+          console.warn("DDEntityGraph: No graph data provided on mount");
+          // Optionally show a message in the container
+          const container = this.el.querySelector("[data-graph-container]");
+          if (container) {
+            container.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No graph data available</div>';
+          }
+          return;
+        }
+        this.renderGraph(data);
       } catch (e) {
         console.error('[DDEntityGraph] Failed to parse initial data:', e);
       }
     }
+
+    // Resize observer to handle container size changes
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this.cy) {
+        this.cy.resize();
+        this.cy.fit();
+      }
+    });
+    this.resizeObserver.observe(this.el);
   },
 
   updated() {
-    const data = this.el.dataset.graphData;
-    if (data) {
+    const dataAttr = this.el.dataset.graphData;
+    if (dataAttr) {
       try {
-        this.renderGraph(JSON.parse(data));
+        const data = JSON.parse(dataAttr);
+        if (this.cy && data && data.nodes && data.nodes.length > 0) {
+          // Only update if we have valid data
+          this.renderGraph(data); // Re-render the graph with new data
+        } else if (this.cy && (!data || !data.nodes || data.nodes.length === 0)) {
+          // If data becomes empty, destroy graph and show message
+          this.cy.destroy();
+          this.cy = null;
+          const container = this.el.querySelector("[data-graph-container]");
+          if (container) {
+            container.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">No graph data available</div>';
+          }
+        }
       } catch (e) {
         console.error('[DDEntityGraph] Failed to parse updated data:', e);
       }

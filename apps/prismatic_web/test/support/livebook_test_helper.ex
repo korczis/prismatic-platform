@@ -17,12 +17,13 @@ defmodule PrismaticWeb.LivebookTestHelper do
   """
   def validate_livebook_file(file_path) when is_binary(file_path) do
     if String.ends_with?(file_path, ".livemd") do
-      {:ok, %{
-        format: "valid",
-        cells: [],
-        metadata: %{},
-        path: file_path
-      }}
+      {:ok,
+       %{
+         format: "valid",
+         cells: [],
+         metadata: %{},
+         path: file_path
+       }}
     else
       {:error, "Invalid Livebook file extension"}
     end
@@ -33,13 +34,14 @@ defmodule PrismaticWeb.LivebookTestHelper do
   """
   def parse_livebook(file_path) when is_binary(file_path) do
     if File.exists?(file_path) do
-      {:ok, %{
-        cells: [
-          %{type: "markdown", content: "# Test Notebook"},
-          %{type: "elixir", content: "IO.puts(\"Hello, Livebook!\")"}
-        ],
-        metadata: %{title: Path.basename(file_path, ".livemd")}
-      }}
+      {:ok,
+       %{
+         cells: [
+           %{type: "markdown", content: "# Test Notebook"},
+           %{type: "elixir", content: "IO.puts(\"Hello, Livebook!\")"}
+         ],
+         metadata: %{title: Path.basename(file_path, ".livemd")}
+       }}
     else
       {:error, "File not found: #{file_path}"}
     end
@@ -65,11 +67,9 @@ defmodule PrismaticWeb.LivebookTestHelper do
 
   # Private helper
   defp valid_elixir_syntax?(code) do
-    try do
-      Code.string_to_quoted(code)
-      true
-    rescue
-      _ -> false
-    end
+    Code.string_to_quoted(code)
+    true
+  rescue
+    _ -> false
   end
 end

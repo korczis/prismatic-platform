@@ -9,6 +9,8 @@ category = "Security"
 files = "847"
 status = "Production"
 port = "4003"
+keywords = ["external attack surface management", "EASM security ratings", "NIS2 compliance assessment", "security scorecard alternative", "A-F security grading system", "BitSight competitor platform", "Czech ZKB compliance", "continuous security monitoring"]
+tags = ["security", "easm", "compliance", "perimeter"]
 +++
 
 ## Abstract

@@ -353,8 +353,7 @@ defmodule PrismaticWeb.AiadDashboardLive do
               "flex items-center justify-center px-4 py-3 border text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500",
               if(@watch_mode,
                 do: "border-transparent text-white bg-green-600 hover:bg-green-700",
-                else:
-                  "border-white/10 text-gray-300 bg-white/[0.03] hover:bg-white/5"
+                else: "border-white/10 text-gray-300 bg-white/[0.03] hover:bg-white/5"
               )
             ]}
           >

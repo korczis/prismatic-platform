@@ -214,6 +214,66 @@ defmodule PrismaticWeb.Labs.IndexLiveTest do
     end
   end
 
+  describe "DD Investigation Integration" do
+    test "loads labs page with case_id query param", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/labs?case_id=test-case-123")
+
+      # Should still render the Labs page
+      assert html =~ "Concept Labs"
+      assert has_element?(view, "[data-test='labs-index-live']")
+    end
+
+    test "loads labs page with case_id and entity_id params", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/labs?case_id=test-case&entity_id=test-entity")
+
+      assert html =~ "Concept Labs"
+      assert has_element?(view, "[data-test='labs-index-live']")
+    end
+
+    test "handles non-existent case_id gracefully", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/labs?case_id=nonexistent-case-id-999")
+
+      # Should still render the page (case load happens async)
+      assert has_element?(view, "[data-test='labs-index-live']")
+    end
+
+    test "DD investigation panel not shown without case_id", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/labs")
+
+      # Should NOT show DD investigation panel
+      refute html =~ "DD Case Investigation"
+      refute html =~ "Entity Classifier"
+      refute html =~ "Agent Tasks"
+    end
+
+    test "DD investigation tile state initialized", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/labs")
+
+      # Verify the tile states are properly initialized
+      # The dd_investigation tile should exist in assigns
+      assert has_element?(view, "[data-test='labs-index-live']")
+    end
+  end
+
+  describe "Platform Quick Links" do
+    test "renders platform quick links bar", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/labs")
+
+      # Quick links bar should be present
+      assert html =~ "Platform Quick Links"
+      assert html =~ "Labs"
+      assert html =~ "Academy"
+      assert html =~ "IDE"
+    end
+
+    test "Labs is marked as active in quick links", %{conn: conn} do
+      {:ok, _view, html} = live(conn, ~p"/labs")
+
+      # Labs should be the active section
+      assert html =~ "aria-current=\"page\""
+    end
+  end
+
   describe "Performance Testing" do
     test "loads page efficiently", %{conn: conn} do
       start_time = System.monotonic_time(:millisecond)

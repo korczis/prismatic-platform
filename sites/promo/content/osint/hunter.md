@@ -18,6 +18,8 @@ Hunter.io is the leading email intelligence platform, enabling discovery and ver
 
 In the Prismatic Platform ecosystem, Hunter.io serves as the primary email discovery engine, feeding verified contact data into investigation pipelines, social engineering assessments, and organizational mapping workflows. It complements breach-focused tools like [Have I Been Pwned](@/osint/haveibeenpwned.md) by providing the discovery layer that identifies which email addresses exist for a target domain.
 
+The platform's strength lies in its dual capability: discovery and verification. Discovery reveals the email landscape of an organization, while verification confirms deliverability through SMTP-level checks without sending actual messages. This combination ensures that downstream enrichment through [FullContact](@/osint/fullcontact.md) or breach checking through [Have I Been Pwned](@/osint/haveibeenpwned.md) operates on validated data.
+
 ## Data Coverage
 
 | Data Type | Description |
@@ -40,6 +42,18 @@ Organization: Example Corp (example.com)
 Detected Pattern: {first}.{last}@example.com (87% confidence)
 Known patterns: {first}{last}, {f}{last}, {first}_{last}, {first}
 ```
+
+### Verification Result Categories
+
+The SMTP-level verification process produces detailed results that go beyond simple valid/invalid:
+
+| Status | Meaning | Reliability |
+|--------|---------|------------|
+| **deliverable** | Mailbox exists and accepts mail | High confidence |
+| **undeliverable** | Mailbox does not exist | High confidence |
+| **risky** | Exists but may bounce (catch-all, full inbox) | Medium confidence |
+| **unknown** | Server did not provide definitive answer | Low confidence |
+| **accept_all** | Server accepts all addresses (no verification possible) | Cannot determine |
 
 ## Integration with Prismatic
 
@@ -88,6 +102,8 @@ Hunter.io integrates with the [OSINT Core](@/apps/prismatic-osint-core.md) frame
 
 ### Organizational Mapping Pipeline
 
+The organizational mapping pipeline combines Hunter.io email discovery with [FullContact](@/osint/fullcontact.md) enrichment to build complete organizational profiles from a single domain input.
+
 ```elixir
 defmodule PrismaticOsint.Enrichment.OrganizationMapper do
   @moduledoc """
@@ -122,6 +138,59 @@ defmodule PrismaticOsint.Enrichment.OrganizationMapper do
 end
 ```
 
+### Breach Correlation Pipeline
+
+Discovered emails are automatically cross-referenced with breach databases to identify compromised accounts within the target organization:
+
+```elixir
+defmodule PrismaticOsint.Investigation.BreachCorrelation do
+  @moduledoc """
+  Correlates Hunter.io discovered emails with breach databases
+  to assess organizational credential exposure.
+  """
+
+  def correlate_breaches(domain) do
+    with {:ok, hunter} <- Hunter.domain_search(domain),
+         {:ok, results} <- check_breaches(hunter.emails) do
+      {:ok, %{
+        domain: domain,
+        total_emails: hunter.total,
+        emails_breached: Enum.count(results, & &1.breached),
+        breach_rate: Enum.count(results, & &1.breached) / max(hunter.total, 1),
+        critical_exposures: filter_critical(results),
+        breach_timeline: build_timeline(results),
+        recommendations: generate_recommendations(results)
+      }}
+    end
+  end
+
+  defp check_breaches(emails) do
+    emails
+    |> Task.async_stream(fn email ->
+      case Hibp.check_email(email.value) do
+        {:ok, breaches} -> %{email: email, breached: true, breaches: breaches}
+        {:error, _} -> %{email: email, breached: false, breaches: []}
+      end
+    end, max_concurrency: 5, timeout: 10_000)
+    |> Enum.map(fn {:ok, result} -> result end)
+    |> then(&{:ok, &1})
+  end
+end
+```
+
+## Email Security Analysis
+
+Hunter.io verification results include signals that inform email security posture assessment:
+
+| Signal | Assessment Value | Impact on Security Rating |
+|--------|-----------------|--------------------------|
+| **MX Records** | Domain has mail infrastructure | Baseline requirement |
+| **SPF Record** | Sender authentication configured | Positive indicator |
+| **Accept All** | Server accepts any address | Vulnerability to spoofing |
+| **Disposable** | Using temporary email service | Risk indicator |
+| **Webmail** | Using consumer email (Gmail, Yahoo) | Professionalism concern |
+| **Catch-All** | Server accepts non-existent addresses | Spam/phishing vulnerability |
+
 ## Rate Limits and Access
 
 | Tier | Searches/Month | Verifications/Month | Features |
@@ -140,16 +209,25 @@ All API requests require an API key passed as a query parameter or `Authorizatio
 - Discover all publicly associated email addresses for a target domain
 - Map organizational structure by department and seniority
 - Identify email naming patterns for targeted phishing assessments
+- Enumerate generic addresses (info@, support@, admin@) for service mapping
 
 ### Breach Correlation
 - Cross-reference discovered emails with [Have I Been Pwned](@/osint/haveibeenpwned.md) breach data
 - Identify compromised executive accounts for security posture assessment
 - Feed verified emails into [DeHashed](@/osint/dehashed.md) for credential exposure checks
+- Calculate organizational breach exposure rate (breached/total emails)
 
 ### Security Posture Assessment
 - Measure email exposure surface for [Perimeter security ratings](@/apps/prismatic-perimeter.md)
 - Identify over-exposed employee email addresses
 - Validate email security configurations (SPF, DKIM, DMARC) via discovered patterns
+- Assess accept-all and catch-all configurations as spoofing risk indicators
+
+### Supply Chain Intelligence
+- Map vendor and partner organizations through email discovery
+- Identify shared personnel across organizational boundaries
+- Track organizational growth through email count trends
+- Verify claimed company size against discovered email volume
 
 ## Related Sources
 
@@ -158,3 +236,9 @@ All API requests require an API key passed as a query parameter or `Authorizatio
 - [FullContact](@/osint/fullcontact.md) - Person enrichment from email addresses
 - [DeHashed](@/osint/dehashed.md) - Credential exposure search for discovered emails
 - [Intelligence X](@/osint/intelligencex.md) - Deep search for email appearances in leaked datasets
+- [IPQualityScore](@/osint/ipqualityscore.md) - Email validation and fraud scoring
+
+## Related Platform Components
+
+- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Email exposure in [EASM](@/glossary/easm.md) security ratings

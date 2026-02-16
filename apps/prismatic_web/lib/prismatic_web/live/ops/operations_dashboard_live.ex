@@ -340,8 +340,7 @@ defmodule PrismaticWeb.Ops.OperationsDashboardLive do
                     if(@auto_refresh,
                       do:
                         "border-green-300 text-green-700 bg-green-50 hover:bg-green-500/10 text-green-300 border-green-700",
-                      else:
-                        "border-white/10 text-gray-300 bg-gray-50 hover:bg-white/5 text-gray-300 border-white/5"
+                      else: "border-white/10 text-gray-300 bg-gray-50 hover:bg-white/5 text-gray-300 border-white/5"
                     )
                   ]}
                 >

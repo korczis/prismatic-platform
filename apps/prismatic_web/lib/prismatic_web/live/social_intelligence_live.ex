@@ -259,8 +259,7 @@ defmodule PrismaticWeb.SocialIntelligenceLive do
         "group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-all duration-200",
         if(@active_tab == @tab,
           do: "border-indigo-500 text-indigo-400",
-          else:
-            "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
+          else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"
         )
       ]}
     >

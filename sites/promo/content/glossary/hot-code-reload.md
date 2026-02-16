@@ -68,6 +68,38 @@ end
 | **Internal (local)** | `function(args)` | Stays on loaded version | Never transitions unless externally called |
 | **Anonymous function** | `fun.(args)` | Captures version at creation | Stays on version captured in closure |
 
+## The Code Server
+
+The BEAM's code server (`:code`) is a central process that manages all module loading and version tracking. It is a singleton GenServer within the Erlang runtime that serializes all code loading operations, ensuring consistency even when multiple processes attempt to load modules simultaneously.
+
+```elixir
+# Querying the code server for module information
+:code.is_loaded(MyModule)
+# => {:file, '/path/to/Elixir.MyModule.beam'}
+
+# Checking which modules are loaded
+:code.all_loaded()
+# => [{MyModule, '/path/to/beam'}, ...]
+
+# Manually loading a module from a beam file
+:code.load_file(MyModule)
+
+# Purging old code versions
+:code.purge(MyModule)
+
+# Soft purge -- only purges if no processes are running old code
+:code.soft_purge(MyModule)
+```
+
+The distinction between `purge/1` and `soft_purge/1` is important for production systems. A hard purge kills any processes still executing the old version, while a soft purge only succeeds if no processes are running old code. The soft purge approach is safer for production but requires that all processes have transitioned to the new code before the purge can succeed.
+
+| Operation | Behavior | Safety Level |
+|-----------|----------|-------------|
+| **`:code.load_file/1`** | Load new version, old becomes "old" | Safe -- no processes affected |
+| **`:code.soft_purge/1`** | Remove old version only if unused | Safe -- fails if processes running old code |
+| **`:code.purge/1`** | Remove old version, kill processes on it | Dangerous -- may kill active processes |
+| **`:code.delete/1`** | Mark module as not loaded | Dangerous -- breaks future calls |
+
 ## The code_change/3 Callback
 
 For stateful processes (GenServers), upgrading code often requires transforming the process state to match the new code's expectations. OTP provides the `code_change/3` callback for this purpose:
@@ -97,6 +129,8 @@ defmodule AgentProcess do
 end
 ```
 
+The `code_change/3` callback receives three arguments: the old module version (from the module's `@vsn` attribute), the current process state, and an extra argument that can be used to pass additional context from the appup file. The callback must return `{:ok, new_state}` with the transformed state, or the upgrade will fail and the process will be terminated.
+
 ## OTP Release Upgrades
 
 For production deployments, OTP provides a structured release upgrade mechanism that coordinates hot code reload across multiple modules:
@@ -122,6 +156,24 @@ For production deployments, OTP provides a structured release upgrade mechanism 
     {load_module, agent_worker}]}]}.
 ```
 
+### The Upgrade Process
+
+The OTP release upgrade follows a carefully orchestrated sequence that ensures system consistency:
+
+```
+1. Unpack new release package
+2. Release handler reads relup file
+3. For each instruction:
+   a. Suspend affected processes (sys:suspend)
+   b. Load new module code
+   c. Call code_change/3 for stateful processes
+   d. Resume processes (sys:resume)
+4. Mark new release as current
+5. Old release available for rollback
+```
+
+This process is fully transactional at the application level. If any step fails, the release handler can roll back to the previous release state. The suspend-upgrade-resume cycle ensures that processes never see inconsistent state during the transition.
+
 ## Implementation in Prismatic Platform
 
 The Prismatic Platform leverages hot code reload at both development and production stages:
@@ -145,6 +197,30 @@ The Prismatic Platform leverages hot code reload at both development and product
 | **Speed** | Sub-second | Seconds to minutes |
 | **Risk** | Low (development) | Requires careful appup planning |
 
+## Phoenix Code Reloader Internals
+
+During development, Phoenix's code reloader intercepts incoming HTTP requests and checks whether any source files have changed since the last compilation. If changes are detected, it triggers a recompilation before dispatching the request:
+
+```elixir
+# Simplified view of Phoenix code reloader plug
+defmodule Phoenix.CodeReloader.Plug do
+  @behaviour Plug
+
+  def call(conn, _opts) do
+    case Phoenix.CodeReloader.reload!() do
+      :ok -> conn
+      {:error, output} ->
+        conn
+        |> put_resp_content_type("text/html")
+        |> send_resp(500, format_error(output))
+        |> halt()
+    end
+  end
+end
+```
+
+This approach is efficient because recompilation only occurs on the next request, not on every file save. If a developer saves a file but does not trigger a request, no recompilation happens. The reloader also handles compilation errors gracefully, displaying them in the browser rather than crashing the development server.
+
 ## Limitations and Considerations
 
 | Consideration | Description | Mitigation |
@@ -155,6 +231,17 @@ The Prismatic Platform leverages hot code reload at both development and product
 | **Supervision changes** | Changing supervision tree structure requires restart | Use DynamicSupervisors for flexible child management |
 | **NIF modules** | Native code (NIFs) cannot be hot-reloaded | Isolate NIFs in dedicated modules, restart if needed |
 | **Macro changes** | Macros expand at compile time, not reload time | Recompile all modules using changed macros |
+| **Module attribute changes** | Compile-time attributes are not updated by reload | Avoid runtime dependence on compile-time attributes |
+
+## Best Practices
+
+**Use External Calls in Long-Running Processes**: GenServer callbacks should use fully-qualified module calls (`Module.function(args)`) for any function that might be upgraded, ensuring the process transitions to new code on the next callback invocation. OTP behaviors handle this automatically through the behavior callback dispatch mechanism.
+
+**Implement code_change/3 for Stateful Processes**: Any GenServer or other stateful OTP process that may be upgraded in production must implement `code_change/3` to handle state migration. The callback should be version-aware, supporting migration from any previous version to the current one.
+
+**Prefer Rolling Restarts for Complex Upgrades**: When an upgrade involves supervision tree restructuring, dependency changes, or NIF module updates, a rolling restart strategy (deploying new instances and draining old ones) is safer and simpler than in-place hot code upgrades. The Prismatic Platform uses this approach on Fly.io for production deployments.
+
+**Test Upgrades in Staging**: Hot code upgrades should be tested in staging environments before production. The appup and relup files must be validated against actual running processes to ensure state migration works correctly.
 
 ## Related Terms
 

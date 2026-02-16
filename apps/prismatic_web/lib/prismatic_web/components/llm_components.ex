@@ -725,8 +725,7 @@ defmodule PrismaticWeb.Components.LlmComponents do
   defp tab_classes(true), do: "border-blue-500 text-blue-600 border-blue-400 text-blue-400"
 
   defp tab_classes(false),
-    do:
-      "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
+    do: "border-transparent text-gray-500 hover:text-gray-300 hover:border-white/10 text-gray-400 hover:text-gray-300"
 
   defp message_author(%{role: "user"}), do: "You"
   defp message_author(%{role: "assistant"}), do: "AI Assistant"

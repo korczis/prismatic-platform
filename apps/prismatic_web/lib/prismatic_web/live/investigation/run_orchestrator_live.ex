@@ -193,11 +193,9 @@ defmodule PrismaticWeb.RunOrchestratorLive do
   defp status_badge_class(:osint_collection), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
   defp status_badge_class(:ir_analysis), do: "bg-purple-100 text-purple-800 bg-purple-500/10 text-purple-300"
 
-  defp status_badge_class(:quality_validation),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp status_badge_class(:quality_validation), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
-  defp status_badge_class(:report_synthesis),
-    do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
+  defp status_badge_class(:report_synthesis), do: "bg-indigo-100 text-indigo-800 bg-indigo-500/10 text-indigo-300"
 
   defp status_badge_class(:completed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
   defp status_badge_class(:failed), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"

@@ -20,6 +20,8 @@ Resilience is a core design principle. The crawler implements retry with exponen
 
 ## Architecture
 
+The architecture follows a pipeline design from seed URL ingestion through HTTP fetching, content parsing, data extraction, and storage persistence. Each stage is independently supervised and horizontally scalable.
+
 ```
 Seed URLs --> Queue Manager --> Fetcher Pool --> Parser --> Extractor --> Storage
                 |                |              |          |
@@ -30,7 +32,25 @@ Seed URLs --> Queue Manager --> Fetcher Pool --> Parser --> Extractor --> Storag
           Dead Letter      Circuit Breaker  Schema Map
 ```
 
-The fetcher pool uses a configurable number of worker processes managed under a pool [supervisor](@/glossary/supervisor.md), with each worker handling one HTTP request at a time. Per-domain rate limiting is enforced through token bucket counters preventing any single crawl job from overwhelming target servers.
+The fetcher pool uses a configurable number of worker processes managed under a pool [supervisor](@/glossary/supervisor.md), with each worker handling one HTTP request at a time. Per-domain rate limiting is enforced through token bucket counters preventing any single crawl job from overwhelming target servers. The queue manager maintains separate per-domain queues with priority ordering, ensuring that high-priority pages are fetched before lower-priority discovery links.
+
+### Process Topology
+
+```
+PrismaticCrawlerCore.Application (Supervisor, :one_for_one)
++-- PrismaticCrawlerCore.CrawlCoordinator (GenServer)
+|     Crawl job orchestration and worker dispatch
++-- PrismaticCrawlerCore.QueueManager (GenServer)
+|     Per-domain priority queues with deduplication
++-- PrismaticCrawlerCore.FetcherPool (PoolSupervisor)
+|     Configurable worker pool for HTTP requests
++-- PrismaticCrawlerCore.RateLimiter (GenServer)
+|     ETS-backed token bucket per domain
++-- PrismaticCrawlerCore.DeadLetterQueue (GenServer)
+      Failed pages awaiting manual review
+```
+
+Requests enter the QueueManager where they are deduplicated and assigned to per-domain queues. The CrawlCoordinator checks the RateLimiter before dispatching work to the FetcherPool. Workers perform the HTTP request, feed the response through the Parser for encoding detection and HTML normalization, then pass the DOM to the Extractor for structured data retrieval. Results flow into the storage layer while the Coordinator updates queue state and schedules follow-up URLs discovered in the page.
 
 ## Key Modules
 
@@ -45,6 +65,33 @@ The fetcher pool uses a configurable number of worker processes managed under a 
 | `PrismaticCrawlerCore.GraphBuilder` | Link graph construction from crawled page relationships |
 | `PrismaticCrawlerCore.RecursionLimiter` | Depth and breadth limiting to prevent infinite crawl expansion |
 | `PrismaticCrawlerCore.RevolutionaryPatterns` | Advanced crawl patterns for dynamic content discovery |
+| `PrismaticCrawlerCore.RateLimiter` | Per-domain token bucket rate limiting with ETS storage |
+| `PrismaticCrawlerCore.DeadLetterQueue` | Failed page tracking with retry metadata |
+
+The CrawlerBehaviour defines the interface that pluggable crawler implementations must satisfy. This enables specialized crawlers (such as the Czech registry crawlers in [Prismatic Crawler](/apps/prismatic-crawler/)) to reuse the core infrastructure while providing domain-specific fetch logic, authentication handling, and extraction rules.
+
+```elixir
+defmodule PrismaticCrawlerCore.CrawlerBehaviour do
+  @callback crawl(seed_url :: String.t(), opts :: keyword()) ::
+    {:ok, CrawlResult.t()} | {:error, term()}
+
+  @callback extract(html :: String.t(), selectors :: map()) ::
+    {:ok, map()} | {:error, term()}
+
+  @callback should_follow?(url :: String.t(), depth :: non_neg_integer()) ::
+    boolean()
+end
+```
+
+## Crawl Strategies
+
+Prismatic Crawler Core supports three crawl strategies that determine the order in which URLs are processed from the queue. The choice of strategy significantly affects both the data collected and the resource consumption pattern.
+
+**Breadth-first** crawling processes all pages at depth N before moving to depth N+1. This strategy provides the broadest coverage of a site's top-level structure and is preferred for attack surface discovery where understanding the site's overall architecture matters more than deep content analysis.
+
+**Depth-first** crawling follows link chains to maximum depth before backtracking. This strategy is preferred for specific content extraction tasks where the target data is likely located deep within a site's navigation hierarchy, such as Czech registry detail pages accessed through multi-step form submissions.
+
+**Priority-based** crawling assigns scores to discovered URLs based on configurable heuristics (URL pattern matching, content type hints, link anchor text analysis) and processes highest-priority URLs first regardless of depth. This strategy is used for intelligence-directed crawling where specific page types are more valuable than others.
 
 ## Configuration
 
@@ -59,10 +106,12 @@ config :prismatic_crawler_core,
   retry_attempts: 3,
   backoff_strategy: :exponential,
   proxy_rotation: false,
-  user_agent: "PrismaticBot/1.0 (+https://prismatic.fly.dev/bot)"
+  user_agent: "PrismaticBot/1.0 (+https://prismatic.fly.dev/bot)",
+  dead_letter_max_age: :timer.hours(72),
+  max_queue_size_per_domain: 1000
 ```
 
-Configuration controls pool size, rate limiting at both domain and global levels, robots.txt compliance, maximum crawl depth, request timeouts, retry behavior, and user agent identification. Proxy rotation can be enabled for distributed crawling through rotating proxy pools.
+Configuration controls pool size, rate limiting at both domain and global levels, robots.txt compliance, maximum crawl depth, request timeouts, retry behavior, and user agent identification. Proxy rotation can be enabled for distributed crawling through rotating proxy pools. The dead letter maximum age determines how long failed pages are retained before automatic cleanup.
 
 ## API Reference
 
@@ -72,7 +121,8 @@ Configuration controls pool size, rate limiting at both domain and global levels
   seed_urls: ["https://example.com"],
   max_depth: 3,
   selectors: %{title: "h1", content: "article", links: "a[href]"},
-  rate_limit: {1, :second}
+  rate_limit: {1, :second},
+  strategy: :breadth_first
 })
 
 # Check crawl progress
@@ -86,13 +136,23 @@ Configuration controls pool size, rate limiting at both domain and global levels
 
 # List dead letter queue entries for review
 {:ok, failed} = PrismaticCrawlerCore.dead_letters(job.id)
+# => [%{url: "https://...", attempts: 3, last_error: :timeout, last_attempt: ~U[...]}]
+
+# Retry specific dead letter entries
+:ok = PrismaticCrawlerCore.retry_dead_letters(job.id, urls: ["https://..."])
 ```
+
+## Robots.txt and Politeness
+
+The crawler implements full robots.txt parsing and compliance. On first contact with a domain, the crawler fetches and parses the robots.txt file, caching the parsed rules for subsequent requests. The parser handles standard directives (User-agent, Disallow, Allow, Crawl-delay) and common extensions (Sitemap). When a Crawl-delay directive is present for the crawler's user agent, the per-domain rate limiter is automatically adjusted to respect the specified delay, even if it is slower than the configured default.
+
+Politeness extends beyond robots.txt compliance. The crawler monitors HTTP response headers for rate limiting signals (429 status codes, Retry-After headers, X-RateLimit-Remaining) and dynamically adjusts request frequency. A 429 response triggers immediate backoff with the delay specified by the Retry-After header, or a default exponential backoff if no header is present.
 
 ## Testing
 
 Crawl coordination tests verify correct worker dispatch, rate limiting enforcement, and depth control. Extraction tests validate CSS selector and XPath parsing against known HTML fixtures. Resilience tests verify retry behavior, circuit breaker state transitions, and dead letter queue management.
 
-Integration tests exercise the full crawl pipeline from seed URL through page fetch, parsing, extraction, and storage. Property-based tests use StreamData generators to produce random URL patterns and extraction selectors, verifying that the pipeline handles all valid inputs without crashes.
+Integration tests exercise the full crawl pipeline from seed URL through page fetch, parsing, extraction, and storage. Property-based tests use StreamData generators to produce random URL patterns and extraction selectors, verifying that the pipeline handles all valid inputs without crashes. Dead letter queue tests verify correct retention, retry, and cleanup behavior.
 
 ## Integration Points
 
@@ -104,6 +164,7 @@ Integration tests exercise the full crawl pipeline from seed URL through page fe
 | [Prismatic Storage](/apps/prismatic-storage/) | Extracted data persisted through the storage layer |
 | [Prismatic Browser](/apps/prismatic-browser/) | Headless browser for JavaScript-rendered pages |
 | [Prismatic Crawler](/apps/prismatic-crawler/) | Higher-level crawl orchestration and job management |
+| [Prismatic Resilience](/apps/prismatic-resilience/) | Circuit breaker patterns for failing target domains |
 
 ## NABLA Compliance
 
@@ -112,6 +173,7 @@ Integration tests exercise the full crawl pipeline from seed URL through page fe
 | Provenance Mandatory | Every crawled page carries source URL, timestamp, and HTTP metadata | Crawl results include full request/response provenance |
 | Time Decay | Crawl freshness timestamps enable stale data detection | Each extraction result carries fetch timestamp |
 | Unknown Valid | Failed pages and partial extractions explicitly tracked | Dead letter queue surfaces failures rather than silently discarding |
+| Source Independence | Per-source rate limiting and error handling independence | Each domain tracked independently for health and rate state |
 
 ## Performance
 
@@ -119,15 +181,17 @@ Integration tests exercise the full crawl pipeline from seed URL through page fe
 |-----------|---------|-------|
 | Single page fetch | 200ms-3s | Depends on target server response time |
 | CSS extraction | < 10ms | Per page after HTML parsing |
+| XPath extraction | < 15ms | Per page after HTML parsing |
 | Rate limiter check | < 0.1ms | ETS token bucket lookup |
 | Queue management | < 1ms | Priority queue operations |
+| Robots.txt parse | < 5ms | Per domain, cached after first fetch |
 
 | Resource | Minimum | Recommended |
 |----------|---------|-------------|
 | Memory | 256 MB | 512 MB |
 | CPU | 2 cores | 4 cores |
 
-[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :crawler_core, :fetch]`, `[:prismatic, :crawler_core, :extract]`, `[:prismatic, :crawler_core, :dead_letter]`. Metrics include pages per second, error rate, and queue depth.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :crawler_core, :fetch]`, `[:prismatic, :crawler_core, :extract]`, `[:prismatic, :crawler_core, :dead_letter]`, `[:prismatic, :crawler_core, :rate_limited]`. Metrics include pages per second, error rate, queue depth, and dead letter queue size.
 
 ## Related Resources
 

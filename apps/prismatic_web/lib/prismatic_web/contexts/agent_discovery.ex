@@ -19,22 +19,60 @@ defmodule PrismaticWeb.AgentDiscovery do
   require Logger
 
   @capability_categories %{
-    osint: ["multi_engine_search", "dns_intelligence", "whois_lookup", "ssl_analysis",
-            "comprehensive_osint", "target_profiling", "source_validation",
-            "email_verification", "breach_analysis", "communication_patterns",
-            "social_analysis", "network_mapping", "digital_profiling",
-            "identity_verification", "footprint_analysis"],
-    investigation: ["deep_investigation", "evidence_correlation", "case_analysis",
-                    "pattern_detection", "anomaly_detection", "behavioral_analysis",
-                    "timeline_reconstruction"],
-    analysis: ["financial_analysis", "business_intelligence", "strategic_reporting",
-               "financial_modeling", "valuation_analysis", "merger_assessment",
-               "economic_assessment", "trend_analysis", "market_intelligence"],
-    intelligence: ["intelligence_routing", "capability_matching", "agent_selection",
-                   "reputation_assessment", "regulatory_analysis", "sanctions_screening",
-                   "political_risk"],
-    security: ["security_assessment", "vulnerability_analysis", "attack_surface_mapping",
-               "cyber_risk_assessment", "infrastructure_review", "compliance_review"]
+    osint: [
+      "multi_engine_search",
+      "dns_intelligence",
+      "whois_lookup",
+      "ssl_analysis",
+      "comprehensive_osint",
+      "target_profiling",
+      "source_validation",
+      "email_verification",
+      "breach_analysis",
+      "communication_patterns",
+      "social_analysis",
+      "network_mapping",
+      "digital_profiling",
+      "identity_verification",
+      "footprint_analysis"
+    ],
+    investigation: [
+      "deep_investigation",
+      "evidence_correlation",
+      "case_analysis",
+      "pattern_detection",
+      "anomaly_detection",
+      "behavioral_analysis",
+      "timeline_reconstruction"
+    ],
+    analysis: [
+      "financial_analysis",
+      "business_intelligence",
+      "strategic_reporting",
+      "financial_modeling",
+      "valuation_analysis",
+      "merger_assessment",
+      "economic_assessment",
+      "trend_analysis",
+      "market_intelligence"
+    ],
+    intelligence: [
+      "intelligence_routing",
+      "capability_matching",
+      "agent_selection",
+      "reputation_assessment",
+      "regulatory_analysis",
+      "sanctions_screening",
+      "political_risk"
+    ],
+    security: [
+      "security_assessment",
+      "vulnerability_analysis",
+      "attack_surface_mapping",
+      "cyber_risk_assessment",
+      "infrastructure_review",
+      "compliance_review"
+    ]
   }
 
   @doc """
@@ -212,13 +250,15 @@ defmodule PrismaticWeb.AgentDiscovery do
   def get_agent_workflows(investigation) do
     context = build_context(investigation)
 
-    [
-      build_comprehensive_workflow(context),
-      build_financial_workflow(context),
-      build_risk_assessment_workflow(context),
-      build_osint_workflow(context)
-    ]
-    |> Enum.filter(&workflow_applicable?(&1, context))
+    Enum.filter(
+      [
+        build_comprehensive_workflow(context),
+        build_financial_workflow(context),
+        build_risk_assessment_workflow(context),
+        build_osint_workflow(context)
+      ],
+      &workflow_applicable?(&1, context)
+    )
   end
 
   # Private Functions
@@ -404,8 +444,13 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Debug Investigation Specialist",
         category: :investigation,
         keywords: ["investigation", "debug", "analysis", "evidence", "correlation"],
-        capabilities: ["deep_investigation", "evidence_correlation", "case_analysis",
-                       "pattern_detection", "anomaly_detection"],
+        capabilities: [
+          "deep_investigation",
+          "evidence_correlation",
+          "case_analysis",
+          "pattern_detection",
+          "anomaly_detection"
+        ],
         execution_time: "20-45 minutes",
         confidence: 0.9,
         description: "Specialized investigation and evidence correlation for DD cases"
@@ -415,8 +460,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Behavioral Analysis Specialist",
         category: :investigation,
         keywords: ["behavioral", "analysis", "pattern", "anomaly", "investigation"],
-        capabilities: ["behavioral_analysis", "pattern_detection", "anomaly_detection",
-                       "timeline_reconstruction"],
+        capabilities: ["behavioral_analysis", "pattern_detection", "anomaly_detection", "timeline_reconstruction"],
         execution_time: "25-40 minutes",
         confidence: 0.85,
         description: "Behavioral pattern detection and timeline analysis"
@@ -428,8 +472,12 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Cyber Security Analyst",
         category: :security,
         keywords: ["security", "cyber", "vulnerability", "assessment", "risk"],
-        capabilities: ["security_assessment", "vulnerability_analysis",
-                       "cyber_risk_assessment", "infrastructure_review"],
+        capabilities: [
+          "security_assessment",
+          "vulnerability_analysis",
+          "cyber_risk_assessment",
+          "infrastructure_review"
+        ],
         execution_time: "20-40 minutes",
         confidence: 0.85,
         description: "Cybersecurity risk assessment and vulnerability analysis"
@@ -439,8 +487,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Attack Surface Mapper",
         category: :security,
         keywords: ["attack", "surface", "mapping", "exposure", "perimeter"],
-        capabilities: ["attack_surface_mapping", "security_assessment",
-                       "infrastructure_review"],
+        capabilities: ["attack_surface_mapping", "security_assessment", "infrastructure_review"],
         execution_time: "15-30 minutes",
         confidence: 0.8,
         description: "External attack surface discovery and mapping"
@@ -450,8 +497,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Compliance Security Reviewer",
         category: :security,
         keywords: ["compliance", "security", "audit", "nis2", "gdpr"],
-        capabilities: ["compliance_review", "security_assessment",
-                       "regulatory_analysis"],
+        capabilities: ["compliance_review", "security_assessment", "regulatory_analysis"],
         execution_time: "25-45 minutes",
         confidence: 0.85,
         description: "Security compliance assessment against NIS2, GDPR, and industry standards"
@@ -463,8 +509,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Technical Infrastructure Analyst",
         category: :technical,
         keywords: ["technical", "infrastructure", "analysis", "architecture"],
-        capabilities: ["infrastructure_review", "vulnerability_analysis",
-                       "trend_analysis"],
+        capabilities: ["infrastructure_review", "vulnerability_analysis", "trend_analysis"],
         execution_time: "20-35 minutes",
         confidence: 0.8,
         description: "Technical infrastructure assessment and architecture review"
@@ -474,8 +519,7 @@ defmodule PrismaticWeb.AgentDiscovery do
         name: "Market Intelligence Analyst",
         category: :financial,
         keywords: ["market", "intelligence", "competitive", "analysis", "industry"],
-        capabilities: ["market_intelligence", "trend_analysis", "business_intelligence",
-                       "strategic_reporting"],
+        capabilities: ["market_intelligence", "trend_analysis", "business_intelligence", "strategic_reporting"],
         execution_time: "20-40 minutes",
         confidence: 0.85,
         description: "Market intelligence gathering and competitive landscape analysis"
@@ -485,6 +529,7 @@ defmodule PrismaticWeb.AgentDiscovery do
 
   defp filter_by_category(agents, %{category_filter: nil}), do: agents
   defp filter_by_category(agents, %{category_filter: :all}), do: agents
+
   defp filter_by_category(agents, %{category_filter: category}) do
     # Map UI filter names to internal categories
     target_categories = category_mapping(category)
@@ -532,9 +577,10 @@ defmodule PrismaticWeb.AgentDiscovery do
 
     search_text = subject_lower <> " " <> investigation_type
 
-    matching_keywords = Enum.count(keywords, fn keyword ->
-      String.contains?(search_text, String.downcase(keyword))
-    end)
+    matching_keywords =
+      Enum.count(keywords, fn keyword ->
+        String.contains?(search_text, String.downcase(keyword))
+      end)
 
     if length(keywords) > 0 do
       matching_keywords / length(keywords)
@@ -594,11 +640,13 @@ defmodule PrismaticWeb.AgentDiscovery do
   end
 
   defp maybe_filter_by_category(agents, nil), do: agents
+
   defp maybe_filter_by_category(agents, category) do
     Enum.filter(agents, fn agent -> agent.category == category end)
   end
 
   defp maybe_filter_by_execution_time(agents, nil), do: agents
+
   defp maybe_filter_by_execution_time(agents, max_time_minutes) do
     Enum.filter(agents, fn agent ->
       estimated_max = parse_execution_time_max(agent.execution_time)
@@ -607,6 +655,7 @@ defmodule PrismaticWeb.AgentDiscovery do
   end
 
   defp maybe_filter_by_confidence(agents, nil), do: agents
+
   defp maybe_filter_by_confidence(agents, min_confidence) do
     Enum.filter(agents, fn agent -> agent.confidence >= min_confidence end)
   end
@@ -615,7 +664,8 @@ defmodule PrismaticWeb.AgentDiscovery do
     # Parse "15-45 minutes" -> 45
     case Regex.run(~r/(\d+)-(\d+)\s*minutes?/, time_string) do
       [_, _min, max] -> String.to_integer(max)
-      _ -> 60  # Default fallback
+      # Default fallback
+      _ -> 60
     end
   end
 
@@ -624,15 +674,17 @@ defmodule PrismaticWeb.AgentDiscovery do
   end
 
   defp find_agent_by_id(agent_id) do
-    get_all_agents()
-    |> Enum.find(fn agent -> agent.agent_id == agent_id end)
+    Enum.find(get_all_agents(), fn agent -> agent.agent_id == agent_id end)
   end
 
   defp enrich_agent_details(agent) do
     Map.merge(agent, %{
-      status: :available,  # TODO: Check actual agent availability
-      last_execution: nil, # TODO: Get from execution history
-      success_rate: 0.95,  # TODO: Calculate from historical data
+      # TODO: Check actual agent availability
+      status: :available,
+      # TODO: Get from execution history
+      last_execution: nil,
+      # TODO: Calculate from historical data
+      success_rate: 0.95,
       average_duration: parse_execution_time_avg(agent.execution_time)
     })
   end
@@ -652,6 +704,7 @@ defmodule PrismaticWeb.AgentDiscovery do
       true -> :unknown
     end
   end
+
   defp infer_geographic_scope(_), do: :unknown
 
   defp infer_industry(%{subject: subject}) when is_binary(subject) do
@@ -663,6 +716,7 @@ defmodule PrismaticWeb.AgentDiscovery do
       true -> :unknown
     end
   end
+
   defp infer_industry(_), do: :unknown
 
   # Workflow Builders
@@ -674,11 +728,16 @@ defmodule PrismaticWeb.AgentDiscovery do
       description: "Full spectrum due diligence analysis with coordinated agent execution",
       estimated_duration: "90-150 minutes",
       agent_sequence: [
-        "osint-engines-specialist",        # Initial intelligence gathering (parallel)
-        "business-financial-intelligence-commander", # Financial analysis (parallel)
-        "risk-intelligence-commander",     # Risk assessment (depends on above)
-        "ma-risk-assessor",               # M&A specific risks (parallel with above)
-        "unified-orchestrator"            # Final synthesis and reporting
+        # Initial intelligence gathering (parallel)
+        "osint-engines-specialist",
+        # Financial analysis (parallel)
+        "business-financial-intelligence-commander",
+        # Risk assessment (depends on above)
+        "risk-intelligence-commander",
+        # M&A specific risks (parallel with above)
+        "ma-risk-assessor",
+        # Final synthesis and reporting
+        "unified-orchestrator"
       ],
       parallel_groups: [
         ["osint-engines-specialist", "business-financial-intelligence-commander"],

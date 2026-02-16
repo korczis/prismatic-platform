@@ -372,11 +372,9 @@ defmodule PrismaticWeb.Components.SocietyForm do
 
   # Helper functions for dynamic classes and status
 
-  defp society_status_class(%{"status" => "active"}),
-    do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
+  defp society_status_class(%{"status" => "active"}), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
 
-  defp society_status_class(%{"status" => "launching"}),
-    do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
+  defp society_status_class(%{"status" => "launching"}), do: "bg-blue-100 text-blue-800 bg-blue-500/10 text-blue-300"
 
   defp society_status_class(%{"status" => "error"}), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
   defp society_status_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"

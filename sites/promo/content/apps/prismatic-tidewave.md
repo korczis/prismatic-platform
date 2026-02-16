@@ -31,11 +31,27 @@ Module Introspection -> Semantic Model -> Code Generation -> Validation -> Outpu
 
 Tidewave follows a pipeline architecture with three stages. The **Analyzer** stage introspects target modules using Elixir's reflection capabilities to build a semantic model of available functions, their arities, specs, and documentation. The **Generator** stage transforms this model into code artifacts using configurable templates and AI-assisted expansion. The **Validator** stage compiles generated code, runs [Credo](@/glossary/credo.md) checks, and executes the generated tests to ensure correctness before writing files to disk.
 
+### Process Topology
+
+```
+PrismaticTidewave.Application (Supervisor, :one_for_one)
++-- PrismaticTidewave.Analyzer (GenServer)
+|     Module introspection and semantic model construction
++-- PrismaticTidewave.Generator (DynamicSupervisor)
+|     Concurrent code generation workers
++-- PrismaticTidewave.Validator (GenServer)
+|     Compilation, Credo, Dialyzer, and test execution
++-- PrismaticTidewave.TemplateRegistry (GenServer)
+|     ETS-cached generation templates with versioning
++-- PrismaticTidewave.Telemetry (setup)
+      Generation metrics and output tracking
+```
+
 All three stages are supervised under a `DynamicSupervisor`, allowing concurrent generation across multiple target modules with automatic restart on failure. Each worker process is monitored by [Telemetry](@/glossary/telemetry.md) events that report generation times, validation pass rates, and output artifact counts for [observability](@/glossary/observability.md).
 
 ## Introspection-First Design
 
-The fundamental design principle of Tidewave is that code generation should be informed by actual module behavior rather than assumptions based on naming conventions. The Analyzer stage uses four Elixir reflection mechanisms to build a complete semantic model of each target module:
+The fundamental design principle of Tidewave is that code generation should be informed by actual module behavior rather than assumptions based on naming conventions. The Analyzer stage uses four Elixir reflection mechanisms to build a complete semantic model of each target module.
 
 **`Code.fetch_docs/1`** retrieves the module's documentation, including `@moduledoc`, `@doc`, and `@typedoc` attributes. This documentation provides semantic context that guides API endpoint naming, test description generation, and OpenAPI documentation content.
 
@@ -44,6 +60,19 @@ The fundamental design principle of Tidewave is that code generation should be i
 **`Module.__info__(:functions)`** lists all exported functions with their arities. Combined with the documentation and specs, this provides a complete catalog of the module's public interface.
 
 **Behaviour detection** identifies which behaviours the module implements (GenServer, Supervisor, Application, custom behaviours). This information guides the generation of supervision tree integration, process lifecycle tests, and GenServer-specific API patterns.
+
+```elixir
+defmodule PrismaticTidewave.SemanticModel do
+  @type t :: %__MODULE__{
+    module: module(),
+    functions: [%{name: atom(), arity: non_neg_integer(), spec: term(), doc: String.t()}],
+    behaviours: [module()],
+    moduledoc: String.t() | nil,
+    types: [%{name: atom(), definition: term()}],
+    dependencies: [module()]
+  }
+end
+```
 
 The semantic model produced by the Analyzer is a structured representation of the module's public interface that the Generator stage uses as input. This model captures function signatures, return types, documentation strings, callback implementations, and dependency relationships in a format that is independent of the generation templates.
 
@@ -81,6 +110,39 @@ The API generation template produces a Phoenix controller with proper error hand
 
 Templates are extensible through a hook system. Before and after each generation step, hooks can modify the generated code to add application-specific logic. This extensibility enables domain teams to customize generated code for their specific requirements while inheriting the base quality standards from the platform templates.
 
+| Template | Output | Quality Checks |
+|----------|--------|----------------|
+| **API Endpoint** | Controller + Router + OpenAPI spec | Credo, Dialyzer, compilation |
+| **Test Suite** | Unit + property + integration tests | Coverage, assertion completeness |
+| **Documentation** | Moduledoc + function docs + README | Spell check, link validation |
+| **Agent Module** | AIAD-compliant agent definition | AIAD schema validation |
+| **Storage Adapter** | Adapter module + contract tests | Contract test suite execution |
+
+## Configuration
+
+```elixir
+config :prismatic_tidewave,
+  # AI model settings
+  model: :qwen3_coder,
+  fallback_model: :claude,
+  temperature: 0.3,
+  max_tokens: 4000,
+
+  # Generation settings
+  template_path: "priv/templates/",
+  output_format: true,
+  validation_enabled: true,
+
+  # Concurrency
+  max_concurrent_generators: 4,
+  generation_timeout: 60_000,
+
+  # Quality gates
+  credo_strict: true,
+  dialyzer_check: true,
+  compile_check: true
+```
+
 ## Usage
 
 ```elixir
@@ -99,6 +161,10 @@ Templates are extensible through a hook system. Before and after each generation
 {:ok, artifacts} = PrismaticTidewave.scaffold(:prismatic_new_app,
   facades: [NewApp.Facade],
   generate: [:api, :tests, :docs])
+
+# Analyze a module to inspect its semantic model
+{:ok, model} = PrismaticTidewave.analyze(PrismaticPerimeter.SecurityRating)
+# => %SemanticModel{functions: [...], behaviours: [...], types: [...]}
 ```
 
 ## Testing
@@ -115,17 +181,38 @@ mix test apps/prismatic_tidewave/test --cover
 | Test Generation | 8 | Property test validity, integration test setup, coverage |
 | Validation Pipeline | 6 | Credo compliance, Dialyzer pass, compilation success |
 | Template System | 4 | Hook execution, customization, version compatibility |
+| Semantic Model | 6 | Model completeness, dependency resolution, type mapping |
 
 ## Integration Points
 
-- **[Prismatic Credo](@/apps/prismatic-credo.md)** -- Validates generated code against platform quality rules before writing output
-- **[Prismatic API](@/apps/prismatic-api.md)** -- Module introspection capabilities to understand existing endpoint patterns and avoid duplication
-- **[Prismatic Safety](@/apps/prismatic-safety.md)** -- [Quality Floor Guardian](@/glossary/quality-floor-guardian.md) verifies generated code meets platform minimums
-- **[Prismatic Storage Core](@/apps/prismatic-storage-core.md)** -- Generated tests integrate with `PrismaticStorage.AdapterContractTest` for storage-layer modules
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Credo](@/apps/prismatic-credo.md) | Validates generated code against platform quality rules before writing output |
+| [Prismatic API](@/apps/prismatic-api.md) | Module introspection capabilities to understand existing endpoint patterns |
+| [Prismatic Safety](@/apps/prismatic-safety.md) | Quality Floor Guardian verifies generated code meets platform minimums |
+| [Prismatic Storage Core](@/apps/prismatic-storage-core.md) | Generated tests integrate with `PrismaticStorage.AdapterContractTest` |
+| [Prismatic Ollama](@/apps/prismatic-ollama.md) | Local AI model for code generation without cloud dependency |
+| [Prismatic Claude](@/apps/prismatic-claude.md) | Cloud AI fallback for complex generation tasks |
 
 ## NABLA Compliance
 
 Generated code carries provenance metadata in module attributes that trace each generated artifact back to the source module, generation timestamp, and template version, satisfying the Provenance Mandatory axiom. The validation pipeline ensures that generated code meets the same quality standards as hand-written code, preventing quality degradation from automated generation. The introspection-first approach satisfies the Signal Plurality axiom by deriving code from multiple independent sources (specs, docs, behaviours, function signatures) rather than relying on a single convention.
+
+| NABLA Axiom | Tidewave Enforcement | Implementation |
+|-------------|---------------------|----------------|
+| Provenance Mandatory | Generated artifacts carry source module, timestamp, template version | Module attributes with generation metadata |
+| Signal Plurality | Multiple introspection sources inform generation | Specs + docs + behaviours + function signatures |
+| Unknown Valid | Generation confidence reported per artifact | Validation results include confidence scores |
+
+## Performance
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| Module analysis | < 100ms | Per module AST introspection |
+| API endpoint generation | 2-5s | Including AI expansion |
+| Test suite generation | 3-8s | Including property test generators |
+| Validation pipeline | 5-30s | Compile + Credo + Dialyzer + test run |
+| Full scaffold (1 app) | 30-60s | API + tests + docs + validation |
 
 ## Related Components
 

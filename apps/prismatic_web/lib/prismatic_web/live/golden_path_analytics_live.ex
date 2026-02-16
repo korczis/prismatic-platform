@@ -1024,15 +1024,11 @@ defmodule PrismaticWeb.GoldenPathAnalyticsLive do
   defp type_icon(:ico), do: "#"
   defp type_icon(_), do: "?"
 
-  defp alert_class(:high),
-    do: "bg-red-50 bg-red-500/10/30 border-red-500/20 text-red-800 text-red-300"
+  defp alert_class(:high), do: "bg-red-50 bg-red-500/10/30 border-red-500/20 text-red-800 text-red-300"
 
-  defp alert_class(:warning),
-    do:
-      "bg-yellow-50 bg-yellow-500/10/30 border-yellow-500/20 text-yellow-300"
+  defp alert_class(:warning), do: "bg-yellow-50 bg-yellow-500/10/30 border-yellow-500/20 text-yellow-300"
 
-  defp alert_class(_),
-    do: "bg-blue-50 bg-blue-500/10/30 border-blue-500/20 text-blue-800 text-blue-300"
+  defp alert_class(_), do: "bg-blue-50 bg-blue-500/10/30 border-blue-500/20 text-blue-800 text-blue-300"
 
   defp severity_icon_class(:high), do: "bg-red-500/10 text-red-400"
   defp severity_icon_class(:warning), do: "bg-yellow-500/10 text-yellow-400"

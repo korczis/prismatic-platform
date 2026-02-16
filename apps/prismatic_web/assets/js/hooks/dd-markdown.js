@@ -124,7 +124,7 @@ async function ensureHighlightJs() {
             try {
               const mod = window.hljsDefineLang || s._module;
               // highlight.js auto-registers when loaded as script tags
-            } catch(e) {}
+            } catch (e) { }
             res();
           };
           s.onerror = res;
@@ -152,16 +152,16 @@ async function processMarkdownContent(el) {
   codeBlocks.forEach((block) => {
     const classNames = block.className || '';
     const isMermaid = classNames.includes('language-mermaid') ||
-                      classNames.includes('mermaid') ||
-                      block.textContent.trim().startsWith('graph ') ||
-                      block.textContent.trim().startsWith('sequenceDiagram') ||
-                      block.textContent.trim().startsWith('classDiagram') ||
-                      block.textContent.trim().startsWith('stateDiagram') ||
-                      block.textContent.trim().startsWith('erDiagram') ||
-                      block.textContent.trim().startsWith('flowchart') ||
-                      block.textContent.trim().startsWith('gantt') ||
-                      block.textContent.trim().startsWith('pie') ||
-                      block.textContent.trim().startsWith('journey');
+      classNames.includes('mermaid') ||
+      block.textContent.trim().startsWith('graph ') ||
+      block.textContent.trim().startsWith('sequenceDiagram') ||
+      block.textContent.trim().startsWith('classDiagram') ||
+      block.textContent.trim().startsWith('stateDiagram') ||
+      block.textContent.trim().startsWith('erDiagram') ||
+      block.textContent.trim().startsWith('flowchart') ||
+      block.textContent.trim().startsWith('gantt') ||
+      block.textContent.trim().startsWith('pie') ||
+      block.textContent.trim().startsWith('journey');
 
     if (isMermaid) {
       mermaidBlocks.push(block);
@@ -247,9 +247,63 @@ async function processMarkdownContent(el) {
       }
     };
 
-    pre.style.position = 'relative';
-    pre.classList.add('group');
     pre.appendChild(btn);
+  });
+
+  // 4. Auto-embed video links (YouTube, Loom)
+  // Look for paragraphs that contain *only* a link
+  el.querySelectorAll('p').forEach((p) => {
+    if (p.textContent.trim().match(/^https?:\/\//)) {
+      const link = p.querySelector('a');
+      if (link && link.href === p.textContent.trim()) {
+        const url = link.href;
+
+        // YouTube
+        const ytMatch = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch) {
+          const videoId = ytMatch[1];
+          const iframe = document.createElement('iframe');
+          iframe.width = '100%';
+          iframe.height = '400';
+          iframe.src = `https://www.youtube.com/embed/${videoId}`;
+          iframe.frameBorder = '0';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'rounded-lg shadow-lg my-4';
+          p.replaceWith(iframe);
+          return;
+        }
+
+        // Loom
+        const loomMatch = url.match(/(?:https?:\/\/)?(?:www\.)?loom\.com\/share\/([a-z0-9]+)/);
+        if (loomMatch) {
+          const videoId = loomMatch[1];
+          const iframe = document.createElement('iframe');
+          iframe.width = '100%';
+          iframe.height = '400';
+          iframe.src = `https://www.loom.com/embed/${videoId}`;
+          iframe.frameBorder = '0';
+          iframe.allowFullScreen = true;
+          iframe.className = 'rounded-lg shadow-lg my-4';
+          p.replaceWith(iframe);
+          return;
+        }
+      }
+    }
+  });
+
+  // 5. Smart Tables - Wrap tables in responsive container
+  el.querySelectorAll('table').forEach((table) => {
+    if (table.parentElement.classList.contains('overflow-x-auto')) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'overflow-x-auto my-6 rounded-lg border border-white/10 bg-white/[0.02]';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+
+    table.classList.add('w-full', 'text-sm', 'text-left', 'text-gray-300');
+    table.querySelectorAll('th').forEach(th => th.classList.add('px-4', 'py-3', 'bg-white/5', 'font-semibold', 'text-white'));
+    table.querySelectorAll('td').forEach(td => td.classList.add('px-4', 'py-3', 'border-t', 'border-white/5'));
   });
 }
 

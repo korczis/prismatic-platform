@@ -12,7 +12,7 @@ academic_tier = "overview"
 glossary_terms = ["aiad", "seadf", "mycelial-network", "otp", "no-doubts", "telemetry", "no-mercy"]
 domain_normalized = "primary"
 content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+last_enhanced = "2026-02-16"
 word_count = 2150
 quality_score = 82
 +++

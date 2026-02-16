@@ -672,24 +672,26 @@ defmodule PrismaticWeb.Integration.UIFlowIntegrationTest do
   # Helper Functions
 
   defp create_test_customer do
-    {:ok, %{
-      id: System.unique_integer([:positive]),
-      name: "Test Customer",
-      domain: "test.com",
-      settings: %{},
-      created_at: DateTime.truncate(DateTime.utc_now(), :second),
-      updated_at: DateTime.truncate(DateTime.utc_now(), :second)
-    }}
+    {:ok,
+     %{
+       id: System.unique_integer([:positive]),
+       name: "Test Customer",
+       domain: "test.com",
+       settings: %{},
+       created_at: DateTime.truncate(DateTime.utc_now(), :second),
+       updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+     }}
   end
 
   defp create_test_user(customer) do
-    {:ok, %{
-      id: System.unique_integer([:positive]),
-      email: "test@example.com",
-      customer_id: customer.id,
-      role: "admin",
-      confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)
-    }}
+    {:ok,
+     %{
+       id: System.unique_integer([:positive]),
+       email: "test@example.com",
+       customer_id: customer.id,
+       role: "admin",
+       confirmed_at: DateTime.truncate(DateTime.utc_now(), :second)
+     }}
   end
 
   defp create_test_visitors(customer, count) do

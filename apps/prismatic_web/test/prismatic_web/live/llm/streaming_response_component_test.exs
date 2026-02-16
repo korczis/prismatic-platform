@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.Live.LLM.StreamingResponseComponentTest do
   use PrismaticWeb.ConnCase, async: true
 
-  import Phoenix.LiveViewTest
   import Phoenix.LiveView, only: [send_update: 3]
+  import Phoenix.LiveViewTest
 
   alias PrismaticWeb.Live.LLM.StreamingResponseComponent
 

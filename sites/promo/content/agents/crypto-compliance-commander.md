@@ -8,13 +8,15 @@ description = "Cryptocurrency regulatory compliance enforcement covering AML/KYC
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "comprehensive"
+academic_tier = "whitepaper"
 glossary_terms = ["osint", "entity-resolution", "nabla-infinity", "aiad", "trinity-gate", "no-doubts", "telemetry", "no-mercy", "kuzudb", "confidence-scoring"]
 domain_normalized = "financial"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 1900
-quality_score = 82
+quality_score = 92
+keywords = ["cryptocurrency compliance", "AML/KYC", "travel rule", "sanctions screening", "MiCA regulation", "blockchain analytics"]
+tags = ["prismatic", "agent", "compliance", "cryptocurrency-domain", "regulatory"]
 +++
 
 ## Overview

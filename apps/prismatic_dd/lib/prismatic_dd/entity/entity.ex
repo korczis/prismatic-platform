@@ -95,6 +95,27 @@ defmodule PrismaticDd.Entity do
   end
 
   @doc """
+  Get ICO (Czech company ID) from entity identifiers.
+  Returns nil if not found.
+  """
+  @spec get_ico(t()) :: String.t() | nil
+  def get_ico(%__MODULE__{identifiers: identifiers}) do
+    identifiers["ico"] || identifiers["IČO"] || identifiers["ic"]
+  end
+
+  @doc """
+  Get all available Czech data source URLs for this entity.
+  Returns empty map if entity has no ICO.
+  """
+  @spec czech_source_urls(t()) :: %{atom() => String.t()}
+  def czech_source_urls(%__MODULE__{} = entity) do
+    case get_ico(entity) do
+      nil -> %{}
+      ico -> PrismaticDd.Sources.CzechSources.all_sources(ico)
+    end
+  end
+
+  @doc """
   Adds or updates attributes on the entity.
   """
   @spec put_attributes(t(), map()) :: t()

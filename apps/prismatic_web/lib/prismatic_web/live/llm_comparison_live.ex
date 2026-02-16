@@ -313,8 +313,7 @@ defmodule PrismaticWeb.LlmComparisonLive do
   defp circuit_state_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
   defp circuit_state_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp circuit_state_badge_class(:half_open),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp circuit_state_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp status_icon(:success), do: "hero-check-circle"
   defp status_icon(:error), do: "hero-x-circle"

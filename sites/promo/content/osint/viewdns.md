@@ -172,6 +172,42 @@ API key required for all programmatic access. Free web interface available witho
 - [Spyse](@/osint/spyse.md) - DNS, certificate, and domain intelligence
 - [URLScan](@/osint/urlscan.md) - URL-level analysis for discovered domains
 
+## Tool Inventory
+
+ViewDNS aggregates over 20 individual DNS and IP tools into a single interface and API:
+
+| Tool | Description | Primary Use Case |
+|------|-------------|-----------------|
+| **Reverse IP** | Find all domains on an IP | Co-hosted domain discovery |
+| **IP History** | Track IP address changes over time | Infrastructure timeline |
+| **DNS Lookup** | Query all DNS record types | Standard DNS reconnaissance |
+| **Reverse Whois** | Find domains by registrant | Entity mapping |
+| **Port Scanner** | Check open ports on an IP | Service enumeration |
+| **DNS Propagation** | Check DNS from global locations | Migration verification |
+| **DNSBL Check** | Blocklist status for an IP | Reputation assessment |
+| **Abuse Contact** | ISP abuse reporting contact | Incident response |
+| **Whois Lookup** | Standard WHOIS query | Domain registration data |
+| **Traceroute** | Network path analysis | Route investigation |
+| **Ping** | Host availability check | Basic reachability test |
+| **MAC Lookup** | MAC address vendor identification | Device manufacturer lookup |
+| **HTTP Headers** | Remote HTTP header inspection | Server configuration analysis |
+| **DNS Report** | Comprehensive DNS health check | DNS configuration audit |
+| **Reverse NS** | Find domains using specific nameservers | Hosting provider mapping |
+| **Reverse MX** | Find domains using specific mail servers | Email infrastructure mapping |
+
+### DNS Risk Indicators
+
+ViewDNS data enables identification of several DNS-level risk factors:
+
+| Risk Indicator | Detection Method | Significance |
+|---------------|-----------------|-------------|
+| **High-density hosting** | Reverse IP shows 100+ domains | Shared hosting, attribution difficulty |
+| **Frequent IP changes** | IP history shows 5+ changes/year | Possible evasion or instability |
+| **Missing SPF** | DNS lookup shows no SPF TXT record | Email spoofing vulnerability |
+| **Blacklisted IP** | DNSBL check returns positive | Active abuse from IP |
+| **Dangling DNS** | DNS points to non-existent IP | Potential subdomain takeover |
+| **Same registrant** | Reverse Whois links multiple domains | Hidden organizational connections |
+
 ## Related Platform Components
 
 - [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer

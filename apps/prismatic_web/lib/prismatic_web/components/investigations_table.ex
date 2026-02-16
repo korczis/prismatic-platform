@@ -450,8 +450,7 @@ defmodule PrismaticWeb.Components.InvestigationsTable do
                       "relative inline-flex items-center px-4 py-2 border text-sm font-medium",
                       if(page_num == @page,
                         do: "z-10 bg-indigo-50 bg-indigo-500/10 border-indigo-500 text-indigo-600 text-indigo-300",
-                        else:
-                          "bg-white/[0.03] border-white/10 text-gray-300 hover:bg-white/5"
+                        else: "bg-white/[0.03] border-white/10 text-gray-300 hover:bg-white/5"
                       )
                     ]}
                   >

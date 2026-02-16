@@ -25,11 +25,6 @@ defmodule PrismaticWeb.DueDiligenceLive do
   alias Prismatic.Investigations
   alias Prismatic.OSINT.Finding
   alias Prismatic.OSINT.Summary
-
-  # ARCHER SUPREME SECURITY: Secure investigation validation
-  alias PrismaticWeb.Security.InvestigationValidator
-
-  # Agent Enrichment components
   alias PrismaticWeb.Contexts.AgentExecutionHistory
   alias PrismaticWeb.Contexts.AgentResultsIntegrator
   alias PrismaticWeb.Contexts.AgentWorkflowExecutor
@@ -37,6 +32,10 @@ defmodule PrismaticWeb.DueDiligenceLive do
   alias PrismaticWeb.Live.Components.AgentExecutionMonitor
   alias PrismaticWeb.Live.Components.WorkflowExecutionMonitor
 
+  # ARCHER SUPREME SECURITY: Secure investigation validation
+  alias PrismaticWeb.Security.InvestigationValidator
+
+  # Agent Enrichment components
   require Logger
 
   # ============================================================================
@@ -322,6 +321,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       id: "agent-enrichment-panel",
       agent_update: {:progress, agent_id, progress, message}
     )
+
     # Forward to execution monitor if active
     maybe_forward_to_monitor(socket, agent_id, {:progress, agent_id, progress, message})
     {:noreply, socket}
@@ -334,6 +334,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       id: "agent-enrichment-panel",
       agent_update: {:log, agent_id, log_entry}
     )
+
     # Forward to execution monitor if active
     maybe_forward_to_monitor(socket, agent_id, {:log, agent_id, log_entry})
     {:noreply, socket}
@@ -412,13 +413,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
       execution_id: exec_id,
       workflow_id: nil,
       status: :running,
-      started_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      started_at: DateTime.truncate(DateTime.utc_now(), :second),
       completed_at: nil,
       duration_ms: nil,
       total_agents: meta.total_agents,
       completed_agents: 0,
       failed_agents: 0,
-      agent_statuses: meta.execution_plan
+      agent_statuses:
+        meta.execution_plan
         |> Enum.flat_map(fn {_type, agents} -> agents end)
         |> Map.new(fn id -> {id, :pending} end),
       findings_count: 0,
@@ -461,11 +463,12 @@ defmodule PrismaticWeb.DueDiligenceLive do
   def handle_info({:workflow_completed, _wf_id, exec_id, total_findings, duration_ms}, socket) do
     case socket.assigns.workflow_status do
       %{execution_id: ^exec_id} = ws ->
-        updated = %{ws |
-          status: :completed,
-          completed_at: DateTime.utc_now() |> DateTime.truncate(:second),
-          duration_ms: duration_ms,
-          findings_count: total_findings
+        updated = %{
+          ws
+          | status: :completed,
+            completed_at: DateTime.truncate(DateTime.utc_now(), :second),
+            duration_ms: duration_ms,
+            findings_count: total_findings
         }
 
         # Record in history
@@ -488,14 +491,15 @@ defmodule PrismaticWeb.DueDiligenceLive do
   def handle_info({:workflow_failed, _wf_id, _exec_id, failed_agent, error}, socket) do
     case socket.assigns.workflow_status do
       %{} = ws ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         duration_ms = DateTime.diff(now, ws.started_at, :millisecond)
 
-        updated = %{ws |
-          status: :failed,
-          completed_at: now,
-          duration_ms: duration_ms,
-          error: "Agent #{failed_agent} failed: #{error}"
+        updated = %{
+          ws
+          | status: :failed,
+            completed_at: now,
+            duration_ms: duration_ms,
+            error: "Agent #{failed_agent} failed: #{error}"
         }
 
         investigation_id = Map.get(socket.assigns, :investigation_id)
@@ -687,10 +691,18 @@ defmodule PrismaticWeb.DueDiligenceLive do
     # Resolve agent metadata for the monitor
     agent =
       case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
-        {:ok, agent} -> Map.put_new(agent, :id, agent.agent_id)
+        {:ok, agent} ->
+          Map.put_new(agent, :id, agent.agent_id)
+
         {:error, :not_found} ->
-          %{agent_id: agent_id, id: agent_id, name: agent_id,
-            description: "Agent", category: :unknown, execution_time: "30-60 minutes"}
+          %{
+            agent_id: agent_id,
+            id: agent_id,
+            name: agent_id,
+            description: "Agent",
+            category: :unknown,
+            execution_time: "30-60 minutes"
+          }
       end
 
     {:noreply, assign(socket, :monitored_agent, agent)}
@@ -703,10 +715,18 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
     agent =
       case PrismaticWeb.AgentDiscovery.get_agent_details(agent_id) do
-        {:ok, agent} -> Map.put_new(agent, :id, agent.agent_id)
+        {:ok, agent} ->
+          Map.put_new(agent, :id, agent.agent_id)
+
         {:error, :not_found} ->
-          %{agent_id: agent_id, id: agent_id, name: agent_id,
-            description: "Agent", category: :unknown, execution_time: "30-60 minutes"}
+          %{
+            agent_id: agent_id,
+            id: agent_id,
+            name: agent_id,
+            description: "Agent",
+            category: :unknown,
+            execution_time: "30-60 minutes"
+          }
       end
 
     socket =
@@ -939,8 +959,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                   )
                 ]}
               >
-                <.icon name="hero-cpu-chip" class="w-4 h-4 mr-2" />
-                Agent Enrichment
+                <.icon name="hero-cpu-chip" class="w-4 h-4 mr-2" /> Agent Enrichment
               </button>
 
               <%= if @status == :running do %>
@@ -976,134 +995,131 @@ defmodule PrismaticWeb.DueDiligenceLive do
           </div>
         </div>
 
-      <%!-- Summary Card (if completed) --%>
-      <%= if @summary do %>
-        <div class="mb-6 p-6 bg-white/[0.03] rounded-lg shadow">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold text-white">
-              Investigation Summary
-            </h2>
-            <div class="flex items-center gap-3">
-              <span class={"px-3 py-1 rounded-full text-sm font-medium #{recommendation_badge_class(@summary.recommendation)}"}>
-                {Summary.recommendation_label(@summary.recommendation)}
-              </span>
-              <%!-- Download Buttons --%>
-              <button
-                phx-click="download_report"
-                phx-value-format="pdf"
-                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
-              >
-                📄 Download PDF
-              </button>
-              <button
-                phx-click="download_report"
-                phx-value-format="json"
-                class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
-              >
-                💾 Export JSON
-              </button>
+        <%!-- Summary Card (if completed) --%>
+        <%= if @summary do %>
+          <div class="mb-6 p-6 bg-white/[0.03] rounded-lg shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-semibold text-white">
+                Investigation Summary
+              </h2>
+              <div class="flex items-center gap-3">
+                <span class={"px-3 py-1 rounded-full text-sm font-medium #{recommendation_badge_class(@summary.recommendation)}"}>
+                  {Summary.recommendation_label(@summary.recommendation)}
+                </span>
+                <%!-- Download Buttons --%>
+                <button
+                  phx-click="download_report"
+                  phx-value-format="pdf"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+                >
+                  📄 Download PDF
+                </button>
+                <button
+                  phx-click="download_report"
+                  phx-value-format="json"
+                  class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
+                >
+                  💾 Export JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <p class="text-sm text-gray-400">Overall Risk</p>
+                <p class="text-lg font-semibold text-white capitalize">
+                  {@summary.overall_risk}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-400">Findings</p>
+                <p class="text-lg font-semibold text-white">
+                  {@summary.findings_count}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-400">Critical Flags</p>
+                <p class="text-lg font-semibold text-white">
+                  {length(@summary.critical_flags)}
+                </p>
+              </div>
+
+              <div>
+                <p class="text-sm text-gray-400">Confidence</p>
+                <p class="text-lg font-semibold text-white">
+                  {if @summary.confidence, do: "#{round(@summary.confidence * 100)}%", else: "N/A"}
+                </p>
+              </div>
             </div>
           </div>
+        <% end %>
 
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <p class="text-sm text-gray-400">Overall Risk</p>
-              <p class="text-lg font-semibold text-white capitalize">
-                {@summary.overall_risk}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-sm text-gray-400">Findings</p>
-              <p class="text-lg font-semibold text-white">
-                {@summary.findings_count}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-sm text-gray-400">Critical Flags</p>
-              <p class="text-lg font-semibold text-white">
-                {length(@summary.critical_flags)}
-              </p>
-            </div>
-
-            <div>
-              <p class="text-sm text-gray-400">Confidence</p>
-              <p class="text-lg font-semibold text-white">
-                {if @summary.confidence, do: "#{round(@summary.confidence * 100)}%", else: "N/A"}
-              </p>
-            </div>
-          </div>
-        </div>
-      <% end %>
-
-      <%!-- Tabbed Interface --%>
-      <div class="mb-6">
-        <div class="border-b border-white/5">
-          <nav class="flex space-x-8" aria-label="Tabs">
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="overview"
-              class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-            >
-              📊 Overview
-              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
-                {length(@findings)}
-              </span>
-            </button>
-
-            <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
-              <% count = Map.get(@findings_by_category, category, []) |> length() %>
+        <%!-- Tabbed Interface --%>
+        <div class="mb-6">
+          <div class="border-b border-white/5">
+            <nav class="flex space-x-8" aria-label="Tabs">
               <button
                 phx-click="switch_tab"
-                phx-value-tab={to_string(category)}
-                class={"#{if @active_tab == category, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                phx-value-tab="overview"
+                class={"#{if @active_tab == :overview, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
               >
-                {category_icon(category)} {short_category_label(category)}
+                📊 Overview
                 <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
-                  {count}
+                  {length(@findings)}
                 </span>
               </button>
-            <% end %>
 
-            <%!-- Agents Tab --%>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="agents"
-              class={"#{if @active_tab == :agents, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-            >
-              <.icon name="hero-cpu-chip" class="w-4 h-4 inline-block mr-1" />
-              Agents
-            </button>
+              <%= for category <- [:identity, :legal, :financial, :reputation, :technical, :relationships, :activity] do %>
+                <% count = Map.get(@findings_by_category, category, []) |> length() %>
+                <button
+                  phx-click="switch_tab"
+                  phx-value-tab={to_string(category)}
+                  class={"#{if @active_tab == category, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+                >
+                  {category_icon(category)} {short_category_label(category)}
+                  <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
+                    {count}
+                  </span>
+                </button>
+              <% end %>
 
-            <%!-- Workflows Tab --%>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="workflows"
-              class={"#{if @active_tab == :workflows, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-            >
-              <.icon name="hero-arrow-path" class="w-4 h-4 inline-block mr-1" />
-              Workflows
-              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
-                {length(@available_workflows)}
-              </span>
-            </button>
+              <%!-- Agents Tab --%>
+              <button
+                phx-click="switch_tab"
+                phx-value-tab="agents"
+                class={"#{if @active_tab == :agents, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+              >
+                <.icon name="hero-cpu-chip" class="w-4 h-4 inline-block mr-1" /> Agents
+              </button>
 
-            <%!-- History Tab --%>
-            <button
-              phx-click="switch_tab"
-              phx-value-tab="history"
-              class={"#{if @active_tab == :history, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
-            >
-              <.icon name="hero-clock" class="w-4 h-4 inline-block mr-1" />
-              History
-              <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
-                {length(@execution_history)}
-              </span>
-            </button>
-          </nav>
+              <%!-- Workflows Tab --%>
+              <button
+                phx-click="switch_tab"
+                phx-value-tab="workflows"
+                class={"#{if @active_tab == :workflows, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+              >
+                <.icon name="hero-arrow-path" class="w-4 h-4 inline-block mr-1" /> Workflows
+                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
+                  {length(@available_workflows)}
+                </span>
+              </button>
+
+              <%!-- History Tab --%>
+              <button
+                phx-click="switch_tab"
+                phx-value-tab="history"
+                class={"#{if @active_tab == :history, do: "border-blue-500 text-blue-400", else: "border-transparent text-gray-400 hover:text-gray-300 hover:border-white/10"} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"}
+              >
+                <.icon name="hero-clock" class="w-4 h-4 inline-block mr-1" /> History
+                <span class="ml-2 py-0.5 px-2.5 rounded-full text-xs font-medium bg-white/5 text-gray-400">
+                  {length(@execution_history)}
+                </span>
+              </button>
+            </nav>
+          </div>
         </div>
-      </div>
 
         <%!-- Tab Content --%>
         <%= cond do %>
@@ -1382,8 +1398,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-2xl font-semibold text-white">
-              <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2" />
-              Available Agents
+              <.icon name="hero-cpu-chip" class="w-6 h-6 inline-block mr-2" /> Available Agents
             </h2>
             <p class="mt-1 text-sm text-gray-400">
               {length(@available_agents)} agents available for this investigation
@@ -1605,8 +1620,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                       phx-value-agent-id={entry.agent_id}
                       class="px-3 py-1.5 bg-white/5 text-gray-300 rounded-lg hover:bg-white/10 hover:text-white text-xs font-medium transition-colors border border-white/10"
                     >
-                      <.icon name="hero-arrow-path" class="w-3.5 h-3.5 inline-block mr-1" />
-                      Re-run
+                      <.icon name="hero-arrow-path" class="w-3.5 h-3.5 inline-block mr-1" /> Re-run
                     </button>
                   </div>
                 </div>
@@ -1631,11 +1645,13 @@ defmodule PrismaticWeb.DueDiligenceLive do
     <div class="space-y-6">
       <%!-- Active Workflow Monitor --%>
       <%= if @workflow_status do %>
-        <% workflow = Enum.find(@available_workflows, fn wf -> wf.workflow_id == @workflow_status[:workflow_id] end) || %{
-          name: @workflow_status[:workflow_name] || "Workflow",
-          description: "Multi-agent workflow execution",
-          estimated_duration: "Unknown"
-        } %>
+        <% workflow =
+          Enum.find(@available_workflows, fn wf -> wf.workflow_id == @workflow_status[:workflow_id] end) ||
+            %{
+              name: @workflow_status[:workflow_name] || "Workflow",
+              description: "Multi-agent workflow execution",
+              estimated_duration: "Unknown"
+            } %>
         <.live_component
           module={WorkflowExecutionMonitor}
           id="workflow-monitor"
@@ -1649,8 +1665,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
       <div class="p-6 bg-white/[0.03] rounded-lg shadow">
         <div class="mb-4">
           <h2 class="text-2xl font-semibold text-white">
-            <.icon name="hero-arrow-path" class="w-6 h-6 inline-block mr-2" />
-            Multi-Agent Workflows
+            <.icon name="hero-arrow-path" class="w-6 h-6 inline-block mr-2" /> Multi-Agent Workflows
           </h2>
           <p class="mt-1 text-sm text-gray-400">
             Run coordinated multi-agent workflows for comprehensive analysis
@@ -1825,8 +1840,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 target="_blank"
                 class="text-blue-400 hover:underline flex items-center gap-1 text-xs"
               >
-                Source
-                <.icon name="hero-arrow-top-right-on-square" class="w-3 h-3" />
+                Source <.icon name="hero-arrow-top-right-on-square" class="w-3 h-3" />
               </a>
             <% end %>
           </div>
@@ -1854,16 +1868,14 @@ defmodule PrismaticWeb.DueDiligenceLive do
                 phx-value-finding-id={@finding.id}
                 class="px-3 py-1.5 bg-white/5 text-gray-400 rounded text-xs font-medium hover:bg-white/10 hover:text-gray-200 transition-colors flex items-center gap-1"
               >
-                <.icon name="hero-clipboard-document" class="w-3.5 h-3.5" />
-                Copy
+                <.icon name="hero-clipboard-document" class="w-3.5 h-3.5" /> Copy
               </button>
               <button
                 phx-click="mark_finding_verified"
                 phx-value-finding-id={@finding.id}
                 class="px-3 py-1.5 bg-white/5 text-gray-400 rounded text-xs font-medium hover:bg-green-500/20 hover:text-green-300 transition-colors flex items-center gap-1"
               >
-                <.icon name="hero-check-circle" class="w-3.5 h-3.5" />
-                Verify
+                <.icon name="hero-check-circle" class="w-3.5 h-3.5" /> Verify
               </button>
             </div>
           </div>
@@ -1876,71 +1888,131 @@ defmodule PrismaticWeb.DueDiligenceLive do
   # Contextual agent actions based on finding category
   defp agent_actions_for_category(:financial) do
     [
-      %{id: "deep_financial", label: "Deep Financial", icon: "hero-banknotes",
-        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"},
-      %{id: "risk_model", label: "Risk Model", icon: "hero-chart-bar",
-        button_class: "bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"}
+      %{
+        id: "deep_financial",
+        label: "Deep Financial",
+        icon: "hero-banknotes",
+        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"
+      },
+      %{
+        id: "risk_model",
+        label: "Risk Model",
+        icon: "hero-chart-bar",
+        button_class: "bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:identity) do
     [
-      %{id: "osint_profile", label: "OSINT Profile", icon: "hero-finger-print",
-        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"},
-      %{id: "registry_check", label: "Registry Check", icon: "hero-building-library",
-        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}
+      %{
+        id: "osint_profile",
+        label: "OSINT Profile",
+        icon: "hero-finger-print",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+      },
+      %{
+        id: "registry_check",
+        label: "Registry Check",
+        icon: "hero-building-library",
+        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:legal) do
     [
-      %{id: "compliance_scan", label: "Compliance Scan", icon: "hero-scale",
-        button_class: "bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"},
-      %{id: "legal_risk", label: "Legal Risk", icon: "hero-shield-exclamation",
-        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"}
+      %{
+        id: "compliance_scan",
+        label: "Compliance Scan",
+        icon: "hero-scale",
+        button_class: "bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
+      },
+      %{
+        id: "legal_risk",
+        label: "Legal Risk",
+        icon: "hero-shield-exclamation",
+        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:reputation) do
     [
-      %{id: "sentiment_analysis", label: "Sentiment", icon: "hero-chat-bubble-left-ellipsis",
-        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"},
-      %{id: "media_scan", label: "Media Scan", icon: "hero-newspaper",
-        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}
+      %{
+        id: "sentiment_analysis",
+        label: "Sentiment",
+        icon: "hero-chat-bubble-left-ellipsis",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+      },
+      %{
+        id: "media_scan",
+        label: "Media Scan",
+        icon: "hero-newspaper",
+        button_class: "bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:technical) do
     [
-      %{id: "security_scan", label: "Security Scan", icon: "hero-shield-check",
-        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"},
-      %{id: "infra_analysis", label: "Infra Analysis", icon: "hero-server-stack",
-        button_class: "bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20"}
+      %{
+        id: "security_scan",
+        label: "Security Scan",
+        icon: "hero-shield-check",
+        button_class: "bg-red-500/10 text-red-400 hover:bg-red-500/20"
+      },
+      %{
+        id: "infra_analysis",
+        label: "Infra Analysis",
+        icon: "hero-server-stack",
+        button_class: "bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:relationships) do
     [
-      %{id: "network_map", label: "Network Map", icon: "hero-share",
-        button_class: "bg-violet-500/10 text-violet-400 hover:bg-violet-500/20"},
-      %{id: "ubo_analysis", label: "UBO Analysis", icon: "hero-user-group",
-        button_class: "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"}
+      %{
+        id: "network_map",
+        label: "Network Map",
+        icon: "hero-share",
+        button_class: "bg-violet-500/10 text-violet-400 hover:bg-violet-500/20"
+      },
+      %{
+        id: "ubo_analysis",
+        label: "UBO Analysis",
+        icon: "hero-user-group",
+        button_class: "bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(:activity) do
     [
-      %{id: "trend_analysis", label: "Trend Analysis", icon: "hero-arrow-trending-up",
-        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"},
-      %{id: "market_intel", label: "Market Intel", icon: "hero-globe-alt",
-        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"}
+      %{
+        id: "trend_analysis",
+        label: "Trend Analysis",
+        icon: "hero-arrow-trending-up",
+        button_class: "bg-green-500/10 text-green-400 hover:bg-green-500/20"
+      },
+      %{
+        id: "market_intel",
+        label: "Market Intel",
+        icon: "hero-globe-alt",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+      }
     ]
   end
 
   defp agent_actions_for_category(_) do
     [
-      %{id: "investigate", label: "Investigate", icon: "hero-magnifying-glass",
-        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"}
+      %{
+        id: "investigate",
+        label: "Investigate",
+        icon: "hero-magnifying-glass",
+        button_class: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+      }
     ]
   end
 
@@ -1959,7 +2031,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
   defp action_label("trend_analysis"), do: "Trend Analysis"
   defp action_label("market_intel"), do: "Market Intelligence"
   defp action_label("investigate"), do: "Investigation"
-  defp action_label(action), do: String.replace(action, "_", " ") |> String.capitalize()
+  defp action_label(action), do: action |> String.replace("_", " ") |> String.capitalize()
 
   defp confidence_bar_color(confidence) when confidence >= 0.8, do: "bg-green-500"
   defp confidence_bar_color(confidence) when confidence >= 0.6, do: "bg-yellow-500"
@@ -1981,11 +2053,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
         completed = Enum.count(updated_statuses, fn {_id, s} -> s == :completed end)
         failed = Enum.count(updated_statuses, fn {_id, s} -> s == :failed end)
 
-        updated = %{ws |
-          agent_statuses: updated_statuses,
-          completed_agents: completed,
-          failed_agents: failed
-        }
+        updated = %{ws | agent_statuses: updated_statuses, completed_agents: completed, failed_agents: failed}
 
         assign(socket, :workflow_status, updated)
 
@@ -2011,6 +2079,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
           id: "agent-execution-monitor",
           agent_update: update
         )
+
       _ ->
         :ok
     end
@@ -2028,15 +2097,16 @@ defmodule PrismaticWeb.DueDiligenceLive do
         PrismaticWeb.AgentDiscovery.get_agents_by_category(filter)
       end
 
-    if search != "" do
+    if search == "" do
+      agents
+    else
       query = String.downcase(search)
+
       Enum.filter(agents, fn agent ->
         String.contains?(String.downcase(agent.name), query) or
           String.contains?(String.downcase(agent.description), query) or
           Enum.any?(agent.capabilities, &String.contains?(String.downcase(&1), query))
       end)
-    else
-      agents
     end
   end
 
@@ -2083,8 +2153,7 @@ defmodule PrismaticWeb.DueDiligenceLive do
 
   defp recommendation_badge_class(:no_go), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp recommendation_badge_class(:conditional_go),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp recommendation_badge_class(:conditional_go), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   # Handle risk level atoms that might be passed to recommendation badge
   defp recommendation_badge_class(:low), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
@@ -3132,5 +3201,4 @@ defmodule PrismaticWeb.DueDiligenceLive do
       }
     ]
   end
-
 end

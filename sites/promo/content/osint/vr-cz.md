@@ -152,10 +152,59 @@ end
 - Cross-register data consistency verification
 - Beneficial owner identification for AML compliance
 
+## Czech Legal Entity Types
+
+VR.cz covers the full spectrum of Czech legal entity types, each with distinct governance structures and regulatory requirements:
+
+| Legal Form | Czech | Register | Key Characteristics |
+|-----------|-------|----------|-------------------|
+| **s.r.o.** | Spolecnost s rucenim omezenym | OR | Limited liability, 1+ owners, min. 1 CZK capital |
+| **a.s.** | Akciova spolecnost | OR | Joint stock, min. 2M CZK capital, board structure |
+| **v.o.s.** | Verejna obchodni spolecnost | OR | General partnership, unlimited liability |
+| **k.s.** | Komanditni spolecnost | OR | Limited partnership, mixed liability |
+| **z.s.** | Zaregistrovany spolek | SR | Registered association, min. 3 members |
+| **Nadace** | Foundation | NR | Endowment-based, public benefit purpose |
+| **SVJ** | Spolecenstvi vlastniku jednotek | SVJ | Condominium owners association |
+| **Ustav** | Public benefit institute | UR | Service-oriented, no member structure |
+
+### Beneficial Ownership (UBO) Data
+
+Since 2018, VR.cz provides access to beneficial ownership data as required by the EU Anti-Money Laundering Directive:
+
+| UBO Data Field | Description |
+|---------------|-------------|
+| **Name** | Full name of the beneficial owner |
+| **Birth Date** | Date of birth (may be partially hidden) |
+| **Nationality** | Country of citizenship |
+| **Ownership Share** | Percentage of ownership or voting rights |
+| **Control Type** | Direct, indirect, or effective control |
+| **Since** | Date the beneficial ownership was established |
+
+Beneficial ownership data is critical for KYC/AML compliance and is automatically cross-referenced with [OFAC](@/osint/ofac.md), [EU Sanctions](@/osint/eu-sanctions.md), and [UN Sanctions](@/osint/un-sanctions.md) lists in the Prismatic compliance pipeline.
+
+### Document Collection (Sbirka listin)
+
+The document collection is a critical component of VR.cz, containing all legally required filings:
+
+| Document Type | Filing Requirement | Intelligence Value |
+|--------------|-------------------|-------------------|
+| **Annual Financial Statements** | Mandatory for all companies | Revenue, profit, asset analysis |
+| **Articles of Association** | At incorporation and amendments | Governance structure |
+| **Shareholder Meeting Minutes** | After each general meeting | Decision tracking |
+| **Board Resolutions** | For significant decisions | Strategic intelligence |
+| **Merger/Demerger Documents** | At corporate restructuring | M&A intelligence |
+| **Audit Reports** | For companies above thresholds | Financial health assessment |
+
 ## Related Sources
 
-- [ARES](/osint/ares/) - Aggregated business register with API access
-- [Justice.cz](/osint/justice-cz/) - Commercial Register with detailed filings
-- [RZP](/osint/rzp/) - Trade Licensing Register
-- [Insolvency Register](/osint/insolvencni-rejstrik/) - Czech insolvency proceedings
-- [EU Sanctions](/osint/eu-sanctions/) - EU sanctions list for entity screening
+- [ARES](@/osint/ares.md) - Aggregated business register with API access
+- [Justice.cz](@/osint/justice-cz.md) - Commercial Register with detailed filings
+- [RZP](@/osint/rzp.md) - Trade Licensing Register
+- [Insolvency Register](@/osint/insolvencni-rejstrik.md) - Czech insolvency proceedings
+- [EU Sanctions](@/osint/eu-sanctions.md) - EU sanctions list for entity screening
+- [Executors](@/osint/executors.md) - Enforcement proceedings data
+
+## Related Platform Components
+
+- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Czech entity data in [EASM](@/glossary/easm.md) ratings

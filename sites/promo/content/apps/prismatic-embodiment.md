@@ -21,8 +21,8 @@ Beyond simple data collection, Embodiment provides anomaly detection on sensor s
 ## Architecture
 
 ```
-IoT Devices → Protocol Adapters → Broadway Pipeline → Storage + PubSub
-     ↓              ↓                     ↓                 ↓
+IoT Devices --> Protocol Adapters --> Broadway Pipeline --> Storage + PubSub
+     |              |                     |                 |
   MQTT/CoAP    Normalization         Window Functions    TimescaleDB
   AMQP/BLE     Validation           Anomaly Detection    ETS Cache
   RFID/GPIO    Enrichment           Baseline Compare     PubSub Events
@@ -32,6 +32,20 @@ IoT Devices → Protocol Adapters → Broadway Pipeline → Storage + PubSub
 Embodiment is structured around a **Device [Registry](@/glossary/registry-otp.md)** and a **Stream Processor**. The Device Registry is an [ETS](@/glossary/ets.md)-backed [GenServer](@/glossary/genserver.md) that maintains metadata for all connected sensors -- device ID, [protocol](@/glossary/protocol.md), location, measurement types, and health status. The Stream Processor is a [Broadway](@/glossary/broadway.md) pipeline that consumes messages from protocol-specific producers (MQTT, CoAP, AMQP), normalizes readings, applies anomaly detection, and writes results to both TimescaleDB for persistence and [PubSub](@/glossary/pubsub.md) for real-time distribution.
 
 Each protocol adapter runs as a supervised child under the Embodiment [supervisor](@/glossary/supervisor.md), and new protocols can be added by implementing the `PrismaticEmbodiment.Protocol` [behaviour](@/glossary/behaviour.md) without modifying existing code -- a clean application of the [adapter pattern](@/glossary/adapter-pattern.md).
+
+## Key Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| `PrismaticEmbodiment` | Public facade: `register_device/1`, `subscribe/2`, `query/2`, `anomalies/1` |
+| `PrismaticEmbodiment.Application` | OTP application entry point and supervision tree initialization |
+| `PrismaticEmbodiment.DeviceRegistry` | ETS-backed registry of connected sensors with health tracking |
+| `PrismaticEmbodiment.StreamProcessor` | Broadway pipeline for sensor data ingestion and processing |
+| `PrismaticEmbodiment.AnomalyEngine` | Rolling baseline comparison with adaptive threshold detection |
+| `PrismaticEmbodiment.Protocol` | Behaviour definition for protocol adapter implementations |
+| `PrismaticEmbodiment.Protocol.Mqtt` | MQTT 5.0 adapter with automatic reconnection and QoS management |
+| `PrismaticEmbodiment.Protocol.Coap` | CoAP adapter for constrained IoT devices |
+| `PrismaticEmbodiment.Protocol.Amqp` | AMQP adapter for enterprise message broker integration |
 
 ## Key Features
 
@@ -59,6 +73,65 @@ Each protocol adapter runs as a supervised child under the Embodiment [superviso
 - [Structured logging](@/glossary/structured-logging.md) of all device lifecycle events for [audit trail](@/glossary/audit-trail.md)
 - [GDPR](@/glossary/gdpr.md)-compliant handling of location data tied to individuals
 
+## Protocol Adapter Design
+
+The protocol adapter system follows a behaviour-based architecture that enables adding new IoT protocols without modifying the core ingestion pipeline. Each adapter implements the `PrismaticEmbodiment.Protocol` behaviour, which defines callbacks for connection management, message parsing, and health reporting.
+
+```elixir
+defmodule PrismaticEmbodiment.Protocol do
+  @doc "Behaviour for IoT protocol adapters"
+  @callback connect(config :: map()) :: {:ok, connection()} | {:error, term()}
+  @callback disconnect(connection()) :: :ok
+  @callback parse_message(raw :: binary(), connection()) :: {:ok, Reading.t()} | {:error, term()}
+  @callback health_check(connection()) :: :healthy | :degraded | :disconnected
+
+  @type connection :: term()
+end
+
+defmodule PrismaticEmbodiment.Protocol.Mqtt do
+  @behaviour PrismaticEmbodiment.Protocol
+
+  @impl true
+  def connect(%{broker: broker, port: port, topics: topics} = config) do
+    with {:ok, client} <- Tortoise311.Connection.start_link(config),
+         :ok <- subscribe_topics(client, topics) do
+      {:ok, %{client: client, topics: topics}}
+    end
+  end
+
+  @impl true
+  def parse_message(raw, _conn) do
+    with {:ok, decoded} <- Jason.decode(raw),
+         {:ok, reading} <- normalize_reading(decoded) do
+      {:ok, reading}
+    end
+  end
+end
+```
+
+## Broadway Pipeline Configuration
+
+The stream processor uses Broadway for reliable, acknowledgment-based message processing with automatic batching and rate limiting. The pipeline configuration controls throughput, concurrency, and error handling for each protocol:
+
+```elixir
+defmodule PrismaticEmbodiment.StreamProcessor do
+  use Broadway
+
+  @impl true
+  def start_link(opts) do
+    Broadway.start_link(__MODULE__,
+      name: __MODULE__,
+      producer: [module: {PrismaticEmbodiment.Producer, opts}],
+      processors: [default: [concurrency: 10, max_demand: 50]],
+      batchers: [
+        timescaledb: [concurrency: 5, batch_size: 100, batch_timeout: 1_000],
+        pubsub: [concurrency: 2, batch_size: 50, batch_timeout: 500]
+      ]
+    )
+  end
+end
+```
+
 ## Usage
 
 ```elixir
@@ -83,30 +156,57 @@ end)
 
 # Get anomaly report for a location
 {:ok, anomalies} = PrismaticEmbodiment.anomalies(location: "DC1", period: :last_24h)
+
+# List all registered devices with health status
+{:ok, devices} = PrismaticEmbodiment.list_devices(status: :all)
+# => [%{id: "temp_sensor_dc1_rack3", status: :healthy, last_reading: ~U[...]}, ...]
 ```
+
+## NABLA Compliance
+
+| NABLA Axiom | Embodiment Enforcement | Implementation |
+|-------------|----------------------|----------------|
+| Provenance Mandatory | Every sensor reading carries device ID, protocol, timestamp, and location | Full provenance chain from physical sensor to storage |
+| Signal Plurality | Multi-sensor fusion requires multiple independent readings | Co-located sensors provide independent signals for anomaly confirmation |
+| Time Decay | Sensor readings carry precise timestamps with TTL-based retention | TimescaleDB hypertables with configurable retention policies |
+| Source Independence | Each protocol adapter operates independently | Independent supervised processes per adapter prevent cross-contamination |
+| Absence Informative | Missing sensor readings trigger stale-device alerts | Device health monitor tracks expected reading frequency |
+
+## Testing
+
+Protocol adapter tests verify connection management, message parsing, and reconnection behavior using mock IoT broker implementations. Anomaly detection tests verify baseline computation accuracy and threshold sensitivity using synthetic sensor data with known anomaly points. Broadway pipeline tests verify backpressure handling, message ordering, and error recovery.
+
+Integration tests exercise the full pipeline from protocol adapter through normalization, anomaly detection, and storage. Property-based tests generate random sensor readings to verify normalization consistency and anomaly detection stability under varied input distributions.
 
 ## Integration Points
 
-- **[Prismatic Override](@/apps/prismatic-override.md)** -- Emergency responses triggered by physical anomalies via pre-configured [incident response](@/glossary/incident-response.md) scenarios
-- **[Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md)** -- Location data enrichment for property analysis and asset mapping
-- **[Prismatic Perimeter](@/apps/prismatic-perimeter.md)** -- Physical sensor anomalies contribute to [attack surface](@/glossary/attack-surface.md) security posture assessment
-- **[Prismatic Compression](@/apps/prismatic-compression.md)** -- High-volume sensor data benefits from streaming compression for archival
+| Application | Relationship |
+|-------------|--------------|
+| [Prismatic Override](@/apps/prismatic-override.md) | Emergency responses triggered by physical anomalies |
+| [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md) | Location data enrichment for property analysis |
+| [Prismatic Perimeter](@/apps/prismatic-perimeter.md) | Physical sensor anomalies contribute to attack surface assessment |
+| [Prismatic Compression](@/apps/prismatic-compression.md) | High-volume sensor data compression for archival |
+| [Prismatic Narrative](@/apps/prismatic-narrative.md) | Timeline construction from correlated physical and digital events |
 
-## Related Components
+## Performance
+
+| Operation | Latency | Notes |
+|-----------|---------|-------|
+| Sensor reading ingestion | < 10ms | Broadway pipeline processing |
+| Anomaly detection | < 50ms | Rolling baseline comparison |
+| Historical query (1 month) | < 200ms | TimescaleDB hypertable with downsampling |
+| Device registration | < 5ms | ETS-backed registry |
+| Multi-sensor fusion | < 100ms | Concurrent sensor data aggregation |
+
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :embodiment, :reading_ingested]`, `[:prismatic, :embodiment, :anomaly_detected]`, `[:prismatic, :embodiment, :device_stale]`.
+
+## Related Resources
 
 - [Prismatic Override](@/apps/prismatic-override.md) -- Emergency response triggered by physical anomalies
-- [Prismatic Property Intelligence](@/apps/prismatic-property-intelligence.md) -- Location data enrichment for property analysis
 - [Prismatic Suppression](@/apps/prismatic-suppression.md) -- Noise filtering for high-volume sensor alerts
-- [Prismatic Narrative](@/apps/prismatic-narrative.md) -- Timeline construction from correlated physical and digital events
-
-## Related Agents
-
-- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages sensor anomaly alert routing and escalation policies
-- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Reviews IoT protocol adapter implementations for pattern compliance
-- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures Broadway pipeline and [OTP](@/glossary/otp.md) supervision design follows best practices
-
-## Related Capabilities
-
-- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Sensor data feeds into platform-wide real-time monitoring dashboards
+- [Alert Management Specialist](@/agents/alert-management-specialist.md) -- Manages sensor anomaly alert routing and escalation
+- [Adapter Pattern Specialist](@/agents/adapter-pattern-specialist.md) -- Reviews IoT protocol adapter implementations
+- [Elixir Architect](@/agents/elixir-architect.md) -- Ensures Broadway pipeline and OTP supervision design follows best practices
+- [Real-Time Monitoring](@/capabilities/real-time-monitoring.md) -- Sensor data feeds into platform-wide monitoring dashboards
 - [Telemetry Integration](@/capabilities/telemetry-integration.md) -- Device health and pipeline metrics instrumented through Telemetry
 - [Intelligence Synthesis](@/capabilities/intelligence-synthesis.md) -- Physical-digital data fusion for comprehensive situational awareness

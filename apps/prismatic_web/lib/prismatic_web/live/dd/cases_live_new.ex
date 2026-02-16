@@ -843,20 +843,24 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </svg>
               </p>
             <% end %>
-
-            <!-- Progress Bar -->
+            
+    <!-- Progress Bar -->
             <div class="mt-3">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-xs font-medium text-gray-400">Investigation Progress</span>
                 <span class="text-xs font-medium text-blue-400">{@progress_percentage}%</span>
               </div>
               <div class="w-full bg-white/10 rounded-full h-1.5">
-                <div class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" style={"width: #{@progress_percentage}%"}></div>
+                <div
+                  class="bg-blue-500 h-1.5 rounded-full transition-all duration-500"
+                  style={"width: #{@progress_percentage}%"}
+                >
+                </div>
               </div>
             </div>
           </div>
-
-          <!-- Primary Action Buttons -->
+          
+    <!-- Primary Action Buttons -->
           <div class="flex gap-3 flex-shrink-0">
             <button
               phx-click="investigate_in_labs"
@@ -864,7 +868,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg hover:from-purple-700 hover:to-indigo-700 shadow-lg transition-all"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                />
               </svg>
               Try in Labs
             </button>
@@ -888,14 +897,19 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-300 bg-white/[0.03] border border-white/10 rounded-lg hover:bg-white/5"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.168 18.477 18.582 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C20.168 18.477 18.582 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
               </svg>
               Academy
             </button>
           </div>
         </div>
-
-        <!-- Status, Risk, Tags and Controls Row -->
+        
+    <!-- Status, Risk, Tags and Controls Row -->
         <div class="flex items-center justify-between gap-4">
           <%= if @editing_tags do %>
             <form phx-submit="save_tags" class="flex-1">
@@ -938,15 +952,22 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               </button>
             </div>
           <% end %>
-
-          <!-- Control Buttons - Grouped Toolbar -->
+          
+    <!-- Control Buttons - Grouped Toolbar -->
           <div class="flex items-center gap-1 flex-shrink-0 bg-white/[0.02] rounded-lg border border-white/5 p-1">
             <button
               phx-click="export_case_json"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-300 rounded-md hover:bg-white/10 transition-colors"
               title="Export case as JSON"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
               Export
             </button>
             <div class="w-px h-5 bg-white/10"></div>
@@ -985,7 +1006,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-400 rounded-md hover:bg-red-500/10 transition-colors"
               title="Delete this case permanently"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
             </button>
           </div>
         </div>
@@ -994,38 +1022,131 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <!-- Tabs - Flowbite Underline Style -->
       <div class="mb-6 border-b border-white/10">
         <nav class="flex gap-1 -mb-px overflow-x-auto" role="tablist">
-          <button phx-click="switch_tab" phx-value-tab="overview" role="tab" aria-selected={@active_tab == :overview} class={tab_class(@active_tab, :overview)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="overview"
+            role="tab"
+            aria-selected={@active_tab == :overview}
+            class={tab_class(@active_tab, :overview)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+              />
+            </svg>
             Overview
           </button>
-          <button phx-click="switch_tab" phx-value-tab="entities" role="tab" aria-selected={@active_tab == :entities} class={tab_class(@active_tab, :entities)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="entities"
+            role="tab"
+            aria-selected={@active_tab == :entities}
+            class={tab_class(@active_tab, :entities)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
             Entities
-            <span class={["ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full", if(@active_tab == :entities, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")]}>{length(@case_entities)}</span>
+            <span class={[
+              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+              if(@active_tab == :entities, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+            ]}>
+              {length(@case_entities)}
+            </span>
           </button>
-          <button phx-click="switch_tab" phx-value-tab="graph" role="tab" aria-selected={@active_tab == :graph} class={tab_class(@active_tab, :graph)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="graph"
+            role="tab"
+            aria-selected={@active_tab == :graph}
+            class={tab_class(@active_tab, :graph)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+              />
+            </svg>
             Graph
-            <span class={["ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full", if(@active_tab == :graph, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")]}>{length(@case_graph)}</span>
+            <span class={[
+              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+              if(@active_tab == :graph, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+            ]}>
+              {length(@case_graph)}
+            </span>
           </button>
-          <button phx-click="switch_tab" phx-value-tab="readme" role="tab" aria-selected={@active_tab == :readme} class={tab_class(@active_tab, :readme)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="readme"
+            role="tab"
+            aria-selected={@active_tab == :readme}
+            class={tab_class(@active_tab, :readme)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
             README
             <%= if String.length(@readme || "") > 0 do %>
               <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <% end %>
           </button>
-          <button phx-click="switch_tab" phx-value-tab="agents" role="tab" aria-selected={@active_tab == :agents} class={tab_class(@active_tab, :agents)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="agents"
+            role="tab"
+            aria-selected={@active_tab == :agents}
+            class={tab_class(@active_tab, :agents)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
             AGENTS
             <%= if String.length(@agents_md || "") > 0 do %>
               <span class="ml-1 w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <% end %>
           </button>
-          <button phx-click="switch_tab" phx-value-tab="timeline" role="tab" aria-selected={@active_tab == :timeline} class={tab_class(@active_tab, :timeline)}>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <button
+            phx-click="switch_tab"
+            phx-value-tab="timeline"
+            role="tab"
+            aria-selected={@active_tab == :timeline}
+            class={tab_class(@active_tab, :timeline)}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
             Timeline
-            <span class={["ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full", if(@active_tab == :timeline, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")]}>{length(@timeline_entries)}</span>
+            <span class={[
+              "ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full",
+              if(@active_tab == :timeline, do: "bg-blue-500/20 text-blue-300", else: "bg-white/10 text-gray-400")
+            ]}>
+              {length(@timeline_entries)}
+            </span>
           </button>
         </nav>
       </div>
@@ -1297,21 +1418,45 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-400 rounded-md hover:bg-white/5 hover:text-gray-300 transition-colors"
           title="Export this tab's data"
         >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+            />
+          </svg>
           Export
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
         <div
           id={"export-dropdown-#{@tab}"}
           class="hidden absolute right-0 mt-1 w-36 bg-gray-900 rounded-lg shadow-xl border border-white/10 z-10 py-1"
         >
-          <button phx-click="export_tab" phx-value-tab={@tab} phx-value-format="json" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2">
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="json"
+            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
+          >
             <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> JSON
           </button>
-          <button phx-click="export_tab" phx-value-tab={@tab} phx-value-format="csv" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2">
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="csv"
+            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
+          >
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> CSV
           </button>
-          <button phx-click="export_tab" phx-value-tab={@tab} phx-value-format="markdown" class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2">
+          <button
+            phx-click="export_tab"
+            phx-value-tab={@tab}
+            phx-value-format="markdown"
+            class="w-full text-left px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 flex items-center gap-2"
+          >
             <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span> Markdown
           </button>
         </div>
@@ -1926,7 +2071,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           <span class={[
                             "px-1 py-0 text-[9px] font-semibold rounded",
                             entity_risk_class(risk)
-                          ]}>{risk}</span>
+                          ]}>
+                            {risk}
+                          </span>
                         <% end %>
                       </div>
                     </div>
@@ -1959,7 +2106,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       title="Investigate"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        />
                       </svg>
                     </button>
                     <.link
@@ -2119,7 +2271,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2">
               <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                />
               </svg>
               <h3 class="text-sm font-semibold text-white">Digital Footprint</h3>
             </div>
@@ -2140,8 +2297,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <svg width="56" height="56" viewBox="0 0 56 56" class="transform -rotate-90">
                   <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="4" class="text-white/5" />
                   <circle
-                    cx="28" cy="28" r="24" fill="none"
-                    stroke-width="4" stroke-linecap="round"
+                    cx="28"
+                    cy="28"
+                    r="24"
+                    fill="none"
+                    stroke-width="4"
+                    stroke-linecap="round"
                     class={footprint_gauge_stroke_class(@digital_footprint_aggregate.total_score)}
                     stroke-dasharray={footprint_gauge_dasharray(@digital_footprint_aggregate.total_score, 10)}
                   />
@@ -2159,7 +2320,10 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <div class="text-xs font-medium text-gray-300 mb-1">Aggregate Score</div>
                 <div class="w-full bg-white/5 rounded-full h-1">
                   <div
-                    class={["h-1 rounded-full transition-all", footprint_bar_class(@digital_footprint_aggregate.total_score)]}
+                    class={[
+                      "h-1 rounded-full transition-all",
+                      footprint_bar_class(@digital_footprint_aggregate.total_score)
+                    ]}
                     style={"width: #{min(@digital_footprint_aggregate.total_score * 10, 100)}%"}
                   >
                   </div>
@@ -2174,8 +2338,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             </div>
-
-            <!-- Platform Category Breakdown -->
+            
+    <!-- Platform Category Breakdown -->
             <%= if map_size(@digital_footprint_aggregate.platform_categories) > 0 do %>
               <div class="grid grid-cols-2 gap-2 mb-3">
                 <%= for {category, count} <- Enum.sort_by(@digital_footprint_aggregate.platform_categories, fn {_, c} -> c end, :desc) do %>
@@ -2187,8 +2351,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-
-            <!-- Per-Entity Footprint Scores -->
+            
+    <!-- Per-Entity Footprint Scores -->
             <div class="space-y-1.5">
               <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-2">Entity Breakdown</div>
               <%= for entity <- Enum.take(@digital_footprint_aggregate.contributing_entities, 6) do %>
@@ -2218,10 +2382,22 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     <!-- Mini ring gauge -->
                     <div class="relative">
                       <svg width="24" height="24" viewBox="0 0 24 24" class="transform -rotate-90">
-                        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" class="text-white/5" />
                         <circle
-                          cx="12" cy="12" r="9" fill="none"
-                          stroke-width="2" stroke-linecap="round"
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          class="text-white/5"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          fill="none"
+                          stroke-width="2"
+                          stroke-linecap="round"
                           class={footprint_gauge_stroke_class(entity.footprint_score)}
                           stroke-dasharray={footprint_gauge_dasharray(entity.footprint_score, 10)}
                         />
@@ -2256,8 +2432,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <div class="text-[10px] text-blue-400/60">Across social and professional networks</div>
                 </div>
               </div>
-
-              <!-- Platform grid -->
+              
+    <!-- Platform grid -->
               <div class="space-y-1.5">
                 <%= for {platform, url} <- Enum.sort_by(footprint_map, fn {k, _} -> k end) do %>
                   <a
@@ -2278,8 +2454,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                     </div>
                     <div class="flex items-center gap-1 flex-shrink-0">
                       <span class="w-1.5 h-1.5 rounded-full bg-green-500/60"></span>
-                      <svg class="w-3 h-3 text-gray-500 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      <svg
+                        class="w-3 h-3 text-gray-500 group-hover:text-blue-400 transition-colors"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                        />
                       </svg>
                     </div>
                   </a>
@@ -2289,7 +2475,12 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               <div class="text-center py-6">
                 <div class="mx-auto w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-3">
                   <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                    />
                   </svg>
                 </div>
                 <p class="text-xs text-gray-500 mb-1">No digital footprint data</p>
@@ -2298,8 +2489,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <% end %>
           <% end %>
         </div>
-
-        <!-- Investigation Intelligence -->
+        
+    <!-- Investigation Intelligence -->
         <%= if is_map(@case_data.metadata) and map_size(@case_data.metadata) > 0 do %>
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
             <!-- Subject Header -->
@@ -2337,13 +2528,15 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                   <div class="flex items-center justify-between mt-1">
                     <span class="text-[10px] text-gray-500">Low</span>
-                    <span class={["text-[10px] font-medium", confidence_color_class(confidence_pct)]}>{confidence_label(confidence_pct)}</span>
+                    <span class={["text-[10px] font-medium", confidence_color_class(confidence_pct)]}>
+                      {confidence_label(confidence_pct)}
+                    </span>
                     <span class="text-[10px] text-gray-500">High</span>
                   </div>
                 </div>
               <% end %>
-
-              <!-- Key Metrics Grid -->
+              
+    <!-- Key Metrics Grid -->
               <div class="grid grid-cols-2 gap-2">
                 <%= if @case_data.metadata["findings_count"] do %>
                   <div class="p-3 bg-white/[0.02] rounded-lg border border-white/5 hover:border-blue-500/20 transition-colors group">
@@ -2378,8 +2571,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   </div>
                 <% end %>
               </div>
-
-              <!-- Investigation Depth -->
+              
+    <!-- Investigation Depth -->
               <%= if @case_data.metadata["investigation_level"] || @case_data.metadata["execution_waves"] do %>
                 <div class="flex items-center gap-3">
                   <%= if @case_data.metadata["investigation_level"] do %>
@@ -2389,7 +2582,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                           <span class="text-xs font-bold text-blue-400">L{@case_data.metadata["investigation_level"]}</span>
                         </div>
                         <div>
-                          <div class="text-xs font-medium text-white">Level {metadata_investigation_depth_label(@case_data.metadata["investigation_level"])}</div>
+                          <div class="text-xs font-medium text-white">
+                            Level {metadata_investigation_depth_label(@case_data.metadata["investigation_level"])}
+                          </div>
                           <div class="text-[10px] text-gray-500">Investigation Depth</div>
                         </div>
                       </div>
@@ -2410,8 +2605,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                   <% end %>
                 </div>
               <% end %>
-
-              <!-- OSINT Sources -->
+              
+    <!-- OSINT Sources -->
               <%= if is_list(@case_data.metadata["osint_sources_used"]) and length(@case_data.metadata["osint_sources_used"]) > 0 do %>
                 <div>
                   <div class="flex items-center justify-between mb-2">
@@ -2442,7 +2637,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
             <div class="px-4 py-3 border-b border-white/5">
               <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                  />
+                </svg>
                 <span class="text-xs font-semibold text-white">References & Links</span>
               </div>
             </div>
@@ -2456,18 +2658,36 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       rel="noopener noreferrer"
                       class="flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-white/5 transition-colors group"
                     >
-                      <span class={["flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0", identifier_icon_class(key)]}>
+                      <span class={[
+                        "flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0",
+                        identifier_icon_class(key)
+                      ]}>
                         {identifier_icon_letter(key)}
                       </span>
                       <div class="flex-1 min-w-0">
                         <div class="text-[11px] text-gray-300 group-hover:text-blue-400 truncate">{entity.name}</div>
                         <div class="text-[10px] text-gray-600 truncate">{identifier_display_key(key)}</div>
                       </div>
-                      <svg class="w-3 h-3 text-gray-600 group-hover:text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      <svg
+                        class="w-3 h-3 text-gray-600 group-hover:text-blue-400 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                        />
+                      </svg>
                     </a>
                   <% else %>
                     <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-md">
-                      <span class={["flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0", identifier_icon_class(key)]}>
+                      <span class={[
+                        "flex items-center justify-center w-5 h-5 rounded text-[9px] font-bold flex-shrink-0",
+                        identifier_icon_class(key)
+                      ]}>
                         {identifier_icon_letter(key)}
                       </span>
                       <div class="flex-1 min-w-0">
@@ -2481,12 +2701,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             </div>
           </div>
         <% end %>
-
-        <!-- Quick Actions -->
+        
+    <!-- Quick Actions -->
         <div class="bg-gray-950 rounded-lg border border-white/5 overflow-hidden">
           <div class="px-4 py-3 border-b border-white/5">
             <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
               <span class="text-xs font-semibold text-white">Quick Actions</span>
             </div>
           </div>
@@ -2495,27 +2717,88 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
               navigate={~p"/dd/cases/#{@case_data.id}/investigate"}
               class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md bg-indigo-600/5 text-indigo-400 hover:bg-indigo-600/10 transition-colors font-medium"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
               Run OSINT Investigation
             </.link>
-            <button phx-click="switch_tab" phx-value-tab="entities" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="entities"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
               Entities ({length(@entities)})
             </button>
-            <button phx-click="switch_tab" phx-value-tab="graph" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="graph"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
+              </svg>
               Graph ({length(@graph)})
             </button>
-            <button phx-click="switch_tab" phx-value-tab="readme" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="readme"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
               Report
             </button>
-            <button phx-click="switch_tab" phx-value-tab="timeline" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <button
+              phx-click="switch_tab"
+              phx-value-tab="timeline"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
               Timeline
             </button>
-            <button phx-click="export_case_json" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            <button
+              phx-click="export_case_json"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-left rounded-md hover:bg-white/5 text-gray-400 hover:text-gray-200 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
               Export JSON
             </button>
           </div>
@@ -2537,8 +2820,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         <!-- Search Input -->
         <form phx-change="search_entities" class="flex-1 max-w-md">
           <div class="relative">
-            <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg
+              class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
             <input
               type="text"
@@ -2550,8 +2843,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             />
           </div>
         </form>
-
-        <!-- Filter Dropdown -->
+        
+    <!-- Filter Dropdown -->
         <div class="relative">
           <select
             phx-change="filter_entities"
@@ -2565,14 +2858,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
             <option value="asset" selected={@entity_filter == :asset}>Assets</option>
           </select>
         </div>
-
-        <!-- Results Count -->
+        
+    <!-- Results Count -->
         <div class="text-sm text-gray-400">
           {length(@filtered_entities)} of {length(@entities)} entities
         </div>
       </div>
-
-      <!-- Add Entity Button -->
+      
+    <!-- Add Entity Button -->
       <button
         phx-click="toggle_add_entity"
         class="inline-flex items-center gap-2 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -2605,33 +2898,38 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     <% end %>
     <%= if Enum.empty?(@filtered_entities) do %>
       <%= if Enum.empty?(@entities) do %>
-      <div class="p-12 text-center">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-          />
-        </svg>
-        <h3 class="mt-4 text-lg font-medium text-white">No entities in this case</h3>
-        <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
-          Add persons, companies, or other entities to this investigation to start building a relationship graph.
-        </p>
-        <.link
-          navigate={~p"/dd/entities"}
-          class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        <div class="p-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+            />
           </svg>
-          Add Entities
-        </.link>
-      </div>
+          <h3 class="mt-4 text-lg font-medium text-white">No entities in this case</h3>
+          <p class="mt-2 text-sm text-gray-400 max-w-sm mx-auto">
+            Add persons, companies, or other entities to this investigation to start building a relationship graph.
+          </p>
+          <.link
+            navigate={~p"/dd/entities"}
+            class="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Add Entities
+          </.link>
+        </div>
       <% else %>
         <div class="p-8 text-center">
           <svg class="mx-auto h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
           </svg>
           <h3 class="mt-3 text-lg font-medium text-white">No entities match your search</h3>
           <p class="mt-1 text-sm text-gray-400">
@@ -2681,8 +2979,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </button>
               </div>
             </div>
-
-            <!-- Key Identifiers -->
+            
+    <!-- Key Identifiers -->
             <%= if map_size(entity.identifiers) > 0 do %>
               <div class="space-y-1.5 mb-3">
                 <%= for {k, v} <- entity.identifiers, identifier_is_url?(v) do %>
@@ -2699,8 +2997,18 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                       {social_icon_letter(k)}
                     </span>
                     <span class="truncate group-hover:text-blue-400">{identifier_display_key(k)}</span>
-                    <svg class="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    <svg
+                      class="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                      />
                     </svg>
                   </a>
                 <% end %>
@@ -2714,8 +3022,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 </div>
               </div>
             <% end %>
-
-            <!-- Analysis Summary -->
+            
+    <!-- Analysis Summary -->
             <%= if entity.analysis != %{} and map_size(entity.analysis) > 0 do %>
               <div class="flex flex-wrap gap-1.5 mb-3">
                 <%= if entity.analysis["identity_verification"] do %>
@@ -2747,8 +3055,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
                 <% end %>
               </div>
             <% end %>
-
-            <!-- Stats & Actions Row -->
+            
+    <!-- Stats & Actions Row -->
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
               <div class="flex items-center gap-3 text-[10px] text-gray-500">
                 <span>{map_size(entity.identifiers)} IDs</span>
@@ -2906,7 +3214,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-blue-500/10">
-            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
           </div>
           <div>
             <h2 class="text-lg font-semibold text-white">{@title}</h2>
@@ -2944,7 +3259,14 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
         </div>
       <% else %>
         <div class="text-center py-16">
-          <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <svg class="mx-auto h-12 w-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
           <h3 class="mt-4 text-sm font-medium text-gray-400">No content yet</h3>
           <p class="mt-1 text-xs text-gray-500">This file is empty or has not been created for this case.</p>
         </div>
@@ -3094,7 +3416,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   # Helpers
 
   defp tab_class(active, tab) do
-    base = "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-sm font-medium whitespace-nowrap transition-all duration-200"
+    base =
+      "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-sm font-medium whitespace-nowrap transition-all duration-200"
 
     if active == tab do
       "#{base} border-blue-500 text-blue-400 bg-blue-500/5"
@@ -3394,13 +3717,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
         score =
           case get_in(analysis, ["digital_footprint", "results", "footprint_score"]) do
-            score when is_number(score) -> score
+            score when is_number(score) ->
+              score
+
             score_str when is_binary(score_str) ->
               case Integer.parse(score_str) do
                 {score, _} -> score
                 :error -> 0
               end
-            _ -> 0
+
+            _ ->
+              0
           end
 
         platforms = extract_entity_platforms(entity)
@@ -3444,7 +3771,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     # Extract platform names from identifiers that are URLs
     url_platforms =
       identifiers
-      |> Enum.filter(fn {_k, v} -> is_binary(v) and (String.starts_with?(v, "http://") or String.starts_with?(v, "https://")) end)
+      |> Enum.filter(fn {_k, v} ->
+        is_binary(v) and (String.starts_with?(v, "http://") or String.starts_with?(v, "https://"))
+      end)
       |> Enum.map(fn {k, _v} -> to_string(k) end)
 
     # Extract from digital footprint analysis if available
@@ -3458,9 +3787,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
   end
 
   defp build_platform_categories(contributing_entities) do
-    all_platforms =
-      contributing_entities
-      |> Enum.flat_map(&Map.get(&1, :platforms, []))
+    all_platforms = Enum.flat_map(contributing_entities, &Map.get(&1, :platforms, []))
 
     all_platforms
     |> Enum.map(&classify_platform/1)
@@ -3511,19 +3838,23 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @spec entities_have_analysis(list()) :: boolean()
   defp entities_have_analysis(entities) do
-    analyzed_count = Enum.count(entities, fn e ->
-      analysis = Map.get(e, :analysis, %{})
-      is_map(analysis) and map_size(analysis) > 0
-    end)
+    analyzed_count =
+      Enum.count(entities, fn e ->
+        analysis = Map.get(e, :analysis, %{})
+        is_map(analysis) and map_size(analysis) > 0
+      end)
+
     analyzed_count >= div(length(entities), 2)
   end
 
   @spec entities_have_digital_footprint(list()) :: boolean()
   defp entities_have_digital_footprint(entities) do
-    footprint_count = Enum.count(entities, fn e ->
-      analysis = Map.get(e, :analysis, %{})
-      get_in(analysis, ["digital_footprint", "results", "footprint_score"]) != nil
-    end)
+    footprint_count =
+      Enum.count(entities, fn e ->
+        analysis = Map.get(e, :analysis, %{})
+        get_in(analysis, ["digital_footprint", "results", "footprint_score"]) != nil
+      end)
+
     footprint_count >= div(length(entities), 2)
   end
 
@@ -3536,14 +3867,17 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
 
   @spec filter_entities_by_type(list(), atom()) :: list()
   defp filter_entities_by_type(entities, :all), do: entities
+
   defp filter_entities_by_type(entities, filter_type) do
     Enum.filter(entities, &(Map.get(&1, :type) == filter_type))
   end
 
   @spec search_entities_by_name(list(), String.t()) :: list()
   defp search_entities_by_name(entities, ""), do: entities
+
   defp search_entities_by_name(entities, search_query) do
     search_lower = String.downcase(search_query)
+
     Enum.filter(entities, fn entity ->
       (Map.get(entity, :name, "") || "")
       |> to_string()
@@ -3617,8 +3951,8 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     cond do
       diff_seconds < 60 -> "just now"
       diff_seconds < 3600 -> "#{div(diff_seconds, 60)}m ago"
-      diff_seconds < 86400 -> "#{div(diff_seconds, 3600)}h ago"
-      diff_seconds < 604_800 -> "#{div(diff_seconds, 86400)}d ago"
+      diff_seconds < 86_400 -> "#{div(diff_seconds, 3600)}h ago"
+      diff_seconds < 604_800 -> "#{div(diff_seconds, 86_400)}d ago"
       diff_seconds < 2_592_000 -> "#{div(diff_seconds, 604_800)}w ago"
       true -> format_date(dt)
     end
@@ -3646,7 +3980,19 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
     |> ensure_map_field(:metadata)
   end
 
-  defp normalize_entity(_other), do: %{id: "unknown", name: "Unknown", type: :unknown, identifiers: %{}, documents: [], analysis: %{}, attributes: %{}, metadata: %{}, created_at: nil, updated_at: nil}
+  defp normalize_entity(_other),
+    do: %{
+      id: "unknown",
+      name: "Unknown",
+      type: :unknown,
+      identifiers: %{},
+      documents: [],
+      analysis: %{},
+      attributes: %{},
+      metadata: %{},
+      created_at: nil,
+      updated_at: nil
+    }
 
   defp ensure_map_field(entity, field) do
     case Map.get(entity, field) do

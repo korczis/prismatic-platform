@@ -286,14 +286,11 @@ defmodule PrismaticWeb.Labs.ShowLive do
     """
   end
 
-  defp status_classes(:active),
-    do: {"bg-green-500/10/30", "text-green-300", "bg-green-500"}
+  defp status_classes(:active), do: {"bg-green-500/10/30", "text-green-300", "bg-green-500"}
 
-  defp status_classes(:draft),
-    do: {"bg-yellow-500/10/30", "text-yellow-300", "bg-yellow-500"}
+  defp status_classes(:draft), do: {"bg-yellow-500/10/30", "text-yellow-300", "bg-yellow-500"}
 
-  defp status_classes(:deprecated),
-    do: {"bg-red-500/10/30", "text-red-300", "bg-red-500"}
+  defp status_classes(:deprecated), do: {"bg-red-500/10/30", "text-red-300", "bg-red-500"}
 
   defp status_classes(_), do: {"bg-white/5", "text-gray-300", "bg-gray-500"}
 

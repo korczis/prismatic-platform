@@ -85,8 +85,7 @@ defmodule PrismaticWeb.Components.Telemetry.ConnectionHeartbeatComponent do
       
     <!-- Pulse Animation (when connected) -->
       <%= if @status.quality == :healthy do %>
-        <span class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 bg-green-500 opacity-75 animate-ping">
-        </span>
+        <span class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-400 bg-green-500 opacity-75 animate-ping"></span>
       <% end %>
     </div>
     """

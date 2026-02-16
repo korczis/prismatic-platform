@@ -331,10 +331,8 @@ defmodule PrismaticWeb.CognitivePlaygroundLive do
                   class={[
                     "inline-flex items-center px-3 py-2 border rounded-md text-sm font-medium transition-colors duration-200",
                     if(@replay_mode,
-                      do:
-                        "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-500/10 text-purple-300",
-                      else:
-                        "border-white/10 text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
+                      do: "border-purple-300 text-purple-700 bg-purple-50 hover:bg-purple-500/10 text-purple-300",
+                      else: "border-white/10 text-gray-300 bg-white hover:bg-white/[0.03] text-gray-300 border-white/5"
                     )
                   ]}
                 >

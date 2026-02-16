@@ -8,6 +8,7 @@ page_template = "capabilities/detail.html"
 
 [extra]
 # Taxonomies moved to extra section for section files
+keywords = ["platform governance doctrine", "zero-tolerance quality enforcement", "autonomous evolution system", "security operations framework", "epistemic verification pipeline", "quality gate automation", "NABLA Trinity Gate", "NO MERCY NO DOUBTS doctrine"]
 tags = ["doctrine", "capabilities", "governance", "quality", "security"]
 categories = ["platform"]
 # Core metadata

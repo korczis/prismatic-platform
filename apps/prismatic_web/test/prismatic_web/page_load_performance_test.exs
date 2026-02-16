@@ -107,14 +107,15 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
   # ===========================================================================
 
   describe "server-side render budget enforcement (#{@server_render_budget_ms}ms)" do
-    for {path, label, _category} <- @main_routes ++
-                                      @osint_routes ++
-                                      @dd_routes ++
-                                      @intelligence_standalone_routes ++
-                                      @learning_routes ++
-                                      @security_routes ++
-                                      @platform_routes ++
-                                      @tools_routes do
+    for {path, label, _category} <-
+          @main_routes ++
+            @osint_routes ++
+            @dd_routes ++
+            @intelligence_standalone_routes ++
+            @learning_routes ++
+            @security_routes ++
+            @platform_routes ++
+            @tools_routes do
       @tag :performance
       test "#{label} (#{path}) renders within #{@server_render_budget_ms}ms", %{conn: conn} do
         {time_us, response} = :timer.tc(fn -> get(conn, unquote(path)) end)
@@ -163,7 +164,8 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
     @tag :performance
     test "no routes exceed their performance budget", %{conn: conn} do
       violations =
-        Enum.reduce(@all_routes, [], fn {path, label, category}, acc ->
+        @all_routes
+        |> Enum.reduce([], fn {path, label, category}, acc ->
           budget_ms =
             if category == :health,
               do: @health_check_budget_ms,
@@ -192,13 +194,11 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
 
       if violations != [] do
         violation_report =
-          violations
-          |> Enum.map(fn v ->
+          Enum.map_join(violations, "\n", fn v ->
             "  #{String.pad_trailing(v.path, 30)} " <>
               "#{String.pad_leading(Float.to_string(v.time_ms), 8)}ms " <>
               "(budget: #{v.budget_ms}ms, +#{v.exceeded_by_ms}ms)"
           end)
-          |> Enum.join("\n")
 
         flunk("""
         PERFORMANCE BUDGET VIOLATIONS: #{length(violations)} route(s) exceeded budget
@@ -239,7 +239,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
       category_stats =
         results
         |> Enum.group_by(& &1.category)
-        |> Enum.map(fn {category, cat_results} ->
+        |> Map.new(fn {category, cat_results} ->
           times = Enum.map(cat_results, & &1.time_ms)
           avg = Enum.sum(times) / length(times)
           max = Enum.max(times)
@@ -247,7 +247,6 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
 
           {category, %{avg_ms: Float.round(avg, 1), max_ms: Float.round(max, 1), count: count}}
         end)
-        |> Enum.into(%{})
 
       # Every category average must be under the server render budget
       violations =
@@ -257,11 +256,9 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
 
       if violations != [] do
         violation_report =
-          violations
-          |> Enum.map(fn {cat, stats} ->
+          Enum.map_join(violations, "\n", fn {cat, stats} ->
             "  #{cat}: avg=#{stats.avg_ms}ms, max=#{stats.max_ms}ms (#{stats.count} routes)"
           end)
-          |> Enum.join("\n")
 
         flunk("""
         CATEGORY BUDGET VIOLATIONS:
@@ -326,7 +323,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
 
       # These must match SidebarNavigationTest.@all_sidebar_links exactly
       expected_paths =
-        [
+        Enum.sort([
           "/dashboard",
           "/home",
           "/osint",
@@ -360,8 +357,7 @@ defmodule PrismaticWeb.PageLoadPerformanceTest do
           "/llm",
           "/prompts",
           "/ide-revamped"
-        ]
-        |> Enum.sort()
+        ])
 
       missing = expected_paths -- sidebar_paths
       extra = sidebar_paths -- expected_paths

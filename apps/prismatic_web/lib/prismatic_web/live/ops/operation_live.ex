@@ -611,8 +611,7 @@ defmodule PrismaticWeb.Ops.OperationLive do
   defp taxonomy_badge_classes(:tactical), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
   defp taxonomy_badge_classes(:strategic), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
-  defp taxonomy_badge_classes(:psychological),
-    do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
+  defp taxonomy_badge_classes(:psychological), do: "bg-purple-100 text-purple-800 bg-purple-700 text-purple-300"
 
   defp taxonomy_badge_classes(:cognitive), do: "bg-indigo-100 text-indigo-800 bg-indigo-700 text-indigo-300"
   defp taxonomy_badge_classes(:black), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
@@ -620,11 +619,9 @@ defmodule PrismaticWeb.Ops.OperationLive do
   defp classification_badge_classes(:public), do: "bg-green-100 text-green-800 bg-green-700 text-green-300"
   defp classification_badge_classes(:internal), do: "bg-blue-100 text-blue-800 bg-blue-700 text-blue-300"
 
-  defp classification_badge_classes(:confidential),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
+  defp classification_badge_classes(:confidential), do: "bg-yellow-100 text-yellow-800 bg-yellow-700 text-yellow-300"
 
-  defp classification_badge_classes(:secret),
-    do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
+  defp classification_badge_classes(:secret), do: "bg-orange-100 text-orange-800 bg-orange-700 text-orange-300"
 
   defp classification_badge_classes(:top_secret), do: "bg-red-100 text-red-800 bg-red-700 text-red-300"
 

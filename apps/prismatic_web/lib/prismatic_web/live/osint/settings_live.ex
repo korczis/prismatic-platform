@@ -388,8 +388,7 @@ defmodule PrismaticWeb.Osint.SettingsLive do
   defp circuit_breaker_badge_class(:closed), do: "bg-green-100 text-green-800 bg-green-500/10 text-green-300"
   defp circuit_breaker_badge_class(:open), do: "bg-red-100 text-red-800 bg-red-500/10 text-red-300"
 
-  defp circuit_breaker_badge_class(:half_open),
-    do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
+  defp circuit_breaker_badge_class(:half_open), do: "bg-yellow-100 text-yellow-800 bg-yellow-500/10 text-yellow-300"
 
   defp circuit_breaker_badge_class(_), do: "bg-gray-100 text-gray-200 bg-white/5 text-gray-300"
 

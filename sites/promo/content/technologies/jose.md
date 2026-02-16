@@ -147,6 +147,63 @@ defmodule PrismaticWeb.Plugs.APIAuth do
 end
 ```
 
+## Key Rotation and JWK Management
+
+Key rotation is a critical operational concern for any production authentication system. The Prismatic Platform implements automated key rotation with a configurable grace period during which tokens signed with the previous key are still accepted. This prevents authentication failures during the transition window when some tokens in circulation were signed with the old key while new tokens are signed with the current key.
+
+The platform maintains a JWK Set (JWKS) that contains the current signing key and up to two previous keys. The verification process attempts validation against all keys in the set, accepting the token if any key produces a valid signature. This approach means that key rotation is entirely transparent to clients -- no token refresh is required when a new signing key is deployed.
+
+```elixir
+defmodule PrismaticWeb.Auth.KeyManager do
+  @moduledoc """
+  Manages signing key rotation with zero-downtime transitions.
+  """
+  use GenServer
+
+  @rotation_interval :timer.hours(24 * 30)
+  @max_previous_keys 2
+
+  def init(_opts) do
+    state = %{
+      current_key: JOSE.JWK.generate_key({:oct, 32}),
+      previous_keys: [],
+      rotated_at: DateTime.utc_now()
+    }
+    schedule_rotation()
+    {:ok, state}
+  end
+
+  def handle_info(:rotate, state) do
+    new_key = JOSE.JWK.generate_key({:oct, 32})
+    previous = [state.current_key | state.previous_keys]
+    |> Enum.take(@max_previous_keys)
+
+    schedule_rotation()
+    {:noreply, %{state | current_key: new_key, previous_keys: previous, rotated_at: DateTime.utc_now()}}
+  end
+
+  def verify_with_rotation(token, state) do
+    all_keys = [state.current_key | state.previous_keys]
+    Enum.find_value(all_keys, {:error, :invalid_signature}, fn key ->
+      case JOSE.JWT.verify_strict(key, ["HS256"], token) do
+        {true, jwt, _jws} -> {:ok, jwt.fields}
+        _ -> nil
+      end
+    end)
+  end
+
+  defp schedule_rotation do
+    Process.send_after(self(), :rotate, @rotation_interval)
+  end
+end
+```
+
+## Token Revocation Strategy
+
+While JWTs are stateless by design, certain security scenarios require the ability to invalidate tokens before their natural expiration. The platform implements a token revocation strategy using [Redis](@/technologies/redis.md) as a blacklist store. When a user logs out, changes their password, or when a security incident requires mass token invalidation, the token's `jti` (JWT ID) claim is added to the Redis blacklist with a TTL matching the token's remaining lifetime.
+
+This approach keeps the performance benefits of stateless JWT verification for the common case (no Redis lookup required unless the token is blacklisted) while providing the security guarantee that compromised tokens can be immediately invalidated across all cluster nodes.
+
 ## Performance Characteristics
 
 JOSE's cryptographic operations are performance-critical since they execute on every authenticated request.
@@ -187,6 +244,19 @@ config :prismatic_web, :key_rotation,
   previous_keys_retained: 2
 ```
 
+## Security Considerations
+
+The platform enforces strict security practices around JOSE token handling to prevent common JWT vulnerabilities:
+
+| Vulnerability | Mitigation | Enforcement |
+|--------------|-----------|-------------|
+| Algorithm confusion | `verify_strict/3` with explicit algorithm list | Mandatory in all verification paths |
+| Token replay | Unique `jti` claims with Redis-backed revocation | Automatic on token generation |
+| Expired token acceptance | Server-side `exp` claim validation | `validate_claims/1` on every verification |
+| Key exposure | Runtime environment variables, never in source | Fly.io secrets management |
+| Unsigned token acceptance | Reject `alg: "none"` via `verify_strict` | JOSE library default behavior |
+| Cross-service token misuse | Audience (`aud`) claim validation | Per-service audience configuration |
+
 ## Best Practices
 
 - **Use `verify_strict/3`** instead of `verify/2` -- strict verification requires specifying allowed algorithms, preventing algorithm confusion attacks where an attacker switches from RS256 to HS256
@@ -196,6 +266,7 @@ config :prismatic_web, :key_rotation,
 - **Use HS256 for internal tokens** -- symmetric signing is faster and simpler when both parties share a secret; reserve asymmetric algorithms for external-facing tokens
 - **Store signing keys securely** -- signing keys are stored in [Fly.io](@/technologies/flyio.md) secrets and loaded at runtime, never committed to version control
 - **Validate all claims** -- verify issuer, audience, expiration, and custom claims; do not trust token contents without validation
+- **Use JWE for sensitive payloads** -- encrypt token contents that carry security-critical information to prevent inspection even when the token is intercepted
 
 ## Comparison with Alternatives
 
@@ -210,7 +281,7 @@ config :prismatic_web, :key_rotation,
 | Complexity | Low-level | High-level | Medium | High-level |
 | Platform Choice | Primary | Not used | Not used | Not used |
 
-JOSE was chosen over higher-level libraries like Guardian because the platform requires fine-grained control over token construction, algorithm selection, and key management that only the low-level JOSE library provides.
+JOSE was chosen over higher-level libraries like Guardian because the platform requires fine-grained control over token construction, algorithm selection, and key management that only the low-level JOSE library provides. Guardian and Joken abstract away the JOSE primitives, which simplifies common use cases but limits the platform's ability to implement advanced patterns like multi-key rotation, JWE encryption for sensitive payloads, and custom claim validation pipelines.
 
 The platform also leverages JOSE's JWE (JSON Web Encryption) capabilities for encrypting sensitive token payloads that carry security-critical information. While standard signed JWTs are readable by anyone who possesses the token, JWE-encrypted tokens protect their contents from inspection, which is important for inter-service tokens that may traverse network segments with different trust levels. This layered approach -- signing for integrity and encryption for confidentiality -- provides defense in depth for the platform's token-based authentication system.
 
@@ -221,6 +292,7 @@ The platform also leverages JOSE's JWE (JSON Web Encryption) capabilities for en
 - [Plug](@/technologies/plug.md) - Middleware layer integrating JOSE token verification into request pipelines
 - [Ecto](@/technologies/ecto.md) - Database layer storing user credentials and token revocation lists
 - [Redis](@/technologies/redis.md) - Token blacklist and session store for revocation support
+- [SSL/TLS](@/technologies/ssl-tls.md) - Transport-layer encryption complementing application-layer token security
 
 ## Related Apps
 

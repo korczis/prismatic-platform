@@ -130,6 +130,28 @@ The request flow through Nginx follows a deterministic routing pattern.
 | 7 | Response caching | `proxy_cache api_cache` |
 | 8 | Response delivery | Compressed if supported |
 
+## Request Buffering and Slow-Client Protection
+
+Nginx's request buffering capability plays an important role in protecting the Phoenix application from slow-client attacks. By fully buffering incoming request bodies before forwarding them to the upstream, Nginx prevents slow POST requests from tying up Phoenix handler processes for extended periods. This is especially valuable for the API gateway, where large payloads from automated integrations could otherwise exhaust the connection pool.
+
+The platform configures Nginx to buffer both request bodies and response bodies, ensuring that the connection between Nginx and the Phoenix upstream is held open only for the duration of actual request processing. The upstream connection is released immediately after the response is received, even if the client is downloading the response slowly over a low-bandwidth connection. This buffering strategy effectively multiplexes many slow client connections through a small pool of fast upstream connections.
+
+```nginx
+# Request and response buffering for upstream protection
+proxy_request_buffering on;
+proxy_buffering on;
+proxy_buffer_size 16k;
+proxy_buffers 8 16k;
+proxy_busy_buffers_size 32k;
+client_body_buffer_size 128k;
+```
+
+## Health Checking and Failover
+
+In the platform's multi-instance deployment, Nginx performs passive health checking on upstream servers. When an upstream server fails to respond or returns an error, Nginx temporarily removes it from the load balancing rotation and redirects traffic to healthy instances. This failover mechanism is transparent to clients, who experience at most a brief increase in latency while the request is retried on a healthy backend.
+
+The health check configuration works in conjunction with Fly.io's own health monitoring, providing a layered health checking strategy that catches both application-level failures (detected by Nginx) and infrastructure-level failures (detected by Fly.io).
+
 ## Performance Characteristics
 
 Nginx's performance characteristics directly impact the platform's ability to meet the 250ms page load requirement defined by the [quality gates](@/capabilities/quality-gates.md).
@@ -199,6 +221,20 @@ http {
 }
 ```
 
+## Security Hardening
+
+The Nginx configuration includes several security hardening measures beyond basic TLS:
+
+| Measure | Configuration | Purpose |
+|---------|--------------|---------|
+| Version hiding | `server_tokens off` | Prevent version disclosure in headers |
+| HSTS | `Strict-Transport-Security` header | Force HTTPS for all subsequent requests |
+| Content sniffing | `X-Content-Type-Options: nosniff` | Prevent MIME-type sniffing attacks |
+| Clickjacking | `X-Frame-Options: SAMEORIGIN` | Prevent embedding in foreign iframes |
+| Referrer control | `Referrer-Policy: strict-origin-when-cross-origin` | Limit referrer information leakage |
+| Body size limit | `client_max_body_size 10m` | Prevent large-payload DoS attacks |
+| Login rate limit | `limit_req zone=login rate=5r/s` | Prevent brute-force authentication attacks |
+
 ## Best Practices
 
 - **Use `least_conn` for upstream balancing** -- distributes load more evenly than round-robin when request processing times vary
@@ -226,8 +262,6 @@ http {
 
 Nginx was chosen for its combination of proven reliability, minimal resource usage, excellent static file serving, and broad community knowledge. Its static configuration model is simpler to reason about than dynamic service discovery systems for the platform's deployment scale.
 
-Nginx's request buffering capability also plays an important role in protecting the Phoenix application from slow-client attacks. By fully buffering incoming request bodies before forwarding them to the upstream, Nginx prevents slow POST requests from tying up Phoenix handler processes for extended periods. This is especially valuable for the API gateway, where large payloads from automated integrations could otherwise exhaust the connection pool.
-
 ## Related Technologies
 
 - [Phoenix](@/technologies/phoenix.md) - Application server behind Nginx
@@ -235,6 +269,7 @@ Nginx's request buffering capability also plays an important role in protecting 
 - [Docker](@/technologies/docker.md) - Nginx container in the production stack
 - [Phoenix LiveView](@/technologies/phoenix-liveview.md) - WebSocket connections proxied through Nginx
 - [TailwindCSS](@/technologies/tailwindcss.md) - Static CSS assets served by Nginx
+- [SSL/TLS](@/technologies/ssl-tls.md) - TLS termination handled at the Nginx layer
 
 ## Related Apps
 

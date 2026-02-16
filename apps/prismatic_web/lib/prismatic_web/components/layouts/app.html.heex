@@ -60,7 +60,21 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/osint"], [:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb])}
+            class={
+              sidebar_collapse_button_classes(assigns, ["/osint"], [
+                :osint,
+                :osint_analyze,
+                :osint_cases,
+                :osint_investigations,
+                :osint_email,
+                :osint_graph,
+                :osint_reports,
+                :osint_eu_providers,
+                :osint_google_dorks,
+                :osint_breach,
+                :osint_darkweb
+              ])
+            }
             aria-controls="sidebar-osint-submenu"
             data-collapse-toggle="sidebar-osint-submenu"
           >
@@ -76,7 +90,24 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-osint-submenu" class={sidebar_submenu_classes(assigns, ["/osint"], [:osint, :osint_analyze, :osint_cases, :osint_investigations, :osint_email, :osint_graph, :osint_reports, :osint_eu_providers, :osint_google_dorks, :osint_breach, :osint_darkweb])}>
+          <ul
+            id="sidebar-osint-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/osint"], [
+                :osint,
+                :osint_analyze,
+                :osint_cases,
+                :osint_investigations,
+                :osint_email,
+                :osint_graph,
+                :osint_reports,
+                :osint_eu_providers,
+                :osint_google_dorks,
+                :osint_breach,
+                :osint_darkweb
+              ])
+            }
+          >
             <li>
               <.link
                 navigate="/osint"
@@ -156,7 +187,16 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph])}
+            class={
+              sidebar_collapse_button_classes(assigns, ["/dd"], [
+                :dd,
+                :due_diligence,
+                :dd_cases,
+                :dd_investigate,
+                :dd_entities,
+                :dd_graph
+              ])
+            }
             aria-controls="sidebar-dd-submenu"
             data-collapse-toggle="sidebar-dd-submenu"
           >
@@ -172,7 +212,19 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-dd-submenu" class={sidebar_submenu_classes(assigns, ["/dd"], [:dd, :due_diligence, :dd_cases, :dd_investigate, :dd_entities, :dd_graph])}>
+          <ul
+            id="sidebar-dd-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/dd"], [
+                :dd,
+                :due_diligence,
+                :dd_cases,
+                :dd_investigate,
+                :dd_entities,
+                :dd_graph
+              ])
+            }
+          >
             <li>
               <.link
                 navigate="/dd"
@@ -254,7 +306,10 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-academy-submenu" class={sidebar_submenu_classes(assigns, ["/academy"], [:academy, :academy_cases])}>
+          <ul
+            id="sidebar-academy-submenu"
+            class={sidebar_submenu_classes(assigns, ["/academy"], [:academy, :academy_cases])}
+          >
             <li>
               <.link
                 navigate="/academy"
@@ -296,7 +351,14 @@
         <li>
           <button
             type="button"
-            class={sidebar_collapse_button_classes(assigns, ["/perimeter"], [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}
+            class={
+              sidebar_collapse_button_classes(assigns, ["/perimeter"], [
+                :perimeter,
+                :perimeter_assets,
+                :perimeter_compliance,
+                :perimeter_easm
+              ])
+            }
             aria-controls="sidebar-perimeter-submenu"
             data-collapse-toggle="sidebar-perimeter-submenu"
           >
@@ -312,7 +374,17 @@
               />
             </svg>
           </button>
-          <ul id="sidebar-perimeter-submenu" class={sidebar_submenu_classes(assigns, ["/perimeter"], [:perimeter, :perimeter_assets, :perimeter_compliance, :perimeter_easm])}>
+          <ul
+            id="sidebar-perimeter-submenu"
+            class={
+              sidebar_submenu_classes(assigns, ["/perimeter"], [
+                :perimeter,
+                :perimeter_assets,
+                :perimeter_compliance,
+                :perimeter_easm
+              ])
+            }
+          >
             <li>
               <.link
                 navigate="/perimeter"
@@ -408,6 +480,15 @@
           >
             <.icon name="hero-code-bracket" class="w-5 h-5" />
             <span class="ms-3">Commits</span>
+          </.link>
+        </li>
+        <li>
+          <.link
+            navigate="/api"
+            class={sidebar_link_classes(assigns, "/api", [:api])}
+          >
+            <.icon name="hero-server" class="w-5 h-5" />
+            <span class="ms-3">API</span>
           </.link>
         </li>
       </ul>

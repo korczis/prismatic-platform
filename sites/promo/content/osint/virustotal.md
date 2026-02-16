@@ -10,6 +10,8 @@ has_api = true
 url = "https://virustotal.com"
 rate_limit = "4 req/min (free), 1000 req/day (premium)"
 capabilities = ["File Scanning", "URL Analysis", "Domain Reputation", "IP Intelligence", "Behavior Analysis", "YARA Rules"]
+keywords = ["VirusTotal malware analysis", "multi-antivirus scanning service", "threat intelligence platform", "file hash reputation check", "YARA rule hunting", "malware behavior analysis", "domain reputation scoring", "Google threat intelligence"]
+tags = ["osint", "virustotal", "malware", "threat-intelligence"]
 +++
 
 ## Overview

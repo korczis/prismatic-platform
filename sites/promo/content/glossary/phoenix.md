@@ -5,6 +5,8 @@ weight = 23
 category = "framework"
 description = "Elixir web framework built on OTP providing real-time capabilities through channels and LiveView, with fault-tolerant request handling via BEAM processes."
 related_terms = ["otp", "beam", "liveview", "flowbite", "endpoint", "graphql", "channel", "elixir", "plug", "pubsub"]
+keywords = ["Phoenix web framework", "Elixir Phoenix LiveView", "real-time web applications", "Phoenix channels WebSocket", "fault-tolerant web framework", "Phoenix request lifecycle", "server-rendered reactivity", "Phoenix framework architecture"]
+tags = ["phoenix", "web-framework", "elixir", "liveview"]
 +++
 
 ## Definition

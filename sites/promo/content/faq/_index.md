@@ -18,6 +18,8 @@ content_version = "2.0.0"
 last_enhanced = "2026-02-06"
 quality_score = 90
 glossary_terms = ["AIAD", "OTP", "3NL", "NABLA"]
+keywords = ["Prismatic Platform FAQ", "Elixir OTP questions answered", "AI agent platform overview", "OSINT platform guide", "security platform FAQ", "architecture design decisions", "development workflow guide", "platform deployment questions"]
+tags = ["faq", "documentation", "guide", "overview"]
 see_also = ["architecture", "apps", "glossary"]
 total_questions = 25
 +++

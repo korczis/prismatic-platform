@@ -51,6 +51,19 @@ ORDER BY avg(score) DESC;
 | **Chunk interval** | Time range per chunk (e.g., 1 day, 1 hour) | Tunable based on data volume and query patterns |
 | **Space partitioning** | Optional secondary partitioning (e.g., by domain) | Multi-tenant workloads, parallel ingest |
 
+### Chunk Interval Tuning
+
+Choosing the right chunk interval is critical for performance. The interval determines the granularity of partition pruning, compression units, and retention operations:
+
+| Data Volume | Recommended Interval | Reasoning |
+|------------|---------------------|-----------|
+| < 1M rows/day | 1 week | Fewer chunks, simpler management |
+| 1M-10M rows/day | 1 day | Good balance of pruning and overhead |
+| 10M-100M rows/day | 1 hour | Fine-grained pruning for range queries |
+| > 100M rows/day | Custom (minutes) | Minimize per-chunk index size |
+
+The guiding principle is that each chunk should contain roughly 1-10 million rows. Too few rows per chunk wastes overhead; too many reduces the benefit of partition pruning.
+
 ### Compression
 
 TimescaleDB's native compression converts row-oriented chunks into columnar format, achieving dramatic space savings:
@@ -73,6 +86,8 @@ SELECT add_compression_policy('security_ratings', INTERVAL '7 days');
 | **Write Speed** | Full speed | Read-only (must decompress to modify) |
 | **Read Speed** | Standard PostgreSQL | Faster for analytical queries (columnar) |
 | **Index Support** | All PostgreSQL indexes | Segment-based scanning |
+
+The `compress_segmentby` parameter determines how compressed data is organized. Segmenting by `domain` means that queries filtering on a specific domain can skip segments belonging to other domains, dramatically reducing I/O for filtered queries on compressed data.
 
 ### Continuous Aggregates
 
@@ -105,6 +120,40 @@ FROM security_ratings_hourly
 WHERE bucket > NOW() - INTERVAL '24 hours'
 ORDER BY avg_score DESC;
 ```
+
+Continuous aggregates are incremental -- they only recompute buckets that have received new data since the last refresh. This makes them suitable for high-volume time-series workloads where recomputing the entire aggregate from raw data would be prohibitively expensive.
+
+### Hierarchical Continuous Aggregates
+
+TimescaleDB supports layering continuous aggregates on top of each other, creating a hierarchy of pre-computed summaries:
+
+```sql
+-- Hourly aggregate (base)
+CREATE MATERIALIZED VIEW ratings_hourly
+WITH (timescaledb.continuous) AS
+SELECT time_bucket('1 hour', time) AS bucket, domain,
+       avg(score) AS avg_score, count(*) AS count
+FROM security_ratings
+GROUP BY bucket, domain;
+
+-- Daily aggregate (built on hourly)
+CREATE MATERIALIZED VIEW ratings_daily
+WITH (timescaledb.continuous) AS
+SELECT time_bucket('1 day', bucket) AS bucket, domain,
+       avg(avg_score) AS avg_score, sum(count) AS count
+FROM ratings_hourly
+GROUP BY time_bucket('1 day', bucket), domain;
+
+-- Monthly aggregate (built on daily)
+CREATE MATERIALIZED VIEW ratings_monthly
+WITH (timescaledb.continuous) AS
+SELECT time_bucket('1 month', bucket) AS bucket, domain,
+       avg(avg_score) AS avg_score, sum(count) AS count
+FROM ratings_daily
+GROUP BY time_bucket('1 month', bucket), domain;
+```
+
+This hierarchy enables dashboards to serve different time ranges from appropriate aggregation levels -- last-hour data from the hypertable, last-day from hourly aggregates, last-month from daily, and last-year from monthly -- with consistent sub-second query performance regardless of the time range.
 
 ### Retention Policies
 
@@ -143,7 +192,7 @@ The Prismatic Platform uses TimescaleDB for all time-series data workloads, inte
 
 ## Ecto Integration
 
-TimescaleDB works seamlessly with Ecto through standard PostgreSQL adapter:
+TimescaleDB works seamlessly with Ecto through the standard PostgreSQL adapter:
 
 ```elixir
 defmodule PrismaticStorage.SecurityRating do
@@ -194,6 +243,46 @@ defmodule PrismaticStorage.SecurityRating do
 end
 ```
 
+### Ecto Migrations for Hypertables
+
+```elixir
+defmodule PrismaticStorage.Repo.Migrations.CreateSecurityRatings do
+  use Ecto.Migration
+
+  def up do
+    create table(:security_ratings, primary_key: false) do
+      add :time, :utc_datetime_usec, null: false
+      add :domain, :string, null: false
+      add :score, :float, null: false
+      add :grade, :string, size: 1, null: false
+      add :details, :map
+    end
+
+    # Convert to TimescaleDB hypertable
+    execute "SELECT create_hypertable('security_ratings', 'time', chunk_time_interval => INTERVAL '1 day')"
+
+    # Create indexes optimized for time-series queries
+    create index(:security_ratings, [:domain, :time])
+
+    # Enable compression
+    execute """
+    ALTER TABLE security_ratings SET (
+      timescaledb.compress,
+      timescaledb.compress_segmentby = 'domain',
+      timescaledb.compress_orderby = 'time DESC'
+    )
+    """
+
+    # Add compression policy
+    execute "SELECT add_compression_policy('security_ratings', INTERVAL '7 days')"
+  end
+
+  def down do
+    drop table(:security_ratings)
+  end
+end
+```
+
 ## TimescaleDB vs. Alternatives
 
 | Feature | TimescaleDB | InfluxDB | Prometheus | Standard PostgreSQL |
@@ -215,6 +304,16 @@ end
 | **Aggregation (recent)** | Query raw data | Continuous aggregate | 100-1000x faster |
 | **Storage (1 year)** | 100 GB | 5-10 GB | 10-20x smaller |
 | **Old data deletion** | Row-by-row DELETE | DROP CHUNK | Near-instant |
+
+## Best Practices
+
+**Choose Chunk Intervals Based on Data Volume**: The chunk interval should produce chunks of 1-10 million rows each. Too-small chunks create management overhead; too-large chunks reduce partition pruning effectiveness. Monitor chunk sizes with `chunks_detailed_size()` and adjust as data volume changes.
+
+**Use Continuous Aggregates for Dashboard Queries**: Never query raw hypertable data for dashboard visualizations that aggregate over time. Create continuous aggregates at the granularity each dashboard panel needs, and query the aggregate instead. This reduces query latency from seconds to milliseconds.
+
+**Compress Historical Data Aggressively**: Enable compression for all data older than the write window (the period where data may still be modified). For most workloads, a 7-day compression lag provides sufficient write flexibility while capturing 90%+ of storage savings.
+
+**Implement Tiered Retention**: Keep raw data for short-term debugging (7-30 days), hourly aggregates for medium-term analysis (90 days to 1 year), and daily/monthly aggregates for long-term trending (2-5 years). Use retention policies to automate data lifecycle management.
 
 ## Related Terms
 

@@ -10,6 +10,8 @@ icon = "elixir"
 color = "purple"
 status = "active"
 reading_time = "9 min"
+keywords = ["Elixir programming language", "BEAM virtual machine runtime", "functional concurrent programming", "Elixir pattern matching", "OTP supervision trees", "Elixir Mix build tool", "actor model concurrency", "immutable data structures Elixir"]
+tags = ["elixir", "language", "beam", "functional-programming"]
 +++
 
 ## Overview

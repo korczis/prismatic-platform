@@ -144,8 +144,7 @@ defmodule PrismaticWeb.SystemInfoLive do
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "version",
                 do: "border-blue-500 text-blue-400",
-                else:
-                  "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
+                else: "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
               )
             ]}
           >
@@ -169,8 +168,7 @@ defmodule PrismaticWeb.SystemInfoLive do
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "changelog",
                 do: "border-blue-500 text-blue-400",
-                else:
-                  "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
+                else: "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
               )
             ]}
           >
@@ -194,8 +192,7 @@ defmodule PrismaticWeb.SystemInfoLive do
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "tests",
                 do: "border-blue-500 text-blue-400",
-                else:
-                  "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
+                else: "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
               )
             ]}
           >
@@ -219,8 +216,7 @@ defmodule PrismaticWeb.SystemInfoLive do
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "coverage",
                 do: "border-blue-500 text-blue-400",
-                else:
-                  "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
+                else: "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
               )
             ]}
           >
@@ -244,8 +240,7 @@ defmodule PrismaticWeb.SystemInfoLive do
               "whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium transition-colors",
               if(@active_tab == "docs",
                 do: "border-blue-500 text-blue-400",
-                else:
-                  "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
+                else: "border-transparent text-gray-500 hover:border-white/10 hover:text-gray-400 hover:text-gray-300"
               )
             ]}
           >

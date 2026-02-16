@@ -2256,8 +2256,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {"text-green-300 bg-green-500/10/30", "Nízké", "Low"}
 
                     :low_medium ->
-                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední",
-                       "Low-Medium"}
+                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední", "Low-Medium"}
 
                     :medium ->
                       {"text-orange-300 bg-orange-500/10/30", "Střední", "Medium"}
@@ -2829,8 +2828,7 @@ defmodule PrismaticWeb.CerDashboardLive do
                       {"text-green-300 bg-green-500/10/30", "Nízké", "Low"}
 
                     :low_medium ->
-                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední",
-                       "Low-Medium"}
+                      {"text-yellow-300 bg-yellow-500/10/30", "Nízké až střední", "Low-Medium"}
 
                     :medium ->
                       {"text-orange-300 bg-orange-500/10/30", "Střední", "Medium"}

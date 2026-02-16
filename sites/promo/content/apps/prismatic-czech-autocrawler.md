@@ -29,7 +29,7 @@ Scheduler --> Registry Adapter --> Response Parser --> Data Validator --> Storag
      +-----Change Detector --> Notification Pipeline --> History Store
 ```
 
-All parsing and validation logic follows [pure function](@/glossary/pure-function.md) principles. Network requests and storage writes occur only at supervision boundaries, with [rate limiting](@/glossary/rate-limiting.md) and [backpressure](@/glossary/backpressure.md) mechanisms preventing registry overload.
+All parsing and validation logic follows [pure function](@/glossary/pure-function.md) principles. Network requests and storage writes occur only at supervision boundaries, with [rate limiting](@/glossary/rate-limiting.md) and [backpressure](@/glossary/backpressure.md) mechanisms preventing registry overload. Each registry adapter runs as an independently supervised process, ensuring that a failure in one registry's adapter cannot cascade to affect others.
 
 ## Key Modules
 
@@ -44,6 +44,43 @@ All parsing and validation logic follows [pure function](@/glossary/pure-functio
 | `PrismaticCzechAutocrawler.L3Meta` | Level 3 meta-analysis across crawled registry data |
 | `PrismaticCzechAutocrawler.MeilisearchIndexer` | Search index population for crawled entity data |
 | `PrismaticCzechAutocrawler.PipelineIntegration` | Integration with platform's data pipeline infrastructure |
+| `PrismaticCzechAutocrawler.ChangeDetector` | Hash-based incremental change detection per registry |
+| `PrismaticCzechAutocrawler.HistoryStore` | Versioned entity state preservation for temporal analysis |
+
+## Registry Adapters
+
+The autocrawler integrates with six Czech government registries, each requiring a specialized adapter that handles the unique data formats, authentication mechanisms, and access patterns of its source portal:
+
+| Registry | Frequency | Data Volume | Format | Key Data |
+|----------|-----------|-------------|--------|----------|
+| ARES | Daily | ~3M entities | XML/JSON | Company registration, addresses, activities |
+| Justice.cz | Daily | ~800K filings | HTML | Commercial register, board composition, insolvency |
+| Insolvencni rejstrik | Hourly | ~200K proceedings | REST/XML | Insolvency proceedings, creditor claims, deadlines |
+| Verejne zakazky | Hourly | ~500K tenders | XML | Public procurement, contract awards, suppliers |
+| Registr smluv | Hourly | ~3M contracts | JSON/PDF | Public contracts, government spending, parties |
+| CEDR | Daily | ~2M subsidies | CSV/JSON | Government subsidies, EU grants, recipients |
+
+### ICO/DIC Validation
+
+Every entity identifier undergoes checksum validation to catch data corruption and transcription errors early in the pipeline. The ICO (Identification Number of Organization) uses a modulo-11 weighted checksum algorithm mandated by Czech law, while the DIC (Tax Identification Number) follows EU VAT number validation rules with country-specific prefixes.
+
+```elixir
+# ICO validation with checksum verification
+defmodule PrismaticCzechAutocrawler.Validator do
+  @doc "Validates Czech ICO format and checksum"
+  @spec validate_ico(String.t()) :: {:ok, String.t()} | {:error, :invalid_checksum}
+  def validate_ico(ico) when byte_size(ico) == 8 do
+    weights = [8, 7, 6, 5, 4, 3, 2]
+    digits = ico |> String.graphemes() |> Enum.map(&String.to_integer/1)
+
+    sum = Enum.zip(weights, Enum.take(digits, 7))
+          |> Enum.reduce(0, fn {w, d}, acc -> acc + w * d end)
+
+    check = rem(11 - rem(sum, 11), 10)
+    if check == List.last(digits), do: {:ok, ico}, else: {:error, :invalid_checksum}
+  end
+end
+```
 
 ## Configuration
 
@@ -61,7 +98,10 @@ config :prismatic_czech_autocrawler,
   rate_limit_per_registry: {1, :second},
   incremental_detection: true,
   history_preservation: true,
-  ico_validation: true
+  ico_validation: true,
+  max_concurrent_requests: 5,
+  retry_strategy: :exponential_backoff,
+  retry_max_attempts: 3
 ```
 
 ## API Reference
@@ -78,24 +118,42 @@ config :prismatic_czech_autocrawler,
 {:ok, freshness} = PrismaticCzechAutocrawler.freshness()
 # => %{ares: ~U[2026-02-14 03:00:00Z], justice: ~U[2026-02-14 02:45:00Z], ...}
 
-# Lookup entity history
+# Lookup entity history across all registry snapshots
 {:ok, versions} = PrismaticCzechAutocrawler.entity_history(ico: "12345678")
+# => [%{registry: :ares, timestamp: ~U[...], data: %{...}}, ...]
+
+# Trigger manual re-crawl for specific entity
+{:ok, entity} = PrismaticCzechAutocrawler.refresh_entity(ico: "12345678",
+  registries: [:ares, :justice])
+
+# Get crawl statistics for monitoring
+{:ok, stats} = PrismaticCzechAutocrawler.crawl_stats(period: :last_24h)
+# => %{entities_processed: 142_500, errors: 12, avg_latency_ms: 450}
 ```
 
-| Registry | Frequency | Data Volume |
-|----------|-----------|-------------|
-| ARES | Daily | ~3M entities |
-| Justice.cz | Daily | ~800K filings |
-| Insolvencni rejstrik | Hourly | ~200K proceedings |
-| Verejne zakazky | Hourly | ~500K tenders |
-| Registr smluv | Hourly | ~3M contracts |
-| CEDR | Daily | ~2M subsidies |
+## Incremental Change Detection
+
+The change detection system is critical to operational efficiency. Rather than re-downloading and re-parsing millions of records on every crawl cycle, the autocrawler maintains a hash digest for each entity's last known state per registry. On each polling cycle, the adapter fetches only the modification timestamps or change feeds provided by the registry, comparing against stored hashes to identify entities that require full re-download.
+
+For registries that provide change feeds (such as ARES daily updates), the autocrawler consumes these feeds directly. For registries that do not offer change notifications, the system falls back to hash-based comparison on a rotating sample, ensuring eventual full-coverage verification without overwhelming the source portal.
+
+## Data Quality Pipeline
+
+Every imported record passes through a multi-stage quality pipeline that validates structural correctness, cross-references identifiers across registries, and flags anomalies for human review. The pipeline is configurable per registry, as each source presents different data quality challenges:
+
+| Quality Check | Stage | Failure Action | Recovery |
+|---------------|-------|----------------|----------|
+| ICO checksum | Parsing | Reject record | Manual review |
+| DIC format | Parsing | Warn, continue | Flag for correction |
+| Address normalization | Enrichment | Best-effort | Geocoding fallback |
+| Cross-registry consistency | Validation | Preserve both | Contradiction flagged |
+| Duplicate detection | Storage | Merge with existing | History preserved |
 
 ## Testing
 
 Registry adapter tests use HTML/XML fixtures captured from actual Czech government portals to verify extraction accuracy. ICO/DIC validation tests verify checksum algorithm correctness against known valid and invalid identifiers. Incremental detection tests verify correct change identification using document hash comparison.
 
-Integration tests exercise the full pipeline from registry fetch through parsing, validation, and storage. Property-based tests generate random entity data to verify normalization consistency and cross-registry linking accuracy.
+Integration tests exercise the full pipeline from registry fetch through parsing, validation, and storage. Property-based tests generate random entity data to verify normalization consistency and cross-registry linking accuracy. Fixtures are version-controlled alongside the adapter code to detect when portal format changes require parser updates.
 
 ## Integration Points
 
@@ -106,6 +164,7 @@ Integration tests exercise the full pipeline from registry fetch through parsing
 | [Prismatic Storage Ecto](/apps/prismatic-storage-ecto/) | [PostgreSQL](@/glossary/postgresql.md) persistence for crawled entity data |
 | [Prismatic Graph](/apps/prismatic-graph/) | Entity relationship mapping in the knowledge graph |
 | [Prismatic Crawler Core](/apps/prismatic-crawler-core/) | Shared crawler infrastructure and adapter definitions |
+| [Prismatic Meilisearch](/apps/prismatic-meilisearch/) | Full-text search indexing for crawled entities |
 
 ## NABLA Compliance
 
@@ -125,8 +184,10 @@ Integration tests exercise the full pipeline from registry fetch through parsing
 | Incremental update (ARES) | 2-4 hours | ~3M entity comparison |
 | ICO validation | < 1ms | Checksum algorithm |
 | Entity history query | < 50ms | PostgreSQL indexed lookup |
+| Full sync (Justice.cz) | 6-12 hours | ~800K filings with rate limiting |
+| Meilisearch indexing | < 5s per 1K entities | Batch insert with async confirmation |
 
-[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :czech_autocrawler, :update]`, `[:prismatic, :czech_autocrawler, :entity_changed]`.
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :czech_autocrawler, :update]`, `[:prismatic, :czech_autocrawler, :entity_changed]`, `[:prismatic, :czech_autocrawler, :validation_error]`.
 
 ## Related Resources
 

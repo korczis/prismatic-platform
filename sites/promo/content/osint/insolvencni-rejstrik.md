@@ -16,7 +16,9 @@ capabilities = ["Insolvency Search", "Proceeding Status", "Creditor Lists", "Deb
 
 The Czech Insolvency Register (Insolvencni rejstrik, ISIR) is the official public register maintained by the Ministry of Justice of the Czech Republic. It provides comprehensive information about all insolvency proceedings conducted by Czech courts, including bankruptcies (konkurs), reorganizations (reorganizace), and debt relief proceedings (oddluzeni).
 
-ISIR is critical for due diligence, credit risk assessment, and compliance workflows. Any entity -- natural or legal person -- subject to insolvency proceedings in the Czech Republic will be recorded here with full procedural history.
+ISIR is critical for due diligence, credit risk assessment, and compliance workflows. Any entity -- natural or legal person -- subject to insolvency proceedings in the Czech Republic will be recorded here with full procedural history. The register is updated in near real-time as courts publish decisions, making it one of the most timely public data sources in the Czech legal system.
+
+The Czech insolvency framework, governed by Act No. 182/2006 Coll. (Insolvency Act), provides three resolution paths: liquidation bankruptcy (konkurs), where assets are sold and proceeds distributed to creditors; reorganization (reorganizace), where the business continues under a restructuring plan; and debt relief (oddluzeni), an individual debt discharge mechanism available to natural persons. The choice of path and the progression through each phase is fully documented in ISIR.
 
 ## Data Coverage
 
@@ -33,12 +35,27 @@ ISIR is critical for due diligence, credit risk assessment, and compliance workf
 
 ### Proceeding Types
 
-| Type | Czech | Description |
-|------|-------|-------------|
-| **Bankruptcy** | Konkurs | Liquidation of debtor's assets |
-| **Reorganization** | Reorganizace | Business restructuring plan |
-| **Debt Relief** | Oddluzeni | Individual debt relief (5-year plan) |
-| **Moratorium** | Moratorium | Temporary protection from creditors |
+| Type | Czech | Description | Typical Duration |
+|------|-------|-------------|-----------------|
+| **Bankruptcy** | Konkurs | Liquidation of debtor's assets | 1-3 years |
+| **Reorganization** | Reorganizace | Business restructuring plan | 1-2 years |
+| **Debt Relief** | Oddluzeni | Individual debt relief (5-year plan) | 3-5 years |
+| **Moratorium** | Moratorium | Temporary protection from creditors | 3 months max |
+
+### Proceeding Status Lifecycle
+
+Each insolvency proceeding follows a structured lifecycle tracked in ISIR:
+
+| Status | Description | Significance |
+|--------|-------------|-------------|
+| **Filed** | Petition submitted to court | Earliest warning signal |
+| **Under Review** | Court evaluating petition | Proceeding may be dismissed |
+| **Approved** | Insolvency declared by court | Entity confirmed insolvent |
+| **Method Selected** | Konkurs/reorganizace/oddluzeni chosen | Resolution path determined |
+| **Active** | Claims being filed and resolved | Creditor claims period |
+| **Distribution** | Assets distributed to creditors | Recovery phase |
+| **Completed** | Proceeding officially closed | Historical record |
+| **Dismissed** | Petition rejected by court | No insolvency confirmed |
 
 ## Integration with Prismatic
 
@@ -96,18 +113,26 @@ The Insolvency Register is a core data source for the Prismatic platform's risk 
 defmodule PrismaticPerimeter.Risk.CzechCreditAssessment do
   @moduledoc """
   Assesses credit risk for Czech entities by combining insolvency data
-  with company registry information.
+  with company registry information and execution proceedings.
   """
 
   def assess_credit_risk(ico) do
     with {:ok, insolvency} <- InsolvencniRejstrik.check(ico),
          {:ok, company} <- Ares.get_full_details(ico),
-         {:ok, filings} <- JusticeCz.filings(ico) do
+         {:ok, filings} <- JusticeCz.filings(ico),
+         {:ok, executions} <- Executors.check(ico) do
       risk_factors = []
 
       risk_factors =
         if insolvency.has_proceedings do
           [{:insolvency, :critical, "Active insolvency proceeding"} | risk_factors]
+        else
+          risk_factors
+        end
+
+      risk_factors =
+        if executions.active_count > 0 do
+          [{:executions, :high, "#{executions.active_count} active executions"} | risk_factors]
         else
           risk_factors
         end
@@ -125,12 +150,25 @@ defmodule PrismaticPerimeter.Risk.CzechCreditAssessment do
         risk_level: calculate_overall_risk(risk_factors),
         risk_factors: risk_factors,
         insolvency_status: insolvency,
+        execution_status: executions,
         recommendation: generate_recommendation(risk_factors)
       }}
     end
   end
 end
 ```
+
+### Creditor Recovery Analysis
+
+For creditors monitoring their claims in active proceedings, ISIR data enables recovery tracking:
+
+| Recovery Metric | Description | Typical Range |
+|----------------|-------------|--------------|
+| **Konkurs Recovery** | Percentage of claims satisfied in liquidation | 5-25% |
+| **Reorganizace Recovery** | Percentage under restructuring plan | 30-70% |
+| **Oddluzeni Recovery** | Individual debt relief satisfaction | 30-100% |
+| **Administrative Costs** | Portion consumed by process costs | 10-30% |
+| **Time to Distribution** | Duration from filing to first payment | 6-24 months |
 
 ## Rate Limits and Access
 
@@ -144,10 +182,24 @@ end
 | **Real-Time** | Near real-time updates as courts publish decisions |
 
 ### ISIR REST API
+
 Unlike most Czech public registers, ISIR provides a proper REST API:
 - `GET /isir/doc/isir_ws.html` - API documentation
 - Structured JSON responses
 - Event-based updates for monitoring
+- Support for incremental data synchronization
+
+### Event-Based Monitoring
+
+ISIR supports event-based monitoring, enabling the Prismatic platform to detect changes as they occur rather than polling:
+
+| Event Type | Description | Use Case |
+|-----------|-------------|----------|
+| **New Filing** | New insolvency petition submitted | Early warning detection |
+| **Status Change** | Proceeding status updated | Progress tracking |
+| **Claim Filed** | New creditor claim registered | Claim monitoring |
+| **Decision Published** | Court decision issued | Legal event tracking |
+| **Administrator Changed** | New administrator appointed | Contact update |
 
 ## Use Cases
 
@@ -155,21 +207,36 @@ Unlike most Czech public registers, ISIR provides a proper REST API:
 - Pre-contract insolvency screening for business partners
 - Ongoing monitoring of key suppliers and customers
 - Credit decisioning input for financial institutions
+- Combine with [Executors](@/osint/executors.md) for complete financial distress picture
 
 ### Due Diligence
-- Part of comprehensive Czech entity checks with [ARES](/osint/ares/), [Justice.cz](/osint/justice-cz/), and [RZP](/osint/rzp/)
+- Part of comprehensive Czech entity checks with [ARES](@/osint/ares.md), [Justice.cz](@/osint/justice-cz.md), and [RZP](@/osint/rzp.md)
 - M&A target insolvency history verification
-- Vendor qualification for [NIS2](/apps/prismatic-compliance/) supply chain requirements
+- Vendor qualification for [NIS2](@/glossary/nis2.md) supply chain requirements
+- Cross-reference with [VR.cz](@/osint/vr-cz.md) for complete entity intelligence
 
 ### Legal and Compliance
 - Creditor claim filing monitoring
 - Insolvency administrator identification
 - Court decision tracking for ongoing proceedings
+- Automated compliance monitoring for financial institutions
+
+### Market Intelligence
+- Sector-wide insolvency trend analysis
+- Early warning indicators for economic stress in specific industries
+- Geographic distribution of insolvency proceedings
+- Seasonal patterns in bankruptcy filings
 
 ## Related Sources
 
-- [ARES](/osint/ares/) - Czech business register aggregator
-- [Justice.cz](/osint/justice-cz/) - Commercial Register with filings
-- [RZP](/osint/rzp/) - Trade Licensing Register
-- [VR.cz](/osint/vr-cz/) - Czech Business Registry
-- [EU Sanctions](/osint/eu-sanctions/) - [Sanctions screening](@/glossary/sanctions-screening.md) for compliance
+- [ARES](@/osint/ares.md) - Czech business register aggregator
+- [Justice.cz](@/osint/justice-cz.md) - Commercial Register with filings
+- [RZP](@/osint/rzp.md) - Trade Licensing Register
+- [VR.cz](@/osint/vr-cz.md) - Czech Business Registry
+- [Executors](@/osint/executors.md) - Enforcement proceedings data
+- [EU Sanctions](@/osint/eu-sanctions.md) - [Sanctions screening](@/glossary/sanctions-screening.md) for compliance
+
+## Related Platform Components
+
+- [OSINT Core](@/apps/prismatic-osint-core.md) - Core OSINT framework and adapter layer
+- [Prismatic Perimeter](@/apps/prismatic-perimeter.md) - Insolvency data in credit risk ratings

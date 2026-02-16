@@ -291,8 +291,6 @@ defmodule PrismaticWeb.Labs.IndexLive do
         focused_entity =
           if entity_id do
             Enum.find(entities, fn e -> e.id == entity_id end)
-          else
-            nil
           end
 
         socket =
@@ -351,7 +349,11 @@ defmodule PrismaticWeb.Labs.IndexLive do
               socket
               |> update(
                 :tiles,
-                &put_in(&1, [:dd_investigation], %{loading: false, result: nil, error: "Signal classification failed: #{error}"})
+                &put_in(&1, [:dd_investigation], %{
+                  loading: false,
+                  result: nil,
+                  error: "Signal classification failed: #{error}"
+                })
               )
               |> put_flash(:error, "Entity investigation failed")
 
@@ -831,7 +833,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           />
         </div>
       </div>
-
+      
     <!-- DD Investigation Panel (shown when navigated from DD case) -->
       <%= if @dd_case do %>
         <div id="dd-investigation" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -845,8 +847,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
                   DD Case Investigation
                 </h2>
                 <p class="mt-2 text-gray-400">
-                  Interactive investigation tools for case
-                  <span class="text-white font-semibold">{@dd_case.name}</span>
+                  Interactive investigation tools for case <span class="text-white font-semibold">{@dd_case.name}</span>
                   &mdash; {length(@dd_entities)} entities loaded
                 </p>
               </div>
@@ -865,11 +866,11 @@ defmodule PrismaticWeb.Labs.IndexLive do
                 dd_entities={@dd_entities}
                 dd_entity_id={@dd_entity_id}
               />
-
-              <!-- Entity List with Investigate Actions -->
+              
+    <!-- Entity List with Investigate Actions -->
               <.tile_dd_entities dd_entities={@dd_entities} dd_case={@dd_case} />
-
-              <!-- Agent Task Execution -->
+              
+    <!-- Agent Task Execution -->
               <.tile_dd_agent_tasks
                 tile_state={@tiles.dd_investigation}
                 dd_case={@dd_case}
@@ -879,7 +880,7 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
+      
     <!-- Footer CTA -->
       <div class="bg-white/[0.03] border-t border-white/5">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -2124,8 +2125,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       </div>
-
-      <!-- Quick classify from DD entities -->
+      
+    <!-- Quick classify from DD entities -->
       <%= if @dd_entities != [] do %>
         <div class="mb-4">
           <label class="block text-xs font-medium text-gray-400 mb-2">Quick Classify Entity</label>
@@ -2148,8 +2149,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Manual classify input -->
+      
+    <!-- Manual classify input -->
       <form phx-submit="dd_classify_entity" class="mb-4">
         <div class="mb-3">
           <label for="entity_text" class="block text-sm font-medium text-gray-300 mb-1">
@@ -2171,7 +2172,12 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <%= if @tile_state.loading do %>
             <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              >
+              </path>
             </svg>
             Classifying...
           <% else %>
@@ -2179,8 +2185,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </button>
       </form>
-
-      <!-- Classification Result -->
+      
+    <!-- Classification Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :signal) do %>
         <div class="bg-white/[0.03] rounded-lg p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -2212,8 +2218,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <% end %>
         </div>
       <% end %>
-
-      <!-- Error State -->
+      
+    <!-- Error State -->
       <%= if @tile_state.error do %>
         <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">
           <p class="text-sm text-red-400">{@tile_state.error}</p>
@@ -2353,19 +2359,24 @@ defmodule PrismaticWeb.Labs.IndexLive do
           <.icon name="hero-play" class="w-4 h-4 text-gray-400" />
         </button>
       </div>
-
-      <!-- Loading indicator -->
+      
+    <!-- Loading indicator -->
       <%= if @tile_state.loading do %>
         <div class="flex items-center justify-center py-4">
           <svg class="animate-spin h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            >
+            </path>
           </svg>
           <span class="ml-2 text-sm text-purple-300">Running agent task...</span>
         </div>
       <% end %>
-
-      <!-- Agent Result -->
+      
+    <!-- Agent Result -->
       <%= if @tile_state.result && Map.has_key?(@tile_state.result, :task_type) do %>
         <div class="bg-white/[0.03] rounded-lg p-4">
           <div class="flex items-center justify-between mb-2">
@@ -2379,8 +2390,8 @@ defmodule PrismaticWeb.Labs.IndexLive do
           </div>
         </div>
       <% end %>
-
-      <!-- Error State -->
+      
+    <!-- Error State -->
       <%= if @tile_state.error do %>
         <div class="bg-red-500/10 border border-red-700 rounded-lg p-3 mt-3">
           <p class="text-sm text-red-400">{@tile_state.error}</p>

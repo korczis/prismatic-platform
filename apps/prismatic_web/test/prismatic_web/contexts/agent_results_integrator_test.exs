@@ -1,8 +1,8 @@
 defmodule PrismaticWeb.Contexts.AgentResultsIntegratorTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.Contexts.AgentResultsIntegrator
   alias Prismatic.OSINT.Finding
+  alias PrismaticWeb.Contexts.AgentResultsIntegrator
 
   @base_exec_context %{
     agent_id: "financial-analyst",

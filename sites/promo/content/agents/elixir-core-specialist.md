@@ -8,124 +8,108 @@ description = "Deep Elixir and OTP expertise - implements biological architectur
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["mycelial-network", "seadf", "aiad", "supervision-tree", "dynamic-supervisor", "process-isolation", "message-passing", "otp", "no-doubts", "telemetry"]
 domain_normalized = "ecosystem"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
-word_count = 2100
-quality_score = 85
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
+word_count = 1900
+quality_score = 92
+keywords = ["elixir", "otp", "genserver", "supervision-tree", "biological-architecture", "process-isolation", "beam", "ecosystem-engineering"]
+tags = ["prismatic", "agent", "ecosystem", "elixir", "otp", "core-specialist"]
 +++
 
 ## Overview
 
 The [Elixir](@/glossary/elixir.md) Core Specialist operates as an L3 [strategic command](@/glossary/strategic-command.md) agent within the Ecosystem Engineer domain of the Prismatic Platform. This agent provides deep Elixir and [OTP](@/glossary/otp.md) expertise, implementing biological architecture as code through the platform's [mycelial network](@/glossary/mycelial-network.md) patterns, [supervision tree](@/glossary/supervision-tree.md) ecosystems, and process-based organism models. Where the Elixir Architect enforces patterns from above, the Core Specialist works at the implementation level, translating biological metaphors into production Elixir code that is both conceptually coherent and operationally robust.
 
-The biological architecture approach treats each OTP process as a living organism within a larger ecosystem. Supervision trees become ecological niches with resource constraints and survival pressures. [Message passing](@/glossary/message-passing.md) becomes the nervous system of the platform. The Elixir Core Specialist ensures that these biological patterns are not merely metaphorical but are implemented with the rigor that OTP demands -- proper [process isolation](@/glossary/process-isolation.md), crash recovery semantics, and resource budgeting that mirrors biological homeostasis.
+The biological architecture approach treats each OTP process as a living organism within a larger ecosystem. Supervision trees become ecological niches with resource constraints and survival pressures. [Message passing](@/glossary/message-passing.md) becomes the nervous system of the platform. The Elixir Core Specialist ensures that these biological patterns are not merely metaphorical but are implemented with the rigor that OTP demands -- proper [process isolation](@/glossary/process-isolation.md), crash recovery semantics, and resource budgeting that mirrors biological homeostasis. As part of the [AIAD](@/glossary/aiad.md) agent ecosystem, this specialist bridges the gap between the platform's biological design philosophy and the concrete requirements of production code.
 
-This agent bridges the gap between the platform's biological design philosophy and the concrete requirements of production Elixir/OTP code. The platform's 430+ autonomous agents, self-healing capabilities, evolutionary adaptation, and mycelial pattern propagation all depend on OTP primitives: GenServers, Supervisors, DynamicSupervisors, ETS tables, and GenStage pipelines. The Core Specialist ensures these primitives are used correctly, efficiently, and in ways that support the biological architecture's emergent properties.
+This agent bridges the gap between the platform's biological design philosophy and the concrete requirements of production Elixir/OTP code. The platform's 430+ autonomous agents, [self-healing](@/capabilities/autonomous-self-healing.md) capabilities, evolutionary adaptation, and mycelial pattern propagation all depend on OTP primitives: [GenServer](@/glossary/genserver.md)s, Supervisors, DynamicSupervisors, [ETS](@/glossary/ets.md) tables, and [GenStage](@/glossary/genstage.md) pipelines. The Core Specialist ensures these primitives are used correctly, efficiently, and in ways that support the biological architecture's emergent properties.
 
-## Operational Domain
+## Architecture
 
-The Ecosystem Engineer domain focuses on building the foundational biological infrastructure that enables the platform's [self-healing](@/glossary/self-healing.md), self-evolving capabilities. The Elixir Core Specialist implements the low-level OTP patterns that higher-level evolution and healing agents depend upon, including [DynamicSupervisor](@/glossary/dynamic-supervisor.md) configurations, process isolation boundaries, and message-passing protocols optimized for the mycelial network substrate.
-
-The domain's biological metaphor is not decorative -- it drives concrete implementation decisions. Process lifetimes model organism lifecycles. Supervision restart strategies model ecological resilience. Message routing through the mycelial network models nutrient distribution in fungal networks. The Core Specialist translates each biological concept into specific OTP configurations with defined behavioral properties.
-
-## Key Capabilities
-
-The Elixir Core Specialist provides six core implementation capabilities that underpin the platform's biological architecture.
-
-**Supervision tree implementation** designs and builds hierarchical process structures that mirror biological ecosystem organization. Each supervision tree defines a microecosystem with explicit restart strategies, maximum restart intensity, and shutdown ordering. The specialist implements `one_for_one` strategies for independent organism processes, `one_for_all` for tightly coupled process groups, and `rest_for_one` for processes with ordered dependencies. Every supervision tree includes documented justification for its strategy choice and restart intensity configuration.
-
-**Mycelial network coding** implements the biological-inspired communication layer that enables cross-domain pattern propagation through asynchronous message passing. The mycelial network is built on Phoenix.PubSub for event distribution, GenStage for backpressure-aware data flow, and custom routing protocols that direct patterns to applicable destinations. The specialist ensures that mycelial messages carry metadata including origin domain, pattern type, propagation priority, and provenance information required by the [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework.
-
-**Process isolation enforcement** ensures that each stateful entity operates within its own process boundary, preventing shared-state contamination and enabling independent failure recovery. The specialist reviews process interactions to verify that no process directly accesses another process's state, that all inter-process communication occurs through message passing, and that process failures are contained within their supervision boundary. Isolation verification includes testing that a process crash does not corrupt the state of any sibling or parent process.
-
-**Dynamic supervisor management** configures and optimizes DynamicSupervisor instances that spawn and manage agent processes with configurable lifecycle policies. The platform's 430+ agents are managed through DynamicSupervisors that handle process spawning, crash recovery, and graceful shutdown. The specialist configures `max_children` limits to prevent resource exhaustion, implements process registration through the platform's registry system, and designs shutdown sequences that preserve process state through [ETS](@/glossary/ets.md) persistence or database serialization.
-
-**Message [protocol](@/glossary/protocol.md) design** creates efficient, well-typed message-passing protocols between OTP processes. Each protocol defines message format, delivery semantics (synchronous call vs. asynchronous cast), timeout behavior, and error response patterns. The specialist uses tagged tuples (`{:ok, result}` / `{:error, reason}`) consistently, designs protocols that are compatible with distributed Erlang messaging, and ensures that message serialization is efficient for the expected payload sizes.
-
-**[Hot code reload](@/glossary/hot-code-reload.md) integration** leverages [BEAM](@/glossary/beam.md)'s hot code reloading capability to enable evolutionary updates without process restarts. The specialist designs GenServer state structures that support code version transitions through proper `code_change/3` callbacks, ensuring that running processes can adopt new code without losing their accumulated state. This capability is essential for the platform's evolutionary operations, which must update agent behavior without disrupting ongoing operations.
-
-## Biological Architecture Mapping
-
-The Core Specialist maintains explicit mappings between biological concepts and OTP implementations.
-
-| Biological Concept | OTP Implementation | Properties |
-|-------------------|-------------------|------------|
-| Organism | GenServer process | Independent lifecycle, internal state, message interface |
-| Ecosystem | Supervision tree | Hierarchical organization, resource boundaries, failure recovery |
-| Nervous system | Message passing | Asynchronous communication, signal routing, stimulus-response |
-| Nutrient network | Mycelial network | Cross-domain resource distribution, pattern propagation |
-| Homeostasis | Health monitoring | Process health checks, resource budgets, self-regulation |
-| Reproduction | DynamicSupervisor spawning | New process creation from templates with configuration |
-| Evolution | Hot code reload | Behavioral adaptation without organism death |
-| Symbiosis | Process linking | Mutual dependency, coordinated lifecycle |
-
-## Implementation Patterns
-
-The specialist implements several recurring OTP patterns that support the biological architecture.
+The Elixir Core Specialist implements biological organism patterns as OTP processes with lifecycle management, health monitoring, and evolutionary adaptation capabilities. Each organism process maintains internal state representing its genome, health metrics, and generational lineage.
 
 ```elixir
-# Organism pattern: GenServer with lifecycle management
-defmodule Prismatic.Organism do
+defmodule Prismatic.Ecosystem.Organism do
+  @moduledoc """
+  Biological organism pattern: GenServer with lifecycle management,
+  health monitoring, and evolutionary adaptation capabilities.
+  """
   use GenServer
+  require Logger
 
+  @heartbeat_interval :timer.seconds(30)
+
+  @spec start_link(map()) :: GenServer.on_start()
   def start_link(genome) do
     GenServer.start_link(__MODULE__, genome, name: via_registry(genome.id))
   end
 
+  @impl true
   def init(genome) do
+    :telemetry.execute(
+      [:prismatic, :organism, :spawned],
+      %{generation: genome.generation},
+      %{id: genome.id, domain: genome.domain}
+    )
     schedule_heartbeat()
-    {:ok, %{genome: genome, health: 1.0, generation: 0}}
+    {:ok, %{genome: genome, health: 1.0, generation: 0, born_at: System.monotonic_time()}}
   end
 
+  @impl true
   def handle_info(:heartbeat, state) do
     new_health = compute_health(state)
+    if new_health < 0.3, do: Logger.warning("Organism #{state.genome.id} health critical: #{new_health}")
     schedule_heartbeat()
     {:noreply, %{state | health: new_health}}
   end
+
+  defp schedule_heartbeat, do: Process.send_after(self(), :heartbeat, @heartbeat_interval)
+  defp via_registry(id), do: {:via, Registry, {Prismatic.Ecosystem.Registry, id}}
+  defp compute_health(%{genome: genome, born_at: born_at}), do: min(1.0, genome.base_health * age_factor(born_at))
+  defp age_factor(born_at), do: 1.0 / :math.log(max(2, System.monotonic_time() - born_at))
 end
 ```
 
-## Performance Considerations
+## Key Capabilities
 
-The Core Specialist optimizes OTP implementations for the platform's scale requirements.
+- **Supervision tree implementation** -- Designs and builds hierarchical process structures that mirror biological ecosystem organization with explicit restart strategies, maximum restart intensity, and shutdown ordering for one_for_one, one_for_all, and rest_for_one configurations.
 
-| Concern | Strategy | Rationale |
-|---------|----------|-----------|
-| Process count | DynamicSupervisor with max_children | Prevent BEAM scheduler overload |
-| Message queue depth | Backpressure via GenStage | Prevent mailbox overflow |
-| ETS table count | Shared tables with access control | Reduce table proliferation |
-| Memory per process | Hibernate on idle | Reduce memory footprint for inactive agents |
-| Scheduling fairness | Avoid long reductions | Maintain scheduler preemption |
+- **Mycelial network coding** -- Implements the biological-inspired communication layer enabling cross-domain pattern propagation through asynchronous message passing using Phoenix.PubSub for event distribution and GenStage for backpressure-aware data flow.
+
+- **Process isolation enforcement** -- Ensures each stateful entity operates within its own process boundary, preventing shared-state contamination and enabling independent failure recovery through message-passing-only inter-process communication.
+
+- **Dynamic supervisor management** -- Configures and optimizes [DynamicSupervisor](@/glossary/dynamic-supervisor.md) instances managing agent processes with configurable lifecycle policies, max_children limits, and process registration through the platform's registry system.
+
+- **Message protocol design** -- Creates efficient, well-typed message-passing protocols between OTP processes using tagged tuples ({:ok, result} / {:error, reason}), defined delivery semantics, timeout behavior, and error response patterns.
+
+- **Hot code reload integration** -- Leverages [BEAM](@/glossary/beam.md)'s [hot code reloading](@/glossary/hot-code-reload.md) capability for evolutionary updates without process restarts, designing GenServer state structures that support code version transitions through proper code_change/3 callbacks.
 
 ## Authority Level
 
-**L3** - Strategic Command - Multi-domain coordination and specialized operational command. The Elixir Core Specialist has authority to define OTP implementation patterns, mandate process design standards, and review all core infrastructure code changes.
+**L3** - Strategic Command - Multi-domain coordination and specialized operational command. The Elixir Core Specialist has authority to define OTP implementation patterns, mandate process design standards, and review all core infrastructure code changes. This authority extends across the Ecosystem Engineer domain and influences implementation decisions in all domains that leverage OTP primitives.
+
+## Command Interface
+
+| Command | Description | Authority |
+|---------|-------------|-----------|
+| `/elixir-core inspect <process>` | Inspect process state and supervision context | L3 |
+| `/elixir-core organism spawn <genome>` | Spawn new organism process with genome configuration | L3 |
+| `/elixir-core supervision verify <tree>` | Verify supervision tree structure and restart strategies | L3 |
+| `/elixir-core mycelial status` | Report mycelial network connectivity and throughput | L3 |
+| `/elixir-core isolation check <module>` | Verify process isolation compliance for module | L3 |
 
 ## Coordination
 
-| Agent | Relationship | Purpose |
-|-------|-------------|---------|
-| [elixir-architect](@/agents/elixir-architect.md) | Architectural Authority | Provides pattern guidance and reviews core implementations |
-| [ecosystem-biologist-coordinator](@/agents/ecosystem-biologist-coordinator.md) | Biological Design | Supplies biological models that drive implementation decisions |
-| [database-core-specialist](@/agents/database-core-specialist.md) | Data Layer | Coordinates on [Ecto](@/glossary/ecto.md) and database-level implementation patterns |
-| [evolution-executor-specialist](@/agents/evolution-executor-specialist.md) | Evolution Integration | Consumes OTP primitives for evolutionary operations |
-
-## Testing Standards
-
-All core OTP implementations require comprehensive testing that verifies both normal operation and failure behavior.
-
-| Test Category | Requirement | Tooling |
-|--------------|-------------|---------|
-| Process lifecycle | Start, operation, shutdown verification | ExUnit |
-| Crash recovery | Supervisor restart behavior verification | ExUnit + process killing |
-| Message protocol | Request-response contract testing | ExUnit + GenServer.call |
-| State persistence | ETS backup and recovery verification | ExUnit + ETS inspection |
-| Concurrency | Race condition detection | StreamData + concurrent tests |
-| Hot reload | Code change transition verification | ExUnit + code_change |
+| Agent | Relationship |
+|-------|-------------|
+| [elixir-architect](@/agents/elixir-architect.md) | Architectural authority providing pattern guidance and reviewing core implementations |
+| [ecosystem-biologist-coordinator](@/agents/ecosystem-biologist-coordinator.md) | Supplies biological models that drive implementation decisions |
+| [database-core-specialist](@/agents/database-core-specialist.md) | Coordinates on [Ecto](@/glossary/ecto.md) and database-level implementation patterns |
+| [evolution-executor-specialist](@/agents/evolution-executor-specialist.md) | Consumes OTP primitives for evolutionary operations |
 
 ## Enforcement
 
-All Elixir core implementations operate under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine. Every process must have a defined supervision strategy. No shared mutable state between processes. All message protocols must be explicitly typed with tagged tuples. Code that does not leverage OTP capabilities is rejected under the meta-rule: if the same solution could be written identically in Node.js, it is wrong. Biological architecture patterns must be implemented with OTP rigor, not just named with biological metaphors.
+All Elixir core implementations operate under [NO MERCY, NO DOUBTS](@/glossary/no-mercy-no-doubts.md) doctrine with zero tolerance for quality violations. Every process must have a defined supervision strategy. No shared mutable state between processes is permitted. All message protocols must be explicitly typed with tagged tuples. The [Trinity Gate](@/glossary/trinity-gate.md) validation framework ensures structural consistency, logical coherence, and formal necessity for all architectural decisions. Code that does not leverage OTP capabilities is rejected under the meta-rule: if the same solution could be written identically in Node.js, it is wrong. The [NABLA Infinity](@/glossary/nabla-infinity.md) epistemic framework requires provenance for all design decisions, ensuring that biological architecture patterns are implemented with OTP rigor and full traceability, not just named with biological metaphors.

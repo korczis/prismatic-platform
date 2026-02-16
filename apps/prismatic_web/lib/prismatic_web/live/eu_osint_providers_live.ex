@@ -794,20 +794,18 @@ defmodule PrismaticWeb.EuOsintProvidersLive do
   end
 
   defp safe_load_providers(socket) do
-    try do
-      load_providers(socket)
-    rescue
-      e ->
-        Logger.warning("[EuOsintProviders] Failed to load providers: #{inspect(e)}")
+    load_providers(socket)
+  rescue
+    e ->
+      Logger.warning("[EuOsintProviders] Failed to load providers: #{inspect(e)}")
 
-        socket
-        |> assign(:providers, [])
-        |> assign(:total_count, 0)
-        |> assign(:total_pages, 0)
-        |> assign(:metrics, %{})
-        |> assign(:providers_meta, %{})
-        |> assign(:loading, false)
-    end
+      socket
+      |> assign(:providers, [])
+      |> assign(:total_count, 0)
+      |> assign(:total_pages, 0)
+      |> assign(:metrics, %{})
+      |> assign(:providers_meta, %{})
+      |> assign(:loading, false)
   end
 
   defp load_providers(socket) do

@@ -20,7 +20,7 @@ Every conclusion produced by Deduction carries a full explanation chain -- the s
 
 ## Architecture
 
-Deduction is built around three inference engines sharing a common knowledge base.
+Deduction is built around three inference engines sharing a common knowledge base, coordinated through a central server process.
 
 ```
 Facts (ETS) + Rules (DSL) --> Forward Chainer (event-driven)
@@ -35,6 +35,24 @@ Facts (ETS) + Rules (DSL) --> Forward Chainer (event-driven)
 ```
 
 The Forward Chainer is an event-driven [GenServer](@/glossary/genserver.md) that reacts to new facts arriving in the knowledge base, applying matching rules and asserting derived conclusions. The Backward Chainer accepts goal queries and searches the rule space using depth-first search with configurable depth limits and cycle detection. The Abductive Reasoner inverts the rule set, taking an observation and searching for fact combinations that would explain it.
+
+### Process Topology
+
+```
+PrismaticDeduction.Application (Supervisor, :one_for_one)
++-- PrismaticDeduction.Server (GenServer)
+|     Knowledge base state management and inference coordination
++-- PrismaticDeduction.ForwardChainer (GenServer)
+|     Event-driven rule application on new facts
++-- PrismaticDeduction.BackwardChainer (GenServer)
+|     Goal-directed search with cycle detection
++-- PrismaticDeduction.AbductiveReasoner (GenServer)
+|     Hypothesis generation from observations
++-- PrismaticDeduction.Storage (GenServer)
+|     Knowledge base persistence to PostgreSQL
++-- Task.Supervisor
+      Parallel inference task execution
+```
 
 The knowledge base is stored in [ETS](@/glossary/ets.md) for fast [pattern matching](@/glossary/pattern-matching.md), with persistent snapshots to [PostgreSQL](@/glossary/postgresql.md) for durability. Rule definitions use an [Elixir](@/glossary/elixir.md) DSL that compiles to an internal representation compatible with the [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) engine.
 
@@ -58,26 +76,11 @@ The knowledge base is stored in [ETS](@/glossary/ets.md) for fast [pattern match
 | `PrismaticDeduction.Lean4` | Lean4 formal verification of deduction chains |
 | `PrismaticDeduction.Dil` | Deduction Intermediate Language for rule compilation |
 
-## Configuration
+## Rule Definition DSL
+
+The rule DSL provides a declarative syntax for encoding domain expertise as logical implications. Rules are compiled to an internal representation that supports both forward and backward chaining evaluation. The DSL supports pattern variables, guard conditions, and confidence annotations.
 
 ```elixir
-config :prismatic_deduction,
-  knowledge_base_backend: :ets,
-  persistence_backend: :postgresql,
-  max_forward_chain_depth: 10,
-  max_backward_chain_depth: 20,
-  confidence_attenuation: 0.95,
-  cycle_detection: true,
-  explanation_generation: true,
-  prolog_compatibility: true
-```
-
-Configuration controls the maximum depth for forward and backward chaining to prevent infinite loops, confidence attenuation factor per inference step (each hop reduces confidence by the configured factor), cycle detection to prevent circular reasoning, and whether full explanation chains are generated for every conclusion.
-
-## API Reference
-
-```elixir
-# Define rules using the Elixir DSL
 PrismaticDeduction.define_rules(:risk_assessment, [
   rule(:high_risk_entity,
     when: [sanctions_match(:entity, _), active_insolvency(:entity)],
@@ -88,27 +91,78 @@ PrismaticDeduction.define_rules(:risk_assessment, [
     when: [registered_address_shared(:entity, :other, _count),
            _count > 10, recent_registration(:entity)],
     then: shell_company_suspect(:entity),
-    confidence: 0.80)
-])
+    confidence: 0.80),
 
+  rule(:beneficial_ownership_risk,
+    when: [complex_ownership_chain(:entity, _depth),
+           _depth > 3, high_risk_jurisdiction(:entity)],
+    then: beneficial_ownership_risk(:entity),
+    confidence: 0.85)
+])
+```
+
+Rules are validated at compile time to detect common errors such as undefined predicates, unreachable rules, and circular dependencies. The DSL also supports rule versioning, allowing rules to be updated without invalidating previously derived conclusions -- new rule versions are applied prospectively while historical derivation chains reference the rule version that was active when the conclusion was drawn.
+
+## Confidence Propagation
+
+Conclusions derived through inference chains carry confidence scores that attenuate with each reasoning step. The attenuation factor (configurable, default 0.95) models the reality that longer chains of reasoning introduce more uncertainty. A conclusion derived through three rules from high-confidence facts will carry lower confidence than one derived through a single rule.
+
+The confidence propagation model supports three strategies:
+
+| Strategy | Formula | Use Case |
+|----------|---------|----------|
+| **Minimum** | `min(fact_confidences) * attenuation^depth` | Conservative: weakest link determines confidence |
+| **Product** | `product(fact_confidences) * attenuation^depth` | Bayesian: independent evidence multiplied |
+| **Weighted** | `weighted_avg(fact_confidences, rule_weights)` | Custom: domain-specific weighting |
+
+## Configuration
+
+```elixir
+config :prismatic_deduction,
+  knowledge_base_backend: :ets,
+  persistence_backend: :postgresql,
+  max_forward_chain_depth: 10,
+  max_backward_chain_depth: 20,
+  confidence_attenuation: 0.95,
+  confidence_strategy: :minimum,
+  cycle_detection: true,
+  explanation_generation: true,
+  prolog_compatibility: true,
+  max_hypotheses: 10
+```
+
+Configuration controls the maximum depth for forward and backward chaining to prevent infinite loops, confidence attenuation factor per inference step (each hop reduces confidence by the configured factor), cycle detection to prevent circular reasoning, and whether full explanation chains are generated for every conclusion.
+
+## API Reference
+
+```elixir
 # Forward chaining from known facts
 {:ok, conclusions} = PrismaticDeduction.forward_chain(
   facts: known_facts, rules: :risk_assessment, max_depth: 5)
+
+# Backward chaining to verify a hypothesis
+{:ok, evidence} = PrismaticDeduction.backward_chain(
+  goal: high_risk(:entity_123),
+  knowledge_base: :risk_assessment,
+  max_depth: 10)
+# => {:ok, %{supported: true, confidence: 0.87, evidence_chain: [...]}}
 
 # Generate hypotheses for an anomaly
 {:ok, hypotheses} = PrismaticDeduction.abduce(
   observation: {:unusual_transfer, "entity_456", amount: 5_000_000},
   knowledge_base: :financial_rules, max_hypotheses: 5)
+# => {:ok, [%{hypothesis: :money_laundering, confidence: 0.72, explanation: [...]}, ...]}
 
 # Get human-readable explanation for a conclusion
 {:ok, explanation} = PrismaticDeduction.explain(conclusion)
+# => {:ok, "entity_123 is high_risk because: sanctions_match AND active_insolvency (rule: high_risk_entity, confidence: 0.95)"}
 ```
 
 ## Testing
 
-Forward chaining tests verify correct conclusion derivation from known fact/rule combinations. Backward chaining tests verify goal-directed search with cycle detection. Abductive reasoning tests verify hypothesis ranking by simplicity and evidence support.
+Forward chaining tests verify correct conclusion derivation from known fact/rule combinations. Backward chaining tests verify goal-directed search with cycle detection. Abductive reasoning tests verify hypothesis ranking by simplicity and evidence support. Confidence propagation tests verify that attenuation is monotonically decreasing through deduction chains.
 
-Property-based tests generate random rule sets and fact bases to verify that the inference engines terminate, produce consistent results, and that confidence attenuation is monotonically decreasing through deduction chains. Explanation chain tests verify that every conclusion is traceable to its premises.
+Property-based tests generate random rule sets and fact bases to verify that the inference engines terminate, produce consistent results, and that confidence attenuation is monotonically decreasing through deduction chains. Explanation chain tests verify that every conclusion is traceable to its premises. Integration tests with [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) verify compatibility of the rule DSL with Prolog-based evaluation.
 
 ## Integration Points
 
@@ -121,6 +175,7 @@ Property-based tests generate random rule sets and fact bases to verify that the
 | [Prismatic CER](/apps/prismatic-cer/) | Deduction conclusions as compliance evidence |
 | [Prismatic Logic Prolog](/apps/prismatic-logic-prolog/) | Logic programming backend for complex rule evaluation |
 | [Prismatic Blackboard](/apps/prismatic-blackboard/) | Multi-agent collaborative reasoning integration |
+| [Prismatic Lean4](/apps/prismatic-lean4/) | Formal verification of deduction chain correctness |
 
 ## NABLA Compliance
 
@@ -142,8 +197,14 @@ Deduction is one of the most NABLA-critical modules in the platform, as it gener
 | Backward chain (single goal) | 5-100ms | Depends on search depth |
 | Abductive reasoning | 50-500ms | Depends on hypothesis space size |
 | Explanation generation | < 5ms | Chain traversal after conclusion |
+| Rule compilation | < 10ms | Per rule set, cached after first compile |
 
-[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :deduction, :forward_chain]`, `[:prismatic, :deduction, :conclusion_derived]`.
+| Resource | Minimum | Recommended |
+|----------|---------|-------------|
+| Memory | 128 MB | 256 MB |
+| CPU | 2 cores | 4 cores |
+
+[Telemetry](@/glossary/telemetry.md) events: `[:prismatic, :deduction, :forward_chain]`, `[:prismatic, :deduction, :backward_chain]`, `[:prismatic, :deduction, :abduce]`, `[:prismatic, :deduction, :conclusion_derived]`.
 
 ## Related Resources
 

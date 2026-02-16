@@ -115,6 +115,70 @@ npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --wa
 npx tailwindcss -i static/css/tailwind-input.css -o static/css/tailwind.css --minify
 ```
 
+## Design System and Token Architecture
+
+The platform's visual language is encoded entirely in the Tailwind configuration file, establishing a single source of truth for colors, typography, spacing, and animation. This token-based approach means that changing the platform's primary color or adjusting spacing scales requires modifying a single configuration file rather than searching through hundreds of templates.
+
+| Token Category | Platform Defaults | Purpose |
+|---------------|------------------|---------|
+| **Colors** | `prismatic-50` through `prismatic-900` | Brand colors extending the default palette |
+| **Typography** | Inter (sans), JetBrains Mono (mono) | Professional typography for dashboards and code |
+| **Spacing** | Default Tailwind scale | Consistent spacing across all components |
+| **Border radius** | Default + `rounded-2xl` for cards | Rounded, modern card design language |
+| **Shadows** | Default + custom elevation scale | Depth hierarchy for overlapping elements |
+| **Animations** | `pulse-slow` (3s) for status indicators | Subtle motion for active state indicators |
+
+## Dark Mode Implementation
+
+The platform forces dark mode globally via the `class="dark"` attribute on the HTML root element. This design decision simplifies the styling approach: there is no light mode, no toggle, and no conditional `dark:` prefixed variants on the main application pages. All styling uses direct dark-theme classes.
+
+```html
+<!-- base.html - Dark mode is always forced -->
+<html lang="en" class="dark">
+  <body class="bg-gray-950 text-gray-100 antialiased">
+    <!-- All content renders in dark mode -->
+  </body>
+</html>
+```
+
+This forced dark mode approach has practical benefits: security operations teams typically prefer dark interfaces for extended monitoring sessions, the dark aesthetic aligns with the platform's security-focused branding, and eliminating the light/dark toggle reduces the number of visual states that need testing by half.
+
+## Component Extraction Patterns
+
+While Tailwind encourages utility-first styling, the platform extracts frequently repeated class combinations into Phoenix function components to maintain DRY templates. This is the recommended approach over Tailwind's `@apply` directive, which breaks the utility-first model and creates hidden dependencies.
+
+```elixir
+defmodule PrismaticWeb.Components.Card do
+  use Phoenix.Component
+
+  attr :class, :string, default: ""
+  slot :inner_block, required: true
+
+  def card(assigns) do
+    ~H"""
+    <div class={"bg-gray-900 rounded-2xl border border-gray-700 p-6
+                 hover:shadow-xl hover:border-gray-600 transition-all duration-300 #{@class}"}>
+      <%= render_slot(@inner_block) %>
+    </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  attr :subtitle, :string, default: nil
+  slot :inner_block, required: true
+
+  def card_header(assigns) do
+    ~H"""
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-white"><%= @title %></h3>
+      <span :if={@subtitle} class="text-xs text-gray-400"><%= @subtitle %></span>
+    </div>
+    <%= render_slot(@inner_block) %>
+    """
+  end
+end
+```
+
 ## Performance Characteristics
 
 Tailwind's JIT compiler ensures that production CSS bundles contain only the classes actually used in the application.
@@ -182,6 +246,12 @@ The input CSS file imports Tailwind's base layers:
 }
 ```
 
+## Maintenance and Long-Term Benefits
+
+The platform's exclusive commitment to TailwindCSS provides significant long-term maintenance advantages. Because all styling is expressed through utility classes directly in templates, there is no separate stylesheet codebase to maintain, no CSS specificity conflicts to debug, and no orphaned styles accumulating as components are removed. New developers can understand a component's visual design by reading its template alone, without cross-referencing external stylesheets.
+
+This colocation of structure and style reduces the cognitive overhead of maintaining 90 applications with consistent visual presentation, and it ensures that the design system remains enforceable through automated template validation rather than relying on manual code review of CSS files. The JIT compiler's tree-shaking guarantees that unused experimental classes never reach production, giving developers freedom to iterate on designs without worrying about bundle size regression.
+
 ## Best Practices
 
 - **Never write custom CSS** -- the platform enforces Tailwind-only styling; if a utility does not exist, use arbitrary values (`w-[137px]`) or extend the config
@@ -206,8 +276,6 @@ The input CSS file imports Tailwind's base layers:
 | Platform policy | Mandatory | Forbidden | Forbidden | Forbidden | Forbidden |
 
 TailwindCSS was chosen because it provides excellent server-rendered compatibility (no JavaScript runtime required for styling), produces small production bundles through JIT compilation, and enables consistent design through configurable design tokens.
-
-The platform's exclusive commitment to TailwindCSS also provides significant long-term maintenance advantages. Because all styling is expressed through utility classes directly in templates, there is no separate stylesheet codebase to maintain, no CSS specificity conflicts to debug, and no orphaned styles accumulating as components are removed. New developers can understand a component's visual design by reading its template alone, without cross-referencing external stylesheets. This colocation of structure and style reduces the cognitive overhead of maintaining 90 applications with consistent visual presentation, and it ensures that the design system remains enforceable through automated template validation rather than relying on manual code review of CSS files. The JIT compiler's tree-shaking guarantees that unused experimental classes never reach production, giving developers freedom to iterate on designs without worrying about bundle size regression.
 
 ## Related Technologies
 

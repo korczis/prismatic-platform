@@ -375,8 +375,7 @@ defmodule PrismaticWeb.Labs.NewLive do
                   "relative border-2 rounded-xl p-5 cursor-pointer transition-all duration-200 hover:shadow-md",
                   if(Map.get(@form_data, "model") == model.id,
                     do: "border-blue-500 bg-blue-50 bg-blue-500/10/20 ring-2 ring-blue-500/20",
-                    else:
-                      "border-white/5 hover:border-white/10 bg-white/[0.03]"
+                    else: "border-white/5 hover:border-white/10 bg-white/[0.03]"
                   )
                 ]}
                 phx-click="update_form"

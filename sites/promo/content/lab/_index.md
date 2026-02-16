@@ -36,6 +36,8 @@ date_updated = "2026-02-12"
 # Cross-references
 related_sections = ["academy", "api", "agents", "architecture"]
 glossary_terms = ["AIAD", "NABLA", "Trinity Gate", "OTP", "ETS", "GenServer"]
+keywords = ["experimental sandbox environment", "agent workflow prototyping", "hypothesis validation framework", "research development lab", "experiment lifecycle management", "pattern graduation pipeline", "controlled testing sandbox", "innovation research platform"]
+tags = ["lab", "research", "experimentation", "prototyping", "sandbox"]
 see_also = ["architecture", "capabilities", "technologies"]
 
 # Lab-specific metadata

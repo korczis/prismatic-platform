@@ -19,8 +19,7 @@ defmodule PrismaticWeb.PageLoadBenchmark do
   """)
 
   defp build_conn do
-    Phoenix.ConnTest.build_conn()
-    |> Plug.Conn.put_private(:phoenix_endpoint, PrismaticWeb.Endpoint)
+    Plug.Conn.put_private(Phoenix.ConnTest.build_conn(), :phoenix_endpoint, PrismaticWeb.Endpoint)
   end
 
   routes = [
@@ -68,7 +67,7 @@ defmodule PrismaticWeb.PageLoadBenchmark do
   ]
 
   benchmarks =
-    Enum.into(routes, %{}, fn {path, label} ->
+    Map.new(routes, fn {path, label} ->
       {"#{label} (#{path})",
        fn ->
          Phoenix.ConnTest.dispatch(build_conn(), PrismaticWeb.Endpoint, :get, path)

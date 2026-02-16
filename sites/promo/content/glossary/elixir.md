@@ -5,6 +5,8 @@ weight = 20
 description = "Functional programming language built on the BEAM virtual machine, designed for scalable and fault-tolerant applications"
 category = "technology"
 related_terms = ["beam", "otp", "phoenix", "mix", "hex", "genserver", "supervision-tree", "ets", "protocol", "behaviour"]
+keywords = ["Elixir programming language", "functional programming BEAM", "fault-tolerant Elixir apps", "Elixir concurrency model", "Jose Valim Elixir", "Elixir pattern matching", "BEAM lightweight processes", "Elixir OTP development"]
+tags = ["elixir", "functional-programming", "beam", "otp"]
 +++
 
 ## Definition

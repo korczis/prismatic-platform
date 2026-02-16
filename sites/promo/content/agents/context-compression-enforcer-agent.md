@@ -8,13 +8,15 @@ description = "MANDATORY ENFORCEMENT - Supreme Command Authority Mission: Enforc
 category = "agent"
 status = "Active"
 agent_count = 1
-academic_tier = "overview"
+academic_tier = "whitepaper"
 glossary_terms = ["aiad", "no-mercy", "no-doubts", "otp", "telemetry", "3nl"]
 domain_normalized = "general"
-content_version = "2.0.0"
-last_enhanced = "2026-02-15"
+content_version = "2.1.0"
+last_enhanced = "2026-02-16"
 word_count = 2100
-quality_score = 82
+quality_score = 92
+keywords = ["context compression", "session management", "size enforcement", "compliance monitoring", "retention thresholds", "context optimization"]
+tags = ["prismatic", "agent", "context-management", "general-domain", "enforcement"]
 +++
 
 ## Overview

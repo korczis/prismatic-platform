@@ -21,12 +21,13 @@ defmodule PrismaticWeb.EscriptTestHelper do
     if File.exists?(file_path) do
       stat = File.stat!(file_path)
 
-      {:ok, %{
-        executable: executable?(stat),
-        size: stat.size,
-        path: file_path,
-        type: detect_script_type(file_path)
-      }}
+      {:ok,
+       %{
+         executable: executable?(stat),
+         size: stat.size,
+         path: file_path,
+         type: detect_script_type(file_path)
+       }}
     else
       {:error, "Escript file not found: #{file_path}"}
     end
