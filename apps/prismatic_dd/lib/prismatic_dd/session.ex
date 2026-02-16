@@ -57,6 +57,8 @@ defmodule PrismaticDd.Session do
           sources: [module()],
           entity_id: String.t() | nil,
           case_id: String.t() | nil,
+          create_case: boolean(),
+          case_name: String.t() | nil,
           findings: [map()],
           source_progress: %{module() => :pending | :running | :done | {:error, term()}},
           started_at: DateTime.t() | nil,
@@ -75,6 +77,8 @@ defmodule PrismaticDd.Session do
   - `:target` (required) - Resolved target from TargetResolver
   - `:sources` - List of source modules (auto-detected if omitted)
   - `:case_id` - Existing case to attach findings to
+  - `:create_case` - Automatically create a case after investigation (default: false)
+  - `:case_name` - Name for auto-created case (optional, auto-generated if nil)
   - `:name` - GenServer name (defaults to via-tuple with session ID)
   """
   @spec start_link(keyword()) :: GenServer.on_start()
@@ -156,6 +160,8 @@ defmodule PrismaticDd.Session do
       sources: sources,
       entity_id: Keyword.get(opts, :entity_id),
       case_id: Keyword.get(opts, :case_id),
+      create_case: Keyword.get(opts, :create_case, false),
+      case_name: Keyword.get(opts, :case_name),
       findings: [],
       source_progress: source_progress,
       started_at: nil,
@@ -313,6 +319,107 @@ defmodule PrismaticDd.Session do
     end
   end
 
+  @spec create_case_for_session(session_state()) :: session_state()
+  defp create_case_for_session(state) do
+    case_name =
+      state.case_name ||
+        "Investigation: #{state.target.display_name}"
+
+    description = """
+    Automated investigation for #{state.target.display_name} (#{state.target.type}).
+
+    ## Investigation Summary
+    - **Target**: #{state.target.query}
+    - **Type**: #{state.target.type}
+    - **Sources**: #{length(state.sources)}
+    - **Findings**: #{length(state.findings)}
+    - **Session ID**: #{state.id}
+
+    ## Risk Assessment
+    #{risk_summary_text(state.findings)}
+
+    ## Identifiers
+    #{identifiers_text(state.target.identifiers)}
+    """
+
+    risk_level = calculate_risk_level(state.findings)
+
+    attrs = %{
+      description: description,
+      status: :active,
+      risk_level: risk_level,
+      entity_ids: [state.entity_id],
+      tags: ["auto-created", "investigation", to_string(state.target.type)],
+      metadata: %{
+        "session_id" => state.id,
+        "target_query" => state.target.query,
+        "target_type" => to_string(state.target.type),
+        "findings_count" => length(state.findings)
+      }
+    }
+
+    case PrismaticDd.create_case(case_name, attrs) do
+      {:ok, case_data} ->
+        Logger.info("[DD.Session] Created case #{case_data.id} for session #{state.id}")
+        broadcast(state.id, {:case_created, case_data.id})
+        %{state | case_id: case_data.id}
+
+      {:error, reason} ->
+        Logger.error("[DD.Session] Failed to create case: #{inspect(reason)}")
+        state
+    end
+  end
+
+  @spec calculate_risk_level([map()]) :: PrismaticDd.Case.risk_level()
+  defp calculate_risk_level([]), do: :low
+
+  defp calculate_risk_level(findings) do
+    risk_counts =
+      findings
+      |> Enum.group_by(& &1.risk_level)
+      |> Enum.map(fn {level, items} -> {level, length(items)} end)
+      |> Enum.into(%{})
+
+    cond do
+      Map.get(risk_counts, :critical, 0) > 0 -> :critical
+      Map.get(risk_counts, :high, 0) > 2 -> :high
+      Map.get(risk_counts, :high, 0) > 0 -> :medium
+      Map.get(risk_counts, :medium, 0) > 3 -> :medium
+      true -> :low
+    end
+  end
+
+  @spec risk_summary_text([map()]) :: String.t()
+  defp risk_summary_text([]), do: "No findings."
+
+  defp risk_summary_text(findings) do
+    risk_counts =
+      findings
+      |> Enum.group_by(& &1.risk_level)
+      |> Enum.map(fn {level, items} -> {level, length(items)} end)
+      |> Enum.into(%{})
+
+    [
+      if(critical = Map.get(risk_counts, :critical), do: "- **Critical**: #{critical}\n", else: ""),
+      if(high = Map.get(risk_counts, :high), do: "- **High**: #{high}\n", else: ""),
+      if(medium = Map.get(risk_counts, :medium), do: "- **Medium**: #{medium}\n", else: ""),
+      if(low = Map.get(risk_counts, :low), do: "- **Low**: #{low}\n", else: "")
+    ]
+    |> Enum.join()
+    |> String.trim()
+  end
+
+  @spec identifiers_text(map()) :: String.t()
+  defp identifiers_text(identifiers) when map_size(identifiers) == 0 do
+    "No identifiers extracted."
+  end
+
+  defp identifiers_text(identifiers) do
+    identifiers
+    |> Enum.map(fn {key, value} -> "- **#{key}**: #{value}" end)
+    |> Enum.join("\n")
+  end
+
   @spec maybe_complete(session_state()) :: session_state()
   defp maybe_complete(state) do
     all_done =
@@ -330,6 +437,17 @@ defmodule PrismaticDd.Session do
       status = if any_success, do: :completed, else: :failed
 
       summary = build_summary(state)
+
+      # Create case if requested
+      state =
+        if state.create_case and state.entity_id and status == :completed do
+          create_case_for_session(state)
+        else
+          state
+        end
+
+      # Add created_case_id to summary
+      summary = Map.put(summary, :created_case_id, state.case_id)
 
       broadcast(state.id, {:session_completed, summary})
 
