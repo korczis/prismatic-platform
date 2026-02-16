@@ -302,7 +302,9 @@ defmodule AppAiDriftWeb.DriftControllerTest do
   end
 
   describe "POST /api/v1/drift/detect - multiple comparison correction" do
-    test "prevents false positives with Holm-Bonferroni correction (BALANCED profile)", %{conn: conn} do
+    test "prevents false positives with Holm-Bonferroni correction (BALANCED profile)", %{
+      conn: conn
+    } do
       # CRITICAL REGRESSION TEST: This test proves the fix works
       # NO_DRIFT case where individual p-values might show weak significance
       # but overall drift should NOT be detected due to multiple comparison correction
@@ -316,7 +318,8 @@ defmodule AppAiDriftWeb.DriftControllerTest do
         "current_values" => current_values,
         "significance_level" => 0.05,
         "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
-        "profile" => "balanced"  # Use BALANCED profile with Holm-Bonferroni
+        # Use BALANCED profile with Holm-Bonferroni
+        "profile" => "balanced"
       }
 
       response =
@@ -328,7 +331,7 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       # KEY ASSERTION: Should NOT detect drift for NO_DRIFT case with FWER control
       # (Old broken system would have ~21% chance of false positive)
       assert response["detected"] == false,
-        "Holm-Bonferroni correction should prevent false positive for NO_DRIFT case"
+             "Holm-Bonferroni correction should prevent false positive for NO_DRIFT case"
 
       # Verify multiple comparison metadata is present
       assert Map.has_key?(response["details"], "multiple_comparison")
@@ -341,17 +344,23 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       # Verify individual metrics have both raw and adjusted p-values
       metrics = response["details"]["metrics"]
       assert Map.has_key?(metrics, "ks_test")
-      assert Map.has_key?(metrics["ks_test"], "p_value")            # Raw p-value
-      assert Map.has_key?(metrics["ks_test"], "p_value_adjusted")   # Same as raw for Holm
-      assert Map.has_key?(metrics["ks_test"], "threshold")          # Holm threshold
-      assert Map.has_key?(metrics["ks_test"], "drift")              # Adjusted significance
-      assert Map.has_key?(metrics["ks_test"], "drift_raw")          # Raw significance
+      # Raw p-value
+      assert Map.has_key?(metrics["ks_test"], "p_value")
+      # Same as raw for Holm
+      assert Map.has_key?(metrics["ks_test"], "p_value_adjusted")
+      # Holm threshold
+      assert Map.has_key?(metrics["ks_test"], "threshold")
+      # Adjusted significance
+      assert Map.has_key?(metrics["ks_test"], "drift")
+      # Raw significance
+      assert Map.has_key?(metrics["ks_test"], "drift_raw")
     end
 
     test "maintains power for true drift detection (strong signal)", %{conn: conn} do
       # Strong drift signal should still be detected even with correction
       baseline_values = Enum.map(1..50, fn _ -> 50 + :rand.normal(0, 5) end)
-      current_values = Enum.map(1..50, fn _ -> 80 + :rand.normal(0, 5) end)  # Clear shift
+      # Clear shift
+      current_values = Enum.map(1..50, fn _ -> 80 + :rand.normal(0, 5) end)
 
       params = %{
         "baseline_values" => baseline_values,
@@ -369,7 +378,7 @@ defmodule AppAiDriftWeb.DriftControllerTest do
 
       # Should detect drift for strong signal
       assert response["detected"] == true,
-        "Strong drift signal should be detected even with multiple comparison correction"
+             "Strong drift signal should be detected even with multiple comparison correction"
 
       # Verify correction was applied
       mc = response["details"]["multiple_comparison"]
@@ -384,9 +393,11 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       params = %{
         "baseline_values" => baseline_values,
         "current_values" => current_values,
-        "significance_level" => 0.05,  # This is ignored for profile-based correction
+        # This is ignored for profile-based correction
+        "significance_level" => 0.05,
         "algorithms" => ["ks_test", "anderson_darling", "cramer_von_mises"],
-        "profile" => "strict"  # Uses α=0.01 instead of 0.05
+        # Uses α=0.01 instead of 0.05
+        "profile" => "strict"
       }
 
       response =
@@ -399,7 +410,8 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       mc = response["details"]["multiple_comparison"]
       assert mc["profile"] == "strict"
       assert mc["method"] == "holm_bonferroni"
-      assert mc["alpha"] == 0.01  # Stricter threshold
+      # Stricter threshold
+      assert mc["alpha"] == 0.01
 
       # With stricter alpha, less likely to detect drift
       # (exact result depends on random data, but profile should be correct)
@@ -414,7 +426,8 @@ defmodule AppAiDriftWeb.DriftControllerTest do
         "current_values" => current_values,
         "significance_level" => 0.05,
         "algorithms" => ["ks_test", "anderson_darling"],
-        "profile" => "lenient"  # Uses Bonferroni with α=0.1
+        # Uses Bonferroni with α=0.1
+        "profile" => "lenient"
       }
 
       response =
@@ -426,16 +439,20 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       # Verify lenient profile parameters
       mc = response["details"]["multiple_comparison"]
       assert mc["profile"] == "lenient"
-      assert mc["method"] == "bonferroni"  # Different method
-      assert mc["alpha"] == 0.1           # Higher threshold
+      # Different method
+      assert mc["method"] == "bonferroni"
+      # Higher threshold
+      assert mc["alpha"] == 0.1
 
       # Bonferroni uses adjusted p-values: p_adj = min(1.0, p_raw * m)
       metrics = response["details"]["metrics"]
       ks_result = metrics["ks_test"]
 
       # For Bonferroni, adjusted p-value should be raw p-value * number of tests
-      if ks_result["p_value"] < 0.5 do  # Avoid overflow check
-        expected_adj = min(1.0, ks_result["p_value"] * 2)  # 2 algorithms
+      # Avoid overflow check
+      if ks_result["p_value"] < 0.5 do
+        # 2 algorithms
+        expected_adj = min(1.0, ks_result["p_value"] * 2)
         assert abs(ks_result["p_value_adjusted"] - expected_adj) < 0.001
       end
     end
@@ -449,7 +466,8 @@ defmodule AppAiDriftWeb.DriftControllerTest do
         "current_values" => current_values,
         "significance_level" => 0.05,
         "algorithms" => ["ks_test"],
-        "profile" => "unknown_profile"  # Should default to balanced
+        # Should default to balanced
+        "profile" => "unknown_profile"
       }
 
       response =
@@ -494,7 +512,9 @@ defmodule AppAiDriftWeb.DriftControllerTest do
       # Should be byte-identical (deterministic)
       assert response1["detected"] == response2["detected"]
       assert response1["confidence"] == response2["confidence"]
-      assert response1["details"]["multiple_comparison"] == response2["details"]["multiple_comparison"]
+
+      assert response1["details"]["multiple_comparison"] ==
+               response2["details"]["multiple_comparison"]
 
       # P-values should be identical
       metrics1 = response1["details"]["metrics"]

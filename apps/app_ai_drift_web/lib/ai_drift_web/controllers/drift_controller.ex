@@ -219,7 +219,8 @@ defmodule AppAiDriftWeb.DriftController do
   defp parse_profile("balanced"), do: :balanced
   defp parse_profile("strict"), do: :strict
   defp parse_profile("lenient"), do: :lenient
-  defp parse_profile(_), do: :balanced  # Unknown profiles default to balanced
+  # Unknown profiles default to balanced
+  defp parse_profile(_), do: :balanced
 
   defp perform_stateless_detection(params) do
     # Create config for detection
@@ -326,7 +327,6 @@ defmodule AppAiDriftWeb.DriftController do
     %{score: 0.0, drift: false, p_value: 1.0, confidence: 0.0}
   end
 
-
   defp aggregate_detection_results(detection_results, config) do
     # Extract algorithm results
     algorithms_used = Enum.map(detection_results, fn {alg, _} -> alg end)
@@ -348,15 +348,19 @@ defmodule AppAiDriftWeb.DriftController do
         algorithm = adj_result.algorithm
 
         # Find original raw result
-        {^algorithm, raw_result} = Enum.find(detection_results, fn {alg, _} -> alg == algorithm end)
+        {^algorithm, raw_result} =
+          Enum.find(detection_results, fn {alg, _} -> alg == algorithm end)
 
         # Merge raw result with adjusted information
-        enhanced_result = Map.merge(raw_result, %{
-          p_value_adjusted: adj_result.p_value_adjusted,
-          threshold: adj_result.threshold,
-          drift: adj_result.significant,  # Use adjusted significance
-          drift_raw: Map.get(raw_result, :drift, false)  # Preserve raw drift flag
-        })
+        enhanced_result =
+          Map.merge(raw_result, %{
+            p_value_adjusted: adj_result.p_value_adjusted,
+            threshold: adj_result.threshold,
+            # Use adjusted significance
+            drift: adj_result.significant,
+            # Preserve raw drift flag
+            drift_raw: Map.get(raw_result, :drift, false)
+          })
 
         Map.put(acc, algorithm, enhanced_result)
       end)
@@ -385,11 +389,15 @@ defmodule AppAiDriftWeb.DriftController do
           |> Enum.filter(fn adj_result -> adj_result.significant end)
 
         case significant_algorithms do
-          [] -> :none
+          [] ->
+            :none
+
           _ ->
             significant_algorithms
             |> Enum.max_by(fn adj_result ->
-              {_, raw_result} = Enum.find(detection_results, fn {alg, _} -> alg == adj_result.algorithm end)
+              {_, raw_result} =
+                Enum.find(detection_results, fn {alg, _} -> alg == adj_result.algorithm end)
+
               Map.get(raw_result, :confidence, 0.0)
             end)
             |> Map.get(:algorithm)

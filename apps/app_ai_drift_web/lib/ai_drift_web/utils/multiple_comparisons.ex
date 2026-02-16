@@ -76,7 +76,8 @@ defmodule AppAiDriftWeb.Utils.MultipleComparisons do
           %{
             algorithm: algorithm,
             p_value: p_value,
-            p_value_adjusted: p_value,  # In Holm, adjusted p-value equals raw p-value
+            # In Holm, adjusted p-value equals raw p-value
+            p_value_adjusted: p_value,
             threshold: threshold,
             significant: significant
           }
@@ -158,7 +159,8 @@ defmodule AppAiDriftWeb.Utils.MultipleComparisons do
             algorithm: algorithm,
             p_value: p_value,
             p_value_adjusted: p_value_adjusted,
-            threshold: alpha,  # Common threshold for all tests
+            # Common threshold for all tests
+            threshold: alpha,
             significant: significant
           }
         end)
