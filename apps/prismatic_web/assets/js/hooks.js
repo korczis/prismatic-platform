@@ -4541,6 +4541,10 @@ Hooks.D3Heatmap = D3Heatmap;
 // DD Entity Graph - Interactive Cytoscape.js visualization
 Hooks.DDEntityGraph = DDEntityGraph;
 
+// DD Markdown Content - Mermaid diagrams + syntax highlighting
+import { DDMarkdownContent } from './hooks/dd-markdown.js';
+Hooks.DDMarkdownContent = DDMarkdownContent;
+
 // Git Commit Browser hooks
 Hooks.CommitMarkdownRenderer = CommitMarkdownRenderer;
 Hooks.CopyToClipboardHook = CopyToClipboardHook;
