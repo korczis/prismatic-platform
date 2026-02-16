@@ -2,6 +2,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   @moduledoc false
   use PrismaticWeb, :live_view
 
+  alias PrismaticWeb.Contexts.Investigations
   alias PrismaticWeb.Contexts.Osint
 
   # ARCHER SUPREME SECURITY: Import analysis type validator for secure OSINT operations
@@ -28,15 +29,33 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
   end
 
   defp apply_action(socket, :index, _params) do
+    recent_investigations = Investigations.list_investigations(limit: 10)
+
     socket
     |> assign(:page_title, "Intelligence Analysis")
     |> assign(:analysis_type, nil)
+    |> assign(:recent_investigations, recent_investigations)
   end
 
   defp apply_action(socket, :type, %{"type" => type}) do
     socket
     |> assign(:page_title, "#{String.capitalize(type)} Analysis")
     |> assign(:analysis_type, type)
+  end
+
+  defp apply_action(socket, :results, %{"id" => investigation_id}) do
+    case Investigations.get_investigation_by_investigation_id(investigation_id) do
+      nil ->
+        socket
+        |> assign(:page_title, "Investigation Not Found")
+        |> assign(:investigation_result, nil)
+        |> put_flash(:error, "Investigation not found")
+
+      investigation ->
+        socket
+        |> assign(:page_title, "#{String.capitalize(investigation.type || "OSINT")} Analysis Results")
+        |> assign(:investigation_result, investigation)
+    end
   end
 
   defp apply_action(socket, action, _params) when action in [:email, :domain, :ip, :text, :phone, :social, :bulk] do
@@ -101,7 +120,18 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     analysis_id =
       "#{analysis_type}_analysis_#{System.unique_integer([:positive])}_#{System.system_time(:second)}"
 
-    # Create enterprise report in Osint context
+    # Create persistent investigation in PostgreSQL
+    {:ok, investigation} =
+      Investigations.create_investigation(%{
+        "target" => target,
+        "type" => analysis_type,
+        "analysis_id" => analysis_id,
+        "status" => "running",
+        "progress" => 0,
+        "created_by" => "osint_analyze"
+      })
+
+    # Also create ETS report for real-time progress tracking
     {:ok, report} =
       Osint.create_report(%{
         id: analysis_id,
@@ -126,6 +156,7 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
       |> assign(:analysis_id, analysis_id)
       |> assign(:target, target)
       |> assign(:report, report)
+      |> assign(:investigation, investigation)
       |> assign(:analysis_results, %{
         infrastructure: %{},
         security: %{},
@@ -333,13 +364,17 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           |> finalize_domain_analysis_results()
           |> put_flash(:info, "🎉 Domain intelligence analysis completed successfully!")
 
-        # Update persistent report
-        Osint.complete_investigation(
-          analysis_id,
-          socket.assigns.analysis_results
-        )
+        # Complete investigation in PostgreSQL
+        if investigation = socket.assigns[:investigation] do
+          results_map = Map.new(socket.assigns.analysis_results, fn {k, v} -> {to_string(k), v} end)
+          Investigations.complete_investigation(investigation, results_map)
+        end
 
-        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+        # Also update ETS for backward compatibility
+        Osint.complete_investigation(analysis_id, socket.assigns.analysis_results)
+
+        investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
+        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -399,7 +434,13 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           |> finalize_analysis_results()
           |> put_flash(:info, "🎉 OSINT Operation completed successfully!")
 
-        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+        # Complete investigation in PostgreSQL
+        if investigation = socket.assigns[:investigation] do
+          Investigations.complete_investigation(investigation, %{}, "osint_analyze")
+        end
+
+        investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
+        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -428,7 +469,13 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           |> assign(:analysis_running, false)
           |> put_flash(:info, "Analysis completed successfully")
 
-        {:noreply, push_navigate(socket, to: ~p"/osint/reports/#{analysis_id}")}
+        # Complete investigation in PostgreSQL
+        if investigation = socket.assigns[:investigation] do
+          Investigations.complete_investigation(investigation, %{}, "osint_analyze")
+        end
+
+        investigation_id = socket.assigns[:investigation] && socket.assigns.investigation.investigation_id
+        {:noreply, push_navigate(socket, to: ~p"/osint/analyze/results/#{investigation_id}")}
       end
     else
       {:noreply, socket}
@@ -453,6 +500,114 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     else
       {:noreply, socket}
     end
+  end
+
+  @impl true
+  def render(%{live_action: :results} = assigns) do
+    ~H"""
+    <div class="min-h-screen bg-gray-950">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumbs -->
+        <nav class="flex mb-6" aria-label="Breadcrumb">
+          <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li><.link navigate={~p"/osint/analyze"} class="text-gray-400 hover:text-white">OSINT Analysis</.link></li>
+            <li class="flex items-center"><span class="mx-2 text-gray-500">/</span><span class="text-gray-300">Results</span></li>
+          </ol>
+        </nav>
+
+        <%= if @investigation_result do %>
+          <div class="space-y-6">
+            <!-- Header -->
+            <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h1 class="text-2xl font-bold text-white">
+                  Investigation Results
+                </h1>
+                <span class={"px-3 py-1 rounded-full text-sm font-medium #{status_color(@investigation_result.status)}"}>
+                  <%= String.capitalize(@investigation_result.status || "unknown") %>
+                </span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div>
+                  <span class="text-gray-400">Target:</span>
+                  <span class="text-white ml-2 font-medium"><%= @investigation_result.target %></span>
+                </div>
+                <div>
+                  <span class="text-gray-400">Type:</span>
+                  <span class="text-white ml-2"><%= String.capitalize(@investigation_result.type || "unknown") %></span>
+                </div>
+                <div>
+                  <span class="text-gray-400">Created:</span>
+                  <span class="text-white ml-2"><%= format_datetime(@investigation_result.inserted_at) %></span>
+                </div>
+              </div>
+              <%= if @investigation_result.completed_at do %>
+                <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <span class="text-gray-400">Completed:</span>
+                    <span class="text-white ml-2"><%= format_datetime(@investigation_result.completed_at) %></span>
+                  </div>
+                  <div>
+                    <span class="text-gray-400">Duration:</span>
+                    <span class="text-white ml-2"><%= format_duration(@investigation_result.duration_seconds) %></span>
+                  </div>
+                  <div>
+                    <span class="text-gray-400">Progress:</span>
+                    <span class="text-green-400 ml-2"><%= @investigation_result.progress %>%</span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <!-- Results Data -->
+            <%= if @investigation_result.results do %>
+              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">Analysis Results</h2>
+                <pre class="bg-gray-950 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><%= Jason.encode!(@investigation_result.results, pretty: true) %></pre>
+              </div>
+            <% end %>
+
+            <!-- Findings -->
+            <%= if @investigation_result.findings && @investigation_result.findings != [] do %>
+              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">Findings</h2>
+                <div class="space-y-3">
+                  <%= for finding <- List.wrap(@investigation_result.findings) do %>
+                    <div class="bg-gray-950 rounded-lg p-4 border border-gray-800">
+                      <p class="text-gray-300 text-sm"><%= inspect(finding) %></p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <!-- Summary -->
+            <%= if @investigation_result.summary do %>
+              <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">Summary</h2>
+                <p class="text-gray-300"><%= @investigation_result.summary %></p>
+              </div>
+            <% end %>
+
+            <!-- Actions -->
+            <div class="flex gap-4">
+              <.link navigate={~p"/osint/analyze"} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+                New Analysis
+              </.link>
+            </div>
+          </div>
+        <% else %>
+          <div class="bg-gray-900 rounded-xl border border-gray-800 p-12 text-center">
+            <h2 class="text-xl font-semibold text-white mb-2">Investigation Not Found</h2>
+            <p class="text-gray-400 mb-6">The requested investigation could not be found or may have been deleted.</p>
+            <.link navigate={~p"/osint/analyze"} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+              Start New Analysis
+            </.link>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    """
   end
 
   @impl true
@@ -628,15 +783,49 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <h2 class="text-xl font-semibold text-white mb-6">
             Recent Analysis Activity
           </h2>
-          <div class="bg-white/[0.03] rounded-lg shadow">
-            <div class="p-6">
-              <div class="text-center text-gray-400 py-8">
-                <.icon name="chart-bar" class="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>No recent activity</p>
-                <p class="text-sm mt-1">Start an analysis to see your activity here</p>
+          <%= if @recent_investigations != [] do %>
+            <div class="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
+              <table class="min-w-full divide-y divide-gray-800">
+                <thead class="bg-gray-900/50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Target</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Type</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                  <%= for inv <- @recent_investigations do %>
+                    <tr class="hover:bg-gray-800/50 transition-colors">
+                      <td class="px-6 py-4 text-sm text-white font-medium truncate max-w-xs"><%= inv.target %></td>
+                      <td class="px-6 py-4 text-sm text-gray-300"><%= String.capitalize(inv.type || "unknown") %></td>
+                      <td class="px-6 py-4">
+                        <span class={"px-2 py-1 rounded-full text-xs font-medium #{status_color(inv.status)}"}>
+                          <%= String.capitalize(inv.status || "unknown") %>
+                        </span>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-400"><%= format_datetime(inv.inserted_at) %></td>
+                      <td class="px-6 py-4">
+                        <.link navigate={~p"/osint/analyze/results/#{inv.investigation_id}"} class="text-blue-400 hover:text-blue-300 text-sm">
+                          View
+                        </.link>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="bg-gray-900 rounded-xl border border-gray-800">
+              <div class="p-6">
+                <div class="text-center text-gray-400 py-8">
+                  <p>No recent activity</p>
+                  <p class="text-sm mt-1">Start an analysis to see your activity here</p>
+                </div>
               </div>
             </div>
-          </div>
+          <% end %>
         </div>
       </div>
     </div>
@@ -3148,4 +3337,37 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
     </div>
     """
   end
+
+  # Results page helpers
+
+  defp status_color("completed"), do: "bg-green-900 text-green-300"
+  defp status_color("running"), do: "bg-blue-900 text-blue-300"
+  defp status_color("failed"), do: "bg-red-900 text-red-300"
+  defp status_color("queued"), do: "bg-yellow-900 text-yellow-300"
+  defp status_color(_), do: "bg-gray-800 text-gray-300"
+
+  defp format_datetime(nil), do: "N/A"
+
+  defp format_datetime(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S UTC")
+  end
+
+  defp format_datetime(%NaiveDateTime{} = dt) do
+    Calendar.strftime(dt, "%Y-%m-%d %H:%M:%S")
+  end
+
+  defp format_datetime(_), do: "N/A"
+
+  defp format_duration(nil), do: "N/A"
+  defp format_duration(0), do: "< 1s"
+
+  defp format_duration(seconds) when is_integer(seconds) do
+    cond do
+      seconds < 60 -> "#{seconds}s"
+      seconds < 3600 -> "#{div(seconds, 60)}m #{rem(seconds, 60)}s"
+      true -> "#{div(seconds, 3600)}h #{div(rem(seconds, 3600), 60)}m"
+    end
+  end
+
+  defp format_duration(_), do: "N/A"
 end

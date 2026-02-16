@@ -990,6 +990,7 @@ defmodule PrismaticWeb.Router do
     live "/osint/analyze/phone", OsintAnalyzeLive, :phone
     live "/osint/analyze/social", OsintAnalyzeLive, :social
     live "/osint/analyze/bulk", OsintAnalyzeLive, :bulk
+    live "/osint/analyze/results/:id", OsintAnalyzeLive, :results
     live "/osint/analyze/:type", OsintAnalyzeLive, :type
     # Removed duplicate OSINT reports routes (using enhanced version above)
     live "/osint/breach", OsintLive, :breach
