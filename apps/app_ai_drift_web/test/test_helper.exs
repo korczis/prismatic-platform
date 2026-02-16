@@ -1,3 +1,5 @@
+System.put_env("AI_DRIFT_REQUIRE_AUTH", "false")
+
 ExUnit.start()
 
 # Start the application for tests
