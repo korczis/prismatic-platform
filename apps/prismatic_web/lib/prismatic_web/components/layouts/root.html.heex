@@ -15,8 +15,8 @@
       <meta property="og:type" content={@social_meta.type} />
       <meta property="og:site_name" content="Prismatic Platform" />
       <meta property="og:url" content={assigns[:current_url] || "https://prismatic.io"} />
-      <meta name="twitter:card" content={@social_meta.twitter_card} />
-      <meta name="twitter:site" content={@social_meta.twitter_site} />
+      <meta name="twitter:card" content={Map.get(@social_meta, :twitter_card, "summary_large_image")} />
+      <meta name="twitter:site" content={Map.get(@social_meta, :twitter_site, "@PrismaticPlatform")} />
       <meta name="twitter:title" content={@social_meta.title} />
       <meta name="twitter:description" content={@social_meta.description} />
       <meta name="twitter:image" content={@social_meta.image} />

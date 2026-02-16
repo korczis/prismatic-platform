@@ -72,7 +72,9 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           title: page_title,
           description: case_og_description(case_data, entities, active_tab),
           image: "/images/og-image.png",
-          type: "article"
+          type: "article",
+          twitter_card: "summary_large_image",
+          twitter_site: "@PrismaticPlatform"
         }
 
         socket =
@@ -2917,7 +2919,7 @@ defmodule PrismaticWeb.DD.CasesLiveNew do
           id={"dd-markdown-#{@tab}"}
           phx-hook="DDMarkdownContent"
           phx-update="ignore"
-          class="prose prose-invert prose-base max-w-none overflow-auto max-h-[80vh]
+          class="prose prose-invert prose-base max-w-none overflow-auto max-h-[80vh] prose-markdown
                     prose-headings:text-white prose-headings:font-semibold prose-headings:tracking-tight
                     prose-h1:text-2xl prose-h1:border-b prose-h1:border-white/10 prose-h1:pb-3 prose-h1:mb-6
                     prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-4 prose-h2:border-b prose-h2:border-white/5 prose-h2:pb-2
