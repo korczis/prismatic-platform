@@ -150,9 +150,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
     options = Map.get(params, "options", [])
 
     opts =
-      options
-      |> Enum.map(fn {k, v} -> {String.to_existing_atom(k), v} end)
-      |> Keyword.new()
+      Keyword.new(options, fn {k, v} -> {String.to_existing_atom(k), v} end)
 
     case safe_call(fn -> LivingIntelligence.execute(action, opts) end) do
       {:ok, {:ok, result}} ->
@@ -220,9 +218,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
     options = Map.get(params, "options", [])
 
     opts =
-      options
-      |> Enum.map(fn {k, v} -> {String.to_existing_atom(k), v} end)
-      |> Keyword.new()
+      Keyword.new(options, fn {k, v} -> {String.to_existing_atom(k), v} end)
 
     case safe_call(fn -> LivingIntelligence.run_living_cycle(opts) end) do
       {:ok, {:ok, result}} ->
@@ -280,7 +276,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
         |> json(%{
           ok: true,
           continuous_mode: enabled,
-          interval_ms: if(enabled, do: interval, else: nil),
+          interval_ms: if(enabled, do: interval),
           timestamp: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
         })
 
@@ -326,29 +322,25 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
   end
 
   defp safe_call(fun) do
-    try do
-      {:ok, fun.()}
-    rescue
-      e ->
-        Logger.warning("[LivingIntelligenceController] Error: #{inspect(e)}")
-        {:error, e}
-    catch
-      :exit, reason ->
-        Logger.warning("[LivingIntelligenceController] Exit: #{inspect(reason)}")
-        {:error, reason}
-    end
+    {:ok, fun.()}
+  rescue
+    e ->
+      Logger.warning("[LivingIntelligenceController] Error: #{inspect(e)}")
+      {:error, e}
+  catch
+    :exit, reason ->
+      Logger.warning("[LivingIntelligenceController] Exit: #{inspect(reason)}")
+      {:error, reason}
   end
 
   defp normalize_subsystems(subsystems) when is_map(subsystems), do: subsystems
 
   defp normalize_subsystems(subsystems) when is_list(subsystems) do
-    subsystems
-    |> Enum.map(fn
+    Map.new(subsystems, fn
       {name, status} -> {to_string(name), to_string(status)}
       name when is_atom(name) -> {to_string(name), "available"}
       name -> {to_string(name), "unknown"}
     end)
-    |> Map.new()
   end
 
   defp normalize_subsystems(_), do: %{}
@@ -392,9 +384,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
   end
 
   defp safe_serialize(data) when is_map(data) do
-    data
-    |> Enum.map(fn {k, v} -> {safe_serialize_key(k), safe_serialize(v)} end)
-    |> Map.new()
+    Map.new(data, fn {k, v} -> {safe_serialize_key(k), safe_serialize(v)} end)
   end
 
   defp safe_serialize(data) when is_list(data) do
@@ -402,7 +392,7 @@ defmodule PrismaticWeb.API.LivingIntelligenceController do
   end
 
   defp safe_serialize(data) when is_atom(data), do: to_string(data)
-  defp safe_serialize(data) when is_tuple(data), do: Tuple.to_list(data) |> safe_serialize()
+  defp safe_serialize(data) when is_tuple(data), do: data |> Tuple.to_list() |> safe_serialize()
   defp safe_serialize(data) when is_pid(data), do: inspect(data)
   defp safe_serialize(data) when is_reference(data), do: inspect(data)
   defp safe_serialize(data) when is_function(data), do: "function"

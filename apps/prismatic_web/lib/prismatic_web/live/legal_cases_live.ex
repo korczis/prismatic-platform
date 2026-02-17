@@ -81,8 +81,8 @@ defmodule PrismaticWeb.LegalCasesLive do
           </div>
         </div>
       </div>
-
-      <!-- New Case Modal -->
+      
+    <!-- New Case Modal -->
       <%= if @live_action == :new do %>
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div class="bg-gray-900 border border-white/10 rounded-lg shadow-xl w-full max-w-lg p-6">
@@ -91,7 +91,12 @@ defmodule PrismaticWeb.LegalCasesLive do
               <div class="space-y-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-300 mb-1">Title</label>
-                  <input type="text" name="title" required class="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-white" />
+                  <input
+                    type="text"
+                    name="title"
+                    required
+                    class="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-white"
+                  />
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-300 mb-1">Type</label>
@@ -103,7 +108,9 @@ defmodule PrismaticWeb.LegalCasesLive do
                 </div>
                 <div class="flex justify-end space-x-3 mt-6">
                   <.link patch={~p"/legal/cases"} class="px-4 py-2 text-sm text-gray-400 hover:text-white">Cancel</.link>
-                  <button type="submit" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded">create Case</button>
+                  <button type="submit" class="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded">
+                    create Case
+                  </button>
                 </div>
               </div>
             </form>
@@ -236,7 +243,7 @@ defmodule PrismaticWeb.LegalCasesLive do
   def handle_event("save_case", %{"title" => title, "type" => type}, socket) do
     # In a real app, we would save to the database here
     # For now, we'll just simulate a successful creation
-    
+
     # Create a temporary case struct
     new_case = %{
       id: "case-#{System.unique_integer([:positive])}",
@@ -247,7 +254,7 @@ defmodule PrismaticWeb.LegalCasesLive do
       created_date: Date.to_string(Date.utc_today()),
       next_action_date: Date.to_string(Date.add(Date.utc_today(), 7))
     }
-    
+
     {:noreply,
      socket
      |> put_flash(:info, "Case created successfully")

@@ -240,7 +240,19 @@ defmodule PrismaticWeb.Schemas.Investigation do
       "stopped"
     ])
     |> validate_inclusion(:verification_status, ["pending", "verified", "failed"])
-    |> validate_inclusion(:type, ["email", "domain", "ip", "due_diligence", "fraud", "legal", "social", "phone", "text", "general", "bulk"])
+    |> validate_inclusion(:type, [
+      "email",
+      "domain",
+      "ip",
+      "due_diligence",
+      "fraud",
+      "legal",
+      "social",
+      "phone",
+      "text",
+      "general",
+      "bulk"
+    ])
     |> validate_inclusion(:priority, ["low", "normal", "high", "critical"])
     |> validate_number(:progress, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
     |> validate_number(:confidence_score, greater_than_or_equal_to: 0.0, less_than_or_equal_to: 1.0)

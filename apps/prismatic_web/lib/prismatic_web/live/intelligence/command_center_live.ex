@@ -15,9 +15,6 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticDd
-  alias PrismaticOsint
-
   @osint_categories %{
     "czech" => %{name: "Czech Sources", count: 28, icon: "hero-flag", color: "blue"},
     "global" => %{name: "Global Sources", count: 84, icon: "hero-globe-alt", color: "green"},
@@ -98,8 +95,7 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
   @impl true
   def handle_info({:dd_case_updated, case_data}, socket) do
     updated_cases =
-      socket.assigns.dd_cases
-      |> Enum.map(fn case_item ->
+      Enum.map(socket.assigns.dd_cases, fn case_item ->
         if case_item.id == case_data.id, do: case_data, else: case_item
       end)
 
@@ -107,12 +103,12 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
   end
 
   def handle_info({:osint_finding, finding}, socket) do
-    updated_findings = [finding | socket.assigns.recent_findings] |> Enum.take(10)
+    updated_findings = Enum.take([finding | socket.assigns.recent_findings], 10)
     {:noreply, assign(socket, :recent_findings, updated_findings)}
   end
 
   def handle_info({:intelligence_alert, alert}, socket) do
-    updated_alerts = [alert | socket.assigns.intelligence_alerts] |> Enum.take(5)
+    updated_alerts = Enum.take([alert | socket.assigns.intelligence_alerts], 5)
     {:noreply, assign(socket, :intelligence_alerts, updated_alerts)}
   end
 
@@ -133,8 +129,8 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               Unified Due Diligence + OSINT Platform • 122 Intelligence Sources • Real-time Investigations
             </p>
           </div>
-
-          <!-- Hero Metrics -->
+          
+    <!-- Hero Metrics -->
           <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
               <div class="flex items-center">
@@ -184,8 +180,8 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
               </div>
             </div>
           </div>
-
-          <!-- Quick Investigation -->
+          
+    <!-- Quick Investigation -->
           <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
             <h3 class="text-lg font-semibold text-white mb-4">Quick Investigation Launch</h3>
             <form phx-submit="start_investigation" class="flex gap-4">
@@ -200,22 +196,21 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 type="submit"
                 class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all"
               >
-                <.icon name="hero-magnifying-glass" class="w-5 h-5 inline mr-2" />
-                Investigate
+                <.icon name="hero-magnifying-glass" class="w-5 h-5 inline mr-2" /> Investigate
               </button>
             </form>
           </div>
         </div>
       </div>
-
-      <!-- Main Dashboard Content -->
+      
+    <!-- Main Dashboard Content -->
       <div class="max-w-7xl mx-auto px-4 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-          <!-- Left Column: DD Cases & OSINT Sources -->
+          
+    <!-- Left Column: DD Cases & OSINT Sources -->
           <div class="lg:col-span-2 space-y-8">
-
-            <!-- Active DD Cases -->
+            
+    <!-- Active DD Cases -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <div class="flex items-center justify-between mb-6">
                 <h2 class="text-xl font-semibold text-white">Active DD Cases</h2>
@@ -229,14 +224,16 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
 
               <div class="space-y-3">
                 <%= for case_item <- Enum.take(@dd_cases, 5) do %>
-                  <div class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"
-                       phx-click="navigate_to" phx-value-path={"/dd/cases/#{case_item.id}"}>
+                  <div
+                    class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"
+                    phx-click="navigate_to"
+                    phx-value-path={"/dd/cases/#{case_item.id}"}
+                  >
                     <div class="flex items-center justify-between">
                       <div>
                         <h3 class="font-medium text-white">{case_item.name}</h3>
                         <p class="text-sm text-gray-400">
-                          {case_item.entity_count} entities •
-                          {String.capitalize(to_string(case_item.status))} •
+                          {case_item.entity_count} entities • {String.capitalize(to_string(case_item.status))} •
                           Risk: {String.capitalize(to_string(case_item.risk_level))}
                         </p>
                       </div>
@@ -251,8 +248,8 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- OSINT Source Categories -->
+            
+    <!-- OSINT Source Categories -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <div class="flex items-center justify-between mb-6">
                 <h2 class="text-xl font-semibold text-white">OSINT Source Categories</h2>
@@ -266,8 +263,11 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <%= for {key, category} <- @osint_sources do %>
-                  <div class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"
-                       phx-click="navigate_to" phx-value-path={"/osint/toolbox/#{key}"}>
+                  <div
+                    class="bg-gray-700 rounded-lg p-4 hover:bg-gray-600 transition-colors cursor-pointer"
+                    phx-click="navigate_to"
+                    phx-value-path={"/osint/toolbox/#{key}"}
+                  >
                     <div class="flex items-center">
                       <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
                         <.icon name={category.icon} class="w-5 h-5 text-blue-400" />
@@ -282,13 +282,12 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
           </div>
-
-          <!-- Right Column: Live Activity & Alerts -->
+          
+    <!-- Right Column: Live Activity & Alerts -->
           <div class="space-y-8">
-
-            <!-- Intelligence Alerts -->
+            
+    <!-- Intelligence Alerts -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Intelligence Alerts</h2>
 
@@ -306,8 +305,8 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Recent OSINT Findings -->
+            
+    <!-- Recent OSINT Findings -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Recent Findings</h2>
 
@@ -327,8 +326,8 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                 <% end %>
               </div>
             </div>
-
-            <!-- Quick Actions -->
+            
+    <!-- Quick Actions -->
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700">
               <h2 class="text-xl font-semibold text-white mb-6">Quick Actions</h2>
 
@@ -374,17 +373,20 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
                   <%= if @loading do %>
                     <svg class="animate-spin h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <path
+                        class="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      >
+                      </path>
                     </svg>
                     Refreshing...
                   <% else %>
-                    <.icon name="hero-arrow-path" class="w-5 h-5 mr-3" />
-                    Refresh Dashboard
+                    <.icon name="hero-arrow-path" class="w-5 h-5 mr-3" /> Refresh Dashboard
                   <% end %>
                 </button>
               </div>
             </div>
-
           </div>
         </div>
       </div>
@@ -412,23 +414,22 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
   end
 
   defp load_dd_cases do
-    try do
-      PrismaticDd.list_cases()
-      |> Enum.take(10)
-      |> Enum.map(fn case_data ->
-        entity_count = length(case_data.entity_ids || [])
-        %{
-          id: case_data.id,
-          name: case_data.name,
-          status: case_data.status,
-          risk_level: case_data.risk_level,
-          entity_count: entity_count,
-          updated_at: case_data.updated_at
-        }
-      end)
-    rescue
-      _ -> []
-    end
+    PrismaticDd.list_cases()
+    |> Enum.take(10)
+    |> Enum.map(fn case_data ->
+      entity_count = length(case_data.entity_ids || [])
+
+      %{
+        id: case_data.id,
+        name: case_data.name,
+        status: case_data.status,
+        risk_level: case_data.risk_level,
+        entity_count: entity_count,
+        updated_at: case_data.updated_at
+      }
+    end)
+  rescue
+    _ -> []
   end
 
   defp load_active_investigations do
@@ -440,8 +441,18 @@ defmodule PrismaticWeb.Intelligence.CommandCenterLive do
     # Mock recent findings - would integrate with real OSINT findings stream
     [
       %{source: "Czech ARES", summary: "Company registration verified", confidence: 95, timestamp: "2 min ago"},
-      %{source: "Email Intelligence", summary: "Email domain analysis complete", confidence: 87, timestamp: "5 min ago"},
-      %{source: "Commercial Register", summary: "Director relationship identified", confidence: 92, timestamp: "8 min ago"},
+      %{
+        source: "Email Intelligence",
+        summary: "Email domain analysis complete",
+        confidence: 87,
+        timestamp: "5 min ago"
+      },
+      %{
+        source: "Commercial Register",
+        summary: "Director relationship identified",
+        confidence: 92,
+        timestamp: "8 min ago"
+      },
       %{source: "ISIR Registry", summary: "No insolvency records found", confidence: 98, timestamp: "12 min ago"},
       %{source: "Domain Analysis", summary: "SSL certificate verified", confidence: 89, timestamp: "15 min ago"}
     ]

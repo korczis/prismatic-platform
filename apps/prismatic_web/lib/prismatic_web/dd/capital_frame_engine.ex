@@ -7,7 +7,9 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
   purely algorithmic risk assessment.
   """
 
-  alias PrismaticWeb.DD.Capital.{CapitalIntake, CapitalFrame, CapitalCase}
+  alias PrismaticWeb.DD.Capital.CapitalCase
+  alias PrismaticWeb.DD.Capital.CapitalFrame
+  alias PrismaticWeb.DD.Capital.CapitalIntake
 
   require Logger
 
@@ -24,46 +26,44 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
   """
   @spec generate(CapitalCase.t()) :: {:ok, CapitalFrame.t()} | {:error, String.t()}
   def generate(%CapitalCase{intake: intake} = case) do
-    try do
-      inputs_hash = compute_inputs_hash(intake)
+    inputs_hash = compute_inputs_hash(intake)
 
-      # Compute risk scores using deterministic heuristics
-      {structural_score, structural_reasons} = compute_structural_fragility(intake)
-      {reputational_score, reputational_reasons} = compute_reputational_instability(intake)
+    # Compute risk scores using deterministic heuristics
+    {structural_score, structural_reasons} = compute_structural_fragility(intake)
+    {reputational_score, reputational_reasons} = compute_reputational_instability(intake)
 
-      # Generate conflict vectors and red flags
-      conflict_vectors = generate_conflict_vectors(intake)
-      red_flags = generate_red_flags(intake, structural_score, reputational_score)
+    # Generate conflict vectors and red flags
+    conflict_vectors = generate_conflict_vectors(intake)
+    red_flags = generate_red_flags(intake, structural_score, reputational_score)
 
-      # Generate scenarios based on risk profiles
-      scenarios = generate_scenarios(intake, structural_score, reputational_score)
+    # Generate scenarios based on risk profiles
+    scenarios = generate_scenarios(intake, structural_score, reputational_score)
 
-      # Determine recommendation based on overall risk
-      recommendation = determine_recommendation(structural_score, reputational_score, red_flags)
+    # Determine recommendation based on overall risk
+    recommendation = determine_recommendation(structural_score, reputational_score, red_flags)
 
-      # Check for insufficient data
-      {insufficiency, insufficiency_reasons} = check_insufficiency(intake, structural_reasons ++ reputational_reasons)
+    # Check for insufficient data
+    {insufficiency, insufficiency_reasons} = check_insufficiency(intake, structural_reasons ++ reputational_reasons)
 
-      frame = %CapitalFrame{
-        case_id: case.id,
-        generated_at: DateTime.utc_now(),
-        inputs_hash: inputs_hash,
-        structural_fragility_score: clamp_score(structural_score),
-        reputational_instability_score: clamp_score(reputational_score),
-        conflict_vector_map: conflict_vectors,
-        scenarios: scenarios,
-        red_flags: red_flags,
-        recommendation: recommendation,
-        insufficiency: insufficiency,
-        insufficiency_reasons: insufficiency_reasons
-      }
+    frame = %CapitalFrame{
+      case_id: case.id,
+      generated_at: DateTime.utc_now(),
+      inputs_hash: inputs_hash,
+      structural_fragility_score: clamp_score(structural_score),
+      reputational_instability_score: clamp_score(reputational_score),
+      conflict_vector_map: conflict_vectors,
+      scenarios: scenarios,
+      red_flags: red_flags,
+      recommendation: recommendation,
+      insufficiency: insufficiency,
+      insufficiency_reasons: insufficiency_reasons
+    }
 
-      {:ok, frame}
-    rescue
-      error ->
-        Logger.error("Frame generation failed: #{inspect(error)}")
-        {:error, "Frame generation failed: #{Exception.message(error)}"}
-    end
+    {:ok, frame}
+  rescue
+    error ->
+      Logger.error("Frame generation failed: #{inspect(error)}")
+      {:error, "Frame generation failed: #{Exception.message(error)}"}
   end
 
   # Private implementation functions
@@ -75,12 +75,13 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
       deal_size_range: intake.deal_size_range,
       jurisdiction: String.downcase(String.trim(intake.jurisdiction)),
       target_entity: String.downcase(String.trim(intake.target_entity)),
-      key_people: Enum.map(intake.key_people, &String.downcase(String.trim(&1))) |> Enum.sort(),
+      key_people: intake.key_people |> Enum.map(&String.downcase(String.trim(&1))) |> Enum.sort(),
       risk_hypothesis: String.trim(intake.risk_hypothesis),
       urgency_level: intake.urgency_level
     }
 
-    :crypto.hash(:sha256, :erlang.term_to_binary(normalized_intake))
+    :sha256
+    |> :crypto.hash(:erlang.term_to_binary(normalized_intake))
     |> Base.encode16(case: :lower)
   end
 
@@ -144,6 +145,7 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
       case intake.jurisdiction do
         jurisdiction when jurisdiction in ["", "unknown", "unclear", "tbd"] ->
           {score + 12, ["Unclear jurisdiction creates compliance risk" | reasons]}
+
         jurisdiction ->
           # Add heuristic for high-risk jurisdictions (simplified)
           if String.contains?(String.downcase(jurisdiction), ["offshore", "tax haven"]) do
@@ -267,14 +269,18 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
       %{
         type: :realistic,
         title: "Expected Case: Managed Risk Execution",
-        bullets: [
-          "#{String.capitalize(deal_type_label)} executed with identified risk factors managed",
-          "#{deal_size_label} valuation adjusted for structural and reputational considerations",
-          "#{jurisdiction} compliance requirements met with specialized legal support",
-          "Key personnel retention and integration planning prioritized",
-          if(structural_score > 60, do: "Structural weaknesses addressed through deal terms", else: nil),
-          if(reputational_score > 60, do: "Reputational risk managed through communication strategy", else: nil)
-        ] |> Enum.filter(&(&1 != nil)),
+        bullets:
+          Enum.filter(
+            [
+              "#{String.capitalize(deal_type_label)} executed with identified risk factors managed",
+              "#{deal_size_label} valuation adjusted for structural and reputational considerations",
+              "#{jurisdiction} compliance requirements met with specialized legal support",
+              "Key personnel retention and integration planning prioritized",
+              if(structural_score > 60, do: "Structural weaknesses addressed through deal terms"),
+              if(reputational_score > 60, do: "Reputational risk managed through communication strategy")
+            ],
+            &(&1 != nil)
+          ),
         probability_hint: "40-50% likelihood based on current assessment"
       },
 
@@ -287,8 +293,14 @@ defmodule PrismaticWeb.DD.CapitalFrameEngine do
           "#{deal_size_label} transaction value impacted by undisclosed liabilities",
           "#{jurisdiction} regulatory complications create material delays",
           "Stakeholder conflicts emerge during integration phase",
-          if(structural_score > 70, do: "Structural dependencies cause operational disruption", else: "Structural challenges require significant management attention"),
-          if(reputational_score > 70, do: "Reputational issues create public relations crisis", else: "Reputational concerns affect stakeholder confidence")
+          if(structural_score > 70,
+            do: "Structural dependencies cause operational disruption",
+            else: "Structural challenges require significant management attention"
+          ),
+          if(reputational_score > 70,
+            do: "Reputational issues create public relations crisis",
+            else: "Reputational concerns affect stakeholder confidence"
+          )
         ],
         probability_hint: "15-25% likelihood without additional risk mitigation"
       }

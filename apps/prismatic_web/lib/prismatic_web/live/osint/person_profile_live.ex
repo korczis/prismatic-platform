@@ -1,4 +1,5 @@
 defmodule PrismaticWeb.Osint.PersonProfileLive do
+  @moduledoc false
   use PrismaticWeb, :live_view
 
   @impl true

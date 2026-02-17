@@ -41,8 +41,8 @@ defmodule PrismaticWeb.GlossaryLive do
           Platform terminology, concepts, and definitions
         </p>
       </div>
-
-      <!-- Search and Filter Bar -->
+      
+    <!-- Search and Filter Bar -->
       <div class="mb-6 flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
           <div class="relative">
@@ -86,8 +86,8 @@ defmodule PrismaticWeb.GlossaryLive do
           </select>
         </div>
       </div>
-
-      <!-- Stats -->
+      
+    <!-- Stats -->
       <div class="mb-6 flex gap-4">
         <div class="px-4 py-2 bg-gray-800/50 rounded-lg border border-gray-700/50">
           <span class="text-sm text-gray-400">Total Terms</span>
@@ -98,8 +98,8 @@ defmodule PrismaticWeb.GlossaryLive do
           <span class="ml-2 text-lg font-semibold text-white">{length(@domains)}</span>
         </div>
       </div>
-
-      <!-- Terms Grid -->
+      
+    <!-- Terms Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <%= for term <- @terms do %>
           <div class="p-4 bg-gray-800/50 rounded-lg border border-gray-700/50 hover:border-indigo-500/30 transition-colors">
@@ -127,8 +127,8 @@ defmodule PrismaticWeb.GlossaryLive do
           </div>
         <% end %>
       </div>
-
-      <!-- Empty State -->
+      
+    <!-- Empty State -->
       <%= if @terms == [] do %>
         <div class="text-center py-12">
           <svg
@@ -162,10 +162,10 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec handle_event(String.t(), map(), term()) :: term()
   def handle_event("search", %{"value" => search_text}, socket) do
     terms =
-      if search_text != "" do
-        safe_search_terms(search_text)
-      else
+      if search_text == "" do
         safe_list_terms(domain_filter_opts(socket.assigns.domain_filter))
+      else
+        safe_search_terms(search_text)
       end
 
     {:noreply, assign(socket, search: search_text, terms: terms)}
@@ -175,10 +175,10 @@ defmodule PrismaticWeb.GlossaryLive do
     domain_filter = if domain == "", do: nil, else: domain
 
     terms =
-      if socket.assigns.search != "" do
-        safe_search_terms(socket.assigns.search)
-      else
+      if socket.assigns.search == "" do
         safe_list_terms(domain_filter_opts(domain_filter))
+      else
+        safe_search_terms(socket.assigns.search)
       end
 
     {:noreply, assign(socket, domain_filter: domain_filter, terms: terms)}
@@ -207,7 +207,7 @@ defmodule PrismaticWeb.GlossaryLive do
   @spec extract_domains(list()) :: list(String.t())
   defp extract_domains(terms) do
     terms
-    |> Enum.map(&(Map.get(&1, :domain, Map.get(&1, "domain"))))
+    |> Enum.map(&Map.get(&1, :domain, Map.get(&1, "domain")))
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> Enum.sort()
@@ -220,13 +220,11 @@ defmodule PrismaticWeb.GlossaryLive do
     domain
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   @spec complexity_badge_class(String.t() | atom()) :: String.t()
-  defp complexity_badge_class(level) when is_atom(level),
-    do: complexity_badge_class(Atom.to_string(level))
+  defp complexity_badge_class(level) when is_atom(level), do: complexity_badge_class(Atom.to_string(level))
 
   defp complexity_badge_class("beginner"), do: "bg-green-500/20 text-green-300"
   defp complexity_badge_class("intermediate"), do: "bg-yellow-500/20 text-yellow-300"

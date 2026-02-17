@@ -681,17 +681,22 @@ defmodule PrismaticWeb.AgentDiscovery do
     # Simulate dynamic agent status and metrics based on agent ID hash
     # In production this would query the Agent Registry and Metrics Service
     seed = :erlang.phash2(agent.agent_id)
-    
-    status = case rem(seed, 10) do
-      0 -> :busy # 10% chance
-      1 -> :maintenance # 10% chance
-      _ -> :available # 80% chance
-    end
 
-    success_rate = 0.85 + (rem(seed, 15) / 100) # 0.85 to 0.99
-    
+    status =
+      case rem(seed, 10) do
+        # 10% chance
+        0 -> :busy
+        # 10% chance
+        1 -> :maintenance
+        # 80% chance
+        _ -> :available
+      end
+
+    # 0.85 to 0.99
+    success_rate = 0.85 + rem(seed, 15) / 100
+
     last_exec_mins = rem(seed, 120)
-    last_execution = DateTime.utc_now() |> DateTime.add(-last_exec_mins, :minute)
+    last_execution = DateTime.add(DateTime.utc_now(), -last_exec_mins, :minute)
 
     Map.merge(agent, %{
       status: status,

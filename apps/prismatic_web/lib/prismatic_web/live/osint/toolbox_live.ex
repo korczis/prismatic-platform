@@ -11,6 +11,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   use PrismaticWeb, :live_view
 
+  alias Phoenix.LiveView.Socket
+
   require Logger
 
   @type tool :: %{
@@ -173,7 +175,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   ]
 
   @impl true
-  @spec mount(map(), map(), Phoenix.LiveView.Socket.t()) :: {:ok, Phoenix.LiveView.Socket.t()}
+  @spec mount(map(), map(), Socket.t()) :: {:ok, Socket.t()}
   def mount(_params, _session, socket) do
     tools = build_tool_registry()
     categories = tools |> Enum.map(& &1.category) |> Enum.uniq() |> Enum.sort()
@@ -196,8 +198,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   end
 
   @impl true
-  @spec handle_params(map(), String.t(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_params(map(), String.t(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_params(_params, _uri, socket) do
     {:noreply, socket}
   end
@@ -205,8 +207,8 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   # -- Event Handlers --
 
   @impl true
-  @spec handle_event(String.t(), map(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_event(String.t(), map(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_event("search", %{"value" => query}, socket) do
     filtered = filter_tools(socket.assigns.tools, socket.assigns.selected_category, query)
     {:noreply, socket |> assign(:search_query, query) |> assign(:filtered_tools, filtered)}
@@ -220,8 +222,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   def handle_event("filter_category", %{"category" => category}, socket) do
     filtered = filter_tools(socket.assigns.tools, category, socket.assigns.search_query)
 
-    {:noreply,
-     socket |> assign(:selected_category, category) |> assign(:filtered_tools, filtered)}
+    {:noreply, socket |> assign(:selected_category, category) |> assign(:filtered_tools, filtered)}
   end
 
   def handle_event("select_tool", %{"tool" => tool_name}, socket) do
@@ -266,15 +267,14 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
   # -- Info Handlers --
 
   @impl true
-  @spec handle_info(term(), Phoenix.LiveView.Socket.t()) ::
-          {:noreply, Phoenix.LiveView.Socket.t()}
+  @spec handle_info(term(), Socket.t()) ::
+          {:noreply, Socket.t()}
   def handle_info({:tool_result, {:ok, results}}, socket) do
     {:noreply, socket |> assign(:tool_running, false) |> assign(:tool_results, results)}
   end
 
   def handle_info({:tool_result, {:error, reason}}, socket) do
-    {:noreply,
-     socket |> assign(:tool_running, false) |> assign(:tool_error, format_error(reason))}
+    {:noreply, socket |> assign(:tool_running, false) |> assign(:tool_error, format_error(reason))}
   end
 
   def handle_info({:tool_result, other}, socket) do
@@ -290,11 +290,11 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-white">OSINT Toolbox</h1>
         <p class="text-gray-400 mt-1">
-          <%= length(@tools) %> intelligence sources across <%= length(@categories) %> categories
+          {length(@tools)} intelligence sources across {length(@categories)} categories
         </p>
       </div>
-
-      <!-- Search and Filter Bar -->
+      
+    <!-- Search and Filter Bar -->
       <div class="flex flex-col lg:flex-row gap-4 mb-6">
         <input
           type="text"
@@ -316,7 +316,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
               )
             ]}
           >
-            All (<%= length(@tools) %>)
+            All ({length(@tools)})
           </button>
           <%= for category <- @categories do %>
             <button
@@ -330,32 +330,32 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
                 )
               ]}
             >
-              <%= category_display_name(category) %> (<%= Enum.count(@tools, &(&1.category == category)) %>)
+              {category_display_name(category)} ({Enum.count(@tools, &(&1.category == category))})
             </button>
           <% end %>
         </div>
       </div>
-
-      <!-- Stats Bar -->
+      
+    <!-- Stats Bar -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div class="bg-gray-800 rounded-lg p-3 border border-gray-700">
-          <div class="text-2xl font-bold text-white"><%= length(@filtered_tools) %></div>
+          <div class="text-2xl font-bold text-white">{length(@filtered_tools)}</div>
           <div class="text-xs text-gray-400">Showing</div>
         </div>
         <div class="bg-gray-800 rounded-lg p-3 border border-gray-700">
           <div class="text-2xl font-bold text-green-400">
-            <%= Enum.count(@filtered_tools, & &1.available) %>
+            {Enum.count(@filtered_tools, & &1.available)}
           </div>
           <div class="text-xs text-gray-400">Available</div>
         </div>
         <div class="bg-gray-800 rounded-lg p-3 border border-gray-700">
           <div class="text-2xl font-bold text-yellow-400">
-            <%= Enum.count(@filtered_tools, &(!&1.available)) %>
+            {Enum.count(@filtered_tools, &(!&1.available))}
           </div>
           <div class="text-xs text-gray-400">Unavailable</div>
         </div>
         <div class="bg-gray-800 rounded-lg p-3 border border-gray-700">
-          <div class="text-2xl font-bold text-blue-400"><%= length(@categories) %></div>
+          <div class="text-2xl font-bold text-blue-400">{length(@categories)}</div>
           <div class="text-xs text-gray-400">Categories</div>
         </div>
       </div>
@@ -384,13 +384,13 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
                 >
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-sm font-semibold text-white truncate pr-2">
-                      <%= tool.name %>
+                      {tool.name}
                     </span>
                     <span class={["text-xs px-2 py-0.5 rounded shrink-0", category_badge_class(tool.category)]}>
-                      <%= tool.category %>
+                      {tool.category}
                     </span>
                   </div>
-                  <p class="text-xs text-gray-400 line-clamp-2 mb-2"><%= tool.description %></p>
+                  <p class="text-xs text-gray-400 line-clamp-2 mb-2">{tool.description}</p>
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                       <span class={[
@@ -399,40 +399,40 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
                       ]}>
                       </span>
                       <span class="text-xs text-gray-500">
-                        <%= if tool.available, do: "Ready", else: "Not loaded" %>
+                        {if tool.available, do: "Ready", else: "Not loaded"}
                       </span>
                     </div>
-                    <span class="text-xs text-gray-600"><%= tool.input_type %></span>
+                    <span class="text-xs text-gray-600">{tool.input_type}</span>
                   </div>
                 </div>
               <% end %>
             </div>
           <% end %>
         </div>
-
-        <!-- Execution Panel (right col) -->
+        
+    <!-- Execution Panel (right col) -->
         <div class="lg:col-span-1">
           <%= if @selected_tool do %>
             <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 sticky top-4">
               <div class="flex items-center justify-between mb-2">
-                <h3 class="text-lg font-semibold text-white"><%= @selected_tool.name %></h3>
+                <h3 class="text-lg font-semibold text-white">{@selected_tool.name}</h3>
                 <span class={["text-xs px-2 py-0.5 rounded", category_badge_class(@selected_tool.category)]}>
-                  <%= @selected_tool.category %>
+                  {@selected_tool.category}
                 </span>
               </div>
-              <p class="text-sm text-gray-400 mb-1"><%= @selected_tool.description %></p>
+              <p class="text-sm text-gray-400 mb-1">{@selected_tool.description}</p>
               <div class="flex items-center gap-4 text-xs text-gray-500 mb-4">
-                <span>Input: <span class="text-gray-300"><%= @selected_tool.input_type %></span></span>
-                <span>API: <span class="text-gray-300"><%= @selected_tool.api_style %></span></span>
+                <span>Input: <span class="text-gray-300">{@selected_tool.input_type}</span></span>
+                <span>API: <span class="text-gray-300">{@selected_tool.api_style}</span></span>
                 <span class={if @selected_tool.available, do: "text-green-400", else: "text-yellow-400"}>
-                  <%= if @selected_tool.available, do: "Available", else: "Not loaded" %>
+                  {if @selected_tool.available, do: "Available", else: "Not loaded"}
                 </span>
               </div>
 
               <form phx-submit="run_tool" class="space-y-3">
                 <div>
                   <label class="block text-sm text-gray-300 mb-1">
-                    Input (<%= @selected_tool.input_type %>)
+                    Input ({@selected_tool.input_type})
                   </label>
                   <input
                     type="text"
@@ -466,7 +466,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
                       Dismiss
                     </button>
                   </div>
-                  <p class="text-sm text-red-300 break-all"><%= @tool_error %></p>
+                  <p class="text-sm text-red-300 break-all">{@tool_error}</p>
                 </div>
               <% end %>
 
@@ -519,8 +519,7 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
     us = build_category_tools(@us_adapters, "us", [:US], :search)
     universal = build_category_tools(@universal_adapters, "universal", [:Universal], :search)
 
-    (czech ++ global ++ sanctions ++ eu ++ uk ++ us ++ universal)
-    |> Enum.sort_by(& &1.name)
+    Enum.sort_by(czech ++ global ++ sanctions ++ eu ++ uk ++ us ++ universal, & &1.name)
   end
 
   @spec build_category_tools([{String.t(), String.t()}], String.t(), [atom()], :search | :provider) ::
@@ -546,31 +545,29 @@ defmodule PrismaticWeb.Osint.ToolboxLive do
 
   @spec execute_tool(tool(), String.t()) :: {:ok, term()} | {:error, term()}
   defp execute_tool(tool, input) do
-    try do
-      case tool.api_style do
-        :search ->
-          apply(tool.module, :search, [input, []])
+    case tool.api_style do
+      :search ->
+        apply(tool.module, :search, [input, []])
 
-        :provider ->
-          case apply(tool.module, :init, [[]]) do
-            {:ok, state} ->
-              apply(tool.module, :run, [input, state])
+      :provider ->
+        case apply(tool.module, :init, [[]]) do
+          {:ok, state} ->
+            apply(tool.module, :run, [input, state])
 
-            {:error, reason} ->
-              {:error, "Init failed: #{inspect(reason)}"}
-          end
-      end
-    rescue
-      e ->
-        Logger.warning("OSINT Toolbox: execution error for #{tool.name}: #{Exception.message(e)}")
-        {:error, Exception.message(e)}
-    catch
-      :exit, reason ->
-        {:error, "Process exited: #{inspect(reason)}"}
-
-      kind, reason ->
-        {:error, "#{kind}: #{inspect(reason)}"}
+          {:error, reason} ->
+            {:error, "Init failed: #{inspect(reason)}"}
+        end
     end
+  rescue
+    e ->
+      Logger.warning("OSINT Toolbox: execution error for #{tool.name}: #{Exception.message(e)}")
+      {:error, Exception.message(e)}
+  catch
+    :exit, reason ->
+      {:error, "Process exited: #{inspect(reason)}"}
+
+    kind, reason ->
+      {:error, "#{kind}: #{inspect(reason)}"}
   end
 
   # -- Private: Filtering --

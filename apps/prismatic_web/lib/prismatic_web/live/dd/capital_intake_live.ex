@@ -12,7 +12,9 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
 
   use PrismaticWeb, :live_view
 
-  alias PrismaticWeb.DD.Capital.{CapitalIntake, CapitalCase, EvidenceRef}
+  alias PrismaticWeb.DD.Capital.CapitalCase
+  alias PrismaticWeb.DD.Capital.CapitalIntake
+  alias PrismaticWeb.DD.Capital.EvidenceRef
 
   @steps [:scope_gate, :structured_intake, :confirmation]
 
@@ -48,9 +50,9 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
       Enum.all?(required_fields, fn field ->
         Map.has_key?(qualification, field) and qualification[field] != ""
       end) and
-      qualification["transaction_type"] in ["acquisition", "investment", "partnership"] and
-      qualification["authority"] == "confirmed" and
-      qualification["scope_acceptance"] == "accepted"
+        qualification["transaction_type"] in ["acquisition", "investment", "partnership"] and
+        qualification["authority"] == "confirmed" and
+        qualification["scope_acceptance"] == "accepted"
 
     if qualified do
       {:noreply,
@@ -69,7 +71,7 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
 
   def handle_event("validate_intake", %{"intake" => intake_params}, socket) do
     processed = preprocess_intake_params(intake_params)
-    changeset = CapitalIntake.changeset(processed) |> Map.put(:action, :validate)
+    changeset = processed |> CapitalIntake.changeset() |> Map.put(:action, :validate)
 
     {:noreply,
      socket
@@ -159,26 +161,33 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
             <h2 class="text-lg font-medium text-gray-900">Step {@step_number} of {@total_steps}</h2>
             <div class="text-sm text-gray-500">
               <%= case @current_step do %>
-                <% :scope_gate -> %>Scope Gate - Initial Qualification
-                <% :structured_intake -> %>Structured Transaction Intake
-                <% :confirmation -> %>Confirm & Create Case
+                <% :scope_gate -> %>
+                  Scope Gate - Initial Qualification
+                <% :structured_intake -> %>
+                  Structured Transaction Intake
+                <% :confirmation -> %>
+                  Confirm & Create Case
               <% end %>
             </div>
           </div>
 
           <div class="w-full bg-gray-200 rounded-full h-2">
-            <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style={"width: #{(@step_number / @total_steps) * 100}%"}></div>
+            <div
+              class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={"width: #{(@step_number / @total_steps) * 100}%"}
+            >
+            </div>
           </div>
         </div>
-
-        <!-- Step Content -->
+        
+    <!-- Step Content -->
         <%= case @current_step do %>
           <% :scope_gate -> %>
-            <%= render_scope_gate(assigns) %>
+            {render_scope_gate(assigns)}
           <% :structured_intake -> %>
-            <%= render_structured_intake(assigns) %>
+            {render_structured_intake(assigns)}
           <% :confirmation -> %>
-            <%= render_confirmation(assigns) %>
+            {render_confirmation(assigns)}
         <% end %>
       </div>
     </div>
@@ -223,8 +232,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               </label>
             </div>
           </div>
-
-          <!-- Authority Confirmation -->
+          
+    <!-- Authority Confirmation -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-3">Authority Confirmation</label>
             <div class="space-y-2">
@@ -238,8 +247,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               </label>
             </div>
           </div>
-
-          <!-- Scope Acceptance -->
+          
+    <!-- Scope Acceptance -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-3">Scope Acceptance</label>
             <div class="space-y-2">
@@ -253,8 +262,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               </label>
             </div>
           </div>
-
-          <!-- Specific Risk Concerns -->
+          
+    <!-- Specific Risk Concerns -->
           <div>
             <label for="qualification_concerns" class="block text-sm font-medium text-gray-700 mb-2">
               Specific Risk Concerns
@@ -320,8 +329,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               ]}
               prompt="Select deal type"
             />
-
-            <!-- Deal Size Range -->
+            
+    <!-- Deal Size Range -->
             <.input
               field={f[:deal_size_range]}
               type="select"
@@ -335,24 +344,24 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               prompt="Select size range"
             />
           </div>
-
-          <!-- Jurisdiction -->
+          
+    <!-- Jurisdiction -->
           <.input
             field={f[:jurisdiction]}
             type="text"
             label="Primary Jurisdiction"
             placeholder="e.g., Czech Republic, Germany, EU"
           />
-
-          <!-- Target Entity -->
+          
+    <!-- Target Entity -->
           <.input
             field={f[:target_entity]}
             type="text"
             label="Target Entity"
             placeholder="Full legal entity name"
           />
-
-          <!-- Key People -->
+          
+    <!-- Key People -->
           <.input
             field={f[:key_people]}
             type="textarea"
@@ -362,8 +371,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
             rows={4}
             help="Enter each person on a separate line"
           />
-
-          <!-- Risk Hypothesis -->
+          
+    <!-- Risk Hypothesis -->
           <.input
             field={f[:risk_hypothesis]}
             type="textarea"
@@ -387,8 +396,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               ]}
               prompt="Select urgency"
             />
-
-            <!-- Contact Email -->
+            
+    <!-- Contact Email -->
             <.input
               field={f[:contact_email]}
               type="email"
@@ -396,8 +405,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
               placeholder="your.email@company.com"
             />
           </div>
-
-          <!-- Consent Checkbox -->
+          
+    <!-- Consent Checkbox -->
           <div class="border-t border-gray-200 pt-6">
             <.input
               field={f[:consent_checkbox]}
@@ -445,46 +454,46 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="font-medium text-gray-700">Deal Type:</span>
-                <span class="ml-2 capitalize"><%= @intake_data["deal_type"] || "Not specified" %></span>
+                <span class="ml-2 capitalize">{@intake_data["deal_type"] || "Not specified"}</span>
               </div>
               <div>
                 <span class="font-medium text-gray-700">Size Range:</span>
-                <span class="ml-2"><%= format_deal_size(@intake_data["deal_size_range"]) %></span>
+                <span class="ml-2">{format_deal_size(@intake_data["deal_size_range"])}</span>
               </div>
               <div>
                 <span class="font-medium text-gray-700">Target:</span>
-                <span class="ml-2"><%= @intake_data["target_entity"] || "Not specified" %></span>
+                <span class="ml-2">{@intake_data["target_entity"] || "Not specified"}</span>
               </div>
               <div>
                 <span class="font-medium text-gray-700">Jurisdiction:</span>
-                <span class="ml-2"><%= @intake_data["jurisdiction"] || "Not specified" %></span>
+                <span class="ml-2">{@intake_data["jurisdiction"] || "Not specified"}</span>
               </div>
               <div>
                 <span class="font-medium text-gray-700">Urgency:</span>
-                <span class="ml-2"><%= format_urgency(@intake_data["urgency_level"]) %></span>
+                <span class="ml-2">{format_urgency(@intake_data["urgency_level"])}</span>
               </div>
               <div>
                 <span class="font-medium text-gray-700">Contact:</span>
-                <span class="ml-2"><%= @intake_data["contact_email"] || "Not specified" %></span>
+                <span class="ml-2">{@intake_data["contact_email"] || "Not specified"}</span>
               </div>
             </div>
           </div>
-
-          <!-- Key People -->
+          
+    <!-- Key People -->
           <div>
             <h4 class="font-medium text-gray-900 mb-2">Key People</h4>
             <ul class="text-sm text-gray-700 space-y-1">
               <%= for person <- (@intake_data["key_people"] || []) do %>
-                <li>• <%= person %></li>
+                <li>• {person}</li>
               <% end %>
             </ul>
           </div>
-
-          <!-- Risk Hypothesis -->
+          
+    <!-- Risk Hypothesis -->
           <div>
             <h4 class="font-medium text-gray-900 mb-2">Risk Hypothesis</h4>
             <p class="text-sm text-gray-700 leading-relaxed">
-              <%= @intake_data["risk_hypothesis"] || "Not provided" %>
+              {@intake_data["risk_hypothesis"] || "Not provided"}
             </p>
           </div>
 
@@ -516,10 +525,10 @@ defmodule PrismaticWeb.DD.CapitalIntakeLive do
     key_people =
       case key_people_raw do
         list when is_list(list) ->
-          Enum.map(list, &String.trim/1) |> Enum.reject(&(&1 == ""))
+          list |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
 
         str when is_binary(str) ->
-          String.split(str, "\n") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
+          str |> String.split("\n") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
 
         _ ->
           []

@@ -287,13 +287,12 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
               </button>
             </div>
           </div>
-
-          <!-- Live Status Indicator -->
+          
+    <!-- Live Status Indicator -->
           <div class="flex items-center space-x-2 text-sm text-gray-400">
             <div class="flex items-center space-x-2">
               <span class="relative flex h-3 w-3">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75">
-                </span>
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
               </span>
               <span>Live</span>
@@ -307,8 +306,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Tab Navigation -->
+      
+    <!-- Tab Navigation -->
       <div class="px-6 pt-4">
         <div class="flex space-x-1 bg-white/[0.03] rounded-lg p-1 w-fit">
           <.tab_button active={@active_tab == :overview} tab="overview" label="Overview" />
@@ -318,8 +317,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <.tab_button active={@active_tab == :achievements} tab="achievements" label="Achievements" />
         </div>
       </div>
-
-      <!-- Main Content -->
+      
+    <!-- Main Content -->
       <div class="px-6 py-6">
         <!-- Top Row: Key Metrics (always visible) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
@@ -354,8 +353,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             color="text-white"
           />
         </div>
-
-        <!-- Tab Content -->
+        
+    <!-- Tab Content -->
         <%= if @active_tab == :overview do %>
           <.render_overview
             summary={@summary}
@@ -405,8 +404,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             velocity_data={@velocity_data}
           />
         <% end %>
-
-        <!-- Navigation Links -->
+        
+    <!-- Navigation Links -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
           <.link
             navigate="/intelligence/quality"
@@ -515,8 +514,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Velocity Chart + Category Breakdown -->
+      
+    <!-- Velocity Chart + Category Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Velocity Chart -->
         <div class="lg:col-span-2 bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
@@ -540,8 +539,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </canvas>
           </div>
         </div>
-
-        <!-- Category Breakdown -->
+        
+    <!-- Category Breakdown -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-purple-500/10 rounded-lg">
@@ -577,8 +576,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Debt Trend Chart + App Impact -->
+      
+    <!-- Debt Trend Chart + App Impact -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Accumulation Trend -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
@@ -600,8 +599,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </canvas>
           </div>
         </div>
-
-        <!-- App Impact -->
+        
+    <!-- App Impact -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-orange-500/10 rounded-lg">
@@ -634,8 +633,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Recent Alerts -->
+      
+    <!-- Recent Alerts -->
       <%= if length(@recent_alerts) > 0 do %>
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-amber-500/20 p-6">
           <div class="flex items-center justify-between mb-4">
@@ -650,8 +649,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <div class="space-y-2">
             <%= for alert <- Enum.take(@recent_alerts, 5) do %>
               <div class="flex items-start space-x-3 p-3 bg-white/[0.02] rounded-lg">
-                <div class={["flex-shrink-0 mt-1.5 w-2 h-2 rounded-full", alert_severity_dot(alert.severity)]}>
-                </div>
+                <div class={["flex-shrink-0 mt-1.5 w-2 h-2 rounded-full", alert_severity_dot(alert.severity)]}></div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between">
                     <span class="text-sm font-medium text-white">{alert.title}</span>
@@ -717,8 +715,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </table>
           </div>
         </div>
-
-        <!-- Debt Age Analysis -->
+        
+    <!-- Debt Age Analysis -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-purple-500/10 rounded-lg">
@@ -755,8 +753,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Debt Impact Assessment + Velocity -->
+      
+    <!-- Debt Impact Assessment + Velocity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Impact Assessment -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
@@ -789,8 +787,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-
-        <!-- Elimination Velocity -->
+        
+    <!-- Elimination Velocity -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-cyan-500/10 rounded-lg">
@@ -833,8 +831,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Heatmap -->
+      
+    <!-- Heatmap -->
       <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-4">
           <div class="p-2 bg-orange-500/10 rounded-lg">
@@ -928,8 +926,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-
-        <!-- Code Complexity Metrics -->
+        
+    <!-- Code Complexity Metrics -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-violet-500/10 rounded-lg">
@@ -961,8 +959,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           </div>
         </div>
       </div>
-
-      <!-- Live Debt Detection + Priority Alerts -->
+      
+    <!-- Live Debt Detection + Priority Alerts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Live Detection Status -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
@@ -976,7 +974,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10">
               <div class="flex items-center space-x-2">
                 <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
+                  </span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-sm text-gray-300">Quality Gate Scanner</span>
@@ -986,7 +985,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10">
               <div class="flex items-center space-x-2">
                 <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
+                  </span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-sm text-gray-300">Pre-commit Debt Check</span>
@@ -996,7 +996,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10">
               <div class="flex items-center space-x-2">
                 <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
+                  </span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-sm text-gray-300">Credo Static Analysis</span>
@@ -1006,7 +1007,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10">
               <div class="flex items-center space-x-2">
                 <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
+                  </span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-sm text-gray-300">Dialyzer Type Checker</span>
@@ -1016,7 +1018,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-lg border border-emerald-500/10">
               <div class="flex items-center space-x-2">
                 <span class="relative flex h-2.5 w-2.5">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75">
+                  </span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span class="text-sm text-gray-300">Auto-Evolution Scanner</span>
@@ -1025,8 +1028,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             </div>
           </div>
         </div>
-
-        <!-- Priority Alerts -->
+        
+    <!-- Priority Alerts -->
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
           <div class="flex items-center space-x-3 mb-4">
             <div class="p-2 bg-red-500/10 rounded-lg">
@@ -1038,8 +1041,7 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
             <div class="space-y-2 max-h-[400px] overflow-y-auto">
               <%= for alert <- @recent_alerts do %>
                 <div class="flex items-start space-x-3 p-3 bg-white/[0.02] rounded-lg hover:bg-white/[0.04] transition-colors">
-                  <div class={["flex-shrink-0 mt-1.5 w-2 h-2 rounded-full", alert_severity_dot(alert.severity)]}>
-                  </div>
+                  <div class={["flex-shrink-0 mt-1.5 w-2 h-2 rounded-full", alert_severity_dot(alert.severity)]}></div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between">
                       <span class="text-sm font-medium text-white">{alert.title}</span>
@@ -1098,8 +1100,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Debt Items Table -->
+      
+    <!-- Debt Items Table -->
       <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 overflow-hidden">
         <div class="px-6 py-4 border-b border-white/5">
           <h2 class="text-xl font-semibold text-white">
@@ -1204,8 +1206,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
         <div class="text-6xl font-black text-emerald-400 mb-2">100/100</div>
         <p class="text-gray-400">Platform Quality Score - PERFECT</p>
       </div>
-
-      <!-- CASCADE Patterns -->
+      
+    <!-- CASCADE Patterns -->
       <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-6">
           <div class="p-2 bg-blue-500/10 rounded-lg">
@@ -1231,8 +1233,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Elimination Timeline -->
+      
+    <!-- Elimination Timeline -->
       <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-6">
         <div class="flex items-center space-x-3 mb-6">
           <div class="p-2 bg-purple-500/10 rounded-lg">
@@ -1262,8 +1264,8 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Velocity Achievement Stats -->
+      
+    <!-- Velocity Achievement Stats -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white/[0.03] rounded-xl shadow-lg border border-white/5 p-5 text-center">
           <div class="text-3xl font-bold text-emerald-400">{@qdp_achievement.eliminated}</div>
@@ -1454,21 +1456,24 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
 
   defp load_heatmap_data(socket) do
     heatmap =
-      [
-        %{app: "prismatic_agents", debt_count: 4, intensity: 35},
-        %{app: "prismatic_web", debt_count: 3, intensity: 28},
-        %{app: "prismatic_perimeter", debt_count: 2, intensity: 22},
-        %{app: "prismatic_api", debt_count: 2, intensity: 18},
-        %{app: "prismatic_claude", debt_count: 1, intensity: 15},
-        %{app: "prismatic_storage_ets", debt_count: 1, intensity: 10},
-        %{app: "prismatic_osint", debt_count: 1, intensity: 8},
-        %{app: "prismatic_qi", debt_count: 0, intensity: 5},
-        %{app: "prismatic_safety", debt_count: 0, intensity: 3},
-        %{app: "prismatic_nabla", debt_count: 0, intensity: 2},
-        %{app: "prismatic_auth", debt_count: 0, intensity: 0},
-        %{app: "prismatic_mcp", debt_count: 0, intensity: 0}
-      ]
-      |> Enum.sort_by(& &1.intensity, :desc)
+      Enum.sort_by(
+        [
+          %{app: "prismatic_agents", debt_count: 4, intensity: 35},
+          %{app: "prismatic_web", debt_count: 3, intensity: 28},
+          %{app: "prismatic_perimeter", debt_count: 2, intensity: 22},
+          %{app: "prismatic_api", debt_count: 2, intensity: 18},
+          %{app: "prismatic_claude", debt_count: 1, intensity: 15},
+          %{app: "prismatic_storage_ets", debt_count: 1, intensity: 10},
+          %{app: "prismatic_osint", debt_count: 1, intensity: 8},
+          %{app: "prismatic_qi", debt_count: 0, intensity: 5},
+          %{app: "prismatic_safety", debt_count: 0, intensity: 3},
+          %{app: "prismatic_nabla", debt_count: 0, intensity: 2},
+          %{app: "prismatic_auth", debt_count: 0, intensity: 0},
+          %{app: "prismatic_mcp", debt_count: 0, intensity: 0}
+        ],
+        & &1.intensity,
+        :desc
+      )
 
     assign(socket, :heatmap_data, heatmap)
   end
@@ -1772,16 +1777,14 @@ defmodule PrismaticWeb.IntelligenceLive.DebtLive do
     |> to_string()
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_category(category) when is_binary(category) do
     category
     |> String.replace("_", " ")
     |> String.split(" ")
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp format_debt_age(date) do

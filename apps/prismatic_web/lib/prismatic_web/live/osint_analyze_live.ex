@@ -519,7 +519,9 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
         <nav class="flex mb-6" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-3">
             <li><.link navigate={~p"/osint/analyze"} class="text-gray-400 hover:text-white">OSINT Analysis</.link></li>
-            <li class="flex items-center"><span class="mx-2 text-gray-500">/</span><span class="text-gray-300">Results</span></li>
+            <li class="flex items-center">
+              <span class="mx-2 text-gray-500">/</span><span class="text-gray-300">Results</span>
+            </li>
           </ol>
         </nav>
 
@@ -532,74 +534,77 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                   Investigation Results
                 </h1>
                 <span class={"px-3 py-1 rounded-full text-sm font-medium #{status_color(@investigation_result.status)}"}>
-                  <%= String.capitalize(@investigation_result.status || "unknown") %>
+                  {String.capitalize(@investigation_result.status || "unknown")}
                 </span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div>
                   <span class="text-gray-400">Target:</span>
-                  <span class="text-white ml-2 font-medium"><%= @investigation_result.target %></span>
+                  <span class="text-white ml-2 font-medium">{@investigation_result.target}</span>
                 </div>
                 <div>
                   <span class="text-gray-400">Type:</span>
-                  <span class="text-white ml-2"><%= String.capitalize(@investigation_result.type || "unknown") %></span>
+                  <span class="text-white ml-2">{String.capitalize(@investigation_result.type || "unknown")}</span>
                 </div>
                 <div>
                   <span class="text-gray-400">Created:</span>
-                  <span class="text-white ml-2"><%= format_datetime(@investigation_result.inserted_at) %></span>
+                  <span class="text-white ml-2">{format_datetime(@investigation_result.inserted_at)}</span>
                 </div>
               </div>
               <%= if @investigation_result.completed_at do %>
                 <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                   <div>
                     <span class="text-gray-400">Completed:</span>
-                    <span class="text-white ml-2"><%= format_datetime(@investigation_result.completed_at) %></span>
+                    <span class="text-white ml-2">{format_datetime(@investigation_result.completed_at)}</span>
                   </div>
                   <div>
                     <span class="text-gray-400">Duration:</span>
-                    <span class="text-white ml-2"><%= format_duration(@investigation_result.duration_seconds) %></span>
+                    <span class="text-white ml-2">{format_duration(@investigation_result.duration_seconds)}</span>
                   </div>
                   <div>
                     <span class="text-gray-400">Progress:</span>
-                    <span class="text-green-400 ml-2"><%= @investigation_result.progress %>%</span>
+                    <span class="text-green-400 ml-2">{@investigation_result.progress}%</span>
                   </div>
                 </div>
               <% end %>
             </div>
-
-            <!-- Results Data -->
+            
+    <!-- Results Data -->
             <%= if @investigation_result.results do %>
               <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">Analysis Results</h2>
                 <pre class="bg-gray-950 rounded-lg p-4 text-sm text-gray-300 overflow-x-auto"><%= Jason.encode!(@investigation_result.results, pretty: true) %></pre>
               </div>
             <% end %>
-
-            <!-- Findings -->
+            
+    <!-- Findings -->
             <%= if @investigation_result.findings && @investigation_result.findings != [] do %>
               <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">Findings</h2>
                 <div class="space-y-3">
                   <%= for finding <- List.wrap(@investigation_result.findings) do %>
                     <div class="bg-gray-950 rounded-lg p-4 border border-gray-800">
-                      <p class="text-gray-300 text-sm"><%= inspect(finding) %></p>
+                      <p class="text-gray-300 text-sm">{inspect(finding)}</p>
                     </div>
                   <% end %>
                 </div>
               </div>
             <% end %>
-
-            <!-- Summary -->
+            
+    <!-- Summary -->
             <%= if @investigation_result.summary do %>
               <div class="bg-gray-900 rounded-xl border border-gray-800 p-6">
                 <h2 class="text-lg font-semibold text-white mb-4">Summary</h2>
-                <p class="text-gray-300"><%= @investigation_result.summary %></p>
+                <p class="text-gray-300">{@investigation_result.summary}</p>
               </div>
             <% end %>
-
-            <!-- Actions -->
+            
+    <!-- Actions -->
             <div class="flex gap-4">
-              <.link navigate={~p"/osint/analyze"} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+              <.link
+                navigate={~p"/osint/analyze"}
+                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+              >
                 New Analysis
               </.link>
             </div>
@@ -608,7 +613,10 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
           <div class="bg-gray-900 rounded-xl border border-gray-800 p-12 text-center">
             <h2 class="text-xl font-semibold text-white mb-2">Investigation Not Found</h2>
             <p class="text-gray-400 mb-6">The requested investigation could not be found or may have been deleted.</p>
-            <.link navigate={~p"/osint/analyze"} class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+            <.link
+              navigate={~p"/osint/analyze"}
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+            >
               Start New Analysis
             </.link>
           </div>
@@ -806,16 +814,19 @@ defmodule PrismaticWeb.OsintAnalyzeLive do
                 <tbody class="divide-y divide-gray-800">
                   <%= for inv <- @recent_investigations do %>
                     <tr class="hover:bg-gray-800/50 transition-colors">
-                      <td class="px-6 py-4 text-sm text-white font-medium truncate max-w-xs"><%= inv.target %></td>
-                      <td class="px-6 py-4 text-sm text-gray-300"><%= String.capitalize(inv.type || "unknown") %></td>
+                      <td class="px-6 py-4 text-sm text-white font-medium truncate max-w-xs">{inv.target}</td>
+                      <td class="px-6 py-4 text-sm text-gray-300">{String.capitalize(inv.type || "unknown")}</td>
                       <td class="px-6 py-4">
                         <span class={"px-2 py-1 rounded-full text-xs font-medium #{status_color(inv.status)}"}>
-                          <%= String.capitalize(inv.status || "unknown") %>
+                          {String.capitalize(inv.status || "unknown")}
                         </span>
                       </td>
-                      <td class="px-6 py-4 text-sm text-gray-400"><%= format_datetime(inv.inserted_at) %></td>
+                      <td class="px-6 py-4 text-sm text-gray-400">{format_datetime(inv.inserted_at)}</td>
                       <td class="px-6 py-4">
-                        <.link navigate={~p"/osint/analyze/results/#{inv.investigation_id}"} class="text-blue-400 hover:text-blue-300 text-sm">
+                        <.link
+                          navigate={~p"/osint/analyze/results/#{inv.investigation_id}"}
+                          class="text-blue-400 hover:text-blue-300 text-sm"
+                        >
                           View
                         </.link>
                       </td>

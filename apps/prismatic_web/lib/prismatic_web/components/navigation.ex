@@ -8,12 +8,13 @@ defmodule PrismaticWeb.Components.Navigation do
 
   use Phoenix.Component
   use Gettext, backend: PrismaticWeb.Gettext
-  import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   use Phoenix.VerifiedRoutes,
     endpoint: PrismaticWeb.Endpoint,
     router: PrismaticWeb.Router,
     statics: PrismaticWeb.static_paths()
+
+  import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   alias Prismatic.MCP.Blackboard
 

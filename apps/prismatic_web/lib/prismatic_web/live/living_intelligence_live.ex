@@ -73,13 +73,11 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
   defp normalize_subsystems(subsystems) when is_map(subsystems), do: subsystems
 
   defp normalize_subsystems(subsystems) when is_list(subsystems) do
-    subsystems
-    |> Enum.map(fn
+    Map.new(subsystems, fn
       {name, status} -> {name, status}
       name when is_atom(name) -> {name, :available}
       name when is_binary(name) -> {String.to_atom(name), :available}
     end)
-    |> Map.new()
   end
 
   defp normalize_subsystems(_), do: %{}
@@ -133,13 +131,11 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       type: :action,
       action: result[:action],
       status: result[:status],
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       consciousness_level: result[:consciousness_state][:consciousness_level]
     }
 
-    updated_history =
-      [history_entry | socket.assigns.execution_history]
-      |> Enum.take(@max_history)
+    updated_history = Enum.take([history_entry | socket.assigns.execution_history], @max_history)
 
     {:noreply,
      socket
@@ -169,14 +165,12 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
       type: :cycle,
       action: :living_cycle,
       status: :completed,
-      timestamp: DateTime.utc_now() |> DateTime.truncate(:second),
+      timestamp: DateTime.truncate(DateTime.utc_now(), :second),
       consciousness_level: result[:consciousness_level],
       fitness_score: result[:fitness_score]
     }
 
-    updated_history =
-      [history_entry | socket.assigns.execution_history]
-      |> Enum.take(@max_history)
+    updated_history = Enum.take([history_entry | socket.assigns.execution_history], @max_history)
 
     {:noreply,
      socket
@@ -188,7 +182,10 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
        fitness_score: result[:fitness_score] || socket.assigns.fitness_score,
        evolution_generation: result[:evolution_generation] || socket.assigns.evolution_generation
      )
-     |> put_flash(:info, "Living cycle completed - Consciousness: #{Float.round(result[:consciousness_level] || 0.5, 3)}")}
+     |> put_flash(
+       :info,
+       "Living cycle completed - Consciousness: #{Float.round(result[:consciousness_level] || 0.5, 3)}"
+     )}
   end
 
   @impl true
@@ -202,13 +199,11 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
   end
 
   defp fetch_intelligence_state do
-    try do
-      LivingIntelligence.get_consciousness_state()
-    rescue
-      _ -> %{}
-    catch
-      :exit, _ -> %{}
-    end
+    LivingIntelligence.get_consciousness_state()
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
   end
 
   defp execute_action(action) do
@@ -250,21 +245,31 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           </button>
         </div>
       </div>
-
-      <!-- Main Metrics Grid -->
+      
+    <!-- Main Metrics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-purple-900 to-purple-800 rounded-lg shadow p-6">
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-purple-300">Consciousness Level</div>
             <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              >
+              </path>
             </svg>
           </div>
           <div class="text-3xl font-bold text-purple-300">
             {Float.round(@consciousness_level * 100, 1)}<span class="text-sm ml-1">%</span>
           </div>
           <div class="mt-2 h-2 bg-purple-700 rounded-full">
-            <div class="h-full bg-purple-400 rounded-full transition-all duration-500" style={"width: #{@consciousness_level * 100}%"}></div>
+            <div
+              class="h-full bg-purple-400 rounded-full transition-all duration-500"
+              style={"width: #{@consciousness_level * 100}%"}
+            >
+            </div>
           </div>
         </div>
 
@@ -272,14 +277,19 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-blue-300">Fitness Score</div>
             <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6">
+              </path>
             </svg>
           </div>
           <div class="text-3xl font-bold text-blue-300">
             {Float.round(@fitness_score * 100, 1)}<span class="text-sm ml-1">%</span>
           </div>
           <div class="mt-2 h-2 bg-blue-700 rounded-full">
-            <div class="h-full bg-blue-400 rounded-full transition-all duration-500" style={"width: #{@fitness_score * 100}%"}></div>
+            <div
+              class="h-full bg-blue-400 rounded-full transition-all duration-500"
+              style={"width: #{@fitness_score * 100}%"}
+            >
+            </div>
           </div>
         </div>
 
@@ -287,7 +297,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-green-300">Evolution Generation</div>
             <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              >
+              </path>
             </svg>
           </div>
           <div class="text-3xl font-bold text-green-300">
@@ -299,7 +315,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-semibold text-yellow-300">Active Subsystems</div>
             <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
+              >
+              </path>
             </svg>
           </div>
           <div class="text-3xl font-bold text-yellow-300">
@@ -307,8 +329,8 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           </div>
         </div>
       </div>
-
-      <!-- Action Buttons -->
+      
+    <!-- Action Buttons -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Execute Actions</h2>
         <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
@@ -320,7 +342,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                >
+                </path>
               </svg>
               <span>Analyze</span>
             </div>
@@ -334,7 +362,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                >
+                </path>
               </svg>
               <span>Evolve</span>
             </div>
@@ -348,7 +382,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                >
+                </path>
               </svg>
               <span>Coordinate</span>
             </div>
@@ -362,7 +402,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+                >
+                </path>
               </svg>
               <span>Transform</span>
             </div>
@@ -376,7 +422,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                >
+                </path>
               </svg>
               <span>Verify</span>
             </div>
@@ -389,7 +441,13 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           >
             <div class="flex flex-col items-center gap-1">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                >
+                </path>
               </svg>
               <span>Living Cycle</span>
             </div>
@@ -400,14 +458,19 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="mt-4 flex items-center justify-center gap-2 text-blue-400">
             <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              >
+              </path>
             </svg>
             <span>Executing...</span>
           </div>
         <% end %>
       </div>
-
-      <!-- Stats Grid -->
+      
+    <!-- Stats Grid -->
       <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6">
         <div class="bg-white/[0.03] rounded-lg shadow p-4">
           <div class="text-xs text-gray-400">Executions</div>
@@ -434,8 +497,8 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <div class="text-2xl font-bold text-white">{@stats[:consciousness_peaks] || 0}</div>
         </div>
       </div>
-
-      <!-- Subsystems Status -->
+      
+    <!-- Subsystems Status -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-white mb-4">Subsystems Status</h2>
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -452,8 +515,8 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
           <% end %>
         </div>
       </div>
-
-      <!-- Execution History -->
+      
+    <!-- Execution History -->
       <div class="bg-white/[0.03] rounded-lg shadow p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-bold text-white">Execution History</h2>
@@ -520,8 +583,7 @@ defmodule PrismaticWeb.LivingIntelligenceLive do
     |> Atom.to_string()
     |> String.replace("_", " ")
     |> String.split()
-    |> Enum.map(&String.capitalize/1)
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &String.capitalize/1)
   end
 
   defp humanize_subsystem(name), do: to_string(name)

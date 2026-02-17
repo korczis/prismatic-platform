@@ -17,6 +17,7 @@ defmodule PrismaticWeb.Components.DataTables do
   """
 
   use PrismaticWeb, :html
+
   alias Phoenix.LiveView.JS
 
   @doc """
@@ -702,4 +703,3 @@ defmodule PrismaticWeb.Components.DataTables do
     )
   end
 end
-

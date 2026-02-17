@@ -2,6 +2,7 @@ defmodule PrismaticWeb.API.SynapseController do
   use PrismaticWeb, :controller
 
   alias PrismaticWeb.CrossDomainPubSub
+
   require Logger
 
   @doc """
@@ -29,6 +30,7 @@ defmodule PrismaticWeb.API.SynapseController do
 
   def context_update(conn, _params) do
     Logger.error("[Project Synapse] Received invalid context update payload.")
+
     conn
     |> put_status(:bad_request)
     |> json(%{error: "Invalid payload. Missing 'target' or 'timestamp'."})

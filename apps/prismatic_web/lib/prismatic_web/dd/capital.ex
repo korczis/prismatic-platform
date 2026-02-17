@@ -15,11 +15,11 @@ defmodule PrismaticWeb.DD.Capital do
     @type source_kind :: :public_seed | :dd_case | :manual
 
     @type t :: %__MODULE__{
-      source_kind: source_kind(),
-      source_id: String.t(),
-      ref: String.t(),
-      captured_at: DateTime.t()
-    }
+            source_kind: source_kind(),
+            source_id: String.t(),
+            ref: String.t(),
+            captured_at: DateTime.t()
+          }
 
     @enforce_keys [:source_kind, :source_id, :ref, :captured_at]
     defstruct [:source_kind, :source_id, :ref, :captured_at]
@@ -29,15 +29,19 @@ defmodule PrismaticWeb.DD.Capital do
     def new(source_kind, source_id, ref) when is_atom(source_kind) and is_binary(source_id) and is_binary(ref) do
       case validate_source_kind(source_kind) do
         :ok ->
-          {:ok, %__MODULE__{
-            source_kind: source_kind,
-            source_id: source_id,
-            ref: ref,
-            captured_at: DateTime.utc_now()
-          }}
-        {:error, reason} -> {:error, reason}
+          {:ok,
+           %__MODULE__{
+             source_kind: source_kind,
+             source_id: source_id,
+             ref: ref,
+             captured_at: DateTime.utc_now()
+           }}
+
+        {:error, reason} ->
+          {:error, reason}
       end
     end
+
     def new(_source_kind, _source_id, _ref), do: {:error, "Invalid evidence reference parameters"}
 
     defp validate_source_kind(kind) when kind in [:public_seed, :dd_case, :manual], do: :ok
@@ -67,32 +71,49 @@ defmodule PrismaticWeb.DD.Capital do
     for M&A and investment due diligence workflows.
     """
 
+    import Ecto.Changeset
+
     @type deal_type :: :acquisition | :investment | :partnership | :other
     @type deal_size_range :: :under_1m | :range_1_10m | :range_10_50m | :over_50m
     @type urgency_level :: :low | :medium | :high | :critical
     @type jurisdiction :: String.t()
 
     @type t :: %__MODULE__{
-      deal_type: deal_type(),
-      deal_size_range: deal_size_range(),
-      jurisdiction: jurisdiction(),
-      target_entity: String.t(),
-      key_people: [String.t()],
-      risk_hypothesis: String.t(),
-      urgency_level: urgency_level(),
-      contact_email: String.t(),
-      consent_checkbox: boolean(),
-      evidence_ref: EvidenceRef.t() | nil
-    }
+            deal_type: deal_type(),
+            deal_size_range: deal_size_range(),
+            jurisdiction: jurisdiction(),
+            target_entity: String.t(),
+            key_people: [String.t()],
+            risk_hypothesis: String.t(),
+            urgency_level: urgency_level(),
+            contact_email: String.t(),
+            consent_checkbox: boolean(),
+            evidence_ref: EvidenceRef.t() | nil
+          }
 
-    @enforce_keys [:deal_type, :deal_size_range, :jurisdiction, :target_entity,
-                   :key_people, :risk_hypothesis, :urgency_level, :contact_email,
-                   :consent_checkbox]
-    defstruct [:deal_type, :deal_size_range, :jurisdiction, :target_entity,
-               :key_people, :risk_hypothesis, :urgency_level, :contact_email,
-               :consent_checkbox, :evidence_ref]
-
-    import Ecto.Changeset
+    @enforce_keys [
+      :deal_type,
+      :deal_size_range,
+      :jurisdiction,
+      :target_entity,
+      :key_people,
+      :risk_hypothesis,
+      :urgency_level,
+      :contact_email,
+      :consent_checkbox
+    ]
+    defstruct [
+      :deal_type,
+      :deal_size_range,
+      :jurisdiction,
+      :target_entity,
+      :key_people,
+      :risk_hypothesis,
+      :urgency_level,
+      :contact_email,
+      :consent_checkbox,
+      :evidence_ref
+    ]
 
     @intake_types %{
       deal_type: :string,
@@ -128,9 +149,16 @@ defmodule PrismaticWeb.DD.Capital do
     def changeset(data, attrs) when is_map(data) and is_map(attrs) do
       {data, @intake_types}
       |> cast(normalize_attrs(attrs), @intake_fields)
-      |> validate_required([:deal_type, :deal_size_range, :jurisdiction, :target_entity,
-                           :risk_hypothesis, :urgency_level, :contact_email,
-                           :consent_checkbox])
+      |> validate_required([
+        :deal_type,
+        :deal_size_range,
+        :jurisdiction,
+        :target_entity,
+        :risk_hypothesis,
+        :urgency_level,
+        :contact_email,
+        :consent_checkbox
+      ])
       |> validate_inclusion(:deal_type, ~w(acquisition investment partnership other))
       |> validate_inclusion(:deal_size_range, ~w(under_1m range_1_10m range_10_50m over_50m))
       |> validate_inclusion(:urgency_level, ~w(low medium high critical))
@@ -173,9 +201,10 @@ defmodule PrismaticWeb.DD.Capital do
     defp normalize_key_people(attrs), do: attrs
 
     defp validate_consent(changeset) do
-      case get_field(changeset, :consent_checkbox) do
-        true -> changeset
-        _ -> add_error(changeset, :consent_checkbox, "Consent is required")
+      if get_field(changeset, :consent_checkbox) do
+        changeset
+      else
+        add_error(changeset, :consent_checkbox, "Consent is required")
       end
     end
 
@@ -187,6 +216,7 @@ defmodule PrismaticWeb.DD.Capital do
           else
             add_error(changeset, :key_people, "All key people names must be at least 2 characters")
           end
+
         _ ->
           add_error(changeset, :key_people, "At least one key person is required")
       end
@@ -201,19 +231,27 @@ defmodule PrismaticWeb.DD.Capital do
     @type status :: :new | :triage | :active | :closed
 
     @type t :: %__MODULE__{
-      id: String.t(),
-      intake: CapitalIntake.t(),
-      status: status(),
-      inserted_at: DateTime.t(),
-      updated_at: DateTime.t(),
-      executive_frame: CapitalFrame.t() | nil,
-      override_applied: boolean(),
-      visibility_scope: VisibilityScope.t()
-    }
+            id: String.t(),
+            intake: CapitalIntake.t(),
+            status: status(),
+            inserted_at: DateTime.t(),
+            updated_at: DateTime.t(),
+            executive_frame: CapitalFrame.t() | nil,
+            override_applied: boolean(),
+            visibility_scope: VisibilityScope.t()
+          }
 
     @enforce_keys [:id, :intake, :status, :inserted_at, :updated_at, :visibility_scope]
-    defstruct [:id, :intake, :status, :inserted_at, :updated_at, :executive_frame, :visibility_scope,
-               override_applied: false]
+    defstruct [
+      :id,
+      :intake,
+      :status,
+      :inserted_at,
+      :updated_at,
+      :executive_frame,
+      :visibility_scope,
+      override_applied: false
+    ]
 
     @doc "Creates a new capital case from validated intake"
     @spec new(CapitalIntake.t(), VisibilityScope.t()) :: t()
@@ -254,38 +292,58 @@ defmodule PrismaticWeb.DD.Capital do
     @type recommendation :: :proceed | :proceed_with_conditions | :halt
 
     @type scenario :: %{
-      type: scenario_type(),
-      title: String.t(),
-      bullets: [String.t()],
-      probability_hint: String.t() | nil
-    }
+            type: scenario_type(),
+            title: String.t(),
+            bullets: [String.t()],
+            probability_hint: String.t() | nil
+          }
 
     @type red_flag :: %{
-      name: String.t(),
-      severity: 1..5,
-      evidence_refs: [String.t()]
-    }
+            name: String.t(),
+            severity: 1..5,
+            evidence_refs: [String.t()]
+          }
 
     @type t :: %__MODULE__{
-      case_id: String.t(),
-      generated_at: DateTime.t(),
-      inputs_hash: String.t(),
-      structural_fragility_score: 0..100,
-      reputational_instability_score: 0..100,
-      conflict_vector_map: map(),
-      scenarios: [scenario()],
-      red_flags: [red_flag()],
-      recommendation: recommendation(),
-      insufficiency: boolean(),
-      insufficiency_reasons: [String.t()]
-    }
+            case_id: String.t(),
+            generated_at: DateTime.t(),
+            inputs_hash: String.t(),
+            structural_fragility_score: 0..100,
+            reputational_instability_score: 0..100,
+            conflict_vector_map: map(),
+            scenarios: [scenario()],
+            red_flags: [red_flag()],
+            recommendation: recommendation(),
+            insufficiency: boolean(),
+            insufficiency_reasons: [String.t()]
+          }
 
-    @enforce_keys [:case_id, :generated_at, :inputs_hash, :structural_fragility_score,
-                   :reputational_instability_score, :conflict_vector_map, :scenarios,
-                   :red_flags, :recommendation, :insufficiency, :insufficiency_reasons]
-    defstruct [:case_id, :generated_at, :inputs_hash, :structural_fragility_score,
-               :reputational_instability_score, :conflict_vector_map, :scenarios,
-               :red_flags, :recommendation, :insufficiency, :insufficiency_reasons]
+    @enforce_keys [
+      :case_id,
+      :generated_at,
+      :inputs_hash,
+      :structural_fragility_score,
+      :reputational_instability_score,
+      :conflict_vector_map,
+      :scenarios,
+      :red_flags,
+      :recommendation,
+      :insufficiency,
+      :insufficiency_reasons
+    ]
+    defstruct [
+      :case_id,
+      :generated_at,
+      :inputs_hash,
+      :structural_fragility_score,
+      :reputational_instability_score,
+      :conflict_vector_map,
+      :scenarios,
+      :red_flags,
+      :recommendation,
+      :insufficiency,
+      :insufficiency_reasons
+    ]
 
     @doc "Gets risk grade from numeric scores"
     @spec risk_grade(0..100) :: risk_level()
@@ -301,31 +359,41 @@ defmodule PrismaticWeb.DD.Capital do
     Human override layer for capital frames with audit trail.
     """
 
+    import Ecto.Changeset
+
     @type change_entry :: %{
-      field_path: String.t(),
-      from: any(),
-      to: any(),
-      reason: String.t()
-    }
+            field_path: String.t(),
+            from: any(),
+            to: any(),
+            reason: String.t()
+          }
 
     @type t :: %__MODULE__{
-      case_id: String.t(),
-      override_id: String.t(),
-      created_at: DateTime.t(),
-      created_by: String.t(),
-      rationale: String.t(),
-      changes: [change_entry()],
-      signed: boolean(),
-      signed_at: DateTime.t() | nil,
-      signature_ref: String.t() | nil,
-      resulting_recommendation: CapitalFrame.recommendation() | nil
-    }
+            case_id: String.t(),
+            override_id: String.t(),
+            created_at: DateTime.t(),
+            created_by: String.t(),
+            rationale: String.t(),
+            changes: [change_entry()],
+            signed: boolean(),
+            signed_at: DateTime.t() | nil,
+            signature_ref: String.t() | nil,
+            resulting_recommendation: CapitalFrame.recommendation() | nil
+          }
 
     @enforce_keys [:case_id, :override_id, :created_at, :created_by, :rationale, :changes]
-    defstruct [:case_id, :override_id, :created_at, :created_by, :rationale, :changes,
-               :signed_at, :signature_ref, :resulting_recommendation, signed: false]
-
-    import Ecto.Changeset
+    defstruct [
+      :case_id,
+      :override_id,
+      :created_at,
+      :created_by,
+      :rationale,
+      :changes,
+      :signed_at,
+      :signature_ref,
+      :resulting_recommendation,
+      signed: false
+    ]
 
     @override_types %{
       case_id: :string,
@@ -380,13 +448,12 @@ defmodule PrismaticWeb.DD.Capital do
     end
 
     defp validate_signature_requirements(changeset) do
-      case get_field(changeset, :signed) do
-        true ->
-          changeset
-          |> validate_required([:signed_at, :signature_ref])
-          |> validate_required([:resulting_recommendation])
-        _ ->
-          changeset
+      if get_field(changeset, :signed) do
+        changeset
+        |> validate_required([:signed_at, :signature_ref])
+        |> validate_required([:resulting_recommendation])
+      else
+        changeset
       end
     end
 
@@ -414,15 +481,14 @@ defmodule PrismaticWeb.DD.Capital do
     """
 
     @type t :: %__MODULE__{
-      base_frame: CapitalFrame.t(),
-      latest_signed_override: CapitalOverride.t() | nil,
-      effective_view: map(),
-      override_applied: boolean(),
-      override_id: String.t() | nil
-    }
+            base_frame: CapitalFrame.t(),
+            latest_signed_override: CapitalOverride.t() | nil,
+            effective_view: map(),
+            override_applied: boolean(),
+            override_id: String.t() | nil
+          }
 
-    defstruct [:base_frame, :latest_signed_override, :effective_view, :override_id,
-               override_applied: false]
+    defstruct [:base_frame, :latest_signed_override, :effective_view, :override_id, override_applied: false]
 
     @doc "Resolves effective frame from base frame and overrides"
     @spec resolve(CapitalFrame.t(), [CapitalOverride.t()]) :: t()

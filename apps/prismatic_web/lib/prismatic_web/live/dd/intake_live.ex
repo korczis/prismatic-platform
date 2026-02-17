@@ -45,7 +45,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
   @impl true
   def handle_event("validate", %{"intake" => params}, socket) do
     merged = Map.merge(socket.assigns.form_params, params)
-    changeset = Intake.changeset(atomize_params(merged)) |> Map.put(:action, :validate)
+    changeset = merged |> atomize_params() |> Intake.changeset() |> Map.put(:action, :validate)
     {:noreply, socket |> assign(:changeset, changeset) |> assign(:form_params, merged)}
   end
 
@@ -123,8 +123,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </div>
         </div>
       </div>
-
-      <!-- Step 0: Scope Gate -->
+      
+    <!-- Step 0: Scope Gate -->
       <%= if @step == 0 do %>
         <div>
           <h1 class="text-2xl font-bold text-gray-900 mb-2">Due Diligence Intake</h1>
@@ -140,7 +140,7 @@ defmodule PrismaticWeb.DD.IntakeLive do
                 class={"p-4 border-2 rounded-lg text-left transition #{if @form_params["deal_type"] == to_string(dt), do: "border-gray-900 bg-gray-50", else: "border-gray-200 hover:border-gray-400"}"}
               >
                 <span class="block font-medium text-gray-900">
-                  <%= Intake.deal_type_label(dt) %>
+                  {Intake.deal_type_label(dt)}
                 </span>
               </button>
             <% end %>
@@ -155,15 +155,15 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </button>
         </div>
       <% end %>
-
-      <!-- Step 1: Structured Intake Form -->
+      
+    <!-- Step 1: Structured Intake Form -->
       <%= if @step == 1 do %>
         <div>
           <div class="flex items-center justify-between mb-6">
             <div>
               <h1 class="text-2xl font-bold text-gray-900">Investigation Details</h1>
               <p class="text-sm text-gray-500">
-                Deal type: <%= Intake.deal_type_label(String.to_existing_atom(@form_params["deal_type"])) %>
+                Deal type: {Intake.deal_type_label(String.to_existing_atom(@form_params["deal_type"]))}
               </p>
             </div>
             <button phx-click="back_to_scope" class="text-sm text-gray-500 hover:text-gray-700">
@@ -178,8 +178,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
             class="space-y-5"
           >
             <input type="hidden" name="intake[deal_type]" value={@form_params["deal_type"]} />
-
-            <!-- Deal Size -->
+            
+    <!-- Deal Size -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Deal Size Range</label>
               <select
@@ -189,14 +189,14 @@ defmodule PrismaticWeb.DD.IntakeLive do
                 <option value="">Select size range</option>
                 <%= for ds <- Intake.deal_size_ranges() do %>
                   <option value={ds} selected={@form_params["deal_size_range"] == to_string(ds)}>
-                    <%= Intake.deal_size_label(ds) %>
+                    {Intake.deal_size_label(ds)}
                   </option>
                 <% end %>
               </select>
               <.field_error changeset={@changeset} field={:deal_size_range} />
             </div>
-
-            <!-- Jurisdiction -->
+            
+    <!-- Jurisdiction -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Jurisdiction</label>
               <input
@@ -208,8 +208,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:jurisdiction} />
             </div>
-
-            <!-- Target Entity -->
+            
+    <!-- Target Entity -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Target Entity</label>
               <input
@@ -221,8 +221,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:target_entity} />
             </div>
-
-            <!-- Key People -->
+            
+    <!-- Key People -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">
                 Key People <span class="text-gray-400 font-normal">(optional)</span>
@@ -235,8 +235,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
               ><%= @form_params["key_people"] || "" %></textarea>
               <.field_error changeset={@changeset} field={:key_people} />
             </div>
-
-            <!-- Risk Hypothesis -->
+            
+    <!-- Risk Hypothesis -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Risk Hypothesis</label>
               <textarea
@@ -247,8 +247,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
               ><%= @form_params["risk_hypothesis"] || "" %></textarea>
               <.field_error changeset={@changeset} field={:risk_hypothesis} />
             </div>
-
-            <!-- Urgency -->
+            
+    <!-- Urgency -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Urgency</label>
               <select
@@ -257,13 +257,13 @@ defmodule PrismaticWeb.DD.IntakeLive do
               >
                 <%= for u <- Intake.urgencies() do %>
                   <option value={u} selected={@form_params["urgency"] == to_string(u)}>
-                    <%= Intake.urgency_label(u) %>
+                    {Intake.urgency_label(u)}
                   </option>
                 <% end %>
               </select>
             </div>
-
-            <!-- Contact Email -->
+            
+    <!-- Contact Email -->
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
               <input
@@ -275,8 +275,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
               />
               <.field_error changeset={@changeset} field={:contact_email} />
             </div>
-
-            <!-- Consent -->
+            
+    <!-- Consent -->
             <div class="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -300,8 +300,8 @@ defmodule PrismaticWeb.DD.IntakeLive do
           </.form>
         </div>
       <% end %>
-
-      <!-- Step 2: Confirm & Create -->
+      
+    <!-- Step 2: Confirm & Create -->
       <%= if @step == 2 do %>
         <div>
           <h1 class="text-2xl font-bold text-gray-900 mb-2">Confirm Investigation</h1>
@@ -313,38 +313,42 @@ defmodule PrismaticWeb.DD.IntakeLive do
             <div class="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span class="font-medium text-gray-500">Deal Type</span>
-                <p class="text-gray-900"><%= Intake.deal_type_label(String.to_existing_atom(@form_params["deal_type"])) %></p>
+                <p class="text-gray-900">{Intake.deal_type_label(String.to_existing_atom(@form_params["deal_type"]))}</p>
               </div>
               <div>
                 <span class="font-medium text-gray-500">Deal Size</span>
-                <p class="text-gray-900"><%= Intake.deal_size_label(String.to_existing_atom(@form_params["deal_size_range"])) %></p>
+                <p class="text-gray-900">
+                  {Intake.deal_size_label(String.to_existing_atom(@form_params["deal_size_range"]))}
+                </p>
               </div>
               <div>
                 <span class="font-medium text-gray-500">Jurisdiction</span>
-                <p class="text-gray-900"><%= @form_params["jurisdiction"] %></p>
+                <p class="text-gray-900">{@form_params["jurisdiction"]}</p>
               </div>
               <div>
                 <span class="font-medium text-gray-500">Target</span>
-                <p class="text-gray-900"><%= @form_params["target_entity"] %></p>
+                <p class="text-gray-900">{@form_params["target_entity"]}</p>
               </div>
               <div>
                 <span class="font-medium text-gray-500">Urgency</span>
-                <p class="text-gray-900"><%= Intake.urgency_label(String.to_existing_atom(@form_params["urgency"] || "standard")) %></p>
+                <p class="text-gray-900">
+                  {Intake.urgency_label(String.to_existing_atom(@form_params["urgency"] || "standard"))}
+                </p>
               </div>
               <div>
                 <span class="font-medium text-gray-500">Contact</span>
-                <p class="text-gray-900"><%= @form_params["contact_email"] %></p>
+                <p class="text-gray-900">{@form_params["contact_email"]}</p>
               </div>
             </div>
             <%= if @form_params["key_people"] && @form_params["key_people"] != "" do %>
               <div class="mt-4 text-sm">
                 <span class="font-medium text-gray-500">Key People</span>
-                <p class="text-gray-900 whitespace-pre-line"><%= @form_params["key_people"] %></p>
+                <p class="text-gray-900 whitespace-pre-line">{@form_params["key_people"]}</p>
               </div>
             <% end %>
             <div class="mt-4 text-sm">
               <span class="font-medium text-gray-500">Risk Hypothesis</span>
-              <p class="text-gray-900"><%= @form_params["risk_hypothesis"] %></p>
+              <p class="text-gray-900">{@form_params["risk_hypothesis"]}</p>
             </div>
           </div>
 
@@ -382,17 +386,18 @@ defmodule PrismaticWeb.DD.IntakeLive do
 
     ~H"""
     <%= for error <- @errors do %>
-      <p class="mt-1 text-sm text-red-600"><%= error %></p>
+      <p class="mt-1 text-sm text-red-600">{error}</p>
     <% end %>
     """
   end
 
   defp atomize_params(params) when is_map(params) do
-    known_keys = ~w(deal_type deal_size_range jurisdiction target_entity key_people risk_hypothesis urgency contact_email consent)
+    known_keys =
+      ~w(deal_type deal_size_range jurisdiction target_entity key_people risk_hypothesis urgency contact_email consent)
 
     params
     |> Enum.filter(fn {k, _v} -> to_string(k) in known_keys end)
-    |> Enum.map(fn {k, v} ->
+    |> Map.new(fn {k, v} ->
       key = if is_binary(k), do: String.to_existing_atom(k), else: k
 
       value =
@@ -407,6 +412,5 @@ defmodule PrismaticWeb.DD.IntakeLive do
 
       {key, value}
     end)
-    |> Map.new()
   end
 end
