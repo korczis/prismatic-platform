@@ -68,7 +68,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
 
     test "analyze_certificates returns certificate data" do
       result = PrismaticOsintNetwork.analyze_certificates("example.com")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "discover_subdomains returns list" do
@@ -113,12 +113,12 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
   describe "target type detection" do
     test "assess detects domain targets correctly" do
       result = PrismaticOsintNetwork.assess("example.com")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "assess detects IP targets correctly" do
       result = PrismaticOsintNetwork.assess("8.8.8.8")
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
 
     test "assess rejects CIDR as not implemented" do
@@ -232,7 +232,7 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
 
     test "port scanning integration" do
       result = PrismaticOsintNetwork.scan_ports("127.0.0.1", ports: [80, 443])
-      assert match?({:ok, _} | {:error, _}, result)
+      assert match?({:ok, _}, result) or match?({:error, _}, result)
     end
   end
 
