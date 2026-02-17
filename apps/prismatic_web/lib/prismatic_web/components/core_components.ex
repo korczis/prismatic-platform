@@ -480,6 +480,9 @@ defmodule PrismaticWeb.CoreComponents do
     # dynamically, so we need to translate them by calling Gettext
     # with our gettext backend as first argument. Translations are
     # available in the errors.po file (as we use the "errors" domain).
+    # Ecto changeset errors use keyword lists; Gettext expects maps.
+    opts = if is_list(opts), do: Map.new(opts), else: opts
+
     if count = Map.get(opts, :count) do
       Gettext.dngettext(PrismaticWeb.Gettext, "errors", msg, msg, count, opts)
     else

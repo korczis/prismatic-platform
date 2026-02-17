@@ -387,6 +387,9 @@ defmodule PrismaticWeb.Router do
     # Mycelial Bridge Dashboard - Cross-editor synchronization and monitoring
     live "/mycelial/bridge", MycelialBridgeDashboardLive, :index
 
+    # Living Intelligence Dashboard - Control and monitor the living mycelial intelligence system
+    live "/mycelial/living", LivingIntelligenceLive, :index
+
     # Orchestrator Dashboard - BRAVO SQUAD Phase 1 (Week 2 LiveView Foundation)
     live "/orchestrator/dashboard", OrchestratorDashboardLive, :index
 
@@ -946,6 +949,11 @@ defmodule PrismaticWeb.Router do
     # Using PrismaticDd OTP application for persistence
     live "/dd", DD.DashboardLive, :index
 
+    # DD Capital - M&A and High-Stakes Due Diligence with structured intake
+    live "/dd/capital", DD.CapitalLive, :index
+    live "/dd/capital/intake", DD.CapitalIntakeLive, :wizard
+    live "/dd/capital/cases/:id", DD.CapitalCaseLive, :show
+
     # DD Quick Investigate - Generic investigation entry point (any target)
     live "/dd/investigate", DD.QuickInvestigateLive, :index
 
@@ -971,10 +979,6 @@ defmodule PrismaticWeb.Router do
     # Due Diligence Legacy V2 - M&A Quick Scan investigations (Society-based)
     live "/dd/legacy", DueDiligenceLive, :index
     live "/dd/legacy/:id", DueDiligenceLive, :show
-
-    # Capital Risk Gateway - Deterministic M&A Due Diligence
-    live "/dd/capital", DD.Capital.IntakeLive, :index
-    live "/dd/capital/:id", DD.Capital.FrameLive, :show
 
     # Git Commit Browser - Repository history exploration
     live "/commits", Commits.CommitsLive, :index
