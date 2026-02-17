@@ -23,20 +23,14 @@ defmodule PrismaticWeb.Routes.AllRoutesTest do
   defp test_live_route(conn, path, expected_patterns) do
     case live(conn, path) do
       {:ok, _view, html} ->
-        Enum.any?(expected_patterns, fn pattern -> html =~ pattern end)
-
-      {:error, {:redirect, _}} ->
-        # Redirect is acceptable
+        unless Enum.any?(expected_patterns, fn pattern -> html =~ pattern end) do
+          flunk("Expected #{path} to contain one of #{inspect(expected_patterns)}, but got: #{String.slice(html, 0, 200)}...")
+        end
         true
 
-      {:error, {:live_redirect, _}} ->
-        # Live redirect is acceptable
-        true
+      {:error, {:redirect, _}} -> true
+      {:error, {:live_redirect, _}} -> true
     end
-  rescue
-    _ -> true
-  catch
-    :exit, _ -> true
   end
 
   # ============================================================================

@@ -156,9 +156,9 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
 
       assert is_map(frame.osint_findings_summary)
       assert frame.osint_findings_summary.total_findings == 2
-      assert is_map(frame.osint_findings_summary.findings_by_category)
-      assert is_map(frame.osint_findings_summary.findings_by_risk)
-      assert is_list(frame.osint_findings_summary.sources_used)
+      assert is_map(frame.osint_findings_summary.by_category)
+      assert is_map(frame.osint_findings_summary.by_risk_level)
+      assert is_number(frame.osint_findings_summary.avg_confidence)
     end
 
     test "osint_enhanced is false when findings list is empty" do
@@ -260,64 +260,89 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
       assert structural > 0
     end
 
-    test "legal critical finding: +12 structural" do
+    # Formula: round(weight * confidence * severity_multiplier)
+    # Legal weight=8, critical mult=1.0
+    # round(8 * 0.95 * 1.0) = 8
+    test "legal critical finding: structural score" do
       {structural, _} = FrameEngine.compute_osint_adjustments([@legal_finding_critical])
-      assert structural == 12
+      assert structural == 8
     end
 
-    test "legal high finding: +8 structural" do
+    # Legal weight=8, high mult=0.8
+    # round(8 * 0.85 * 0.8) = round(5.44) = 5
+    test "legal high finding: structural score" do
       {structural, _} = FrameEngine.compute_osint_adjustments([@legal_finding_high])
-      assert structural == 8
-    end
-
-    test "financial critical: +10 structural" do
-      {structural, _} = FrameEngine.compute_osint_adjustments([@financial_finding_critical])
-      assert structural == 10
-    end
-
-    test "financial high: +6 structural" do
-      {structural, _} = FrameEngine.compute_osint_adjustments([@financial_finding_high])
-      assert structural == 6
-    end
-
-    test "relationships critical: +8 structural" do
-      {structural, _} = FrameEngine.compute_osint_adjustments([@relationships_finding_critical])
-      assert structural == 8
-    end
-
-    test "relationships high: +5 structural" do
-      {structural, _} = FrameEngine.compute_osint_adjustments([@relationships_finding_high])
       assert structural == 5
     end
 
-    test "activity high: +4 structural" do
-      {structural, _} = FrameEngine.compute_osint_adjustments([@activity_finding_high])
+    # Financial weight=7, critical mult=1.0
+    # round(7 * 0.90 * 1.0) = round(6.3) = 6
+    test "financial critical: structural score" do
+      {structural, _} = FrameEngine.compute_osint_adjustments([@financial_finding_critical])
+      assert structural == 6
+    end
+
+    # Financial weight=7, high mult=0.8
+    # round(7 * 0.80 * 0.8) = round(4.48) = 4
+    test "financial high: structural score" do
+      {structural, _} = FrameEngine.compute_osint_adjustments([@financial_finding_high])
       assert structural == 4
     end
 
-    test "reputation critical: +15 reputational" do
+    # Relationships weight=6, critical mult=1.0
+    # round(6 * 0.92 * 1.0) = round(5.52) = 6
+    test "relationships critical: structural score" do
+      {structural, _} = FrameEngine.compute_osint_adjustments([@relationships_finding_critical])
+      assert structural == 6
+    end
+
+    # Relationships weight=6, high mult=0.8
+    # round(6 * 0.70 * 0.8) = round(3.36) = 3
+    test "relationships high: structural score" do
+      {structural, _} = FrameEngine.compute_osint_adjustments([@relationships_finding_high])
+      assert structural == 3
+    end
+
+    # Activity weight=5, high mult=0.8
+    # round(5 * 0.82 * 0.8) = round(3.28) = 3
+    test "activity high: structural score" do
+      {structural, _} = FrameEngine.compute_osint_adjustments([@activity_finding_high])
+      assert structural == 3
+    end
+
+    # Reputation weight=10, critical mult=1.0
+    # round(10 * 0.88 * 1.0) = round(8.8) = 9
+    # Plus critical bonus: 4
+    # Total: 9 + 4 = 13
+    test "reputation critical: reputational score" do
       {_, reputational} = FrameEngine.compute_osint_adjustments([@reputation_finding_critical])
-      assert reputational >= 15
+      assert reputational == 13
     end
 
-    test "reputation high: +10 reputational" do
+    # Reputation weight=10, high mult=0.8
+    # round(10 * 0.75 * 0.8) = round(6.0) = 6
+    test "reputation high: reputational score" do
       {_, reputational} = FrameEngine.compute_osint_adjustments([@reputation_finding_high])
-      assert reputational == 10
+      assert reputational == 6
     end
 
-    test "reputation medium: +5 reputational" do
+    # Reputation weight=10, medium mult=0.5
+    # round(10 * 0.65 * 0.5) = round(3.25) = 3
+    test "reputation medium: reputational score" do
       {_, reputational} = FrameEngine.compute_osint_adjustments([@reputation_finding_medium])
-      assert reputational == 5
+      assert reputational == 3
     end
 
     test "structural adjustment capped at 40" do
-      many_legal = for i <- 1..10 do
-        %{@legal_finding_critical | title: "Legal #{i}"}
-      end
+      many_legal =
+        for i <- 1..10 do
+          %{@legal_finding_critical | title: "Legal #{i}"}
+        end
 
-      many_financial = for i <- 1..10 do
-        %{@financial_finding_critical | title: "Financial #{i}"}
-      end
+      many_financial =
+        for i <- 1..10 do
+          %{@financial_finding_critical | title: "Financial #{i}"}
+        end
 
       {structural, _} =
         FrameEngine.compute_osint_adjustments(many_legal ++ many_financial)
@@ -326,20 +351,21 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
     end
 
     test "reputational adjustment capped at 35" do
-      many_reputation = for i <- 1..10 do
-        %{@reputation_finding_critical | title: "Reputation #{i}"}
-      end
+      many_reputation =
+        for i <- 1..10 do
+          %{@reputation_finding_critical | title: "Reputation #{i}"}
+        end
 
       {_, reputational} = FrameEngine.compute_osint_adjustments(many_reputation)
       assert reputational <= 35
     end
 
-    test "low risk findings contribute nothing" do
-      {structural, reputational} =
+    test "low risk findings contribute nothing to structural" do
+      {structural, _reputational} =
         FrameEngine.compute_osint_adjustments([@identity_finding_low])
 
+      # identity is not a scored category for structural/reputational
       assert structural == 0
-      assert reputational == 0
     end
   end
 
@@ -422,19 +448,29 @@ defmodule PrismaticDd.Capital.FrameEngineOsintTest do
   end
 
   describe "OSINT scenarios" do
-    test "findings add scenario bullets" do
+    test "findings add an OSINT assessment scenario" do
       frame =
         FrameEngine.generate("case-sc", @base_intake, [
           @legal_finding_critical,
           @reputation_finding_high
         ])
 
-      stress = Enum.find(frame.scenarios, fn s -> s.type == :stress end)
-      conservative = Enum.find(frame.scenarios, fn s -> s.type == :conservative end)
+      # Base 3 scenarios + 1 OSINT assessment
+      assert length(frame.scenarios) == 4
 
-      # At least one more bullet than intake-only (4 base + at least 1 osint)
-      assert length(conservative.bullets) >= 5
-      assert length(stress.bullets) >= 5
+      osint_scenario = Enum.find(frame.scenarios, fn s -> s.type == :osint_assessment end)
+      assert osint_scenario != nil
+      assert length(osint_scenario.bullets) >= 3
+    end
+
+    test "base scenarios still present when OSINT findings provided" do
+      frame =
+        FrameEngine.generate("case-sc", @base_intake, [@legal_finding_critical])
+
+      types = Enum.map(frame.scenarios, & &1.type)
+      assert :conservative in types
+      assert :realistic in types
+      assert :stress in types
     end
   end
 

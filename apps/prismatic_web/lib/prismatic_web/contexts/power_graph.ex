@@ -21,7 +21,7 @@ defmodule PrismaticWeb.Contexts.PowerGraph do
   def stats_file_path do
     # In a release, this will need adjustment. For dev/mix, we can try to find the project root.
     # Assuming CWD is project root or we can navigate up.
-    Path.expand("../../../../priv/power_graph/metadata/statistics.json", __DIR__)
+    Path.expand("../../../../../priv/power_graph/metadata/statistics.json", __DIR__)
   end
 
   @doc """

@@ -517,8 +517,7 @@ defmodule PrismaticWeb.Router do
     live "/ide", IdeLive, :index
     live "/ide/:pane", IdeLive, :pane
 
-    # IDE Revamped - Production-grade Flowbite-based IDE with ARCHER integration
-    live "/ide-revamped", IdeLiveRevamped, :index
+
 
     live "/adapters", AdapterLive, :index
     live "/adapters/new", AdapterCreationLive, :new

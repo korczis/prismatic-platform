@@ -419,17 +419,29 @@ defmodule PrismaticWeb.Contexts.EnterpriseAgents do
   end
 
   defp get_latest_execution(agents) when is_list(agents) do
-    agent_ids = Enum.map(agents, & &1.id)
+    agent_ids =
+      agents
+      |> Enum.map(& &1.id)
+      |> Enum.filter(fn id ->
+        case Ecto.UUID.cast(id) do
+          {:ok, _} -> true
+          _ -> false
+        end
+      end)
 
-    query =
-      from(e in AgentExecution,
-        where: e.agent_id in ^agent_ids,
-        order_by: [desc: e.started_at],
-        limit: 1,
-        select: e.started_at
-      )
+    if Enum.empty?(agent_ids) do
+      nil
+    else
+      query =
+        from(e in AgentExecution,
+          where: e.agent_id in ^agent_ids,
+          order_by: [desc: e.started_at],
+          limit: 1,
+          select: e.started_at
+        )
 
-    Repo.one(query)
+      Repo.one(query)
+    end
   end
 
   defp count_agent_executions_today(agent_id) do
