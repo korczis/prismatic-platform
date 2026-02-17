@@ -1644,10 +1644,10 @@ defmodule PrismaticWeb.Router do
     end
 
     # Project Synapse API - Universal AI Context Bridge notifications
-    scope "/api/v1/synapse", PrismaticWeb.API do
+    scope "/api/v1/synapse" do
       pipe_through :secure_api
 
-      post "/context-update", SynapseController, :context_update
+      post "/context-update", API.SynapseController, :context_update
     end
 
     # AutoEvolve API - Autonomous self-evolving development with genetic algorithms

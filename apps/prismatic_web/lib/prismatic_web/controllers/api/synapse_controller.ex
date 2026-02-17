@@ -8,7 +8,7 @@ defmodule PrismaticWeb.API.SynapseController do
   Receives a notification that an AI context file has been updated
   and broadcasts this event to the entire platform via CrossDomainPubSub.
   """
-  def context_update(conn, %{"target" => target, "timestamp" => timestamp} = params) do
+  def context_update(conn, %{"target" => target, "timestamp" => timestamp} = _params) do
     Logger.info("[Project Synapse] Received context update notification for target: #{target}")
 
     event_payload = %{
