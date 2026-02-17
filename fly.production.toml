@@ -11,7 +11,7 @@
 # - Multi-region ready
 # =============================================================================
 
-app = 'prismatic-production'
+app = 'prismatic-prod'
 primary_region = 'fra'
 kill_signal = 'SIGTERM'
 kill_timeout = '30s'
@@ -36,7 +36,7 @@ kill_timeout = '30s'
   # Core Configuration
   ECTO_IPV6 = 'true'
   MIX_ENV = 'prod'
-  PHX_HOST = 'prismatic-production.fly.dev'
+  PHX_HOST = 'prismatic-prod.fly.dev'
   PORT = '8080'
   
   # Database Connection Pool (Production Optimized)
@@ -51,7 +51,7 @@ kill_timeout = '30s'
   
   # Erlang Clustering (Fly.io Private Networking)
   RELEASE_DISTRIBUTION = 'name'
-  DNS_CLUSTER_QUERY = 'prismatic-production.internal'
+  DNS_CLUSTER_QUERY = 'prismatic-prod.internal'
   LIBCLUSTER_DEBUG = 'false'
   
   # Security
