@@ -34,6 +34,7 @@ defmodule PrismaticWeb.SocialMetaHook do
   - `:social_meta` - Map with title, description, image, type, etc.
   - `:page_title` - Page title for <title> tag
   - `:current_url` - Full URL for og:url tag
+  - `:current_uri` - Route path for sidebar active state detection
   """
   @spec on_mount(term(), term(), term(), term()) :: term()
   def on_mount(:default, _params, _session, socket) do
@@ -58,6 +59,7 @@ defmodule PrismaticWeb.SocialMetaHook do
       |> assign(:page_title, extract_page_title(social_meta.title))
       |> assign(:current_url, current_url)
       |> assign(:current_route, route)
+      |> assign(:current_uri, route)
 
     {:cont, socket}
   end

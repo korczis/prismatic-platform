@@ -414,11 +414,13 @@ window.addEventListener('phx:page-loading-stop', () => {
  * - Touch gestures for swipe-to-close
  */
 function initializeDrawers() {
-  const drawerElement = document.getElementById('drawer-navigation');
+  // Support both drawer-navigation and sidebar-navigation IDs
+  const drawerElement = document.getElementById('drawer-navigation') || document.getElementById('sidebar-navigation');
   if (!drawerElement) return;
 
-  const toggleButton = document.querySelector('[data-drawer-target="drawer-navigation"]');
-  const closeButton = document.querySelector('[data-drawer-hide="drawer-navigation"]');
+  const drawerId = drawerElement.id;
+  const toggleButton = document.querySelector(`[data-drawer-target="${drawerId}"]`) || document.querySelector(`[data-drawer-toggle="${drawerId}"]`);
+  const closeButton = document.querySelector(`[data-drawer-hide="${drawerId}"]`);
 
   if (!toggleButton) return;
 
@@ -512,5 +514,54 @@ document.addEventListener('DOMContentLoaded', initializeDrawers);
 // Re-initialize after LiveView updates
 window.addEventListener('phx:page-loading-stop', () => {
   setTimeout(initializeDrawers, 50);
+});
+
+// ============================================================================
+// Flowbite Collapse Re-initialization for Sidebar Submenus
+// ============================================================================
+
+/**
+ * Re-initialize Flowbite collapse toggles after LiveView DOM patches.
+ *
+ * Flowbite's `data-collapse-toggle` binds event listeners on initial page load.
+ * After LiveView navigation (which patches the DOM), those listeners are lost.
+ * This function rebinds them so sidebar submenus (OSINT, DD, Academy, Perimeter)
+ * continue to expand/collapse correctly.
+ */
+function initializeCollapses() {
+  const collapseToggles = document.querySelectorAll('[data-collapse-toggle]');
+
+  collapseToggles.forEach(button => {
+    // Skip if already initialized by us
+    if (button.dataset.collapseInitialized) return;
+
+    const targetId = button.getAttribute('data-collapse-toggle');
+    const target = document.getElementById(targetId);
+
+    if (!target) return;
+
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (target.classList.contains('hidden')) {
+        target.classList.remove('hidden');
+        button.setAttribute('aria-expanded', 'true');
+      } else {
+        target.classList.add('hidden');
+        button.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    button.dataset.collapseInitialized = 'true';
+  });
+}
+
+// Initialize collapses on page load
+document.addEventListener('DOMContentLoaded', initializeCollapses);
+
+// Re-initialize after LiveView updates (critical for sidebar submenu toggles)
+window.addEventListener('phx:page-loading-stop', () => {
+  setTimeout(initializeCollapses, 50);
 });
 

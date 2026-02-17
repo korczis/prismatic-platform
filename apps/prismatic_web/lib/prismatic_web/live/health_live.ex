@@ -14,21 +14,22 @@ defmodule PrismaticWeb.HealthLive do
   @spec mount(term(), term(), term()) :: term()
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Schedule periodic health checks
-      Process.send_after(self(), :refresh_health, @refresh_interval)
+      send(self(), :load_health)
     end
 
-    {:ok, assign(socket, :health_result, Prismatic.Health.check())}
+    {:ok, assign(socket, :health_result, nil)}
   end
 
   @impl true
-  def handle_info(:refresh_health, socket) do
-    # Perform health check
-    health_result = Prismatic.Health.check()
-
-    # Schedule next refresh
+  def handle_info(:load_health, socket) do
+    health_result = Prismatic.Health.check(timeout: 2000)
     Process.send_after(self(), :refresh_health, @refresh_interval)
+    {:noreply, assign(socket, :health_result, health_result)}
+  end
 
+  def handle_info(:refresh_health, socket) do
+    health_result = Prismatic.Health.check(timeout: 2000)
+    Process.send_after(self(), :refresh_health, @refresh_interval)
     {:noreply, assign(socket, :health_result, health_result)}
   end
 
@@ -45,79 +46,124 @@ defmodule PrismaticWeb.HealthLive do
           Real-time monitoring of all platform components (refreshes every 2 seconds)
         </p>
       </div>
-      
-    <!-- Overall Status Card -->
-      <div class="mb-8">
-        <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-semibold text-white mb-1">
-                Overall Status
-              </h2>
-              <p class="text-sm text-gray-400">
-                Last checked: {@health_result.checked_at}
-              </p>
-            </div>
-            <div class="flex items-center">
-              {render_status_badge(assigns)}
+
+      <%= if @health_result do %>
+        <!-- Overall Status Card -->
+        <div class="mb-8">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold text-white mb-1">
+                  Overall Status
+                </h2>
+                <p class="text-sm text-gray-400">
+                  Last checked: {@health_result.checked_at}
+                </p>
+              </div>
+              <div class="flex items-center">
+                {render_status_badge(assigns)}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      
-    <!-- Component Status Table -->
-      <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-white/5">
-          <h3 class="text-lg font-semibold text-white">
-            Component Status
-          </h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left text-gray-400">
-            <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
-              <tr>
-                <th scope="col" class="px-6 py-3">Component</th>
-                <th scope="col" class="px-6 py-3">Status</th>
-                <th scope="col" class="px-6 py-3">Latency</th>
-                <th scope="col" class="px-6 py-3">Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              <%= for component <- @health_result.components do %>
-                <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
-                  <th
-                    scope="row"
-                    class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
-                  >
-                    {format_component_name(component.name)}
-                  </th>
-                  <td class="px-6 py-4">
-                    {render_component_status_badge(assigns, component)}
-                  </td>
-                  <td class="px-6 py-4">
-                    <%= if component.latency_ms do %>
-                      <span class="text-white font-mono">
-                        {component.latency_ms}ms
-                      </span>
-                    <% else %>
-                      <span class="text-gray-500">-</span>
-                    <% end %>
-                  </td>
-                  <td class="px-6 py-4">
-                    <%= if component.error do %>
-                      <span class="text-xs text-red-400 font-mono">
-                        {component.error}
-                      </span>
-                    <% else %>
-                      <span class="text-gray-500">-</span>
-                    <% end %>
-                  </td>
+
+        <!-- Component Status Table -->
+        <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
+              Component Status
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-400">
+              <thead class="text-xs text-gray-300 uppercase bg-white/[0.03] text-gray-400">
+                <tr>
+                  <th scope="col" class="px-6 py-3">Component</th>
+                  <th scope="col" class="px-6 py-3">Status</th>
+                  <th scope="col" class="px-6 py-3">Latency</th>
+                  <th scope="col" class="px-6 py-3">Details</th>
                 </tr>
-              <% end %>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                <%= for component <- @health_result.components do %>
+                  <tr class="bg-white/[0.03] border-b bg-white/[0.03] border-white/5 hover:bg-white/5">
+                    <th
+                      scope="row"
+                      class="px-6 py-4 font-medium text-white whitespace-nowrap text-white"
+                    >
+                      {format_component_name(component.name)}
+                    </th>
+                    <td class="px-6 py-4">
+                      {render_component_status_badge(assigns, component)}
+                    </td>
+                    <td class="px-6 py-4">
+                      <%= if component.latency_ms do %>
+                        <span class="text-white font-mono">
+                          {component.latency_ms}ms
+                        </span>
+                      <% else %>
+                        <span class="text-gray-500">-</span>
+                      <% end %>
+                    </td>
+                    <td class="px-6 py-4">
+                      <%= if component.error do %>
+                        <span class="text-xs text-red-400 font-mono">
+                          {component.error}
+                        </span>
+                      <% else %>
+                        <span class="text-gray-500">-</span>
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      <% else %>
+        <!-- Loading State -->
+        <div class="mb-8">
+          <div class="bg-white/[0.03] rounded-lg shadow-sm p-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-semibold text-white mb-1">
+                  Overall Status
+                </h2>
+                <p class="text-sm text-gray-400">
+                  Checking components...
+                </p>
+              </div>
+              <div class="flex items-center">
+                <span class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-gray-900 text-gray-300">
+                  <svg class="w-4 h-4 me-2 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                  </svg>
+                  Loading
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white/[0.03] rounded-lg shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-white/5">
+            <h3 class="text-lg font-semibold text-white">
+              Component Status
+            </h3>
+          </div>
+          <div class="p-6">
+            <div class="animate-pulse space-y-4">
+              <div :for={_i <- 1..6} class="flex items-center space-x-4">
+                <div class="h-4 bg-white/5 rounded w-1/4"></div>
+                <div class="h-4 bg-white/5 rounded w-16"></div>
+                <div class="h-4 bg-white/5 rounded w-16"></div>
+                <div class="h-4 bg-white/5 rounded w-1/3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
     """
   end

@@ -990,6 +990,12 @@ defmodule PrismaticWeb.Router do
     live "/academy/cases/:slug", Academy.CaseLive, :show
     live "/academy/learn/:type/:slug", Academy.LearnLive, :show
 
+    # Glossary - Platform terminology browser
+    live "/glossary", GlossaryLive, :index
+
+    # API Dashboard - REST API overview and documentation links
+    live "/api", ApiDashboardLive, :index
+
     live "/osint/analyze", OsintAnalyzeLive, :index
     live "/osint/analyze/email", OsintAnalyzeLive, :email
     live "/osint/analyze/domain", OsintAnalyzeLive, :domain
