@@ -215,19 +215,19 @@ defmodule PrismaticOsintNetwork.Level2.IntegrationTest do
 
       # Step 2: Domain analysis (may fail without network)
       domain_result = PrismaticOsintNetwork.analyze_domain(target)
-      assert match?({:ok, _} | {:error, _}, domain_result)
+      assert match?({:ok, _}, domain_result) or match?({:error, _}, domain_result)
 
       # Step 3: Certificate analysis
       cert_result = PrismaticOsintNetwork.analyze_certificates(target)
-      assert match?({:ok, _} | {:error, _}, cert_result)
+      assert match?({:ok, _}, cert_result) or match?({:error, _}, cert_result)
 
       # Step 4: Network graph
       graph_result = PrismaticOsintNetwork.build_network_graph(target, depth: 1)
-      assert match?({:ok, _} | {:error, _}, graph_result)
+      assert match?({:ok, _}, graph_result) or match?({:error, _}, graph_result)
 
       # Step 5: Comprehensive assessment
       assess_result = PrismaticOsintNetwork.assess(target)
-      assert match?({:ok, _} | {:error, _}, assess_result)
+      assert match?({:ok, _}, assess_result) or match?({:error, _}, assess_result)
     end
 
     test "port scanning integration" do
