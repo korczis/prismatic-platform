@@ -1,77 +1,39 @@
-# Prismatic Suppression (`prismatic_suppression`)
-
-> Epistemic Suppression Detection Engine -- detects and analyzes how alternative interpretations, bifurcations, and reality plurality can be suppressed or hidden, for the purpose of prevention and defense.
+# PrismaticSuppression - Epistemic Suppression Detection Engine
 
 [![Elixir](https://img.shields.io/badge/Elixir-1.17+-purple.svg)](https://elixir-lang.org/)
 [![OTP](https://img.shields.io/badge/OTP-27+-blue.svg)](https://www.erlang.org/)
-[![Status](https://img.shields.io/badge/Status-active-green.svg)](https://gitlab.com/korczis/prismatic-platform)
-[![Domain](https://img.shields.io/badge/Domain-epistemic--research-blue.svg)](https://gitlab.com/korczis/prismatic-platform)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
+[![Mode](https://img.shields.io/badge/mode-research--only-orange.svg)]()
+
+Research and detection framework for analyzing epistemic suppression patterns. Studies how alternative interpretations, bifurcations, and reality plurality can be suppressed or hidden -- for the purpose of **DETECTION and PREVENTION only**.
+
+**CRITICAL ETHICAL NOTICE**: This module exists for research and detection purposes ONLY. The "forgetting mechanism" that would make real suppression possible is intentionally absent.
+
+## Navigation
+
+- **[<- Apps Overview](../README.md)** - All applications
+- **[<- Platform Root](../../README.md)** - Main documentation
+- **[CLAUDE.md](./CLAUDE.md)** - Architecture & development guide
+- **[AIAD Standard](../../.aiad/README.md)** - AI-Assisted Development
+
+---
 
 ## Overview
 
-`prismatic_suppression` is a research and detection framework for analyzing epistemic suppression patterns. It models how information plurality can be reduced, narratives monopolized, and bifurcations erased -- exclusively for the purpose of detection and prevention.
+`prismatic_suppression` provides a detection-only framework for identifying patterns of epistemic suppression -- situations where alternative viewpoints, bifurcation points, or plurality of interpretation are being artificially reduced. The module models 8 suppression types and provides analysis tools for plurality health, normalization pressure, and Overton window manipulation.
 
-**CRITICAL**: This is a **RESEARCH and DETECTION** tool ONLY. The "forgetting mechanism" that would make real suppression possible is **INTENTIONALLY ABSENT**. This module cannot and does not perform actual suppression.
+Every operation runs under continuous ethics monitoring (30-second intervals), requires an established research context, and produces an immutable audit trail.
 
-**Key capabilities:**
+## Key Features
 
-- Detect 8 suppression types: visibility reduction, narrative monopoly, bifurcation erasure, plurality collapse, and more
-- Model suppression mechanisms with counterfactual analysis and defense recommendations
-- Analyze plurality health with diversity indices and monopoly risk scoring
-- Identify normalization pressure including Overton window manipulation and consensus manufacturing
-- Audit bifurcation visibility with comprehensive transparency metrics
-
-**Safety features:**
-
-- Research-only mode -- no actual suppression capabilities implemented
-- Forgetting mechanism intentionally omitted to prevent misuse
-- Read-only analysis -- cannot modify external systems
-- Continuous EthicsMonitor validation every 30 seconds
-- Immutable audit trail via AuditLogger
-- Valid research context required before any operation
-
----
-
-## Quick Start
-
-```elixir
-# Start application
-{:ok, _pid} = Application.ensure_all_started(:prismatic_suppression)
-
-# Establish research context (required before operations)
-:ok = PrismaticSuppression.Ethics.validate_research_context(%{
-  purpose: :research,
-  institution: "Research Lab"
-})
-
-# Detect suppression in an epistemic system
-{:ok, result} = PrismaticSuppression.detect_suppression(system,
-  depth: :deep,
-  focus: [:visibility_reduction, :narrative_monopoly],
-  threshold: 0.5
-)
-
-# Analyze plurality health
-{:ok, health} = PrismaticSuppression.analyze_plurality_loss(system,
-  historical: true,
-  recommendations: true
-)
-
-# Model suppression mechanisms (theoretical)
-{:ok, model} = PrismaticSuppression.model_suppression(system, :narrative_monopoly,
-  pathways: true,
-  counterfactuals: true,
-  defenses: true
-)
-
-# View audit trail
-entries = PrismaticSuppression.AuditLogger.get_recent(50)
-
-# End research session
-:ok = PrismaticSuppression.Ethics.clear_research_context()
-```
-
----
+- **8 Suppression Type Detectors** - Visibility reduction, alternative hiding, narrative monopoly, bifurcation erasure, plurality collapse, normalization pressure, Overton manipulation, consensus manufacturing
+- **Plurality Health Analysis** - Diversity index, monopoly risk scoring, and plurality trend tracking
+- **Continuous Ethics Monitoring** - EthicsMonitor GenServer validates constraints every 30 seconds
+- **Immutable Audit Trail** - AuditLogger records every operation in append-only ETS ordered set
+- **Research Context Enforcement** - Valid purpose (`:research`, `:defensive`, `:analysis`, `:detection`, `:academic`) required
+- **Detection Cache** - ETS-backed LRU cache (10,000 entries, 1-hour TTL)
+- **Normalization Detection** - Overton window shifts, hegemonic discourse, manufactured consensus
+- **Visibility Auditing** - Bifurcation visibility audits with Gini coefficient analysis
 
 ## Architecture
 
@@ -79,30 +41,40 @@ entries = PrismaticSuppression.AuditLogger.get_recent(50)
 
 ```
 PrismaticSuppression.Supervisor (one_for_one)
-|
-+-- Registry (PrismaticSuppression.DetectionRegistry)
++-- Registry (PrismaticSuppression.DetectionRegistry, :unique keys)
 +-- Task.Supervisor (PrismaticSuppression.AnalysisSupervisor)
-+-- DetectionCache (GenServer)    # ETS-backed LRU cache, TTL 1h, max 10K entries
-+-- AuditLogger (GenServer)       # Immutable append-only audit trail
-+-- EthicsMonitor (GenServer)     # Continuous ethics validation, 30s interval
++-- PrismaticSuppression.DetectionCache (GenServer, ETS-backed LRU)
++-- PrismaticSuppression.AuditLogger (GenServer, append-only)
++-- PrismaticSuppression.EthicsMonitor (GenServer, 30s checks)
 ```
 
-### Key Modules
+### Module Map
 
-| Module | Responsibility |
-|--------|---------------|
-| `PrismaticSuppression` | Public facade -- detection, modeling, plurality analysis, auditing |
-| `PrismaticSuppression.Detector` | Core suppression detection engine |
-| `PrismaticSuppression.Modeler` | Theoretical suppression mechanism modeling |
+| Module | Purpose |
+|--------|---------|
+| `PrismaticSuppression` | Public facade - detect, analyze, audit operations |
+| `PrismaticSuppression.Detector` | Core detection engine with 8 suppression types |
+| `PrismaticSuppression.DetectionCache` | GenServer: ETS-backed LRU cache |
+| `PrismaticSuppression.AuditLogger` | GenServer: immutable audit trail |
+| `PrismaticSuppression.EthicsMonitor` | GenServer: continuous ethics validation |
 | `PrismaticSuppression.PluralityAnalyzer` | Plurality health and diversity analysis |
-| `PrismaticSuppression.Normalization` | Normalization pressure and Overton window detection |
-| `PrismaticSuppression.Audit` | Bifurcation visibility auditing |
-| `PrismaticSuppression.DetectionCache` | GenServer: ETS-backed LRU detection cache |
-| `PrismaticSuppression.AuditLogger` | GenServer: immutable append-only audit trail |
-| `PrismaticSuppression.EthicsMonitor` | GenServer: continuous ethics constraint monitoring |
-| `PrismaticSuppression.Ethics` | Ethics validation and research context management |
+| `PrismaticSuppression.Normalization` | Normalization detection engine |
+| `PrismaticSuppression.Audit` | Visibility auditing with Gini coefficient |
+| `PrismaticSuppression.Ethics` | Research context validation |
+| `PrismaticSuppression.Modeler` | Suppression pattern modeling |
+| `PrismaticSuppression.Application` | OTP Application with supervision tree |
 
-### Supported Suppression Types
+### Safety Architecture (7 Layers)
+
+1. **Research-Only Mode** - No actual suppression capabilities
+2. **Forgetting Mechanism Absent** - Intentionally omitted
+3. **Read-Only Analysis** - Cannot modify external systems
+4. **Continuous Monitoring** - EthicsMonitor every 30 seconds
+5. **Complete Audit Trail** - All operations logged immutably
+6. **Research Context Required** - Valid purpose mandatory
+7. **PII Detection** - Warns on personal information targets
+
+### Suppression Types
 
 | Type | Description |
 |------|-------------|
@@ -115,139 +87,90 @@ PrismaticSuppression.Supervisor (one_for_one)
 | `:overton_manipulation` | Window of acceptable discourse manipulation |
 | `:consensus_manufacturing` | Artificial consensus creation |
 
----
-
-## Configuration
-
-```elixir
-# config/config.exs
-config :prismatic_suppression,
-  detection_cache_ttl: 3_600,              # 1 hour
-  detection_cache_max_entries: 10_000,     # Max cached results
-  ethics_check_interval: 30_000,           # Ethics monitor interval (ms)
-  audit_retention_hours: 48,               # Audit log retention
-  default_detection_threshold: 0.5         # Default confidence threshold
-```
-
-| Option | Default | Description |
-|--------|---------|-------------|
-| `detection_cache_ttl` | `3_600` | Detection cache TTL in seconds |
-| `detection_cache_max_entries` | `10_000` | Maximum cached detection results |
-| `ethics_check_interval` | `30_000` | Ethics validation interval in ms |
-| `audit_retention_hours` | `48` | Audit log retention period |
-| `default_detection_threshold` | `0.5` | Default confidence threshold |
-
----
-
-## API Reference
-
-### Suppression Detection
-
-```elixir
-{:ok, result} = PrismaticSuppression.detect_suppression(system,
-  depth: :deep,           # :surface | :standard | :deep
-  focus: :all,            # :all | list of specific types
-  threshold: 0.5          # confidence threshold
-)
-# Returns: %{suppression_detected: bool, patterns: list, confidence: float}
-```
-
-### Plurality Analysis
-
-```elixir
-{:ok, health} = PrismaticSuppression.analyze_plurality_loss(system,
-  historical: true,
-  recommendations: true
-)
-# Returns: %{score: float, diversity_index: float, monopoly_risk: float}
-```
-
-### Suppression Modeling
-
-```elixir
-{:ok, model} = PrismaticSuppression.model_suppression(system, :narrative_monopoly,
-  pathways: true,
-  counterfactuals: true,
-  defenses: true
-)
-```
-
-### Normalization Detection
-
-```elixir
-{:ok, analysis} = PrismaticSuppression.identify_normalization(discourse,
-  overton: true,
-  hegemony: true,
-  manufacturing: true
-)
-```
-
-### Audit and Ethics
-
-```elixir
-# Audit bifurcation visibility
-{:ok, audit} = PrismaticSuppression.audit_bifurcation_visibility(system,
-  depth: :comprehensive
-)
-
-# Ethics validation
-:ok = PrismaticSuppression.Ethics.validate_research_context(%{purpose: :research})
-PrismaticSuppression.EthicsMonitor.status()
-entries = PrismaticSuppression.AuditLogger.get_recent(100)
-```
-
----
-
-## Testing
+## Quick Start
 
 ```bash
-# Run all tests
+mix deps.get && mix compile
 mix test apps/prismatic_suppression/test
-
-# Run with coverage
-mix test apps/prismatic_suppression/test --cover
-
-# Run detection tests
-mix test apps/prismatic_suppression/test --only detection
-
-# Run ethics tests
-mix test apps/prismatic_suppression/test --only ethics
-
-# Property-based tests
-mix test apps/prismatic_suppression/test --only property
-
-# Quality checks
-cd apps/prismatic_suppression && mix quality
+mix compile --warnings-as-errors --force
 ```
 
----
+```elixir
+# Establish research context (REQUIRED)
+:ok = PrismaticSuppression.Ethics.validate_research_context(%{
+  purpose: :research, institution: "Research Lab"
+})
 
-## Dependencies
+# Detect suppression patterns
+{:ok, result} = PrismaticSuppression.detect_suppression(system,
+  depth: :deep, threshold: 0.5)
 
-| Dependency | Purpose |
-|-----------|---------|
-| `prismatic_core` | Core platform utilities |
-| `prismatic_bifurcation` | Bifurcation detection and analysis |
-| `prismatic_dark` | Dark pattern analysis |
-| `prismatic_evil` | Adversarial epistemic patterns |
-| `prismatic_blackboard` | Shared epistemic state |
-| `prismatic_deduction` | Logical reasoning analysis |
-| `prismatic_audit` | Comprehensive audit trails |
-| `libgraph` | Graph analysis |
-| `statistics` | Statistical analysis |
-| `timex` | Temporal analysis |
+# Analyze plurality health
+{:ok, health} = PrismaticSuppression.analyze_plurality_loss(system,
+  historical: true, recommendations: true)
 
----
+# Identify normalization patterns
+{:ok, analysis} = PrismaticSuppression.identify_normalization(discourse,
+  overton: true, hegemony: true, manufacturing: true)
+
+# Audit bifurcation visibility
+{:ok, audit} = PrismaticSuppression.audit_bifurcation_visibility(system,
+  depth: :comprehensive, generate_trail: true)
+
+# View audit trail
+entries = PrismaticSuppression.AuditLogger.get_recent(50)
+```
 
 ## Cross-References
 
-- [Full Documentation](CLAUDE.md)
-- [Prismatic Override](../prismatic_override/README.md) -- Moral disengagement detection (related ethics domain)
-- [Prismatic Bifurcation](../prismatic_bifurcation/README.md) -- Bifurcation detection and analysis
-- [Prismatic Dark](../prismatic_dark/README.md) -- Dark epistemic pattern analysis
-- [Prismatic Narrative](../prismatic_narrative/README.md) -- Narrative execution layer
-- [Prismatic Audit](../prismatic_audit/README.md) -- Comprehensive audit trails
-- [Back to Apps Overview](../README.md)
+### Related Apps
+
+| App | Relationship |
+|-----|-------------|
+| [prismatic_override](../prismatic_override/README.md) | Moral disengagement detection (sibling research module) |
+| [prismatic_bifurcation](../prismatic_bifurcation/README.md) | Bifurcation detection and analysis |
+| [prismatic_dark](../prismatic_dark/README.md) | Dark pattern analysis |
+| [prismatic_blackboard](../prismatic_blackboard/README.md) | Shared epistemic state |
+| [prismatic_deduction](../prismatic_deduction/README.md) | Logical reasoning analysis |
+| [prismatic_audit](../prismatic_audit/README.md) | Comprehensive audit trail integration |
+
+### Glossary
+
+| Term | Definition |
+|------|-----------|
+| [Epistemic Pipeline](../../sites/promo/content/glossary/epistemic-pipeline.md) | Multi-level knowledge processing pipeline |
+| [Signal Plurality](../../sites/promo/content/glossary/signal-plurality.md) | Multiple independent signals - plurality collapse is key suppression type |
+| [Belief Graph](../../sites/promo/content/glossary/belief-graph.md) | Suppression patterns affect belief connectivity |
+| [Trinity Gate](../../sites/promo/content/glossary/trinity-gate.md) | Detection results pass through Trinity Gate |
+| [Audit Trail](../../sites/promo/content/glossary/audit-trail.md) | Ethics enforcement relies on complete audit trails |
+| [ETS](../../sites/promo/content/glossary/ets.md) | Backing store for detection cache and audit log |
+| [GenServer](../../sites/promo/content/glossary/genserver.md) | DetectionCache, AuditLogger, EthicsMonitor are GenServers |
+
+### Academy Courses
+
+| Course | Relevance |
+|--------|----------|
+| [NABLA Infinity Guide](../../sites/promo/content/academy/nabla-infinity-guide.md) | Suppression detection grounded in NABLA axioms |
+| [Agent Orchestration](../../sites/promo/content/academy/agent-orchestration.md) | Distributed detection campaigns |
+| [Quality Standards](../../sites/promo/content/academy/quality-standards.md) | Detection accuracy enforcement |
+| [OTP Fundamentals](../../sites/promo/content/academy/otp-fundamentals.md) | GenServer and supervision patterns |
+
+### Lab Experiments
+
+| Lab | Description |
+|-----|-------------|
+| [Epistemic Framework](../../sites/promo/content/lab/epistemic-framework.md) | Epistemic detection and validation |
+| [Drift Detection](../../sites/promo/content/lab/drift-detection.md) | Subtle epistemic state shifts related to normalization |
+| [Architecture Validation](../../sites/promo/content/lab/architecture-validation.md) | Safety architecture and ethics enforcement validation |
+
+### AIAD Resources
+
+| Resource | Type | Description |
+|----------|------|-------------|
+| [NABLA Doctrine](../../.aiad/doctrine/nabla-infinity.doctrine.md) | Doctrine | Epistemic framework governing detection |
+| [Addiction Preservation](../../.aiad/doctrine/addiction-preservation.doctrine.md) | Doctrine | Preserving contradictory signals |
+| [NM/ND Doctrine](../../.aiad/doctrine/no-mercy-no-doubts.doctrine.md) | Doctrine | Quality enforcement |
+| [Elixir Best Practices](../../.aiad/policies/elixir-best-practices.policy.md) | Policy | Mandatory Elixir code standards |
 
 ---
 
