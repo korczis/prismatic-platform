@@ -167,6 +167,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   @spec process_single_entity(atom(), map(), String.t(), keyword()) ::
           {:ok, map()} | {:error, term()}
   def process_single_entity(group, seed_entity, case_id, opts \\ []) do
+    seed_entity = sanitize_seed_entity(seed_entity)
     resume = Keyword.get(opts, :resume, false)
     skip_osint = Keyword.get(opts, :skip_osint, false)
     skip_sanctions = Keyword.get(opts, :skip_sanctions, false)
@@ -321,7 +322,7 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
 
   @spec process_entity_safely(atom(), map(), String.t(), keyword()) :: entity_result()
   defp process_entity_safely(group, seed_entity, case_id, opts) do
-    name = Map.get(seed_entity, :name, "unknown")
+    name = seed_entity |> Map.get(:name, "unknown") |> ensure_printable()
 
     case process_single_entity(group, seed_entity, case_id, opts) do
       {:ok, result} ->
@@ -331,12 +332,12 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         %{name: name, entity_id: nil, status: :skipped, error: nil}
 
       {:error, reason} ->
-        Logger.warning("Failed to process entity #{name} in group #{group}: #{inspect(reason)}")
+        Logger.warning("Failed to process entity #{name} in group #{group}: #{inspect(reason, limit: 200)}")
         %{name: name, entity_id: nil, status: :error, error: reason}
     end
   rescue
     error ->
-      name = Map.get(seed_entity, :name, "unknown")
+      name = seed_entity |> Map.get(:name, "unknown") |> ensure_printable()
 
       Logger.error(
         "Unexpected error processing entity #{name} in group #{group}: " <>
@@ -344,6 +345,15 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
       )
 
       %{name: name, entity_id: nil, status: :error, error: {:unexpected, Exception.message(error)}}
+  catch
+    :exit, reason ->
+      name = seed_entity |> Map.get(:name, "unknown") |> ensure_printable()
+
+      Logger.warning(
+        "[GroupProcessor] Process exit for #{name} in group #{group}: #{inspect(reason, limit: 200)}"
+      )
+
+      %{name: name, entity_id: nil, status: :error, error: {:exit, inspect(reason, limit: 200)}}
   end
 
   # ============================================================================
@@ -656,6 +666,29 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   # Private - Helpers
   # ============================================================================
 
+  @spec sanitize_seed_entity(map()) :: map()
+  defp sanitize_seed_entity(entity) do
+    Map.new(entity, fn {key, value} ->
+      {key, sanitize_value(value)}
+    end)
+  end
+
+  @spec sanitize_value(term()) :: term()
+  defp sanitize_value(value) when is_binary(value) do
+    if String.valid?(value) do
+      value
+    else
+      case :unicode.characters_to_binary(value, :latin1) do
+        result when is_binary(result) -> result
+        _ -> inspect(value)
+      end
+    end
+  end
+
+  defp sanitize_value(value) when is_list(value), do: Enum.map(value, &sanitize_value/1)
+  defp sanitize_value(value) when is_map(value), do: sanitize_seed_entity(value)
+  defp sanitize_value(value), do: value
+
   @spec entity_checkpoint_key(map()) :: String.t()
   defp entity_checkpoint_key(seed_entity) do
     name = Map.get(seed_entity, :name, "unknown")
@@ -730,6 +763,21 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   defp maybe_to_string(nil), do: nil
   defp maybe_to_string(value), do: to_string(value)
 
+  @spec ensure_printable(term()) :: String.t()
+  defp ensure_printable(value) when is_binary(value) do
+    if String.valid?(value) do
+      value
+    else
+      # Try Windows-1250 to UTF-8 conversion (common for Czech sources)
+      case :unicode.characters_to_binary(value, :latin1) do
+        result when is_binary(result) -> result
+        _ -> inspect(value)
+      end
+    end
+  end
+
+  defp ensure_printable(value), do: inspect(value)
+
   @spec stringify_keys(map()) :: map()
   defp stringify_keys(map) when is_map(map) do
     Map.new(map, fn
@@ -739,7 +787,12 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
   end
 
   @spec stringify_value(term()) :: term()
+  defp stringify_value(%Date{} = date), do: Date.to_iso8601(date)
+  defp stringify_value(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+  defp stringify_value(%NaiveDateTime{} = ndt), do: NaiveDateTime.to_iso8601(ndt)
+  defp stringify_value(%{__struct__: _} = struct), do: inspect(struct)
   defp stringify_value(value) when is_map(value), do: stringify_keys(value)
   defp stringify_value(value) when is_list(value), do: Enum.map(value, &stringify_value/1)
+  defp stringify_value(value) when is_atom(value) and not is_nil(value) and not is_boolean(value), do: Atom.to_string(value)
   defp stringify_value(value), do: value
 end
