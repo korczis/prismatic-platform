@@ -40,7 +40,7 @@ jobs:
         otp-version: '27.3.1'
 
     - name: Cache dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: |
           deps
@@ -150,7 +150,7 @@ jobs:
 
     - name: Upload Quality Report
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: quality-report-${{ github.sha }}
         path: quality_report.md
