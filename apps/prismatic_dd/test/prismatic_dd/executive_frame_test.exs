@@ -3,11 +3,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
   alias PrismaticDd.ExecutiveFrame
 
-  setup do
-    # Configure Ecto sandbox for test isolation
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
-    :ok
-  end
+  # No Ecto sandbox needed - ExecutiveFrame is purely computational
 
   describe "generate/1" do
     test "generates deterministic executive frame with basic intake" do
@@ -16,7 +12,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         "target_company" => "Target Corp",
         "key_people" => ["John Doe", "Jane Smith"],
         "jurisdiction" => "US",
-        "urgency" => "standard",
+        "urgency" => :standard,
         "deal_size_usd" => 1_000_000
       }
 
@@ -35,6 +31,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         score: score,
         rationale: rationale
       } = risk_rating
+
       assert is_binary(label)
       assert is_integer(score)
       assert is_binary(rationale)
@@ -42,12 +39,14 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       # Verify scenarios structure
       assert is_list(scenarios)
       assert length(scenarios) > 0
+
       Enum.each(scenarios, fn scenario ->
         assert %{
           title: title,
           probability_hint: probability_hint,
           bullets: bullets
         } = scenario
+
         assert is_binary(title)
         assert is_binary(probability_hint)
         assert is_list(bullets)
@@ -56,12 +55,14 @@ defmodule PrismaticDd.ExecutiveFrameTest do
 
       # Verify red flags structure
       assert is_list(red_flags)
+
       Enum.each(red_flags, fn red_flag ->
         assert %{
           name: name,
           severity: severity,
           evidence: evidence
         } = red_flag
+
         assert is_binary(name)
         assert severity in [:low, :medium, :high, :critical]
         assert is_binary(evidence)
@@ -70,12 +71,14 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       # Verify next steps structure
       assert is_list(next_steps)
       assert length(next_steps) > 0
+
       Enum.each(next_steps, fn next_step ->
         assert %{
           action: action,
           owner: owner,
           why: why
         } = next_step
+
         assert is_binary(action)
         assert is_binary(owner)
         assert is_binary(why)
@@ -88,7 +91,7 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         "target_company" => "Stable Corp",
         "key_people" => ["Alice"],
         "jurisdiction" => "UK",
-        "urgency" => "urgent"
+        "urgency" => :standard
       }
 
       result1 = ExecutiveFrame.generate(intake)
@@ -107,7 +110,6 @@ defmodule PrismaticDd.ExecutiveFrameTest do
         next_steps: next_steps
       } = result
 
-      # Should still generate valid structure
       assert is_integer(score)
       assert is_list(scenarios)
       assert is_list(red_flags)
@@ -127,6 +129,108 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       assert %{risk_rating: %{score: score}} = result
       assert is_integer(score)
     end
+
+    test "generates three scenarios" do
+      intake = %{
+        "deal_name" => "Scenario Test",
+        "target_entity" => "Test Entity",
+        "jurisdiction" => "CZ"
+      }
+
+      result = ExecutiveFrame.generate(intake)
+      assert length(result.scenarios) == 3
+      titles = Enum.map(result.scenarios, & &1.title)
+      assert "Base Case" in titles
+      assert "Upside Case" in titles
+      assert "Downside Case" in titles
+    end
+
+    test "generates red flags only for active risk factors" do
+      good_intake = %{
+        "key_people" => ["Alice"],
+        "jurisdiction" => "US",
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+      }
+
+      result = ExecutiveFrame.generate(good_intake)
+      assert result.red_flags == []
+    end
+
+    test "generates appropriate red flags for risk factors" do
+      risky_intake = %{
+        "key_people" => [],
+        "jurisdiction" => "unknown",
+        "urgency" => :urgent,
+        "risk_hypothesis" => "Short"
+      }
+
+      result = ExecutiveFrame.generate(risky_intake)
+      flag_names = Enum.map(result.red_flags, & &1.name)
+      assert "Unidentified Key Personnel" in flag_names
+      assert "Unclear Jurisdiction" in flag_names
+      assert "Compressed Timeline" in flag_names
+      assert "Insufficient Risk Hypothesis" in flag_names
+    end
+
+    test "generates deal-type-specific next steps for acquisition" do
+      result = ExecutiveFrame.generate(%{"deal_type" => :acquisition})
+      # 3 base steps + 2 acquisition-specific
+      assert length(result.next_steps) == 5
+      actions = Enum.map(result.next_steps, & &1.action)
+      assert Enum.any?(actions, &String.contains?(&1, "financial statements"))
+    end
+
+    test "generates deal-type-specific next steps for investment" do
+      result = ExecutiveFrame.generate(%{"deal_type" => :investment})
+      # 3 base steps + 2 investment-specific
+      assert length(result.next_steps) == 5
+      actions = Enum.map(result.next_steps, & &1.action)
+      assert Enum.any?(actions, &String.contains?(&1, "cap table"))
+    end
+
+    test "generates deal-type-specific next steps for partnership" do
+      result = ExecutiveFrame.generate(%{"deal_type" => :partnership})
+      # 3 base steps + 2 partnership-specific
+      assert length(result.next_steps) == 5
+      actions = Enum.map(result.next_steps, & &1.action)
+      assert Enum.any?(actions, &String.contains?(&1, "partnership scope"))
+    end
+
+    test "generates default next steps for other deal type" do
+      result = ExecutiveFrame.generate(%{"deal_type" => :other})
+      # 3 base + 1 "other"
+      assert length(result.next_steps) == 4
+    end
+
+    test "risk rating rationale describes active factors" do
+      intake = %{
+        "key_people" => [],
+        "jurisdiction" => "unknown"
+      }
+
+      result = ExecutiveFrame.generate(intake)
+      assert String.contains?(result.risk_rating.rationale, "Key personnel")
+      assert String.contains?(result.risk_rating.rationale, "Jurisdiction unclear")
+    end
+
+    test "risk rating rationale describes no factors when none active" do
+      intake = %{
+        "key_people" => ["Alice"],
+        "jurisdiction" => "US",
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+      }
+
+      result = ExecutiveFrame.generate(intake)
+
+      assert result.risk_rating.rationale ==
+               "Base risk score with no additional risk factors identified."
+    end
   end
 
   describe "compute_score/1" do
@@ -134,163 +238,264 @@ defmodule PrismaticDd.ExecutiveFrameTest do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "deal_size_range" => "range_1m_10m",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses.",
-        "deal_type" => "acquisition"
+        "urgency" => :standard,
+        "deal_size_range" => :range_1m_10m,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses.",
+        "deal_type" => :acquisition
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 50  # Base with no penalties
+      assert score == 50
     end
 
     test "adds 10 for missing key_people (empty list)" do
       intake = %{
         "key_people" => [],
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (missing people)
+      assert score == 60
     end
 
     test "adds 10 for missing key_people (nil)" do
       intake = %{
         "key_people" => nil,
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (missing people)
+      assert score == 60
     end
 
     test "adds 10 for missing key_people (empty string)" do
       intake = %{
         "key_people" => "",
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (missing people)
+      assert score == 60
     end
 
     test "adds 10 for unknown jurisdiction" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "unknown",
-        "urgency" => "standard",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (unclear jurisdiction)
+      assert score == 60
     end
 
     test "adds 10 for empty jurisdiction" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "",
-        "urgency" => "standard",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (unclear jurisdiction)
+      assert score == 60
+    end
+
+    test "adds 10 for n/a jurisdiction" do
+      intake = %{
+        "key_people" => ["John Doe"],
+        "jurisdiction" => "N/A",
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      assert score == 60
+    end
+
+    test "adds 10 for tbd jurisdiction" do
+      intake = %{
+        "key_people" => ["John Doe"],
+        "jurisdiction" => "TBD",
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      assert score == 60
     end
 
     test "adds 10 for urgent priority" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "US",
-        "urgency" => "urgent",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :urgent,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (urgent)
+      assert score == 60
     end
 
     test "adds 5 for large deal (over 50M)" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "deal_size_range" => "over_50m",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_size_range" => :over_50m,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 55  # 50 + 5 (large deal)
+      assert score == 55
     end
 
     test "adds 10 for short risk hypothesis" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "risk_hypothesis" => "Short hypothesis"  # Less than 80 characters
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" => "Short hypothesis"
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 60  # 50 + 10 (short hypothesis)
+      assert score == 60
     end
 
     test "adds 5 for other deal type" do
       intake = %{
         "key_people" => ["John Doe"],
         "jurisdiction" => "US",
-        "urgency" => "standard",
-        "deal_type" => "other",
-        "risk_hypothesis" => "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+        "urgency" => :standard,
+        "deal_type" => :other,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 55  # 50 + 5 (other deal type)
+      assert score == 55
     end
 
     test "compounds multiple risk factors" do
       intake = %{
-        "key_people" => [],  # +10
-        "jurisdiction" => "unknown",  # +10
-        "urgency" => "urgent",  # +10
-        "deal_size_range" => "over_50m",  # +5
-        "risk_hypothesis" => "Short",  # +10 (less than 80 chars)
-        "deal_type" => "other"  # +5
+        "key_people" => [],
+        "jurisdiction" => "unknown",
+        "urgency" => :urgent,
+        "deal_size_range" => :over_50m,
+        "risk_hypothesis" => "Short",
+        "deal_type" => :other
       }
 
       score = ExecutiveFrame.compute_score(intake)
-      assert score == 100  # 50 + 10 + 10 + 10 + 5 + 10 + 5 = 100
+      # 50 + 10 + 10 + 10 + 5 + 10 + 5 = 100
+      assert score == 100
     end
 
-    test "handles missing fields (should trigger penalties)" do
+    test "handles missing fields with correct penalties" do
       score = ExecutiveFrame.compute_score(%{})
-      # Should not crash, but will have penalties for missing data
       assert is_integer(score)
-      assert score >= 50
-      # Empty intake will trigger: missing people (+10), unclear jurisdiction (+10), short hypothesis (+10)
-      # So minimum should be 50 + 10 + 10 + 10 = 80
-      assert score >= 80
+      # Empty intake: missing people (+10), unclear jurisdiction (+10),
+      # short hypothesis (+10), other deal type (+5) = 50 + 35 = 85
+      assert score == 85
     end
 
-    test "enforces min/max bounds" do
-      # Test max bound
+    test "enforces max bound at 100" do
       intake_max = %{
         "key_people" => [],
         "jurisdiction" => "unknown",
-        "urgency" => "urgent",
-        "deal_size_range" => "over_50m",
+        "urgency" => :urgent,
+        "deal_size_range" => :over_50m,
         "risk_hypothesis" => "",
-        "deal_type" => "other"
+        "deal_type" => :other
       }
 
       score_max = ExecutiveFrame.compute_score(intake_max)
       assert score_max <= 100
+      assert score_max >= 0
+    end
+
+    test "does not trigger urgency with string value" do
+      intake = %{
+        "key_people" => ["John Doe"],
+        "jurisdiction" => "US",
+        "urgency" => "urgent",
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      assert score == 50
+    end
+
+    test "does not trigger large deal with string value" do
+      intake = %{
+        "key_people" => ["John Doe"],
+        "jurisdiction" => "US",
+        "urgency" => :standard,
+        "deal_size_range" => "over_50m",
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      assert score == 50
+    end
+
+    test "supports atom keys in intake" do
+      intake = %{
+        key_people: ["John Doe"],
+        jurisdiction: "US",
+        urgency: :urgent,
+        deal_type: :acquisition,
+        risk_hypothesis:
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      assert score == 60
+    end
+
+    test "default deal_type triggers other penalty when missing" do
+      intake = %{
+        "key_people" => ["John Doe"],
+        "jurisdiction" => "US",
+        "urgency" => :standard,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid the penalty for short hypotheses."
+      }
+
+      score = ExecutiveFrame.compute_score(intake)
+      # 50 + 5 (no deal_type → default :other) = 55
+      assert score == 55
     end
   end
 
@@ -399,22 +604,36 @@ defmodule PrismaticDd.ExecutiveFrameTest do
     test "handles string keys vs atom keys" do
       string_intake = %{
         "deal_name" => "String Keys",
-        "urgency" => "urgent"
+        "urgency" => :urgent
       }
 
       atom_intake = %{
         deal_name: "Atom Keys",
-        urgency: "urgent"
+        urgency: :urgent
       }
 
       result1 = ExecutiveFrame.generate(string_intake)
       result2 = ExecutiveFrame.generate(atom_intake)
 
-      # Both should work (though may produce different results due to key differences)
       assert %{risk_rating: %{score: score1}} = result1
       assert %{risk_rating: %{score: score2}} = result2
       assert is_integer(score1)
       assert is_integer(score2)
+    end
+
+    test "risk rating contains correct label for base score" do
+      intake = %{
+        "key_people" => ["Alice"],
+        "jurisdiction" => "US",
+        "urgency" => :standard,
+        "deal_type" => :acquisition,
+        "risk_hypothesis" =>
+          "This is a detailed risk hypothesis that is longer than 80 characters to avoid penalty."
+      }
+
+      result = ExecutiveFrame.generate(intake)
+      assert result.risk_rating.score == 50
+      assert result.risk_rating.label == "C"
     end
   end
 end

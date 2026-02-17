@@ -4,9 +4,6 @@ defmodule PrismaticDd.IntakeCaseTest do
   alias PrismaticDd.IntakeCase
 
   setup do
-    # Configure Ecto sandbox for test isolation
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Prismatic.Repo)
-
     # Clean up ETS table before each test
     if :ets.whereis(:prismatic_dd_intake_cases) != :undefined do
       :ets.delete_all_objects(:prismatic_dd_intake_cases)
@@ -55,13 +52,13 @@ defmodule PrismaticDd.IntakeCaseTest do
       {:ok, intake_case} = IntakeCase.create(intake_params)
 
       assert %IntakeCase{
-        id: id,
-        status: :new,
-        intake: ^intake_params,
-        executive_frame: executive_frame,
-        created_at: created_at,
-        updated_at: updated_at
-      } = intake_case
+               id: id,
+               status: :new,
+               intake: ^intake_params,
+               executive_frame: executive_frame,
+               created_at: created_at,
+               updated_at: updated_at
+             } = intake_case
 
       assert is_binary(id)
       assert String.length(id) > 0
@@ -90,11 +87,11 @@ defmodule PrismaticDd.IntakeCaseTest do
       {:ok, intake_case} = IntakeCase.create(intake_params)
 
       assert %{
-        risk_rating: risk_rating,
-        scenarios: scenarios,
-        red_flags: red_flags,
-        next_steps: next_steps
-      } = intake_case.executive_frame
+               risk_rating: risk_rating,
+               scenarios: scenarios,
+               red_flags: red_flags,
+               next_steps: next_steps
+             } = intake_case.executive_frame
 
       assert is_map(risk_rating)
       assert is_list(scenarios)
@@ -113,9 +110,9 @@ defmodule PrismaticDd.IntakeCaseTest do
       {:ok, intake_case} = IntakeCase.create(%{})
 
       assert %IntakeCase{
-        intake: %{},
-        executive_frame: executive_frame
-      } = intake_case
+               intake: %{},
+               executive_frame: executive_frame
+             } = intake_case
 
       # Should still generate executive frame
       assert is_map(executive_frame)
@@ -233,29 +230,28 @@ defmodule PrismaticDd.IntakeCaseTest do
 
   describe "update_status/2" do
     test "updates status from new to triage" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Status Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Status Test"})
 
-      {:ok, updated_case} = IntakeCase.update_status(case.id, :triage)
+      {:ok, updated_case} = IntakeCase.update_status(intake_case.id, :triage)
 
       assert updated_case.status == :triage
-      assert updated_case.id == case.id
-      assert updated_case.intake == case.intake
-      # updated_at should be newer
-      assert DateTime.compare(updated_case.updated_at, case.created_at) in [:gt, :eq]
+      assert updated_case.id == intake_case.id
+      assert updated_case.intake == intake_case.intake
+      assert DateTime.compare(updated_case.updated_at, intake_case.created_at) in [:gt, :eq]
     end
 
     test "updates status to active" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Active Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Active Test"})
 
-      {:ok, updated_case} = IntakeCase.update_status(case.id, :active)
+      {:ok, updated_case} = IntakeCase.update_status(intake_case.id, :active)
 
       assert updated_case.status == :active
     end
 
     test "updates status to closed" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Closed Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Closed Test"})
 
-      {:ok, updated_case} = IntakeCase.update_status(case.id, :closed)
+      {:ok, updated_case} = IntakeCase.update_status(intake_case.id, :closed)
 
       assert updated_case.status == :closed
     end
@@ -265,31 +261,31 @@ defmodule PrismaticDd.IntakeCaseTest do
     end
 
     test "persists status change in ETS" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Persist Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Persist Test"})
 
-      {:ok, _updated_case} = IntakeCase.update_status(case.id, :active)
+      {:ok, _updated_case} = IntakeCase.update_status(intake_case.id, :active)
 
       # Verify change was persisted
-      {:ok, retrieved_case} = IntakeCase.get(case.id)
+      {:ok, retrieved_case} = IntakeCase.get(intake_case.id)
       assert retrieved_case.status == :active
     end
 
     test "updates updated_at timestamp" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Timestamp Test"})
-      original_updated_at = case.updated_at
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Timestamp Test"})
+      original_updated_at = intake_case.updated_at
 
       # Small delay to ensure different timestamp
-      Process.sleep(10)
+      Process.sleep(1100)
 
-      {:ok, updated_case} = IntakeCase.update_status(case.id, :triage)
+      {:ok, updated_case} = IntakeCase.update_status(intake_case.id, :triage)
 
       assert DateTime.compare(updated_case.updated_at, original_updated_at) == :gt
     end
 
     test "truncates updated_at to second precision" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Precision Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Precision Test"})
 
-      {:ok, updated_case} = IntakeCase.update_status(case.id, :active)
+      {:ok, updated_case} = IntakeCase.update_status(intake_case.id, :active)
 
       assert updated_case.updated_at.microsecond == {0, 0}
     end
@@ -297,21 +293,19 @@ defmodule PrismaticDd.IntakeCaseTest do
 
   describe "edge cases and robustness" do
     test "handles concurrent access to ETS table" do
-      # Create cases from multiple processes concurrently
-      tasks = for i <- 1..20 do
-        Task.async(fn ->
-          IntakeCase.create(%{"deal_name" => "Concurrent #{i}"})
-        end)
-      end
+      tasks =
+        for i <- 1..20 do
+          Task.async(fn ->
+            IntakeCase.create(%{"deal_name" => "Concurrent #{i}"})
+          end)
+        end
 
       results = Task.await_many(tasks, 5000)
 
-      # All should succeed
       assert length(results) == 20
       assert Enum.all?(results, fn {status, _} -> status == :ok end)
 
-      # All should have unique IDs
-      ids = Enum.map(results, fn {:ok, case} -> case.id end)
+      ids = Enum.map(results, fn {:ok, intake_case} -> intake_case.id end)
       assert length(Enum.uniq(ids)) == 20
     end
 
@@ -324,19 +318,17 @@ defmodule PrismaticDd.IntakeCaseTest do
 
       {:ok, intake_case} = IntakeCase.create(large_params)
 
-      # Should retrieve successfully
       {:ok, retrieved} = IntakeCase.get(intake_case.id)
       assert retrieved.intake == large_params
     end
 
     test "status validation in update_status" do
-      {:ok, case} = IntakeCase.create(%{"deal_name" => "Validation Test"})
+      {:ok, intake_case} = IntakeCase.create(%{"deal_name" => "Validation Test"})
 
-      # Valid statuses should work
-      assert {:ok, _} = IntakeCase.update_status(case.id, :new)
-      assert {:ok, _} = IntakeCase.update_status(case.id, :triage)
-      assert {:ok, _} = IntakeCase.update_status(case.id, :active)
-      assert {:ok, _} = IntakeCase.update_status(case.id, :closed)
+      assert {:ok, _} = IntakeCase.update_status(intake_case.id, :new)
+      assert {:ok, _} = IntakeCase.update_status(intake_case.id, :triage)
+      assert {:ok, _} = IntakeCase.update_status(intake_case.id, :active)
+      assert {:ok, _} = IntakeCase.update_status(intake_case.id, :closed)
     end
 
     test "handles ETS table deletion and recreation" do
