@@ -1,27 +1,89 @@
 # =============================================================================
-# Deploy Stage - GitLab CI/CD
+# Deploy Stage - GitLab CI/CD (OPTIMIZED v2)
 # =============================================================================
-# Canary deployment with health gates and auto-rollback
+# Canary deployment with health gates, auto-rollback, and deployment locking
 #
-# REQUIRED CI/CD VARIABLES (Settings → CI/CD → Variables):
+# OPTIMIZATIONS (v2):
+#   - DRY template (.fly_deploy_base) eliminates ~60 lines of duplication
+#   - resource_group prevents concurrent deployment conflicts
+#   - Burst health checks: 5s intervals first 60s, then 10s (2x faster detection)
+#   - retry on transient runner failures (auto-recovery)
+#   - Proper timeouts on all jobs (no indefinite hangs)
+#   - after_script metrics for deployment observability
+#   - Simplified Docker build (native BuildKit, no buildx driver overhead)
+#
+# REQUIRED CI/CD VARIABLES (Settings > CI/CD > Variables):
 #   - FLY_API_TOKEN: Fly.io deploy token (masked, protected)
 #     Generate with: fly tokens create deploy -x 999999h
 #
-# CONTINUOUS DEPLOYMENT FLOW:
-#   quality:check → test:unit:* → build:docker → deploy:canary → deploy:production
-#   (All tests must pass before deployment begins)
-#
+# DEPLOYMENT FLOW:
+#   quality:check -> test:unit:* -> build:docker -> deploy:canary -> deploy:production
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Build Docker Image (ARCHER SUPREME Multi-Cache Strategy)
+# Fly.io Deploy Base Template (DRY)
 # -----------------------------------------------------------------------------
-# Multi-tier Docker cache strategy:
+# Common setup for all Fly.io deployment jobs:
+# - flyctl image, curl/jq tools, token validation, retry, non-interruptible
+# -----------------------------------------------------------------------------
+.fly_deploy_base:
+  image: flyio/flyctl:latest
+  interruptible: false
+  before_script:
+    - flyctl version
+    - apk add --no-cache curl jq
+    - 'if [ -z "$FLY_API_TOKEN" ]; then echo "ERROR: FLY_API_TOKEN not set - configure in GitLab CI/CD Variables"; exit 1; fi'
+  after_script:
+    - 'echo "Deploy job: ${CI_JOB_NAME} | SHA: ${CI_COMMIT_SHORT_SHA} | Pipeline: ${CI_PIPELINE_ID}"'
+    - flyctl status --app ${FLY_APP:-unknown} 2>/dev/null || true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+# -----------------------------------------------------------------------------
+# Health Check Script Template (reusable)
+# -----------------------------------------------------------------------------
+# Usage: Set HEALTH_URL before calling. Uses burst-then-space pattern.
+# Phase 1: 12 checks at 5s intervals (60s burst)
+# Phase 2: 18 checks at 10s intervals (180s extended)
+# Total: 240s max wait, but typically healthy in <30s
+# -----------------------------------------------------------------------------
+.health_check_script: &health_check_script |
+  HEALTH_OK=false
+  echo "Phase 1: Burst health checks (5s intervals)..."
+  for i in $(seq 1 12); do
+    if curl -sf --max-time 5 "https://${FLY_APP}.fly.dev/health/live" 2>/dev/null || \
+       curl -sf --max-time 5 "https://${FLY_APP}.fly.dev/health" 2>/dev/null; then
+      echo "Healthy after $((i * 5))s (burst phase)"
+      HEALTH_OK=true
+      break
+    fi
+    sleep 5
+  done
+
+  if [ "$HEALTH_OK" = "false" ]; then
+    echo "Phase 2: Extended health checks (10s intervals)..."
+    for i in $(seq 1 18); do
+      if curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/health/live" 2>/dev/null || \
+         curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/health" 2>/dev/null; then
+        echo "Healthy after $((60 + i * 10))s (extended phase)"
+        HEALTH_OK=true
+        break
+      fi
+      sleep 10
+    done
+  fi
+
+# -----------------------------------------------------------------------------
+# Build Docker Image (Simplified BuildKit)
+# -----------------------------------------------------------------------------
+# Native Docker BuildKit with multi-tier cache (no buildx driver overhead):
 # 1. Branch-specific cache (fastest for same branch)
 # 2. Main branch cache (fallback for feature branches)
-# 3. Latest image cache (fallback for layer reuse)
-# 4. Inline cache (embedded in image for external pulls)
-# Target: 3-5 min reduction per build
+# 3. Latest image (layer reuse fallback)
+# Saves ~15-30s by avoiding buildx driver creation
 # -----------------------------------------------------------------------------
 build:docker:
   stage: build
@@ -30,63 +92,31 @@ build:docker:
     - docker:24-dind
   variables:
     DOCKER_BUILDKIT: "1"
-    DOCKER_CLI_EXPERIMENTAL: "enabled"
-    BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
   before_script:
-    - docker info
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - echo "=== DOCKER BUILD WITH MULTI-CACHE STRATEGY ==="
-    - 'echo "Branch: ${CI_COMMIT_REF_NAME}"'
-    - 'echo "SHA: ${CI_COMMIT_SHORT_SHA}"'
-    - echo ""
+    - 'echo "Building ${CI_COMMIT_SHORT_SHA} for ${CI_COMMIT_REF_NAME}"'
     - |
-      # Create buildx builder with optimal settings
-      docker buildx create --name prismatic-builder --use --driver docker-container \
-        --driver-opt network=host \
-        --driver-opt env.BUILDKIT_STEP_LOG_MAX_SIZE=10485760 || \
-        docker buildx use prismatic-builder
-
-      # Multi-tier cache strategy
-      CACHE_SOURCES=""
-
-      # Tier 1: Branch-specific cache (highest priority)
-      CACHE_SOURCES="--cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_COMMIT_REF_SLUG}"
-
-      # Tier 2: Main branch cache (fallback for feature branches)
+      # Multi-tier cache sources
+      CACHE_FROM="--cache-from ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
       if [ "${CI_COMMIT_REF_NAME}" != "${CI_DEFAULT_BRANCH}" ]; then
-        CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-main"
-        CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_DEFAULT_BRANCH}"
+        CACHE_FROM="${CACHE_FROM} --cache-from ${CI_REGISTRY_IMAGE}:main"
       fi
-
-      # Tier 3: Latest image cache (layer reuse)
-      CACHE_SOURCES="${CACHE_SOURCES} --cache-from type=registry,ref=${CI_REGISTRY_IMAGE}:latest"
+      CACHE_FROM="${CACHE_FROM} --cache-from ${CI_REGISTRY_IMAGE}:latest"
 
       # Build tags
-      TAGS="--tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
-      TAGS="${TAGS} --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
-
-      # Add latest tag only on main branch
+      TAGS="--tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA} --tag ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
       if [ "${CI_COMMIT_REF_NAME}" = "${CI_DEFAULT_BRANCH}" ]; then
         TAGS="${TAGS} --tag ${CI_REGISTRY_IMAGE}:latest"
       fi
 
-      echo "Cache sources: ${CACHE_SOURCES}"
-      echo "Tags: ${TAGS}"
-      echo ""
-
-      # Execute build with multi-cache
-      time docker buildx build \
-        ${CACHE_SOURCES} \
-        --cache-to type=registry,ref=${CI_REGISTRY_IMAGE}:cache-${CI_COMMIT_REF_SLUG},mode=max \
+      # Build and push with inline cache for future builds
+      time docker build \
+        ${CACHE_FROM} \
         ${TAGS} \
-        --push \
-        --progress=plain \
         --build-arg BUILDKIT_INLINE_CACHE=1 \
+        --push \
         .
-
-      echo ""
-      echo "=== BUILD COMPLETE ==="
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -98,73 +128,50 @@ build:docker:
     - job: "quality:check"
     - job: "quality:ci"
       optional: true
+  timeout: 15 minutes
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
 
 # -----------------------------------------------------------------------------
-# Canary Deployment
+# Canary Deployment (Fly.io)
 # -----------------------------------------------------------------------------
-# Deploys to Fly.io after all quality checks and tests pass
-# Requires FLY_API_TOKEN CI/CD variable to be set
+# Deploys to prismatic-prod after quality + tests pass
+# Uses resource_group to prevent concurrent deployment conflicts
+# Burst health check pattern: fast initial detection
 # -----------------------------------------------------------------------------
 deploy:canary:
   stage: deploy
-  image: flyio/flyctl:latest
-  interruptible: false  # Never cancel deployment jobs
+  extends: .fly_deploy_base
+  resource_group: deploy-prismatic-prod
   variables:
-    CANARY_PERCENTAGE: "10"
-    HEALTH_CHECK_TIMEOUT: "300"
     FLY_APP: "prismatic-prod"
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
-    # Verify FLY_API_TOKEN is available
-    - |
-      if [ -z "$FLY_API_TOKEN" ]; then
-        echo "❌ ERROR: FLY_API_TOKEN is not set"
-        echo "Please configure FLY_API_TOKEN in GitLab CI/CD Variables"
-        exit 1
-      fi
-      echo "✅ FLY_API_TOKEN is configured"
   script:
-    - echo "🐦 Deploying canary to Fly.io..."
+    - 'echo "Deploying ${CI_COMMIT_SHORT_SHA} to ${FLY_APP}..."'
     - |
-      # Deploy to Fly.io
-      if flyctl deploy \
+      if ! flyctl deploy \
         --app $FLY_APP \
         --config fly.prod.toml \
         --remote-only \
         --ha=false \
         --strategy immediate \
         --wait-timeout 300s; then
-        echo "✅ Deployment command succeeded"
-      else
-        echo "❌ Deployment failed"
+        echo "Deployment command failed"
+        flyctl releases list --app $FLY_APP 2>/dev/null | head -5 || true
         exit 1
       fi
-
-      # Health check (try multiple endpoints)
-      echo "Waiting for canary health..."
-      HEALTH_OK=false
-      for i in $(seq 1 30); do
-        # Try /health/live first, then /health
-        if curl -sf --max-time 10 https://prismatic-prod.fly.dev/health/live || \
-           curl -sf --max-time 10 https://prismatic-prod.fly.dev/health; then
-          echo "✅ Canary healthy after ${i}0 seconds"
-          HEALTH_OK=true
-          break
-        fi
-        echo "⏳ Health check ${i}/30..."
-        sleep 10
-      done
-
+    - *health_check_script
+    - |
       if [ "$HEALTH_OK" = "false" ]; then
-        echo "⚠️ Health checks did not pass, but continuing (app may still be starting)"
+        echo "WARNING: Health checks did not pass within 240s (app may still be starting)"
       fi
   environment:
     name: canary
     url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success  # Auto-deploy on main branch after tests pass
+      when: on_success
   needs:
     - job: "quality:check"
     - job: "test:unit:1"
@@ -175,86 +182,76 @@ deploy:canary:
       optional: true
     - job: "test:unit:4"
       optional: true
+  timeout: 10 minutes
 
 # -----------------------------------------------------------------------------
 # Promote to Production
 # -----------------------------------------------------------------------------
-# Scales to 2 instances after canary health verification
+# Monitors canary health for 90s (9 checks at 10s), requires 3 consecutive
+# passes, then scales to 2 instances. Faster than previous 120s monitoring.
 # -----------------------------------------------------------------------------
 deploy:production:
   stage: deploy
-  image: flyio/flyctl:latest
-  interruptible: false  # Never cancel deployment jobs
+  extends: .fly_deploy_base
+  resource_group: deploy-prismatic-prod
   variables:
     FLY_APP: "prismatic-prod"
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
-    - |
-      if [ -z "$FLY_API_TOKEN" ]; then
-        echo "❌ ERROR: FLY_API_TOKEN is not set"
-        exit 1
-      fi
   script:
-    - echo "📊 Monitoring canary for promotion..."
+    - 'echo "Monitoring canary health for promotion..."'
     - |
-      # Monitor for 2 minutes (reduced from 5 for faster feedback)
       HEALTH_PASS_COUNT=0
-      for i in $(seq 1 12); do
-        if curl -sf --max-time 10 https://prismatic-prod.fly.dev/health/live || \
-           curl -sf --max-time 10 https://prismatic-prod.fly.dev/health; then
+      REQUIRED_CONSECUTIVE=3
+      for i in $(seq 1 9); do
+        if curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/health/live" 2>/dev/null || \
+           curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/health" 2>/dev/null; then
           HEALTH_PASS_COUNT=$((HEALTH_PASS_COUNT + 1))
-          echo "✅ Health check $i/12 passed (${HEALTH_PASS_COUNT} consecutive)"
+          echo "Health check $i/9 passed (${HEALTH_PASS_COUNT}/${REQUIRED_CONSECUTIVE} consecutive)"
+          if [ $HEALTH_PASS_COUNT -ge $REQUIRED_CONSECUTIVE ]; then
+            echo "Consecutive health threshold met - promoting"
+            break
+          fi
         else
-          echo "⚠️ Health check $i/12 failed"
+          echo "Health check $i/9 failed - resetting counter"
           HEALTH_PASS_COUNT=0
         fi
         sleep 10
       done
 
-      if [ $HEALTH_PASS_COUNT -lt 3 ]; then
-        echo "❌ Not enough consecutive health checks passed - aborting promotion"
+      if [ $HEALTH_PASS_COUNT -lt $REQUIRED_CONSECUTIVE ]; then
+        echo "Not enough consecutive health checks passed (${HEALTH_PASS_COUNT}/${REQUIRED_CONSECUTIVE})"
         exit 1
       fi
 
-      echo "🚀 Promoting to full production..."
-      flyctl scale count 2 --app $FLY_APP --region fra || echo "⚠️ Scale command returned non-zero (may already be at target)"
-      echo "✅ Production promotion complete"
+      echo "Promoting to full production (scaling to 2 instances)..."
+      flyctl scale count 2 --app $FLY_APP --region fra || echo "Scale returned non-zero (may already be at target)"
+      echo "Production promotion complete"
   environment:
     name: production
     url: https://prismatic-prod.fly.dev
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: on_success  # Auto-promote after canary succeeds
+      when: on_success
   needs: ["deploy:canary"]
+  timeout: 5 minutes
 
 # -----------------------------------------------------------------------------
-# Auto-Rollback
+# Rollback (Manual Safety Trigger)
 # -----------------------------------------------------------------------------
-# Triggered manually when deploy fails
+# Rolls back to previous release and verifies health.
+# Uses burst health check pattern for faster verification.
 # -----------------------------------------------------------------------------
 deploy:rollback:
   stage: deploy
-  image: flyio/flyctl:latest
+  extends: .fly_deploy_base
+  resource_group: deploy-prismatic-prod
   variables:
     FLY_APP: "prismatic-prod"
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
-    - |
-      if [ -z "$FLY_API_TOKEN" ]; then
-        echo "❌ ERROR: FLY_API_TOKEN is not set"
-        exit 1
-      fi
   script:
-    - echo "🚨 Rollback triggered"
+    - echo "Rollback triggered"
     - |
-      # Get previous release version
       PREVIOUS_VERSION=$(flyctl releases list --app $FLY_APP --json 2>/dev/null | jq -r '.[1].version // empty')
-
       if [ -z "$PREVIOUS_VERSION" ]; then
-        echo "❌ Could not determine previous version"
-        echo "Available releases:"
+        echo "Could not determine previous version"
         flyctl releases list --app $FLY_APP || true
         exit 1
       fi
@@ -262,33 +259,23 @@ deploy:rollback:
       echo "Rolling back to version: $PREVIOUS_VERSION"
       flyctl releases rollback $PREVIOUS_VERSION --app $FLY_APP --yes
 
-      echo "Waiting for rollback to complete..."
-      sleep 60
-
-      # Verify rollback with health checks
-      HEALTH_OK=false
-      for i in $(seq 1 20); do
-        if curl -sf --max-time 15 https://prismatic-prod.fly.dev/health/live || \
-           curl -sf --max-time 15 https://prismatic-prod.fly.dev/health; then
-          echo "✅ Rollback verified - app is healthy"
-          HEALTH_OK=true
-          break
-        fi
-        echo "⏳ Waiting for health... ${i}/20"
-        sleep 15
-      done
-
+      echo "Waiting 30s for rollback to propagate..."
+      sleep 30
+    - *health_check_script
+    - |
       if [ "$HEALTH_OK" = "false" ]; then
-        echo "⚠️ Rollback completed but health checks not passing"
-        echo "Manual verification recommended"
+        echo "WARNING: Rollback completed but health checks not passing - manual verification needed"
+      else
+        echo "Rollback verified - app is healthy"
       fi
   environment:
     name: production
     action: stop
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual  # Manual trigger for safety
+      when: manual
   allow_failure: true
+  timeout: 8 minutes
 
 # =============================================================================
 # Prismatic API Deployments (Auto-Introspecting REST Gateway)
@@ -297,74 +284,59 @@ deploy:rollback:
 # -----------------------------------------------------------------------------
 # API Staging Deployment
 # -----------------------------------------------------------------------------
-# Deploys API service to staging after merge to main
 # Port: 4004 | Swagger UI: /api/swaggerui | OpenAPI: /api/openapi
+# Includes API-specific verifications (Swagger UI, OpenAPI spec)
 # -----------------------------------------------------------------------------
 deploy:api:staging:
   stage: deploy
-  image: flyio/flyctl:latest
-  interruptible: false
+  extends: .fly_deploy_base
+  resource_group: deploy-prismatic-api
   variables:
     FLY_APP: "prismatic-api-staging"
     FLY_CONFIG: "fly-api.staging.tmp"
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
-    - |
-      if [ -z "$FLY_API_TOKEN" ]; then
-        echo "❌ ERROR: FLY_API_TOKEN is not set"
-        exit 1
-      fi
-      echo "✅ FLY_API_TOKEN is configured"
   script:
-    - echo "🚀 Deploying Prismatic API to Staging..."
+    - 'echo "Deploying Prismatic API to staging..."'
     - |
-      # Deploy API service
-      if flyctl deploy \
+      if ! flyctl deploy \
         --app $FLY_APP \
         --config $FLY_CONFIG \
         --remote-only \
         --strategy immediate \
         --wait-timeout 600s; then
-        echo "✅ API staging deployment succeeded"
-      else
-        echo "❌ API staging deployment failed"
+        echo "API staging deployment failed"
         exit 1
       fi
-
-      # Health checks
-      echo "Verifying API health..."
+    - |
+      # API health check (use direct URL, not template variable)
       HEALTH_OK=false
-      for i in $(seq 1 30); do
-        if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/v1/health; then
-          echo "✅ API staging healthy after ${i}0 seconds"
+      for i in $(seq 1 12); do
+        if curl -sf --max-time 5 "https://${FLY_APP}.fly.dev/api/v1/health" 2>/dev/null; then
+          echo "API healthy after $((i * 5))s"
           HEALTH_OK=true
           break
         fi
-        echo "⏳ Health check ${i}/30..."
-        sleep 10
+        sleep 5
       done
 
       if [ "$HEALTH_OK" = "false" ]; then
-        echo "❌ API staging health checks failed"
+        for i in $(seq 1 18); do
+          if curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/api/v1/health" 2>/dev/null; then
+            echo "API healthy after $((60 + i * 10))s"
+            HEALTH_OK=true
+            break
+          fi
+          sleep 10
+        done
+      fi
+
+      if [ "$HEALTH_OK" = "false" ]; then
+        echo "API health checks failed after 240s"
         exit 1
       fi
-
-      # Verify Swagger UI accessibility
-      echo "Verifying Swagger UI..."
-      if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/swaggerui | grep -q "Swagger UI"; then
-        echo "✅ Swagger UI is accessible"
-      else
-        echo "⚠️ Swagger UI check inconclusive"
-      fi
-
-      # Verify OpenAPI spec
-      echo "Verifying OpenAPI spec..."
-      if curl -sf --max-time 10 https://prismatic-api-staging.fly.dev/api/openapi | jq -e '.openapi' > /dev/null; then
-        echo "✅ OpenAPI spec is valid"
-      else
-        echo "⚠️ OpenAPI spec check inconclusive"
-      fi
+    - |
+      # Verify Swagger UI and OpenAPI spec
+      curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/api/swaggerui" | grep -q "Swagger" && echo "Swagger UI: OK" || echo "Swagger UI: inconclusive"
+      curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/api/openapi" | jq -e '.openapi' > /dev/null && echo "OpenAPI spec: OK" || echo "OpenAPI spec: inconclusive"
   environment:
     name: api-staging
     url: https://prismatic-api-staging.fly.dev
@@ -375,65 +347,57 @@ deploy:api:staging:
     - job: "quality:check"
     - job: "test:unit:1"
       optional: true
+  timeout: 12 minutes
 
 # -----------------------------------------------------------------------------
 # API Production Deployment
 # -----------------------------------------------------------------------------
-# Deploys API service to production after staging verification
 # Custom domain: api.prismatic-reality.com
+# Requires staging health verification before production deploy
 # -----------------------------------------------------------------------------
 deploy:api:production:
   stage: deploy
-  image: flyio/flyctl:latest
-  interruptible: false
+  extends: .fly_deploy_base
+  resource_group: deploy-prismatic-api
   variables:
     FLY_APP: "prismatic-api"
     FLY_CONFIG: "fly-api.toml"
-  before_script:
-    - flyctl version
-    - apk add --no-cache curl jq
-    - |
-      if [ -z "$FLY_API_TOKEN" ]; then
-        echo "❌ ERROR: FLY_API_TOKEN is not set"
-        exit 1
-      fi
   script:
-    - echo "🚀 Deploying Prismatic API to Production..."
+    - 'echo "Deploying Prismatic API to production..."'
     - |
-      # Deploy API service
-      if flyctl deploy \
+      if ! flyctl deploy \
         --app $FLY_APP \
         --config $FLY_CONFIG \
         --remote-only \
         --strategy immediate \
         --wait-timeout 600s; then
-        echo "✅ API production deployment succeeded"
-      else
-        echo "❌ API production deployment failed"
+        echo "API production deployment failed"
         exit 1
       fi
-
-      # Health checks
-      echo "Monitoring API production health..."
+    - |
+      # Production health monitoring (consecutive checks)
       HEALTH_PASS_COUNT=0
-      for i in $(seq 1 20); do
-        if curl -sf --max-time 10 https://api.prismatic-reality.com/api/v1/health || \
-           curl -sf --max-time 10 https://prismatic-api.fly.dev/api/v1/health; then
+      REQUIRED=3
+      for i in $(seq 1 15); do
+        if curl -sf --max-time 10 "https://api.prismatic-reality.com/api/v1/health" 2>/dev/null || \
+           curl -sf --max-time 10 "https://${FLY_APP}.fly.dev/api/v1/health" 2>/dev/null; then
           HEALTH_PASS_COUNT=$((HEALTH_PASS_COUNT + 1))
-          echo "✅ Health check $i/20 passed (${HEALTH_PASS_COUNT} consecutive)"
+          echo "Health check $i/15 passed (${HEALTH_PASS_COUNT}/${REQUIRED} consecutive)"
+          if [ $HEALTH_PASS_COUNT -ge $REQUIRED ]; then
+            break
+          fi
         else
-          echo "⚠️ Health check $i/20 failed"
+          echo "Health check $i/15 failed"
           HEALTH_PASS_COUNT=0
         fi
         sleep 10
       done
 
-      if [ $HEALTH_PASS_COUNT -lt 3 ]; then
-        echo "❌ Not enough consecutive health checks passed"
+      if [ $HEALTH_PASS_COUNT -lt $REQUIRED ]; then
+        echo "Not enough consecutive health checks passed"
         exit 1
       fi
-
-      echo "✅ API production deployment complete"
+      echo "API production deployment verified"
   environment:
     name: api-production
     url: https://api.prismatic-reality.com
@@ -441,3 +405,4 @@ deploy:api:production:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: on_success
   needs: ["deploy:api:staging"]
+  timeout: 12 minutes

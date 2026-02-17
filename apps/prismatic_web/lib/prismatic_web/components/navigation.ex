@@ -8,6 +8,7 @@ defmodule PrismaticWeb.Components.Navigation do
 
   use Phoenix.Component
   use Gettext, backend: PrismaticWeb.Gettext
+  import PrismaticWeb.CoreComponents, only: [icon: 1]
 
   use Phoenix.VerifiedRoutes,
     endpoint: PrismaticWeb.Endpoint,
@@ -46,7 +47,7 @@ defmodule PrismaticWeb.Components.Navigation do
         aria-label="Global"
       >
         <%!-- Brand --%>
-        <div class="flex items-center">
+        <div class="flex items-center space-x-6">
           <.link navigate="/" class="flex items-center space-x-3 group">
             <div class="h-9 w-9 bg-gradient-to-br from-indigo-600 via-purple-600 to-blue-600 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-indigo-500/25 transition-shadow">
               <svg
@@ -72,6 +73,17 @@ defmodule PrismaticWeb.Components.Navigation do
               </span>
             </div>
           </.link>
+
+          <%!-- Primary Navigation Links --%>
+          <div class="hidden md:flex items-center space-x-1">
+            <.link
+              navigate="/ide"
+              class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-md hover:bg-white/5 transition-colors"
+            >
+              <.icon name="hero-code-bracket-square" class="w-5 h-5" />
+              <span>IDE</span>
+            </.link>
+          </div>
         </div>
 
         <%!-- Right side controls --%>
