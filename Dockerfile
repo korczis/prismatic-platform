@@ -21,8 +21,8 @@ ARG RUNNER_IMAGE="debian:trixie-slim"
 FROM ${BUILDER_IMAGE} AS deps
 
 RUN apt-get update -y && apt-get install -y \
-    build-essential git curl \
-    && rm -rf /var/lib/apt/lists/*
+  build-essential git curl \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 ENV MIX_ENV="prod"
@@ -37,18 +37,18 @@ COPY config/hardcoded_extraction/ config/hardcoded_extraction/
 
 # Auto-discover all umbrella app mix.exs files (replaces 100+ COPY lines)
 RUN --mount=type=bind,source=apps,target=/tmp/apps \
-    for dir in /tmp/apps/*/; do \
-      app=$(basename "$dir"); \
-      if [ -f "$dir/mix.exs" ]; then \
-        mkdir -p "apps/$app" && \
-        cp "$dir/mix.exs" "apps/$app/mix.exs"; \
-      fi; \
-    done
+  for dir in /tmp/apps/*/; do \
+  app=$(basename "$dir"); \
+  if [ -f "$dir/mix.exs" ]; then \
+  mkdir -p "apps/$app" && \
+  cp "$dir/mix.exs" "apps/$app/mix.exs"; \
+  fi; \
+  done
 
 # Fetch deps with cache (subsequent runs: ~2s)
 RUN --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
-    --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
-    mix deps.get --only $MIX_ENV
+  --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
+  mix deps.get --only $MIX_ENV
 
 # =============================================================================
 # STAGE 2: Build Assets (esbuild + TailwindCSS)
@@ -61,9 +61,9 @@ WORKDIR /app
 COPY --from=deps /app/deps deps
 
 # Install npm deps with cache (subsequent runs: ~1s)
-COPY apps/prismatic_web/assets/package.json apps/prismatic_web/assets/package-lock.json ./apps/prismatic_web/assets/
+COPY apps/prismatic_web/assets/package.json apps/prismatic_web/assets/package-lock.json* ./apps/prismatic_web/assets/
 RUN --mount=type=cache,id=npm-cache,sharing=locked,target=/root/.npm \
-    cd apps/prismatic_web/assets && npm ci --no-audit --no-fund
+  cd apps/prismatic_web/assets && npm install --no-audit --no-fund
 
 # Build assets
 COPY apps/prismatic_web/priv apps/prismatic_web/priv
@@ -106,28 +106,28 @@ RUN mkdir -p apps/prismatic_web/priv/static/promo && echo '<!DOCTYPE html><html>
 # disable warnings_as_errors in mix.exs during Docker builds only (doesn't affect source).
 # --force ensures all umbrella apps recompile. Deps remain cached.
 RUN --mount=type=cache,id=build-prod,sharing=locked,target=/app/_build \
-    --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
-    --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
-    --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
-    mix deps.get --only $MIX_ENV && \
-    mix deps.compile && \
-    find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
-    for dir in apps/*/; do \
-      app=$(basename "$dir"); \
-      rm -f "_build/prod/lib/$app/.mix/compile.elixir"; \
-      rm -rf "_build/prod/lib/$app/ebin"; \
-      rm -rf "_build/prod/lib/$app/consolidated"; \
-    done && \
-    mix compile --force --no-debug-info && \
-    mix phx.digest && \
-    rm -rf _build/prod/rel/prismatic && \
-    if [ -d _build/prod/lib/exla/priv ]; then \
-      cp -rL _build/prod/lib/exla/priv /tmp/exla_priv 2>/dev/null || true; \
-      rm -rf _build/prod/lib/exla/priv; \
-      mv /tmp/exla_priv _build/prod/lib/exla/priv 2>/dev/null || mkdir -p _build/prod/lib/exla/priv; \
-    fi && \
-    mix release prismatic --overwrite && \
-    cp -r _build/prod/rel/prismatic /app/_release
+  --mount=type=cache,id=mix-cache,sharing=locked,target=/root/.mix \
+  --mount=type=cache,id=hex-cache,sharing=locked,target=/root/.hex \
+  --mount=type=cache,id=xla-cache,sharing=locked,target=/root/.cache/xla \
+  mix deps.get --only $MIX_ENV && \
+  mix deps.compile && \
+  find apps -name "mix.exs" -exec sed -i 's/warnings_as_errors: true/warnings_as_errors: false/g' {} + && \
+  for dir in apps/*/; do \
+  app=$(basename "$dir"); \
+  rm -f "_build/prod/lib/$app/.mix/compile.elixir"; \
+  rm -rf "_build/prod/lib/$app/ebin"; \
+  rm -rf "_build/prod/lib/$app/consolidated"; \
+  done && \
+  mix compile --force --no-debug-info && \
+  mix phx.digest && \
+  rm -rf _build/prod/rel/prismatic && \
+  if [ -d _build/prod/lib/exla/priv ]; then \
+  cp -rL _build/prod/lib/exla/priv /tmp/exla_priv 2>/dev/null || true; \
+  rm -rf _build/prod/lib/exla/priv; \
+  mv /tmp/exla_priv _build/prod/lib/exla/priv 2>/dev/null || mkdir -p _build/prod/lib/exla/priv; \
+  fi && \
+  mix release prismatic --overwrite && \
+  cp -r _build/prod/rel/prismatic /app/_release
 
 # =============================================================================
 # STAGE 4: Production Runtime (Minimal)
@@ -137,11 +137,11 @@ FROM ${RUNNER_IMAGE} AS runtime
 # Single RUN layer: install packages, configure locale, create user
 # Combining reduces image layers and total size
 RUN apt-get update -y && \
-    apt-get install -y --no-install-recommends \
-      libstdc++6 openssl libncurses6 locales ca-certificates curl tini \
-    && sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen \
-    && useradd --create-home --shell /bin/bash --uid 1000 prismatic \
-    && apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
+  apt-get install -y --no-install-recommends \
+  libstdc++6 openssl libncurses6 locales ca-certificates curl tini \
+  && sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen \
+  && useradd --create-home --shell /bin/bash --uid 1000 prismatic \
+  && apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
 ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
 
@@ -154,22 +154,22 @@ COPY --from=builder --chown=prismatic:prismatic /app/_release ./
 COPY --from=builder --chown=prismatic:prismatic /app/.aiad ./.aiad
 
 RUN mkdir -p /app/data /app/tmp /app/log && \
-    chown -R prismatic:prismatic /app
+  chown -R prismatic:prismatic /app
 
 USER prismatic
 
 ENV HOME=/app \
-    MIX_ENV=prod \
-    PORT=8080 \
-    LANG=en_US.UTF-8 \
-    RELEASE_DISTRIBUTION=name \
-    RELEASE_NODE=prismatic@${FLY_PRIVATE_IP:-127.0.0.1} \
-    KUZU_ENABLED=false
+  MIX_ENV=prod \
+  PORT=8080 \
+  LANG=en_US.UTF-8 \
+  RELEASE_DISTRIBUTION=name \
+  RELEASE_NODE=prismatic@${FLY_PRIVATE_IP:-127.0.0.1} \
+  KUZU_ENABLED=false
 
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl -sf http://localhost:8080/health/live || exit 1
+  CMD curl -sf http://localhost:8080/health/live || exit 1
 
 # Use tini as PID 1 for proper signal handling and zombie reaping
 ENTRYPOINT ["/usr/bin/tini", "--"]
@@ -177,8 +177,8 @@ ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["/app/bin/server"]
 
 LABEL maintainer="Prismatic Platform Team" \
-      version="3.1.0" \
-      description="Production Prismatic Platform - Aggressive BuildKit Caching" \
-      build.optimization="BuildKit cache mounts on _build, deps, npm, XLA" \
-      build.first="~8-10min" \
-      build.incremental="~30-60s"
+  version="3.1.0" \
+  description="Production Prismatic Platform - Aggressive BuildKit Caching" \
+  build.optimization="BuildKit cache mounts on _build, deps, npm, XLA" \
+  build.first="~8-10min" \
+  build.incremental="~30-60s"

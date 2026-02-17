@@ -460,6 +460,19 @@ defmodule Prismatic.Application do
       end
     end)
 
+    # Seed adapters if table is empty (non-blocking)
+    Task.start(fn ->
+      receive do
+        :seed_adapters -> :ok
+      after
+        500 ->
+          if Prismatic.Adapters.list_adapters() == [] do
+            Logger.info("[Prismatic.Application] Initializing default adapters...")
+            Prismatic.Adapters.create_sample_adapters()
+          end
+      end
+    end)
+
     :ok
   end
 
