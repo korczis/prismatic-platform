@@ -231,7 +231,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.LocalGovernmentTest do
 
   describe "count functions" do
     test "count/0 equals hejtmani_count + primatori_count" do
-      assert LocalGovernment.count() == LocalGovernment.hejtmani_count() + LocalGovernment.primatori_count()
+      assert LocalGovernment.count() ==
+               LocalGovernment.hejtmani_count() + LocalGovernment.primatori_count()
     end
 
     test "count/0 is positive" do

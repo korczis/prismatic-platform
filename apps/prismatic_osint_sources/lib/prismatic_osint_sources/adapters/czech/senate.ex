@@ -492,7 +492,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Senate do
       # ── Senate Leadership & Senior Members ─────────────────────────────
       senator("Milos Vystrcil", "ODS", "Jihlavsko (53)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Jiri Drahos", "nestranik za STAN", "Praha 6 (26)", ~D[2022-10-08], ~D[2028-10-08]),
-      senator("Jitka Seitlova", "nestranicka za KDU-CSL", "Prostejovsko (59)", ~D[2020-10-10], ~D[2026-10-10]),
+      senator(
+        "Jitka Seitlova",
+        "nestranicka za KDU-CSL",
+        "Prostejovsko (59)",
+        ~D[2020-10-10],
+        ~D[2026-10-10]
+      ),
       senator("Miroslava Nemcova", "ODS", "Znojemsko (54)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Zdenek Nytra", "ODS", "Opavsko (68)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Michael Canov", "STAN", "Liberecko (36)", ~D[2020-10-10], ~D[2026-10-10]),
@@ -500,7 +506,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Senate do
       senator("Marek Hilser", "nestranik", "Praha 2 (22)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Adela Sipova", "Pirati", "Prazsky zapad (42)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Pavel Fischer", "nestranik", "Praha 12 (24)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Lumir Kantor", "nestranik za KDU-CSL", "Olomoucko (62)", ~D[2022-10-08], ~D[2028-10-08]),
+      senator(
+        "Lumir Kantor",
+        "nestranik za KDU-CSL",
+        "Olomoucko (62)",
+        ~D[2022-10-08],
+        ~D[2028-10-08]
+      ),
       senator("Jan Hornik", "STAN", "Sokolovsko (2)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Tomas Golan", "nestranik", "Zlinsky kraj (80)", ~D[2022-10-08], ~D[2028-10-08]),
 
@@ -521,7 +533,13 @@ defmodule PrismaticOsintSources.Adapters.Czech.Senate do
       senator("Jan Schiller", "ANO", "Ustecko (32)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Jaroslav Malecek", "ANO", "Kladensko (28)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Petr Blazek", "ANO", "Karvinsko (72)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Jana Mracková Vildumetzova", "ANO", "Karlovarsko (1)", ~D[2022-10-08], ~D[2028-10-08]),
+      senator(
+        "Jana Mracková Vildumetzova",
+        "ANO",
+        "Karlovarsko (1)",
+        ~D[2022-10-08],
+        ~D[2028-10-08]
+      ),
       senator("Jaroslav Doubrava", "ANO", "Teplicko (34)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Hynek Hanza", "ANO", "Ceska Lipa (35)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Ondrej Feber", "ANO", "Ostravsko (70)", ~D[2024-10-12], ~D[2030-10-12]),
@@ -554,39 +572,87 @@ defmodule PrismaticOsintSources.Adapters.Czech.Senate do
       # ── Independent / Non-partisan Senators ────────────────────────────
       senator("Jiri Oberfalzer", "nestranik", "Praha 4 (20)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Jaromir Sarpatka", "nestranik", "Praha 9 (23)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Jan Tecl", "nestranik za ODS", "Havlickobrodsko (52)", ~D[2022-10-08], ~D[2028-10-08]),
+      senator(
+        "Jan Tecl",
+        "nestranik za ODS",
+        "Havlickobrodsko (52)",
+        ~D[2022-10-08],
+        ~D[2028-10-08]
+      ),
       senator("Miroslav Adámek", "nestranik", "Zlinsko (76)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Hynek Blaha", "nestranik", "Pisecko (15)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Tomas Hanzel", "nestranik", "Karvina (72)", ~D[2020-10-10], ~D[2026-10-10]),
 
       # ── Remaining Senators by Constituency ─────────────────────────────
       senator("Roman Kraus", "ODS", "Chomutovsko (3)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Frantisek Kopriva", "Pirati", "Kolinsky kraj (38)", ~D[2024-10-12], ~D[2030-10-12]),
+      senator(
+        "Frantisek Kopriva",
+        "Pirati",
+        "Kolinsky kraj (38)",
+        ~D[2024-10-12],
+        ~D[2030-10-12]
+      ),
       senator("Jiri Vosecky", "STAN", "Jablonecko (36)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Pavel Karpíšek", "ODS", "Vyskovsko (56)", ~D[2022-10-08], ~D[2028-10-08]),
-      senator("Zbynek Linhart", "nestranik za STAN", "Decinsky kraj (33)", ~D[2020-10-10], ~D[2026-10-10]),
+      senator(
+        "Zbynek Linhart",
+        "nestranik za STAN",
+        "Decinsky kraj (33)",
+        ~D[2020-10-10],
+        ~D[2026-10-10]
+      ),
       senator("Petr Bratsky", "ODS", "Jindrichohradecko (16)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Jaromir Vycital", "ANO", "Mostecko (4)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Jiri Drapal", "KDU-CSL", "Brno-venkov (57)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Renata Chmelova", "nestranicka", "Praha 11 (19)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Jiri Dienstbier ml.", "nestranik", "Lounsko (30)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Ales Juchelka", "ANO", "Frydek-Mistek (74)", ~D[2022-10-08], ~D[2028-10-08]),
-      senator("Zdenek Hrabal", "nestranik za ANO", "Sumperk (65)", ~D[2024-10-12], ~D[2030-10-12]),
+      senator(
+        "Zdenek Hrabal",
+        "nestranik za ANO",
+        "Sumperk (65)",
+        ~D[2024-10-12],
+        ~D[2030-10-12]
+      ),
       senator("Jan Nedomlel", "ANO", "Olomoucko (61)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Milos Petera", "CSSD", "Jicinsky kraj (44)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Roman REDACTED", "ODS", "Benesovsko (39)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Petr Vícha", "CSSD", "Havirovsky kraj (69)", ~D[2020-10-10], ~D[2026-10-10]),
-      senator("Miroslav Balatka (II)", "STAN", "Strakonicky kraj (12)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Leopold Sulovský", "ODS", "Novojicinsky kraj (66)", ~D[2022-10-08], ~D[2028-10-08]),
+      senator(
+        "Miroslav Balatka (II)",
+        "STAN",
+        "Strakonicky kraj (12)",
+        ~D[2024-10-12],
+        ~D[2030-10-12]
+      ),
+      senator(
+        "Leopold Sulovský",
+        "ODS",
+        "Novojicinsky kraj (66)",
+        ~D[2022-10-08],
+        ~D[2028-10-08]
+      ),
       senator("Jan Žaloudík", "nestranik", "Brno-mesto (60)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Pavel Blaha", "KDU-CSL", "Zlinsko (79)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Ladislav Cernák", "ANO", "Pelhrimovsko (51)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Miroslava Kopicova", "nestranicka", "Pribram (17)", ~D[2024-10-12], ~D[2030-10-12]),
+      senator(
+        "Miroslava Kopicova",
+        "nestranicka",
+        "Pribram (17)",
+        ~D[2024-10-12],
+        ~D[2030-10-12]
+      ),
       senator("Robert Stržínek", "ANO", "Prostejovsko (59)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Vlastimil Sehnal", "nestranik", "Rychnovsko (50)", ~D[2024-10-12], ~D[2030-10-12]),
       senator("Petr Šilar", "KDU-CSL", "Chrudimsko (40)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Alena Šromová", "STAN", "Rakovnicky kraj (5)", ~D[2024-10-12], ~D[2030-10-12]),
-      senator("Jirina Rippelová", "nestranicka", "Domazlicko (9)", ~D[2020-10-10], ~D[2026-10-10]),
+      senator(
+        "Jirina Rippelová",
+        "nestranicka",
+        "Domazlicko (9)",
+        ~D[2020-10-10],
+        ~D[2026-10-10]
+      ),
       senator("Ondrej Šebesta", "ODS", "Tabor (11)", ~D[2022-10-08], ~D[2028-10-08]),
       senator("Miroslav Nenutil", "CSSD", "Klatovsko (10)", ~D[2020-10-10], ~D[2026-10-10]),
       senator("Josef Klement", "ODS", "Berounsko (18)", ~D[2024-10-12], ~D[2030-10-12])

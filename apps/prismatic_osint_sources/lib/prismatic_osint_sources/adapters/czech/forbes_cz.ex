@@ -267,8 +267,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCz do
 
   defp extract_person_from_element(element, index, source_url) do
     name =
-      (Floki.find(element, "h2, h3, .c-card__title, .name, .person-name") |> extract_text()) ||
-        (Floki.find(element, "a") |> extract_text())
+      Floki.find(element, "h2, h3, .c-card__title, .name, .person-name") |> extract_text() ||
+        Floki.find(element, "a") |> extract_text()
 
     wealth_text =
       Floki.find(element, ".c-card__value, .wealth, .amount, .fortune") |> extract_text()

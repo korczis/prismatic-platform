@@ -102,6 +102,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ForbesCzTest do
     test "all entries have non-empty companies list" do
       for person <- ForbesCz.static_rich_list() do
         assert length(person.companies) > 0
+
         Enum.each(person.companies, fn company ->
           assert is_binary(company)
           assert String.length(company) > 0

@@ -525,24 +525,28 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
     # Term started 2021-11-08
     # Data verified against psp.cz and public records
 
-    ano_mps() ++ ods_mps() ++ stan_mps() ++ pirati_mps() ++ spd_mps() ++ top09_mps() ++ kdu_csl_mps()
+    ano_mps() ++
+      ods_mps() ++ stan_mps() ++ pirati_mps() ++ spd_mps() ++ top09_mps() ++ kdu_csl_mps()
   end
 
   defp ano_mps do
     [
       mp("Andrej Babis", "ANO 2011", "5765", "Ustecky kraj",
-        additional_roles: [:party_leader, :former_prime_minister]),
+        additional_roles: [:party_leader, :former_prime_minister]
+      ),
       mp("Alena Schillerova", "ANO 2011", "6339", "Jihomoravsky kraj",
-        additional_roles: [:first_vice_chair_chamber]),
+        additional_roles: [:first_vice_chair_chamber]
+      ),
       mp("Karel Havlicek", "ANO 2011", "6340", "Stredocesky kraj",
-        additional_roles: [:vice_chair_chamber]),
+        additional_roles: [:vice_chair_chamber]
+      ),
       mp("Radek Vondracek", "ANO 2011", "6114", "Zlinsky kraj",
-        additional_roles: [:former_speaker]),
+        additional_roles: [:former_speaker]
+      ),
       mp("Klara Dostalova", "ANO 2011", "6341", "Kralovehradecky kraj", []),
       mp("Ales Juchelka", "ANO 2011", "6342", "Moravskoslezsky kraj", []),
       mp("Jaroslav Faltenek", "ANO 2011", "6100", "Olomoucky kraj", []),
-      mp("Patrik Nacher", "ANO 2011", "6181", "Praha",
-        additional_roles: [:vice_chair_chamber]),
+      mp("Patrik Nacher", "ANO 2011", "6181", "Praha", additional_roles: [:vice_chair_chamber]),
       mp("Jan Bauer", "ANO 2011", "6343", "Jihocesky kraj", []),
       mp("Robert Kralicek", "ANO 2011", "6190", "Moravskoslezsky kraj", []),
       mp("Lubomir Metnar", "ANO 2011", "6345", "Moravskoslezsky kraj", []),
@@ -576,21 +580,23 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp ods_mps do
     [
       mp("Petr Fiala", "ODS", "6115", "Jihomoravsky kraj",
-        additional_roles: [:prime_minister, :party_leader]),
+        additional_roles: [:prime_minister, :party_leader]
+      ),
       mp("Zbynek Stanjura", "ODS", "5765", "Moravskoslezsky kraj",
-        additional_roles: [:minister_of_finance]),
-      mp("Jana Cernochova", "ODS", "5926", "Praha",
-        additional_roles: [:minister_of_defence]),
+        additional_roles: [:minister_of_finance]
+      ),
+      mp("Jana Cernochova", "ODS", "5926", "Praha", additional_roles: [:minister_of_defence]),
       mp("Alexandr Vondra", "ODS", "6365", "Praha", []),
       mp("Martin Kupka", "ODS", "6366", "Stredocesky kraj",
-        additional_roles: [:minister_of_transport]),
+        additional_roles: [:minister_of_transport]
+      ),
       mp("Ivan Adamec", "ODS", "6367", "Kralovehradecky kraj", []),
       mp("Zdenka Nemeckova Crkvenjas", "ODS", "6368", "Stredocesky kraj", []),
-      mp("Martin Baxa", "ODS", "6185", "Plzensky kraj",
-        additional_roles: [:minister_of_culture]),
+      mp("Martin Baxa", "ODS", "6185", "Plzensky kraj", additional_roles: [:minister_of_culture]),
       mp("Marek Benda", "ODS", "167", "Praha", []),
       mp("Jan Skopeček", "ODS", "6369", "Stredocesky kraj",
-        additional_roles: [:budget_committee_chair]),
+        additional_roles: [:budget_committee_chair]
+      ),
       mp("Jakub Janata", "ODS", "6370", "Plzensky kraj", []),
       mp("Jiri Blazek", "ODS", "6186", "Jihomoravsky kraj", []),
       mp("Michal Zurek", "ODS", "6371", "Moravskoslezsky kraj", []),
@@ -604,7 +610,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp stan_mps do
     [
       mp("Vit Rakusan", "STAN", "6375", "Stredocesky kraj",
-        additional_roles: [:minister_of_interior, :party_leader, :first_deputy_pm]),
+        additional_roles: [:minister_of_interior, :party_leader, :first_deputy_pm]
+      ),
       mp("Jan Farsky", "STAN", "6124", "Liberecky kraj", []),
       mp("Vera Kovarova", "STAN", "6188", "Plzensky kraj", []),
       mp("Petr Gazdik", "STAN", "6125", "Zlinsky kraj", []),
@@ -625,10 +632,8 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
 
   defp pirati_mps do
     [
-      mp("Ivan Bartos", "Pirati", "6127", "Praha",
-        additional_roles: [:party_leader]),
-      mp("Olga Richterova", "Pirati", "6191", "Praha",
-        additional_roles: [:vice_chair_chamber]),
+      mp("Ivan Bartos", "Pirati", "6127", "Praha", additional_roles: [:party_leader]),
+      mp("Olga Richterova", "Pirati", "6191", "Praha", additional_roles: [:vice_chair_chamber]),
       mp("Jakub Michalek", "Pirati", "6192", "Praha", []),
       mp("Mikulas Ferjencik", "Pirati", "6193", "Pardubicky kraj", [])
     ]
@@ -637,9 +642,11 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp spd_mps do
     [
       mp("Tomio Okamura", "SPD", "6128", "Praha",
-        additional_roles: [:party_leader, :vice_chair_chamber]),
+        additional_roles: [:party_leader, :vice_chair_chamber]
+      ),
       mp("Radim Fiala", "SPD", "6129", "Zlinsky kraj",
-        additional_roles: [:first_vice_party_leader]),
+        additional_roles: [:first_vice_party_leader]
+      ),
       mp("Lucie Sramkova", "SPD", "6386", "Jihomoravsky kraj", []),
       mp("Radek Rozvoral", "SPD", "6194", "Stredocesky kraj", []),
       mp("Jaroslav Holub", "SPD", "6387", "Jihomoravsky kraj", []),
@@ -659,10 +666,12 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp top09_mps do
     [
       mp("Marketa Pekarova Adamova", "TOP 09", "6130", "Praha",
-        additional_roles: [:speaker_of_chamber, :party_leader]),
+        additional_roles: [:speaker_of_chamber, :party_leader]
+      ),
       mp("Helena Langsonova", "TOP 09", "6198", "Liberecky kraj", []),
       mp("Vlastimil Valek", "TOP 09", "6199", "Jihomoravsky kraj",
-        additional_roles: [:minister_of_health]),
+        additional_roles: [:minister_of_health]
+      ),
       mp("Klara Kocmanova", "TOP 09", "6395", "Olomoucky kraj", []),
       mp("Jan Jakob", "TOP 09", "6396", "Stredocesky kraj", []),
       mp("Dominik Feri", "TOP 09", "6200", "Karlovarsky kraj", []),
@@ -673,16 +682,18 @@ defmodule PrismaticOsintSources.Adapters.Czech.Parliament do
   defp kdu_csl_mps do
     [
       mp("Marian Jurecka", "KDU-CSL", "6131", "Olomoucky kraj",
-        additional_roles: [:minister_of_labour, :party_leader]),
+        additional_roles: [:minister_of_labour, :party_leader]
+      ),
       mp("Marek Vyborny", "KDU-CSL", "6201", "Pardubicky kraj",
-        additional_roles: [:justice_committee_chair]),
-      mp("Jan Bartosek", "KDU-CSL", "6132", "Vysocina",
-        additional_roles: [:vice_chair_chamber]),
+        additional_roles: [:justice_committee_chair]
+      ),
+      mp("Jan Bartosek", "KDU-CSL", "6132", "Vysocina", additional_roles: [:vice_chair_chamber]),
       mp("Ondrej Benesik", "KDU-CSL", "6202", "Zlinsky kraj", []),
       mp("Jiri Mihola", "KDU-CSL", "6203", "Jihomoravsky kraj", []),
       mp("Ales Dufek", "KDU-CSL", "6398", "Jihomoravsky kraj", []),
       mp("Sarka Jelinkova", "KDU-CSL", "6399", "Zlinsky kraj",
-        additional_roles: [:state_secretary]),
+        additional_roles: [:state_secretary]
+      ),
       mp("Nina Novakova", "KDU-CSL", "6400", "Moravskoslezsky kraj", [])
     ]
   end

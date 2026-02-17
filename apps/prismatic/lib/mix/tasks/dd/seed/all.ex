@@ -97,13 +97,14 @@ defmodule Mix.Tasks.Dd.Seed.All do
 
   @spec display_group_summaries(%{atom() => CheckpointStore.group_summary()}) :: :ok
   defp display_group_summaries(summaries) do
-    header = String.pad_trailing("Group", 16) <>
-      String.pad_trailing("Total", 8) <>
-      String.pad_trailing("Pending", 10) <>
-      String.pad_trailing("Loaded", 10) <>
-      String.pad_trailing("Investigated", 14) <>
-      String.pad_trailing("Scored", 10) <>
-      String.pad_trailing("Failed", 8)
+    header =
+      String.pad_trailing("Group", 16) <>
+        String.pad_trailing("Total", 8) <>
+        String.pad_trailing("Pending", 10) <>
+        String.pad_trailing("Loaded", 10) <>
+        String.pad_trailing("Investigated", 14) <>
+        String.pad_trailing("Scored", 10) <>
+        String.pad_trailing("Failed", 8)
 
     Mix.shell().info(header)
     Mix.shell().info(String.duplicate("-", 76))
@@ -115,13 +116,14 @@ defmodule Mix.Tasks.Dd.Seed.All do
           :ok
 
         summary ->
-          row = String.pad_trailing(Atom.to_string(group), 16) <>
-            String.pad_trailing(Integer.to_string(summary.total), 8) <>
-            String.pad_trailing(Integer.to_string(summary.pending), 10) <>
-            String.pad_trailing(Integer.to_string(summary.loaded), 10) <>
-            String.pad_trailing(Integer.to_string(summary.investigated), 14) <>
-            String.pad_trailing(Integer.to_string(summary.scored), 10) <>
-            String.pad_trailing(Integer.to_string(summary.failed), 8)
+          row =
+            String.pad_trailing(Atom.to_string(group), 16) <>
+              String.pad_trailing(Integer.to_string(summary.total), 8) <>
+              String.pad_trailing(Integer.to_string(summary.pending), 10) <>
+              String.pad_trailing(Integer.to_string(summary.loaded), 10) <>
+              String.pad_trailing(Integer.to_string(summary.investigated), 14) <>
+              String.pad_trailing(Integer.to_string(summary.scored), 10) <>
+              String.pad_trailing(Integer.to_string(summary.failed), 8)
 
           Mix.shell().info(row)
       end
@@ -146,8 +148,15 @@ defmodule Mix.Tasks.Dd.Seed.All do
       |> Enum.sum()
 
     Mix.shell().info(String.duplicate("-", 76))
-    Mix.shell().info("Total: #{total_entities} entities, #{total_scored} scored, #{total_failed} failed")
-    Mix.shell().info("Groups with data: #{map_size(summaries)}/#{length(Orchestrator.group_priority())}")
+
+    Mix.shell().info(
+      "Total: #{total_entities} entities, #{total_scored} scored, #{total_failed} failed"
+    )
+
+    Mix.shell().info(
+      "Groups with data: #{map_size(summaries)}/#{length(Orchestrator.group_priority())}"
+    )
+
     Mix.shell().info("")
     :ok
   end
@@ -221,10 +230,11 @@ defmodule Mix.Tasks.Dd.Seed.All do
     groups = Keyword.get(opts, :groups, Orchestrator.group_priority())
     group_names = Enum.map_join(groups, ", ", &Atom.to_string/1)
 
-    limit_str = case Keyword.get(opts, :limit) do
-      nil -> "unlimited"
-      n -> Integer.to_string(n)
-    end
+    limit_str =
+      case Keyword.get(opts, :limit) do
+        nil -> "unlimited"
+        n -> Integer.to_string(n)
+      end
 
     concurrency = Keyword.get(opts, :max_concurrency, 4)
     resume = Keyword.get(opts, :resume, false)
@@ -280,12 +290,17 @@ defmodule Mix.Tasks.Dd.Seed.All do
 
     Mix.shell().info("")
     Mix.shell().info("=== Summary ===")
-    Mix.shell().info("Total: #{report.total_entities_processed + report.total_entities_failed + total_skipped} entities processed")
+
+    Mix.shell().info(
+      "Total: #{report.total_entities_processed + report.total_entities_failed + total_skipped} entities processed"
+    )
+
     Mix.shell().info(
       "  Loaded: #{report.total_entities_processed} | " <>
         "Failed: #{report.total_entities_failed} | " <>
         "Skipped: #{total_skipped}"
     )
+
     Mix.shell().info("  Time: #{format_duration(elapsed_ms)}")
     Mix.shell().info("  Groups: #{report.groups_run}")
 
@@ -315,12 +330,13 @@ defmodule Mix.Tasks.Dd.Seed.All do
           :ok
 
         result ->
-          status_indicator = case result.status do
-            :completed -> "[OK]"
-            :partial -> "[PARTIAL]"
-            :failed -> "[FAILED]"
-            :skipped -> "[SKIPPED]"
-          end
+          status_indicator =
+            case result.status do
+              :completed -> "[OK]"
+              :partial -> "[PARTIAL]"
+              :failed -> "[FAILED]"
+              :skipped -> "[SKIPPED]"
+            end
 
           Mix.shell().info(
             "  #{status_indicator} #{Atom.to_string(group)}: " <>

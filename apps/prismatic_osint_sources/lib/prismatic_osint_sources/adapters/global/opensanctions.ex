@@ -745,10 +745,17 @@ defmodule PrismaticOsintSources.Adapters.Global.OpenSanctions do
 
     {status, metadata} =
       case result do
-        {:ok, data} when is_list(data) -> {:success, %{result_count: length(data)}}
-        {:ok, %{matches: matches}} when is_list(matches) -> {:success, %{result_count: length(matches)}}
-        {:ok, _} -> {:success, %{}}
-        {:error, reason} -> {:error, %{error_reason: inspect(reason)}}
+        {:ok, data} when is_list(data) ->
+          {:success, %{result_count: length(data)}}
+
+        {:ok, %{matches: matches}} when is_list(matches) ->
+          {:success, %{result_count: length(matches)}}
+
+        {:ok, _} ->
+          {:success, %{}}
+
+        {:error, reason} ->
+          {:error, %{error_reason: inspect(reason)}}
       end
 
     :telemetry.execute(

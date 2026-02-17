@@ -69,7 +69,9 @@ defmodule Mix.Tasks.Dd.Seed.Status do
   defp render_table(shell, statuses) do
     shell.info("=== DD Seed Status ===\n")
 
-    header = format_row("Group", "Total", "Pending", "Loaded", "Investigated", "Scored", "Failed", "%")
+    header =
+      format_row("Group", "Total", "Pending", "Loaded", "Investigated", "Scored", "Failed", "%")
+
     separator = String.duplicate("-", String.length(header))
 
     shell.info(header)
@@ -129,16 +131,20 @@ defmodule Mix.Tasks.Dd.Seed.Status do
   end
 
   defp sum_statuses(statuses) do
-    Enum.reduce(statuses, %{total: 0, pending: 0, loaded: 0, investigated: 0, scored: 0, failed: 0}, fn s, acc ->
-      %{
-        total: acc.total + s.total,
-        pending: acc.pending + s.pending,
-        loaded: acc.loaded + s.loaded,
-        investigated: acc.investigated + s.investigated,
-        scored: acc.scored + s.scored,
-        failed: acc.failed + s.failed
-      }
-    end)
+    Enum.reduce(
+      statuses,
+      %{total: 0, pending: 0, loaded: 0, investigated: 0, scored: 0, failed: 0},
+      fn s, acc ->
+        %{
+          total: acc.total + s.total,
+          pending: acc.pending + s.pending,
+          loaded: acc.loaded + s.loaded,
+          investigated: acc.investigated + s.investigated,
+          scored: acc.scored + s.scored,
+          failed: acc.failed + s.failed
+        }
+      end
+    )
   end
 
   defp format_group(group) do

@@ -184,6 +184,7 @@ defmodule PrismaticOsintSources.Adapters.Czech.ParliamentTest do
 
       # Verify limit actually constrains when data is large
       assert {:ok, all_mps} = Parliament.list_mps()
+
       if length(all_mps) > 10 do
         assert length(mps_10) == 10
       end
