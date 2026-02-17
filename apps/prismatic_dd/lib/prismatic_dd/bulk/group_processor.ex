@@ -685,6 +685,10 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
     end
   end
 
+  defp sanitize_value(%Date{} = date), do: date
+  defp sanitize_value(%DateTime{} = dt), do: dt
+  defp sanitize_value(%NaiveDateTime{} = ndt), do: ndt
+  defp sanitize_value(%{__struct__: _} = struct), do: struct
   defp sanitize_value(value) when is_list(value), do: Enum.map(value, &sanitize_value/1)
   defp sanitize_value(value) when is_map(value), do: sanitize_seed_entity(value)
   defp sanitize_value(value), do: value

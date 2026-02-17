@@ -532,6 +532,14 @@ defmodule PrismaticDd.Bulk.Orchestrator do
       {:error, reason} ->
         {:error, {:module_not_loaded, module, reason}}
     end
+  rescue
+    e ->
+      Logger.warning("Adapter #{inspect(module)} raised for :#{group}: #{Exception.message(e)}")
+      {:error, {:adapter_error, module, Exception.message(e)}}
+  catch
+    :exit, reason ->
+      Logger.warning("Adapter #{inspect(module)} exited for :#{group}: #{inspect(reason, limit: 200)}")
+      {:error, {:adapter_exit, module, reason}}
   end
 
   @spec fetch_ares_sweep_data(keyword()) :: {:ok, [map()]} | {:error, term()}
