@@ -473,6 +473,13 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
 
         :ok
     end
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "[GroupProcessor] CheckpointStore unavailable for #{entity_key}: #{inspect(reason)}"
+      )
+
+      :ok
   end
 
   @spec set_checkpoint_if_investigated(atom(), String.t(), boolean()) :: :ok
@@ -511,6 +518,20 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
 
         {:ok, %{status: :failed, error: reason, findings: []}}
     end
+  rescue
+    e ->
+      Logger.warning(
+        "[GroupProcessor] OSINT exception for #{dd_entity.name}: #{Exception.message(e)}"
+      )
+
+      {:ok, %{status: :error, error: Exception.message(e), findings: []}}
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "[GroupProcessor] OSINT exit for #{dd_entity.name}: #{inspect(reason)}"
+      )
+
+      {:ok, %{status: :error, error: reason, findings: []}}
   end
 
   @spec maybe_run_sanctions(map(), boolean()) :: {:ok, map() | nil} | {:error, term()}
@@ -540,6 +561,16 @@ defmodule PrismaticDd.Bulk.GroupProcessor do
         Logger.warning("Sanctions screening failed for #{name}: #{inspect(reason)}")
         {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
     end
+  rescue
+    e ->
+      name = Map.get(seed_entity, :name, "unknown")
+      Logger.warning("[GroupProcessor] Sanctions exception for #{name}: #{Exception.message(e)}")
+      {:ok, %{hit: false, error: Exception.message(e), risk_level: :minimal, matches: []}}
+  catch
+    :exit, reason ->
+      name = Map.get(seed_entity, :name, "unknown")
+      Logger.warning("[GroupProcessor] Sanctions exit for #{name}: #{inspect(reason)}")
+      {:ok, %{hit: false, error: reason, risk_level: :minimal, matches: []}}
   end
 
   @spec store_sanctions_on_entity(String.t(), map() | nil, boolean()) :: :ok

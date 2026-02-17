@@ -110,6 +110,7 @@ defmodule PrismaticDd.Bulk.Orchestrator do
   """
   @spec run_all(run_opts()) :: {:ok, run_report()} | {:error, term()}
   def run_all(opts \\ []) do
+    ensure_checkpoint_store()
     started_at = DateTime.utc_now()
     groups = resolve_groups(opts)
 
@@ -152,6 +153,7 @@ defmodule PrismaticDd.Bulk.Orchestrator do
   """
   @spec run_group(group_name(), keyword()) :: {:ok, group_result()} | {:error, term()}
   def run_group(group, opts \\ []) when group in @group_priority do
+    ensure_checkpoint_store()
     Logger.info("Processing group :#{group}")
     start_time = System.monotonic_time(:millisecond)
 
@@ -331,6 +333,25 @@ defmodule PrismaticDd.Bulk.Orchestrator do
   """
   @spec group_priority() :: [group_name()]
   def group_priority, do: @group_priority
+
+  # -- Private: Infrastructure --
+
+  @spec ensure_checkpoint_store() :: :ok
+  defp ensure_checkpoint_store do
+    case Process.whereis(CheckpointStore) do
+      nil ->
+        case CheckpointStore.start_link([]) do
+          {:ok, _pid} -> :ok
+          {:error, {:already_started, _pid}} -> :ok
+          {:error, reason} ->
+            Logger.warning("[Orchestrator] Could not start CheckpointStore: #{inspect(reason)}")
+            :ok
+        end
+
+      _pid ->
+        :ok
+    end
+  end
 
   # -- Private: Group Execution --
 
