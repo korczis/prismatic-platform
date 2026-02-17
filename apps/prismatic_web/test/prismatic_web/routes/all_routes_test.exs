@@ -1,10 +1,9 @@
 defmodule PrismaticWeb.AllRoutesTest do
-  use PrismaticWeb.ConnCase, async: true
-
   @moduledoc """
   Dynamic test to verify all routes in the application.
   Introspects PrismaticWeb.Router and attempts to hit every GET route.
   """
+  use PrismaticWeb.ConnCase, async: true
 
   # Define excluded prefixes or specific paths (e.g., websocket endpoints, highly dynamic paths)
   @excluded_prefixes ["/dev", "/phoenix", "/api"]
@@ -52,6 +51,7 @@ defmodule PrismaticWeb.AllRoutesTest do
 
     try do
       conn = get(conn, path)
+
       if conn.status in [200, 302] do
         {:ok, path}
       else
@@ -67,7 +67,8 @@ defmodule PrismaticWeb.AllRoutesTest do
   defp generate_mock_path(path) do
     # Replace common dynamic segments with valid-ish mock data
     path
-    |> String.replace(":id", "e0a6d594-3993-4537-8736-474962779148") # Random UUID
+    # Random UUID
+    |> String.replace(":id", "e0a6d594-3993-4537-8736-474962779148")
     |> String.replace(":type", "person")
     |> String.replace(":slug", "example-slug")
     |> String.replace(":visitor_id", "vis_123456789")

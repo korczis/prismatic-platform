@@ -1,7 +1,10 @@
 defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.DD.Capital.{CapitalIntake, CapitalCase, CapitalFrame, EvidenceRef}
+  alias PrismaticWeb.DD.Capital.CapitalCase
+  alias PrismaticWeb.DD.Capital.CapitalFrame
+  alias PrismaticWeb.DD.Capital.CapitalIntake
+  alias PrismaticWeb.DD.Capital.EvidenceRef
   alias PrismaticWeb.DD.CapitalFrameEngine
 
   describe "generate/1" do
@@ -76,11 +79,15 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
 
     test "red flags have required structure" do
       # Create case likely to generate red flags
-      case = create_test_case(%{
-        key_people: [],  # Should trigger red flag
-        urgency_level: :critical,  # Should trigger red flag
-        risk_hypothesis: "Short"  # Too short, should trigger red flag
-      })
+      case =
+        create_test_case(%{
+          # Should trigger red flag
+          key_people: [],
+          # Should trigger red flag
+          urgency_level: :critical,
+          # Too short, should trigger red flag
+          risk_hypothesis: "Short"
+        })
 
       assert {:ok, frame} = CapitalFrameEngine.generate(case)
 
@@ -123,43 +130,52 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
       assert other_deal_frame.reputational_instability_score > base_frame.reputational_instability_score
 
       # Reputation-related keywords in risk hypothesis should increase risk
-      reputation_case = create_test_case(%{
-        risk_hypothesis: "This transaction poses significant reputational risks due to potential public media attention and stakeholder concerns."
-      })
+      reputation_case =
+        create_test_case(%{
+          risk_hypothesis:
+            "This transaction poses significant reputational risks due to potential public media attention and stakeholder concerns."
+        })
+
       {:ok, reputation_frame} = CapitalFrameEngine.generate(reputation_case)
       assert reputation_frame.reputational_instability_score > base_frame.reputational_instability_score
     end
 
     test "recommendation logic based on scores" do
       # Low risk case should recommend proceed
-      low_risk_case = create_test_case(%{
-        urgency_level: :low,
-        deal_size_range: :range_1_10m,
-        key_people: ["John Doe", "Jane Smith"],
-        risk_hypothesis: "This is a straightforward transaction with well-understood risks and established stakeholders."
-      })
+      low_risk_case =
+        create_test_case(%{
+          urgency_level: :low,
+          deal_size_range: :range_1_10m,
+          key_people: ["John Doe", "Jane Smith"],
+          risk_hypothesis:
+            "This is a straightforward transaction with well-understood risks and established stakeholders."
+        })
+
       {:ok, low_risk_frame} = CapitalFrameEngine.generate(low_risk_case)
       assert low_risk_frame.recommendation in [:proceed, :proceed_with_conditions]
 
       # High risk case should recommend halt
-      high_risk_case = create_test_case(%{
-        deal_type: :other,
-        urgency_level: :critical,
-        key_people: [],
-        jurisdiction: "offshore",
-        risk_hypothesis: "Critical reputational and structural concerns with significant media attention."
-      })
+      high_risk_case =
+        create_test_case(%{
+          deal_type: :other,
+          urgency_level: :critical,
+          key_people: [],
+          jurisdiction: "offshore",
+          risk_hypothesis: "Critical reputational and structural concerns with significant media attention."
+        })
+
       {:ok, high_risk_frame} = CapitalFrameEngine.generate(high_risk_case)
       assert high_risk_frame.recommendation in [:proceed_with_conditions, :halt]
     end
 
     test "insufficiency detection" do
       # Case with minimal information should be marked as insufficient
-      insufficient_case = create_test_case(%{
-        key_people: [],
-        jurisdiction: "",
-        risk_hypothesis: "Too short"
-      })
+      insufficient_case =
+        create_test_case(%{
+          key_people: [],
+          jurisdiction: "",
+          risk_hypothesis: "Too short"
+        })
 
       assert {:ok, frame} = CapitalFrameEngine.generate(insufficient_case)
       assert frame.insufficiency
@@ -167,7 +183,8 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
     end
 
     test "conflict vectors generation" do
-      case = create_test_case(%{key_people: []})  # Should generate stakeholder_opacity
+      # Should generate stakeholder_opacity
+      case = create_test_case(%{key_people: []})
 
       assert {:ok, frame} = CapitalFrameEngine.generate(case)
       assert is_map(frame.conflict_vector_map)
@@ -177,16 +194,18 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
 
     test "handles edge case inputs gracefully" do
       # Test with extreme values
-      edge_case = create_test_case(%{
-        deal_type: :acquisition,
-        deal_size_range: :over_50m,
-        jurisdiction: "",
-        target_entity: "A",
-        key_people: [""],
-        risk_hypothesis: String.duplicate("A", 500),  # Very long
-        urgency_level: :critical,
-        contact_email: "test@example.com"
-      })
+      edge_case =
+        create_test_case(%{
+          deal_type: :acquisition,
+          deal_size_range: :over_50m,
+          jurisdiction: "",
+          target_entity: "A",
+          key_people: [""],
+          # Very long
+          risk_hypothesis: String.duplicate("A", 500),
+          urgency_level: :critical,
+          contact_email: "test@example.com"
+        })
 
       # Should not crash and should return valid frame
       assert {:ok, frame} = CapitalFrameEngine.generate(edge_case)
@@ -207,7 +226,8 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
       jurisdiction: "Czech Republic",
       target_entity: "Test Company s.r.o.",
       key_people: ["Jan Novák", "Marie Svobodová"],
-      risk_hypothesis: "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams. We need to assess governance structures and dependency risks.",
+      risk_hypothesis:
+        "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams. We need to assess governance structures and dependency risks.",
       urgency_level: :medium,
       contact_email: "test@example.com",
       consent_checkbox: true,
@@ -215,9 +235,10 @@ defmodule PrismaticWeb.DD.CapitalFrameEngineTest do
     }
 
     # Apply overrides
-    intake = Enum.reduce(overrides, default_intake, fn {key, value}, acc ->
-      Map.put(acc, key, value)
-    end)
+    intake =
+      Enum.reduce(overrides, default_intake, fn {key, value}, acc ->
+        Map.put(acc, key, value)
+      end)
 
     CapitalCase.new(intake, :public)
   end

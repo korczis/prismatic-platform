@@ -13,6 +13,7 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
   """
 
   use PrismaticWeb.ConnCase, async: false
+
   import Phoenix.LiveViewTest
 
   alias Prismatic.Mycelium.Living.LivingIntelligence
@@ -73,7 +74,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
       # Click analyze button
-      html = view
+      html =
+        view
         |> element("button[phx-value-action='analyze']")
         |> render_click()
 
@@ -85,7 +87,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
     test "executes evolve action", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
-      html = view
+      html =
+        view
         |> element("button[phx-value-action='evolve']")
         |> render_click()
 
@@ -96,7 +99,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
     test "executes coordinate action", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
-      html = view
+      html =
+        view
         |> element("button[phx-value-action='coordinate']")
         |> render_click()
 
@@ -107,7 +111,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
     test "executes transform action", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
-      html = view
+      html =
+        view
         |> element("button[phx-value-action='transform']")
         |> render_click()
 
@@ -118,7 +123,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
     test "executes verify action", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
-      html = view
+      html =
+        view
         |> element("button[phx-value-action='verify']")
         |> render_click()
 
@@ -147,7 +153,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
     test "executes living cycle", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
-      html = view
+      html =
+        view
         |> element("button", "Living Cycle")
         |> render_click()
 
@@ -186,7 +193,8 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
       {:ok, view, _html} = live(conn, ~p"/mycelial/living")
 
       # Click clear button
-      html = view
+      html =
+        view
         |> element("button", "Clear")
         |> render_click()
 
@@ -288,11 +296,16 @@ defmodule PrismaticWeb.LivingIntelligenceLiveTest do
       {:ok, view, html} = live(conn, ~p"/mycelial/living")
 
       # Check for action button colors
-      assert html =~ "bg-indigo-600" # analyze
-      assert html =~ "bg-green-600"  # evolve
-      assert html =~ "bg-blue-600"   # coordinate
-      assert html =~ "bg-yellow-600" # transform
-      assert html =~ "bg-purple-600" # verify
+      # analyze
+      assert html =~ "bg-indigo-600"
+      # evolve
+      assert html =~ "bg-green-600"
+      # coordinate
+      assert html =~ "bg-blue-600"
+      # transform
+      assert html =~ "bg-yellow-600"
+      # verify
+      assert html =~ "bg-purple-600"
     end
   end
 

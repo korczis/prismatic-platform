@@ -1,12 +1,11 @@
 defmodule PrismaticWeb.SidebarNavigationTest do
-  use PrismaticWeb.ConnCase, async: false
-
-  import Phoenix.LiveViewTest
-
   @moduledoc """
   Dynamic sidebar regression test.
   Scrapes the sidebar from the root layout and verifies every link is accessible.
   """
+  use PrismaticWeb.ConnCase, async: false
+
+  import Phoenix.LiveViewTest
 
   # Links to exclude from crawling (external, javascript, etc)
   @excluded_links [
@@ -14,7 +13,8 @@ defmodule PrismaticWeb.SidebarNavigationTest do
     "/",
     "javascript:void(0)",
     "/logout",
-    "/ide-revamped", # Known issue or external ref maybe
+    # Known issue or external ref maybe
+    "/ide-revamped",
     "https://",
     "http://"
   ]
@@ -73,6 +73,7 @@ defmodule PrismaticWeb.SidebarNavigationTest do
       {:error, reason} ->
         # If live mount fails, try standard GET (for controllers)
         conn = get(conn, href)
+
         if conn.status in [200, 302] do
           :ok
         else
@@ -83,12 +84,10 @@ defmodule PrismaticWeb.SidebarNavigationTest do
 
   # Helper to robustly check routes
   defp attempt_visit(conn, path) do
-    try do
-      live(conn, path)
-    rescue
-      e -> {:error, e}
-    catch
-      :exit, _ -> {:error, :exit}
-    end
+    live(conn, path)
+  rescue
+    e -> {:error, e}
+  catch
+    :exit, _ -> {:error, :exit}
   end
 end

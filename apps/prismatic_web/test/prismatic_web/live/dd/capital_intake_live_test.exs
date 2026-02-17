@@ -22,12 +22,14 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
 
       # Submit valid qualification
       view
-      |> form("#qualification", qualification: %{
-        transaction_type: "acquisition",
-        authority: "confirmed",
-        scope_acceptance: "accepted",
-        concerns: "Need to assess governance and stakeholder risks"
-      })
+      |> form("#qualification",
+        qualification: %{
+          transaction_type: "acquisition",
+          authority: "confirmed",
+          scope_acceptance: "accepted",
+          concerns: "Need to assess governance and stakeholder risks"
+        }
+      )
       |> render_submit()
 
       html = render(view)
@@ -41,9 +43,11 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
 
       # Submit with "other" type (not in accepted list) and missing authority/scope
       view
-      |> form("#qualification", qualification: %{
-        transaction_type: "other"
-      })
+      |> form("#qualification",
+        qualification: %{
+          transaction_type: "other"
+        }
+      )
       |> render_submit()
 
       html = render(view)
@@ -145,6 +149,7 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
 
       # Submit intake
       intake_params = valid_intake_params()
+
       view
       |> form("#intake", intake: intake_params)
       |> render_submit()
@@ -153,9 +158,11 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
 
       # Check all important fields are displayed
       assert html =~ intake_params.target_entity
-      assert html =~ "€10M - €50M"  # deal_size_range display
+      # deal_size_range display
+      assert html =~ "€10M - €50M"
       assert html =~ intake_params.jurisdiction
-      assert html =~ "Medium - Within 4-8 weeks"  # urgency_level display
+      # urgency_level display
+      assert html =~ "Medium - Within 4-8 weeks"
       assert html =~ intake_params.contact_email
       assert html =~ intake_params.risk_hypothesis
 
@@ -273,12 +280,14 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
 
   defp qualify_scope(view) do
     view
-    |> form("#qualification", qualification: %{
-      transaction_type: "acquisition",
-      authority: "confirmed",
-      scope_acceptance: "accepted",
-      concerns: "Need to assess governance and stakeholder risks"
-    })
+    |> form("#qualification",
+      qualification: %{
+        transaction_type: "acquisition",
+        authority: "confirmed",
+        scope_acceptance: "accepted",
+        concerns: "Need to assess governance and stakeholder risks"
+      }
+    )
     |> render_submit()
   end
 
@@ -289,7 +298,8 @@ defmodule PrismaticWeb.DD.CapitalIntakeLiveTest do
       jurisdiction: "Czech Republic",
       target_entity: "Test Company s.r.o.",
       key_people: "Jan Novák\nMarie Svobodová",
-      risk_hypothesis: "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams.",
+      risk_hypothesis:
+        "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams.",
       urgency_level: :medium,
       contact_email: "test@example.com",
       consent_checkbox: true

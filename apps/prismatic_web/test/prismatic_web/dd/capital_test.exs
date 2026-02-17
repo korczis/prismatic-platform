@@ -1,15 +1,13 @@
 defmodule PrismaticWeb.DD.CapitalTest do
   use ExUnit.Case, async: true
 
-  alias PrismaticWeb.DD.Capital.{
-    EvidenceRef,
-    VisibilityScope,
-    CapitalIntake,
-    CapitalCase,
-    CapitalFrame,
-    CapitalOverride,
-    CapitalEffectiveFrame
-  }
+  alias PrismaticWeb.DD.Capital.CapitalCase
+  alias PrismaticWeb.DD.Capital.CapitalEffectiveFrame
+  alias PrismaticWeb.DD.Capital.CapitalFrame
+  alias PrismaticWeb.DD.Capital.CapitalIntake
+  alias PrismaticWeb.DD.Capital.CapitalOverride
+  alias PrismaticWeb.DD.Capital.EvidenceRef
+  alias PrismaticWeb.DD.Capital.VisibilityScope
 
   describe "EvidenceRef" do
     test "new/3 creates valid evidence reference" do
@@ -119,7 +117,8 @@ defmodule PrismaticWeb.DD.CapitalTest do
         jurisdiction: "Czech Republic",
         target_entity: "Test Company s.r.o.",
         key_people: ["Jan Novák", "Marie Svobodová"],
-        risk_hypothesis: "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams.",
+        risk_hypothesis:
+          "This acquisition poses potential integration risks due to different corporate cultures and overlapping product lines. Key concerns include customer retention post-acquisition and potential conflicts between management teams.",
         urgency_level: :medium,
         contact_email: "test@example.com",
         consent_checkbox: true
@@ -130,6 +129,7 @@ defmodule PrismaticWeb.DD.CapitalTest do
   describe "CapitalCase" do
     test "new/2 creates capital case with generated ID" do
       {:ok, evidence_ref} = EvidenceRef.new(:dd_case, "test", "intake")
+
       intake = %CapitalIntake{
         deal_type: :acquisition,
         deal_size_range: :range_10_50m,
@@ -156,6 +156,7 @@ defmodule PrismaticWeb.DD.CapitalTest do
 
     test "update_status/2 updates status and timestamp" do
       {:ok, evidence_ref} = EvidenceRef.new(:dd_case, "test", "intake")
+
       intake = %CapitalIntake{
         deal_type: :acquisition,
         deal_size_range: :range_10_50m,
@@ -172,12 +173,13 @@ defmodule PrismaticWeb.DD.CapitalTest do
       case = CapitalCase.new(intake, :public)
       original_timestamp = case.updated_at
 
-      :timer.sleep(10)  # Ensure timestamp difference
+      # Ensure timestamp difference
+      :timer.sleep(10)
 
       updated_case = CapitalCase.update_status(case, :active)
 
       assert updated_case.status == :active
-      assert DateTime.compare(updated_case.updated_at, original_timestamp) == :gt
+      assert DateTime.after?(updated_case.updated_at, original_timestamp)
     end
   end
 
@@ -351,17 +353,20 @@ defmodule PrismaticWeb.DD.CapitalTest do
     defp create_test_override(opts \\ []) do
       signed = Keyword.get(opts, :signed, false)
 
-      override_id = "ovr_" <> (Base.encode16(:crypto.strong_rand_bytes(8), case: :lower))
+      override_id = "ovr_" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)
 
-      CapitalOverride.new("test_case", "test_operator",
+      "test_case"
+      |> CapitalOverride.new(
+        "test_operator",
         "Test rationale for override that meets minimum length requirements.",
-        [%{field_path: "recommendation", from: "proceed", to: "halt", reason: "Test change"}])
+        [%{field_path: "recommendation", from: "proceed", to: "halt", reason: "Test change"}]
+      )
       |> Map.merge(%{
         override_id: override_id,
         signed: signed,
-        signed_at: if(signed, do: DateTime.utc_now(), else: nil),
-        signature_ref: if(signed, do: "test_signature", else: nil),
-        resulting_recommendation: if(signed, do: :halt, else: nil)
+        signed_at: if(signed, do: DateTime.utc_now()),
+        signature_ref: if(signed, do: "test_signature"),
+        resulting_recommendation: if(signed, do: :halt)
       })
     end
   end

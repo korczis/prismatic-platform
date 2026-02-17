@@ -1,5 +1,6 @@
 defmodule PrismaticWeb.DD.CasesLiveNewDropdownTest do
   use PrismaticWeb.ConnCase, async: true
+
   import Phoenix.LiveViewTest
 
   alias PrismaticDd.Case
