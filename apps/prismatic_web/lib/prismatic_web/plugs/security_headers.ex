@@ -72,10 +72,10 @@ defmodule PrismaticWeb.Plugs.SecurityHeaders do
   defp csp_header do
     """
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://d3js.org;
-    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-    img-src 'self' data: https:;
-    font-src 'self' data: https://cdn.jsdelivr.net;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://prismatic-prod.fly.dev https://cdn.jsdelivr.net https://d3js.org;
+    style-src 'self' 'unsafe-inline' https://prismatic-prod.fly.dev https://cdn.jsdelivr.net;
+    img-src 'self' data: https: https://prismatic-prod.fly.dev;
+    font-src 'self' data: https://prismatic-prod.fly.dev https://cdn.jsdelivr.net;
     connect-src 'self' ws: wss:;
     frame-ancestors 'self';
     form-action 'self';
